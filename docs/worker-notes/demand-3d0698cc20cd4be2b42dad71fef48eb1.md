@@ -9,3 +9,4 @@ Focused Rust test passes in 0.06 seconds; isolated oracle interpreter works, ali
 Full default and dense oracle runs in progress; Rust sampling regression passes and Python lint passes.
 Added edge cases and coverage checks for every sampling family; default header tolerance rules are asserted unchanged.
 Default comparison exposed environment-dependent values; investigating exact differences before updating MANIFEST.
+Default regeneration differs from stored fixtures only in environment-sensitive route-X values; comparing original and modified generators under one environment.
