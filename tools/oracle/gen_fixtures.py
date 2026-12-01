@@ -84,6 +84,25 @@ def dense_grid(points: list) -> list:
 
 
 
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Validate density and destination before computing or writing any fixtures."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=pathlib.Path)
+    args = ap.parse_args(argv)
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        ap.error("--out is required when --density > 1")
+    if args.out is not None:
+        destination = args.out.resolve()
+        protected = FIX.resolve()
+        if destination == protected or protected in destination.parents:
+            ap.error("--out must be outside tests/fixtures")
+    return args
+
+
 def fail(msg: str) -> NoReturn:
     """Stops the generator."""
     sys.exit(f"gen_fixtures: {msg}")
@@ -230,18 +249,6 @@ def jd_errors(fn: str, name: str, variants: list[str], extra: list[float] | None
             add(fn, v, [bad, *(extra or [])], error=f"InvalidInput:{name}")
 
 
-def gen_obliquity(rng: random.Random) -> None:
-    """Generate mean obliquity and nutation rows."""
-    for jd in jd_grid(rng, 20):
-        o = fm.rad(fm.mean_obliquity_deg(mpf(jd)))
-        add("mean_obliquity", "-", [jd], o=o, tol=1e-14)
-        dpsi, deps = fm.nutation_deg(mpf(jd))
-        add("nutation", "longitude", [jd], o=fm.rad(dpsi), tol=1e-14)
-        add("nutation", "obliquity", [jd], o=fm.rad(deps), tol=1e-14)
-    jd_errors("mean_obliquity", "jd_tt", ["-"])
-    jd_errors("nutation", "jd_tt", ["longitude", "obliquity"])
-
-
 def gen_coordinates() -> None:
     """Generate ecliptic, equatorial and horizontal coordinate rows."""
     half = math.pi / 2
@@ -287,7 +294,15 @@ def gen_coordinates() -> None:
 
 def gen_frames(rng: random.Random) -> None:
     """The frame functions of the seed, in fixture and random-sample order."""
-    gen_obliquity(rng)
+    for jd in jd_grid(rng, 20):
+        o = fm.rad(fm.mean_obliquity_deg(mpf(jd)))
+        add("mean_obliquity", "-", [jd], o=o, tol=1e-14)
+        dpsi, deps = fm.nutation_deg(mpf(jd))
+        add("nutation", "longitude", [jd], o=fm.rad(dpsi), tol=1e-14)
+        add("nutation", "obliquity", [jd], o=fm.rad(deps), tol=1e-14)
+    jd_errors("mean_obliquity", "jd_tt", ["-"])
+    jd_errors("nutation", "jd_tt", ["longitude", "obliquity"])
+
     gen_coordinates()
     half = math.pi / 2
     for jd in jd_grid(rng, 30):
@@ -621,20 +636,7 @@ def header(date: str) -> list[str]:
 
 def main() -> None:
     """Runs every generator part and writes the files."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    ap.add_argument("--density", type=int, default=1)
-    ap.add_argument("--out", type=pathlib.Path)
-    args = ap.parse_args()
-    if args.density < 1:
-        ap.error("--density must be a positive integer")
-    if args.density > 1 and args.out is None:
-        ap.error("--out is required when --density > 1")
-    if args.out is not None:
-        destination = args.out.resolve()
-        protected = FIX.resolve()
-        if destination == protected or protected in destination.parents:
-            ap.error("--out must be outside tests/fixtures")
+    args = parse_args()
     DENSITY[0] = args.density
     date = args.date
     output = args.out or FIX
