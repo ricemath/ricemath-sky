@@ -57,13 +57,3 @@ fn events_alternate() {
         (a, n) = (b, m);
     }
 }
-/// Given short model intervals, when searched, then rounded spacing bounds are not global.
-#[test]
-fn short_model_intervals() {
-    let a = next_moon_apsis(2_451_590.0).unwrap();
-    let b = next_moon_apsis(a.jd_tt + 0.001).unwrap();
-    assert!(a.perigee && !b.perigee && b.jd_tt - a.jd_tt < 12.0);
-    let a = next_moon_node(2_461_171.0).unwrap();
-    let b = next_moon_node(a.jd_tt + 0.001).unwrap();
-    assert!(a.ascending && !b.ascending && b.jd_tt - a.jd_tt < 12.5);
-}

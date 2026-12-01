@@ -194,7 +194,6 @@ pub struct MoonApsis {
     /// Geocentric distance in kilometres at the event.
     pub distance: f64,
 }
-
 /// A crossing of the ecliptic by the Moon.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonNode {
@@ -203,22 +202,16 @@ pub struct MoonNode {
     /// Event time as a TT Julian day.
     pub jd_tt: f64,
 }
-
-fn distance_difference(jd_tt: f64) -> Result<f64, Error> {
-    let h = 1.0 / 128.0;
-    Ok(moon_position(jd_tt + h)?.distance - moon_position(jd_tt - h)?.distance)
-}
-
-fn lunar_latitude(jd_tt: f64) -> Result<f64, Error> {
-    Ok(moon_position(jd_tt)?.latitude)
-}
-
-fn lunar_crossing(
-    jd_tt: f64,
-    step: f64,
-    steps: u32,
-    value: fn(f64) -> Result<f64, Error>,
-) -> Result<(f64, bool), Error> {
+fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let value = |t| -> Result<f64, Error> {
+        Ok(if apsis {
+            moon_position(t + 1.0 / 128.0)?.distance - moon_position(t - 1.0 / 128.0)?.distance
+        } else {
+            moon_position(t)?.latitude
+        })
+    };
+    let (step, steps) = if apsis { (0.25, 80) } else { (1.0, 16) };
     let mut a = jd_tt;
     let mut ga = value(a)?;
     for _ in 0..steps {
@@ -243,7 +236,6 @@ fn lunar_crossing(
         reason: "no lunar event bracketed within the scan limit",
     })
 }
-
 /// Finds the next lunar perigee or apogee after `jd_tt`.
 /// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
 /// # Errors
@@ -255,15 +247,13 @@ fn lunar_crossing(
 /// assert!(event.jd_tt > 2_451_545.0);
 /// ```
 pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
-    check_jd("jd_tt", jd_tt)?;
-    let (jd_tt, perigee) = lunar_crossing(jd_tt, 0.25, 80, distance_difference)?;
+    let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
     Ok(MoonApsis {
         perigee,
         jd_tt,
         distance: moon_position(jd_tt)?.distance,
     })
 }
-
 /// Finds the next ascending or descending lunar node after `jd_tt`.
 /// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
 /// # Errors
@@ -275,7 +265,6 @@ pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
 /// assert!(event.jd_tt > 2_451_545.0);
 /// ```
 pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
-    check_jd("jd_tt", jd_tt)?;
-    let (jd_tt, ascending) = lunar_crossing(jd_tt, 1.0, 16, lunar_latitude)?;
+    let (jd_tt, ascending) = lunar_crossing(jd_tt, false)?;
     Ok(MoonNode { ascending, jd_tt })
 }
