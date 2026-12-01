@@ -32,7 +32,6 @@ def load_formulas() -> ModuleType:
     spec.loader.exec_module(module)
     return module
 
-
 FM = load_formulas()
 
 def position(t: mp.mpf, field: str) -> mp.mpf:
@@ -119,14 +118,14 @@ def main() -> None:
         f"mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; precision 40 digits"),
         "# route O: stated scans and bisection; |y - o| <= tol; x '-' (no route X values)",
         "# bounds: time 1e-8 + 1e-11 / |g'| day; distance 1e-6 km; flags exact",
-        "# route S: exact distance derivative or latitude findroot; apsis O(h^2) bias <= 2e-5 day",
+        ("# route S: findroot of exact distance derivative or latitude; "
+         "apsis O(h^2) bias <= 2e-5 day"),
         f"# maximum route O/S time difference (day): {mp.nstr(max(biases), 12)}",
         "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\to_dec\ttol\tperiod\tx",
     ]
     path = ROOT / "tests" / "data" / "moon_apsides.tsv"
     path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(header + lines) + "\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     main()
