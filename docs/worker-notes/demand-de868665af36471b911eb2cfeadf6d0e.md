@@ -2,3 +2,4 @@ This task adds user-facing rustdoc to the 18 named public functions.
 I will use the repository specs and implementations for inputs, errors, and examples.
 Only documentation in the seven named modules and this required work record will change.
 I will run doctests, rustdoc link checks, and the declared project gate.
+- 2026-12-01T16:49:36Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-de868665af36471b911eb2cfeadf6d0e.md.
