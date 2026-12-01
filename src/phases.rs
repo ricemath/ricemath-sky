@@ -212,8 +212,7 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
         })
     };
     let (step, steps) = if apsis { (0.25, 80) } else { (1.0, 16) };
-    let mut a = jd_tt;
-    let mut ga = value(a)?;
+    let (mut a, mut ga) = (jd_tt, value(jd_tt)?);
     for _ in 0..steps {
         let mut b = a + step;
         let gb = value(b)?;
@@ -229,8 +228,7 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
             }
             return Ok((a.midpoint(b), rising));
         }
-        a = b;
-        ga = gb;
+        (a, ga) = (b, gb);
     }
     Err(Error::NoConvergence {
         reason: "no lunar event bracketed within the scan limit",
@@ -239,8 +237,7 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
 /// Finds the next lunar perigee or apogee after `jd_tt`.
 /// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for non-finite starts or samples outside the
-/// model range, or [`Error::NoConvergence`] if no sign change is bracketed.
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
 /// # Examples
 /// ```
 /// let event = ricemath_sky::phases::next_moon_apsis(2_451_545.0).unwrap();
@@ -248,17 +245,17 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
 /// ```
 pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
     let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
+    let distance = moon_position(jd_tt)?.distance;
     Ok(MoonApsis {
         perigee,
         jd_tt,
-        distance: moon_position(jd_tt)?.distance,
+        distance,
     })
 }
 /// Finds the next ascending or descending lunar node after `jd_tt`.
 /// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for non-finite starts or samples outside the
-/// model range, or [`Error::NoConvergence`] if no sign change is bracketed.
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
 /// # Examples
 /// ```
 /// let event = ricemath_sky::phases::next_moon_node(2_451_545.0).unwrap();
