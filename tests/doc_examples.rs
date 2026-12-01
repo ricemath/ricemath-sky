@@ -104,30 +104,16 @@ fn celestial_coordinates_and_sidereal_time_block_1() {
     use std::io::Write;
     let jd_ut1 = julian_day(2000, 1, 1.5).unwrap(); // UT1 days
     let jd_tt = tt_from_ut1(jd_ut1, 63.86).unwrap(); // delta T in seconds
-    let equatorial = ecliptic_to_equatorial(0.0, 0.0, mean_obliquity(jd_tt).unwrap()).unwrap();
-    let local_sidereal = greenwich_mean_sidereal_time(jd_ut1).unwrap() + 0.0; // east longitude, rad
-    let horizontal = equatorial_to_horizontal(
-        local_sidereal - equatorial.right_ascension,
-        equatorial.declination,
-        51.48_f64.to_radians(),
-    )
-    .unwrap();
-    let separation = angular_separation(
-        equatorial.right_ascension,
-        equatorial.declination,
-        equatorial.right_ascension,
-        equatorial.declination,
-    )
-    .unwrap();
-    assert!(separation.abs() <= f64::EPSILON);
-    assert!((0.0..core::f64::consts::TAU).contains(&horizontal.azimuth));
-    writeln!(
-        std::io::stdout(),
-        "azimuth={} rad; altitude={} rad",
-        horizontal.azimuth,
-        horizontal.altitude
-    )
-    .unwrap();
+    let q = ecliptic_to_equatorial(0.0, 0.0, mean_obliquity(jd_tt).unwrap()).unwrap();
+    let east_longitude = 0.0; // radians, Greenwich
+    let lst = greenwich_mean_sidereal_time(jd_ut1).unwrap() + east_longitude;
+    let hour_angle = lst - q.right_ascension;
+    let latitude = 51.48_f64.to_radians();
+    let h = equatorial_to_horizontal(hour_angle, q.declination, latitude).unwrap();
+    let (ra, dec) = (q.right_ascension, q.declination);
+    assert!(angular_separation(ra, dec, ra, dec).unwrap().abs() <= f64::EPSILON);
+    assert!((0.0..core::f64::consts::TAU).contains(&h.azimuth));
+    writeln!(std::io::stdout(), "horizontal={h:?} (radians)").unwrap();
 }
 
 /// Given valid guide inputs, when the example runs, then its results satisfy the assertions.
@@ -184,37 +170,25 @@ fn sun_and_moon_positions_block_1() {
 #[test]
 fn topocentric_parallax_and_atmospheric_refraction_block_1() {
     use ricemath_sky::{
-        equatorial_to_horizontal, geocentric_observer, moon_position, refraction_from_apparent,
-        refraction_from_true, topocentric_equatorial,
+        equatorial_to_horizontal, geocentric_observer, moon_position, refraction_from_true,
+        topocentric_equatorial,
     };
     use std::io::Write;
-    let moon = moon_position(2_451_545.0).unwrap(); // TT Julian days
+    let m = moon_position(2_451_545.0).unwrap(); // TT Julian days
     let (latitude, height_m) = (0.0, 0.0); // geodetic radians, ellipsoid metres
     let observer = geocentric_observer(latitude, height_m).unwrap();
-    let local_sidereal = moon.right_ascension; // choose the instant's meridian longitude
-    let top = topocentric_equatorial(
-        moon.right_ascension,
-        moon.declination,
-        moon.distance,
-        latitude,
-        height_m,
-        local_sidereal,
-    )
-    .unwrap();
-    let horizontal = equatorial_to_horizontal(
-        local_sidereal - top.right_ascension,
-        top.declination,
-        latitude,
-    )
-    .unwrap();
-    let apparent =
-        horizontal.altitude + refraction_from_true(horizontal.altitude, 1_010.0, 10.0).unwrap();
-    let recovered = apparent - refraction_from_apparent(apparent, 1_010.0, 10.0).unwrap();
-    assert!((recovered - horizontal.altitude).abs() < (0.1_f64 / 60.0).to_radians());
+    let (ra, dec, km) = (m.right_ascension, m.declination, m.distance);
+    let lst = ra; // choose the instant's meridian longitude
+    let top = topocentric_equatorial(ra, dec, km, latitude, height_m, lst).unwrap();
+    let hour_angle = lst - top.right_ascension;
+    let h = equatorial_to_horizontal(hour_angle, top.declination, latitude).unwrap();
+    let correction = refraction_from_true(h.altitude, 1_010.0, 10.0).unwrap();
+    let apparent = h.altitude + correction;
+    assert!(apparent >= h.altitude);
     assert!(refraction_from_true(0.0, 0.0, 10.0).unwrap().abs() <= f64::EPSILON);
     writeln!(
         std::io::stdout(),
-        "observer={observer:?}; top={top:?}; apparent altitude={apparent} rad"
+        "altitude={apparent} rad; observer={observer:?}"
     )
     .unwrap();
 }

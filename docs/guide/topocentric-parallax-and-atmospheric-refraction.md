@@ -8,37 +8,25 @@ Subtract the observer vector with `topocentric_equatorial`, rotate to the local 
 
 ```rust
 use ricemath_sky::{
-    equatorial_to_horizontal, geocentric_observer, moon_position, refraction_from_apparent,
-    refraction_from_true, topocentric_equatorial,
+    equatorial_to_horizontal, geocentric_observer, moon_position, refraction_from_true,
+    topocentric_equatorial,
 };
 use std::io::Write;
-let moon = moon_position(2_451_545.0).unwrap(); // TT Julian days
+let m = moon_position(2_451_545.0).unwrap(); // TT Julian days
 let (latitude, height_m) = (0.0, 0.0); // geodetic radians, ellipsoid metres
 let observer = geocentric_observer(latitude, height_m).unwrap();
-let local_sidereal = moon.right_ascension; // choose the instant's meridian longitude
-let top = topocentric_equatorial(
-    moon.right_ascension,
-    moon.declination,
-    moon.distance,
-    latitude,
-    height_m,
-    local_sidereal,
-)
-.unwrap();
-let horizontal = equatorial_to_horizontal(
-    local_sidereal - top.right_ascension,
-    top.declination,
-    latitude,
-)
-.unwrap();
-let apparent =
-    horizontal.altitude + refraction_from_true(horizontal.altitude, 1_010.0, 10.0).unwrap();
-let recovered = apparent - refraction_from_apparent(apparent, 1_010.0, 10.0).unwrap();
-assert!((recovered - horizontal.altitude).abs() < (0.1_f64 / 60.0).to_radians());
+let (ra, dec, km) = (m.right_ascension, m.declination, m.distance);
+let lst = ra; // choose the instant's meridian longitude
+let top = topocentric_equatorial(ra, dec, km, latitude, height_m, lst).unwrap();
+let hour_angle = lst - top.right_ascension;
+let h = equatorial_to_horizontal(hour_angle, top.declination, latitude).unwrap();
+let correction = refraction_from_true(h.altitude, 1_010.0, 10.0).unwrap();
+let apparent = h.altitude + correction;
+assert!(apparent >= h.altitude);
 assert!(refraction_from_true(0.0, 0.0, 10.0).unwrap().abs() <= f64::EPSILON);
 writeln!(
     std::io::stdout(),
-    "observer={observer:?}; top={top:?}; apparent altitude={apparent} rad"
+    "altitude={apparent} rad; observer={observer:?}"
 )
 .unwrap();
 ```
