@@ -8,7 +8,8 @@ import runpy
 
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
 GEN = runpy.run_path(str(pathlib.Path(__file__).with_name("gen_fixtures.py")))
-FM, mp, add = GEN["fm"], GEN["mp"], GEN["add"]
+FM, add = GEN["fm"], GEN["add"]
+mp = GEN["mp"]
 H = mp.mpf(1) / 128
 def residual(t: mp.mpf, *, apsis: bool) -> mp.mpf:
     """Evaluate the finite distance difference or latitude."""
@@ -33,8 +34,7 @@ def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf]:
             assert bias < (mp.mpf("0.00002") if apsis else mp.mpf("1e-9"))
             return root, ga < 0, abs(mp.diff(lambda t: residual(t, apsis=apsis), root))
         a, ga = b, gb
-    message = "no lunar event bracketed"
-    raise RuntimeError(message)
+    return GEN["fail"]("no lunar event bracketed")
 def main() -> None:
     """Write thirty epochs, boundary errors, and route S diagnostics."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -68,6 +68,7 @@ def main() -> None:
         "\t".join(GEN["COLUMNS"]),
     ]
     lines = ["\t".join(r) for r in GEN["ROWS"]]
-    (GEN["ROOT"] / "tests/data/moon_apsides.tsv").write_text("\n".join(header + lines) + "\n", encoding="utf-8")
+    output = "\n".join(header + lines) + "\n"
+    (GEN["ROOT"] / "tests/data/moon_apsides.tsv").write_text(output, encoding="utf-8")
 if __name__ == "__main__":
     main()
