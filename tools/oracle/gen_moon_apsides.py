@@ -8,9 +8,7 @@ import runpy
 
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
 GEN = runpy.run_path(str(pathlib.Path(__file__).with_name("gen_fixtures.py")))
-FM = GEN["fm"]
-mp = GEN["mp"]
-add = GEN["add"]
+FM, mp, add = GEN["fm"], GEN["mp"], GEN["add"]
 H = mp.mpf(1) / 128
 def residual(t: mp.mpf, *, apsis: bool) -> mp.mpf:
     """Evaluate the finite distance difference or latitude."""
@@ -29,13 +27,11 @@ def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf]:
                 mid = (a + b) / 2
                 a, b = (mid, b) if (residual(mid, apsis=apsis) < 0) == (ga < 0) else (a, mid)
             root = (a + b) / 2
-            slope = abs(mp.diff(lambda t: residual(t, apsis=apsis), root))
             exact = (lambda t: mp.diff(lambda u: FM.moon_o(u)["distance"], t)) if apsis else (
                 lambda t: FM.moon_o(t)["latitude"])
-            second = mp.findroot(exact, (root - H, root + H))
-            bias = abs(second - root)
+            bias = abs(mp.findroot(exact, (root - H, root + H)) - root)
             assert bias < (mp.mpf("0.00002") if apsis else mp.mpf("1e-9"))
-            return root, ga < 0, slope
+            return root, ga < 0, abs(mp.diff(lambda t: residual(t, apsis=apsis), root))
         a, ga = b, gb
     message = "no lunar event bracketed"
     raise RuntimeError(message)
@@ -72,7 +68,6 @@ def main() -> None:
         "\t".join(GEN["COLUMNS"]),
     ]
     lines = ["\t".join(r) for r in GEN["ROWS"]]
-    path = GEN["ROOT"] / "tests" / "data" / "moon_apsides.tsv"
-    path.write_text("\n".join(header + lines) + "\n", encoding="utf-8")
+    (GEN["ROOT"] / "tests/data/moon_apsides.tsv").write_text("\n".join(header + lines) + "\n", encoding="utf-8")
 if __name__ == "__main__":
     main()
