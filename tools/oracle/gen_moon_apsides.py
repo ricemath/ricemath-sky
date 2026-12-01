@@ -11,8 +11,6 @@ import pathlib
 import platform
 from typing import TYPE_CHECKING
 
-import mpmath as mp
-import numpy as np
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -33,6 +31,7 @@ def load_formulas() -> ModuleType:
     return module
 
 FM = load_formulas()
+mp = FM.mp
 
 def position(t: mp.mpf, field: str) -> mp.mpf:
     """Evaluate one field of the high precision model within its range."""
@@ -91,9 +90,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 40
     starts = [float(LOW + 1), float(HIGH - 21), 2451545.0, 2461041.5]
-    starts += [float(LOW + 30 + (HIGH - LOW - 60) * i / 25) for i in range(26)]
+    starts += [LOW + 30 + (HIGH - LOW - 60) * i / 25 for i in range(26)]
     lines = []
     biases = []
     for apsis in (True, False):
@@ -115,7 +113,7 @@ def main() -> None:
         lines.extend(row(function, "jd_tt", start, None, mp.mpf(0)) for start in invalid)
     header = [
         (f"# generator: tools/oracle/gen_moon_apsides.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; precision 40 digits"),
+        f"mpmath {mp.__version__}; numpy {FM.np.__version__}; date {args.date}; precision 40 digits"),
         "# route O: stated scans and bisection; |y - o| <= tol; x '-' (no route X values)",
         "# bounds: time 1e-8 + 1e-11 / |g'| day; distance 1e-6 km; flags exact",
         ("# route S: findroot of exact distance derivative or latitude; "
