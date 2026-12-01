@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: precession
+module: frames
+status: implemented
+row: SKY-PRECESSION-AND-GALACTIC
+functions: [precess_equatorial, equatorial_to_galactic, galactic_to_equatorial]
+signatures: |
+  pub fn precess_equatorial(right_ascension: f64, declination: f64, jd_tt_from: f64, jd_tt_to: f64) -> Result<Equatorial, Error>
+  pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<Galactic, Error>
+  pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatorial, Error>
+summary: "precession of equatorial coordinates between two epochs (IAU 1976) and the change between J2000.0 equatorial and galactic coordinates (IAU 1958 system)"
+fixture: ../data/precession.tsv precess_equatorial
+formula: "zeta, z, theta polynomials in T and t (arcsec); rotation R3(-z) R2(theta) R3(-zeta) of the unit vector; galactic pole RA 192.85948 deg, Dec 27.12825 deg, celestial pole at l = 122.93192 deg; latitudes by atan2(z, hypot(x, y)); longitudes wrapped to [0, 2 pi)"
+range_note: "epochs within 365250 days of J2000.0; declination and latitude in [-pi/2, pi/2]; other angles finite (else InvalidInput with the name); tol 1e-13 rad, plus 16 eps / cos(latitude-type output) for a longitude"
+citations:
+  - source: "Lieske et al. 1977, the IAU 1976 precession angles; written from memory; not read"
+    locator: "missing"
+    read: none
+  - source: "The IAU 1958 galactic system (pole and node constants of the task text); not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) and numpy (BSD-3-Clause)"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits of the spherical forms; route S (generator only): the inverse rotation and the rotation matrix form"
+    test: tests/precession.rs
+  - route: X
+    what: "numpy float64 rotation matrices, the x column"
+    test: tests/precession.rs
+  - route: P
+    what: "there and back returns the input; the same epoch is the identity; the galactic pole maps to latitude pi/2; the galactic pair is inverse"
+    test: tests/precession.rs
+types: [f64]
