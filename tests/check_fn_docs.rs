@@ -3,7 +3,9 @@ use std::{fs, path::PathBuf, process::Command};
 
 fn check(name: &str, source: &str) -> std::process::Output {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let scratch = root.join("target/fn-docs-check").join(std::process::id().to_string());
+    let scratch = root
+        .join("target/fn-docs-check")
+        .join(std::process::id().to_string());
     fs::create_dir_all(&scratch).unwrap();
     let path = scratch.join(format!("{name}.rs"));
     fs::write(&path, source).unwrap();
@@ -36,7 +38,10 @@ fn each_required_section_is_checked() {
     // Given one absent heading, when checked, then that heading alone is reported missing.
     for (index, section) in ["# Usage", "# Examples", "# See also"].iter().enumerate() {
         let docs = DOCS.replace(&format!("/// {section}\n"), "");
-        let output = check(&format!("section_{index}"), &format!("{docs}pub fn f() {{}}"));
+        let output = check(
+            &format!("section_{index}"),
+            &format!("{docs}pub fn f() {{}}"),
+        );
         let error = String::from_utf8(output.stderr).unwrap();
         assert_eq!(output.status.code(), Some(1));
         assert!(error.contains(&format!("missing {section}")), "{error}");
@@ -51,7 +56,11 @@ fn result_requires_errors_after_multiline_signature() {
     let error = String::from_utf8(output.stderr).unwrap();
     assert_eq!(output.status.code(), Some(1));
     assert!(error.contains("missing # Errors"), "{error}");
-    assert!(check("result_ok", &format!("{DOCS}/// # Errors\n{signature}")).status.success());
+    assert!(
+        check("result_ok", &format!("{DOCS}/// # Errors\n{signature}"))
+            .status
+            .success()
+    );
 }
 
 #[test]
@@ -67,8 +76,14 @@ fn unrelated_docs_and_example_headings_do_not_count() {
     for (index, source) in [
         format!("{DOCS}struct Other;\npub fn f() {{}}"),
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn f() {}".into(),
-    ].iter().enumerate() {
-        assert_eq!(check(&format!("unrelated_{index}"), source).status.code(), Some(1));
+    ]
+    .iter()
+    .enumerate()
+    {
+        assert_eq!(
+            check(&format!("unrelated_{index}"), source).status.code(),
+            Some(1)
+        );
     }
 }
 
@@ -80,5 +95,9 @@ fn crate_documentation_passes() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
