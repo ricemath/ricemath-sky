@@ -622,7 +622,7 @@ def header(date: str) -> list[str]:
         "# route O check: |y - o| <= tol (absolute); period tau: the difference is first reduced to "
         "(-pi, pi]; tol is the bound of the spec of the function (PLAN.md design point C9)",
         "# route X check (rows with an x value): |y - x| <= tol + |x - o|",
-    ]
+    ] + ([f"# density: {DENSITY[0]}"] if DENSITY[0] > 1 else [])
 
 
 def main() -> None:
@@ -641,7 +641,7 @@ def main() -> None:
     gen_illumination(rng)
     gen_events(rng)
     gen_phases(rng)
-    lines = header(date) + ([f"# density: {DENSITY[0]}"] if DENSITY[0] > 1 else []) + ["\t".join(COLUMNS)] + ["\t".join(r) for r in ROWS]
+    lines = header(date) + ["\t".join(COLUMNS)] + ["\t".join(r) for r in ROWS]
     output.mkdir(parents=True, exist_ok=True)
     path = output / "values.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

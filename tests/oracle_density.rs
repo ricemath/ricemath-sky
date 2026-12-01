@@ -53,8 +53,10 @@ exec(compile(ast.Module(body=[header], type_ignores=[]), "header", "exec"), ns)
 ns["DENSITY"][0] = 1
 normal = ns["header"]("2026-12-01")
 ns["DENSITY"][0] = 10
-assert ns["header"]("2026-12-01") == normal
-assert len([line for line in normal if "check:" in line]) == 2
+dense = ns["header"]("2026-12-01")
+assert dense[:-1] == normal
+assert dense[-1] == "# density: 10"
+assert len([line for line in normal if line.startswith("# route")]) == 2
 parse = ns["parse_args"]
 for options in (["--density", "0"], ["--density", "-1"], ["--density", "1.5"],
                 ["--density", "10"], ["--density", "10", "--out", "tests/fixtures"],

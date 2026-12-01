@@ -7,3 +7,4 @@ Added a failing Rust test for sampling and destination guards; implementing inte
 Implemented grid interpolation and protected output; preparing an isolated interpreter from cached oracle packages.
 Focused Rust test passes in 0.06 seconds; isolated oracle interpreter works, aligning package versions with provenance.
 Full default and dense oracle runs in progress; Rust sampling regression passes and Python lint passes.
+Added edge cases and coverage checks for every sampling family; default header tolerance rules are asserted unchanged.
