@@ -22,6 +22,6 @@ validation:
     what: "no x values; x column '-'"
     test: tests/moon_apsides.rs
   - route: P
-    what: "apsides alternate 12 to 17 days apart with perigee below 370000 km and apogee above; nodes alternate 12.5 to 15 days apart"
+    what: "sampled apsides alternate 12 to 17 days apart with perigee below 370000 km and apogee above; sampled nodes alternate 12.5 to 15 days apart"
     test: tests/moon_apsides.rs
 types: [f64]
