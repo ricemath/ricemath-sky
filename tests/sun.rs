@@ -35,7 +35,7 @@ fn distance_over_2024() {
             let jd = julian_day(2024, month, day).unwrap();
             let s: SunPosition = sun_position(jd).unwrap();
             assert!(
-                s.distance >= 0.983 && s.distance <= 1.017,
+                (0.983..=1.017).contains(&s.distance),
                 "month {month} day {day}: {}",
                 s.distance
             );
@@ -52,7 +52,10 @@ fn apparent_longitude_rises_about_one_degree_per_day() {
             let b = sun_position(julian_day(2024, month, day + 1.0).unwrap()).unwrap();
             let step = (b.apparent_longitude - a.apparent_longitude).rem_euclid(TAU);
             let deg = step * 180.0 / PI;
-            assert!(deg >= 0.95 && deg <= 1.02, "month {month} day {day}: {deg}");
+            assert!(
+                (0.95..=1.02).contains(&deg),
+                "month {month} day {day}: {deg}"
+            );
         }
     }
 }
