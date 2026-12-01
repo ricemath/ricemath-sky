@@ -6,3 +6,4 @@ I will run doctests, rustdoc link checks, and the declared project gate.
 Read the specs and implementations; added Usage and See also for the named 18 functions and changed their examples to root imports. Next: verify doctests and links.
 All 36 doctests passed. Reviewed error domains, clarified bright-limb argument order and sampled event date errors, and used lunar range properties in the example. Running the complete gate next.
 Gate has passed std tests, doctests, lint checks, and fixture/report checks; no_std tests are running. Structural audit confirms the 18 docs meet section order and Usage length. A baseline comparison was inconclusive because git output is truncated by the environment.
+Complete: tools/gate.sh ended with GATE GREEN, including std/no_std tests, all 36 doctests, rustdoc with warnings as errors, fixture/report checks, and the microcontroller build. Changes are rustdoc for the 18 named functions plus this required work record.
