@@ -42,6 +42,17 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 /// in seconds and at most `1e6` in magnitude. `latitude` is geodetic and in `[-pi/2, pi/2]`.
 /// `longitude` is east-positive and at most `2 pi` in magnitude.
 ///
+/// # Usage
+///
+/// Use this for the first lunar rise, upper transit and set in one UT1 day;
+/// use [`crate::rise_transit_set`] for a custom body or event altitude.
+/// `jd_ut1_start` is finite UT1 within 365250 days of J2000.0; sampled UT1 and TT
+/// must also stay in range. `delta_t` is finite `TT - UT1` seconds, `|delta_t| <= 1e6`.
+/// Geodetic `latitude` is finite radians in `[-pi/2, pi/2]`; east-positive
+/// `longitude` is finite radians with magnitude at most `2 pi`.
+/// Keep Julian days in `f64`. A missing event is `None`; two crossings within
+/// an hour can be missed, and set may precede rise in the selected day.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `"jd_ut1_start"` not finite or more than 365250
@@ -50,14 +61,15 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 /// `2 pi` in magnitude.
 ///
 /// [`Error::NoValue`] when the Moon state is not finite or its declination is above `pi/2` in
-/// magnitude. An error from [`crate::moon::moon_position`] is returned unchanged: a start
-/// near the end of the date range can give `"jd_tt"`.
+/// magnitude. A sampled time outside the model range returns [`Error::InvalidInput`]
+/// with `"jd_tt"` (TT position) or `"jd_ut1"` (UT1 sidereal time).
+/// Errors from [`crate::moon::moon_position`] propagate unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::moon_events::moon_rise_set;
-/// use ricemath_sky::time::julian_day;
+/// use ricemath_sky::moon_rise_set;
+/// use ricemath_sky::julian_day;
 /// let start = julian_day(2024, 1, 1.0).unwrap();
 /// let latitude = 51.48 * core::f64::consts::PI / 180.0;
 /// let events = moon_rise_set(start, 69.0, latitude, 0.0).unwrap();
@@ -65,6 +77,12 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 /// let hours = (events.transit.unwrap() - start) * 24.0;
 /// assert!(hours > 2.0 && hours < 6.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::moon_position`] gives the instantaneous geocentric lunar position;
+/// [`crate::rise_transit_set`] accepts a custom body and horizon definition;
+/// [`crate::sun_rise_set`] searches for solar events.
 pub fn moon_rise_set(
     jd_ut1_start: f64,
     delta_t: f64,

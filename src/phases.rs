@@ -80,18 +80,32 @@ pub struct MoonQuarter {
 /// The phase angle is `atan2(R sin(psi), Delta - R cos(psi))` and the fraction is
 /// `cos(i / 2)^2`, using distances in kilometres. `jd_tt` is a TT Julian day.
 ///
+/// # Usage
+///
+/// Use this for lunar phase geometry at an instant; use [`next_moon_quarter`]
+/// to find the time of a principal phase.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0.
+/// Elongation and phase angle are radians in `[0, pi]`; the fraction is in `[0, 1]`.
+/// Do not confuse elongation at Earth with phase angle at the Moon or supply UT1.
+/// Keep the Julian day in `f64`; rounding it through `f32` loses time resolution.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for `"jd_tt"` unless finite and within 365250 days
 /// of J2000.0. Errors from the position and illumination functions propagate unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::phases::moon_illumination;
+/// use ricemath_sky::moon_illumination;
 /// let m = moon_illumination(2_451_545.0).unwrap();
 /// assert!((0.0..=1.0).contains(&m.illuminated_fraction));
 /// ```
+///
+/// # See also
+///
+/// [`next_moon_quarter`] searches for the next principal phase;
+/// [`crate::phase_angle`] and [`crate::illuminated_fraction`] accept geometry directly.
 pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error> {
     check_jd("jd_tt", jd_tt)?;
     let s = sun_position(jd_tt)?;
@@ -127,20 +141,35 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0; the search must
 /// also stay within that range.
 ///
+/// # Usage
+///
+/// Use this for the next principal phase strictly after a TT instant; use
+/// [`moon_illumination`] for the lit fraction at a chosen instant.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0; the search
+/// may need up to ten more days within that range.
+/// A quarter is defined by apparent longitude difference, not an exact
+/// illuminated fraction. The returned Julian day is TT, not UT1.
+/// Keep Julian days in `f64` rather than rounding them through `f32`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for `"jd_tt"` if the start or a sampled time is
 /// outside the model range or non-finite. Position errors propagate unchanged.
 /// Returns [`Error::NoConvergence`] if no crossing is bracketed in ten days.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::phases::next_moon_quarter;
+/// use ricemath_sky::next_moon_quarter;
 /// let start = 2_451_545.0;
 /// let q = next_moon_quarter(start).unwrap();
 /// assert!(q.jd_tt > start && q.jd_tt - start < 8.0);
 /// ```
+///
+/// # See also
+///
+/// [`moon_illumination`] evaluates phase geometry without a time search;
+/// [`crate::ut1_from_tt`] converts the returned TT time with a supplied delta T.
 pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     check_jd("jd_tt", jd_tt)?;
     let q = longitude_difference(jd_tt)?;
