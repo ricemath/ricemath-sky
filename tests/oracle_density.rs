@@ -3,7 +3,7 @@ use std::process::Command;
 
 #[test]
 fn density_preserves_points_and_rejects_fixture_destinations() {
-    let script = r#"
+    let script = r##"
 import argparse
 import ast
 import pathlib
@@ -71,7 +71,7 @@ args = parse(["--date", "2026-12-01", "--density", "10", "--out", "target/dense"
 assert args.density == 10
 assert args.out == pathlib.Path("target/dense")
 assert parse(["--date", "2026-12-01"]).density == 1
-"#;
+"##;
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .output()
