@@ -18,6 +18,8 @@ exec(compile(ast.Module(body=nodes, type_ignores=[]), "density_helpers", "exec")
 grid = ns["dense_grid"]
 points = [0.0, 2.0, 5.0]
 assert grid(points) == points
+assert grid([]) == []
+assert grid([2.0]) == [2.0]
 ns["DENSITY"][0] = 10
 result = grid(points)
 assert result[:3] == points
@@ -26,6 +28,33 @@ assert all(0 <= x <= 5 for x in result)
 pairs = [(0.0, -2.0), (4.0, 2.0)]
 assert len(grid(pairs)) == 20
 assert grid(pairs)[:2] == pairs
+assert all(0 <= x <= 4 and -2 <= y <= 2 for x, y in grid(pairs))
+# Every sampling family must use the shared densification path.
+functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+def reaches_grid(name, visited=None):
+    visited = set() if visited is None else visited
+    if name in visited:
+        return False
+    visited.add(name)
+    if name == "dense_grid":
+        return True
+    calls = [n.func.id for n in ast.walk(functions[name])
+             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    return any(reaches_grid(call, visited) for call in calls if call in functions)
+for name in functions:
+    if name.startswith("gen_"):
+        assert reaches_grid(name), name
+header = functions["header"]
+import types
+ns.update(sys=types.SimpleNamespace(version_info=(3, 14, 4)),
+          mp=types.SimpleNamespace(__version__="1.3.0"),
+          np=types.SimpleNamespace(__version__="2.3.5"), VERSION="1.0", ROWS=[])
+exec(compile(ast.Module(body=[header], type_ignores=[]), "header", "exec"), ns)
+ns["DENSITY"][0] = 1
+normal = ns["header"]("2026-12-01")
+ns["DENSITY"][0] = 10
+assert ns["header"]("2026-12-01") == normal
+assert len([line for line in normal if "check:" in line]) == 2
 parse = ns["parse_args"]
 for options in (["--density", "0"], ["--density", "-1"], ["--density", "1.5"],
                 ["--density", "10"], ["--density", "10", "--out", "tests/fixtures"],
