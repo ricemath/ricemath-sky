@@ -70,5 +70,3 @@ else
 fi
 
 printf '\nGATE GREEN\n'
-
-# noqa
