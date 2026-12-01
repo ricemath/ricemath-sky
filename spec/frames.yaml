@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: frames
+module: frames
+status: implemented
+row: seed
+functions: [mean_obliquity, nutation, ecliptic_to_equatorial, equatorial_to_horizontal, greenwich_mean_sidereal_time, greenwich_apparent_sidereal_time, angular_separation]
+signatures: |
+  pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error>
+  pub fn nutation(jd_tt: f64) -> Result<Nutation, Error>
+  pub fn ecliptic_to_equatorial(longitude: f64, latitude: f64, obliquity: f64) -> Result<Equatorial, Error>
+  pub fn equatorial_to_horizontal(hour_angle: f64, declination: f64, latitude: f64) -> Result<Horizontal, Error>
+  pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error>
+  pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, Error>
+  pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f64, Error>
+summary: "the mean obliquity (IAU 1980), the four-term nutation, ecliptic to equatorial and equatorial to horizontal coordinates, the mean and apparent sidereal time (IAU 1982) and the angle between two directions"
+fixture: values.tsv mean_obliquity
+formula: "eps0 = 84381.448 - 46.8150 T - 0.00059 T^2 + 0.001813 T^3 arcsec; dpsi, deps four terms; rotations by atan2 of unit-vector parts; GMST = 280.46061837 + 360.98564736629 d + 0.000387933 T^2 - T^3 / 38710000 deg with 360 d split; GAST = GMST + dpsi cos(eps); separation by the atan2 (Vincenty) form"
+range_note: "dates within 365250 days of J2000.0; latitudes, declinations and obliquity in [-pi/2, pi/2]; other angles finite (else InvalidInput with the name); tol 1e-14 rad, plus 8 eps / cos(latitude-type output) for a right ascension or azimuth, plus the rounding of 0.9856 d for the sidereal time"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "The IAU 1980 obliquity polynomial (Lieske et al. 1977) and the IAU 1982 sidereal time (Aoki et al. 1982); written from memory; not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits of the stated forms; route S (generator only): rotation matrices of unit vectors, the chord form of the separation; agree to 1e-18 or better"
+    test: tests/frames.rs
+  - route: X
+    what: "numpy float64 of the textbook forms (tan and asin forms, acos separation, the unsplit sidereal time), the x column where it is within 1e-6"
+    test: tests/frames.rs
+  - route: P
+    what: "the rotation by -e is the inverse; meridian altitude pi/2 - |phi - d|; one solar day adds 2 pi 0.00273790935 to the sidereal time; the separation is symmetric and pi for opposite directions; the obliquity falls 46.8 arcsec per century"
+    test: tests/frames.rs
+types: [f64]

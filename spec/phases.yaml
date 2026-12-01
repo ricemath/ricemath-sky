@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: phases
+module: phases
+status: planned
+row: MOON-PHASES
+functions: [moon_illumination, next_moon_quarter]
+signatures: |
+  pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error>
+  pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error>
+summary: "the elongation, phase angle and illuminated fraction of the Moon at a time, and the next new Moon, first quarter, full Moon or last quarter"
+fixture: values.tsv moon_illumination
+formula: "elongation from the apparent longitudes and the latitude; phase angle and fraction of crate::illumination; the next quarter: the root of the apparent longitude difference minus k pi / 2 (day steps, then bisection to 2^-30 day)"
+range_note: "jd_tt within 365250 days of J2000.0 (else InvalidInput jd_tt); the search needs up to 10 days more within the range"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "Astronomy Engine (MIT; the source that the plan row ASTRO-1 names); not installed, no code or test data read or copied"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits of the stated method with the Sun and Moon of route O; route S (generator only): a secant solve agrees to 1e-15 day"
+    test: tests/phases.rs
+  - route: X
+    what: "no x values (the x column is '-')"
+    test: tests/phases.rs
+  - route: P
+    what: "the fraction is near 0 at a new Moon and near 1 at a full Moon; quarters follow in the order new, first, full, last; the next quarter is less than 8 days ahead; a synodic month is 29.27 to 29.83 days"
+    test: tests/phases.rs
+types: [f64]

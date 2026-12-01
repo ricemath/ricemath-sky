@@ -1,0 +1,286 @@
+//! Time: the Julian day of a calendar date and back, the difference `TT - UT1` (delta T) of
+//! the crate's rule, and the change between the time scales UT1 and TT.
+//!
+//! The calendar is the proleptic Gregorian calendar for every date (also before 1582 October
+//! 15) with astronomical year numbers (the year 0 is 1 BC, the year -1 is 2 BC). A Julian day
+//! counts days from -4713 November 24, 12 h (proleptic Gregorian). The time scale of a Julian
+//! day is the one of its argument name: `jd_ut1` is UT1 (Universal Time, the rotation of the
+//! Earth), `jd_tt` is TT (Terrestrial Time, the uniform time of the models).
+
+use crate::constants::{JD_CALENDAR_END, JD_CALENDAR_MIN, SECONDS_PER_DAY};
+use crate::error::{Error, check_delta_t, check_finite, invalid};
+
+/// A date of the proleptic Gregorian calendar with the time of day as the fraction of the
+/// day.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CalendarDate {
+    /// The astronomical year number (`-9999 ..= 9999`; 0 is 1 BC).
+    pub year: i32,
+    /// The month, `1 ..= 12`.
+    pub month: u32,
+    /// The day of the month with its fraction: `1.5` is the first day of the month at 12 h.
+    pub day: f64,
+}
+
+/// The days of a month of the proleptic Gregorian calendar.
+fn days_in_month(year: i32, month: i32) -> i32 {
+    match month {
+        2 => {
+            let leap =
+                year.rem_euclid(4) == 0 && (year.rem_euclid(100) != 0 || year.rem_euclid(400) == 0);
+            if leap { 29 } else { 28 }
+        }
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+
+/// The Julian day number (the day that starts at 12 h) of a date, exact integer arithmetic
+/// with floor division.
+fn day_number(year: i32, month: i32, day: i32) -> i32 {
+    let a = (14 - month).div_euclid(12);
+    let y = year + 4800 - a;
+    let m = month + 12 * a - 3;
+    day + (153 * m + 2).div_euclid(5) + 365 * y + y.div_euclid(4) - y.div_euclid(100)
+        + y.div_euclid(400)
+        - 32_045
+}
+
+/// The integer `n` with `n <= x < n + 1`, for an `x` in `[-2^29, 2^29)`, by bisection on the
+/// integers (no float-to-integer cast).
+fn floor_to_i32(x: f64) -> i32 {
+    let (mut lo, mut hi) = (-(1_i32 << 29), 1_i32 << 29);
+    while hi - lo > 1 {
+        let mid = lo + (hi - lo) / 2;
+        if f64::from(mid) <= x {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
+}
+
+/// The Julian day of a calendar date: `JD = JDN(year, month, floor(day)) - 1/2 + (day -
+/// floor(day))`, with the Julian day number `JDN` of the proleptic Gregorian calendar.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], checked in this order: `"year"` outside `-9999 ..= 9999`;
+/// `"month"` outside `1 ..= 12`; `"day"` not finite, below 1, or at or above the number of
+/// days of the month plus 1.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::time::julian_day;
+/// assert_eq!(julian_day(2000, 1, 1.5), Ok(2_451_545.0));
+/// assert_eq!(julian_day(-4713, 11, 24.5), Ok(0.0));
+/// ```
+pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
+    if !(-9999..=9999).contains(&year) {
+        return Err(invalid("year", "must be in -9999 ..= 9999"));
+    }
+    let month = match i32::try_from(month) {
+        Ok(m) if (1..=12).contains(&m) => m,
+        _ => return Err(invalid("month", "must be in 1 ..= 12")),
+    };
+    let last = f64::from(days_in_month(year, month));
+    if !(day.is_finite() && day >= 1.0 && day < last + 1.0) {
+        return Err(invalid(
+            "day",
+            "must be finite, at least 1 and below the days of the month plus 1",
+        ));
+    }
+    let whole = floor_to_i32(day);
+    let fraction = day - f64::from(whole);
+    Ok((f64::from(day_number(year, month, whole)) - 0.5) + fraction)
+}
+
+/// The calendar date of a Julian day: `z = floor(jd + 1/2)`, the fraction `jd + 1/2 - z`, and
+/// the inverse of the Julian day number by integer arithmetic with floor division.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"jd"`: not finite, or outside the years `-9999 ..= 9999`
+/// (`JD_CALENDAR_MIN <= jd < JD_CALENDAR_END` of [`crate::constants`]).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::time::calendar_date;
+/// let d = calendar_date(2_451_545.25).unwrap();
+/// assert_eq!((d.year, d.month, d.day), (2000, 1, 1.75));
+/// ```
+pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error> {
+    if !(jd.is_finite() && (JD_CALENDAR_MIN..JD_CALENDAR_END).contains(&jd)) {
+        return Err(invalid(
+            "jd",
+            "must be finite and in the years -9999 ..= 9999",
+        ));
+    }
+    let shifted = jd + 0.5;
+    let z = floor_to_i32(shifted);
+    let fraction = shifted - f64::from(z);
+    let a = z + 32_044;
+    let b = (4 * a + 3).div_euclid(146_097);
+    let c = a - (146_097 * b).div_euclid(4);
+    let d = (4 * c + 3).div_euclid(1461);
+    let e = c - (1461 * d).div_euclid(4);
+    let m = (5 * e + 2).div_euclid(153);
+    let day = e - (153 * m + 2).div_euclid(5) + 1;
+    let month = m + 3 - 12 * m.div_euclid(10);
+    let year = 100 * b + d - 4800 + m.div_euclid(10);
+    Ok(CalendarDate {
+        year,
+        month: month.unsigned_abs(),
+        day: f64::from(day) + fraction,
+    })
+}
+
+/// The polynomial segments of the delta-T rule: first year, end year (excluded), the year of
+/// `t = 0`, and the coefficients of `t^0, t^1, ...` in seconds.
+const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
+    (
+        1900.0,
+        1920.0,
+        1900.0,
+        &[-2.79, 1.494_119, -0.059_893_9, 0.006_196_6, -0.000_197],
+    ),
+    (
+        1920.0,
+        1941.0,
+        1920.0,
+        &[21.20, 0.844_93, -0.076_100, 0.002_093_6],
+    ),
+    (
+        1941.0,
+        1961.0,
+        1950.0,
+        &[29.07, 0.407, -1.0 / 233.0, 1.0 / 2547.0],
+    ),
+    (
+        1961.0,
+        1986.0,
+        1975.0,
+        &[45.45, 1.067, -1.0 / 260.0, -1.0 / 718.0],
+    ),
+    (
+        1986.0,
+        2005.0,
+        2000.0,
+        &[
+            63.86,
+            0.3345,
+            -0.060_374,
+            0.001_727_5,
+            0.000_651_814,
+            0.000_023_735_99,
+        ],
+    ),
+    (2005.0, 2050.0, 2000.0, &[62.92, 0.322_17, 0.005_589]),
+];
+
+/// The difference `TT - UT1` (delta T) in seconds at a decimal year, by the fixed rule of the
+/// crate (design point C5 of `PLAN.md`): polynomial segments from 1900 to 2050, then
+/// `-20 + 32 u^2 - 0.5628 (2150 - year)` to 2150, and the parabola `-20 + 32 u^2` with
+/// `u = (year - 1820) / 100` before 1900 and from 2150 on. The rule is continuous to 0.05 s
+/// at each join except at 1900 (a step of 3.27 s). It is an estimate: give your own delta T
+/// where a measured value is known.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"year"`: not finite or outside `[-9999, 9999]`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::time::delta_t;
+/// let dt = delta_t(2000.0).unwrap();
+/// assert!((dt - 63.86).abs() < 1e-12);
+/// ```
+pub fn delta_t(year: f64) -> Result<f64, Error> {
+    if !(year.is_finite() && (-9999.0..=9999.0).contains(&year)) {
+        return Err(invalid("year", "must be finite and in [-9999, 9999]"));
+    }
+    for (first, end, origin, coefficients) in SEGMENTS {
+        if (first..end).contains(&year) {
+            let t = year - origin;
+            return Ok(coefficients.iter().rev().fold(0.0, |acc, c| acc * t + c));
+        }
+    }
+    let u = (year - 1820.0) / 100.0;
+    let parabola = 32.0 * u * u - 20.0;
+    if (2050.0..2150.0).contains(&year) {
+        Ok(parabola + 0.5628 * (year - 2150.0))
+    } else {
+        Ok(parabola)
+    }
+}
+
+/// The TT Julian day of a UT1 Julian day: `jd_ut1 + delta_t / 86400`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `"jd_ut1"` not finite; `"delta_t"` (seconds) not finite or above
+/// `1e6` in magnitude.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::time::tt_from_ut1;
+/// assert_eq!(tt_from_ut1(2_451_545.0, 43_200.0), Ok(2_451_545.5));
+/// ```
+pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
+    check_finite("jd_ut1", jd_ut1)?;
+    check_delta_t("delta_t", delta_t)?;
+    Ok(jd_ut1 + delta_t / SECONDS_PER_DAY)
+}
+
+/// The UT1 Julian day of a TT Julian day: `jd_tt - delta_t / 86400`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `"jd_tt"` not finite; `"delta_t"` (seconds) not finite or above
+/// `1e6` in magnitude.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::time::ut1_from_tt;
+/// assert_eq!(ut1_from_tt(2_451_545.5, 43_200.0), Ok(2_451_545.0));
+/// ```
+pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
+    check_finite("jd_tt", jd_tt)?;
+    check_delta_t("delta_t", delta_t)?;
+    Ok(jd_tt - delta_t / SECONDS_PER_DAY)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{calendar_date, day_number, floor_to_i32, julian_day};
+
+    #[test]
+    fn floor_and_day_numbers() {
+        assert_eq!(floor_to_i32(-0.5), -1);
+        assert_eq!(floor_to_i32(2.0), 2);
+        assert_eq!(floor_to_i32(2_451_545.0), 2_451_545);
+        assert_eq!(day_number(2000, 1, 1), 2_451_545);
+        assert_eq!(day_number(-4713, 11, 24), 0);
+    }
+
+    #[test]
+    fn round_trip_of_some_dates() {
+        for (y, m, d) in [
+            (1582, 10, 15.25),
+            (-4713, 11, 24.0),
+            (9999, 12, 31.5),
+            (0, 2, 29.0),
+        ] {
+            let jd = julian_day(y, m, d).unwrap();
+            let c = calendar_date(jd).unwrap();
+            assert_eq!((c.year, c.month), (y, m));
+            assert!(libm::fabs(c.day - d) <= 1e-9);
+        }
+    }
+}

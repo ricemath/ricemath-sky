@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: parallax
+module: parallax
+status: planned
+row: TOPOCENTRIC-PARALLAX
+functions: [geocentric_observer, topocentric_equatorial]
+signatures: |
+  pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error>
+  pub fn topocentric_equatorial(right_ascension: f64, declination: f64, distance_km: f64, latitude: f64, height_m: f64, local_sidereal_time: f64) -> Result<Equatorial, Error>
+summary: "the geocentric position of an observer (rho sin phi', rho cos phi') and the topocentric right ascension and declination of a body at a known distance"
+fixture: values.tsv geocentric_observer
+formula: "u = atan2((1 - f) sin phi, cos phi); rho sin phi' = (1 - f) sin u + h sin phi; rho cos phi' = cos u + h cos phi; topocentric direction = body vector minus observer vector in the hour-angle frame"
+range_note: "latitude, declination in [-pi/2, pi/2]; height_m in [-1e4, 1e5]; distance_km >= 1e4; others finite (else InvalidInput with the name)"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits of the stated forms; route S (generator only): the ellipse point by the prime vertical radius, and the equatorial vector difference, agree to 1e-28"
+    test: tests/parallax.rs
+  - route: X
+    what: "no x values (the x column is '-')"
+    test: tests/parallax.rs
+  - route: P
+    what: "rho_sin^2 / (1 - f)^2 + rho_cos^2 = 1 at height 0; a body at a very large distance keeps its direction; the parallax moves a body away from the zenith; for the Moon the shift is at most about 1 degree"
+    test: tests/parallax.rs
+types: [f64]

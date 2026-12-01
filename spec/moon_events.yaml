@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: moon_events
+module: moon_events
+status: planned
+row: MOON-RISE-SET
+functions: [moon_rise_set]
+signatures: |
+  pub fn moon_rise_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<DayEvents, Error>
+summary: "moonrise, lunar upper transit and moonset within one day"
+fixture: values.tsv moon_rise_set
+formula: "rise_transit_set with the apparent Moon of crate::moon and the standard altitude 0.7275 parallax - 0.5667 degree"
+range_note: "as rise_transit_set; None on a day without the event"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "Astronomy Engine (MIT; the source that the plan row ASTRO-1 names); not installed, no code or test data read or copied"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits: the Moon of route O, the same samples and an Illinois solve; route S (generator only): a secant solve agrees to 1e-15 day"
+    test: tests/moon_events.rs
+  - route: X
+    what: "no x values (the x column is '-')"
+    test: tests/moon_events.rs
+  - route: P
+    what: "the transit of the next day is 0.8 to 1.0 h later; rise before transit before set when all three are in the day; some day of a month has no moonrise"
+    test: tests/moon_events.rs
+types: [f64]

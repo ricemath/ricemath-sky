@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: riseset
+module: riseset
+status: planned
+row: RISE-TRANSIT-SET-SEARCH
+functions: [rise_transit_set]
+signatures: |
+  pub fn rise_transit_set<F: Fn(f64) -> Result<BodyState, Error>>(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, body: F) -> Result<DayEvents, Error>
+summary: "the first rise, upper transit and set within one day of a body given by a function of time (hourly samples, then bisection to 2^-30 day)"
+fixture: values.tsv rise_transit_set
+formula: "hourly samples of g = altitude - standard altitude and of the hour angle H over [start, start + 1); sign changes bracket the events; bisection to a bracket of 2^-30 day"
+range_note: "jd_ut1_start within 365250 days of J2000.0; |delta_t| <= 1e6 s; latitude in [-pi/2, pi/2]; |longitude| <= 2 pi (else InvalidInput); a non-finite body state gives NoValue; no event gives None"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "Astronomy Engine (MIT; the source that the plan row ASTRO-1 names); not installed, no code or test data read or copied"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits: the same samples and an Illinois root solve; route S (generator only): a secant solve from another start agrees to 1e-15 day"
+    test: tests/riseset.rs
+  - route: X
+    what: "numpy float64 of the closed-form hour angle of a fixed object (cos H0 = (sin h0 - sin phi sin d) / (cos phi cos d)) and Newton steps on the sidereal time, the x column"
+    test: tests/riseset.rs
+  - route: P
+    what: "a fixed object on the equator seen from the equator is up for half of a sidereal day; transit is between rise and set; a circumpolar object has no rise and no set; the events of the next day come 1 / 1.0027379 day later"
+    test: tests/riseset.rs
+types: [f64]
