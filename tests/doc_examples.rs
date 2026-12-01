@@ -46,26 +46,78 @@ fn readme_sunrise_block_1() {
 #[test]
 fn guides_match_runnable_examples() {
     let tests = include_str!("doc_examples.rs");
-    for page in [
-        include_str!("../docs/guide/gregorian-date-julian-day-and-time-scales.md"),
-        include_str!("../docs/guide/celestial-coordinates-and-sidereal-time.md"),
-        include_str!("../docs/guide/sun-and-moon-positions.md"),
-        include_str!("../docs/guide/topocentric-parallax-and-atmospheric-refraction.md"),
-    ] {
-        let name = page
-            .split('`')
-            .find(|text| text.ends_with("_block_1"))
-            .unwrap();
-        let (_, example) = page.split_once("```rust\n").unwrap();
-        let (body, _) = example.split_once("```").unwrap();
-        let test = tests.split_once(&format!("fn {name}() {{\n")).unwrap().1;
-        let test_body = test.split_once("\n}").unwrap().0;
-        let unindented = test_body
-            .lines()
-            .map(|line| line.strip_prefix("    ").unwrap_or(line))
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert_eq!(body.trim_end(), unindented, "{name}: example drift");
+    for path in documentation_pages() {
+        let page = std::fs::read_to_string(&path).unwrap();
+        let stem = path.file_stem().unwrap().to_str().unwrap();
+        let prefix = if stem == "README" {
+            "readme_sunrise".to_owned()
+        } else {
+            stem.replace('-', "_")
+        };
+        for (index, example) in page.split("```rust\n").skip(1).enumerate() {
+            let name = format!("{prefix}_block_{}", index + 1);
+            let (body, _) = example.split_once("```").unwrap();
+            let test = tests.split_once(&format!("fn {name}() {{\n")).unwrap().1;
+            let test_body = test.split_once("\n}").unwrap().0;
+            let unindented = test_body
+                .lines()
+                .map(|line| line.strip_prefix("    ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_eq!(body.trim_end(), unindented, "{name}: example drift");
+        }
+    }
+}
+
+fn documentation_pages() -> Vec<std::path::PathBuf> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    pages
+}
+
+/// Given README task groups, when browsing the index, then every group has a linked page and question map.
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    for link in readme.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(target).is_file(), "{target}");
+        if target != "index.md" {
+            assert!(index.contains(&format!("]({target})")), "{target}");
+        }
+    }
+}
+
+/// Given README and guide links, when resolving relative paths, then every target exists in the repository.
+#[test]
+fn documentation_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .canonicalize()
+        .unwrap();
+    for path in documentation_pages() {
+        let page = std::fs::read_to_string(&path).unwrap();
+        for link in page.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let file = target.split('#').next().unwrap();
+            let resolved = if file.is_empty() {
+                path.clone()
+            } else {
+                path.parent().unwrap().join(file)
+            };
+            let resolved = resolved.canonicalize().unwrap_or_else(|error| {
+                panic!("{}: {target}: {error}", path.display());
+            });
+            assert!(resolved.starts_with(&root), "{target}: outside repository");
+        }
     }
 }
 
