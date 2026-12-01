@@ -29,10 +29,8 @@ fn replay_rise_transit_set() {
     assert_eq!(counts(r), (96, 24, 20));
 }
 
-/// A fixed equatorial body that is below the horizon at `start` (hour angle 2.5 rad).
-fn equator_day(start: f64) -> DayEvents {
-    let sidereal = greenwich_apparent_sidereal_time(start, start).unwrap();
-    let right_ascension = sidereal - 2.5;
+/// Events of one fixed equatorial body (declination 0, standard altitude 0).
+fn equator_day(start: f64, right_ascension: f64) -> DayEvents {
     rise_transit_set(start, 0.0, 0.0, 0.0, move |_| {
         Ok(BodyState {
             right_ascension,
@@ -43,11 +41,17 @@ fn equator_day(start: f64) -> DayEvents {
     .unwrap()
 }
 
+/// Right ascension that puts the hour angle at 2.5 rad at `start` (the body is down).
+fn ra_down_at(start: f64) -> f64 {
+    greenwich_apparent_sidereal_time(start, start).unwrap() - 2.5
+}
+
 /// Route P: on the equator, declination 0 and standard altitude 0, the body is up for half
 /// of a sidereal day.
 #[test]
 fn equator_is_up_for_half_a_sidereal_day() {
-    let events = equator_day(2_451_545.0);
+    let start = 2_451_545.0;
+    let events = equator_day(start, ra_down_at(start));
     let rise = events.rise.expect("rise");
     let set = events.set.expect("set");
     let half = 0.5 / 1.002_737_909_35;
@@ -58,7 +62,8 @@ fn equator_is_up_for_half_a_sidereal_day() {
 /// Route P: the upper transit of one pass falls between the rise and the set.
 #[test]
 fn transit_is_between_rise_and_set() {
-    let events = equator_day(2_451_545.0);
+    let start = 2_451_545.0;
+    let events = equator_day(start, ra_down_at(start));
     let rise = events.rise.expect("rise");
     let transit = events.transit.expect("transit");
     let set = events.set.expect("set");
@@ -85,8 +90,9 @@ fn circumpolar_has_transit_only() {
 #[test]
 fn next_day_comes_one_sidereal_day_later() {
     let start = 2_451_545.0;
-    let today = equator_day(start);
-    let tomorrow = equator_day(start + 1.0);
+    let right_ascension = ra_down_at(start);
+    let today = equator_day(start, right_ascension);
+    let tomorrow = equator_day(start + 1.0, right_ascension);
     let gap = tomorrow.rise.expect("rise") - today.rise.expect("rise");
     assert!((gap - 0.997_27).abs() < 1e-6, "{gap}");
 }
