@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_precession.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
 # file: precession and galactic rows; 544 rows; route O: mpmath at 40 digits; route S: the inverse rotation; route X: numpy float64 rotation matrices
-# columns: function variant a1 .. a4 (a5 .. a7 are '-'); error: '-', or InvalidInput:<name>; o: the oracle value rounded to float64; o_dec: 30 digits
-# route O check: |y - o| <= tol; period tau: the difference is first reduced to (-pi, pi]; tol = 1e-13 plus 16 eps / cos(latitude) for a longitude (PLAN.md design point C9)
+# columns: function variant a1 .. a4 (a5 .. a7 are '-'); error: '-' or InvalidInput:<name>; o: the oracle value rounded to float64; o_dec: 30 digits
+# route O check: |y - o| <= tol; period tau: the difference is first reduced to (-pi, pi]; tol = 1e-13 plus 16 eps / cos(latitude) for a longitude (PLAN.md C9)
 # route X check (rows with an x value): |y - x| <= tol + |x - o|
 function	variant	a1	a2	a3	a4	a5	a6	a7	error	o	o_dec	tol	period	x
 precess_equatorial	right_ascension	0.0	1.5707963267948966	2122820.0	2415020.0	-	-	-	-	3.230936270580486	3.23093627058048579253567461739	1.4571141609169907e-13	tau	3.2309362705804854
