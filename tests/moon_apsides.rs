@@ -12,8 +12,23 @@ fn replay_moon_events() {
             continue;
         }
         let fields: Vec<_> = line.split('\t').collect();
-        let [function, variant, start, _, _, _, _, _, _, error, oracle, _, tol, _, x] =
-            fields.as_slice()
+        let [
+            function,
+            variant,
+            start,
+            _,
+            _,
+            _,
+            _,
+            _,
+            _,
+            error,
+            oracle,
+            _,
+            tol,
+            _,
+            x,
+        ] = fields.as_slice()
         else {
             panic!("bad fixture row: {line}");
         };
@@ -41,7 +56,10 @@ fn replay_moon_events() {
             values += 1;
         } else {
             assert_eq!(*error, "InvalidInput:jd_tt");
-            assert!(matches!(result, Err(Error::InvalidInput { name: "jd_tt", .. })));
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "jd_tt", .. })
+            ));
             errors += 1;
         }
     }
