@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: parallax
 module: parallax
-status: planned
+status: implemented
 row: TOPOCENTRIC-PARALLAX
 functions: [geocentric_observer, topocentric_equatorial]
 signatures: |
