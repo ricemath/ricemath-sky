@@ -7,17 +7,18 @@ fn density_preserves_points_and_rejects_fixture_destinations() {
 import argparse
 import ast
 import pathlib
+from itertools import pairwise
 source = pathlib.Path("tools/oracle/gen_fixtures.py").read_text()
 tree = ast.parse(source)
 names = {"dense_grid", "parse_args"}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 assert len(nodes) == 2, "density helpers must exist"
-ns = dict(argparse=argparse, pathlib=pathlib, FIX=pathlib.Path("tests/fixtures").resolve(), DENSITY=1)
+ns = dict(argparse=argparse, pathlib=pathlib, FIX=pathlib.Path("tests/fixtures").resolve(), DENSITY=[1], pairwise=pairwise)
 exec(compile(ast.Module(body=nodes, type_ignores=[]), "density_helpers", "exec"), ns)
 grid = ns["dense_grid"]
 points = [0.0, 2.0, 5.0]
 assert grid(points) == points
-ns["DENSITY"] = 10
+ns["DENSITY"][0] = 10
 result = grid(points)
 assert result[:3] == points
 assert len(result) == len(set(result)) == 30
@@ -44,5 +45,9 @@ assert parse(["--date", "2026-12-01"]).density == 1
         .args(["-I", "-c", script])
         .output()
         .expect("python3 is required by the repository gate");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
