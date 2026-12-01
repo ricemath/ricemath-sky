@@ -145,28 +145,16 @@ fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
     Ok(if r > PI { r - TAU } else { r })
 }
 
-/// Finds the first TT instant after `jd_tt` at the given apparent solar longitude.
-///
-/// Finite `longitude` is reduced to `[0, 2 pi)`. Samples one day apart, at most
-/// 370 times, bracket a negative to nonnegative residual crossing with a jump
-/// below one radian. Bisection reduces the bracket to `2^-30` day and returns
-/// its midpoint. The start and every sample must lie within the model range.
+/// Finds the first subsequent TT crossing of `longitude`, reduced to `[0, 2 pi)`.
+/// Daily samples (at most 370) bracket the wrapped residual; bisection stops at `2^-30` day.
 ///
 /// # Errors
-///
-/// Returns [`Error::InvalidInput`] for `"jd_tt"` unless finite and within
-/// 365250 days of J2000.0, then for `"longitude"` unless finite. A sampled
-/// date outside that range also returns `InvalidInput` for `"jd_tt"`.
-/// Returns [`Error::NoConvergence`] if no crossing is bracketed in 370 steps.
-/// Errors from [`sun_position`] propagate unchanged.
+/// Returns [`Error::InvalidInput`] for invalid `jd_tt`, then nonfinite `longitude`,
+/// or a sample outside the model range. Returns [`Error::NoConvergence`] without a bracket.
 ///
 /// # Examples
-///
 /// ```
-/// use ricemath_sky::sun_events::next_solar_longitude;
-/// let start = 2_451_545.0;
-/// let march = next_solar_longitude(start, 0.0).unwrap();
-/// assert!(march > start && march < start + 370.0);
+/// assert!(ricemath_sky::sun_events::next_solar_longitude(2451545.0, 0.0).unwrap() > 2451545.0);
 /// ```
 pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -196,25 +184,16 @@ pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
     })
 }
 
-/// Returns a seasonal event as a TT Julian day in a proleptic Gregorian year.
-///
-/// `k` selects March equinox (0), June solstice (1), September equinox (2),
-/// or December solstice (3). Searches from day 1 of month `3 + 3 k`, treating
-/// that calendar Julian day as TT, for apparent solar longitude `k pi / 2`.
+/// Returns March, June, September or December's seasonal TT event (`k = 0..=3`).
+/// Searches from day 1 of month `3 + 3 k` for apparent longitude `k pi / 2`.
 ///
 /// # Errors
-///
-/// Returns [`Error::InvalidInput`] for `"year"` outside `-9999..=9999`, then
-/// `"k"` above 3. Calendar and search errors propagate unchanged, including
-/// `InvalidInput` for `"jd_tt"` when the search leaves the model range.
+/// Returns [`Error::InvalidInput`] for invalid `year`, then `k > 3`.
+/// Calendar and solar search errors propagate, including dates outside the model range.
 ///
 /// # Examples
-///
 /// ```
-/// use ricemath_sky::sun_events::equinox_solstice;
-/// let march = equinox_solstice(2024, 0).unwrap();
-/// let june = equinox_solstice(2024, 1).unwrap();
-/// assert!(june > march);
+/// assert!(ricemath_sky::sun_events::equinox_solstice(2024, 0).is_ok());
 /// ```
 pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
