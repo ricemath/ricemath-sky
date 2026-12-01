@@ -286,3 +286,153 @@ pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f6
     let num = libm::hypot(c2 * sa, c1 * s2 - s1 * c2 * ca);
     Ok(libm::atan2(num, s1 * s2 + c1 * c2 * ca))
 }
+
+/// A galactic direction: longitude in `[0, 2 pi)` and latitude, radians (IAU 1958 system).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Galactic {
+    /// The galactic longitude, radians in `[0, 2 pi)`.
+    pub longitude: f64,
+    /// The galactic latitude, radians in `[-pi/2, pi/2]`.
+    pub latitude: f64,
+}
+
+/// The right ascension of the north galactic pole at J2000.0, degrees.
+const GALACTIC_POLE_RA_DEG: f64 = 192.859_48;
+/// The declination of the north galactic pole at J2000.0, degrees.
+const GALACTIC_POLE_DEC_DEG: f64 = 27.128_25;
+/// The galactic longitude of the north celestial pole, degrees.
+const GALACTIC_NCP_LONGITUDE_DEG: f64 = 122.931_92;
+
+/// The equatorial direction at the epoch `jd_tt_to` of the direction `(right_ascension,
+/// declination)` at the epoch `jd_tt_from`, radians: the IAU 1976 precession. With `T` the
+/// Julian centuries of TT from J2000.0 to the start epoch and `t` the centuries from the start
+/// to the end epoch, the angles in arcseconds are
+///
+/// ```text
+/// zeta  = (2306.2181 + 1.39656 T - 0.000139 T^2) t + (0.30188 - 0.000344 T) t^2 + 0.017998 t^3
+/// z     = (2306.2181 + 1.39656 T - 0.000139 T^2) t + (1.09468 + 0.000066 T) t^2 + 0.018203 t^3
+/// theta = (2004.3109 - 0.85330 T - 0.000217 T^2) t - (0.42665 + 0.000217 T) t^2 - 0.041833 t^3
+/// ```
+///
+/// and the unit vector is rotated by `R3(-z) R2(theta) R3(-zeta)`. The declination is
+/// `atan2(z, hypot(x, y))`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"right_ascension"` not finite; `"declination"` not
+/// finite or `|declination| > pi/2`; `"jd_tt_from"`, then `"jd_tt_to"`: not finite or more than
+/// 365250 days from J2000.0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::frames::precess_equatorial;
+/// let q = precess_equatorial(1.0, 0.5, 2_451_545.0, 2_451_545.0).unwrap();
+/// assert_eq!((q.right_ascension, q.declination), (1.0, 0.5));
+/// ```
+pub fn precess_equatorial(
+    right_ascension: f64,
+    declination: f64,
+    jd_tt_from: f64,
+    jd_tt_to: f64,
+) -> Result<Equatorial, Error> {
+    check_finite("right_ascension", right_ascension)?;
+    check_latitude("declination", declination)?;
+    check_jd("jd_tt_from", jd_tt_from)?;
+    check_jd("jd_tt_to", jd_tt_to)?;
+    let t0 = centuries(jd_tt_from);
+    let t = centuries(jd_tt_to) - t0;
+    let base = (-0.000_139 * t0 + 1.396_56) * t0 + 2_306.218_1;
+    let zeta = (((0.017_998 * t + (0.301_88 - 0.000_344 * t0)) * t) + base) * t * ARCSEC;
+    let z = (((0.018_203 * t + (1.094_68 + 0.000_066 * t0)) * t) + base) * t * ARCSEC;
+    let theta_base = (-0.000_217 * t0 - 0.853_30) * t0 + 2_004.310_9;
+    let theta = (((-0.041_833 * t - (0.426_65 + 0.000_217 * t0)) * t) + theta_base) * t * ARCSEC;
+    let (sd, cd) = (libm::sin(declination), libm::cos(declination));
+    let a = right_ascension + zeta;
+    let (x1, y1, z1) = (cd * libm::cos(a), cd * libm::sin(a), sd);
+    let (st, ct) = (libm::sin(theta), libm::cos(theta));
+    let (x2, z2) = (ct * x1 - st * z1, st * x1 + ct * z1);
+    let (sz, cz) = (libm::sin(z), libm::cos(z));
+    let x3 = cz * x2 - sz * y1;
+    let y3 = sz * x2 + cz * y1;
+    Ok(Equatorial {
+        right_ascension: wrap_tau(libm::atan2(y3, x3)),
+        declination: libm::atan2(z2, libm::hypot(x3, y3)),
+    })
+}
+
+/// The galactic direction of a J2000.0 equatorial direction, radians. The north galactic pole
+/// is at right ascension 192.85948 degrees, declination 27.12825 degrees, and the north
+/// celestial pole is at galactic longitude 122.93192 degrees (IAU 1958 system). With `ap`, `dp`
+/// the pole and `d_a = a - ap`:
+///
+/// ```text
+/// sin(b) = sin(d) sin(dp) + cos(d) cos(dp) cos(d_a)
+/// l = 122.93192 deg - atan2(cos(d) sin(d_a), sin(d) cos(dp) - cos(d) sin(dp) cos(d_a))
+/// ```
+///
+/// computed on unit vectors, with `b = atan2(z, hypot(x, y))`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"right_ascension"` not finite; `"declination"` not
+/// finite or `|declination| > pi/2`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::frames::equatorial_to_galactic;
+/// let g = equatorial_to_galactic(192.859_48_f64.to_radians(), 27.128_25_f64.to_radians()).unwrap();
+/// assert!((g.latitude - core::f64::consts::FRAC_PI_2).abs() < 1e-14);
+/// ```
+pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<Galactic, Error> {
+    check_finite("right_ascension", right_ascension)?;
+    check_latitude("declination", declination)?;
+    let ap = deg_to_rad(GALACTIC_POLE_RA_DEG);
+    let dp = deg_to_rad(GALACTIC_POLE_DEC_DEG);
+    let (sd, cd) = (libm::sin(declination), libm::cos(declination));
+    let da = right_ascension - ap;
+    let (x1, y1, z1) = (cd * libm::cos(da), cd * libm::sin(da), sd);
+    let (sp, cp) = (libm::sin(dp), libm::cos(dp));
+    let x2 = x1 * sp - z1 * cp;
+    let z2 = x1 * cp + z1 * sp;
+    Ok(Galactic {
+        longitude: wrap_tau(deg_to_rad(GALACTIC_NCP_LONGITUDE_DEG) - libm::atan2(y1, -x2)),
+        latitude: libm::atan2(z2, libm::hypot(x2, y1)),
+    })
+}
+
+/// The J2000.0 equatorial direction of a galactic direction, radians: the inverse of
+/// [`equatorial_to_galactic`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"longitude"` not finite; `"latitude"` not finite or
+/// `|latitude| > pi/2`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::frames::galactic_to_equatorial;
+/// let q = galactic_to_equatorial(0.0, core::f64::consts::FRAC_PI_2).unwrap();
+/// assert!((q.declination - 27.128_25_f64.to_radians()).abs() < 1e-14);
+/// ```
+pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatorial, Error> {
+    check_finite("longitude", longitude)?;
+    check_latitude("latitude", latitude)?;
+    let ap = deg_to_rad(GALACTIC_POLE_RA_DEG);
+    let dp = deg_to_rad(GALACTIC_POLE_DEC_DEG);
+    let phi = deg_to_rad(GALACTIC_NCP_LONGITUDE_DEG) - longitude;
+    let (sb, cb) = (libm::sin(latitude), libm::cos(latitude));
+    let (x2, y2, z2) = (-cb * libm::cos(phi), cb * libm::sin(phi), sb);
+    let (sp, cp) = (libm::sin(dp), libm::cos(dp));
+    let x1 = x2 * sp + z2 * cp;
+    let z1 = z2 * sp - x2 * cp;
+    let (sa, ca) = (libm::sin(ap), libm::cos(ap));
+    let x = x1 * ca - y2 * sa;
+    let y = x1 * sa + y2 * ca;
+    Ok(Equatorial {
+        right_ascension: wrap_tau(libm::atan2(y, x)),
+        declination: libm::atan2(z1, libm::hypot(x, y)),
+    })
+}
