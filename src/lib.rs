@@ -14,9 +14,21 @@
 //! `jd_ut1` is UT1), delta T in seconds, distances in kilometres (the Moon, the observer) or
 //! astronomical units (the Sun). Longitudes are positive to the east.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. Today
-//! the modules [`time`], [`frames`] and [`constants`] are written. Each other module holds the
-//! description of the functions that a row writes.
+//! All model functions and result types are available both in their modules and at the crate root.
+//!
+//! ```
+//! use ricemath_sky::{
+//!     sun_position, moon_position, geocentric_observer, topocentric_equatorial,
+//!     refraction_from_apparent, refraction_from_true, rise_transit_set, phase_angle,
+//!     illuminated_fraction, bright_limb_angle, sun_rise_set, twilight, moon_rise_set,
+//!     moon_illumination, next_moon_quarter, SunPosition, MoonPosition, ObserverPosition,
+//!     BodyState, DayEvents, Twilight, Quarter, MoonIllumination, MoonQuarter,
+//! };
+//! let sun: SunPosition = sun_position(2_451_545.0)?;
+//! let moon: MoonPosition = moon_position(2_451_545.0)?;
+//! assert!(sun.distance > 0.0 && moon.distance > 0.0);
+//! # Ok::<(), ricemath_sky::Error>(())
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -52,12 +64,20 @@ pub use error::Error;
 pub use frames::{Equatorial, Horizontal, Nutation};
 pub use time::CalendarDate;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level functions and result types.
 pub use frames::{
     angular_separation, ecliptic_to_equatorial, equatorial_to_horizontal,
     greenwich_apparent_sidereal_time, greenwich_mean_sidereal_time, mean_obliquity, nutation,
 };
+pub use illumination::{bright_limb_angle, illuminated_fraction, phase_angle};
+pub use moon::{MoonPosition, moon_position};
+pub use moon_events::moon_rise_set;
+pub use parallax::{ObserverPosition, geocentric_observer, topocentric_equatorial};
+pub use phases::{MoonIllumination, MoonQuarter, Quarter, moon_illumination, next_moon_quarter};
+pub use refraction::{refraction_from_apparent, refraction_from_true};
+pub use riseset::{BodyState, DayEvents, rise_transit_set};
+pub use sun::{SunPosition, sun_position};
+pub use sun_events::{Twilight, sun_rise_set, twilight};
 pub use time::{calendar_date, delta_t, julian_day, tt_from_ut1, ut1_from_tt};
 
 /// The crate version, from `Cargo.toml`.
