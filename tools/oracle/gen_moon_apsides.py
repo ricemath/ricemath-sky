@@ -9,7 +9,7 @@ import argparse
 import importlib.util
 import pathlib
 import platform
-from typing import Any
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
@@ -19,12 +19,13 @@ LOW, HIGH = 2451545 - 365250, 2451545 + 365250
 H = mp.mpf(1) / 128
 
 
-def load_formulas() -> Any:  # noqa-free dynamic oracle module
+def load_formulas() -> ModuleType:
     """Load the existing model without modifying its sources."""
     spec = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name(
         "formulas.py"))
     if spec is None or spec.loader is None:
-        raise RuntimeError("cannot load formulas.py")
+        message = "cannot load formulas.py"
+        raise RuntimeError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -36,7 +37,8 @@ FM = load_formulas()
 def position(t: mp.mpf, field: str) -> mp.mpf:
     """Evaluate one field of the high precision model within its range."""
     if not LOW <= t <= HIGH:
-        raise ValueError("sample outside model range")
+        message = "sample outside model range"
+        raise ValueError(message)
     return FM.moon_o(t)[field]
 
 
@@ -73,7 +75,8 @@ def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf, mp.mpf]:
             assert bias < (mp.mpf("0.00002") if apsis else mp.mpf("1e-9"))
             return root, rising, slope, bias
         a, ga = b, gb
-    raise RuntimeError("no lunar event bracketed")
+    message = "no lunar event bracketed"
+    raise RuntimeError(message)
 
 
 def row(function: str, variant: str, start: float, value: mp.mpf | None,
@@ -115,11 +118,11 @@ def main() -> None:
             invalid.append(float(LOW))
         lines.extend(row(function, "jd_tt", start, None, mp.mpf(0)) for start in invalid)
     header = [
-        f"# generator: tools/oracle/gen_moon_apsides.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; precision 40 digits",
+        (f"# generator: tools/oracle/gen_moon_apsides.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; date {args.date}; precision 40 digits"),
         "# route O: stated scans and bisection; |y - o| <= tol; x '-' (no route X values)",
         "# bounds: time 1e-8 + 1e-11 / |g'| day; distance 1e-6 km; flags exact",
-        "# route S: findroot of exact distance derivative or latitude; apsis O(h^2) bias <= 2e-5 day",
+        "# route S: exact distance derivative or latitude findroot; apsis O(h^2) bias <= 2e-5 day",
         f"# maximum route O/S time difference (day): {mp.nstr(max(biases), 12)}",
         "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\to_dec\ttol\tperiod\tx",
     ]
