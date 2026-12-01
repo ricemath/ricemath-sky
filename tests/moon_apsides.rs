@@ -75,7 +75,10 @@ fn apsides_alternate() {
         for _ in 0..12 {
             let next = next_moon_apsis(previous.jd_tt + 0.001).unwrap();
             assert_ne!(previous.perigee, next.perigee);
-            assert!((12.0..17.0).contains(&(next.jd_tt - previous.jd_tt)));
+            assert!(
+                (12.0..17.0).contains(&(next.jd_tt - previous.jd_tt)),
+                "{previous:?} -> {next:?}"
+            );
             assert_eq!(next.perigee, next.distance < 370_000.0);
             previous = next;
         }
@@ -90,7 +93,10 @@ fn nodes_alternate() {
         for _ in 0..12 {
             let next = next_moon_node(previous.jd_tt + 0.001).unwrap();
             assert_ne!(previous.ascending, next.ascending);
-            assert!((12.5..15.0).contains(&(next.jd_tt - previous.jd_tt)));
+            assert!(
+                (12.5..15.0).contains(&(next.jd_tt - previous.jd_tt)),
+                "{previous:?} -> {next:?}"
+            );
             previous = next;
         }
     }
