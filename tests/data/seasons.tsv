@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_seasons.py 1.0; python 3.13.16; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
+# generator: tools/oracle/gen_seasons.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
 # route O: 40 digits, daily brackets, Illinois; route S: secant from another start
 # tol: 1e-8 day (C9 quarters); |y-o| <= tol; X: |y-x| <= tol + |x-o|
 function	variant	a1	a2	a3	a4	a5	a6	a7	error	o	o_dec	tol	period	x
