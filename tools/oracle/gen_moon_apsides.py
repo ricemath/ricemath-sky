@@ -9,10 +9,13 @@ import argparse
 import importlib.util
 import pathlib
 import platform
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
