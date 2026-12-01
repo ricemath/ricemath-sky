@@ -1,4 +1,4 @@
-//! Runnable README examples and coverage of the root function index.
+//! Runnable README and guide examples, with coverage of their documented contracts.
 
 /// Given root exports, when the README is read, then every function has an index row.
 #[test]
@@ -40,4 +40,130 @@ fn readme_sunrise_block_1() {
     assert!(start <= sunrise && sunrise < noon);
     assert!(noon < sunset && sunset <= start + 1.0);
     // Each event is a UT1 Julian day; an absent event is None.
+}
+
+/// Given guide blocks, when compared with runnable tests, then their bodies match exactly.
+#[test]
+fn guides_match_runnable_examples() {
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        include_str!("../docs/guide/gregorian-date-julian-day-and-time-scales.md"),
+        include_str!("../docs/guide/celestial-coordinates-and-sidereal-time.md"),
+        include_str!("../docs/guide/sun-and-moon-positions.md"),
+        include_str!("../docs/guide/topocentric-parallax-and-atmospheric-refraction.md"),
+    ] {
+        let name = page
+            .split('`')
+            .find(|text| text.ends_with("_block_1"))
+            .unwrap();
+        let (_, example) = page.split_once("```rust\n").unwrap();
+        let (body, _) = example.split_once("```").unwrap();
+        let test = tests.split_once(&format!("fn {name}() {{\n")).unwrap().1;
+        let test_body = test.split_once("\n}").unwrap().0;
+        let unindented = test_body
+            .lines()
+            .map(|line| line.strip_prefix("    ").unwrap_or(line))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(body.trim_end(), unindented, "{name}: example drift");
+    }
+}
+
+/// Given valid guide inputs, when the example runs, then its results satisfy the assertions.
+#[test]
+fn celestial_coordinates_and_sidereal_time_block_1() {
+    use ricemath_sky::{
+        angular_separation, ecliptic_to_equatorial, equatorial_to_horizontal,
+        greenwich_mean_sidereal_time, julian_day, mean_obliquity, tt_from_ut1,
+    };
+    use std::io::Write;
+    let jd_ut1 = julian_day(2000, 1, 1.5).unwrap(); // UT1 days
+    let jd_tt = tt_from_ut1(jd_ut1, 63.86).unwrap(); // delta T in seconds
+    let q = ecliptic_to_equatorial(0.0, 0.0, mean_obliquity(jd_tt).unwrap()).unwrap();
+    let east_longitude = 0.0; // radians, Greenwich
+    let lst = greenwich_mean_sidereal_time(jd_ut1).unwrap() + east_longitude;
+    let hour_angle = lst - q.right_ascension;
+    let latitude = 51.48_f64.to_radians();
+    let h = equatorial_to_horizontal(hour_angle, q.declination, latitude).unwrap();
+    let (ra, dec) = (q.right_ascension, q.declination);
+    assert!(angular_separation(ra, dec, ra, dec).unwrap().abs() <= f64::EPSILON);
+    assert!((0.0..core::f64::consts::TAU).contains(&h.azimuth));
+    writeln!(std::io::stdout(), "horizontal={h:?} (radians)").unwrap();
+}
+
+/// Given valid guide inputs, when the example runs, then its results satisfy the assertions.
+#[test]
+fn gregorian_date_julian_day_and_time_scales_block_1() {
+    use ricemath_sky::{calendar_date, delta_t, julian_day, tt_from_ut1, ut1_from_tt};
+    use std::io::Write;
+    let jd_ut1 = julian_day(2000, 1, 1.5).unwrap(); // UT1, January 1 at noon
+    let offset_s = delta_t(2000.0).unwrap(); // decimal year -> TT - UT1, seconds
+    let jd_tt = tt_from_ut1(jd_ut1, offset_s).unwrap();
+    let date = calendar_date(ut1_from_tt(jd_tt, offset_s).unwrap()).unwrap();
+    assert_eq!((date.year, date.month), (2000, 1));
+    assert!((date.day - 1.5).abs() <= f64::EPSILON);
+    assert!(jd_tt > jd_ut1);
+    assert!(julian_day(1900, 2, 29.0).is_err()); // not a Gregorian leap year
+    writeln!(
+        std::io::stdout(),
+        "UT1={jd_ut1} d; TT={jd_tt} d; date={date:?}"
+    )
+    .unwrap();
+}
+
+/// Given valid guide inputs, when the example runs, then its results satisfy the assertions.
+#[test]
+fn sun_and_moon_positions_block_1() {
+    use ricemath_sky::{julian_day, moon_position, sun_position};
+    use std::io::Write;
+    let jd_tt = julian_day(2000, 1, 1.5).unwrap(); // calendar date already in TT
+    let sun = sun_position(jd_tt).unwrap();
+    let moon = moon_position(jd_tt).unwrap();
+    assert!((0.983..=1.017).contains(&sun.distance));
+    assert!((356_000.0..=407_000.0).contains(&moon.distance));
+    assert!(sun_position(f64::NAN).is_err());
+    assert!(moon_position(jd_tt + 365_251.0).is_err());
+    writeln!(
+        std::io::stdout(),
+        "Sun: RA={} rad, dec={} rad, distance={} au",
+        sun.right_ascension,
+        sun.declination,
+        sun.distance
+    )
+    .unwrap();
+    writeln!(
+        std::io::stdout(),
+        "Moon: RA={} rad, dec={} rad, distance={} km",
+        moon.right_ascension,
+        moon.declination,
+        moon.distance
+    )
+    .unwrap();
+}
+
+/// Given valid guide inputs, when the example runs, then its results satisfy the assertions.
+#[test]
+fn topocentric_parallax_and_atmospheric_refraction_block_1() {
+    use ricemath_sky::{
+        equatorial_to_horizontal, geocentric_observer, moon_position, refraction_from_true,
+        topocentric_equatorial,
+    };
+    use std::io::Write;
+    let m = moon_position(2_451_545.0).unwrap(); // TT Julian days
+    let (latitude, height_m) = (0.0, 0.0); // geodetic radians, ellipsoid metres
+    let observer = geocentric_observer(latitude, height_m).unwrap();
+    let (ra, dec, km) = (m.right_ascension, m.declination, m.distance);
+    let lst = ra; // choose the instant's meridian longitude
+    let top = topocentric_equatorial(ra, dec, km, latitude, height_m, lst).unwrap();
+    let hour_angle = lst - top.right_ascension;
+    let h = equatorial_to_horizontal(hour_angle, top.declination, latitude).unwrap();
+    let correction = refraction_from_true(h.altitude, 1_010.0, 10.0).unwrap();
+    let apparent = h.altitude + correction;
+    assert!(apparent >= h.altitude);
+    assert!(refraction_from_true(0.0, 0.0, 10.0).unwrap().abs() <= f64::EPSILON);
+    writeln!(
+        std::io::stdout(),
+        "altitude={apparent} rad; observer={observer:?}"
+    )
+    .unwrap();
 }
