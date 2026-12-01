@@ -1,0 +1,84 @@
+//! Given/When/Then checks of the public-function documentation gate.
+use std::{fs, path::PathBuf, process::Command};
+
+fn check(name: &str, source: &str) -> std::process::Output {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let scratch = root.join("target/fn-docs-check").join(std::process::id().to_string());
+    fs::create_dir_all(&scratch).unwrap();
+    let path = scratch.join(format!("{name}.rs"));
+    fs::write(&path, source).unwrap();
+    let output = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/lint/check_fn_docs.py"))
+        .arg(&path)
+        .output()
+        .unwrap();
+    fs::remove_file(path).unwrap();
+    output
+}
+
+const DOCS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
+
+#[test]
+fn missing_sections_fail_with_location() {
+    // Given an undocumented public function, when checked, then all missing sections are named.
+    let output = check("missing", "pub fn missing() {}\n");
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(error.contains("missing.rs:1:"), "{error}");
+    for section in ["# Usage", "# Examples", "# See also"] {
+        assert!(error.contains(section), "{error}");
+    }
+}
+
+#[test]
+fn each_required_section_is_checked() {
+    // Given one absent heading, when checked, then that heading alone is reported missing.
+    for (index, section) in ["# Usage", "# Examples", "# See also"].iter().enumerate() {
+        let docs = DOCS.replace(&format!("/// {section}\n"), "");
+        let output = check(&format!("section_{index}"), &format!("{docs}pub fn f() {{}}"));
+        let error = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(output.status.code(), Some(1));
+        assert!(error.contains(&format!("missing {section}")), "{error}");
+    }
+}
+
+#[test]
+fn result_requires_errors_after_multiline_signature() {
+    // Given a Result return, when Errors is absent/present, then the check fails/passes.
+    let signature = "#[must_use]\npub fn f<T>(\n x: T,\n)\n -> core::result::Result<T, E>\nwhere T: Copy\n{ loop {} }";
+    let output = check("result_missing", &format!("{DOCS}{signature}"));
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(error.contains("missing # Errors"), "{error}");
+    assert!(check("result_ok", &format!("{DOCS}/// # Errors\n{signature}")).status.success());
+}
+
+#[test]
+fn private_helpers_and_documented_functions_pass() {
+    // Given private helpers and complete docs, when checked, then no Errors heading is required.
+    let source = format!("fn a() {{}}\npub(crate) fn b() {{}}\n{DOCS}pub fn c() {{}}\n");
+    assert!(check("private", &source).status.success());
+}
+
+#[test]
+fn unrelated_docs_and_example_headings_do_not_count() {
+    // Given unrelated or fenced headings, when checked, then missing real headings still fail.
+    for (index, source) in [
+        format!("{DOCS}struct Other;\npub fn f() {{}}"),
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn f() {}".into(),
+    ].iter().enumerate() {
+        assert_eq!(check(&format!("unrelated_{index}"), source).status.code(), Some(1));
+    }
+}
+
+#[test]
+fn crate_documentation_passes() {
+    // Given the crate, when the gate checker scans src recursively, then it succeeds.
+    let output = Command::new("python3")
+        .args(["-I", "tools/lint/check_fn_docs.py"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+}
