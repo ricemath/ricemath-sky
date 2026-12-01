@@ -10,3 +10,4 @@ Full default and dense oracle runs in progress; Rust sampling regression passes 
 Added edge cases and coverage checks for every sampling family; default header tolerance rules are asserted unchanged.
 Default comparison exposed environment-dependent values; investigating exact differences before updating MANIFEST.
 Default regeneration differs from stored fixtures only in environment-sensitive route-X values; comparing original and modified generators under one environment.
+Gate running; fixture integrity check passes. Corrected truncated git-shim output by using the system git for exact artifact restoration.
