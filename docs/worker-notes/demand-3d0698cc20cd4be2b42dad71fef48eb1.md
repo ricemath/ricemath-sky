@@ -3,3 +3,4 @@ Inspect generator grids and existing validation before changing sampling.
 Verify denser output, protected destinations, and unchanged default fixtures.
 Run the repository gate and record final results here.
 Inspection: generator has one fixture file and no oracle Python tests; checking available Python dependencies.
+Added a failing Rust test for sampling and destination guards; implementing interpolation over complete argument grids.
