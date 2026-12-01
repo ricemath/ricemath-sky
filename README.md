@@ -1,94 +1,103 @@
 # ricemath-sky
 
-Practical astronomy in Rust for `f64`: the Julian day of a calendar date and back, the difference
-`TT - UT1` (delta T) of a stated rule, the obliquity, the nutation, coordinate changes and the sidereal
-time, the positions of the Sun and the Moon, the parallax and the refraction, the times of rise, transit
-and set and of twilight, and the illumination and the quarters of the Moon. `no_std`, no allocation, no
-unsafe code, no ephemeris file, results bit-identical on every platform (all transcendental math through
-`libm`).
+Compute Sun and Moon positions, sunrise, sunset and lunar phases in Rust for engineers and scientists, using short solar and truncated lunar series, IAU 1980 obliquity and IAU 1982 sidereal time, with angles in radians and times in Julian days.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-Release 0.1.0 is ready for the owner to publish. Nothing is on crates.io yet; the crate keeps
-`publish = false`. See the [release checklist](docs/release-checklist-0.1.md).
+The following guide pages are planned for the next documentation rows; their links reserve the page names.
 
-Every function is checked against an mpmath oracle of its stated model at 40 digits, with an independent
-second calculation in the generator (for example the Kepler equation for the solar series, a second
-lunar series, rotation matrices, Python's calendar), against numpy float64 where a textbook form exists,
-and by properties. The accuracy of the models themselves is stated, not measured against an ephemeris:
-the Sun to about 0.01 degree, the Moon to about 10 arcseconds. There is no comparison with another
-astronomy package yet.
+- [Convert Gregorian dates, Julian days, UT1 and TT](docs/guide/gregorian-date-julian-day-and-time-scales.md): proleptic Gregorian calendar and the Espenak–Meeus delta-T rule.
+- [Convert celestial coordinates and compute sidereal time](docs/guide/celestial-coordinates-and-sidereal-time.md): obliquity, nutation, horizontal coordinates and angular separation.
+- [Compute Sun and Moon positions](docs/guide/sun-and-moon-positions.md): geocentric longitude, latitude, right ascension, declination and distance.
+- [Correct topocentric parallax and atmospheric refraction](docs/guide/topocentric-parallax-and-atmospheric-refraction.md): observer position, Bennett and Saemundsson formulas.
+- [Compute sunrise, sunset, twilight and moonrise](docs/guide/sunrise-sunset-twilight-and-moonrise.md): rise, upper transit and set, including a caller-supplied body.
+- [Compute lunar illumination and the next Moon phase](docs/guide/lunar-illumination-and-next-moon-phase.md): elongation, illuminated fraction, bright limb and principal quarters.
 
-```rust
-use ricemath_sky::{calendar_date, greenwich_mean_sidereal_time, julian_day};
+## Install and compute sunrise
 
-let jd = julian_day(2024, 3, 20.5).unwrap(); // 2460390.0
-let date = calendar_date(jd).unwrap(); // 2024-03-20.5
-let gmst = greenwich_mean_sidereal_time(jd).unwrap(); // radians in [0, 2 pi)
+Version 0.1.0 is ready for the owner to publish; it is not on crates.io yet and keeps `publish = false`.
+For a local checkout at `../ricemath-sky-rust`, add this dependency to your application's `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-sky = { path = "../ricemath-sky-rust" }
 ```
 
-For sunrise, solar noon and sunset at Greenwich (51.48° N, 0° E):
+Compute sunrise, solar noon and sunset at Greenwich, using the crate's delta-T estimate.
+The calendar date here denotes UT1, not UTC; no UTC-to-UT1 conversion is provided.
 
 ```rust
 use ricemath_sky::{delta_t, julian_day, sun_rise_set};
-
-let jd_ut1_start = julian_day(2024, 3, 20.0).unwrap();
-let latitude = 51.48 * core::f64::consts::PI / 180.0;
-let events = sun_rise_set(jd_ut1_start, delta_t(2024.0).unwrap(), latitude, 0.0).unwrap();
-// Each event is an Option<f64>: a UT1 Julian day, or None if absent that day.
-let sunrise_jd_ut1 = events.rise.unwrap();
-let noon_jd_ut1 = events.transit.unwrap();
-let sunset_jd_ut1 = events.set.unwrap();
-assert!(jd_ut1_start <= sunrise_jd_ut1);
-assert!(sunrise_jd_ut1 < noon_jd_ut1 && noon_jd_ut1 < sunset_jd_ut1);
-assert!(sunset_jd_ut1 <= jd_ut1_start + 1.0);
+let start = julian_day(2024, 3, 20.0).unwrap();
+let latitude = 51.48_f64.to_radians();
+let events = sun_rise_set(start, delta_t(2024.0).unwrap(), latitude, 0.0).unwrap();
+let sunrise = events.rise.unwrap();
+let noon = events.transit.unwrap();
+let sunset = events.set.unwrap();
+assert!(start <= sunrise && sunrise < noon);
+assert!(noon < sunset && sunset <= start + 1.0);
+// Each event is a UT1 Julian day; an absent event is None.
 ```
 
-Units: angles in radians, times as Julian days (the argument name gives the time scale: `jd_tt` is TT,
-`jd_ut1` is UT1), delta T in seconds, distances in kilometres (Moon, observer) or astronomical units
-(Sun). Longitudes are positive to the east; azimuths are measured from the north towards the east.
+This block runs in [`tests/doc_examples.rs`](tests/doc_examples.rs) as `readme_sunrise_block_1`.
+Use `Option` handling for locations or dates where an event can be absent.
 
-## Functions
+## Find a function
 
-Ranges abbreviate the `summary` and `range_note` fields in `spec/`. Model dates are finite Julian
-days within 365250 days of J2000.0 (about years 1000–3000). Event inputs are model dates (UT1 start),
-delta T magnitude ≤ 1e6 seconds, latitude in [-π/2, π/2] and longitude magnitude ≤ 2π.
-All numeric inputs must be finite. RA means right ascension.
+Every public function re-exported by [`src/lib.rs`](src/lib.rs) appears below.
+All return `Result<value, Error>`. RA means right ascension; au means astronomical units.
+Angles are radians, longitudes are positive east, and azimuth is measured from north towards east.
+RA, azimuth and sidereal time lie in `[0, 2π)`; latitude-type outputs lie in `[-π/2, π/2]`.
+TT is Terrestrial Time; UT1 is Universal Time based on Earth's rotation.
 
-The last column is the largest route O error divided by the fixture tolerance (`tol`), copied from
-[`docs/validation-report.json`](docs/validation-report.json). It measures agreement with the stated
-model, not accuracy against an ephemeris. Zero means exact agreement on the reported fixtures.
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
 
-| Function | What it gives | Stated range (short form) | Largest O error / tol |
-|---|---|---|---:|
-| `julian_day` | Julian day of a proleptic Gregorian date | Years -9999–9999; months 1–12; valid fractional day | 0.000e+00 |
-| `calendar_date` | Proleptic Gregorian date from a Julian day | Dates in years -9999–9999 | 0.000e+00 |
-| `delta_t` | Delta T (TT − UT1) under the crate rule | Finite year in [-9999, 9999] | 2.842e-04 |
-| `tt_from_ut1` | TT from UT1 | Model dates; delta T magnitude ≤ 1e6 s | 0.000e+00 |
-| `ut1_from_tt` | UT1 from TT | Model dates; delta T magnitude ≤ 1e6 s | 0.000e+00 |
-| `mean_obliquity` | Mean obliquity (IAU 1980) | Model dates | 5.551e-03 |
-| `nutation` | Four-term nutation | Model dates | 1.984e-03 |
-| `ecliptic_to_equatorial` | Equatorial coordinates from ecliptic coordinates | Latitude and obliquity in [-π/2, π/2]; finite longitude | 7.527e-02 |
-| `equatorial_to_horizontal` | Horizontal coordinates from equatorial coordinates | Declination and latitude in [-π/2, π/2]; finite hour angle | 7.542e-02 |
-| `greenwich_mean_sidereal_time` | Mean sidereal time (IAU 1982) | Model dates (UT1) | 2.262e-01 |
-| `greenwich_apparent_sidereal_time` | Apparent sidereal time | Model dates (UT1 and TT) | 2.256e-01 |
-| `angular_separation` | Angle between two directions | Declinations in [-π/2, π/2]; finite right ascensions | 1.597e-01 |
-| `sun_position` | True/apparent ecliptic longitude, distance, apparent RA and declination of Sun | Model dates (TT) | 1.308e-01 |
-| `moon_position` | Geocentric ecliptic longitude/latitude, distance, parallax, apparent RA and declination of Moon | Model dates (TT) | 9.229e-01 |
-| `geocentric_observer` | Observer geocentric position (ρ sin φ′, ρ cos φ′) | Latitude in [-π/2, π/2]; height in [-1e4, 1e5] m | 1.110e-01 |
-| `topocentric_equatorial` | Topocentric RA and declination at a known distance | Latitude/declination in [-π/2, π/2]; distance ≥ 1e4 km; finite others | 6.002e-02 |
-| `refraction_from_apparent` | Refraction from apparent altitude, scaled by pressure/temperature | Altitude [-2°, π/2]; pressure ≥ 0 hPa; temperature > -273°C | 4.685e-02 |
-| `refraction_from_true` | Refraction from true altitude, scaled by pressure/temperature | Altitude [-2°, π/2]; pressure ≥ 0 hPa; temperature > -273°C | 2.296e-02 |
-| `rise_transit_set` | First rise, upper transit and set of a supplied body within one day | Event inputs; absent event is None | 4.656e-02 |
-| `sun_rise_set` | Sunrise, solar transit and sunset within one day | Event inputs; None in polar day/night | 4.656e-02 |
-| `twilight` | Civil, nautical or astronomical dawn and dusk within one day | Event inputs; None in polar day/night | 4.656e-02 |
-| `moon_rise_set` | Moonrise, lunar upper transit and moonset within one day | Event inputs; absent event is None | 4.656e-02 |
-| `phase_angle` | Lunar phase angle from elongation and two distances | Elongation [0, π]; finite distances > 0 | 4.441e-04 |
-| `illuminated_fraction` | Illuminated fraction from phase angle | Phase angle [0, π] | 6.250e-02 |
-| `bright_limb_angle` | Position angle of the bright limb | Finite right ascensions; declinations [-π/2, π/2] | 7.336e-02 |
-| `moon_illumination` | Lunar elongation, phase angle and illuminated fraction | Model dates (TT) | 2.140e-02 |
-| `next_moon_quarter` | Next new Moon, first quarter, full Moon or last quarter | Model dates (TT); allow up to 10 more days within range | 4.657e-02 |
+## Handle errors and inputs
 
-## Licence
+[`Error`](src/error.rs) is a non-exhaustive enum implementing `Display` and `core::error::Error`.
+Numeric inputs must be finite. Checks run in argument order and report the first invalid argument.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+- `InvalidInput { name, reason }`: any function rejects values outside its domain. Calendar years are −9999 to 9999, months 1 to 12, and fractional days must exist in that month. Model dates are within 365250 days of J2000.0, approximately years 1000 to 3000. `tt_from_ut1` and `ut1_from_tt` only require finite dates. Delta T has magnitude at most 1e6 s for conversion and event functions; `delta_t` accepts decimal years in [−9999, 9999].
+- Latitude and declination inputs are in [−π/2, π/2]; ecliptic conversion also bounds obliquity there. Event longitude has magnitude at most 2π. Observer height is [−10000, 100000] m; topocentric distance is at least 10000 km. Refraction accepts altitude [−2°, 90°], pressure ≥ 0 hPa and temperature > −273°C. Illumination geometry requires positive distances and elongation/phase angle in [0, π]. See [`spec/`](spec/) for each domain.
+- `NoValue { reason }`: `rise_transit_set` rejects a non-finite body state or out-of-range body declination; its Sun and Moon wrappers propagate that error. Errors returned by the body callback propagate unchanged.
+- `NoConvergence { reason }`: `next_moon_quarter` cannot bracket a phase crossing within ten days. Searches that leave the model date range return `InvalidInput`.
+
+An absent rise or set is `Ok(DayEvents { ... })` with the corresponding field `None`, including polar day or night.
+Events use 25 hourly samples across one UT1 day and bisect detected crossings. Two crossings within one hour can be missed.
+Supply measured delta T to event functions when available; the crate's delta-T function is a fixed estimate.
+
+The API uses `f64` only. Convert `f32` inputs with `f64::from` before calling it.
+Near a Julian day of 2.46e6, `f32` resolves only 0.25 day ([design point C1](PLAN.md)).
+The crate allocates nothing and forbids unsafe code. All transcendental math uses `libm`.
+For `no_std`, disable the default `std` feature:
+
+```toml
+[dependencies]
+ricemath-sky = { path = "../ricemath-sky-rust", default-features = false }
+```
+
+## Accuracy and validation
+
+The [validation report](docs/validation-report.json) covers 27 functions and 3484 fixture rows: 262 error rows and 140 absent-event rows.
+Route O compares against mpmath at 40 digits; the largest absolute error divided by its row tolerance is 0.9229, within the bound of 1.
+Route X supplies 1242 numpy float64 reference rows; route S supplies separate generator calculations, and route P checks properties in Rust tests ([route definitions](PLAN.md)).
+These checks establish agreement with the stated models; accuracy against a real ephemeris has not been measured, and no independent astronomy package was compared.
+No route S or P test count is recorded in the report.
+
+## Citations and licence
+
+The [specifications](spec/) record all citations below as `read: none`.
+The mathematical texts were not read for the seed; coefficients and formulas were written from memory and stated in the module docs.
+Locators for these mathematical sources are recorded as `missing`; no page or equation reference is asserted here.
+
+- Meeus, J., *Astronomical Algorithms*: practical astronomy series and geometry.
+- Lieske et al. (1977), IAU 1980 obliquity; Aoki et al. (1982), IAU 1982 sidereal time.
+- Espenak, F. and Meeus, J. (NASA, 2006), delta-T polynomials; Morrison, L. V. and Stephenson, F. R. (2004), long-term parabola.
+- Bennett, G. G. (1982), refraction from apparent altitude; Saemundsson, T. (1986), refraction from true altitude.
+- mpmath 1.3.0 (BSD-3-Clause) and numpy 2.3.5 (BSD-3-Clause): oracle values only, source not read.
+- Python standard library `datetime` (PSF): calendar route S only, source not read.
+- Astronomy Engine (MIT): named by the original plan, not installed; no code or test data read or copied.
+
+See [provenance](PROVENANCE.md) for source-use records and the [release checklist](docs/release-checklist-0.1.md) for publication status.
+Licence: **MIT OR Apache-2.0**, as declared in `Cargo.toml`.
