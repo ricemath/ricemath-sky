@@ -1,54 +1,42 @@
 """Generate lunar event references: python -I tools/oracle/gen_moon_apsides.py --date YYYY-MM-DD."""
-
 from __future__ import annotations
-
 import argparse
 import pathlib
 import platform
 import runpy
-
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
 GEN = runpy.run_path(str(pathlib.Path(__file__).with_name("gen_fixtures.py")))
 FM = GEN["fm"]
 mp = GEN["mp"]
 add = GEN["add"]
 H = mp.mpf(1) / 128
-
 def residual(t: mp.mpf, *, apsis: bool) -> mp.mpf:
     """Evaluate the finite distance difference or latitude."""
     if apsis:
         return FM.moon_o(t + H)["distance"] - FM.moon_o(t - H)["distance"]
     return FM.moon_o(t)["latitude"]
-
 def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf, mp.mpf]:
     """Bracket the first crossing and verify it with an independent root solve."""
     step, count = (mp.mpf("0.25"), 80) if apsis else (mp.mpf(1), 16)
-    a = start
-    ga = residual(a, apsis=apsis)
+    a, ga = start, residual(start, apsis=apsis)
     for _ in range(count):
         b = a + step
         gb = residual(b, apsis=apsis)
         if (ga < 0 <= gb) or (ga > 0 >= gb):
-            rising = ga < 0
             while b - a > mp.mpf(2) ** -30:
                 mid = (a + b) / 2
-                if (residual(mid, apsis=apsis) < 0) == rising:
-                    a = mid
-                else:
-                    b = mid
+                a, b = (mid, b) if (residual(mid, apsis=apsis) < 0) == (ga < 0) else (a, mid)
             root = (a + b) / 2
             slope = abs(mp.diff(lambda t: residual(t, apsis=apsis), root))
             exact = (lambda t: mp.diff(lambda u: FM.moon_o(u)["distance"], t)) if apsis else (
                 lambda t: FM.moon_o(t)["latitude"])
             second = mp.findroot(exact, (root - H, root + H))
-            # The finite difference defines the API; its O(h^2) bias is not roundoff.
             bias = abs(second - root)
             assert bias < (mp.mpf("0.00002") if apsis else mp.mpf("1e-9"))
-            return root, rising, slope, bias
+            return root, ga < 0, slope, bias
         a, ga = b, gb
     message = "no lunar event bracketed"
     raise RuntimeError(message)
-
 def main() -> None:
     """Write thirty epochs, boundary errors, and route S diagnostics."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -70,8 +58,7 @@ def main() -> None:
                 add(function, "distance", [start], o=FM.moon_o(root)["distance"], tol=1e-6)
         invalid = [float("nan"), float("inf"), float("-inf"), float(LOW - 1), float(HIGH + 1),
                    float(HIGH), float(HIGH) - 0.001]
-        if apsis:
-            invalid.append(float(LOW))
+        invalid += [float(LOW)] if apsis else []
         for start in invalid:
             add(function, "jd_tt", [start], error="InvalidInput:jd_tt")
     header = [
@@ -87,8 +74,6 @@ def main() -> None:
     ]
     lines = ["\t".join(r) for r in GEN["ROWS"]]
     path = GEN["ROOT"] / "tests" / "data" / "moon_apsides.tsv"
-    path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(header + lines) + "\n", encoding="utf-8")
-
 if __name__ == "__main__":
     main()
