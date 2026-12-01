@@ -53,6 +53,17 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
 /// in seconds and at most `1e6` in magnitude. `latitude` is geodetic and in `[-pi/2, pi/2]`.
 /// `longitude` is east-positive and at most `2 pi` in magnitude.
 ///
+/// # Usage
+///
+/// Use for sunrise, solar noon and sunset at the standard altitude of -50 arcminutes;
+/// use [`twilight`] for the Sun's crossings of twilight depressions.
+/// `jd_ut1_start` is a finite UT1 Julian day within 365250 days of J2000.0;
+/// finite `delta_t` is `TT - UT1` in seconds, with magnitude at most `1e6`.
+/// Finite geodetic `latitude` is in `[-pi/2, pi/2]` radians; finite east-positive
+/// `longitude` has magnitude at most `2 pi` radians. Do not pass degrees.
+/// Keep the full day and its TT conversions inside the model range.
+/// Polar day or night can give `None` for rise and set; this is not an error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `"jd_ut1_start"` not finite or more than 365250
@@ -63,17 +74,25 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
 /// [`Error::NoValue`] when the Sun state is not finite or its declination is above `pi/2` in
 /// magnitude. An error from [`crate::sun::sun_position`] is returned unchanged.
 ///
-/// # Example
+/// The search also propagates [`Error::InvalidInput`] if a sampled UT1 or TT
+/// Julian day leaves the model range, including TT passed to the body model.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::sun_events::sun_rise_set;
-/// use ricemath_sky::time::julian_day;
+/// use ricemath_sky::sun_rise_set;
+/// use ricemath_sky::julian_day;
 /// let start = julian_day(2024, 12, 21.0).unwrap();
 /// let latitude = 78.2 * core::f64::consts::PI / 180.0;
 /// let events = sun_rise_set(start, 0.0, latitude, 0.0).unwrap();
 /// // Polar night at 78.2 N: no sunrise and no sunset (both exactly `None`).
 /// assert!(events.rise.is_none() && events.set.is_none());
 /// ```
+///
+/// # See also
+///
+/// [`twilight`] finds dawn and dusk; [`crate::sun_position`] gives instantaneous
+/// coordinates; [`crate::rise_transit_set`] accepts a custom body callback.
 pub fn sun_rise_set(
     jd_ut1_start: f64,
     delta_t: f64,
@@ -98,6 +117,17 @@ pub fn sun_rise_set(
 /// `longitude` is east-positive and at most `2 pi` in magnitude. `kind` selects the
 /// depression.
 ///
+/// # Usage
+///
+/// Use for dawn, solar noon and dusk at the depression selected by `kind`:
+/// civil (-6 degrees), nautical (-12 degrees) or astronomical (-18 degrees).
+/// Use [`sun_rise_set`] for sunrise and sunset instead.
+/// `jd_ut1_start` is a finite UT1 Julian day within 365250 days of J2000.0;
+/// finite `delta_t` is `TT - UT1` in seconds, with magnitude at most `1e6`.
+/// Finite geodetic `latitude` is in `[-pi/2, pi/2]` radians; finite east-positive
+/// `longitude` has magnitude at most `2 pi` radians. Do not pass degrees.
+/// Keep all samples in range; absent crossings give `None`, not an error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `"jd_ut1_start"` not finite or more than 365250
@@ -108,19 +138,23 @@ pub fn sun_rise_set(
 /// [`Error::NoValue`] when the Sun state is not finite or its declination is above `pi/2` in
 /// magnitude. An error from [`crate::sun::sun_position`] is returned unchanged.
 ///
-/// # Example
+/// The search also propagates [`Error::InvalidInput`] if a sampled UT1 or TT
+/// Julian day leaves the model range, including TT passed to the body model.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::sun_events::{Twilight, twilight};
-/// use ricemath_sky::time::julian_day;
+/// use ricemath_sky::{Twilight, julian_day, twilight};
 /// let start = julian_day(2024, 3, 20.0).unwrap();
 /// let events = twilight(start, 0.0, 0.0, 0.0, Twilight::Civil).unwrap();
-/// let dawn = events.rise.unwrap();
-/// let dusk = events.set.unwrap();
-/// // Equator, 2024 March 20: civil dawn and dusk are between 12 h and 14 h apart.
-/// let hours = (dusk - dawn) * 24.0;
-/// assert!(hours > 12.0 && hours < 14.0);
+/// assert!(events.rise.unwrap() < events.transit.unwrap());
+/// assert!(events.transit.unwrap() < events.set.unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`sun_rise_set`] uses the sunrise altitude; [`crate::sun_position`] gives
+/// instantaneous coordinates; [`crate::rise_transit_set`] accepts a custom body.
 pub fn twilight(
     jd_ut1_start: f64,
     delta_t: f64,

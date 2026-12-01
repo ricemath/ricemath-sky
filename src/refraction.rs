@@ -59,6 +59,15 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
 /// at least 0. `temperature_c` is finite and above -273. The true altitude is the apparent
 /// altitude minus this result.
 ///
+/// # Usage
+///
+/// Use this to subtract refraction from an observed apparent altitude; use
+/// [`refraction_from_true`] to add refraction to an airless altitude.
+/// `altitude` is finite radians in `[-2 degrees, pi/2]`; `pressure_hpa` is finite
+/// hectopascals at least zero; `temperature_c` is finite Celsius above -273.
+/// Do not pass degrees or kelvin. Zero pressure gives zero refraction, and
+/// negative values of the underlying zenith formula are clipped to zero.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order:
@@ -67,10 +76,10 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
 /// - `"pressure_hpa"`: not finite, or below 0
 /// - `"temperature_c"`: not finite, or not above -273
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::refraction::refraction_from_apparent;
+/// use ricemath_sky::refraction_from_apparent;
 /// // No air: the refraction is 0.
 /// let none = refraction_from_apparent(0.0, 0.0, 10.0).unwrap();
 /// assert!(none.abs() <= 1e-17);
@@ -79,6 +88,11 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
 /// let arcmin = horizon.to_degrees() * 60.0;
 /// assert!(arcmin > 33.0 && arcmin < 36.0);
 /// ```
+///
+/// # See also
+///
+/// [`refraction_from_true`] starts from an airless altitude;
+/// [`crate::equatorial_to_horizontal`] supplies an airless horizontal direction.
 pub fn refraction_from_apparent(
     altitude: f64,
     pressure_hpa: f64,
@@ -110,6 +124,15 @@ pub fn refraction_from_apparent(
 /// at least 0. `temperature_c` is finite and above -273. The apparent altitude is the true
 /// altitude plus this result.
 ///
+/// # Usage
+///
+/// Use this to add refraction to a computed airless altitude; use
+/// [`refraction_from_apparent`] to remove refraction from an observed altitude.
+/// `altitude` is finite radians in `[-2 degrees, pi/2]`; `pressure_hpa` is finite
+/// hectopascals at least zero; `temperature_c` is finite Celsius above -273.
+/// Do not pass degrees or kelvin. Zero pressure gives zero refraction, and
+/// negative values of the underlying zenith formula are clipped to zero.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order:
@@ -118,14 +141,19 @@ pub fn refraction_from_apparent(
 /// - `"pressure_hpa"`: not finite, or below 0
 /// - `"temperature_c"`: not finite, or not above -273
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::refraction::refraction_from_true;
+/// use ricemath_sky::refraction_from_true;
 /// // No air: the refraction is 0.
 /// let none = refraction_from_true(0.0, 0.0, 10.0).unwrap();
 /// assert!(none.abs() <= 1e-17);
 /// ```
+///
+/// # See also
+///
+/// [`refraction_from_apparent`] starts from an observed apparent altitude;
+/// [`crate::equatorial_to_horizontal`] supplies the true altitude to correct.
 pub fn refraction_from_true(
     altitude: f64,
     pressure_hpa: f64,

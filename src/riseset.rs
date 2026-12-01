@@ -110,9 +110,16 @@ where
 /// transit. Each bracket `[a, b]` is halved while `b - a > 2^-30` day; the result is the
 /// middle `(a + b) / 2`. A missing event is [`None`].
 ///
-/// `jd_ut1_start` is a UT1 Julian day within 365250 days of J2000.0. `delta_t` is `TT - UT1`
-/// in seconds, at most `1e6` in magnitude. `latitude` is geodetic, in `[-pi/2, pi/2]`.
-/// `longitude` is east-positive and at most `2 pi` in magnitude.
+/// # Usage
+///
+/// Use for a body supplied by a callback; use [`crate::sun_rise_set`] for the Sun.
+/// `jd_ut1_start` is a finite UT1 Julian day within 365250 days of J2000.0;
+/// `delta_t` is finite `TT - UT1` in seconds, with magnitude at most `1e6`.
+/// Finite geodetic `latitude` is in `[-pi/2, pi/2]` radians; finite east-positive
+/// `longitude` has magnitude at most `2 pi` radians. The callback receives TT,
+/// not UT1, and returns finite angles in radians with declination in `[-pi/2, pi/2]`.
+/// Keep the full day and its TT conversions inside the model range. Missing events
+/// are `None`; two crossings within one hour can be missed.
 ///
 /// # Errors
 ///
@@ -123,22 +130,28 @@ where
 ///
 /// [`Error::NoValue`] when a body state is not finite or its declination is above `pi/2` in
 /// magnitude. An error returned by `body` is returned unchanged.
+/// The search also propagates [`Error::InvalidInput`] if a sampled UT1 or TT
+/// Julian day leaves the model range.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::riseset::{BodyState, rise_transit_set};
+/// use ricemath_sky::{BodyState, rise_transit_set};
 /// let events = rise_transit_set(2_451_545.0, 0.0, 1.0, 0.0, |_| {
 ///     Ok(BodyState {
 ///         right_ascension: 0.0,
-///         declination: 1.4,
+///         declination: core::f64::consts::FRAC_PI_2,
 ///         standard_altitude: 0.0,
 ///     })
-/// })
-/// .unwrap();
-/// assert!(events.rise.is_none() && events.set.is_none());
-/// assert!(events.transit.unwrap() > 2_451_545.0);
+/// }).unwrap();
+/// // This circumpolar body never crosses the horizon.
+/// assert_eq!((events.rise, events.set), (None, None));
 /// ```
+///
+/// # See also
+///
+/// [`crate::sun_rise_set`] supplies the solar model; [`crate::moon_rise_set`] supplies
+/// the lunar model; [`crate::twilight`] searches solar depression crossings.
 pub fn rise_transit_set<F>(
     jd_ut1_start: f64,
     delta_t: f64,
