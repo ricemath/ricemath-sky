@@ -275,7 +275,7 @@ def gen_coordinates() -> None:
         sra, sdec = fm.ecl_to_eq_s(mpf(lon), mpf(lat), mpf(obl))
         agree("ecliptic_to_equatorial", dec, sdec, 1e-30)
         xr, xd = fm.x_ecl_to_eq(lon, lat, obl)
-        cd = float(mp.cos(dec))
+        cd = float(mp.cos(dec).real)
         if cd > 1e-12:
             agree("ecliptic_to_equatorial", ra, sra, 1e-25, period=True)
             tol = 1e-14 + 8 * EPS / cd
@@ -294,7 +294,7 @@ def gen_coordinates() -> None:
         saz, salt = fm.eq_to_hor_s(mpf(ha), mpf(dec), mpf(lat))
         agree("equatorial_to_horizontal", alt, salt, 1e-30)
         xa, xh = fm.x_eq_to_hor(ha, dec, lat)
-        ca = float(mp.cos(alt))
+        ca = float(mp.cos(alt).real)
         if ca < 1e-6:
             continue
         agree("equatorial_to_horizontal", az, saz, 1e-25, period=True)
@@ -427,7 +427,7 @@ def gen_parallax() -> None:
         sra, sdec = fm.topocentric_s(*[mpf(v) for v in c])
         agree("topocentric_equatorial", ra, sra, 1e-28, period=True)
         agree("topocentric_equatorial", dec, sdec, 1e-28)
-        cd = float(mp.cos(dec))
+        cd = float(mp.cos(dec).real)
         add("topocentric_equatorial", "right_ascension", list(c), o=ra, tol=1e-14 + 8 * EPS / cd,
             period="tau")
         add("topocentric_equatorial", "declination", list(c), o=dec, tol=1e-14)
