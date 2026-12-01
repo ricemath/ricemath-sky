@@ -183,3 +183,85 @@ pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
         reason: "no lunar quarter bracketed in ten days",
     })
 }
+
+/// A lunar distance extremum in the truncated Moon model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonApsis {
+    /// True for perigee (minimum distance), false for apogee (maximum distance).
+    pub perigee: bool,
+    /// Event time as a TT Julian day.
+    pub jd_tt: f64,
+    /// Geocentric distance in kilometres at the event.
+    pub distance: f64,
+}
+/// A crossing of the ecliptic by the Moon.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonNode {
+    /// True when latitude crosses from south to north.
+    pub ascending: bool,
+    /// Event time as a TT Julian day.
+    pub jd_tt: f64,
+}
+fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let value = |t| -> Result<f64, Error> {
+        Ok(if apsis {
+            moon_position(t + 1.0 / 128.0)?.distance - moon_position(t - 1.0 / 128.0)?.distance
+        } else {
+            moon_position(t)?.latitude
+        })
+    };
+    let (step, steps) = if apsis { (0.25, 80) } else { (1.0, 16) };
+    let (mut a, mut ga) = (jd_tt, value(jd_tt)?);
+    for _ in 0..steps {
+        let mut b = a + step;
+        let gb = value(b)?;
+        if (ga < 0.0 && gb >= 0.0) || (ga > 0.0 && gb <= 0.0) {
+            let rising = ga < 0.0;
+            while b - a > 1.0 / 1_073_741_824.0 {
+                let mid = a.midpoint(b);
+                if (value(mid)? < 0.0) == rising {
+                    a = mid;
+                } else {
+                    b = mid;
+                }
+            }
+            return Ok((a.midpoint(b), rising));
+        }
+        (a, ga) = (b, gb);
+    }
+    Err(Error::NoConvergence {
+        reason: "no lunar event bracketed within the scan limit",
+    })
+}
+/// Finds the next lunar perigee or apogee after `jd_tt`.
+/// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
+/// # Errors
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// let event = ricemath_sky::phases::next_moon_apsis(2_451_545.0).unwrap();
+/// assert!(event.jd_tt > 2_451_545.0);
+/// ```
+pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
+    let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
+    let distance = moon_position(jd_tt)?.distance;
+    Ok(MoonApsis {
+        perigee,
+        jd_tt,
+        distance,
+    })
+}
+/// Finds the next ascending or descending lunar node after `jd_tt`.
+/// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
+/// # Errors
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// let event = ricemath_sky::phases::next_moon_node(2_451_545.0).unwrap();
+/// assert!(event.jd_tt > 2_451_545.0);
+/// ```
+pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
+    let (jd_tt, ascending) = lunar_crossing(jd_tt, false)?;
+    Ok(MoonNode { ascending, jd_tt })
+}
