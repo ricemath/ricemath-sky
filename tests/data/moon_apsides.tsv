@@ -1,8 +1,7 @@
-# generator: tools/oracle/gen_moon_apsides.py 1.0; python 3.13.18; mpmath 1.3.0; numpy 2.3.5; date 2026-12-01; precision 40 digits
+# generator: tools/oracle/gen_moon_apsides.py 1.0; python 3.14.4; mpmath 1.3.0; numpy 2.5.5; date 2026-12-01; precision 40 digits
 # route O: stated scans and bisection; |y - o| <= tol; x '-' (no route X values)
 # bounds: time 1e-8 + 1e-11 / |g'| day; distance 1e-6 km; flags exact
 # route S: findroot of exact distance derivative or latitude; apsis O(h^2) bias <= 2e-5 day
-# maximum route O/S time difference (day): 1.96804554792e-6
 function	variant	a1	a2	a3	a4	a5	a6	a7	error	o	o_dec	tol	period	x
 next_moon_apsis	perigee	2086296.0	-	-	-	-	-	-	-	1.0	1.0	0.0	-	-
 next_moon_apsis	jd_tt	2086296.0	-	-	-	-	-	-	-	2086300.0055186604	2086300.00551866041496396064758	1.0000335501113315e-08	-	-
