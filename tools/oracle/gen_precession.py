@@ -29,7 +29,7 @@ ROWS: list[list[str]] = []
 
 
 def load_formulas() -> object:
-    """Loads tools/oracle/formulas.py by its path (read only)."""
+    """Load tools/oracle/formulas.py by its path (read only)."""
     path = pathlib.Path(__file__).resolve().parent / "formulas.py"
     spec = importlib.util.spec_from_file_location("formulas", path)
     if spec is None or spec.loader is None:
@@ -47,7 +47,7 @@ NCP_L = fm.rad(mp.mpf("122.93192"))
 
 
 def text(v: float | None) -> str:
-    """A float64 as the shortest round-trip text, `-` for none."""
+    """Return a float64 as the shortest round-trip text, `-` for none."""
     return "-" if v is None else repr(float(v))
 
 
@@ -64,7 +64,7 @@ def ry(a: mp.mpf) -> mp.matrix:
 
 
 def angles_of(t0: mp.mpf, t: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
-    """The IAU 1976 angles zeta, z, theta in radians."""
+    """Return the IAU 1976 angles zeta, z, theta in radians."""
     base = 2306.2181 + 1.39656 * t0 - 0.000139 * t0**2
     zeta = base * t + (0.30188 - 0.000344 * t0) * t**2 + 0.017998 * t**3
     z = base * t + (1.09468 + 0.000066 * t0) * t**2 + 0.018203 * t**3
@@ -116,7 +116,7 @@ def roty(a: float) -> np.ndarray:
 
 
 def vec(lon: float, lat: float) -> np.ndarray:
-    """Unit vector in float64."""
+    """Return the unit vector in float64."""
     return np.array([math.cos(lat) * math.cos(lon), math.cos(lat) * math.sin(lon), math.sin(lat)])
 
 
@@ -126,7 +126,7 @@ def vec_angles(v: np.ndarray) -> tuple[float, float]:
 
 
 def gal_matrix() -> mp.matrix:
-    """The matrix from equatorial J2000 to galactic axes (route S and X): rows are the axes."""
+    """Return the matrix from equatorial J2000 to galactic axes (routes S and X)."""
     return rz(mp.pi - NCP_L) * ry(mp.pi / 2 - GP_DEC) * rz(GP_RA)
 
 
@@ -150,8 +150,10 @@ def gal_inv_o(lon: float, lat: float) -> tuple[mp.mpf, mp.mpf]:
     return fm.angles(gal_matrix().T * fm.unit(mp.mpf(lon), mp.mpf(lat)))
 
 
-def add(fn: str, variant: str, args: list[float], o: mp.mpf, lat_out: mp.mpf | None, x: float | None) -> None:
-    """Appends one value row; the tolerance has 16 eps / cos(latitude) for a longitude."""
+def add(key: tuple[str, str], args: list[float], o: mp.mpf, lat_out: mp.mpf | None,
+        x: float | None) -> None:
+    """Append one value row; a longitude adds 16 eps / cos(latitude) to the tolerance."""
+    fn, variant = key
     tol = 1e-13
     period = "-"
     if lat_out is not None:
@@ -164,17 +166,18 @@ def add(fn: str, variant: str, args: list[float], o: mp.mpf, lat_out: mp.mpf | N
         if d > 1e-6:
             x = None
     a = [text(v) for v in args] + ["-"] * (7 - len(args))
-    ROWS.append([fn, variant, *a, "-", repr(of), mp.nstr(o, 30), text(min(tol, 10.0)), period, text(x)])
+    ROWS.append([fn, variant, *a, "-", repr(of), mp.nstr(o, 30), text(min(tol, 10.0)), period,
+                 text(x)])
 
 
 def add_error(fn: str, args: list[float], name: str) -> None:
-    """Appends one error row."""
+    """Append one error row."""
     a = [text(v) for v in args] + ["-"] * (7 - len(args))
     ROWS.append([fn, "-", *a, f"InvalidInput:{name}", "-", "-", "-", "-", "-"])
 
 
 def check_s(back: tuple[mp.mpf, mp.mpf], ra: float, dec: float) -> None:
-    """Stops when the inverse route misses the input."""
+    """Stop when the inverse route misses the input."""
     d = abs(fm.wrap_pi(back[0] - mp.mpf(ra))) * mp.cos(mp.mpf(dec)) + abs(back[1] - mp.mpf(dec))
     if d > mp.mpf("1e-30"):
         sys.exit(f"gen_precession: route S differs by {mp.nstr(d, 5)}")
@@ -190,7 +193,7 @@ def directions() -> list[tuple[float, float]]:
 
 
 def gen() -> None:
-    """Makes every row."""
+    """Make every row."""
     for ra, dec in directions():
         for j0 in EPOCHS:
             for j1 in EPOCHS:
@@ -200,22 +203,22 @@ def gen() -> None:
                 check_s(precess_s(o_ra, o_dec, j0, j1), ra, dec)
                 x_ra, x_dec = precess_x(ra, dec, j0, j1)
                 args = [ra, dec, j0, j1]
-                add("precess_equatorial", "right_ascension", args, o_ra, o_dec, x_ra)
-                add("precess_equatorial", "declination", args, o_dec, None, x_dec)
+                add(("precess_equatorial", "right_ascension"), args, o_ra, o_dec, x_ra)
+                add(("precess_equatorial", "declination"), args, o_dec, None, x_dec)
     m = np.array(gal_matrix().tolist(), dtype=float)
     for ra, dec in directions():
-        l, b = gal_o(ra, dec)
+        lon, b = gal_o(ra, dec)
         sl, sb = gal_s(ra, dec)
-        if abs(fm.wrap_pi(l - sl)) * mp.cos(b) > mp.mpf("1e-30") or abs(b - sb) > mp.mpf("1e-30"):
+        if abs(fm.wrap_pi(lon - sl)) * mp.cos(b) > mp.mpf("1e-30") or abs(b - sb) > mp.mpf("1e-30"):
             sys.exit("gen_precession: routes O and S differ (galactic)")
         xl, xb = vec_angles(m @ vec(ra, dec))
-        add("equatorial_to_galactic", "longitude", [ra, dec], l, b, xl)
-        add("equatorial_to_galactic", "latitude", [ra, dec], b, None, xb)
-        gl, gb = float(l), float(b)
+        add(("equatorial_to_galactic", "longitude"), [ra, dec], lon, b, xl)
+        add(("equatorial_to_galactic", "latitude"), [ra, dec], b, None, xb)
+        gl, gb = float(lon), float(b)
         ia, idec = gal_inv_o(gl, gb)
         xa, xd = vec_angles(m.T @ vec(gl, gb))
-        add("galactic_to_equatorial", "right_ascension", [gl, gb], ia, idec, xa)
-        add("galactic_to_equatorial", "declination", [gl, gb], idec, None, xd)
+        add(("galactic_to_equatorial", "right_ascension"), [gl, gb], ia, idec, xa)
+        add(("galactic_to_equatorial", "declination"), [gl, gb], idec, None, xd)
     for fn, names in (("equatorial_to_galactic", ["right_ascension", "declination"]),
                       ("galactic_to_equatorial", ["longitude", "latitude"])):
         add_error(fn, [math.nan, 0.0], names[0])
@@ -233,23 +236,22 @@ def gen() -> None:
 
 
 def header(date: str) -> list[str]:
-    """The header lines of the data file."""
+    """Return the header lines of the data file."""
     py = ".".join(str(v) for v in sys.version_info[:3])
-    return [
-        f"# generator: tools/oracle/gen_precession.py {VERSION}; python {py}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; date {date}",
-        f"# file: precession and galactic rows; {len(ROWS)} rows; route O: mpmath at 40 digits; "
-        "route S: the inverse rotation; route X: numpy float64 rotation matrices",
-        "# columns: function variant a1 .. a4 (a5 .. a7 are '-'); error: '-', or InvalidInput:<name>; "
-        "o: the oracle value rounded to float64; o_dec: 30 digits",
-        "# route O check: |y - o| <= tol; period tau: the difference is first reduced to (-pi, pi]; "
-        "tol = 1e-13 plus 16 eps / cos(latitude) for a longitude (PLAN.md design point C9)",
-        "# route X check (rows with an x value): |y - x| <= tol + |x - o|",
-    ]
+    gen = f"# generator: tools/oracle/gen_precession.py {VERSION}; python {py}; "
+    gen += f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}"
+    desc = f"# file: precession and galactic rows; {len(ROWS)} rows; route O: mpmath at 40 digits; "
+    desc += "route S: the inverse rotation; route X: numpy float64 rotation matrices"
+    cols = "# columns: function variant a1 .. a4 (a5 .. a7 are '-'); error: '-' or "
+    cols += "InvalidInput:<name>; o: the oracle value rounded to float64; o_dec: 30 digits"
+    chk = "# route O check: |y - o| <= tol; period tau: the difference is first reduced to "
+    chk += "(-pi, pi]; tol = 1e-13 plus 16 eps / cos(latitude) for a longitude (PLAN.md C9)"
+    rx = "# route X check (rows with an x value): |y - x| <= tol + |x - o|"
+    return [gen, desc, cols, chk, rx]
 
 
 def main() -> None:
-    """Writes tests/data/precession.tsv."""
+    """Write tests/data/precession.tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
