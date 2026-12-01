@@ -64,12 +64,20 @@ pub use error::Error;
 pub use frames::{Equatorial, Horizontal, Nutation};
 pub use time::CalendarDate;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level functions and result types.
 pub use frames::{
     angular_separation, ecliptic_to_equatorial, equatorial_to_horizontal,
     greenwich_apparent_sidereal_time, greenwich_mean_sidereal_time, mean_obliquity, nutation,
 };
+pub use illumination::{bright_limb_angle, illuminated_fraction, phase_angle};
+pub use moon::{MoonPosition, moon_position};
+pub use moon_events::moon_rise_set;
+pub use parallax::{ObserverPosition, geocentric_observer, topocentric_equatorial};
+pub use phases::{MoonIllumination, MoonQuarter, Quarter, moon_illumination, next_moon_quarter};
+pub use refraction::{refraction_from_apparent, refraction_from_true};
+pub use riseset::{BodyState, DayEvents, rise_transit_set};
+pub use sun::{SunPosition, sun_position};
+pub use sun_events::{Twilight, sun_rise_set, twilight};
 pub use time::{calendar_date, delta_t, julian_day, tt_from_ut1, ut1_from_tt};
 
 /// The crate version, from `Cargo.toml`.
