@@ -22,7 +22,7 @@ fn check(name: &str, source: &str) -> std::process::Output {
 const DOCS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
-fn missing_sections_fail_with_location() {
+fn missing_sections_fail_with_location_and_each_heading_is_checked() {
     // Given an undocumented public function, when checked, then all missing sections are named.
     let output = check("missing", "pub fn missing() {}\n");
     let error = String::from_utf8(output.stderr).unwrap();
@@ -31,10 +31,7 @@ fn missing_sections_fail_with_location() {
     for section in ["# Usage", "# Examples", "# See also"] {
         assert!(error.contains(section), "{error}");
     }
-}
 
-#[test]
-fn each_required_section_is_checked() {
     // Given one absent heading, when checked, then that heading alone is reported missing.
     for (index, section) in ["# Usage", "# Examples", "# See also"].iter().enumerate() {
         let docs = DOCS.replace(&format!("/// {section}\n"), "");
