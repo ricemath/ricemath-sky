@@ -15,3 +15,4 @@ Gate tests pass so far, including the new 0.11-second Rust regression; dense run
 Repository gate completed successfully with final line GATE GREEN; waiting for full density-ten output and baseline comparison.
 Original and modified default generator outputs are byte-identical in the same environment (3484 rows); gate remains green.
 Stored baseline differs in 33 route-X values due to this environment; both generator versions produce identical bytes here. Stored fixtures remain unchanged.
+Awaiting the density-ten oracle run; all gate checks and default-generator equivalence checks are complete.
