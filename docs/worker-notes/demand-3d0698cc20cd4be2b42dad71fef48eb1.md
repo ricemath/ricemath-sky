@@ -15,3 +15,6 @@ Complete default generation matches the prior generator byte for byte under the 
 Focused complexity check passed for all refactored frame functions; diff whitespace check passed. Waiting for the full dense oracle run.
 All requested post-check fixes are written and validated. The longer density-10 oracle check is still computing; repository fixtures remain unchanged.
 Dense generation has not reported an oracle mismatch; awaiting its normal completion before checking row counts and retained base rows.
+Density-10 generation completed successfully: 33058 rows in 350 seconds, with all oracle route checks passing.
+Final validation confirms every fixture family exceeds five times its baseline rows, all 3484 default rows are retained, and density/tolerance headers are correct.
+Finished: generator post-check fixes complete; project gate GATE GREEN, pyright clean with oracle dependencies, default parity and dense validation passed.
