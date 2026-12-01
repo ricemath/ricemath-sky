@@ -1,9 +1,11 @@
 """Generate lunar event references: python -I tools/oracle/gen_moon_apsides.py --date YYYY-MM-DD."""
 from __future__ import annotations
+
 import argparse
 import pathlib
 import platform
 import runpy
+
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
 GEN = runpy.run_path(str(pathlib.Path(__file__).with_name("gen_fixtures.py")))
 FM = GEN["fm"]
@@ -15,7 +17,7 @@ def residual(t: mp.mpf, *, apsis: bool) -> mp.mpf:
     if apsis:
         return FM.moon_o(t + H)["distance"] - FM.moon_o(t - H)["distance"]
     return FM.moon_o(t)["latitude"]
-def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf, mp.mpf]:
+def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf]:
     """Bracket the first crossing and verify it with an independent root solve."""
     step, count = (mp.mpf("0.25"), 80) if apsis else (mp.mpf(1), 16)
     a, ga = start, residual(start, apsis=apsis)
@@ -33,7 +35,7 @@ def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf, mp.mpf]:
             second = mp.findroot(exact, (root - H, root + H))
             bias = abs(second - root)
             assert bias < (mp.mpf("0.00002") if apsis else mp.mpf("1e-9"))
-            return root, ga < 0, slope, bias
+            return root, ga < 0, slope
         a, ga = b, gb
     message = "no lunar event bracketed"
     raise RuntimeError(message)
@@ -44,13 +46,11 @@ def main() -> None:
     args = parser.parse_args()
     starts = [float(LOW + 1), float(HIGH - 21), 2451545.0, 2461041.5]
     starts += [LOW + 30 + (HIGH - LOW - 60) * i / 25 for i in range(26)]
-    biases = []
     for apsis in (True, False):
         function = "next_moon_apsis" if apsis else "next_moon_node"
         flag = "perigee" if apsis else "ascending"
         for start in starts:
-            root, rising, slope, bias = event(mp.mpf(start), apsis=apsis)
-            biases.append(bias)
+            root, rising, slope = event(mp.mpf(start), apsis=apsis)
             tol = mp.mpf("1e-8") + mp.mpf("1e-11") / slope
             add(function, flag, [start], o=mp.mpf(int(rising)))
             add(function, "jd_tt", [start], o=root, tol=tol)
@@ -69,7 +69,6 @@ def main() -> None:
         "# bounds: time 1e-8 + 1e-11 / |g'| day; distance 1e-6 km; flags exact",
         ("# route S: findroot of exact distance derivative or latitude; "
          "apsis O(h^2) bias <= 2e-5 day"),
-        f"# maximum route O/S time difference (day): {mp.nstr(max(biases), 12)}",
         "\t".join(GEN["COLUMNS"]),
     ]
     lines = ["\t".join(r) for r in GEN["ROWS"]]
