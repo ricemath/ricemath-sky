@@ -182,6 +182,12 @@ fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// Finds the first subsequent TT crossing of `longitude`, reduced to `[0, 2 pi)`.
 /// Daily samples (at most 370) bracket the wrapped residual; bisection stops at `2^-30` day.
 ///
+/// # Usage
+///
+/// Pass a finite TT Julian day within 365250 days of J2000.0 and a finite longitude
+/// in radians. Longitudes wrap by full turns. An exact starting crossing is skipped;
+/// the returned crossing is strictly later. Keep the search within the model range.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `jd_tt`, then nonfinite `longitude`,
 /// or a sample outside the model range. Returns [`Error::NoConvergence`] without a bracket.
@@ -190,6 +196,11 @@ fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// ```
 /// assert!(ricemath_sky::sun_events::next_solar_longitude(2451545.0, 0.0).unwrap() > 2451545.0);
 /// ```
+///
+/// # See also
+///
+/// [`equinox_solstice`] selects seasonal longitudes; [`crate::sun::sun_position`]
+/// gives the apparent solar longitude at a TT instant.
 pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
     check_jd("jd_tt", jd_tt)?;
     check_finite("longitude", longitude)?;
@@ -221,6 +232,13 @@ pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
 /// Returns March, June, September or December's seasonal TT event (`k = 0..=3`).
 /// Searches from day 1 of month `3 + 3 k` for apparent longitude `k pi / 2`.
 ///
+/// # Usage
+///
+/// Use a proleptic Gregorian `year` and `k`: 0 for the March equinox, 1 for the June
+/// solstice, 2 for the September equinox or 3 for the December solstice.
+/// The calendar accepts years -9999 to 9999; the search must stay within the solar
+/// model range of 365250 days from J2000.0. The result is a TT Julian day.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid `year`, then `k > 3`.
 /// Calendar and solar search errors propagate, including dates outside the model range.
@@ -229,6 +247,11 @@ pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
 /// ```
 /// assert!(ricemath_sky::sun_events::equinox_solstice(2024, 0).is_ok());
 /// ```
+///
+/// # See also
+///
+/// [`next_solar_longitude`] accepts any target longitude; [`crate::time::julian_day`]
+/// converts a proleptic Gregorian calendar date to a Julian day.
 pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
         return Err(invalid("year", "must be in -9999 ..= 9999"));
