@@ -108,7 +108,7 @@ where
 /// `g(t_i) < 0 <= g(t_i+1)` is the rise, the first with `g(t_i) >= 0 > g(t_i+1)` is the set,
 /// and the first with `H(t_i) < 0 <= H(t_i+1)` and `H(t_i+1) - H(t_i) < pi` is the upper
 /// transit. Each bracket `[a, b]` is halved while `b - a > 2^-30` day; the result is the
-/// middle `(a + b) / 2`. A missing event is [`None`](Option::None).
+/// middle `(a + b) / 2`. A missing event is [`None`].
 ///
 /// `jd_ut1_start` is a UT1 Julian day within 365250 days of J2000.0. `delta_t` is `TT - UT1`
 /// in seconds, at most `1e6` in magnitude. `latitude` is geodetic, in `[-pi/2, pi/2]`.
