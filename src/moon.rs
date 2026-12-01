@@ -13,6 +13,14 @@ use crate::math::{deg_to_rad, wrap_tau};
 
 /// The geocentric position of the Moon at a TT Julian day (equinox of the date).
 ///
+/// Computed by [`moon_position`] from the truncated lunar series, with horizontal
+/// parallax `asin(6378.14 / distance)` and the nutation-corrected equatorial position.
+///
+/// # Errors
+///
+/// [`moon_position`] rejects non-finite TT Julian days and dates more than
+/// 365250 days from J2000.0 with [`Error::InvalidInput`].
+///
 /// # Example
 ///
 /// ```
@@ -264,34 +272,65 @@ fn reduce_degrees(degrees: f64) -> f64 {
 }
 
 fn series_arguments(t: f64) -> SeriesArguments {
-    let square = t * t;
-    let cube = square * t;
-    let fourth = square * square;
     SeriesArguments {
-        mean_longitude: reduce_degrees(
-            218.316_447_7 + 481_267.881_234_21 * t - 0.001_578_6 * square + cube / 538_841.0
-                - fourth / 65_194_000.0,
+        mean_longitude: polynomial_argument(
+            t,
+            218.316_447_7,
+            481_267.881_234_21,
+            -0.001_578_6,
+            1.0 / 538_841.0,
+            -1.0 / 65_194_000.0,
         ),
-        elongation: reduce_degrees(
-            297.850_192_1 + 445_267.111_403_4 * t - 0.001_881_9 * square + cube / 545_868.0
-                - fourth / 113_065_000.0,
+        elongation: polynomial_argument(
+            t,
+            297.850_192_1,
+            445_267.111_403_4,
+            -0.001_881_9,
+            1.0 / 545_868.0,
+            -1.0 / 113_065_000.0,
         ),
-        solar_anomaly: reduce_degrees(
-            357.529_109_2 + 35_999.050_290_9 * t - 0.000_153_6 * square + cube / 24_490_000.0,
+        solar_anomaly: polynomial_argument(
+            t,
+            357.529_109_2,
+            35_999.050_290_9,
+            -0.000_153_6,
+            1.0 / 24_490_000.0,
+            0.0,
         ),
-        lunar_anomaly: reduce_degrees(
-            134.963_396_4 + 477_198.867_505_5 * t + 0.008_741_4 * square + cube / 69_699.0
-                - fourth / 14_712_000.0,
+        lunar_anomaly: polynomial_argument(
+            t,
+            134.963_396_4,
+            477_198.867_505_5,
+            0.008_741_4,
+            1.0 / 69_699.0,
+            -1.0 / 14_712_000.0,
         ),
-        latitude_argument: reduce_degrees(
-            93.272_095_0 + 483_202.017_523_3 * t - 0.003_653_9 * square - cube / 3_526_000.0
-                + fourth / 863_310_000.0,
+        latitude_argument: polynomial_argument(
+            t,
+            93.272_095_0,
+            483_202.017_523_3,
+            -0.003_653_9,
+            -1.0 / 3_526_000.0,
+            1.0 / 863_310_000.0,
         ),
         additive_one: reduce_degrees(119.75 + 131.849 * t),
         additive_two: reduce_degrees(53.09 + 479_264.290 * t),
         additive_three: reduce_degrees(313.45 + 481_266.484 * t),
-        eccentricity: 1.0 - 0.002_516 * t - 0.000_007_4 * square,
+        eccentricity: libm::fma(libm::fma(-0.000_007_4, t, -0.002_516), t, 1.0),
     }
+}
+
+fn polynomial_argument(
+    t: f64,
+    constant: f64,
+    linear: f64,
+    square: f64,
+    cube: f64,
+    fourth: f64,
+) -> f64 {
+    // Fused Horner steps limit roundoff in the large arguments far from J2000.0.
+    let higher = libm::fma(libm::fma(fourth, t, cube), t, square);
+    reduce_degrees(libm::fma(libm::fma(higher, t, linear), t, constant))
 }
 
 /// `E` to the power `|M|` (a term with no solar anomaly is unchanged).
