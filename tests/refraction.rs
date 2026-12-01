@@ -24,14 +24,10 @@ fn replay_refraction_from_true() {
     assert_eq!(counts(r), (67, 7, 0));
 }
 
-/// Ten altitudes from 0 to 80 degrees, standard pressure and temperature.
+/// Ten altitudes, in radians, from 0 to 80 degrees.
 fn altitudes_0_to_80() -> [f64; 10] {
-    let mut out = [0.0; 10];
-    for step in 0_u8..10 {
-        let degrees = 80.0 * f64::from(step) / 9.0;
-        out[step as usize] = degrees.to_radians();
-    }
-    out
+    [0.0_f64, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
+        .map(|step| (80.0 * step / 9.0).to_radians())
 }
 
 /// Route P: the refraction falls as the altitude rises.
@@ -63,16 +59,28 @@ fn refraction_is_zero_without_air_and_at_the_zenith() {
         for temperature in [-40.0_f64, 10.0, 35.0] {
             let apparent = refraction_from_apparent(altitude, 0.0, temperature).unwrap();
             let from_true = refraction_from_true(altitude, 0.0, temperature).unwrap();
-            assert!(apparent.abs() <= 1e-17, "apparent {degrees} C {temperature}: {apparent}");
-            assert!(from_true.abs() <= 1e-17, "true {degrees} C {temperature}: {from_true}");
+            assert!(
+                apparent.abs() <= 1e-17,
+                "apparent {degrees} C {temperature}: {apparent}"
+            );
+            assert!(
+                from_true.abs() <= 1e-17,
+                "true {degrees} C {temperature}: {from_true}"
+            );
         }
     }
     for (pressure, temperature) in [(1_010.0, 10.0), (700.0, -40.0), (1_030.0, 35.0)] {
         let zenith = 90.0_f64.to_radians();
         let apparent = refraction_from_apparent(zenith, pressure, temperature).unwrap();
         let from_true = refraction_from_true(zenith, pressure, temperature).unwrap();
-        assert!(apparent.abs() <= 1e-17, "apparent zenith {pressure}: {apparent}");
-        assert!(from_true.abs() <= 1e-17, "true zenith {pressure}: {from_true}");
+        assert!(
+            apparent.abs() <= 1e-17,
+            "apparent zenith {pressure}: {apparent}"
+        );
+        assert!(
+            from_true.abs() <= 1e-17,
+            "true zenith {pressure}: {from_true}"
+        );
     }
 }
 
