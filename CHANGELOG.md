@@ -1,12 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded from the ricemath-ht-hx seed (gate, rules, licences) with lint standard v1.
-- Shared API: `Error` with the input checks, the angle helpers and the constants of the models.
-- `time` (Julian day and calendar date, the delta-T rule, UT1 and TT) and `frames` (obliquity, nutation,
-  ecliptic, equatorial and horizontal coordinates, sidereal time, angular separation), with unit tests
-  and the replay of every fixture row.
-- Stub modules and specs for the other 15 functions (Sun, Moon, parallax, refraction, rise and set,
-  twilight, illumination, Moon phases); fixtures for all 27 functions with an mpmath oracle, an
-  independent mpmath route and numpy values; fixture, spec and lint checks in the gate.
+- Time: `julian_day`, `calendar_date`, `delta_t`, `tt_from_ut1`, `ut1_from_tt`.
+- Frames: `mean_obliquity`, `nutation`, `ecliptic_to_equatorial`, `equatorial_to_horizontal`,
+  `greenwich_mean_sidereal_time`, `greenwich_apparent_sidereal_time`, `angular_separation`.
+- Positions: `sun_position`, `moon_position`.
+- Observer and atmosphere: `geocentric_observer`, `topocentric_equatorial`,
+  `refraction_from_apparent`, `refraction_from_true`.
+- Events: `rise_transit_set`, `sun_rise_set`, `twilight`, `moon_rise_set`.
+- Illumination and phases: `phase_angle`, `illuminated_fraction`, `bright_limb_angle`,
+  `moon_illumination`, `next_moon_quarter`.
+- All 27 functions are available at the crate root. `f64`, `no_std`, no allocation, no unsafe code;
+  transcendental math through the sole dependency `libm`.
+- Generated fixtures cover route O (mpmath, 40 digits), independent checks, route X where available,
+  and route P properties. The gate compares the [validation report](docs/validation-report.json)
+  against fresh output; README records each function's largest route O error in tolerance units.
+- Lint standard v1, fixture integrity checks, spec checks and the offline gate are included.
+- Model accuracy is stated, not measured against an ephemeris: Sun about 0.01 degree, Moon about
+  10 arcseconds. The owner performs the first publish; `publish = false` remains set.
