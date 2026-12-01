@@ -4,3 +4,4 @@ I will verify default fixture parity, dense output, and the project gate.
 Reproduced 72 pyright errors; split coordinate generation and corrected module, callback, and nonreturning failure annotations.
 Frame generation now meets complexity 10; remaining isolated complexity findings are pre-existing time/event generators.
 Default Python lacks oracle dependencies; assembled an offline temporary environment from cached packages for verification.
+Pyright dependency resolution works with the temporary interpreter; real cosine projections address newer mpmath union annotations without numerical changes.
