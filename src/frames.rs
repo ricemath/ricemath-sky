@@ -414,6 +414,11 @@ const GALACTIC_NCP_LONGITUDE_DEG: f64 = 122.931_92;
 /// and the unit vector is rotated by `R3(-z) R2(theta) R3(-zeta)`. The declination is
 /// `atan2(z, hypot(x, y))`.
 ///
+/// # Usage
+///
+/// Supply equatorial angles in radians and both epochs as TT Julian days to move a
+/// direction between mean equatorial frames. Both epochs must lie within the model range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `"right_ascension"` not finite; `"declination"` not
@@ -427,6 +432,10 @@ const GALACTIC_NCP_LONGITUDE_DEG: f64 = 122.931_92;
 /// let q = precess_equatorial(1.0, 0.5, 2_451_545.0, 2_451_545.0).unwrap();
 /// assert_eq!((q.right_ascension, q.declination), (1.0, 0.5));
 /// ```
+///
+/// # See also
+///
+/// [`equatorial_to_galactic`] converts a J2000.0 equatorial direction to galactic coordinates.
 pub fn precess_equatorial(
     right_ascension: f64,
     declination: f64,
@@ -470,6 +479,11 @@ pub fn precess_equatorial(
 ///
 /// computed on unit vectors, with `b = atan2(z, hypot(x, y))`.
 ///
+/// # Usage
+///
+/// Supply J2000.0 right ascension and declination in radians. Use [`precess_equatorial`]
+/// first when the input direction is expressed at a different epoch.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `"right_ascension"` not finite; `"declination"` not
@@ -482,6 +496,10 @@ pub fn precess_equatorial(
 /// let g = equatorial_to_galactic(192.859_48_f64.to_radians(), 27.128_25_f64.to_radians()).unwrap();
 /// assert!((g.latitude - core::f64::consts::FRAC_PI_2).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`galactic_to_equatorial`] performs the inverse conversion.
 pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<Galactic, Error> {
     check_finite("right_ascension", right_ascension)?;
     check_latitude("declination", declination)?;
@@ -502,6 +520,11 @@ pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<
 /// The J2000.0 equatorial direction of a galactic direction, radians: the inverse of
 /// [`equatorial_to_galactic`].
 ///
+/// # Usage
+///
+/// Supply galactic longitude and latitude in radians to obtain J2000.0 equatorial
+/// coordinates. Use [`precess_equatorial`] to move the result to another epoch.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `"longitude"` not finite; `"latitude"` not finite or
@@ -514,6 +537,10 @@ pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<
 /// let q = galactic_to_equatorial(0.0, core::f64::consts::FRAC_PI_2).unwrap();
 /// assert!((q.declination - 27.128_25_f64.to_radians()).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`equatorial_to_galactic`] performs the inverse conversion.
 pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatorial, Error> {
     check_finite("longitude", longitude)?;
     check_latitude("latitude", latitude)?;
