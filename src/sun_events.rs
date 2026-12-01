@@ -5,12 +5,14 @@
 //! (`-50` arcminutes). Twilight uses a depression of 6, 12 or 18 degrees. For twilight,
 //! `rise` is dawn and `set` is dusk.
 
-use core::f64::consts::PI;
+use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use crate::constants::SUN_RISE_SET_ALTITUDE;
-use crate::error::Error;
+use crate::error::{Error, check_finite, check_jd, invalid};
+use crate::math::wrap_tau;
 use crate::riseset::{BodyState, DayEvents, rise_transit_set};
 use crate::sun::sun_position;
+use crate::time::julian_day;
 
 /// The kind of twilight: the depression of the centre of the Sun below the horizon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -135,4 +137,91 @@ pub fn twilight(
     rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, move |jd_tt| {
         sun_body(jd_tt, standard_altitude)
     })
+}
+
+/// The apparent solar longitude residual, reduced to `(-pi, pi]`.
+fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
+    let r = wrap_tau(sun_position(jd_tt)?.apparent_longitude - target);
+    Ok(if r > PI { r - TAU } else { r })
+}
+
+/// Finds the first TT instant after `jd_tt` at the given apparent solar longitude.
+///
+/// Finite `longitude` is reduced to `[0, 2 pi)`. Samples one day apart, at most
+/// 370 times, bracket a negative to nonnegative residual crossing with a jump
+/// below one radian. Bisection reduces the bracket to `2^-30` day and returns
+/// its midpoint. The start and every sample must lie within the model range.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for `"jd_tt"` unless finite and within
+/// 365250 days of J2000.0, then for `"longitude"` unless finite. A sampled
+/// date outside that range also returns `InvalidInput` for `"jd_tt"`.
+/// Returns [`Error::NoConvergence`] if no crossing is bracketed in 370 steps.
+/// Errors from [`sun_position`] propagate unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::sun_events::next_solar_longitude;
+/// let start = 2_451_545.0;
+/// let march = next_solar_longitude(start, 0.0).unwrap();
+/// assert!(march > start && march < start + 370.0);
+/// ```
+pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    check_finite("longitude", longitude)?;
+    let target = wrap_tau(longitude);
+    let mut a = jd_tt;
+    let mut ra = solar_residual(a, target)?;
+    for _ in 0..370 {
+        let mut b = a + 1.0;
+        let rb = solar_residual(b, target)?;
+        if ra < 0.0 && rb >= 0.0 && rb - ra < 1.0 {
+            while b - a > 1.0 / 1_073_741_824.0 {
+                let mid = a.midpoint(b);
+                if solar_residual(mid, target)? < 0.0 {
+                    a = mid;
+                } else {
+                    b = mid;
+                }
+            }
+            return Ok(a.midpoint(b));
+        }
+        a = b;
+        ra = rb;
+    }
+    Err(Error::NoConvergence {
+        reason: "no solar longitude crossing bracketed in 370 days",
+    })
+}
+
+/// Returns a seasonal event as a TT Julian day in a proleptic Gregorian year.
+///
+/// `k` selects March equinox (0), June solstice (1), September equinox (2),
+/// or December solstice (3). Searches from day 1 of month `3 + 3 k`, treating
+/// that calendar Julian day as TT, for apparent solar longitude `k pi / 2`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for `"year"` outside `-9999..=9999`, then
+/// `"k"` above 3. Calendar and search errors propagate unchanged, including
+/// `InvalidInput` for `"jd_tt"` when the search leaves the model range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::sun_events::equinox_solstice;
+/// let march = equinox_solstice(2024, 0).unwrap();
+/// let june = equinox_solstice(2024, 1).unwrap();
+/// assert!(june > march);
+/// ```
+pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
+    if !(-9999..=9999).contains(&year) {
+        return Err(invalid("year", "must be in -9999 ..= 9999"));
+    }
+    if k > 3 {
+        return Err(invalid("k", "must be in 0 ..= 3"));
+    }
+    next_solar_longitude(julian_day(year, 3 + 3 * k, 1.0)?, f64::from(k) * FRAC_PI_2)
 }
