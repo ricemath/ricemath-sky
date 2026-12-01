@@ -80,18 +80,32 @@ pub struct MoonQuarter {
 /// The phase angle is `atan2(R sin(psi), Delta - R cos(psi))` and the fraction is
 /// `cos(i / 2)^2`, using distances in kilometres. `jd_tt` is a TT Julian day.
 ///
+/// # Usage
+///
+/// Use this for lunar phase geometry at an instant; use [`next_moon_quarter`]
+/// to find the time of a principal phase.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0.
+/// Elongation and phase angle are radians in `[0, pi]`; the fraction is in `[0, 1]`.
+/// Do not confuse elongation at Earth with phase angle at the Moon or supply UT1.
+/// Keep the Julian day in `f64`; rounding it through `f32` loses time resolution.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for `"jd_tt"` unless finite and within 365250 days
 /// of J2000.0. Errors from the position and illumination functions propagate unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::phases::moon_illumination;
+/// use ricemath_sky::moon_illumination;
 /// let m = moon_illumination(2_451_545.0).unwrap();
 /// assert!((0.0..=1.0).contains(&m.illuminated_fraction));
 /// ```
+///
+/// # See also
+///
+/// [`next_moon_quarter`] searches for the next principal phase;
+/// [`crate::phase_angle`] and [`crate::illuminated_fraction`] accept geometry directly.
 pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error> {
     check_jd("jd_tt", jd_tt)?;
     let s = sun_position(jd_tt)?;
@@ -127,20 +141,35 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0; the search must
 /// also stay within that range.
 ///
+/// # Usage
+///
+/// Use this for the next principal phase strictly after a TT instant; use
+/// [`moon_illumination`] for the lit fraction at a chosen instant.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0; the search
+/// may need up to ten more days within that range.
+/// A quarter is defined by apparent longitude difference, not an exact
+/// illuminated fraction. The returned Julian day is TT, not UT1.
+/// Keep Julian days in `f64` rather than rounding them through `f32`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for `"jd_tt"` if the start or a sampled time is
 /// outside the model range or non-finite. Position errors propagate unchanged.
 /// Returns [`Error::NoConvergence`] if no crossing is bracketed in ten days.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::phases::next_moon_quarter;
+/// use ricemath_sky::next_moon_quarter;
 /// let start = 2_451_545.0;
 /// let q = next_moon_quarter(start).unwrap();
 /// assert!(q.jd_tt > start && q.jd_tt - start < 8.0);
 /// ```
+///
+/// # See also
+///
+/// [`moon_illumination`] evaluates phase geometry without a time search;
+/// [`crate::ut1_from_tt`] converts the returned TT time with a supplied delta T.
 pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     check_jd("jd_tt", jd_tt)?;
     let q = longitude_difference(jd_tt)?;
@@ -182,4 +211,109 @@ pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     Err(Error::NoConvergence {
         reason: "no lunar quarter bracketed in ten days",
     })
+}
+
+/// A lunar distance extremum in the truncated Moon model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonApsis {
+    /// True for perigee (minimum distance), false for apogee (maximum distance).
+    pub perigee: bool,
+    /// Event time as a TT Julian day.
+    pub jd_tt: f64,
+    /// Geocentric distance in kilometres at the event.
+    pub distance: f64,
+}
+/// A crossing of the ecliptic by the Moon.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonNode {
+    /// True when latitude crosses from south to north.
+    pub ascending: bool,
+    /// Event time as a TT Julian day.
+    pub jd_tt: f64,
+}
+fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let value = |t| -> Result<f64, Error> {
+        Ok(if apsis {
+            moon_position(t + 1.0 / 128.0)?.distance - moon_position(t - 1.0 / 128.0)?.distance
+        } else {
+            moon_position(t)?.latitude
+        })
+    };
+    let (step, steps) = if apsis { (0.25, 80) } else { (1.0, 16) };
+    let (mut a, mut ga) = (jd_tt, value(jd_tt)?);
+    for _ in 0..steps {
+        let mut b = a + step;
+        let gb = value(b)?;
+        if (ga < 0.0 && gb >= 0.0) || (ga > 0.0 && gb <= 0.0) {
+            let rising = ga < 0.0;
+            while b - a > 1.0 / 1_073_741_824.0 {
+                let mid = a.midpoint(b);
+                if (value(mid)? < 0.0) == rising {
+                    a = mid;
+                } else {
+                    b = mid;
+                }
+            }
+            return Ok((a.midpoint(b), rising));
+        }
+        (a, ga) = (b, gb);
+    }
+    Err(Error::NoConvergence {
+        reason: "no lunar event bracketed within the scan limit",
+    })
+}
+/// Finds the next lunar perigee or apogee after `jd_tt`.
+/// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
+///
+/// # Usage
+///
+/// Supply a TT Julian day within the model range, leaving room for the scan and its
+/// distance samples. The result gives the event time, distance in kilometres, and whether
+/// the extremum is perigee.
+///
+/// # Errors
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// let event = ricemath_sky::phases::next_moon_apsis(2_451_545.0).unwrap();
+/// assert!(event.jd_tt > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`moon_position`] gives the lunar distance at a chosen time; [`next_moon_node`] finds
+/// the next crossing of the ecliptic.
+pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
+    let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
+    let distance = moon_position(jd_tt)?.distance;
+    Ok(MoonApsis {
+        perigee,
+        jd_tt,
+        distance,
+    })
+}
+/// Finds the next ascending or descending lunar node after `jd_tt`.
+/// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
+///
+/// # Usage
+///
+/// Supply a TT Julian day within the model range, leaving room for the scan. The result
+/// gives the crossing time and whether the Moon crosses from south to north.
+///
+/// # Errors
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// let event = ricemath_sky::phases::next_moon_node(2_451_545.0).unwrap();
+/// assert!(event.jd_tt > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`moon_position`] gives the lunar latitude at a chosen time; [`next_moon_apsis`] finds
+/// the next distance extremum.
+pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
+    let (jd_tt, ascending) = lunar_crossing(jd_tt, false)?;
+    Ok(MoonNode { ascending, jd_tt })
 }

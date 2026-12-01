@@ -1,0 +1,22 @@
+description = "Compute Sun and Moon positions, sunrise, sunset, twilight and lunar phases in Rust. Includes Gregorian dates, Julian days, UT1/TT, IAU sidereal time, topocentric parallax, and Bennett/Saemundsson atmospheric refraction. f64, no_std, no allocation."
+topics = ["astronomy", "sun-position", "moon-position", "sunrise", "sunset", "twilight", "moonrise", "lunar-phases", "julian-day", "gregorian-calendar", "delta-t", "sidereal-time", "iau-1980", "iau-1982", "topocentric-parallax", "atmospheric-refraction", "bennett", "saemundsson", "rust", "no-std"]
+search_phrases = [
+    "rust astronomy sun moon positions",
+    "gregorian date to julian day rust",
+    "julian day to calendar date rust",
+    "delta T Espenak Meeus polynomial",
+    "convert UT1 to terrestrial time TT",
+    "IAU 1980 mean obliquity",
+    "IAU 1982 Greenwich sidereal time",
+    "ecliptic to equatorial coordinates rust",
+    "right ascension declination to altitude azimuth",
+    "sunrise sunset solar noon rust",
+    "civil nautical astronomical twilight",
+    "moonrise moonset rust",
+    "topocentric parallax correction rust",
+    "Bennett atmospheric refraction apparent altitude",
+    "Saemundsson refraction true altitude",
+    "moon illuminated fraction phase angle",
+    "next new moon full moon quarter rust",
+    "no_std astronomy f64",
+]
