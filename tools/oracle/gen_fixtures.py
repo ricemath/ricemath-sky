@@ -20,13 +20,15 @@ import pathlib
 import random
 import sys
 import time
-from collections.abc import Callable
 from itertools import pairwise, product
-from types import ModuleType
-from typing import NoReturn
+from typing import TYPE_CHECKING, NoReturn
 
 import mpmath as mp
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 
 def load_formulas() -> ModuleType:
