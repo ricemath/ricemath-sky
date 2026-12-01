@@ -4,7 +4,7 @@ Compute Sun and Moon positions, sunrise, sunset and lunar phases in Rust for eng
 
 ## What you can compute
 
-The following guide pages are planned for the next documentation rows; their links reserve the page names.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a calculation.
 
 - [Convert Gregorian dates, Julian days, UT1 and TT](docs/guide/gregorian-date-julian-day-and-time-scales.md): proleptic Gregorian calendar and the Espenak–Meeus delta-T rule.
 - [Convert celestial coordinates and compute sidereal time](docs/guide/celestial-coordinates-and-sidereal-time.md): obliquity, nutation, horizontal coordinates and angular separation.
