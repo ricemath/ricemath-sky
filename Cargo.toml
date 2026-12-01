@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-sky"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Practical astronomy in f64: time scales, Sun and Moon positions, rise, transit and set, twilight, Moon phases; no_std, no allocation, bit-identical on every platform through libm."
