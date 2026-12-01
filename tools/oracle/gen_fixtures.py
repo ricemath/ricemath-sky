@@ -20,13 +20,16 @@ import pathlib
 import random
 import sys
 import time
+from collections.abc import Callable
 from itertools import pairwise, product
+from types import ModuleType
+from typing import NoReturn
 
 import mpmath as mp
 import numpy as np
 
 
-def load_formulas() -> object:
+def load_formulas() -> ModuleType:
     """Loads tools/oracle/formulas.py (the oracle) by its path."""
     path = pathlib.Path(__file__).resolve().parent / "formulas.py"
     spec = importlib.util.spec_from_file_location("formulas", path)
@@ -63,7 +66,7 @@ def dense_grid(points: list) -> list:
     """
     if DENSITY[0] == 1 or len(points) < 2:
         return points
-    result = list(points)
+    result = points.copy()
     segments = len(points) - 1
     extra = len(points) * (DENSITY[0] - 1)
     for i, (left, right) in enumerate(pairwise(points)):
@@ -105,7 +108,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def fail(msg: str) -> None:
+def fail(msg: str) -> NoReturn:
     """Stops the generator."""
     sys.exit(f"gen_fixtures: {msg}")
 
@@ -248,8 +251,8 @@ def jd_errors(fn: str, name: str, variants: list[str], extra: list[float] | None
             add(fn, v, [bad, *(extra or [])], error=f"InvalidInput:{name}")
 
 
-def gen_frames(rng: random.Random) -> None:
-    """The frame functions of the seed."""
+def gen_obliquity(rng: random.Random) -> None:
+    """Generate mean obliquity and nutation rows."""
     for jd in jd_grid(rng, 20):
         o = fm.rad(fm.mean_obliquity_deg(mpf(jd)))
         add("mean_obliquity", "-", [jd], o=o, tol=1e-14)
@@ -258,6 +261,10 @@ def gen_frames(rng: random.Random) -> None:
         add("nutation", "obliquity", [jd], o=fm.rad(deps), tol=1e-14)
     jd_errors("mean_obliquity", "jd_tt", ["-"])
     jd_errors("nutation", "jd_tt", ["longitude", "obliquity"])
+
+
+def gen_coordinates() -> None:
+    """Generate ecliptic, equatorial and horizontal coordinate rows."""
     half = math.pi / 2
     lons = [0.0, 30 * DEG, half, 179.9 * DEG, 270 * DEG, 2 * math.pi - 1e-9, -1.0, 7.5]
     lats = [-half, -89.99999 * DEG, -30 * DEG, 0.0, 10 * DEG, 89.9999999 * DEG, half]
@@ -297,6 +304,13 @@ def gen_frames(rng: random.Random) -> None:
                        ((0.0, 0.0, math.nan), "latitude"), ((0.0, 0.0, -1.6), "latitude")]:
         for v in ("azimuth", "altitude"):
             add("equatorial_to_horizontal", v, list(args), error=f"InvalidInput:{name}")
+
+
+def gen_frames(rng: random.Random) -> None:
+    """The frame functions of the seed, in fixture and random-sample order."""
+    gen_obliquity(rng)
+    gen_coordinates()
+    half = math.pi / 2
     for jd in jd_grid(rng, 30):
         o = fm.gmst_s(mpf(jd))
         agree("greenwich_mean_sidereal_time", o, fm.wrap_tau(fm.rad(fm.gmst_deg(mpf(jd)))), 1e-30,
@@ -488,7 +502,8 @@ PLACES = [(0.0, 0.0), (51.4769, 0.0), (40.7, -74.0), (-33.9, 151.2), (64.1, -21.
           (78.2, 15.6), (-77.8, 166.7), (35.0, 139.7)]
 
 
-def event_rows(fn: str, prefix: str, args: list[float], res: dict, body: callable) -> bool:
+def event_rows(fn: str, prefix: str, args: list[float], res: dict,
+               body: Callable[[mp.mpf], tuple[mp.mpf, mp.mpf, mp.mpf]]) -> bool:
     """Adds the rise, transit and set rows of one search (False when the samples are near a tie)."""
     if res["min_g"] < 1e-7 or res["min_h"] < 1e-7:
         return False
