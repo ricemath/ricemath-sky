@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: riseset
 module: riseset
-status: planned
+status: implemented
 row: RISE-TRANSIT-SET-SEARCH
 functions: [rise_transit_set]
 signatures: |
