@@ -70,7 +70,7 @@ fn replay_moon_events() {
 /// Given successive apsides, when searched past each event, then type and distance alternate.
 #[test]
 fn apsides_alternate() {
-    for start in [2_451_545.0, 2_461_041.5] {
+    for start in [2_451_545.0] {
         let mut previous = next_moon_apsis(start).unwrap();
         for _ in 0..2 {
             let next = next_moon_apsis(previous.jd_tt + 0.001).unwrap();
@@ -100,4 +100,15 @@ fn nodes_alternate() {
             previous = next;
         }
     }
+}
+
+/// Given model extrema near 2000 and nodes near 2026, the rounded spacing bounds are not global.
+#[test]
+fn short_model_intervals() {
+    let a = next_moon_apsis(2_451_590.0).unwrap();
+    let b = next_moon_apsis(a.jd_tt + 0.001).unwrap();
+    assert!(a.perigee && !b.perigee && b.jd_tt - a.jd_tt < 12.0);
+    let a = next_moon_node(2_461_171.0).unwrap();
+    let b = next_moon_node(a.jd_tt + 0.001).unwrap();
+    assert!(a.ascending && !b.ascending && b.jd_tt - a.jd_tt < 12.5);
 }

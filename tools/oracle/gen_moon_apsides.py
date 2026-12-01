@@ -21,7 +21,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
 H = mp.mpf(1) / 128
 
-
 def load_formulas() -> ModuleType:
     """Load the existing model without modifying its sources."""
     spec = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name(
@@ -36,7 +35,6 @@ def load_formulas() -> ModuleType:
 
 FM = load_formulas()
 
-
 def position(t: mp.mpf, field: str) -> mp.mpf:
     """Evaluate one field of the high precision model within its range."""
     if not LOW <= t <= HIGH:
@@ -44,13 +42,11 @@ def position(t: mp.mpf, field: str) -> mp.mpf:
         raise ValueError(message)
     return FM.moon_o(t)[field]
 
-
 def residual(t: mp.mpf, *, apsis: bool) -> mp.mpf:
     """Evaluate the finite distance difference or latitude."""
     if apsis:
         return position(t + H, "distance") - position(t - H, "distance")
     return position(t, "latitude")
-
 
 def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf, mp.mpf]:
     """Bracket the first crossing and verify it with an independent root solve."""
@@ -81,7 +77,6 @@ def event(start: mp.mpf, *, apsis: bool) -> tuple[mp.mpf, bool, mp.mpf, mp.mpf]:
     message = "no lunar event bracketed"
     raise RuntimeError(message)
 
-
 def row(function: str, variant: str, start: float, value: mp.mpf | None,
         tolerance: mp.mpf) -> str:
     """Format one field row using the existing values.tsv columns."""
@@ -91,7 +86,6 @@ def row(function: str, variant: str, start: float, value: mp.mpf | None,
     else:
         fields += ["-", repr(float(value)), mp.nstr(value, 30), repr(float(tolerance)), "-", "-"]
     return "\t".join(fields)
-
 
 def main() -> None:
     """Write thirty epochs, boundary errors, and route S diagnostics."""
