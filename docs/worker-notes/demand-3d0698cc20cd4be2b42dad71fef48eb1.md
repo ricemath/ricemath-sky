@@ -7,3 +7,4 @@ Default Python lacks oracle dependencies; assembled an offline temporary environ
 Pyright dependency resolution works with the temporary interpreter; real cosine projections address newer mpmath union annotations without numerical changes.
 Pyright reports zero errors with installed dependencies; project ruff passes. Default and density-10 oracle runs are in progress; refreshed only the generator hash in MANIFEST.
 The complete project gate passed, ending GATE GREEN; it includes density regression tests in both std and no_std modes.
+Default generation completed with 3484 rows. A baseline comparison first hit truncated output from the git wrapper; retrying with the system git binary.
