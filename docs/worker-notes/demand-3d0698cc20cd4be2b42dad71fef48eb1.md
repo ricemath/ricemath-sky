@@ -5,3 +5,5 @@ Reproduced 72 pyright errors; split coordinate generation and corrected module, 
 Frame generation now meets complexity 10; remaining isolated complexity findings are pre-existing time/event generators.
 Default Python lacks oracle dependencies; assembled an offline temporary environment from cached packages for verification.
 Pyright dependency resolution works with the temporary interpreter; real cosine projections address newer mpmath union annotations without numerical changes.
+Pyright reports zero errors with installed dependencies; project ruff passes. Default and density-10 oracle runs are in progress; refreshed only the generator hash in MANIFEST.
+The complete project gate passed, ending GATE GREEN; it includes density regression tests in both std and no_std modes.
