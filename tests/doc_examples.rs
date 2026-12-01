@@ -46,26 +46,78 @@ fn readme_sunrise_block_1() {
 #[test]
 fn guides_match_runnable_examples() {
     let tests = include_str!("doc_examples.rs");
-    for page in [
-        include_str!("../docs/guide/gregorian-date-julian-day-and-time-scales.md"),
-        include_str!("../docs/guide/celestial-coordinates-and-sidereal-time.md"),
-        include_str!("../docs/guide/sun-and-moon-positions.md"),
-        include_str!("../docs/guide/topocentric-parallax-and-atmospheric-refraction.md"),
-    ] {
-        let name = page
-            .split('`')
-            .find(|text| text.ends_with("_block_1"))
-            .unwrap();
-        let (_, example) = page.split_once("```rust\n").unwrap();
-        let (body, _) = example.split_once("```").unwrap();
-        let test = tests.split_once(&format!("fn {name}() {{\n")).unwrap().1;
-        let test_body = test.split_once("\n}").unwrap().0;
-        let unindented = test_body
-            .lines()
-            .map(|line| line.strip_prefix("    ").unwrap_or(line))
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert_eq!(body.trim_end(), unindented, "{name}: example drift");
+    for path in documentation_pages() {
+        let page = std::fs::read_to_string(&path).unwrap();
+        let stem = path.file_stem().unwrap().to_str().unwrap();
+        let prefix = if stem == "README" {
+            "readme_sunrise".to_owned()
+        } else {
+            stem.replace('-', "_")
+        };
+        for (index, example) in page.split("```rust\n").skip(1).enumerate() {
+            let name = format!("{prefix}_block_{}", index + 1);
+            let (body, _) = example.split_once("```").unwrap();
+            let test = tests.split_once(&format!("fn {name}() {{\n")).unwrap().1;
+            let test_body = test.split_once("\n}").unwrap().0;
+            let unindented = test_body
+                .lines()
+                .map(|line| line.strip_prefix("    ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_eq!(body.trim_end(), unindented, "{name}: example drift");
+        }
+    }
+}
+
+fn documentation_pages() -> Vec<std::path::PathBuf> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    pages
+}
+
+/// Given README task groups, when browsing the index, then every group has a linked page and question map.
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    for link in readme.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(target).is_file(), "{target}");
+        if target != "index.md" {
+            assert!(index.contains(&format!("]({target})")), "{target}");
+        }
+    }
+}
+
+/// Given README and guide links, when resolving relative paths, then every target exists in the repository.
+#[test]
+fn documentation_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .canonicalize()
+        .unwrap();
+    for path in documentation_pages() {
+        let page = std::fs::read_to_string(&path).unwrap();
+        for link in page.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let file = target.split('#').next().unwrap();
+            let resolved = if file.is_empty() {
+                path.clone()
+            } else {
+                path.parent().unwrap().join(file)
+            };
+            let resolved = resolved.canonicalize().unwrap_or_else(|error| {
+                panic!("{}: {target}: {error}", path.display());
+            });
+            assert!(resolved.starts_with(&root), "{target}: outside repository");
+        }
     }
 }
 
@@ -164,6 +216,75 @@ fn topocentric_parallax_and_atmospheric_refraction_block_1() {
     writeln!(
         std::io::stdout(),
         "altitude={apparent} rad; observer={observer:?}"
+    )
+    .unwrap();
+}
+
+/// Given the guide inputs, when its example runs, then valid results and edge cases match the contract.
+#[test]
+fn sunrise_sunset_twilight_and_moonrise_block_1() {
+    use ricemath_sky::{
+        BodyState, Twilight, delta_t, julian_day, moon_rise_set, rise_transit_set, sun_rise_set,
+        twilight,
+    };
+    use std::io::Write;
+    let start = julian_day(2024, 3, 20.0).unwrap(); // UT1 days, midnight
+    let offset_s = delta_t(2024.0).unwrap();
+    let latitude = 51.48_f64.to_radians();
+    let sun = sun_rise_set(start, offset_s, latitude, 0.0).unwrap();
+    let civil = twilight(start, offset_s, latitude, 0.0, Twilight::Civil).unwrap();
+    assert!(civil.rise.unwrap() < sun.rise.unwrap());
+    assert!(sun.rise.unwrap() < sun.transit.unwrap());
+    assert!(sun.transit.unwrap() < sun.set.unwrap());
+    assert!(sun.set.unwrap() < civil.set.unwrap());
+    let moon = moon_rise_set(start, offset_s, latitude, 0.0).unwrap();
+    for time in [moon.rise, moon.transit, moon.set].into_iter().flatten() {
+        assert!((start..=start + 1.0).contains(&time));
+    }
+    let fixed = rise_transit_set(start, offset_s, 0.0, 0.0, |_jd_tt| {
+        Ok(BodyState {
+            right_ascension: 0.0,
+            declination: 0.0,
+            standard_altitude: 0.0, // geometric centre at the horizon, radians
+        })
+    })
+    .unwrap();
+    assert!(fixed.rise.is_some() && fixed.set.is_some());
+    let winter = julian_day(2024, 12, 21.0).unwrap();
+    let polar = sun_rise_set(winter, offset_s, 78.2_f64.to_radians(), 0.0).unwrap();
+    assert!(polar.rise.is_none() && polar.set.is_none());
+    assert!(sun_rise_set(start, offset_s, f64::NAN, 0.0).is_err());
+    writeln!(std::io::stdout(), "Sun={sun:?}; Moon={moon:?} (UT1 days)").unwrap();
+}
+
+/// Given the guide inputs, when its example runs, then valid results and edge cases match the contract.
+#[test]
+fn lunar_illumination_and_next_moon_phase_block_1() {
+    use ricemath_sky::{
+        bright_limb_angle, illuminated_fraction, julian_day, moon_illumination, moon_position,
+        next_moon_quarter, sun_position,
+    };
+    use std::io::Write;
+    let jd_tt = julian_day(2024, 3, 20.0).unwrap(); // calendar date already in TT
+    let light = moon_illumination(jd_tt).unwrap();
+    assert!((0.0..=1.0).contains(&light.illuminated_fraction));
+    let sun = sun_position(jd_tt).unwrap();
+    let moon = moon_position(jd_tt).unwrap();
+    let limb = bright_limb_angle(
+        sun.right_ascension,
+        sun.declination,
+        moon.right_ascension,
+        moon.declination,
+    )
+    .unwrap();
+    assert!((0.0..core::f64::consts::TAU).contains(&limb));
+    let next = next_moon_quarter(jd_tt).unwrap();
+    assert!(next.jd_tt > jd_tt);
+    assert!(next_moon_quarter(next.jd_tt + 1.0).unwrap().jd_tt > next.jd_tt);
+    assert!(illuminated_fraction(f64::NAN).is_err());
+    writeln!(
+        std::io::stdout(),
+        "light={light:?}; limb={limb} rad; next={next:?}"
     )
     .unwrap();
 }
