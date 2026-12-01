@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: illumination
+module: illumination
+status: planned
+row: ILLUMINATION-GEOMETRY
+functions: [phase_angle, illuminated_fraction, bright_limb_angle]
+signatures: |
+  pub fn phase_angle(elongation: f64, sun_distance_km: f64, moon_distance_km: f64) -> Result<f64, Error>
+  pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error>
+  pub fn bright_limb_angle(sun_right_ascension: f64, sun_declination: f64, moon_right_ascension: f64, moon_declination: f64) -> Result<f64, Error>
+summary: "the phase angle of the Moon from its elongation and the two distances, the illuminated fraction of a phase angle, and the position angle of the bright limb"
+fixture: values.tsv phase_angle
+formula: "i = atan2(R sin psi, Delta - R cos psi); k = cos(i / 2)^2; chi = atan2(cos d0 sin(a0 - a), sin d0 cos d - cos d0 sin d cos(a0 - a))"
+range_note: "elongation and phase_angle in [0, pi]; distances finite and > 0; right ascensions finite; declinations in [-pi/2, pi/2] (else InvalidInput with the name)"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits; route S (generator only): the angle at the Moon between two vectors, the north-east frame of the Moon's place; agree to 1e-28"
+    test: tests/illumination.rs
+  - route: X
+    what: "numpy float64 of (1 + cos i) / 2, the x column of illuminated_fraction"
+    test: tests/illumination.rs
+  - route: P
+    what: "k(0) = 1, k(pi) = 0, k(pi/2) = 1/2; k falls as i rises; i is near pi - psi for a far Sun; the limb angle turns by pi when the Sun goes to the other side"
+    test: tests/illumination.rs
+types: [f64]

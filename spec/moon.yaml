@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: moon
+module: moon
+status: planned
+row: MOON-POSITION
+functions: [moon_position]
+signatures: |
+  pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error>
+summary: "the geocentric ecliptic longitude, latitude, distance, horizontal parallax and apparent right ascension and declination of the Moon (a truncated lunar series, about 10 arcseconds)"
+fixture: values.tsv moon_position
+formula: "fundamental arguments L', D, M, M', F, A1..A3 and E; 60 sine terms in longitude, 60 cosine terms in distance, 60 sine terms in latitude, plus the additive terms of A1, A2, A3; apparent longitude with the nutation of crate::frames"
+range_note: "jd_tt finite and within 365250 days of J2000.0 (else InvalidInput jd_tt); fixtures: the whole range"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "Astronomy Engine (MIT; the source that the plan row ASTRO-1 names); not installed, no code or test data read or copied"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits of the stated series (route S of the generator: the same terms summed in the reverse order agree to 1e-25; a second and smaller lunar series agrees to 0.5 degree, 0.3 degree and 1500 km)"
+    test: tests/moon.rs
+  - route: X
+    what: "no x values (no independent package is installed; the x column is '-')"
+    test: tests/moon.rs
+  - route: P
+    what: "the distance is in [356000, 407000] km; parallax = asin(6378.14 / distance); the longitude rises by 10 to 16 degrees per day; |latitude| <= 5.4 degrees"
+    test: tests/moon.rs
+types: [f64]

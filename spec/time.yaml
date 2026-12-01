@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: time
+module: time
+status: implemented
+row: seed
+functions: [julian_day, calendar_date, delta_t, tt_from_ut1, ut1_from_tt]
+signatures: |
+  pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error>
+  pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error>
+  pub fn delta_t(year: f64) -> Result<f64, Error>
+  pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error>
+  pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error>
+summary: "the Julian day of a proleptic Gregorian date and back, the delta-T rule of the crate, and the change between UT1 and TT"
+fixture: values.tsv julian_day
+formula: "JD = JDN(y, m, floor(d)) - 1/2 + frac(d) with integer floor division; the inverse integer algorithm; delta T: polynomial segments 1900 to 2050, -20 + 32 u^2 - 0.5628 (2150 - y) to 2150, -20 + 32 u^2 outside, u = (y - 1820) / 100; TT = UT1 + delta T / 86400"
+range_note: "year -9999 ..= 9999, month 1 ..= 12, day in [1, days + 1); jd of calendar_date in the years -9999 ..= 9999; delta_t year finite in [-9999, 9999]; |delta_t| <= 1e6 s (else InvalidInput with the name)"
+citations:
+  - source: "Espenak, F. and Meeus, J., the polynomial expressions for delta T (NASA, 2006), and Morrison, L. V. and Stephenson, F. R. (2004), the long-term parabola; the coefficients were written from memory in the seed session and are stated in src/time.rs as the rule of the crate; not read"
+    locator: "missing"
+    read: none
+  - source: "Python standard library (PSF licence), datetime.date.toordinal and fromordinal (proleptic Gregorian): route S of the generator only"
+    locator: "documentation of the datetime module; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rational arithmetic in mpmath (40 digits); route S (generator only): Python datetime ordinals shifted by 400-year cycles, the delta-T rule by Horner steps; tol 4 eps |JD|, 0 for year and month, 2 eps |jd| for the day, 1e-12 max(|dT|, 100) s"
+    test: tests/time.rs
+  - route: X
+    what: "no x values for the time functions (the x column is '-')"
+    test: tests/time.rs
+  - route: P
+    what: "consecutive days give consecutive Julian days and come back; leap years of the Gregorian rule; the delta-T joins are continuous to 0.06 s after 1900 and step 3.27 s at 1900; TT and UT1 are inverse"
+    test: tests/time.rs
+types: [f64]

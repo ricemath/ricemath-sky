@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-sky"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Practical astronomy in f64: time scales, Sun and Moon positions, rise, transit and set, twilight, Moon phases; no_std, no allocation."

@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sun_events
+module: sun_events
+status: planned
+row: SUN-RISE-SET-TWILIGHT
+functions: [sun_rise_set, twilight]
+signatures: |
+  pub fn sun_rise_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<DayEvents, Error>
+  pub fn twilight(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, kind: Twilight) -> Result<DayEvents, Error>
+summary: "sunrise, solar transit and sunset, and the start and end of civil, nautical and astronomical twilight, within one day"
+fixture: values.tsv sun_rise_set
+formula: "rise_transit_set with the apparent Sun of crate::sun and the standard altitude -50 arcminutes (rise and set) or -6, -12, -18 degrees (twilight)"
+range_note: "as rise_transit_set; None in polar day or night"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+    locator: "missing"
+    read: none
+  - source: "Astronomy Engine (MIT; the source that the plan row ASTRO-1 names); not installed, no code or test data read or copied"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
+    locator: "oracle values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits: the Sun of route O, the same samples and an Illinois solve; route S (generator only): a secant solve agrees to 1e-15 day"
+    test: tests/sun_events.rs
+  - route: X
+    what: "no x values (the x column is '-')"
+    test: tests/sun_events.rs
+  - route: P
+    what: "dawn before sunrise before transit before sunset before dusk; the day is about 12 h at the equinox on the equator; no sunrise at 78 N in December; the transit is near 12 h minus the longitude"
+    test: tests/sun_events.rs
+types: [f64]

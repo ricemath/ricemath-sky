@@ -1,0 +1,72 @@
+//! Practical astronomy in `f64`: time scales, frames, the Sun and the Moon, rise, transit and
+//! set, twilight, and the phases of the Moon.
+//!
+//! The crate gives the Julian day of a calendar date and back, the difference `TT - UT1`
+//! (delta T) of a stated rule, the obliquity of the ecliptic and the nutation, the change of
+//! ecliptic, equatorial and horizontal coordinates, the sidereal time, the position of the Sun
+//! (to about 0.01 degree) and of the Moon (a truncated lunar series, to about 10 arcseconds),
+//! the parallax of a near body and the atmospheric refraction, the times of rise, transit and
+//! set of a body (and of twilight), and the illumination and the quarters of the Moon. Every
+//! function returns a value or an [`Error`]. No ephemeris file is read.
+//!
+//! Units: angles in radians (a right ascension, an azimuth or a sidereal time in
+//! `[0, 2 pi)`), times as Julian days (the time scale is in the argument name: `jd_tt` is TT,
+//! `jd_ut1` is UT1), delta T in seconds, distances in kilometres (the Moon, the observer) or
+//! astronomical units (the Sun). Longitudes are positive to the east.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. Today
+//! the modules [`time`], [`frames`] and [`constants`] are written. Each other module holds the
+//! description of the functions that a row writes.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_sky::{ecliptic_to_equatorial, julian_day, mean_obliquity};
+//! let jd = julian_day(2000, 1, 1.5).unwrap();
+//! assert_eq!(jd, 2_451_545.0);
+//! let e = mean_obliquity(jd).unwrap();
+//! let q = ecliptic_to_equatorial(0.0, 0.0, e).unwrap();
+//! assert_eq!(q.declination, 0.0);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod error;
+mod math;
+
+pub mod constants;
+pub mod frames;
+pub mod illumination;
+pub mod moon;
+pub mod moon_events;
+pub mod parallax;
+pub mod phases;
+pub mod refraction;
+pub mod riseset;
+pub mod sun;
+pub mod sun_events;
+pub mod time;
+
+pub use error::Error;
+pub use frames::{Equatorial, Horizontal, Nutation};
+pub use time::CalendarDate;
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use frames::{
+    angular_separation, ecliptic_to_equatorial, equatorial_to_horizontal,
+    greenwich_apparent_sidereal_time, greenwich_mean_sidereal_time, mean_obliquity, nutation,
+};
+pub use time::{calendar_date, delta_t, julian_day, tt_from_ut1, ut1_from_tt};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert!(super::VERSION.starts_with("0."));
+    }
+}
