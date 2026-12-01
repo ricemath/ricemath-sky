@@ -64,10 +64,14 @@ fn result_requires_errors_after_multiline_signature() {
 }
 
 #[test]
-fn private_helpers_and_documented_functions_pass() {
+fn functions_without_result_returns_pass_without_errors() {
     // Given private helpers and complete docs, when checked, then no Errors heading is required.
     let source = format!("fn a() {{}}\npub(crate) fn b() {{}}\n{DOCS}pub fn c() {{}}\n");
     assert!(check("private", &source).status.success());
+
+    // Given a callback returning Result, when the function returns unit, then Errors is optional.
+    let source = format!("{DOCS}pub fn f(callback: fn() -> Result<(), E>) {{}}\n");
+    assert!(check("callback", &source).status.success());
 }
 
 #[test]
@@ -100,13 +104,6 @@ fn crate_documentation_passes() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-}
-
-#[test]
-fn result_in_parameter_does_not_require_errors() {
-    // Given a callback returning Result, when the function returns unit, then Errors is optional.
-    let source = format!("{DOCS}pub fn f(callback: fn() -> Result<(), E>) {{}}\n");
-    assert!(check("callback", &source).status.success());
 }
 
 #[test]
