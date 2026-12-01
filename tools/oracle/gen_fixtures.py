@@ -23,7 +23,6 @@ import time
 from itertools import pairwise, product
 from typing import TYPE_CHECKING, NoReturn
 
-import mpmath as mp
 import numpy as np
 
 if TYPE_CHECKING:
@@ -43,6 +42,7 @@ def load_formulas() -> ModuleType:
 
 
 fm = load_formulas()
+mp = fm.mp
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -82,32 +82,6 @@ def dense_grid(points: list) -> list:
             result.append(point)
     return result
 
-
-def dense_dates(dates: list[tuple[int, int, float]]) -> list[tuple[int, int, float]]:
-    """Insert calendar dates through Julian days, keeping months and years integral."""
-    if DENSITY[0] == 1:
-        return dates
-    days = [float(fm.julian_day_o(y, m, mpf(d))) for y, m, d in dates]
-    return dates + [fm.calendar_date_o(mpf(jd)) for jd in dense_grid(days)[len(days):]]
-
-
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Validate density and destination before computing or writing any fixtures."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    ap.add_argument("--density", type=int, default=1)
-    ap.add_argument("--out", type=pathlib.Path)
-    args = ap.parse_args(argv)
-    if args.density < 1:
-        ap.error("--density must be a positive integer")
-    if args.density > 1 and args.out is None:
-        ap.error("--out is required when --density > 1")
-    if args.out is not None:
-        destination = args.out.resolve()
-        protected = FIX.resolve()
-        if destination == protected or protected in destination.parents:
-            ap.error("--out must be outside tests/fixtures")
-    return args
 
 
 def fail(msg: str) -> NoReturn:
@@ -186,7 +160,10 @@ def gen_time(rng: random.Random) -> None:
         d = rng.randint(1, fm.days_in_month(y, m)) + rng.random()
         dates.append((y, m, d))
     jds = []
-    for y, m, d in dense_dates(dates):
+    if DENSITY[0] > 1:
+        days = [float(fm.julian_day_o(y, m, mpf(d))) for y, m, d in dates]
+        dates += [fm.calendar_date_o(mpf(jd)) for jd in dense_grid(days)[len(days):]]
+    for y, m, d in dates:
         o = fm.julian_day_o(y, m, mpf(d))
         fm_s = fm.julian_day_s(y, m, mpf(d))
         agree("julian_day", o, fm_s, 1e-30)
@@ -644,7 +621,20 @@ def header(date: str) -> list[str]:
 
 def main() -> None:
     """Runs every generator part and writes the files."""
-    args = parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=pathlib.Path)
+    args = ap.parse_args()
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        ap.error("--out is required when --density > 1")
+    if args.out is not None:
+        destination = args.out.resolve()
+        protected = FIX.resolve()
+        if destination == protected or protected in destination.parents:
+            ap.error("--out must be outside tests/fixtures")
     DENSITY[0] = args.density
     date = args.date
     output = args.out or FIX
