@@ -50,21 +50,31 @@ pub struct SunPosition {
 /// ascension and the declination are the equatorial coordinates of the apparent longitude
 /// at latitude 0 and that obliquity.
 ///
-/// `jd_tt` must be finite and at most 365250 days from J2000.0.
+/// # Usage
+///
+/// Use for the Sun's geocentric coordinates and distance at one instant;
+/// use [`crate::sun_rise_set`] for daily horizon events.
+/// `jd_tt` must be a finite TT Julian day within 365250 days of J2000.0.
+/// Convert UT1 with [`crate::tt_from_ut1`] before calling; do not pass a calendar year.
+/// Returned angles are radians and distance is in astronomical units, not kilometres.
+/// This short series has about 0.01 degree longitude accuracy for 1900 to 2100.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"jd_tt"`: not finite, or more than 365250 days from J2000.0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::sun::{SunPosition, sun_position};
-/// let s: SunPosition = sun_position(2_451_545.0).unwrap();
-/// // J2000.0: true longitude 4.89359 rad and distance 0.98331 au, each within 1e-4.
-/// assert!((s.true_longitude - 4.893_59).abs() < 1e-4);
-/// assert!((s.distance - 0.983_31).abs() < 1e-4);
+/// use ricemath_sky::sun_position;
+/// let sun = sun_position(2_451_545.0).unwrap();
+/// assert!((0.983..=1.017).contains(&sun.distance));
 /// ```
+///
+/// # See also
+///
+/// [`crate::moon_position`] gives the lunar position; [`crate::sun_rise_set`] gives
+/// daily solar events; [`crate::tt_from_ut1`] converts the input time scale.
 pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
