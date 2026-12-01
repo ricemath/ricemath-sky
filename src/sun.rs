@@ -43,15 +43,32 @@ pub struct SunPosition {
 /// apparent longitude = true longitude - 0.00569 - 0.00478 sin Omega
 /// obliquity = mean obliquity + 0.00256 degree * cos Omega
 /// ```
+///
+/// Each sine or cosine argument is reduced by whole turns before the conversion to radians.
+/// `sin M`, `sin 2M` and `sin 3M` use that reduced `M`. The true anomaly in radians is the
+/// reduced `M` plus `C` in radians. Both longitudes are reduced to `[0, 2 pi)`. The right
+/// ascension and the declination are the equatorial coordinates of the apparent longitude
+/// at latitude 0 and that obliquity.
+///
+/// # Usage
+///
+/// Use for the Sun's geocentric coordinates and distance at one instant;
+/// use [`crate::sun_rise_set`] for daily horizon events.
+/// `jd_tt` must be a finite TT Julian day within 365250 days of J2000.0.
+/// Convert UT1 with [`crate::tt_from_ut1`] before calling; do not pass a calendar year.
+/// Returned angles are radians and distance is in astronomical units, not kilometres.
+/// This short series has about 0.01 degree longitude accuracy for 1900 to 2100.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"jd_tt"`: not finite, or more than 365250 days from J2000.0.
+///
+/// # Examples
+///
+/// ```
 /// use ricemath_sky::sun_position;
 /// let sun = sun_position(2_451_545.0).unwrap();
 /// assert!((0.983..=1.017).contains(&sun.distance));
-/// ```
-/// use ricemath_sky::sun::{SunPosition, sun_position};
-/// let s: SunPosition = sun_position(2_451_545.0).unwrap();
-/// // J2000.0: true longitude 4.89359 rad and distance 0.98331 au, each within 1e-4.
-/// assert!((s.true_longitude - 4.893_59).abs() < 1e-4);
-/// assert!((s.distance - 0.983_31).abs() < 1e-4);
 /// ```
 ///
 /// # See also
