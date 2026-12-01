@@ -1,6 +1,12 @@
 //! Replays all fixture routes and writes a deterministic validation report.
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    reason = "shared test helper reused by the validation report example"
+)]
 mod common;
 
 use core::fmt::Write as _;
