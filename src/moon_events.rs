@@ -61,8 +61,9 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 /// `2 pi` in magnitude.
 ///
 /// [`Error::NoValue`] when the Moon state is not finite or its declination is above `pi/2` in
-/// magnitude. An error from [`crate::moon::moon_position`] is returned unchanged: a start
-/// near the end of the date range can give `"jd_tt"`.
+/// magnitude. A sampled time outside the model range returns [`Error::InvalidInput`]
+/// with `"jd_tt"` (TT position) or `"jd_ut1"` (UT1 sidereal time).
+/// Errors from [`crate::moon::moon_position`] propagate unchanged.
 ///
 /// # Examples
 ///
