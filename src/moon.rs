@@ -1,200 +1,398 @@
-//! The position of the Moon: a truncated lunar series (60 terms in longitude and distance, 60 in latitude).
+//! The position of the Moon: a truncated lunar series (60 terms in longitude and distance,
+//! 60 in latitude), about 10 arcseconds.
 //!
-//! Status: planned. Row `MOON-POSITION` writes this module and its test file `tests/moon.rs`, and
-//! sets `status: implemented` in `spec/moon.yaml`. Nothing else is in this file yet.
+//! The coefficient tables are the constants below.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error>
-//! ```
-//!
-//! Types to write in this module (keep the names and the fields):
-//!
-//! ```text
-//! /// The geocentric position of the Moon at a TT Julian day (equinox of the date).
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct MoonPosition {
-//!     /// The ecliptic longitude (mean equinox of the date, no nutation), radians in [0, 2 pi).
-//!     pub longitude: f64,
-//!     /// The ecliptic latitude, radians.
-//!     pub latitude: f64,
-//!     /// The distance between the centres of the Earth and the Moon, kilometres.
-//!     pub distance: f64,
-//!     /// The equatorial horizontal parallax, asin(6378.14 / distance), radians.
-//!     pub parallax: f64,
-//!     /// The apparent longitude: the longitude plus the nutation in longitude, radians in [0, 2 pi).
-//!     pub apparent_longitude: f64,
-//!     /// The apparent right ascension, radians in [0, 2 pi).
-//!     pub right_ascension: f64,
-//!     /// The apparent declination, radians.
-//!     pub declination: f64,
-//! }
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv`, the functions of the same names.
-//!
-//! Inputs: `jd_tt` with `crate::error::check_jd("jd_tt", ..)`. Then, with
-//! `T = (jd_tt - 2451545) / 36525` (degrees until the conversion):
-//!
-//! ```text
-//! L' = 218.3164477 + 481267.88123421 T - 0.0015786 T^2 + T^3 / 538841 - T^4 / 65194000
-//! D  = 297.8501921 + 445267.1114034 T - 0.0018819 T^2 + T^3 / 545868 - T^4 / 113065000
-//! M  = 357.5291092 + 35999.0502909 T - 0.0001536 T^2 + T^3 / 24490000
-//! M' = 134.9633964 + 477198.8675055 T + 0.0087414 T^2 + T^3 / 69699 - T^4 / 14712000
-//! F  = 93.2720950 + 483202.0175233 T - 0.0036539 T^2 - T^3 / 3526000 + T^4 / 863310000
-//! A1 = 119.75 + 131.849 T,  A2 = 53.09 + 479264.290 T,  A3 = 313.45 + 481266.484 T
-//! E  = 1 - 0.002516 T - 0.0000074 T^2
-//! Sl = sum l sin(a),  Sr = sum r cos(a),  Sb = sum b sin(a),  a = D D + M M + M' M' + F F (table rows)
-//!      each term with M = +-1 times E, with M = +-2 times E^2
-//! Sl += 3958 sin(A1) + 1962 sin(L' - F) + 318 sin(A2)
-//! Sb += -2235 sin(L') + 382 sin(A3) + 175 sin(A1 - F) + 175 sin(A1 + F) + 127 sin(L' - M') - 115 sin(L' + M')
-//! longitude = fmod(L', 360) + Sl / 1e6;  latitude = Sb / 1e6 (degrees);  distance = 385000.56 + Sr / 1000 (km)
-//! parallax = asin(6378.14 / distance)
-//! apparent longitude = longitude + nutation(jd_tt).longitude
-//! (right ascension, declination) = ecliptic_to_equatorial(apparent longitude, latitude,
-//!                                   mean_obliquity(jd_tt) + nutation(jd_tt).obliquity)
-//! ```
-//!
-//! Method: reduce `L'`, `D`, `M`, `M'`, `F`, `A1`, `A2`, `A3` each with `fmod(x, 360)` first,
-//! then form each term argument from the reduced values and convert it with
-//! `crate::math::deg_to_rad`. Keep the tables below as two `const` arrays of integers in this
-//! module (no allocation). The longitudes go to `[0, 2 pi)` with `crate::math::wrap_tau`.
-//!
-//! Table of the longitude (sine) and distance (cosine) terms:
-//!
-//! ```text
-//!    D  M M'  F     l (1e-6 deg)   r (1e-3 km)
-//!    0  0  1  0        6288774     -20905355
-//!    2  0 -1  0        1274027      -3699111
-//!    2  0  0  0         658314      -2955968
-//!    0  0  2  0         213618       -569925
-//!    0  1  0  0        -185116         48888
-//!    0  0  0  2        -114332         -3149
-//!    2  0 -2  0          58793        246158
-//!    2 -1 -1  0          57066       -152138
-//!    2  0  1  0          53322       -170733
-//!    2 -1  0  0          45758       -204586
-//!    0  1 -1  0         -40923       -129620
-//!    1  0  0  0         -34720        108743
-//!    0  1  1  0         -30383        104755
-//!    2  0  0 -2          15327         10321
-//!    0  0  1  2         -12528             0
-//!    0  0  1 -2          10980         79661
-//!    4  0 -1  0          10675        -34782
-//!    0  0  3  0          10034        -23210
-//!    4  0 -2  0           8548        -21636
-//!    2  1 -1  0          -7888         24208
-//!    2  1  0  0          -6766         30824
-//!    1  0 -1  0          -5163         -8379
-//!    1  1  0  0           4987        -16675
-//!    2 -1  1  0           4036        -12831
-//!    2  0  2  0           3994        -10445
-//!    4  0  0  0           3861        -11650
-//!    2  0 -3  0           3665         14403
-//!    0  1 -2  0          -2689         -7003
-//!    2  0 -1  2          -2602             0
-//!    2 -1 -2  0           2390         10056
-//!    1  0  1  0          -2348          6322
-//!    2 -2  0  0           2236         -9884
-//!    0  1  2  0          -2120          5751
-//!    0  2  0  0          -2069             0
-//!    2 -2 -1  0           2048         -4950
-//!    2  0  1 -2          -1773          4130
-//!    2  0  0  2          -1595             0
-//!    4 -1 -1  0           1215         -3958
-//!    0  0  2  2          -1110             0
-//!    3  0 -1  0           -892          3258
-//!    2  1  1  0           -810          2616
-//!    4 -1 -2  0            759         -1897
-//!    0  2 -1  0           -713         -2117
-//!    2  2 -1  0           -700          2354
-//!    2  1 -2  0            691             0
-//!    2 -1  0 -2            596             0
-//!    4  0  1  0            549         -1423
-//!    0  0  4  0            537         -1117
-//!    4 -1  0  0            520         -1571
-//!    1  0 -2  0           -487         -1739
-//!    2  1  0 -2           -399             0
-//!    0  0  2 -2           -381         -4421
-//!    1  1  1  0            351             0
-//!    3  0 -2  0           -340             0
-//!    4  0 -3  0            330             0
-//!    2 -1  2  0            327             0
-//!    0  2  1  0           -323          1165
-//!    1  1 -1  0            299             0
-//!    2  0  3  0            294             0
-//!    2  0 -1 -2              0          8752
-//! ```
-//!
-//! Table of the latitude (sine) terms:
-//!
-//! ```text
-//!    D  M M'  F     b (1e-6 deg)
-//!    0  0  0  1        5128122
-//!    0  0  1  1         280602
-//!    0  0  1 -1         277693
-//!    2  0  0 -1         173237
-//!    2  0 -1  1          55413
-//!    2  0 -1 -1          46271
-//!    2  0  0  1          32573
-//!    0  0  2  1          17198
-//!    2  0  1 -1           9266
-//!    0  0  2 -1           8822
-//!    2 -1  0 -1           8216
-//!    2  0 -2 -1           4324
-//!    2  0  1  1           4200
-//!    2  1  0 -1          -3359
-//!    2 -1 -1  1           2463
-//!    2 -1  0  1           2211
-//!    2 -1 -1 -1           2065
-//!    0  1 -1 -1          -1870
-//!    4  0 -1 -1           1828
-//!    0  1  0  1          -1794
-//!    0  0  0  3          -1749
-//!    0  1 -1  1          -1565
-//!    1  0  0  1          -1491
-//!    0  1  1  1          -1475
-//!    0  1  1 -1          -1410
-//!    0  1  0 -1          -1344
-//!    1  0  0 -1          -1335
-//!    0  0  3  1           1107
-//!    4  0  0 -1           1021
-//!    4  0 -1  1            833
-//!    0  0  1 -3            777
-//!    4  0 -2  1            671
-//!    2  0  0 -3            607
-//!    2  0  2 -1            596
-//!    2 -1  1 -1            491
-//!    2  0 -2  1           -451
-//!    0  0  3 -1            439
-//!    2  0  2  1            422
-//!    2  0 -3 -1            421
-//!    2  1 -1  1           -366
-//!    2  1  0  1           -351
-//!    4  0  0  1            331
-//!    2 -1  1  1            315
-//!    2 -2  0 -1            302
-//!    0  0  1  3           -283
-//!    2  1  1 -1           -229
-//!    1  1  0 -1            223
-//!    1  1  0  1            223
-//!    0  1 -2 -1           -220
-//!    2  1 -1 -1           -220
-//!    1  0  1  1           -185
-//!    2 -1 -2 -1            181
-//!    0  1  2  1           -177
-//!    4  0 -2 -1            176
-//!    4 -1 -1 -1            166
-//!    1  0  1 -1           -164
-//!    4  0  1 -1            132
-//!    1  0 -1 -1           -119
-//!    4 -1  0 -1            115
-//!    2 -2  0  1            107
-//! ```
-//!
-//! Accuracy of the model (not of the code): about 10 arcseconds in longitude and 4 arcseconds
-//! in latitude (the truncation). The fixtures test the code against the model: `2e-10` rad
-//! (longitudes, right ascension), `1e-10` rad (latitude, declination), `1e-6` km, `1e-14` rad
-//! (parallax).
+//! Angles are radians. A longitude or a right ascension is in `[0, 2 pi)`. The distance is
+//! in kilometres.
+
+use crate::constants::{DAYS_PER_JULIAN_CENTURY, EARTH_EQUATORIAL_RADIUS_KM, J2000};
+use crate::error::{Error, check_jd};
+use crate::frames::{ecliptic_to_equatorial, mean_obliquity, nutation};
+use crate::math::{deg_to_rad, wrap_tau};
+
+/// The geocentric position of the Moon at a TT Julian day (equinox of the date).
+///
+/// Computed by [`moon_position`] from the truncated lunar series, with horizontal
+/// parallax `asin(6378.14 / distance)` and the nutation-corrected equatorial position.
+///
+/// # Errors
+///
+/// [`moon_position`] rejects non-finite TT Julian days and dates more than
+/// 365250 days from J2000.0 with [`Error::InvalidInput`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::moon::{MoonPosition, moon_position};
+/// let m: MoonPosition = moon_position(2_451_545.0).unwrap();
+/// assert!((356_000.0..=407_000.0).contains(&m.distance));
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonPosition {
+    /// The ecliptic longitude (mean equinox of the date, no nutation), radians in `[0, 2 pi)`.
+    pub longitude: f64,
+    /// The ecliptic latitude, radians.
+    pub latitude: f64,
+    /// The distance between the centres of the Earth and the Moon, kilometres.
+    pub distance: f64,
+    /// The equatorial horizontal parallax, `asin(6378.14 / distance)`, radians.
+    pub parallax: f64,
+    /// The apparent longitude: the longitude plus the nutation in longitude, radians in
+    /// `[0, 2 pi)`.
+    pub apparent_longitude: f64,
+    /// The apparent right ascension, radians in `[0, 2 pi)`.
+    pub right_ascension: f64,
+    /// The apparent declination, radians.
+    pub declination: f64,
+}
+
+/// The geocentric position of the Moon at a TT Julian day `jd_tt` (equinox of the date).
+///
+/// With `T = (jd_tt - 2451545) / 36525` and the arguments in degrees, each of `L'`, `D`,
+/// `M`, `M'`, `F`, `A1`, `A2` and `A3` is reduced with `fmod(x, 360)` before a term is
+/// formed:
+///
+/// ```text
+/// L' = 218.3164477 + 481267.88123421 T - 0.0015786 T^2 + T^3 / 538841 - T^4 / 65194000
+/// D  = 297.8501921 + 445267.1114034 T - 0.0018819 T^2 + T^3 / 545868 - T^4 / 113065000
+/// M  = 357.5291092 + 35999.0502909 T - 0.0001536 T^2 + T^3 / 24490000
+/// M' = 134.9633964 + 477198.8675055 T + 0.0087414 T^2 + T^3 / 69699 - T^4 / 14712000
+/// F  = 93.2720950 + 483202.0175233 T - 0.0036539 T^2 - T^3 / 3526000 + T^4 / 863310000
+/// A1 = 119.75 + 131.849 T,  A2 = 53.09 + 479264.290 T,  A3 = 313.45 + 481266.484 T
+/// E  = 1 - 0.002516 T - 0.0000074 T^2
+/// ```
+///
+/// `Sl` (1e-6 degree) is sixty sine terms, `Sr` (1e-3 km) the sixty cosine terms of the
+/// same arguments, and `Sb` (1e-6 degree) sixty sine terms. The argument of a term is
+/// `D D + M M + M' M' + F F`. A term whose coefficient of `M` is `±1` is multiplied by
+/// `E`, and one whose coefficient is `±2` by `E^2`. Then:
+///
+/// ```text
+/// Sl += 3958 sin(A1) + 1962 sin(L' - F) + 318 sin(A2)
+/// Sb += -2235 sin(L') + 382 sin(A3) + 175 sin(A1 - F) + 175 sin(A1 + F)
+///     + 127 sin(L' - M') - 115 sin(L' + M')
+/// longitude = fmod(L', 360) + Sl / 1e6
+/// latitude = Sb / 1e6
+/// distance = 385000.56 + Sr / 1000
+/// parallax = asin(6378.14 / distance)
+/// apparent longitude = longitude + nutation in longitude
+/// ```
+///
+/// Sines and cosines take the argument after `fmod` of the degrees and the conversion to
+/// radians. Both longitudes are reduced to `[0, 2 pi)`. The apparent right ascension and
+/// declination are the equatorial coordinates of the apparent longitude and the latitude,
+/// at the obliquity `mean obliquity + nutation in obliquity`.
+///
+/// `jd_tt` must be finite and at most 365250 days from J2000.0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"jd_tt"`: not finite, or more than 365250 days from J2000.0.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::moon::{MoonPosition, moon_position};
+/// let m: MoonPosition = moon_position(2_451_545.0).unwrap();
+/// // J2000.0: longitude 3.89765 rad within 1e-4, distance 402444.8 km within 1 km.
+/// assert!((m.longitude - 3.897_65).abs() < 1e-4);
+/// assert!((m.distance - 402_444.8).abs() < 1.0);
+/// ```
+pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let centuries = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
+    let arg = series_arguments(centuries);
+    let (longitude_sum, distance_sum) = longitude_distance_sums(&arg);
+    let latitude_sum = latitude_series(&arg);
+    let longitude_deg = arg.mean_longitude + longitude_sum / 1_000_000.0;
+    let latitude = deg_to_rad(latitude_sum / 1_000_000.0);
+    let distance = 385_000.56 + distance_sum / 1_000.0;
+    let longitude = wrap_tau(deg_to_rad(longitude_deg));
+    let parallax = libm::asin(EARTH_EQUATORIAL_RADIUS_KM / distance);
+    let nut = nutation(jd_tt)?;
+    let apparent_longitude = wrap_tau(longitude + nut.longitude);
+    let obliquity = mean_obliquity(jd_tt)? + nut.obliquity;
+    let equatorial = ecliptic_to_equatorial(apparent_longitude, latitude, obliquity)?;
+    Ok(MoonPosition {
+        longitude,
+        latitude,
+        distance,
+        parallax,
+        apparent_longitude,
+        right_ascension: equatorial.right_ascension,
+        declination: equatorial.declination,
+    })
+}
+
+/// Longitude (sine) and distance (cosine) terms `(D, M, M', F, l, r)`.
+///
+/// `l` is in units of 1e-6 degree and `r` is in units of 1e-3 km.
+const LONGITUDE_DISTANCE: [(i32, i32, i32, i32, i32, i32); 60] = [
+    (0, 0, 1, 0, 6_288_774, -20_905_355),
+    (2, 0, -1, 0, 1_274_027, -3_699_111),
+    (2, 0, 0, 0, 658_314, -2_955_968),
+    (0, 0, 2, 0, 213_618, -569_925),
+    (0, 1, 0, 0, -185_116, 48_888),
+    (0, 0, 0, 2, -114_332, -3_149),
+    (2, 0, -2, 0, 58_793, 246_158),
+    (2, -1, -1, 0, 57_066, -152_138),
+    (2, 0, 1, 0, 53_322, -170_733),
+    (2, -1, 0, 0, 45_758, -204_586),
+    (0, 1, -1, 0, -40_923, -129_620),
+    (1, 0, 0, 0, -34_720, 108_743),
+    (0, 1, 1, 0, -30_383, 104_755),
+    (2, 0, 0, -2, 15_327, 10_321),
+    (0, 0, 1, 2, -12_528, 0),
+    (0, 0, 1, -2, 10_980, 79_661),
+    (4, 0, -1, 0, 10_675, -34_782),
+    (0, 0, 3, 0, 10_034, -23_210),
+    (4, 0, -2, 0, 8_548, -21_636),
+    (2, 1, -1, 0, -7_888, 24_208),
+    (2, 1, 0, 0, -6_766, 30_824),
+    (1, 0, -1, 0, -5_163, -8_379),
+    (1, 1, 0, 0, 4_987, -16_675),
+    (2, -1, 1, 0, 4_036, -12_831),
+    (2, 0, 2, 0, 3_994, -10_445),
+    (4, 0, 0, 0, 3_861, -11_650),
+    (2, 0, -3, 0, 3_665, 14_403),
+    (0, 1, -2, 0, -2_689, -7_003),
+    (2, 0, -1, 2, -2_602, 0),
+    (2, -1, -2, 0, 2_390, 10_056),
+    (1, 0, 1, 0, -2_348, 6_322),
+    (2, -2, 0, 0, 2_236, -9_884),
+    (0, 1, 2, 0, -2_120, 5_751),
+    (0, 2, 0, 0, -2_069, 0),
+    (2, -2, -1, 0, 2_048, -4_950),
+    (2, 0, 1, -2, -1_773, 4_130),
+    (2, 0, 0, 2, -1_595, 0),
+    (4, -1, -1, 0, 1_215, -3_958),
+    (0, 0, 2, 2, -1_110, 0),
+    (3, 0, -1, 0, -892, 3_258),
+    (2, 1, 1, 0, -810, 2_616),
+    (4, -1, -2, 0, 759, -1_897),
+    (0, 2, -1, 0, -713, -2_117),
+    (2, 2, -1, 0, -700, 2_354),
+    (2, 1, -2, 0, 691, 0),
+    (2, -1, 0, -2, 596, 0),
+    (4, 0, 1, 0, 549, -1_423),
+    (0, 0, 4, 0, 537, -1_117),
+    (4, -1, 0, 0, 520, -1_571),
+    (1, 0, -2, 0, -487, -1_739),
+    (2, 1, 0, -2, -399, 0),
+    (0, 0, 2, -2, -381, -4_421),
+    (1, 1, 1, 0, 351, 0),
+    (3, 0, -2, 0, -340, 0),
+    (4, 0, -3, 0, 330, 0),
+    (2, -1, 2, 0, 327, 0),
+    (0, 2, 1, 0, -323, 1_165),
+    (1, 1, -1, 0, 299, 0),
+    (2, 0, 3, 0, 294, 0),
+    (2, 0, -1, -2, 0, 8_752),
+];
+
+/// Latitude (sine) terms `(D, M, M', F, b)`, with `b` in units of 1e-6 degree.
+const LATITUDE: [(i32, i32, i32, i32, i32); 60] = [
+    (0, 0, 0, 1, 5_128_122),
+    (0, 0, 1, 1, 280_602),
+    (0, 0, 1, -1, 277_693),
+    (2, 0, 0, -1, 173_237),
+    (2, 0, -1, 1, 55_413),
+    (2, 0, -1, -1, 46_271),
+    (2, 0, 0, 1, 32_573),
+    (0, 0, 2, 1, 17_198),
+    (2, 0, 1, -1, 9_266),
+    (0, 0, 2, -1, 8_822),
+    (2, -1, 0, -1, 8_216),
+    (2, 0, -2, -1, 4_324),
+    (2, 0, 1, 1, 4_200),
+    (2, 1, 0, -1, -3_359),
+    (2, -1, -1, 1, 2_463),
+    (2, -1, 0, 1, 2_211),
+    (2, -1, -1, -1, 2_065),
+    (0, 1, -1, -1, -1_870),
+    (4, 0, -1, -1, 1_828),
+    (0, 1, 0, 1, -1_794),
+    (0, 0, 0, 3, -1_749),
+    (0, 1, -1, 1, -1_565),
+    (1, 0, 0, 1, -1_491),
+    (0, 1, 1, 1, -1_475),
+    (0, 1, 1, -1, -1_410),
+    (0, 1, 0, -1, -1_344),
+    (1, 0, 0, -1, -1_335),
+    (0, 0, 3, 1, 1_107),
+    (4, 0, 0, -1, 1_021),
+    (4, 0, -1, 1, 833),
+    (0, 0, 1, -3, 777),
+    (4, 0, -2, 1, 671),
+    (2, 0, 0, -3, 607),
+    (2, 0, 2, -1, 596),
+    (2, -1, 1, -1, 491),
+    (2, 0, -2, 1, -451),
+    (0, 0, 3, -1, 439),
+    (2, 0, 2, 1, 422),
+    (2, 0, -3, -1, 421),
+    (2, 1, -1, 1, -366),
+    (2, 1, 0, 1, -351),
+    (4, 0, 0, 1, 331),
+    (2, -1, 1, 1, 315),
+    (2, -2, 0, -1, 302),
+    (0, 0, 1, 3, -283),
+    (2, 1, 1, -1, -229),
+    (1, 1, 0, -1, 223),
+    (1, 1, 0, 1, 223),
+    (0, 1, -2, -1, -220),
+    (2, 1, -1, -1, -220),
+    (1, 0, 1, 1, -185),
+    (2, -1, -2, -1, 181),
+    (0, 1, 2, 1, -177),
+    (4, 0, -2, -1, 176),
+    (4, -1, -1, -1, 166),
+    (1, 0, 1, -1, -164),
+    (4, 0, 1, -1, 132),
+    (1, 0, -1, -1, -119),
+    (4, -1, 0, -1, 115),
+    (2, -2, 0, 1, 107),
+];
+
+struct SeriesArguments {
+    mean_longitude: f64,
+    elongation: f64,
+    solar_anomaly: f64,
+    lunar_anomaly: f64,
+    latitude_argument: f64,
+    additive_one: f64,
+    additive_two: f64,
+    additive_three: f64,
+    eccentricity: f64,
+}
+
+fn reduce_degrees(degrees: f64) -> f64 {
+    libm::fmod(degrees, 360.0)
+}
+
+fn series_arguments(t: f64) -> SeriesArguments {
+    SeriesArguments {
+        mean_longitude: polynomial_argument(
+            t,
+            218.316_447_7,
+            481_267.881_234_21,
+            -0.001_578_6,
+            1.0 / 538_841.0,
+            -1.0 / 65_194_000.0,
+        ),
+        elongation: polynomial_argument(
+            t,
+            297.850_192_1,
+            445_267.111_403_4,
+            -0.001_881_9,
+            1.0 / 545_868.0,
+            -1.0 / 113_065_000.0,
+        ),
+        solar_anomaly: polynomial_argument(
+            t,
+            357.529_109_2,
+            35_999.050_290_9,
+            -0.000_153_6,
+            1.0 / 24_490_000.0,
+            0.0,
+        ),
+        lunar_anomaly: polynomial_argument(
+            t,
+            134.963_396_4,
+            477_198.867_505_5,
+            0.008_741_4,
+            1.0 / 69_699.0,
+            -1.0 / 14_712_000.0,
+        ),
+        latitude_argument: polynomial_argument(
+            t,
+            93.272_095_0,
+            483_202.017_523_3,
+            -0.003_653_9,
+            -1.0 / 3_526_000.0,
+            1.0 / 863_310_000.0,
+        ),
+        additive_one: reduce_degrees(119.75 + 131.849 * t),
+        additive_two: reduce_degrees(53.09 + 479_264.290 * t),
+        additive_three: reduce_degrees(313.45 + 481_266.484 * t),
+        eccentricity: libm::fma(libm::fma(-0.000_007_4, t, -0.002_516), t, 1.0),
+    }
+}
+
+fn polynomial_argument(
+    t: f64,
+    constant: f64,
+    linear: f64,
+    square: f64,
+    cube: f64,
+    fourth: f64,
+) -> f64 {
+    // Fused Horner steps limit roundoff in the large arguments far from J2000.0.
+    let higher = libm::fma(libm::fma(fourth, t, cube), t, square);
+    reduce_degrees(libm::fma(libm::fma(higher, t, linear), t, constant))
+}
+
+/// `E` to the power `|M|` (a term with no solar anomaly is unchanged).
+const fn eccentricity_weight(eccentricity: f64, solar_coeff: i32) -> f64 {
+    let mut weight = 1.0;
+    let mut power = solar_coeff.unsigned_abs();
+    while power > 0 {
+        weight *= eccentricity;
+        power -= 1;
+    }
+    weight
+}
+
+fn term_angle(
+    arg: &SeriesArguments,
+    elongation_n: i32,
+    anomaly_n: i32,
+    lunar_n: i32,
+    node_n: i32,
+) -> f64 {
+    deg_to_rad(
+        f64::from(elongation_n) * arg.elongation
+            + f64::from(anomaly_n) * arg.solar_anomaly
+            + f64::from(lunar_n) * arg.lunar_anomaly
+            + f64::from(node_n) * arg.latitude_argument,
+    )
+}
+
+fn sin_deg(degrees: f64) -> f64 {
+    libm::sin(deg_to_rad(degrees))
+}
+
+fn longitude_distance_sums(arg: &SeriesArguments) -> (f64, f64) {
+    let mut longitude_sum = 0.0;
+    let mut distance_sum = 0.0;
+    for &(elongation_n, anomaly_n, lunar_n, node_n, sine_coeff, cosine_coeff) in &LONGITUDE_DISTANCE
+    {
+        let angle = term_angle(arg, elongation_n, anomaly_n, lunar_n, node_n);
+        let weight = eccentricity_weight(arg.eccentricity, anomaly_n);
+        longitude_sum += f64::from(sine_coeff) * weight * libm::sin(angle);
+        distance_sum += f64::from(cosine_coeff) * weight * libm::cos(angle);
+    }
+    longitude_sum += 3_958.0 * sin_deg(arg.additive_one)
+        + 1_962.0 * sin_deg(arg.mean_longitude - arg.latitude_argument)
+        + 318.0 * sin_deg(arg.additive_two);
+    (longitude_sum, distance_sum)
+}
+
+fn latitude_series(arg: &SeriesArguments) -> f64 {
+    let mut sum = 0.0;
+    for &(elongation_n, anomaly_n, lunar_n, node_n, sine_coeff) in &LATITUDE {
+        let angle = term_angle(arg, elongation_n, anomaly_n, lunar_n, node_n);
+        let weight = eccentricity_weight(arg.eccentricity, anomaly_n);
+        sum += f64::from(sine_coeff) * weight * libm::sin(angle);
+    }
+    let mean = arg.mean_longitude;
+    let node = arg.latitude_argument;
+    let lunar = arg.lunar_anomaly;
+    sum - 2_235.0 * sin_deg(mean)
+        + 382.0 * sin_deg(arg.additive_three)
+        + 175.0 * sin_deg(arg.additive_one - node)
+        + 175.0 * sin_deg(arg.additive_one + node)
+        + 127.0 * sin_deg(mean - lunar)
+        - 115.0 * sin_deg(mean + lunar)
+}
