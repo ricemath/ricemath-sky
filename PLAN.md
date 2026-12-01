@@ -1,9 +1,8 @@
 # PLAN: ricemath-sky
 
-Status 2026-12-01: repository seeded (shared API, `time` and `frames` with tests, oracle and fixtures of
-every planned function, stubs and specs, lint standard v1, gate). The rows below are drafted for the
-SkyBuild project of this repository; a row key is written here by its tail (the service adds the project
-prefix `SKY-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-12-01: all rows of release 0.1 are done; release 0.1.0 is ready for the owner to publish.
+Nothing is published; `publish = false` remains set. The row keys below use their tails (the service
+adds the project prefix `SKY-`). Plan source: the owner's `ricemathplan` directory
 (domains/astro-astronomy-astrodynamics.md row ASTRO-1; 04, 10, 14, 29).
 
 ## Scope of release 0.1
