@@ -26,7 +26,8 @@ for time in [moon.rise, moon.transit, moon.set].into_iter().flatten() {
     assert!((start..=start + 1.0).contains(&time));
 }
 let fixed = rise_transit_set(start, offset_s, 0.0, 0.0, |_jd_tt| {
-    Ok(BodyState {án+        right_ascension: 0.0,
+    Ok(BodyState {
+        right_ascension: 0.0,
         declination: 0.0,
         standard_altitude: 0.0, // geometric centre at the horizon, radians
     })
@@ -64,7 +65,7 @@ A missing crossing gives `None`, including polar day or night. It is not an erro
 
 ## Accuracy
 
-The [validation report](../validation-report.json) records worst absolute error / fixture tolerance of 4.656e−2 for each of `rise_transit_set`, `sun_rise_set`, `twilight` and `moon_rise_set`. A ratio at most 1 passes. [Design point C9](../../PLAN.md) gives the event fixture tolerance as 2e−8 day.
+The [validation report](../validation-report.json) records worst absolute error / fixture tolerance of 4.656e−2 for each of `rise_transit_set`, `sun_rise_set`, `twilight` and `moon_rise_set`. A ratio at most 1 passes. [Design point C9](../../PLAN.md) gives the event fixture tolerance as `1e−8 + 1e−11 / |g′|` day, where `g` is altitude minus standard altitude.
 
 The [search](../../spec/riseset.yaml), [solar events](../../spec/sun_events.yaml) and [lunar events](../../spec/moon_events.yaml) specs define hourly sampling followed by bisection to a bracket of 2^−30 day. Formula agreement does not measure accuracy against a real ephemeris or local weather.
 

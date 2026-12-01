@@ -29,7 +29,11 @@ let next = next_moon_quarter(jd_tt).unwrap();
 assert!(next.jd_tt > jd_tt);
 assert!(next_moon_quarter(next.jd_tt + 1.0).unwrap().jd_tt > next.jd_tt);
 assert!(illuminated_fraction(f64::NAN).is_err());
-writeln!(std::io::stdout(), "light={light:?}; limb={limb} rad; next={next:?}").unwrap();
+writeln!(
+    std::io::stdout(),
+    "light={light:?}; limb={limb} rad; next={next:?}"
+)
+.unwrap();
 ```
 
 The block runs as `lunar_illumination_and_next_moon_phase_block_1` in [tests/doc_examples.rs](../../tests/doc_examples.rs).
@@ -56,12 +60,12 @@ Propagate with `?`, or match `Error` with a fallback arm because it is non-exhau
 
 The [validation report](../validation-report.json) gives worst absolute error / fixture tolerance of 2.140e−2 for `moon_illumination` and 4.657e−2 for `next_moon_quarter`. The geometry ratios are 4.441e−4 for `phase_angle`, 6.250e−2 for `illuminated_fraction` and 7.336e−2 for `bright_limb_angle`. A ratio at most 1 passes.
 
-[Design point C9](../../PLAN.md) states 1e−12 rad for phase angle, 2e−14 relative tolerance for illuminated fraction, 2e−13 rad for bright-limb angle, and 2e−8 day for quarter times. The [phase spec](../../spec/phases.yaml) defines longitude-difference roots with day steps and bisection to 2^−30 day. These checks measure agreement with the stated models, not a real ephemeris.
+[Design point C9](../../PLAN.md) states 1e−12 rad for phase angle, `16 × f64::EPSILON × k` for illuminated fraction `k`, and 1e−8 day for quarter times. The [phase spec](../../spec/phases.yaml) defines longitude-difference roots with day steps and bisection to 2^−30 day. These checks measure agreement with the stated models, not a real ephemeris.
 
 ## Pitfalls
 
 - Elongation is the Sun–Earth–Moon angle; phase angle is the Sun–Moon–Earth angle. A phase angle of zero means full illumination; π means new Moon. `illuminated_fraction` uses cos² of the half angle.
-- `phase_angle` expects both distances in kilometres. `sun_position` returns distance in au; convert with the crate-root constant `ASTRONOMICAL_UNIT_KM`.
+- `phase_angle` expects both distances in kilometres. `sun_position` returns distance in au; convert with the public constant `ricemath_sky::constants::ASTRONOMICAL_UNIT_KM`.
 - The bright-limb angle runs from north towards east in [0, 2π). Coincident or opposite directions have no unique limb orientation.
 - Quarters use longitude differences, not an exact illuminated fraction. A fraction alone does not distinguish waxing from waning.
 - Times are TT, not UTC or UT1. Keep Julian days in `f64`; convert a returned time with `ut1_from_tt` only when delta T is known.

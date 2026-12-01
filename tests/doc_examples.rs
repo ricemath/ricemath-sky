@@ -219,3 +219,72 @@ fn topocentric_parallax_and_atmospheric_refraction_block_1() {
     )
     .unwrap();
 }
+
+/// Given the guide inputs, when its example runs, then valid results and edge cases match the contract.
+#[test]
+fn sunrise_sunset_twilight_and_moonrise_block_1() {
+    use ricemath_sky::{
+        BodyState, Twilight, delta_t, julian_day, moon_rise_set, rise_transit_set, sun_rise_set,
+        twilight,
+    };
+    use std::io::Write;
+    let start = julian_day(2024, 3, 20.0).unwrap(); // UT1 days, midnight
+    let offset_s = delta_t(2024.0).unwrap();
+    let latitude = 51.48_f64.to_radians();
+    let sun = sun_rise_set(start, offset_s, latitude, 0.0).unwrap();
+    let civil = twilight(start, offset_s, latitude, 0.0, Twilight::Civil).unwrap();
+    assert!(civil.rise.unwrap() < sun.rise.unwrap());
+    assert!(sun.rise.unwrap() < sun.transit.unwrap());
+    assert!(sun.transit.unwrap() < sun.set.unwrap());
+    assert!(sun.set.unwrap() < civil.set.unwrap());
+    let moon = moon_rise_set(start, offset_s, latitude, 0.0).unwrap();
+    for time in [moon.rise, moon.transit, moon.set].into_iter().flatten() {
+        assert!((start..=start + 1.0).contains(&time));
+    }
+    let fixed = rise_transit_set(start, offset_s, 0.0, 0.0, |_jd_tt| {
+        Ok(BodyState {
+            right_ascension: 0.0,
+            declination: 0.0,
+            standard_altitude: 0.0, // geometric centre at the horizon, radians
+        })
+    })
+    .unwrap();
+    assert!(fixed.rise.is_some() && fixed.set.is_some());
+    let winter = julian_day(2024, 12, 21.0).unwrap();
+    let polar = sun_rise_set(winter, offset_s, 78.2_f64.to_radians(), 0.0).unwrap();
+    assert!(polar.rise.is_none() && polar.set.is_none());
+    assert!(sun_rise_set(start, offset_s, f64::NAN, 0.0).is_err());
+    writeln!(std::io::stdout(), "Sun={sun:?}; Moon={moon:?} (UT1 days)").unwrap();
+}
+
+/// Given the guide inputs, when its example runs, then valid results and edge cases match the contract.
+#[test]
+fn lunar_illumination_and_next_moon_phase_block_1() {
+    use ricemath_sky::{
+        bright_limb_angle, illuminated_fraction, julian_day, moon_illumination, moon_position,
+        next_moon_quarter, sun_position,
+    };
+    use std::io::Write;
+    let jd_tt = julian_day(2024, 3, 20.0).unwrap(); // calendar date already in TT
+    let light = moon_illumination(jd_tt).unwrap();
+    assert!((0.0..=1.0).contains(&light.illuminated_fraction));
+    let sun = sun_position(jd_tt).unwrap();
+    let moon = moon_position(jd_tt).unwrap();
+    let limb = bright_limb_angle(
+        sun.right_ascension,
+        sun.declination,
+        moon.right_ascension,
+        moon.declination,
+    )
+    .unwrap();
+    assert!((0.0..core::f64::consts::TAU).contains(&limb));
+    let next = next_moon_quarter(jd_tt).unwrap();
+    assert!(next.jd_tt > jd_tt);
+    assert!(next_moon_quarter(next.jd_tt + 1.0).unwrap().jd_tt > next.jd_tt);
+    assert!(illuminated_fraction(f64::NAN).is_err());
+    writeln!(
+        std::io::stdout(),
+        "light={light:?}; limb={limb} rad; next={next:?}"
+    )
+    .unwrap();
+}
