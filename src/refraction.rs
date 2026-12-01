@@ -28,10 +28,7 @@ fn check_inputs(altitude: f64, pressure_hpa: f64, temperature_c: f64) -> Result<
         return Err(invalid("pressure_hpa", "must be finite and at least 0"));
     }
     if !(temperature_c.is_finite() && temperature_c > -273.0) {
-        return Err(invalid(
-            "temperature_c",
-            "must be finite and above -273",
-        ));
+        return Err(invalid("temperature_c", "must be finite and above -273"));
     }
     Ok(())
 }
@@ -39,10 +36,9 @@ fn check_inputs(altitude: f64, pressure_hpa: f64, temperature_c: f64) -> Result<
 /// Clips a refraction in arcminutes at 0, applies the pressure and temperature factor, and
 /// converts the result to radians: `max(0, raw) * (P / 1010) * (283 / (273 + T)) / 60` degrees.
 fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64 {
-    let arcmin = libm::fmax(raw_arcmin, 0.0)
-        * (pressure_hpa / 1_010.0)
-        * (283.0 / (273.0 + temperature_c))
-        / 60.0;
+    let arcmin =
+        libm::fmax(raw_arcmin, 0.0) * (pressure_hpa / 1_010.0) * (283.0 / (273.0 + temperature_c))
+            / 60.0;
     arcmin.to_radians()
 }
 
