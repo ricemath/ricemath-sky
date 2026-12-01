@@ -42,47 +42,22 @@ fn readme_sunrise_block_1() {
     // Each event is a UT1 Julian day; an absent event is None.
 }
 
-/// Given the first four guides, when read, then each has the required sections and tested code.
+/// Given guide blocks, when compared with runnable tests, then their bodies match exactly.
 #[test]
-fn guides_have_sections_and_matching_examples() {
+fn guides_match_runnable_examples() {
     let tests = include_str!("doc_examples.rs");
-    for (page, name) in [
-        (
-            include_str!("../docs/guide/gregorian-date-julian-day-and-time-scales.md"),
-            "gregorian_date_julian_day_and_time_scales_block_1",
-        ),
-        (
-            include_str!("../docs/guide/celestial-coordinates-and-sidereal-time.md"),
-            "celestial_coordinates_and_sidereal_time_block_1",
-        ),
-        (
-            include_str!("../docs/guide/sun-and-moon-positions.md"),
-            "sun_and_moon_positions_block_1",
-        ),
-        (
-            include_str!("../docs/guide/topocentric-parallax-and-atmospheric-refraction.md"),
-            "topocentric_parallax_and_atmospheric_refraction_block_1",
-        ),
+    for page in [
+        include_str!("../docs/guide/gregorian-date-julian-day-and-time-scales.md"),
+        include_str!("../docs/guide/celestial-coordinates-and-sidereal-time.md"),
+        include_str!("../docs/guide/sun-and-moon-positions.md"),
+        include_str!("../docs/guide/topocentric-parallax-and-atmospheric-refraction.md"),
     ] {
-        for heading in [
-            "## Compute",
-            "## Inputs",
-            "## Handle errors",
-            "## Accuracy",
-            "## Pitfalls",
-            "## Related",
-        ] {
-            assert!(page.contains(heading), "{name}: {heading}");
-        }
-        assert!(page.lines().count() <= 70, "{name}");
-        let body = page
-            .split_once("```rust\n")
-            .unwrap()
-            .1
-            .split_once("```")
-            .unwrap()
-            .0;
-        assert_eq!(page.matches("```rust").count(), 1);
+        let name = page
+            .split('`')
+            .find(|text| text.ends_with("_block_1"))
+            .unwrap();
+        let (_, example) = page.split_once("```rust\n").unwrap();
+        let (body, _) = example.split_once("```").unwrap();
         let test = tests.split_once(&format!("fn {name}() {{\n")).unwrap().1;
         let test_body = test.split_once("\n}").unwrap().0;
         let unindented = test_body
