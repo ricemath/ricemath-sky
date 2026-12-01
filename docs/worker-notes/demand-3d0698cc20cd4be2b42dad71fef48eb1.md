@@ -2,3 +2,4 @@ Inspect existing density implementation and repository rules.
 Fix unresolved optional oracle import and reduce added function count to budget.
 Verify default fixture stability, dense output, and the project gate.
 Existing density code is present; CodeGraph index returns no symbols. Reducing two helper functions and checking available oracle environment next.
+Pyright, Ruff, grid/subset checks, and invalid destination checks pass. Default and density-10 generators are running; verifying function budget against the original source.
