@@ -11,3 +11,7 @@ Added edge cases and coverage checks for every sampling family; default header t
 Default comparison exposed environment-dependent values; investigating exact differences before updating MANIFEST.
 Default regeneration differs from stored fixtures only in environment-sensitive route-X values; comparing original and modified generators under one environment.
 Gate running; fixture integrity check passes. Corrected truncated git-shim output by using the system git for exact artifact restoration.
+Gate tests pass so far, including the new 0.11-second Rust regression; dense run and baseline equivalence check remain in progress.
+Repository gate completed successfully with final line GATE GREEN; waiting for full density-ten output and baseline comparison.
+Original and modified default generator outputs are byte-identical in the same environment (3484 rows); gate remains green.
+Stored baseline differs in 33 route-X values due to this environment; both generator versions produce identical bytes here. Stored fixtures remain unchanged.
