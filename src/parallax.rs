@@ -101,19 +101,32 @@ fn observer_position(latitude: f64, height_m: f64) -> ObserverPosition {
 /// `latitude` must be finite and in `[-pi/2, pi/2]`. `height_m` must be finite and in
 /// `[-10000, 100000]` metres.
 ///
+/// # Usage
+///
+/// Use this for the observer vector in Earth equatorial radii; use
+/// [`topocentric_equatorial`] to apply the correction directly to a body.
+/// Geodetic `latitude` is finite radians in `[-pi/2, pi/2]`, positive north;
+/// `height_m` is finite metres above the ellipsoid in `[-10000, 100000]`.
+/// Do not supply geocentric latitude or a height in kilometres.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], in this order: `"latitude"` not finite or outside
 /// `[-pi/2, pi/2]`; `"height_m"` not finite or outside `[-10000, 100000]` metres.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::parallax::geocentric_observer;
+/// use ricemath_sky::geocentric_observer;
 /// // The equator at height 0: rho sin = 0 and rho cos = 1, to 1e-15.
 /// let o = geocentric_observer(0.0, 0.0).unwrap();
 /// assert!(o.rho_sin.abs() < 1e-15 && (o.rho_cos - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`topocentric_equatorial`] uses this observer model to correct a direction;
+/// [`crate::equatorial_to_horizontal`] rotates a direction into the local sky.
 pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error> {
     check_latitude("latitude", latitude)?;
     check_height(height_m)?;
@@ -141,21 +154,38 @@ pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosit
 /// `distance_km` finite and at least `10000` km; `latitude` finite and in `[-pi/2, pi/2]`;
 /// `height_m` finite and in `[-10000, 100000]` metres; `local_sidereal_time` finite.
 ///
+/// # Usage
+///
+/// Use this to correct geocentric coordinates for observer parallax; use
+/// [`crate::equatorial_to_horizontal`] afterward for azimuth and altitude.
+/// All angles are radians. `right_ascension` and `local_sidereal_time` are finite;
+/// `declination` and geodetic `latitude` are finite in `[-pi/2, pi/2]`.
+/// `distance_km` is finite geocentric kilometres, at least 10000; `height_m` is
+/// finite metres above the ellipsoid in `[-10000, 100000]`.
+/// Use local sidereal time, including east-positive longitude, rather than
+/// Greenwich sidereal time. Do not mix the height and distance units.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name of the first argument that fails, in the order of
 /// the arguments: `"right_ascension"`, `"declination"`, `"distance_km"`, `"latitude"`,
 /// `"height_m"`, `"local_sidereal_time"`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::parallax::topocentric_equatorial;
+/// use ricemath_sky::topocentric_equatorial;
 /// // Equatorial zenith (hour angle 0, declination 0, height 0): unchanged to 1e-15 rad.
 /// let q = topocentric_equatorial(1.0, 0.0, 1_000_000.0, 0.0, 0.0, 1.0).unwrap();
 /// assert!(q.declination.abs() < 1e-15);
 /// assert!((q.right_ascension - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`geocentric_observer`] exposes the observer vector;
+/// [`crate::moon_position`] supplies geocentric lunar coordinates and distance;
+/// [`crate::equatorial_to_horizontal`] gives azimuth and altitude after correction.
 pub fn topocentric_equatorial(
     right_ascension: f64,
     declination: f64,
