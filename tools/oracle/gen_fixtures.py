@@ -15,12 +15,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
-from itertools import product
 import math
 import pathlib
 import random
 import sys
 import time
+from itertools import pairwise, product
 
 import mpmath as mp
 import numpy as np
@@ -51,7 +51,7 @@ COLUMNS = ["function", "variant", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "err
            "tol", "period", "x"]
 ROWS: list[list[str]] = []
 STATS: dict[str, float] = {}
-DENSITY = 1
+DENSITY = [1]
 
 
 def dense_grid(points: list) -> list:
@@ -61,12 +61,12 @@ def dense_grid(points: list) -> list:
     its row count linearly rather than raising the density to the number of axes.
     No random draws are added: every later seeded sample stays in the grid.
     """
-    if DENSITY == 1 or len(points) < 2:
+    if DENSITY[0] == 1 or len(points) < 2:
         return points
     result = list(points)
     segments = len(points) - 1
-    extra = len(points) * (DENSITY - 1)
-    for i, (left, right) in enumerate(zip(points, points[1:], strict=False)):
+    extra = len(points) * (DENSITY[0] - 1)
+    for i, (left, right) in enumerate(pairwise(points)):
         count = extra // segments + (i < extra % segments)
         for j in range(1, count + 1):
             fraction = j / (count + 1)
@@ -80,7 +80,7 @@ def dense_grid(points: list) -> list:
 
 def dense_dates(dates: list[tuple[int, int, float]]) -> list[tuple[int, int, float]]:
     """Insert calendar dates through Julian days, keeping months and years integral."""
-    if DENSITY == 1:
+    if DENSITY[0] == 1:
         return dates
     days = [float(fm.julian_day_o(y, m, mpf(d))) for y, m, d in dates]
     return dates + [fm.calendar_date_o(mpf(jd)) for jd in dense_grid(days)[len(days):]]
@@ -627,9 +627,8 @@ def header(date: str) -> list[str]:
 
 def main() -> None:
     """Runs every generator part and writes the files."""
-    global DENSITY
     args = parse_args()
-    DENSITY = args.density
+    DENSITY[0] = args.density
     date = args.date
     output = args.out or FIX
     t0 = time.time()
@@ -642,7 +641,7 @@ def main() -> None:
     gen_illumination(rng)
     gen_events(rng)
     gen_phases(rng)
-    lines = header(date) + ([f"# density: {DENSITY}"] if DENSITY > 1 else []) + ["\t".join(COLUMNS)] + ["\t".join(r) for r in ROWS]
+    lines = header(date) + ([f"# density: {DENSITY[0]}"] if DENSITY[0] > 1 else []) + ["\t".join(COLUMNS)] + ["\t".join(r) for r in ROWS]
     output.mkdir(parents=True, exist_ok=True)
     path = output / "values.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
