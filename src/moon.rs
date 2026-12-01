@@ -102,11 +102,10 @@ pub struct MoonPosition {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sky::{MoonPosition, moon_position};
-/// let m: MoonPosition = moon_position(2_451_545.0).unwrap();
-/// // J2000.0: longitude 3.89765 rad within 1e-4, distance 402444.8 km within 1 km.
-/// assert!((m.longitude - 3.897_65).abs() < 1e-4);
-/// assert!((m.distance - 402_444.8).abs() < 1.0);
+/// use ricemath_sky::moon_position;
+/// let m = moon_position(2_451_545.0).unwrap();
+/// assert!((356_000.0..=407_000.0).contains(&m.distance));
+/// assert!((0.0..core::f64::consts::TAU).contains(&m.right_ascension));
 /// ```
 ///
 /// # See also

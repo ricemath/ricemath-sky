@@ -140,9 +140,9 @@ pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`], in this order: `"sun_right_ascension"` and `"moon_right_ascension"`
-/// must be finite; `"sun_declination"` and `"moon_declination"` must be finite and in
-/// `[-pi/2, pi/2]`.
+/// [`Error::InvalidInput`], in argument order: `"sun_right_ascension"` must be finite;
+/// `"sun_declination"` must be finite and in `[-pi/2, pi/2]`; `"moon_right_ascension"`
+/// must be finite; `"moon_declination"` must be finite and in `[-pi/2, pi/2]`.
 ///
 /// # Examples
 ///
