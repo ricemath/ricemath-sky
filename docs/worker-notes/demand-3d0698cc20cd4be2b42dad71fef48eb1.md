@@ -12,3 +12,4 @@ Review confirms changes are limited to the generator, its MANIFEST hash, and req
 Frame parity passed at densities 1 and 10: 1111 and 11236 rows match the prior generator byte for byte.
 Cached oracle versions differ from fixture metadata and decimal formatting; comparing complete default output against the prior generator under the same environment.
 Complete default generation matches the prior generator byte for byte under the same oracle versions; density-10 generation remains in progress.
+Focused complexity check passed for all refactored frame functions; diff whitespace check passed. Waiting for the full dense oracle run.
