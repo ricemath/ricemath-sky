@@ -64,19 +64,33 @@ fn floor_to_i32(x: f64) -> i32 {
 /// The Julian day of a calendar date: `JD = JDN(year, month, floor(day)) - 1/2 + (day -
 /// floor(day))`, with the Julian day number `JDN` of the proleptic Gregorian calendar.
 ///
+/// # Usage
+///
+/// Use to turn a proleptic Gregorian date into a Julian day; [`calendar_date`]
+/// performs the inverse. `year` is in `-9999 ..= 9999`, `month` in `1 ..= 12`,
+/// and finite `day` in `[1, days_in_month + 1)` includes the fraction of a day.
+/// Astronomical year 0 is 1 BC; Gregorian leap rules also apply before 1582.
+/// The result retains the input time scale; it does not convert UTC to UT1 or TT.
+/// Use `f64`: near J2000.0 an `f32` Julian day resolves only 0.25 day.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], checked in this order: `"year"` outside `-9999 ..= 9999`;
 /// `"month"` outside `1 ..= 12`; `"day"` not finite, below 1, or at or above the number of
 /// days of the month plus 1.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::time::julian_day;
+/// use ricemath_sky::julian_day;
 /// assert_eq!(julian_day(2000, 1, 1.5), Ok(2_451_545.0));
 /// assert_eq!(julian_day(-4713, 11, 24.5), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// [`calendar_date`] converts back to a date; [`tt_from_ut1`] changes UT1 to TT;
+/// [`ut1_from_tt`] changes TT to UT1.
 pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
         return Err(invalid("year", "must be in -9999 ..= 9999"));
@@ -100,18 +114,33 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 /// The calendar date of a Julian day: `z = floor(jd + 1/2)`, the fraction `jd + 1/2 - z`, and
 /// the inverse of the Julian day number by integer arithmetic with floor division.
 ///
+/// # Usage
+///
+/// Use to recover a proleptic Gregorian date and fractional day; [`julian_day`]
+/// performs the inverse. `jd` is a finite Julian day in the calendar years
+/// `-9999 ..= 9999`, with the upper endpoint excluded
+/// ([`crate::constants::JD_CALENDAR_MIN`] to [`crate::constants::JD_CALENDAR_END`]).
+/// The time scale is retained; apply [`tt_from_ut1`] or [`ut1_from_tt`] separately.
+/// Julian days start at noon, so an integer Julian day is not midnight.
+/// Keep the Julian day in `f64`; `f32` resolves only 0.25 day near J2000.0.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"jd"`: not finite, or outside the years `-9999 ..= 9999`
 /// (`JD_CALENDAR_MIN <= jd < JD_CALENDAR_END` of [`crate::constants`]).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::time::calendar_date;
+/// use ricemath_sky::calendar_date;
 /// let d = calendar_date(2_451_545.25).unwrap();
 /// assert_eq!((d.year, d.month, d.day), (2000, 1, 1.75));
 /// ```
+///
+/// # See also
+///
+/// [`julian_day`] converts a date to a Julian day; [`tt_from_ut1`] changes UT1 to TT;
+/// [`ut1_from_tt`] changes TT to UT1.
 pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error> {
     if !(jd.is_finite() && (JD_CALENDAR_MIN..JD_CALENDAR_END).contains(&jd)) {
         return Err(invalid(
@@ -188,17 +217,30 @@ const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
 /// at each join except at 1900 (a step of 3.27 s). It is an estimate: give your own delta T
 /// where a measured value is known.
 ///
+/// # Usage
+///
+/// Use for an estimated `TT - UT1` in seconds at a finite decimal `year` in
+/// `[-9999, 9999]`. Supply a measured value instead when available.
+/// Pass the result to [`tt_from_ut1`] or [`ut1_from_tt`] to convert a Julian day.
+/// Do not pass a Julian day as the year, or treat the result as days or `TT - UTC`.
+/// The calendar range is wider than the date range of the solar and lunar models.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"year"`: not finite or outside `[-9999, 9999]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::time::delta_t;
+/// use ricemath_sky::delta_t;
 /// let dt = delta_t(2000.0).unwrap();
 /// assert!((dt - 63.86).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`tt_from_ut1`] adds the offset; [`ut1_from_tt`] subtracts it;
+/// [`julian_day`] converts a calendar date without changing its time scale.
 pub fn delta_t(year: f64) -> Result<f64, Error> {
     if !(year.is_finite() && (-9999.0..=9999.0).contains(&year)) {
         return Err(invalid("year", "must be finite and in [-9999, 9999]"));
@@ -220,17 +262,35 @@ pub fn delta_t(year: f64) -> Result<f64, Error> {
 
 /// The TT Julian day of a UT1 Julian day: `jd_ut1 + delta_t / 86400`.
 ///
+/// # Usage
+///
+/// Use to convert a UT1 Julian day to TT; [`ut1_from_tt`] reverses this operation.
+/// `jd_ut1` may be any finite Julian day; no model date range is imposed here.
+/// `delta_t` is finite `TT - UT1` in seconds, with magnitude at most `1e6`;
+/// use [`crate::delta_t`] for the crate's estimate or supply a measured value.
+/// Do not pass days for `delta_t` or UTC for UT1. Check the model's date range
+/// before passing the result to a position function. Keep Julian days in `f64`:
+/// `f32` resolves only 0.25 day near J2000.0.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"jd_ut1"` not finite; `"delta_t"` (seconds) not finite or above
 /// `1e6` in magnitude.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::time::tt_from_ut1;
-/// assert_eq!(tt_from_ut1(2_451_545.0, 43_200.0), Ok(2_451_545.5));
+/// use ricemath_sky::{tt_from_ut1, ut1_from_tt};
+/// let ut1 = 2_451_545.0;
+/// let tt = tt_from_ut1(ut1, 63.86).unwrap();
+/// assert!(tt > ut1);
+/// assert_eq!(ut1_from_tt(tt, 63.86).unwrap(), ut1);
 /// ```
+///
+/// # See also
+///
+/// [`ut1_from_tt`] performs the inverse; [`crate::delta_t`] estimates the offset;
+/// [`julian_day`] converts calendar fields to a Julian day.
 pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_ut1", jd_ut1)?;
     check_delta_t("delta_t", delta_t)?;
@@ -239,17 +299,34 @@ pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
 
 /// The UT1 Julian day of a TT Julian day: `jd_tt - delta_t / 86400`.
 ///
+/// # Usage
+///
+/// Use to convert a TT Julian day to UT1; [`tt_from_ut1`] reverses this operation.
+/// `jd_tt` may be any finite Julian day; no model date range is imposed here.
+/// `delta_t` is finite `TT - UT1` in seconds, with magnitude at most `1e6`;
+/// use [`crate::delta_t`] for the crate's estimate or supply a measured value.
+/// Use the same sign of `delta_t` in both conversions; this does not convert to UTC.
+/// Keep Julian days in `f64`: `f32` resolves only 0.25 day near J2000.0.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"jd_tt"` not finite; `"delta_t"` (seconds) not finite or above
 /// `1e6` in magnitude.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::time::ut1_from_tt;
-/// assert_eq!(ut1_from_tt(2_451_545.5, 43_200.0), Ok(2_451_545.0));
+/// use ricemath_sky::{tt_from_ut1, ut1_from_tt};
+/// let tt = 2_451_545.0;
+/// let ut1 = ut1_from_tt(tt, 63.86).unwrap();
+/// assert!(ut1 < tt);
+/// assert_eq!(tt_from_ut1(ut1, 63.86).unwrap(), tt);
 /// ```
+///
+/// # See also
+///
+/// [`tt_from_ut1`] performs the inverse; [`crate::delta_t`] estimates the offset;
+/// [`calendar_date`] converts the resulting Julian day to calendar fields.
 pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_tt", jd_tt)?;
     check_delta_t("delta_t", delta_t)?;
