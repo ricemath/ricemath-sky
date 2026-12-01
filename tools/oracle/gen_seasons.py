@@ -7,7 +7,6 @@ import importlib.util
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
 
 SPEC = importlib.util.spec_from_file_location(
@@ -17,6 +16,8 @@ assert SPEC is not None
 assert SPEC.loader is not None
 FORMULAS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(FORMULAS)
+# Reuse the authorized oracle's mpmath module and precision context.
+mp = FORMULAS.mp
 
 YEARS = [1001 + (1998 * i) // 19 for i in range(20)]
 ROOT = pathlib.Path(__file__).resolve().parents[2]
