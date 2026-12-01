@@ -20,3 +20,4 @@ Awaiting the density-ten oracle run; all gate checks and default-generator equiv
 Density-ten generation is still running; no oracle check has failed and the normal gate is green.
 Started full density-ten generation with the approved package versions; baseline generation runs separately.
 Density-ten output has 33058 rows versus 3484; all original rows retained, every family exceeds fivefold growth, density header present.
+Complete: density CLI, protected destinations, two-sentence documentation, fast Rust regression, original-row retention and dense growth verified; GATE GREEN. Stored fixture bytes are unchanged.
