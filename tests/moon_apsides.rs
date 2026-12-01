@@ -1,5 +1,6 @@
 //! Given generated fields and successive events, searches meet routes O and P.
-use ricemath_sky::Error;
+mod common;
+use common::{num, pick};
 use ricemath_sky::phases::{next_moon_apsis, next_moon_node};
 #[test]
 fn replay_moon_events() {
@@ -8,34 +9,38 @@ fn replay_moon_events() {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 15);
         assert_eq!(f[14], "-");
-        let start = f[2].parse().unwrap();
+        let start = num(f[2]);
         let result = match f[0] {
-            "next_moon_apsis" => next_moon_apsis(start).map(|m| match f[1] {
-                "perigee" => f64::from(m.perigee),
-                "jd_tt" => m.jd_tt,
-                "distance" => m.distance,
-                _ => panic!("unknown apsis field"),
+            "next_moon_apsis" => next_moon_apsis(start).map(|m| {
+                pick(
+                    f[1],
+                    &[
+                        ("perigee", f64::from(m.perigee)),
+                        ("jd_tt", m.jd_tt),
+                        ("distance", m.distance),
+                    ],
+                )
             }),
-            "next_moon_node" => next_moon_node(start).map(|m| match f[1] {
-                "ascending" => f64::from(m.ascending),
-                "jd_tt" => m.jd_tt,
-                _ => panic!("unknown node field"),
+            "next_moon_node" => next_moon_node(start).map(|m| {
+                pick(
+                    f[1],
+                    &[("ascending", f64::from(m.ascending)), ("jd_tt", m.jd_tt)],
+                )
             }),
             _ => panic!("unknown event"),
         };
         if f[9] == "-" {
             let actual = result.unwrap();
             assert!(
-                (actual - f[10].parse::<f64>().unwrap()).abs() <= f[12].parse().unwrap(),
+                (actual - num(f[10])).abs() <= num(f[12]),
                 "{line}: {actual}"
             );
             counts.0 += 1;
         } else {
-            assert_eq!(f[9], "InvalidInput:jd_tt");
-            assert!(matches!(
-                result,
-                Err(Error::InvalidInput { name: "jd_tt", .. })
-            ));
+            let ricemath_sky::Error::InvalidInput { name, .. } = result.unwrap_err() else {
+                panic!("{line}")
+            };
+            assert_eq!(f[9], format!("InvalidInput:{name}"));
             counts.1 += 1;
         }
     }
