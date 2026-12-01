@@ -265,6 +265,13 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
 }
 /// Finds the next lunar perigee or apogee after `jd_tt`.
 /// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
+///
+/// # Usage
+///
+/// Supply a TT Julian day within the model range, leaving room for the scan and its
+/// distance samples. The result gives the event time, distance in kilometres, and whether
+/// the extremum is perigee.
+///
 /// # Errors
 /// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
 /// # Examples
@@ -272,6 +279,11 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
 /// let event = ricemath_sky::phases::next_moon_apsis(2_451_545.0).unwrap();
 /// assert!(event.jd_tt > 2_451_545.0);
 /// ```
+///
+/// # See also
+///
+/// [`moon_position`] gives the lunar distance at a chosen time; [`next_moon_node`] finds
+/// the next crossing of the ecliptic.
 pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
     let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
     let distance = moon_position(jd_tt)?.distance;
@@ -283,6 +295,12 @@ pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
 }
 /// Finds the next ascending or descending lunar node after `jd_tt`.
 /// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
+///
+/// # Usage
+///
+/// Supply a TT Julian day within the model range, leaving room for the scan. The result
+/// gives the crossing time and whether the Moon crosses from south to north.
+///
 /// # Errors
 /// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
 /// # Examples
@@ -290,6 +308,11 @@ pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
 /// let event = ricemath_sky::phases::next_moon_node(2_451_545.0).unwrap();
 /// assert!(event.jd_tt > 2_451_545.0);
 /// ```
+///
+/// # See also
+///
+/// [`moon_position`] gives the lunar latitude at a chosen time; [`next_moon_apsis`] finds
+/// the next distance extremum.
 pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
     let (jd_tt, ascending) = lunar_crossing(jd_tt, false)?;
     Ok(MoonNode { ascending, jd_tt })
