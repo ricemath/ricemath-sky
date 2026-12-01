@@ -8,3 +8,6 @@ Pyright dependency resolution works with the temporary interpreter; real cosine 
 Pyright reports zero errors with installed dependencies; project ruff passes. Default and density-10 oracle runs are in progress; refreshed only the generator hash in MANIFEST.
 The complete project gate passed, ending GATE GREEN; it includes density regression tests in both std and no_std modes.
 Default generation completed with 3484 rows. A baseline comparison first hit truncated output from the git wrapper; retrying with the system git binary.
+Review confirms changes are limited to the generator, its MANIFEST hash, and required worker notes; no fixture data or Rust source changed.
+Frame parity passed at densities 1 and 10: 1111 and 11236 rows match the prior generator byte for byte.
+Cached oracle versions differ from fixture metadata and decimal formatting; comparing complete default output against the prior generator under the same environment.
