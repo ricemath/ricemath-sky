@@ -213,7 +213,6 @@ fn lunar_latitude(jd_tt: f64) -> Result<f64, Error> {
     Ok(moon_position(jd_tt)?.latitude)
 }
 
-/// Finds the first sign change, returning its midpoint and whether it rises through zero.
 fn lunar_crossing(
     jd_tt: f64,
     step: f64,
@@ -246,19 +245,11 @@ fn lunar_crossing(
 }
 
 /// Finds the next lunar perigee or apogee after `jd_tt`.
-///
-/// Scans `d(t + h) - d(t - h)` with `h = 2^-7` day in at most 80 quarter-day
-/// steps, then bisects the first sign change to `2^-30` day. Distance is in km.
-/// All sampled times must lie within 365250 days of J2000.0.
-///
+/// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
 /// # Errors
-///
-/// Returns [`Error::InvalidInput`] for `"jd_tt"` if the start or any sample is
-/// non-finite or outside the model range, and [`Error::NoConvergence`] if no
-/// sign change is bracketed. Moon position errors propagate unchanged.
-///
+/// Returns [`Error::InvalidInput`] for non-finite starts or samples outside the
+/// model range, or [`Error::NoConvergence`] if no sign change is bracketed.
 /// # Examples
-///
 /// ```
 /// let event = ricemath_sky::phases::next_moon_apsis(2_451_545.0).unwrap();
 /// assert!(event.jd_tt > 2_451_545.0);
@@ -274,19 +265,11 @@ pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
 }
 
 /// Finds the next ascending or descending lunar node after `jd_tt`.
-///
-/// Scans lunar ecliptic latitude in at most 16 one-day steps and bisects the
-/// first sign change to `2^-30` day. South to north is ascending.
-/// All sampled times must lie within 365250 days of J2000.0.
-///
+/// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
 /// # Errors
-///
-/// Returns [`Error::InvalidInput`] for `"jd_tt"` if the start or any sample is
-/// non-finite or outside the model range, and [`Error::NoConvergence`] if no
-/// sign change is bracketed. Moon position errors propagate unchanged.
-///
+/// Returns [`Error::InvalidInput`] for non-finite starts or samples outside the
+/// model range, or [`Error::NoConvergence`] if no sign change is bracketed.
 /// # Examples
-///
 /// ```
 /// let event = ricemath_sky::phases::next_moon_node(2_451_545.0).unwrap();
 /// assert!(event.jd_tt > 2_451_545.0);

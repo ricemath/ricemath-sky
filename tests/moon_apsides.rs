@@ -12,7 +12,23 @@ fn replay_moon_events() {
             continue;
         }
         let fields: Vec<_> = line.split('\t').collect();
-        let [function, variant, start, _, _, _, _, _, _, error, oracle, _, tol, _, x        ] = fields.as_slice()
+        let [
+            function,
+            variant,
+            start,
+            _,
+            _,
+            _,
+            _,
+            _,
+            _,
+            error,
+            oracle,
+            _,
+            tol,
+            _,
+            x,
+        ] = fields.as_slice()
         else {
             panic!("bad fixture row: {line}");
         };

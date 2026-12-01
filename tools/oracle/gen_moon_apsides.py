@@ -11,13 +11,11 @@ import pathlib
 import platform
 from typing import TYPE_CHECKING
 
-
 if TYPE_CHECKING:
     from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
-H = mp.mpf(1) / 128
 
 def load_formulas() -> ModuleType:
     """Load the existing model without modifying its sources."""
@@ -32,6 +30,7 @@ def load_formulas() -> ModuleType:
 
 FM = load_formulas()
 mp = FM.mp
+H = mp.mpf(1) / 128
 
 def position(t: mp.mpf, field: str) -> mp.mpf:
     """Evaluate one field of the high precision model within its range."""
@@ -113,7 +112,8 @@ def main() -> None:
         lines.extend(row(function, "jd_tt", start, None, mp.mpf(0)) for start in invalid)
     header = [
         (f"# generator: tools/oracle/gen_moon_apsides.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {FM.np.__version__}; date {args.date}; precision 40 digits"),
+        f"mpmath {mp.__version__}; numpy {FM.np.__version__}; "
+        f"date {args.date}; precision 40 digits"),
         "# route O: stated scans and bisection; |y - o| <= tol; x '-' (no route X values)",
         "# bounds: time 1e-8 + 1e-11 / |g'| day; distance 1e-6 km; flags exact",
         ("# route S: findroot of exact distance derivative or latitude; "
