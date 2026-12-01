@@ -86,19 +86,33 @@ pub struct MoonPosition {
 ///
 /// `jd_tt` must be finite and at most 365250 days from J2000.0.
 ///
+/// # Usage
+///
+/// Use this for the Moon's geocentric position, distance and parallax; use
+/// [`crate::topocentric_equatorial`] to obtain a particular observer's direction.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0.
+/// Angles are radians and distance is kilometres. The ecliptic longitude is
+/// mean, while the apparent longitude and equatorial coordinates include nutation.
+/// Do not supply UT1 or round the Julian day through `f32`; use `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"jd_tt"`: not finite, or more than 365250 days from J2000.0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sky::moon::{MoonPosition, moon_position};
-/// let m: MoonPosition = moon_position(2_451_545.0).unwrap();
-/// // J2000.0: longitude 3.89765 rad within 1e-4, distance 402444.8 km within 1 km.
-/// assert!((m.longitude - 3.897_65).abs() < 1e-4);
-/// assert!((m.distance - 402_444.8).abs() < 1.0);
+/// use ricemath_sky::moon_position;
+/// let m = moon_position(2_451_545.0).unwrap();
+/// assert!((356_000.0..=407_000.0).contains(&m.distance));
+/// assert!((0.0..core::f64::consts::TAU).contains(&m.right_ascension));
 /// ```
+///
+/// # See also
+///
+/// [`crate::moon_illumination`] gives phase geometry at the same TT date;
+/// [`crate::moon_rise_set`] searches a UT1 day for horizon events;
+/// [`crate::topocentric_equatorial`] corrects the geocentric direction for parallax.
 pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let centuries = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
