@@ -3,11 +3,23 @@ module: sun_events
 status: implemented
 row: EQUINOXES-SOLSTICES
 functions: [next_solar_longitude, equinox_solstice]
+signatures: "pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error>; pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error>"
+summary: "next apparent solar longitude crossing and seasonal events in TT"
+range_note: "finite longitude, k 0 to 3, dates within 365250 days of J2000"
 fixture: ../data/seasons.tsv equinox_solstice
 formula: "daily wrapped crossings, 370 steps maximum, bisection to 2^-30 day; seasons from month 3 + 3 k for k pi/2"
-citations: [{source: "stated solar series and search of the crate", locator: missing, read: none}]
+citations:
+  - source: "stated solar series and search of the crate"
+    locator: missing
+    read: none
 validation:
-  - {route: O, what: "40-digit Illinois root, separate secant start; 1e-8 day", test: tests/seasons.rs}
-  - {route: X, what: "numpy float64 solar mirror and bisection", test: tests/seasons.rs}
-  - {route: P, what: "88..95 day seasons, 365.24 +- 0.01 day years, strictly later crossing", test: tests/seasons.rs}
+  - route: O
+    what: "40-digit Illinois root, separate secant start; 1e-8 day"
+    test: tests/seasons.rs
+  - route: X
+    what: "numpy float64 solar mirror and bisection"
+    test: tests/seasons.rs
+  - route: P
+    what: "88..95 day seasons, 365.24 +- 0.01 day years, strictly later crossing"
+    test: tests/seasons.rs
 types: [f64]
