@@ -101,3 +101,31 @@ fn crate_documentation_passes() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn result_in_parameter_does_not_require_errors() {
+    // Given a callback returning Result, when the function returns unit, then Errors is optional.
+    let source = format!("{DOCS}pub fn f(callback: fn() -> Result<(), E>) {{}}\n");
+    assert!(check("callback", &source).status.success());
+}
+
+#[test]
+fn comments_and_strings_are_not_public_functions() {
+    // Given function-like text in comments and strings, when checked, then it is ignored.
+    let source = r##"
+/*
+pub fn block_comment() {}
+*/
+const EXAMPLE: &str = r#"
+pub fn raw_string() {}
+"#;
+const OTHER: &str = "
+pub fn ordinary_string() {}
+";
+/// ```ignore
+/// pub fn doc_example() {}
+/// ```
+struct Documented;
+"##;
+    assert!(check("non_code", source).status.success());
+}
