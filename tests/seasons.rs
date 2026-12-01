@@ -34,7 +34,7 @@ fn replay_seasons() {
         } else {
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(c[9], format!("InvalidInput:{name}"))
+                    assert_eq!(c[9], format!("InvalidInput:{name}"));
                 }
                 other => panic!("{line}: {other:?}"),
             }
