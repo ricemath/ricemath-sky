@@ -17,3 +17,6 @@ Original and modified default generator outputs are byte-identical in the same e
 Stored baseline differs in 33 route-X values due to this environment; both generator versions produce identical bytes here. Stored fixtures remain unchanged.
 Awaiting the density-ten oracle run; all gate checks and default-generator equivalence checks are complete.
 - 2026-12-01T17:47:38Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-3d0698cc20cd4be2b42dad71fef48eb1.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
+Density-ten generation is still running; no oracle check has failed and the normal gate is green.
+Started full density-ten generation with the approved package versions; baseline generation runs separately.
+Density-ten output has 33058 rows versus 3484; all original rows retained, every family exceeds fivefold growth, density header present.
