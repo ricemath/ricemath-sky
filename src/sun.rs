@@ -43,21 +43,9 @@ pub struct SunPosition {
 /// apparent longitude = true longitude - 0.00569 - 0.00478 sin Omega
 /// obliquity = mean obliquity + 0.00256 degree * cos Omega
 /// ```
-///
-/// Each sine or cosine argument is reduced by whole turns before the conversion to radians.
-/// `sin M`, `sin 2M` and `sin 3M` use that reduced `M`. The true anomaly in radians is the
-/// reduced `M` plus `C` in radians. Both longitudes are reduced to `[0, 2 pi)`. The right
-/// ascension and the declination are the equatorial coordinates of the apparent longitude
-/// at latitude 0 and that obliquity.
-///
-/// `jd_tt` must be finite and at most 365250 days from J2000.0.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] `"jd_tt"`: not finite, or more than 365250 days from J2000.0.
-///
-/// # Example
-///
+/// use ricemath_sky::sun_position;
+/// let sun = sun_position(2_451_545.0).unwrap();
+/// assert!((0.983..=1.017).contains(&sun.distance));
 /// ```
 /// use ricemath_sky::sun::{SunPosition, sun_position};
 /// let s: SunPosition = sun_position(2_451_545.0).unwrap();
@@ -65,6 +53,11 @@ pub struct SunPosition {
 /// assert!((s.true_longitude - 4.893_59).abs() < 1e-4);
 /// assert!((s.distance - 0.983_31).abs() < 1e-4);
 /// ```
+///
+/// # See also
+///
+/// [`crate::moon_position`] gives the lunar position; [`crate::sun_rise_set`] gives
+/// daily solar events; [`crate::tt_from_ut1`] converts the input time scale.
 pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;

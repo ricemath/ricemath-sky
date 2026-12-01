@@ -102,30 +102,16 @@ where
 /// ```text
 /// H = longitude + gast(t, t + delta_t / 86400) - right_ascension
 /// ```
-///
-/// reduced to `(-pi, pi]`, with `gast` the Greenwich apparent sidereal time. `g` is the
-/// altitude of that hour angle minus `standard_altitude`. The first sample pair with
-/// `g(t_i) < 0 <= g(t_i+1)` is the rise, the first with `g(t_i) >= 0 > g(t_i+1)` is the set,
-/// and the first with `H(t_i) < 0 <= H(t_i+1)` and `H(t_i+1) - H(t_i) < pi` is the upper
-/// transit. Each bracket `[a, b]` is halved while `b - a > 2^-30` day; the result is the
-/// middle `(a + b) / 2`. A missing event is [`None`].
-///
-/// `jd_ut1_start` is a UT1 Julian day within 365250 days of J2000.0. `delta_t` is `TT - UT1`
-/// in seconds, at most `1e6` in magnitude. `latitude` is geodetic, in `[-pi/2, pi/2]`.
-/// `longitude` is east-positive and at most `2 pi` in magnitude.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`], in this order: `"jd_ut1_start"` not finite or more than 365250
-/// days from J2000.0; `"delta_t"` not finite or above `1e6` seconds in magnitude;
-/// `"latitude"` not finite or outside `[-pi/2, pi/2]`; `"longitude"` not finite or above
-/// `2 pi` in magnitude.
-///
-/// [`Error::NoValue`] when a body state is not finite or its declination is above `pi/2` in
-/// magnitude. An error returned by `body` is returned unchanged.
-///
-/// # Example
-///
+/// use ricemath_sky::{BodyState, rise_transit_set};
+/// let events = rise_transit_set(2_451_545.0, 0.0, 1.0, 0.0, |_| {
+///     Ok(BodyState {
+///         right_ascension: 0.0,
+///         declination: core::f64::consts::FRAC_PI_2,
+///         standard_altitude: 0.0,
+///     })
+/// }).unwrap();
+/// // This circumpolar body never crosses the horizon.
+/// assert_eq!((events.rise, events.set), (None, None));
 /// ```
 /// use ricemath_sky::riseset::{BodyState, rise_transit_set};
 /// let events = rise_transit_set(2_451_545.0, 0.0, 1.0, 0.0, |_| {
@@ -139,6 +125,11 @@ where
 /// assert!(events.rise.is_none() && events.set.is_none());
 /// assert!(events.transit.unwrap() > 2_451_545.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::sun_rise_set`] supplies the solar model; [`crate::moon_rise_set`] supplies
+/// the lunar model; [`crate::twilight`] searches solar depression crossings.
 pub fn rise_transit_set<F>(
     jd_ut1_start: f64,
     delta_t: f64,
