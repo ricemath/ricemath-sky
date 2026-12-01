@@ -14,3 +14,4 @@ Cached oracle versions differ from fixture metadata and decimal formatting; comp
 Complete default generation matches the prior generator byte for byte under the same oracle versions; density-10 generation remains in progress.
 Focused complexity check passed for all refactored frame functions; diff whitespace check passed. Waiting for the full dense oracle run.
 All requested post-check fixes are written and validated. The longer density-10 oracle check is still computing; repository fixtures remain unchanged.
+Dense generation has not reported an oracle mismatch; awaiting its normal completion before checking row counts and retained base rows.
