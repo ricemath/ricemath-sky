@@ -82,14 +82,14 @@ where
     F: FnMut(f64) -> Result<f64, Error>,
 {
     while b - a > MAX_BRACKET {
-        let mid = (a + b) / 2.0;
+        let mid = f64::midpoint(a, b);
         if (f(mid)? < 0.0) == rising {
             a = mid;
         } else {
             b = mid;
         }
     }
-    Ok((a + b) / 2.0)
+    Ok(f64::midpoint(a, b))
 }
 
 /// The first rise, upper transit and set of a body in the UT1 day that starts at
