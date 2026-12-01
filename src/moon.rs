@@ -305,7 +305,13 @@ const fn eccentricity_weight(eccentricity: f64, solar_coeff: i32) -> f64 {
     weight
 }
 
-fn term_angle(arg: &SeriesArguments, elongation_n: i32, anomaly_n: i32, lunar_n: i32, node_n: i32) -> f64 {
+fn term_angle(
+    arg: &SeriesArguments,
+    elongation_n: i32,
+    anomaly_n: i32,
+    lunar_n: i32,
+    node_n: i32,
+) -> f64 {
     deg_to_rad(
         f64::from(elongation_n) * arg.elongation
             + f64::from(anomaly_n) * arg.solar_anomaly
