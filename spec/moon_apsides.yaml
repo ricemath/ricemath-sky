@@ -1,0 +1,27 @@
+name: moon_apsides
+module: phases
+status: implemented
+row: MOON-APSIDES-NODES
+functions: [next_moon_apsis, next_moon_node]
+signatures: |
+  pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error>
+  pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error>
+summary: "next lunar distance extremum and ecliptic crossing in the truncated Moon model"
+fixture: ../data/moon_apsides.tsv next_moon_apsis
+formula: "distance difference d(t+2^-7)-d(t-2^-7), quarter-day steps (80); latitude, one-day steps (16); first sign change bisected to 2^-30 day"
+range_note: "jd_tt and every sample within 365250 days of J2000.0, else InvalidInput jd_tt; no bracket gives NoConvergence"
+citations:
+  - source: "crate Moon series; no external source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 40 digits; time 1e-8 + 1e-11 / abs(g') day, distance 1e-6 km, flags exact; route S findroot of exact derivative or latitude checks the finite-difference bias"
+    test: tests/moon_apsides.rs
+  - route: X
+    what: "no x values; x column '-'"
+    test: tests/moon_apsides.rs
+  - route: P
+    what: "apsides alternate 12 to 17 days apart with perigee below 370000 km and apogee above; nodes alternate 12.5 to 15 days apart"
+    test: tests/moon_apsides.rs
+types: [f64]
