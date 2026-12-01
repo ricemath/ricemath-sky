@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: illumination
 module: illumination
-status: planned
+status: implemented
 row: ILLUMINATION-GEOMETRY
 functions: [phase_angle, illuminated_fraction, bright_limb_angle]
 signatures: |
