@@ -14,30 +14,16 @@ use ricemath_sky::{
 use std::io::Write;
 let jd_ut1 = julian_day(2000, 1, 1.5).unwrap(); // UT1 days
 let jd_tt = tt_from_ut1(jd_ut1, 63.86).unwrap(); // delta T in seconds
-let equatorial = ecliptic_to_equatorial(0.0, 0.0, mean_obliquity(jd_tt).unwrap()).unwrap();
-let local_sidereal = greenwich_mean_sidereal_time(jd_ut1).unwrap() + 0.0; // east longitude, rad
-let horizontal = equatorial_to_horizontal(
-    local_sidereal - equatorial.right_ascension,
-    equatorial.declination,
-    51.48_f64.to_radians(),
-)
-.unwrap();
-let separation = angular_separation(
-    equatorial.right_ascension,
-    equatorial.declination,
-    equatorial.right_ascension,
-    equatorial.declination,
-)
-.unwrap();
-assert!(separation.abs() <= f64::EPSILON);
-assert!((0.0..core::f64::consts::TAU).contains(&horizontal.azimuth));
-writeln!(
-    std::io::stdout(),
-    "azimuth={} rad; altitude={} rad",
-    horizontal.azimuth,
-    horizontal.altitude
-)
-.unwrap();
+let q = ecliptic_to_equatorial(0.0, 0.0, mean_obliquity(jd_tt).unwrap()).unwrap();
+let east_longitude = 0.0; // radians, Greenwich
+let lst = greenwich_mean_sidereal_time(jd_ut1).unwrap() + east_longitude;
+let hour_angle = lst - q.right_ascension;
+let latitude = 51.48_f64.to_radians();
+let h = equatorial_to_horizontal(hour_angle, q.declination, latitude).unwrap();
+let (ra, dec) = (q.right_ascension, q.declination);
+assert!(angular_separation(ra, dec, ra, dec).unwrap().abs() <= f64::EPSILON);
+assert!((0.0..core::f64::consts::TAU).contains(&h.azimuth));
+writeln!(std::io::stdout(), "horizontal={h:?} (radians)").unwrap();
 ```
 
 The block runs as `celestial_coordinates_and_sidereal_time_block_1` in [tests/doc_examples.rs](../../tests/doc_examples.rs).
