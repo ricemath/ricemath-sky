@@ -6,10 +6,13 @@ import argparse
 import importlib.util
 import pathlib
 import platform
+
 import mpmath as mp
 import numpy as np
 
-SPEC = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name("formulas.py"))
+SPEC = importlib.util.spec_from_file_location(
+    "formulas", pathlib.Path(__file__).with_name("formulas.py"),
+)
 assert SPEC is not None
 assert SPEC.loader is not None
 FORMULAS = importlib.util.module_from_spec(SPEC)
