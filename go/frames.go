@@ -30,9 +30,7 @@ func MeanObliquity(jdTt float64) (float64, error) {
 	return (float64((float64((float64(0.001_813*t)-0.000_59)*t)-46.815_0)*t) + 84_381.448) * arcsec, nil
 }
 
-// NewNutation uses the four-term sine/cosine nutation series in radians (Omega, solar and lunar mean longitudes). InvalidInputError checks, in order: jdTt (finite, within JDSpan of J2000).
-// dpsi = -17.20 sin(Omega) - 1.32 sin(2L) - 0.23 sin(2M) + 0.21 sin(2Omega), arcseconds.
-// deps = 9.20 cos(Omega) + 0.57 cos(2L) + 0.10 cos(2M) - 0.09 cos(2Omega), arcseconds.
+// NewNutation uses the four-term sine/cosine nutation series in radians (Omega, solar and lunar mean longitudes). InvalidInputError checks, in order: jdTt (finite, within JDSpan of J2000). dpsi = -17.20 sin(Omega) - 1.32 sin(2L) - 0.23 sin(2M) + 0.21 sin(2Omega), arcseconds. deps = 9.20 cos(Omega) + 0.57 cos(2L) + 0.10 cos(2M) - 0.09 cos(2Omega), arcseconds.
 func NewNutation(jdTt float64) (Nutation, error) {
 	if err := checkJd("jd_tt", jdTt); err != nil {
 		return Nutation{}, err

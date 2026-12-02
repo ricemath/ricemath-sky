@@ -29,7 +29,6 @@ func opt(s string) *float64 {
 	return &v
 }
 
-// diff reduces periodic differences to (-pi, pi], as in the Rust replay helper.
 func diff(y, o float64, period string) float64 {
 	d := y - o
 	if period != "tau" {
@@ -70,7 +69,6 @@ func errorMatches(err error, want string) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-// replayEvents applies O: |y-o|<=tol and X: |y-x|<=tol+|x-o|, without widening bounds.
 func replay(table *fixture.Table, function string, f replayCall) (report, []string) {
 	var r report
 	var failures []string
@@ -116,8 +114,6 @@ func replay(table *fixture.Table, function string, f replayCall) (report, []stri
 	return r, failures
 }
 
-// replayFunction adapts float argument lists and selects snake_case result fields.
-// Reflection keeps the fixture adapter independent of the growing public result types.
 func replayFunction[F any](f F) replayCall {
 	return func(variant string, a []float64) (*float64, error) {
 		in := make([]reflect.Value, len(a))

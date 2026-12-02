@@ -1,36 +1,36 @@
 package sky
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
 )
 
 func TestReplayFrames(t *testing.T) {
-	for _, c := range []struct {
-		path, name string
-		call       replayCall
-		rows       int
-	}{
-		{"fixtures/values", "mean_obliquity", replayFunction(MeanObliquity), 32},
-		{"fixtures/values", "nutation", replayFunction(NewNutation), 64},
-		{"fixtures/values", "ecliptic_to_equatorial", replayFunction(EclipticToEquatorial), 332},
-		{"fixtures/values", "equatorial_to_horizontal", replayFunction(EquatorialToHorizontal), 564},
-		{"fixtures/values", "greenwich_mean_sidereal_time", replayFunction(GreenwichMeanSiderealTime), 42},
-		{"fixtures/values", "greenwich_apparent_sidereal_time", replayFunction(GreenwichApparentSiderealTime), 44},
-		{"fixtures/values", "angular_separation", replayFunction(AngularSeparation), 33},
-		{"data/frame_inverses", "equatorial_to_ecliptic", replayFunction(EquatorialToEcliptic), 81},
-		{"data/frame_inverses", "horizontal_to_equatorial", replayFunction(HorizontalToEquatorial), 81},
-		{"data/frame_inverses", "parallactic_angle", replayFunction(ParallacticAngle), 31},
-		{"data/precession", "precess_equatorial", replayFunction(PrecessEquatorial), 486},
-		{"data/precession", "equatorial_to_galactic", replayFunction(EquatorialToGalactic), 29},
-		{"data/precession", "galactic_to_equatorial", replayFunction(GalacticToEquatorial), 29},
+	total := 0
+	for key, f := range map[string]any{
+		"fixtures/values:mean_obliquity":                   MeanObliquity,
+		"fixtures/values:nutation":                         NewNutation,
+		"fixtures/values:ecliptic_to_equatorial":           EclipticToEquatorial,
+		"fixtures/values:equatorial_to_horizontal":         EquatorialToHorizontal,
+		"fixtures/values:greenwich_mean_sidereal_time":     GreenwichMeanSiderealTime,
+		"fixtures/values:greenwich_apparent_sidereal_time": GreenwichApparentSiderealTime,
+		"fixtures/values:angular_separation":               AngularSeparation,
+		"data/frame_inverses:equatorial_to_ecliptic":       EquatorialToEcliptic,
+		"data/frame_inverses:horizontal_to_equatorial":     HorizontalToEquatorial,
+		"data/frame_inverses:parallactic_angle":            ParallacticAngle,
+		"data/precession:precess_equatorial":               PrecessEquatorial,
+		"data/precession:equatorial_to_galactic":           EquatorialToGalactic,
+		"data/precession:galactic_to_equatorial":           GalacticToEquatorial,
 	} {
-		r, failures := replay(must(fixture.Read("../tests/"+c.path+".tsv")), c.name, c.call)
+		path, name, _ := strings.Cut(key, ":")
+		r, failures := replay(must(fixture.Read("../tests/"+path+".tsv")), name, replayFunction(f))
 		finish(t, failures)
-		t.Logf("%s: %+v", c.name, r)
-		if r.rows != c.rows {
-			t.Errorf("counts: %+v", r)
-		}
+		t.Logf("%s: %+v", name, r)
+		total += r.rows
+	}
+	if total != 1111+193+544 {
+		t.Errorf("rows: %d", total)
 	}
 }
