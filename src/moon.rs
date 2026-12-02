@@ -7,8 +7,11 @@
 //! in kilometres.
 
 use crate::constants::{DAYS_PER_JULIAN_CENTURY, EARTH_EQUATORIAL_RADIUS_KM, J2000};
-use crate::error::{Error, check_jd};
-use crate::frames::{ecliptic_to_equatorial, mean_obliquity, nutation};
+use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
+use crate::frames::{
+    Equatorial, Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal,
+    greenwich_apparent_sidereal_time, mean_obliquity, nutation,
+};
 use crate::math::{deg_to_rad, wrap_tau};
 
 /// The geocentric position of the Moon at a TT Julian day (equinox of the date).
@@ -409,4 +412,71 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
         + 175.0 * sin_deg(arg.additive_one + node)
         + 127.0 * sin_deg(mean - lunar)
         - 115.0 * sin_deg(mean + lunar)
+}
+/// The Moon's apparent topocentric right ascension and declination, radians.
+/// # Usage
+/// Supply UT1, `TT - UT1` in seconds, geodetic latitude (north positive) and longitude
+/// (east positive) in radians, and ellipsoid height in metres. RA is in `[0, 2 pi)`.
+/// No refraction.
+/// # Errors
+/// [`Error::InvalidInput`] in order: `jd_ut1` non-finite or outside J2000 +/-365250 days;
+/// `delta_t` non-finite or magnitude above 1e6 seconds;
+/// `latitude` outside `[-pi/2, pi/2]` or non-finite; `longitude` non-finite;
+/// `height_m` non-finite or outside `[-10000, 100000]`; then converted `jd_tt`.
+/// # Examples
+/// ```
+/// let q = ricemath_sky::moon::moon_topocentric(2_451_545.0, 64.0, 0.5, 0.0, 0.0).unwrap();
+/// assert!((0.0..core::f64::consts::TAU).contains(&q.right_ascension));
+/// ```
+/// # See also
+/// [`moon_position`], [`moon_horizontal`].
+pub fn moon_topocentric(
+    jd_ut1: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    height_m: f64,
+) -> Result<Equatorial, Error> {
+    check_jd("jd_ut1", jd_ut1)?;
+    check_delta_t("delta_t", delta_t)?;
+    check_latitude("latitude", latitude)?;
+    check_finite("longitude", longitude)?;
+    crate::parallax::geocentric_observer(latitude, height_m)?;
+    let tt = crate::time::tt_from_ut1(jd_ut1, delta_t)?;
+    let m = moon_position(tt)?;
+    let lst = wrap_tau(greenwich_apparent_sidereal_time(jd_ut1, tt)? + wrap_tau(longitude));
+    crate::parallax::topocentric_equatorial(
+        m.right_ascension,
+        m.declination,
+        m.distance,
+        latitude,
+        height_m,
+        lst,
+    )
+}
+/// The Moon's topocentric azimuth (north through east) and altitude, radians.
+/// # Usage
+/// Inputs and units follow [`moon_topocentric`].
+/// Azimuth is in `[0, 2 pi)`; altitude is in `[-pi/2, pi/2]`, without refraction.
+/// # Errors
+/// [`Error::InvalidInput`] with the argument order, names and bounds of
+/// [`moon_topocentric`], including the converted TT check after all arguments.
+/// # Examples
+/// ```
+/// let q = ricemath_sky::moon::moon_horizontal(2_451_545.0, 64.0, 0.5, 0.0, 0.0).unwrap();
+/// assert!(q.altitude.abs() <= core::f64::consts::FRAC_PI_2);
+/// ```
+/// # See also
+/// [`moon_topocentric`] gives the parallax-corrected equatorial coordinates.
+pub fn moon_horizontal(
+    jd_ut1: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    height_m: f64,
+) -> Result<Horizontal, Error> {
+    let q = moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m)?;
+    let tt = crate::time::tt_from_ut1(jd_ut1, delta_t)?;
+    let lst = wrap_tau(greenwich_apparent_sidereal_time(jd_ut1, tt)? + wrap_tau(longitude));
+    equatorial_to_horizontal(lst - q.right_ascension, q.declination, latitude)
 }

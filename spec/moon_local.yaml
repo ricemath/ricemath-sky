@@ -1,0 +1,27 @@
+name: moon_local
+module: moon
+status: implemented
+row: SKY-MOON-TOPOCENTRIC-HORIZONTAL
+functions: [moon_topocentric, moon_horizontal]
+signatures: |
+  pub fn moon_topocentric(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64) -> Result<Equatorial, Error>
+  pub fn moon_horizontal(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64) -> Result<Horizontal, Error>
+summary: "apparent lunar observer coordinates with ellipsoidal parallax, without refraction"
+fixture: ../data/moon_local.tsv moon_horizontal
+formula: "TT from UT1; lunar series; GAST + longitude; observer parallax; horizon rotation"
+range_note: "UT1 and converted TT within 365250 days of J2000; finite delta_t of magnitude <= 1e6 seconds; latitude in [-pi/2, pi/2]; finite longitude; height in [-10000, 100000] metres"
+citations:
+  - source: "crate lunar, frame and ellipsoid series; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 40-digit composition; Moon C9 plus propagated parallax and frame bounds"
+    test: tests/moon_local.rs
+  - route: X
+    what: "numpy float64 lunar/frame mirror and equatorial vector subtraction"
+    test: tests/moon_local.rs
+  - route: P
+    what: "parallax separation with observer height; horizon ranges; altitude depression"
+    test: tests/moon_local.rs
+types: [f64]
