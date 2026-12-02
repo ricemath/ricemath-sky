@@ -4,7 +4,6 @@ import pathlib
 import re
 import sys
 from itertools import chain
-from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_sky.h"
@@ -61,7 +60,8 @@ def c_type(ty: str, types: set[str]) -> str:
         return "const char *"
     if ty.startswith("*mut "):
         return c_type(ty[5:], types) + " *"
-    reject(f"unsupported type {ty}")
+    msg = f"unsupported type {ty}"
+    raise ValueError(msg)
 
 
 def declaration(field: str, types: set[str]) -> str:
@@ -87,6 +87,7 @@ def signature(name: str, args: str, result: str, types: set[str]) -> str:
 
 def translate(item: str, types: set[str]) -> tuple[str, str]:
     """Translate one complete public boundary item; reject unknown syntax."""
+    item = re.sub(r"\s+", " ", re.sub(r'///[^\n]*|=>\s*"[^"\n]*"', "", item))
     if match := re.fullmatch(r"pub const (RM_SKY_\w+): (i32|u32) = (\d+);", item):
         name, _, value = match.groups()
         return "constant", f"#define {name} {value}"
@@ -95,31 +96,23 @@ def translate(item: str, types: set[str]) -> tuple[str, str]:
         fields = ", ".join(f"{a.strip()}: f64" for a in args.split(","))
         fields += f", out: *mut {out}, detail: *mut RmSkyErrorDetail"
         return path.split("::")[1], signature(name, fields, "i32", types)
-    if match := re.fullmatch(
-        r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> ([\w *]+) \{', item, re.DOTALL
-    ):
+    if match := re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> ([\w *]+) \{', item):
         name, args, result = match.groups()
         group = "events" if name in {"rm_sky_twilight", "rm_sky_rise_transit_set"} else "time"
         return group, signature(name, args, result, types)
-    if match := re.fullmatch(
-        r'pub type (\w+) =\s*Option<unsafe extern "C" fn\((.*?)\) -> (\w+)>;', item, re.DOTALL
-    ):
+    if match := re.fullmatch(r'pub type (\w+) = Option<unsafe extern "C" fn\((.*?)\) -> (\w+)>;', item):
         name, args, result = match.groups()
         params = ", ".join(declaration(f, types) for f in args.split(","))
         return "typedef", f"typedef {c_type(result, types)} (*{c_name(name)})({params});"
-    clean = re.sub(r'///[^\n]*|=>\s*"[^"\n]*"', "", item)
-    if match := re.fullmatch(
-        r'(?:pub struct (\w+)|c_struct! \{ "[^"\n]*", (\w+)) \{(.*?)\}\s*\}?', clean, re.DOTALL
-    ):
+    pattern = r'(?:pub struct (\w+)|c_struct! \{ "[^"\n]*", (\w+)) \{(.*?)\} ?\}?'
+    if match := re.fullmatch(pattern, item):
         explicit, macro, fields = match.groups()
-        body = " ".join(
-            declaration(f.strip().removeprefix("pub "), types) + ";"
-            for f in fields.split(",")
-            if f.strip()
-        )
+        body = " ".join(declaration(f.strip().removeprefix("pub "), types) + ";"
+                        for f in fields.split(",") if f.strip())
         name = c_name(explicit or macro)
         return "typedef", f"typedef struct {name} {{ {body} }} {name};"
-    reject("unsupported boundary item")
+    msg = "unsupported boundary item"
+    raise ValueError(msg)
 
 
 def validate(source: str, matches: list[re.Match[str]]) -> None:
@@ -136,10 +129,10 @@ def validate(source: str, matches: list[re.Match[str]]) -> None:
     expected = "$(" + "$arg: f64),*, out: *mut $out, detail: *mut RmSkyErrorDetail"
     if template is None or template[1] != expected:
         number = source.count("\n", 0, template.start()) + 1 if template else 1
-        reject(f"capi/src/lib.rs:{number}: unsupported export macro or missing last argument detail")
+        reject(f"capi/src/lib.rs:{number}: unsupported export macro or missing detail")
 
 
-def reject(message: str) -> NoReturn:
+def reject(message: str) -> None:
     """Reject unsupported or ambiguous boundary syntax."""
     raise ValueError(message)
 
@@ -148,7 +141,6 @@ def generate(source: str) -> str:
     """Read boundary items in source order, hoisting types before declarations."""
     source = source.split("#[cfg(test)]", 1)[0]
     types = set(re.findall(r"(?:pub struct|pub type|c_struct! \{ \"[^\n]*\",) (RmSky\w+)", source))
-    types.discard("Fault")
     pattern = (
         r"^pub const RM_SKY_[^\n]*|^export![^\n]*|^pub struct RmSky\w+ \{.*?^\}"
         r"|^c_struct!.*?^\} \}|^pub type .*?;"
@@ -177,8 +169,7 @@ def generate(source: str) -> str:
             msg = f"capi/src/lib.rs:{number}: {error}: {match.group().splitlines()[0]}"
             raise ValueError(msg) from error
     return "\n".join([PREAMBLE, *chain.from_iterable(sections.values()),
-                      '#ifdef __cplusplus\n}\n#endif\n#endif\n'])
-
+                      "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> int:
