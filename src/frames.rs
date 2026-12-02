@@ -13,7 +13,7 @@
 use core::f64::consts::PI;
 
 use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000};
-use crate::error::{check_finite, check_jd, check_latitude, Error};
+use crate::error::{Error, check_finite, check_jd, check_latitude};
 use crate::math::{deg_to_rad, wrap_tau};
 
 /// An equatorial direction: right ascension in `[0, 2 pi)` and declination, radians.
@@ -216,10 +216,14 @@ pub fn ecliptic_to_equatorial(
 /// All angles are radians. Right ascension must be finite. Declination and obliquity must be
 /// finite and in [-pi/2, pi/2].
 ///
+/// # Usage
+///
+/// Use the same mean or apparent obliquity convention as the paired ecliptic rotation.
+///
 /// # Errors
 ///
-/// InvalidInput, in argument order: right_ascension not finite; declination or obliquity not
-/// finite or outside [-pi/2, pi/2].
+/// [`Error::InvalidInput`], in argument order: `right_ascension` not finite; `declination` or
+/// `obliquity` not finite or outside [-pi/2, pi/2].
 ///
 /// # Examples
 ///
@@ -229,6 +233,10 @@ pub fn ecliptic_to_equatorial(
 /// assert_eq!(e.longitude, 0.0);
 /// assert!(e.latitude.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`ecliptic_to_equatorial`] applies the forward rotation.
 pub fn equatorial_to_ecliptic(
     right_ascension: f64,
     declination: f64,
@@ -312,10 +320,15 @@ pub fn equatorial_to_horizontal(
 /// All angles are radians. Azimuth must be finite. Altitude and latitude must be finite and in
 /// [-pi/2, pi/2].
 ///
+/// # Usage
+///
+/// Use azimuth from the north-through-east convention of
+/// [`equatorial_to_horizontal`].
+///
 /// # Errors
 ///
-/// InvalidInput, in argument order: azimuth not finite; altitude or latitude not finite or
-/// outside [-pi/2, pi/2].
+/// [`Error::InvalidInput`], in argument order: `azimuth` not finite; `altitude` or `latitude` not
+/// finite or outside [-pi/2, pi/2].
 ///
 /// # Examples
 ///
@@ -325,6 +338,10 @@ pub fn equatorial_to_horizontal(
 /// assert!(q.hour_angle.abs() < 1e-15);
 /// assert!((q.declination - 0.4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`equatorial_to_horizontal`] applies the forward local rotation.
 pub fn horizontal_to_equatorial(
     azimuth: f64,
     altitude: f64,
@@ -351,10 +368,14 @@ pub fn horizontal_to_equatorial(
 /// Uses atan2(sin H cos phi, sin phi cos delta - cos phi sin delta cos H), which remains defined
 /// at the pole without a tangent.
 ///
+/// # Usage
+///
+/// Use local hour angle, positive westward, and geodetic latitude.
+///
 /// # Errors
 ///
-/// InvalidInput, in argument order: hour_angle not finite; declination or latitude not finite or
-/// outside [-pi/2, pi/2].
+/// [`Error::InvalidInput`], in argument order: `hour_angle` not finite; `declination` or
+/// `latitude` not finite or outside [-pi/2, pi/2].
 ///
 /// # Examples
 ///
@@ -362,6 +383,10 @@ pub fn horizontal_to_equatorial(
 /// use ricemath_sky::frames::parallactic_angle;
 /// assert_eq!(parallactic_angle(0.0, 0.2, 0.8).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`equatorial_to_horizontal`] converts the same direction to local coordinates.
 pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Result<f64, Error> {
     check_finite("hour_angle", hour_angle)?;
     check_latitude("declination", declination)?;
