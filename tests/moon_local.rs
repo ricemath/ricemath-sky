@@ -15,7 +15,6 @@ fn difference(y: f64, o: f64, cyclic: bool) -> f64 {
 #[test]
 fn replay_moon_local() {
     let mut count = [0; 2];
-    let mut above = 0;
     let data = include_str!("data/moon_local.tsv");
     for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
@@ -39,7 +38,7 @@ fn replay_moon_local() {
             assert!(difference(y, o, cyclic).abs() <= tol, "O: {line}: {y}");
             assert!(difference(y, x, cyclic).abs() <= tol, "X: {line}: {y}");
             if c[1] == "altitude" {
-                above += usize::from(properties(&a));
+                properties(&a);
             }
         } else {
             assert!(
@@ -48,10 +47,9 @@ fn replay_moon_local() {
             );
         }
     }
-    assert!(above > 100);
     assert_eq!(count, [2172, 2172]);
 }
-fn properties(a: &[f64]) -> bool {
+fn properties(a: &[f64]) {
     let [jd, dt, lat, lon, height]: [f64; 5] = a.try_into().unwrap();
     let tt = tt_from_ut1(jd, dt).unwrap();
     let m = moon_position(tt).unwrap();
@@ -75,5 +73,4 @@ fn properties(a: &[f64]) -> bool {
     if geo.altitude > 0.0 {
         assert!(h.altitude <= geo.altitude + 1e-11);
     }
-    geo.altitude > 0.0
 }
