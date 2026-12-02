@@ -17,7 +17,6 @@ fn diff(y: f64, o: f64, period: &str) -> f64 {
 
 fn replay<F: Fn(&str, &[f64]) -> Result<f64, Error>>(function: &str, f: F) -> usize {
     let mut rows = 0;
-    let mut failures = Vec::new();
     for line in DATA.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 15, "bad row {line:?}");
@@ -28,37 +27,22 @@ fn replay<F: Fn(&str, &[f64]) -> Result<f64, Error>>(function: &str, f: F) -> us
         let a: Vec<f64> = c[2..9].iter().filter_map(|s| s.parse().ok()).collect();
         let got = f(c[1], &a);
         if c[9] != "-" {
-            let want = c[9].strip_prefix("InvalidInput:").unwrap_or("");
-            if !matches!(&got, Err(Error::InvalidInput { name, .. }) if *name == want) {
-                failures.push(format!("{function} {a:?}: expected {} got {got:?}", c[9]));
-            }
+            let want = c[9].strip_prefix("InvalidInput:").unwrap();
+            assert!(
+                matches!(got, Err(Error::InvalidInput {name, ..}) if name == want),
+                "{line}: {got:?}"
+            );
             continue;
         }
         let (o, tol): (f64, f64) = (c[10].parse().unwrap(), c[12].parse().unwrap());
-        let Ok(y) = got else {
-            failures.push(format!("{function} {a:?}: expected a value, got {got:?}"));
-            continue;
-        };
-        let err = diff(y, o, c[13]).abs();
-        if err.is_nan() || err > tol {
-            failures.push(format!(
-                "{function} {} {a:?}: route O error {err:e} > {tol:e}",
-                c[1]
-            ));
-        }
-        if let Ok(x) = c[14].parse::<f64>() {
-            let dx = diff(y, x, c[13]).abs();
-            if dx.is_nan() || dx > tol + diff(x, o, c[13]).abs() {
-                failures.push(format!("{function} {} {a:?}: route X error {dx:e}", c[1]));
-            }
-        }
+        let y = got.unwrap();
+        assert!(diff(y, o, c[13]).abs() <= tol, "route O: {line}: {y}");
+        let x: f64 = c[14].parse().unwrap();
+        assert!(
+            diff(y, x, c[13]).abs() <= tol + diff(x, o, c[13]).abs(),
+            "route X: {line}: {y}"
+        );
     }
-    assert!(
-        failures.is_empty(),
-        "{} failed rows:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
     rows
 }
 
