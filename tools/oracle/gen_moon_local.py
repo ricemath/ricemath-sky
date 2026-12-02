@@ -74,8 +74,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    lines = [f"# generator: tools/oracle/gen_moon_local.py 1.0; date {date}; "
-             f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}",
+    lines = [(f"# generator: tools/oracle/gen_moon_local.py 1.0; date {date}; "
+             f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}"),
              "# O: mpmath 40 digits, serialized to 30; X: numpy float64 vector subtraction",
              "# C9: Moon 2e-10 rad + 1e-10 rad declination, propagated by 1/(1-a/r).",
              "# Parallax term: 1e-14 rad; frame/sidereal: 1e-14 + 8 eps (1+0.9856|d|) deg.",
@@ -83,15 +83,15 @@ def main() -> None:
              "# |y-O| and |y-X| <= tol; cyclic differences modulo 2 pi; no refraction.",
              "function\tvariant\tjd_ut1\tdelta_t\tlatitude\tlongitude\theight_m\terror\to\tx\ttol\tperiod"]
     rows = []
-    for jd in np.linspace(fm.jdn(1950, 1, 1) - 0.5, fm.jdn(2050, 1, 1) - 0.5, 30):
-        jd = float(jd)
+    for date_value in np.linspace(fm.jdn(1950, 1, 1) - 0.5, fm.jdn(2050, 1, 1) - 0.5, 30):
+        jd = float(date_value)
         tt = mp.mpf(jd) + mp.mpf(69) / 86400
         moon = fm.moon_o(tt)
         gast = fm.gast_rad(mp.mpf(jd), tt)
         body = mirror(jd, 69.0)
-        for lat, lon, height in itertools.product((-89, -45, 0, 30, 60, 89),
+        for lat_deg, lon_deg, height in itertools.product((-89, -45, 0, 30, 60, 89),
                                                   (-170, 0, 100), (0.0, 2000.0)):
-            lat, lon = float(np.deg2rad(lat)), float(np.deg2rad(lon))
+            lat, lon = float(np.deg2rad(lat_deg)), float(np.deg2rad(lon_deg))
             args = [jd, 69.0, lat, lon, height]
             lst = gast + mp.mpf(lon)
             eq = fm.topocentric_o(moon["right_ascension"], moon["declination"],
