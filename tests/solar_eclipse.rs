@@ -53,15 +53,15 @@ fn known_solar_eclipses() {
     // Given a start before a known eclipse, when searched, then date and kind agree.
     let known = [
         (2_457_986.5, SolarEclipseKind::Total),   // 2017-08-21
-        (2_458_667.5, SolarEclipseKind::Total),   // 2019-07-02
+        (2_458_666.5, SolarEclipseKind::Total),   // 2019-07-02
         (2_459_021.5, SolarEclipseKind::Annular), // 2020-06-21
-        (2_460_232.5, SolarEclipseKind::Annular), // 2023-10-14
+        (2_460_231.5, SolarEclipseKind::Annular), // 2023-10-14
         (2_460_408.5, SolarEclipseKind::Total),   // 2024-04-08
     ];
     for (day, kind) in known {
         let e = next_solar_eclipse(day - 20.0).unwrap();
-        assert!((e.jd_tt - day - 0.5).abs() < 0.02 + 0.5, "{day}: {}", e.jd_tt);
-        assert!((e.jd_tt - day).abs() < 1.0);
+        // Greatest eclipse falls on that calendar day (0.5 day window from midnight to noon edge).
+        assert!(e.jd_tt >= day && e.jd_tt < day + 1.0, "{day}: {}", e.jd_tt);
         assert_eq!(e.kind, kind, "{day}");
     }
 }
