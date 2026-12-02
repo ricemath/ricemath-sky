@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -19,36 +20,24 @@ type (
 	}
 )
 
-func num(s string) float64 {
-	v, err := strconv.ParseFloat(s, 64)
+func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+func opt(s string) *float64 {
+	v, ok, err := fixture.Float(s)
 	if err != nil {
 		panic(err)
 	}
-	return v
-}
-
-func opt(s string) *float64 {
-	if s == "-" {
+	if !ok {
 		return nil
 	}
-	v := num(s)
 	return &v
 }
 
 func intArg(v float64) int32 {
-	n, err := strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return int32(n)
+	return int32(must(strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
 }
 
 func uintArg(v float64) uint32 {
-	n, err := strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return uint32(n)
+	return uint32(must(strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
 }
 
 func pick(v string, fields map[string]float64) float64 {
@@ -171,56 +160,38 @@ func replay(t *testing.T, path, function string, f replayCall) report {
 	return r
 }
 
-// resultValue selects the named result field, including the suffix of kind/field variants.
-func resultValue[T any](v string, out T, err error) (*float64, error) {
-	if err != nil {
-		return nil, err
-	}
-	var y float64
-	switch q := any(out).(type) {
-	case float64:
-		y = q
-	case Equatorial:
-		y = pick(v, map[string]float64{"right_ascension": q.RightAscension, "declination": q.Declination})
-	case Ecliptic:
-		y = pick(v, map[string]float64{"longitude": q.Longitude, "latitude": q.Latitude})
-	case Horizontal:
-		y = pick(v, map[string]float64{"azimuth": q.Azimuth, "altitude": q.Altitude})
-	case HourAngleDeclination:
-		y = pick(v, map[string]float64{"hour_angle": q.HourAngle, "declination": q.Declination})
-	case Nutation:
-		y = pick(v, map[string]float64{"longitude": q.Longitude, "obliquity": q.Obliquity})
-	case Galactic:
-		y = pick(v, map[string]float64{"longitude": q.Longitude, "latitude": q.Latitude})
-	default:
-		panic("unsupported replay result")
-	}
-	return &y, nil
-}
-
-func replay1[T any](f func(float64) (T, error)) replayCall {
-	return func(v string, a []float64) (*float64, error) { out, err := f(a[0]); return resultValue(v, out, err) }
-}
-
-func replay2[T any](f func(float64, float64) (T, error)) replayCall {
-	return func(v string, a []float64) (*float64, error) {
-		out, err := f(a[0], a[1])
-		return resultValue(v, out, err)
+// replayFunction adapts float argument lists and selects snake_case result fields.
+// Reflection keeps the fixture adapter independent of the growing public result types.
+func replayFunction(f any) replayCall {
+	return func(variant string, a []float64) (*float64, error) {
+		in := make([]reflect.Value, len(a))
+		for i, x := range a {
+			in[i] = reflect.ValueOf(x)
+		}
+		out := reflect.ValueOf(f).Call(in)
+		if err, ok := out[1].Interface().(error); ok {
+			return nil, err
+		}
+		value := out[0]
+		if value.Kind() == reflect.Struct {
+			names := strings.Split(variant[strings.LastIndex(variant, "/")+1:], "_")
+			for i, name := range names {
+				names[i] = strings.ToUpper(name[:1]) + name[1:]
+			}
+			value = value.FieldByName(strings.Join(names, ""))
+		}
+		y := value.Float()
+		return &y, nil
 	}
 }
-
+func replay1[T any](f func(float64) (T, error)) replayCall          { return replayFunction(f) }
+func replay2[T any](f func(float64, float64) (T, error)) replayCall { return replayFunction(f) }
 func replay3[T any](f func(float64, float64, float64) (T, error)) replayCall {
-	return func(v string, a []float64) (*float64, error) {
-		out, err := f(a[0], a[1], a[2])
-		return resultValue(v, out, err)
-	}
+	return replayFunction(f)
 }
 
 func replay4[T any](f func(float64, float64, float64, float64) (T, error)) replayCall {
-	return func(v string, a []float64) (*float64, error) {
-		out, err := f(a[0], a[1], a[2], a[3])
-		return resultValue(v, out, err)
-	}
+	return replayFunction(f)
 }
 
 type failureCapture struct {
