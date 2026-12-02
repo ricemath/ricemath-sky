@@ -299,7 +299,6 @@ pub const RM_SKY_TWILIGHT_CIVIL: i32 = 0;
 pub const RM_SKY_TWILIGHT_NAUTICAL: i32 = 1;
 /// Astronomical twilight code (18 degree depression).
 pub const RM_SKY_TWILIGHT_ASTRONOMICAL: i32 = 2;
-
 macro_rules! c_struct {
     ($doc:literal, $name:ident { $($field:ident: $ty:ty => $unit:literal),* }) => {
         #[doc = $doc]
@@ -339,7 +338,6 @@ from_core! { ricemath_sky::ObserverPosition, RmSkyObserverPosition { rho_sin, rh
 from_core! { ricemath_sky::MoonIllumination, RmSkyMoonIlluminationValues { elongation, phase_angle, illuminated_fraction } }
 from_core! { ricemath_sky::BodyState, RmSkyBodyState { right_ascension, declination, standard_altitude } }
 from_core! { RmSkyBodyState, ricemath_sky::BodyState { right_ascension, declination, standard_altitude } }
-
 fn quarter_code(quarter: ricemath_sky::Quarter) -> i32 {
     use ricemath_sky::Quarter;
     match quarter {
@@ -370,7 +368,6 @@ impl From<ricemath_sky::DayEvents> for RmSkyDayEvents {
         }
     }
 }
-
 export! { "Sun position at a TT Julian day; angles in radians, distance in au.", rm_sky_sun_position, ricemath_sky::sun::sun_position, RmSkySunPositionValues, jd_tt }
 export! { "Moon position at a TT Julian day; angles in radians, distance in km.", rm_sky_moon_position, ricemath_sky::moon::moon_position, RmSkyMoonPositionValues, jd_tt }
 export! { "Observer position in equatorial radii; latitude in radians, height in metres.", rm_sky_geocentric_observer, ricemath_sky::parallax::geocentric_observer, RmSkyObserverPosition, latitude, height_m }
@@ -384,7 +381,6 @@ export! { "Moon illumination at a TT Julian day; angles in radians, fraction dim
 export! { "Next principal lunar phase after a TT Julian day.", rm_sky_next_moon_quarter, ricemath_sky::phases::next_moon_quarter, RmSkyMoonQuarter, jd_tt }
 export! { "Solar events in UT1 Julian days; delta T in seconds and coordinates in radians.", rm_sky_sun_rise_set, ricemath_sky::sun_events::sun_rise_set, RmSkyDayEvents, jd_ut1_start, delta_t, latitude, longitude }
 export! { "Lunar events in UT1 Julian days; delta T in seconds and coordinates in radians.", rm_sky_moon_rise_set, ricemath_sky::moon_events::moon_rise_set, RmSkyDayEvents, jd_ut1_start, delta_t, latitude, longitude }
-
 fn twilight_kind(kind: i32) -> Result<ricemath_sky::Twilight, Error> {
     use ricemath_sky::Twilight;
     match kind {
@@ -397,7 +393,6 @@ fn twilight_kind(kind: i32) -> Result<ricemath_sky::Twilight, Error> {
         }),
     }
 }
-
 /// Twilight events in UT1 Julian days; delta T in seconds, coordinates in radians.
 ///
 /// # Safety
@@ -429,12 +424,10 @@ pub unsafe extern "C" fn rm_sky_twilight(
     let result = unsafe { call(out, &inputs, search) };
     finish(result, detail)
 }
-
 /// Called with a TT Julian day; writes the body state to `out` and returns 0.
 /// Any nonzero return stops the search. `ctx` is passed unchanged, including null.
 pub type RmSkyBodyFn =
     Option<unsafe extern "C" fn(ctx: *mut c_void, jd_tt: f64, out: *mut RmSkyBodyState) -> i32>;
-
 /// Body events in UT1 Julian days; delta T in seconds, coordinates in radians.
 ///
 /// # Safety
@@ -496,7 +489,6 @@ pub unsafe extern "C" fn rm_sky_rise_transit_set(
     };
     finish(result, detail)
 }
-
 /// Julian day number of a calendar date (day with fraction, in days).
 ///
 /// # Safety
@@ -954,14 +946,14 @@ mod tests {
             chs! { rm_sky_sun_position(jd) => sun::sun_position, RmSkySunPositionValues { true_longitude, apparent_longitude, distance, right_ascension, declination } }
             chs! { rm_sky_moon_position(jd) => moon::moon_position, RmSkyMoonPositionValues { longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination } }
             chs! { rm_sky_moon_illumination(jd) => phases::moon_illumination, RmSkyMoonIlluminationValues { elongation, phase_angle, illuminated_fraction } }
-            let (code, got) = go!(
-                RmSkyMoonQuarter {
-                    quarter: -1,
-                    jd_tt: MARK
-                },
-                rm_sky_next_moon_quarter(jd)
-            );
-            let want = phases::next_moon_quarter(jd).unwrap();
+        }
+    }
+    #[test]
+    fn quarter_export_matches_core() {
+        for jd in [JD0, JD1] {
+            let (code, got) =
+                go! { zero! { RmSkyMoonQuarter quarter jd_tt }, rm_sky_next_moon_quarter(jd) };
+            let want = ricemath_sky::next_moon_quarter(jd).unwrap();
             let quarter = match want.quarter {
                 ricemath_sky::Quarter::New => 0,
                 ricemath_sky::Quarter::FirstQuarter => 1,
@@ -986,7 +978,6 @@ mod tests {
         chk! { rm_sky_illuminated_fraction(1.0) => illumination::illuminated_fraction }
         chk! { rm_sky_bright_limb_angle(1.0, 0.2, 2.0, -0.1) => illumination::bright_limb_angle }
     }
-
     fn event_marker() -> RmSkyDayEvents {
         RmSkyDayEvents {
             rise: MARK,
@@ -997,7 +988,6 @@ mod tests {
             has_set: -1,
         }
     }
-
     fn events_eq(got: (i32, RmSkyDayEvents), want: ricemath_sky::DayEvents) {
         assert_eq!(got.0, 0);
         for (value, has, expected) in [
@@ -1013,7 +1003,6 @@ mod tests {
             }
         }
     }
-
     macro_rules! event_same {
         ($f:ident($($a:expr),*) => $want:expr) => {
             events_eq(go!(event_marker(), $f($($a),*)), $want.unwrap());
@@ -1040,7 +1029,6 @@ mod tests {
             event_same! { rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, code) => ricemath_sky::twilight(JD1, 69.0, 0.8985, 0.0, kind) }
         }
     }
-
     unsafe extern "C" fn fixed_body(ctx: *mut c_void, jd_tt: f64, out: *mut RmSkyBodyState) -> i32 {
         assert!(jd_tt >= JD1 + 69.0 / 86400.0);
         // SAFETY: the test supplies a context pointing to an initialized body state.
@@ -1049,7 +1037,6 @@ mod tests {
         unsafe { out.write(state) };
         0
     }
-
     unsafe extern "C" fn failing_body(
         ctx: *mut c_void,
         _jd_tt: f64,
@@ -1058,7 +1045,6 @@ mod tests {
         assert!(ctx.is_null());
         7
     }
-
     #[test]
     fn callback_events_match_core() {
         let mut state = RmSkyBodyState {
@@ -1084,7 +1070,6 @@ mod tests {
             want,
         );
     }
-
     macro_rules! event_failure {
         ($f:ident($($a:expr),*), $code:expr, $field:expr, $reason:expr) => {{
             let mut out = event_marker();
@@ -1096,7 +1081,6 @@ mod tests {
             assert_eq!(go!(event_marker(), $f($($a),*)), ($code, event_marker()));
         }};
     }
-
     macro_rules! codes {
         ($($code:expr => $value:expr),*) => { $(assert_eq!($code, $value);)* };
     }
@@ -1109,19 +1093,11 @@ mod tests {
         event_failure! { rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, Some(failing_body), core::ptr::null_mut()), 1281, "body", "the body callback returned a nonzero code" }
         event_failure! { rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut()), 1284, "body", "the pointer is null" }
         let mut d = dirty_detail();
+        let ctx = core::ptr::null_mut();
+        let out = core::ptr::null_mut();
         // SAFETY: null output is permitted; detail is aligned and writable.
-        let code = unsafe {
-            rm_sky_rise_transit_set(
-                JD1,
-                69.0,
-                1.0,
-                0.0,
-                None,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-                &raw mut d,
-            )
-        };
+        let code =
+            unsafe { rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, ctx, out, &raw mut d) };
         assert_eq!(code, 1796);
         detail_eq(d, 1796, "out", "the pointer is null");
         codes! { null!(rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut())) => 1796,
@@ -1132,18 +1108,14 @@ mod tests {
         null!(rm_sky_sun_rise_set(JD1, 69.0, 0.8985, 0.0)) => 1284,
         null!(rm_sky_topocentric_equatorial(1.0, 0.2, 384_400.0, 0.9, 100.0, 2.0)) => 1796 }
     }
-
-    macro_rules! sizes {
-        ($($t:ty => $size:expr),*) => { $(assert_eq!(size_of::<$t>(), $size);)* };
-    }
-    macro_rules! offsets {
-        ($t:ty, $($f:ident => $offset:expr),*) => { $(assert_eq!(offset_of!($t, $f), $offset);)* };
-    }
     #[test]
-    fn position_event_layouts_and_codes() {
-        sizes! { RmSkySunPositionValues => 40, RmSkyMoonPositionValues => 56, RmSkyObserverPosition => 16, RmSkyMoonIlluminationValues => 24, RmSkyMoonQuarter => 16, RmSkyBodyState => 24, RmSkyDayEvents => 40 }
-        offsets! { RmSkyMoonQuarter, jd_tt => 8 }
-        offsets! { RmSkyDayEvents, rise => 0, transit => 8, set => 16, has_rise => 24, has_transit => 28, has_set => 32 }
+    fn position_event_layouts() {
+        codes! { size_of::<RmSkySunPositionValues>() => 40, size_of::<RmSkyMoonPositionValues>() => 56,
+        size_of::<RmSkyObserverPosition>() => 16, size_of::<RmSkyMoonIlluminationValues>() => 24,
+        size_of::<RmSkyMoonQuarter>() => 16, size_of::<RmSkyBodyState>() => 24, size_of::<RmSkyDayEvents>() => 40,
+        offset_of!(RmSkyMoonQuarter, jd_tt) => 8, offset_of!(RmSkyDayEvents, rise) => 0,
+        offset_of!(RmSkyDayEvents, transit) => 8, offset_of!(RmSkyDayEvents, set) => 16,
+        offset_of!(RmSkyDayEvents, has_rise) => 24, offset_of!(RmSkyDayEvents, has_transit) => 28, offset_of!(RmSkyDayEvents, has_set) => 32 }
     }
     #[test]
     fn quarter_and_twilight_codes() {
