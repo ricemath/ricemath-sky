@@ -14,3 +14,10 @@ version = "0.1.0"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-sky-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-sky",
+]
