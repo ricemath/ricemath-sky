@@ -1,8 +1,52 @@
 //! Plain C ABI WebAssembly adapter. One instance is for one thread; a Rust panic is a trap.
 use core::cell::RefCell;
-use core::ffi::{CStr, c_char};
+use core::ffi::{CStr, c_char, c_void};
 use core::mem::MaybeUninit;
 use ricemath_sky_capi::{self as capi, RmSkyErrorDetail};
+#[cfg(target_arch = "wasm32")]
+#[link(wasm_import_module = "env")]
+unsafe extern "C" {
+    fn rm_sky_host(handle: u32, jd_tt: f64, state: *mut f64) -> i32;
+}
+#[cfg(not(target_arch = "wasm32"))]
+type HostStandIn = fn(u32, f64, &mut [f64; 3]) -> i32;
+#[cfg(not(target_arch = "wasm32"))]
+std::thread_local! {
+    static HOST: core::cell::Cell<Option<HostStandIn>> = const { core::cell::Cell::new(None) };
+}
+/// Sets this thread's native host callback; `None` makes host calls return 1.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn set_host_stand_in(f: Option<HostStandIn>) {
+    HOST.with(|host| host.set(f));
+}
+fn host_call(handle: u32, jd_tt: f64, state: &mut [f64; 3]) -> i32 {
+    #[cfg(target_arch = "wasm32")]
+    // SAFETY: state is writable for three f64 values for the duration of the host call.
+    unsafe {
+        rm_sky_host(handle, jd_tt, state.as_mut_ptr())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    HOST.with(|host| host.get())
+        .map_or(1, |f| f(handle, jd_tt, state))
+}
+unsafe extern "C" fn body(ctx: *mut c_void, jd_tt: f64, out: *mut capi::RmSkyBodyState) -> i32 {
+    let Ok(handle) = u32::try_from(ctx.addr()) else {
+        return 1;
+    };
+    let mut state = [f64::NAN; 3];
+    let code = host_call(handle, jd_tt, &mut state);
+    if code == 0 {
+        // SAFETY: the C caller supplies a separate aligned writable body state.
+        unsafe {
+            out.write(capi::RmSkyBodyState {
+                right_ascension: state[0],
+                declination: state[1],
+                standard_altitude: state[2],
+            });
+        }
+    }
+    code
+}
 /// Invalid dispatch, argument count or integer conversion.
 pub const RM_SKY_WASM_BAD_CALL: i32 = 100;
 const ZERO_DETAIL: RmSkyErrorDetail = RmSkyErrorDetail {
@@ -44,10 +88,10 @@ macro_rules! handlers {
             invoke!($name, $ty, [$(*$arg),+], $v => [$($value),+], out, detail)
         }
     )+
-        /// Stable function numbers; number 26 is reserved for the host callback.
+        /// Stable function numbers, including the host callback at number 26.
         pub const FUNCTION_NAMES: [&CStr; 27] = [$($text,)+ c"twilight", c"julian_day", c"rise_transit_set"];
         type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 26] = [$($name,)+ twilight, julian_day];
+        const HANDLERS: [Handler; 27] = [$($name,)+ twilight, julian_day, rise_transit_set];
     };
 }
 handlers! {
@@ -97,14 +141,24 @@ fn julian_day(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -
     };
     invoke!(rm_sky_julian_day, f64, [year, month, *day], v => [v], out, detail)
 }
+fn rise_transit_set(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [a, b, c, d, handle] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let Ok(handle) = handle.to_string().parse::<u32>() else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    let Ok(handle) = usize::try_from(handle) else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    let ctx = core::ptr::without_provenance_mut::<c_void>(handle);
+    invoke!(rm_sky_rise_transit_set, capi::RmSkyDayEvents, [*a, *b, *c, *d, Some(body), ctx], v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)], out, detail)
+}
 /// Dispatches C inputs in header order, returning C status and flattened result fields.
 /// Bad calls return 100; all failures clear `out` and replace `detail`.
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     out.clear();
     *detail = ZERO_DETAIL;
-    if function == 26 {
-        return bad_call(detail, "callback not implemented");
-    }
     let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {
         return bad_call(detail, "unknown function");
     };
@@ -161,7 +215,7 @@ exports! {
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
-    rm_sky_wasm_function_count() -> u32, "Returns 27, including the reserved callback function.", 27;
+    rm_sky_wasm_function_count() -> u32, "Returns 27, including the host callback function.", 27;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
@@ -247,7 +301,7 @@ mod tests {
     }
     error_tests! {
         invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
-        reserved, 26, vec![], 100, "", Some("callback not implemented");
+        callback_wrong_count, 26, vec![], 100, "", Some("wrong argument count");
         unknown, 27, vec![], 100, "", Some("unknown function");
         wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
         fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
@@ -268,11 +322,140 @@ mod tests {
             .map(|c| char::from(c.to_ne_bytes()[0]))
             .collect()
     }
+    fn event_fixture() -> [f64; 7] {
+        let row = include_str!("../../tests/fixtures/values.tsv")
+            .lines()
+            .find(|line| line.starts_with("rise_transit_set\t"))
+            .unwrap();
+        let mut values = row.split('\t').skip(2);
+        core::array::from_fn(|_| values.next().unwrap().parse().unwrap())
+    }
+    fn constant_host(handle: u32, jd_tt: f64, state: &mut [f64; 3]) -> i32 {
+        assert_eq!(handle, 7);
+        assert!(jd_tt.is_finite());
+        assert!(state.iter().all(|v| v.is_nan()));
+        state.copy_from_slice(&event_fixture()[4..]);
+        0
+    }
+    #[test]
+    fn rise_transit_set_matches_core_and_passes_handle() -> Result<(), core_sky::Error> {
+        let a = event_fixture();
+        let v = core_sky::rise_transit_set(a[0], a[1], a[2], a[3], |_| {
+            Ok(core_sky::BodyState {
+                right_ascension: a[4],
+                declination: a[5],
+                standard_altitude: a[6],
+            })
+        })?;
+        set_host_stand_in(Some(constant_host));
+        check(
+            26,
+            &[a[0], a[1], a[2], a[3], 7.0],
+            &[
+                v.rise.unwrap_or(f64::NAN),
+                v.transit.unwrap_or(f64::NAN),
+                v.set.unwrap_or(f64::NAN),
+                f64::from(v.rise.is_some()),
+                f64::from(v.transit.is_some()),
+                f64::from(v.set.is_some()),
+            ],
+        );
+        set_host_stand_in(None);
+        Ok(())
+    }
+    fn host_error(host: Option<HostStandIn>, code: i32, field: &str, reason: &str) {
+        set_host_stand_in(host);
+        let a = event_fixture();
+        STATE.with(|s| s.borrow_mut().args = vec![a[0], a[1], a[2], a[3], 7.0]);
+        assert_eq!(run(26), code);
+        STATE.with(|s| {
+            let s = s.borrow();
+            assert!(s.out.is_empty());
+            assert_eq!(s.detail.code, code);
+            assert_eq!(text(&s.detail.field), field);
+            assert_eq!(text(&s.detail.reason), reason);
+        });
+        set_host_stand_in(None);
+    }
+    #[test]
+    fn rise_transit_set_host_failure() {
+        host_error(
+            Some(|_, _, _| 1),
+            1281,
+            "body",
+            "the body callback returned a nonzero code",
+        );
+    }
+    #[test]
+    fn rise_transit_set_invalid_state() {
+        host_error(
+            Some(|_, _, state| {
+                *state = [0.0, 2.0, 0.0];
+                0
+            }),
+            2,
+            "",
+            "the body state must be finite and the declination at most pi/2 in magnitude",
+        );
+    }
+    #[test]
+    fn rise_transit_set_invalid_handles_do_not_call_host() {
+        set_host_stand_in(Some(|_, _, _| panic!("invalid handle reached host")));
+        for handle in [
+            -1.0,
+            1.5,
+            f64::from(u32::MAX) + 1.0,
+            f64::NAN,
+            f64::INFINITY,
+        ] {
+            let mut out = vec![1.0];
+            let mut detail = ZERO_DETAIL;
+            assert_eq!(
+                call(
+                    26,
+                    &[jd(), delta(), latitude(), 0.0, handle],
+                    &mut out,
+                    &mut detail
+                ),
+                100
+            );
+            assert!(out.is_empty());
+            assert_eq!(detail.code, 100);
+        }
+        set_host_stand_in(None);
+    }
+    #[test]
+    fn rise_transit_set_nested_call() {
+        set_host_stand_in(Some(|handle, jd_tt, state| {
+            STATE.with(|s| s.borrow_mut().args = vec![jd_tt, 0.0]);
+            assert_eq!(run(2), 0);
+            STATE.with(|s| assert_eq!(bits(&s.borrow().out), bits(&[jd_tt])));
+            // Replacing the stand-in is safe while the copied function pointer runs.
+            set_host_stand_in(Some(constant_host));
+            constant_host(handle, jd_tt, state)
+        }));
+        let a = event_fixture();
+        STATE.with(|s| s.borrow_mut().args = vec![a[0], a[1], a[2], a[3], 7.0]);
+        assert_eq!(run(26), 0);
+        STATE.with(|s| {
+            assert_eq!(s.borrow().out.len(), 6);
+            assert_eq!(s.borrow().detail, ZERO_DETAIL);
+        });
+        set_host_stand_in(None);
+    }
     #[test]
     fn rise_transit_set_without_host() {
         let mut out = vec![123.0];
         let mut detail = ZERO_DETAIL;
-        assert_eq!(call(26, &[jd(), delta(), latitude(), 0.0, 7.0], &mut out, &mut detail), 1281);
+        assert_eq!(
+            call(
+                26,
+                &[jd(), delta(), latitude(), 0.0, 7.0],
+                &mut out,
+                &mut detail
+            ),
+            1281
+        );
         assert!(out.is_empty());
         assert_eq!(text(&detail.field), "body");
     }

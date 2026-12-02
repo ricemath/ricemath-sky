@@ -8,7 +8,7 @@ One instance serves one thread; a Rust panic is a WebAssembly trap.
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call export for the 26 functions without a callback | done |
-| 2 | Host import for rise_transit_set | planned |
+| 2 | Host import for rise_transit_set | done |
 | 3 | JavaScript wrapper wasm/js/ with types | planned |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
@@ -16,7 +16,7 @@ One instance serves one thread; a Rust panic is a WebAssembly trap.
 ## Module ABI
 
 Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-sky-wasm`.
-The module imports nothing and exports linear `memory` and these functions (addresses are u32 byte offsets; zero means address conversion failed):
+The module imports only `env.rm_sky_host(handle, jd_tt, state) -> i32` and exports linear `memory` and these functions (addresses are u32 byte offsets; zero means address conversion failed):
 
 | Export | Arguments | Result |
 |---|---|---|
@@ -62,4 +62,8 @@ All inputs and results below are f64, including flags and enum codes. Year and t
 | 23 | moon_rise_set | jd_ut1_start, delta_t, latitude, longitude | E |
 | 24 | twilight | jd_ut1_start, delta_t, latitude, longitude, kind | E |
 | 25 | julian_day | year, month, day | jd |
-| 26 | rise_transit_set | reserved host callback (part 2) | code 100 until part 2 |
+| 26 | rise_transit_set | jd_ut1_start, delta_t, latitude, longitude, handle | E |
+
+The import has WebAssembly type `(param i32 f64 i32) (result i32)`: `handle` is a u32 body-function handle, `jd_tt` is a TT Julian day, and `state` is a byte offset to three writable f64 values. The host calls the JavaScript body function identified by `handle`, writes right ascension, declination and standard altitude in that order (radians), and returns 0. A nonzero return stops the search with code 1281 and detail field `body`. The handle input to number 26 must be a whole number in the u32 range; otherwise the call returns 100 without calling the host.
+
+During the C call, `run` holds no borrow of the instance state. A host body function may call the module again: the nested call changes the result list, and the outer call replaces it with its own results and detail at completion. Each callback uses a separate local state buffer initialized to NaN. Native builds use a thread-local callback set by `set_host_stand_in`; with no stand-in, the callback returns 1.
