@@ -129,7 +129,8 @@ func TestDayOfYearCalendarProperties(t *testing.T) {
 		}
 		if year >= 1583 {
 			m, d, e := GregorianEaster(year)
-			if e != nil || !(m == 3 && d >= 22 && d <= 31 || m == 4 && d >= 1 && d <= 25) || must(DayOfWeek(must(JulianDay(year, m, float64(d))))) != 0 {
+			valid := m == 3 && d >= 22 && d <= 31 || m == 4 && d >= 1 && d <= 25
+			if e != nil || !valid || must(DayOfWeek(must(JulianDay(year, m, float64(d))))) != 0 {
 				t.Fatalf("Easter %d: %d/%d %v", year, m, d, e)
 			}
 		}
@@ -220,5 +221,11 @@ func TestCalendarDateValidationOrderAndLimits(t *testing.T) {
 		if !errorMatches(e, "InvalidInput:delta_t") {
 			t.Errorf("delta_t: %v", e)
 		}
+	}
+}
+
+func TestDeltaTNamedCheck(t *testing.T) {
+	if !errorMatches(checkDeltaT("offset", math.NaN()), "InvalidInput:offset") {
+		t.Error("delta T check must preserve its input name")
 	}
 }

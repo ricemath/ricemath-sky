@@ -76,7 +76,7 @@ func TestBodyStateErrorsAndInputOrder(t *testing.T) {
 	}
 	want := &NoValueError{"body failed"}
 	_, got := RiseTransitSet(J2000, 0, 0, 0, func(float64) (BodyState, error) { return BodyState{}, want })
-	if got != want {
+	if !errors.Is(got, want) {
 		t.Errorf("body error: %v", got)
 	}
 }
@@ -113,7 +113,7 @@ func TestBodyStateCallbackTTAndSampleErrors(t *testing.T) {
 		}
 		return BodyState{ra, 0, 0}, nil
 	})
-	if err != want {
+	if !errors.Is(err, want) {
 		t.Errorf("bisection callback error: %v", err)
 	}
 }
