@@ -18,11 +18,7 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-sky-rust/go`; import it as package `sky`:
-
-```go
-import "github.com/ricemath/ricemath-sky-rust/go"
-```
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-sky-rust/go`; import it as package `sky` with `import "github.com/ricemath/ricemath-sky-rust/go"`.
 
 Until publication, use a local clone. In your application's `go.mod`, add the following lines, replacing `/absolute/path/to/ricemath-sky-rust/go` with the clone's `go/` directory:
 
@@ -136,16 +132,9 @@ Go struct fields use exported CamelCase names; `jd_tt` becomes `JdTt`.
 | `EARTH_FLATTENING` | `EarthFlattening` | dimensionless |
 | `ASTRONOMICAL_UNIT_KM` | `AstronomicalUnitKm` | km per au |
 | `SUN_RISE_SET_ALTITUDE` | `SunRiseSetAltitude` | rad, -50 arcminutes |
-| `Quarter::New` | `QuarterNew` | 0; dimensionless selector |
-| `Quarter::FirstQuarter` | `QuarterFirstQuarter` | 1; dimensionless selector |
-| `Quarter::Full` | `QuarterFull` | 2; dimensionless selector |
-| `Quarter::LastQuarter` | `QuarterLastQuarter` | 3; dimensionless selector |
-| `LunarEclipseKind::Penumbral` | `LunarEclipseKindPenumbral` | 0; dimensionless selector |
-| `LunarEclipseKind::Partial` | `LunarEclipseKindPartial` | 1; dimensionless selector |
-| `LunarEclipseKind::Total` | `LunarEclipseKindTotal` | 2; dimensionless selector |
-| `SolarEclipseKind::Partial` | `SolarEclipseKindPartial` | 0; dimensionless selector |
-| `SolarEclipseKind::Annular` | `SolarEclipseKindAnnular` | 1; dimensionless selector |
-| `SolarEclipseKind::Total` | `SolarEclipseKindTotal` | 2; dimensionless selector |
+| `Quarter::New`, `Quarter::FirstQuarter`, `Quarter::Full`, `Quarter::LastQuarter` | `QuarterNew`, `QuarterFirstQuarter`, `QuarterFull`, `QuarterLastQuarter` | 0, 1, 2, 3; dimensionless selectors in order |
+| `LunarEclipseKind::Penumbral`, `LunarEclipseKind::Partial`, `LunarEclipseKind::Total` | `LunarEclipseKindPenumbral`, `LunarEclipseKindPartial`, `LunarEclipseKindTotal` | 0, 1, 2; dimensionless selectors in order |
+| `SolarEclipseKind::Partial`, `SolarEclipseKind::Annular`, `SolarEclipseKind::Total` | `SolarEclipseKindPartial`, `SolarEclipseKindAnnular`, `SolarEclipseKindTotal` | 0, 1, 2; dimensionless selectors in order |
 | `Twilight::Civil` | `TwilightCivil` | 0; -6 degrees |
 | `Twilight::Nautical` | `TwilightNautical` | 1; -12 degrees |
 | `Twilight::Astronomical` | `TwilightAstronomical` | 2; -18 degrees |
@@ -170,11 +159,7 @@ The Go functions follow the steps of the Rust code with the same fixed-width int
 
 The Go tests read `tests/fixtures/values.tsv` and these tables under `tests/data/`: `calendar.tsv`, `frame_inverses.tsv`, `precession.tsv`, `sun_local.tsv`, `moon_local.tsv`, `moon_apsides.tsv`, `lunar_eclipse.tsv`, `solar_eclipse.tsv` and `seasons.tsv`. They use the checked-in generated values without running the Python generator. No third-party Go module is required.
 
-Run the complete repository gate from the root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
+Run the complete repository gate from the root with `nice -n 10 tools/gate.sh`.
 
 The Go steps run the following commands from `go/`. `gofumpt` and `goimports` must print no filenames. `golangci-lint` reads `go/.golangci.yml` (relative to the repository root). The gate uses installed tools and reports skipped tools; it does not install them. The race detector needs a C compiler.
 
@@ -197,11 +182,7 @@ The gate also checks that `go.sum` is absent and `go.mod` has no `require`. With
 
 ## Example
 
-[go/example_test.go](../go/example_test.go) contains five executable examples, using the first successful fixture arguments for each function and the first `julian_day` error row. Run the examples and document checks from `go/`:
-
-```sh
-go test -race -run 'Example|Docs' -v ./...
-```
+[go/example_test.go](../go/example_test.go) contains five executable examples, using the first successful fixture arguments for each function and the first `julian_day` error row. Run the examples and document checks from `go/` with `go test -race -run 'Example|Docs' -v ./...`.
 
 The following two function bodies are checked against their marked source and output by `TestDocsGoHoldsTheExample`. Use the import for `sky` shown above; the first body also needs `fmt`, and the second needs `errors` and `fmt`.
 
