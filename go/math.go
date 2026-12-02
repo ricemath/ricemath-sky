@@ -41,13 +41,6 @@ func wrapTau(x float64) float64 {
 	return r
 }
 
-func checkDirection(angleName string, angle float64, latitudeName string, latitude float64) error {
-	if err := checkFinite(angleName, angle); err != nil {
-		return err
-	}
-	return checkLatitude(latitudeName, latitude)
-}
-
 func firstError(checks ...error) error {
 	for _, err := range checks {
 		if err != nil {
