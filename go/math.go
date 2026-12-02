@@ -47,3 +47,12 @@ func checkDirection(angleName string, angle float64, latitudeName string, latitu
 	}
 	return checkLatitude(latitudeName, latitude)
 }
+
+func firstError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
