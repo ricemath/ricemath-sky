@@ -1,0 +1,11 @@
+{
+  "name": "@ricemath/sky",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath-sky WebAssembly module. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./sky.js",
+  "types": "./sky.d.ts",
+  "exports": { ".": { "types": "./sky.d.ts", "default": "./sky.js" } }
+}
