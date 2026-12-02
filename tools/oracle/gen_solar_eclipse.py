@@ -62,27 +62,24 @@ def geometry(t: Scalar, fm: SimpleNamespace) -> tuple:
     return perp / re, perp, behind, length, reach, re, rsun, rmoon
 
 
-def quarter(start: Scalar, fm: SimpleNamespace) -> tuple[int, Scalar]:
-    """Replay principal-phase day steps and bisection in the selected precision."""
-    pi = fm.math.pi
+def _load_quarter() -> Any:
+    """Reuse the lunar generator's principal-phase replay without copying it."""
+    path = pathlib.Path(__file__).with_name("gen_lunar_eclipse.py")
+    spec_l = importlib.util.spec_from_file_location("gen_lunar_eclipse", path)
+    assert spec_l is not None
+    assert spec_l.loader is not None
+    mod = importlib.util.module_from_spec(spec_l)
+    spec_l.loader.exec_module(mod)
+    return mod.quarter
 
-    k = int(fm.elongation_q(start) // (pi / 2)) + 1
-    target = k * pi / 2
 
-    def residual(t: Scalar) -> Scalar:
-        return fm.wrap_pi(fm.elongation_q(t) - target)
+quarter = _load_quarter()
 
-    a = start
-    for _ in range(10):
-        b = a + 1
-        if residual(a) < 0 <= residual(b):
-            while b - a > 2**-30:
-                mid = (a + b) / 2
-                a, b = (mid, b) if residual(mid) < 0 else (a, mid)
-            return k % 4, (a + b) / 2
-        a = b
-    msg = "no lunar quarter bracketed"
-    raise ValueError(msg)
+
+def slope(t: Scalar, fm: SimpleNamespace) -> Scalar:
+    """Central difference of the axis distance over 2**-6 day."""
+    step = 2**-7
+    return geometry(t + step, fm)[0] - geometry(t - step, fm)[0]
 
 
 def eclipse(start: Scalar, fm: SimpleNamespace) -> tuple:
@@ -96,13 +93,10 @@ def eclipse(start: Scalar, fm: SimpleNamespace) -> tuple:
                 break
         a, b = new - fm.math.mpf("0.25"), new + fm.math.mpf("0.25")
 
-        def difference(t: Scalar) -> Scalar:
-            return geometry(t + 2**-7, fm)[0] - geometry(t - 2**-7, fm)[0]
-
-        assert difference(a) < 0 < difference(b)
+        assert slope(a, fm) < 0 < slope(b, fm)
         while b - a > 2**-30:
             mid = (a + b) / 2
-            a, b = (mid, b) if difference(mid) < 0 else (a, mid)
+            a, b = (mid, b) if slope(mid, fm) < 0 else (a, mid)
         t = (a + b) / 2
         dist, perp, behind, length, reach, re, rsun, rmoon = geometry(t, fm)
         if t > start and perp < re + reach:
