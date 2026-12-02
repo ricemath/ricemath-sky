@@ -124,9 +124,8 @@ def generate(source: str) -> str:
     )
     sections: dict[str, list[str]] = {"constant": [], "typedef": [], "functions": []}
     previous = ""
-    matches = list(re.finditer(pattern, source, re.MULTILINE | re.DOTALL))
     used = set(types.values())
-    for match in matches:
+    for match in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         try:
             group, line = translate(match.group(), types)
             if group not in {"constant", "typedef"}:
