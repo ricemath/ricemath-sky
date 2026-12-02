@@ -113,7 +113,7 @@ def main() -> None:
               "# X: |y-x| <= tol + |x-o|; o_dec: 30 digits; errors name first bad argument\n"
               "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\to_dec\ttol\tperiod\tx\n")
     # Serialize exact float64 arguments and high-precision oracle values once.
-    lines = ["\t".join([function, variant, *[repr(float(a)) for a in args],
+    lines = ["\t".join([function, variant, *[repr(a) for a in args],
                         *["-"] * (7 - len(args)), error, repr(float(oracle)),
                         mp.nstr(oracle, 30), repr(tol),
                         "tau" if variant in ("azimuth", "hour_angle") else "-",
