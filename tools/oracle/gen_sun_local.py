@@ -25,7 +25,6 @@ def signed(value: mp.mpf) -> mp.mpf:
 
 def solar(jd: np.float64) -> tuple:
     """Evaluate the stated solar and nutation series in float64."""
-    n = np
     t = (jd - 2451545) / 36525
     c = np.float64
 
@@ -34,25 +33,25 @@ def solar(jd: np.float64) -> tuple:
 
     l0 = c("280.46646") + c("36000.76983") * t + c("0.0003032") * t**2
     m = rad(c("357.52911") + c("35999.05029") * t - c("0.0001537") * t**2)
-    centre = (c("1.914602") - c("0.004817") * t - c("0.000014") * t**2) * n.sin(m)
-    centre += (c("0.019993") - c("0.000101") * t) * n.sin(2 * m)
-    centre += c("0.000289") * n.sin(3 * m)
+    centre = (c("1.914602") - c("0.004817") * t - c("0.000014") * t**2) * np.sin(m)
+    centre += (c("0.019993") - c("0.000101") * t) * np.sin(2 * m)
+    centre += c("0.000289") * np.sin(3 * m)
     om = rad(c("125.04") - c("1934.136") * t)
-    lon = rad(l0 + centre - c("0.00569") - c("0.00478") * n.sin(om))
+    lon = rad(l0 + centre - c("0.00569") - c("0.00478") * np.sin(om))
     eps0 = rad((c("84381.448") - c("46.8150") * t - c("0.00059") * t**2
                 + c("0.001813") * t**3) / 3600)
-    eps = eps0 + rad(c("0.00256") * n.cos(om))
-    ra = n.arctan2(n.cos(eps) * n.sin(lon), n.cos(lon)) % (2 * n.pi)
-    dec = n.arctan2(n.sin(eps) * n.sin(lon), n.hypot(n.cos(lon), n.cos(eps) * n.sin(lon)))
+    eps = eps0 + rad(c("0.00256") * np.cos(om))
+    ra = np.arctan2(np.cos(eps) * np.sin(lon), np.cos(lon)) % (2 * np.pi)
+    dec = np.arctan2(np.sin(eps) * np.sin(lon), np.hypot(np.cos(lon), np.cos(eps) * np.sin(lon)))
     om = rad(c("125.04452") - c("1934.136261") * t + c("0.0020708") * t**2
              + t**3 / 450000)
     sl = rad(c("280.4665") + c("36000.7698") * t)
     ml = rad(c("218.3165") + c("481267.8813") * t)
-    psi = (-c("17.20") * n.sin(om) - c("1.32") * n.sin(2 * sl)
-           - c("0.23") * n.sin(2 * ml) + c("0.21") * n.sin(2 * om))
-    deps = (c("9.20") * n.cos(om) + c("0.57") * n.cos(2 * sl)
-            + c("0.10") * n.cos(2 * ml) - c("0.09") * n.cos(2 * om))
-    return rad(l0 - c("0.0057183")), ra, dec, rad(psi / 3600) * n.cos(eps0 + rad(deps / 3600))
+    psi = (-c("17.20") * np.sin(om) - c("1.32") * np.sin(2 * sl)
+           - c("0.23") * np.sin(2 * ml) + c("0.21") * np.sin(2 * om))
+    deps = (c("9.20") * np.cos(om) + c("0.57") * np.cos(2 * sl)
+            + c("0.10") * np.cos(2 * ml) - c("0.09") * np.cos(2 * om))
+    return rad(l0 - c("0.0057183")), ra, dec, rad(psi / 3600) * np.cos(eps0 + rad(deps / 3600))
 
 
 def row(function: str, variant: str, args: list, values: tuple = (0, 0, 2e-11),
