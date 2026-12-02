@@ -105,7 +105,8 @@ def main() -> None:
     oracle, mirror = formulas(floating=False), formulas(floating=True)
     rows = []
 
-    def add(function: str, field: str, start: float, o: mp.mpf, x: float, *, tol: str) -> None:
+    def add(function: str, field: str, start: float, pair: tuple, tol: str) -> None:
+        o, x = pair
         rows.append([function, field, repr(start), *(["-"] * 6), "-", repr(float(o)),
                      mp.nstr(o, 35), tol, "-", repr(float(x))])
 
@@ -115,12 +116,12 @@ def main() -> None:
         for field, ov, xv, tol in zip(
             ("kind", "jd_tt", "separation", "umbral_magnitude", "penumbral_magnitude"),
             o, x, ("0", "1e-8", "1e-10", "1e-8", "1e-8"), strict=True):
-            add("next_lunar_eclipse", field, start, ov, xv, tol=tol)
+            add("next_lunar_eclipse", field, start, (ov, xv), tol)
     for i in range(10):
         start = float(LOW + (HIGH - LOW) * i / 9)
         o, x = geometry(mp.mpf(start), oracle), geometry(np.float64(start), mirror)
         for field, ov, xv in zip(("umbra", "penumbra"), o[2:], x[2:], strict=True):
-            add("lunar_shadow_radii", field, start, ov, xv, tol="1e-10")
+            add("lunar_shadow_radii", field, start, (ov, xv), "1e-10")
     for function in ("lunar_shadow_radii", "next_lunar_eclipse"):
         invalid = [float("nan"), float("inf"), float("-inf"), LOW - 1.0, HIGH + 1.0]
         if function == "next_lunar_eclipse":
