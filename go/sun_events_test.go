@@ -195,7 +195,7 @@ func TestTwilightString(t *testing.T) {
 	for _, tc := range []struct {
 		kind Twilight
 		name string
-	}{{TwilightCivil, "civil"}, {TwilightNautical, "nautical"}, {TwilightAstronomical, "astronomical"}} {
+	}{{TwilightCivil, "civil"}, {TwilightNautical, "nautical"}, {TwilightAstronomical, "astronomical"}, {Twilight(-1), "unknown"}, {Twilight(3), "unknown"}} {
 		checkPort(t, tc.kind.String() == tc.name, tc)
 	}
 }
@@ -236,5 +236,37 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	for name := range ports {
 		checkPort(t, names[name], name)
+	}
+}
+
+// Given invalid kinds and simultaneous invalid inputs, when searching, then named errors follow argument order.
+func TestNewTwilightNextSolarLongitudeEquinoxSolsticeInvalidInputs(t *testing.T) {
+	for _, kind := range []Twilight{-1, 3} {
+		_, err := NewTwilight(J2000, 0, 0, 0, kind)
+		var invalid *InvalidInputError
+		checkPort(t, errors.As(err, &invalid) && invalid.Name == "kind", err)
+		_, err = NewTwilight(math.NaN(), 0, 0, 0, kind)
+		checkPort(t, errors.As(err, &invalid) && invalid.Name == "jd_ut1_start", err)
+	}
+	for _, tc := range []struct {
+		jd, lon float64
+		name    string
+	}{
+		{math.NaN(), math.NaN(), "jd_tt"}, {J2000, math.Inf(1), "longitude"},
+	} {
+		_, err := NextSolarLongitude(tc.jd, tc.lon)
+		var invalid *InvalidInputError
+		checkPort(t, errors.As(err, &invalid) && invalid.Name == tc.name, err)
+	}
+	for _, tc := range []struct {
+		year int32
+		k    uint32
+		name string
+	}{
+		{-10000, 4, "year"}, {10000, 4, "year"}, {2024, 4, "k"},
+	} {
+		_, err := EquinoxSolstice(tc.year, tc.k)
+		var invalid *InvalidInputError
+		checkPort(t, errors.As(err, &invalid) && invalid.Name == tc.name, err)
 	}
 }
