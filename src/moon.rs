@@ -8,7 +8,10 @@
 
 use crate::constants::{DAYS_PER_JULIAN_CENTURY, EARTH_EQUATORIAL_RADIUS_KM, J2000};
 use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
-use crate::frames::{Equatorial, Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal, greenwich_apparent_sidereal_time, mean_obliquity, nutation};
+use crate::frames::{
+    Equatorial, Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal,
+    greenwich_apparent_sidereal_time, mean_obliquity, nutation,
+};
 use crate::math::{deg_to_rad, wrap_tau};
 
 /// The geocentric position of the Moon at a TT Julian day (equinox of the date).
@@ -444,7 +447,12 @@ pub fn moon_topocentric(
     let m = moon_position(tt)?;
     let lst = wrap_tau(greenwich_apparent_sidereal_time(jd_ut1, tt)? + wrap_tau(longitude));
     crate::parallax::topocentric_equatorial(
-        m.right_ascension, m.declination, m.distance, latitude, height_m, lst,
+        m.right_ascension,
+        m.declination,
+        m.distance,
+        latitude,
+        height_m,
+        lst,
     )
 }
 
