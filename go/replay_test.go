@@ -36,11 +36,19 @@ func opt(s string) *float64 {
 }
 
 func intArg(v float64) int32 {
-	return int32(must(strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
+	n, err := strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return int32(n)
 }
 
 func uintArg(v float64) uint32 {
-	return uint32(must(strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
+	n, err := strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return uint32(n)
 }
 
 func pick(v string, fields map[string]float64) float64 {

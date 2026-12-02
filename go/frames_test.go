@@ -98,8 +98,7 @@ func TestEclipticRotationIsInverse(t *testing.T) {
 	for _, a := range [][2]float64{{.3, .1}, {2, -1}, {5.5, 1.4}, {4, 0}} {
 		q := must(EclipticToEquatorial(a[0], a[1], .409))
 		b := must(EclipticToEquatorial(q.RightAscension, q.Declination, -.409))
-		near(t, b.RightAscension, a[0], 1e-14, "tau")
-		near(t, b.Declination, a[1], 1e-14, "")
+		near(t, math.Max(math.Abs(diff(b.RightAscension, a[0], "tau")), math.Abs(b.Declination-a[1])), 0, 1e-14, "")
 	}
 }
 
@@ -111,10 +110,13 @@ func TestMeridianAltitude(t *testing.T) {
 	}
 }
 
-func TestSiderealDay(t *testing.T) {
+func TestSiderealDayAndObliquityRate(t *testing.T) {
 	a := must(GreenwichMeanSiderealTime(2460000.5))
 	b := must(GreenwichMeanSiderealTime(2460001.5))
 	near(t, wrapTau(b-a), 2*math.Pi*.00273790935, 1e-9, "")
+	a = must(MeanObliquity(J2000 - 18262.5))
+	b = must(MeanObliquity(J2000 + 18262.5))
+	near(t, (a-b)*206264.806, 46.815, .01, "")
 }
 
 func TestAngularSeparationProperties(t *testing.T) {
@@ -127,24 +129,16 @@ func TestAngularSeparationProperties(t *testing.T) {
 	}
 }
 
-func TestObliquityRate(t *testing.T) {
-	a := must(MeanObliquity(J2000 - 18262.5))
-	b := must(MeanObliquity(J2000 + 18262.5))
-	near(t, (a-b)*206264.806, 46.815, .01, "")
-}
-
 func TestPrecessionRoundTripAndIdentity(t *testing.T) {
 	epochs := []float64{2122820, 2415020, J2000, 2488070, 2780270}
 	for _, a := range [][2]float64{{1, .5}, {3, -.3}, {5.5, 1}, {0, 0}} {
 		for _, j0 := range epochs {
 			same := must(PrecessEquatorial(a[0], a[1], j0, j0))
-			near(t, same.RightAscension, a[0], 1e-15, "")
-			near(t, same.Declination, a[1], 1e-15, "")
+			near(t, math.Max(math.Abs(same.RightAscension-a[0]), math.Abs(same.Declination-a[1])), 0, 1e-15, "")
 			for _, j1 := range epochs {
 				q := must(PrecessEquatorial(a[0], a[1], j0, j1))
 				b := must(PrecessEquatorial(q.RightAscension, q.Declination, j1, j0))
-				near(t, b.RightAscension, a[0], 1e-8, "tau")
-				near(t, b.Declination, a[1], 1e-8, "")
+				near(t, math.Max(math.Abs(diff(b.RightAscension, a[0], "tau")), math.Abs(b.Declination-a[1])), 0, 1e-8, "")
 			}
 		}
 	}
@@ -156,8 +150,7 @@ func TestGalacticPoleAndInverse(t *testing.T) {
 	for _, a := range [][2]float64{{0, 0}, {1, .5}, {4, -1.2}, {6, 1.5}} {
 		q := must(GalacticToEquatorial(a[0], a[1]))
 		b := must(EquatorialToGalactic(q.RightAscension, q.Declination))
-		near(t, b.Longitude, a[0], 1e-12, "tau")
-		near(t, b.Latitude, a[1], 1e-12, "")
+		near(t, math.Max(math.Abs(diff(b.Longitude, a[0], "tau")), math.Abs(b.Latitude-a[1])), 0, 1e-12, "")
 	}
 }
 
