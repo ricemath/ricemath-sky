@@ -1,9 +1,7 @@
 //! Concurrent fixture calls use independent outputs, error details, and callback contexts.
-
 #[cfg(test)]
 mod tests {
     use ricemath_sky_capi::*;
-
     #[derive(Debug)]
     struct Row<'a> {
         function: &'a str,
@@ -85,7 +83,6 @@ mod tests {
             _ => panic!("unexpected function {}", row.function),
         }
     }
-
     #[test]
     fn concurrent_fixture_calls() {
         let mut lines = include_str!("../../tests/fixtures/values.tsv")
@@ -93,13 +90,10 @@ mod tests {
             .filter(|l| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
         let col = |name: &str| columns.iter().position(|c| *c == name).unwrap();
-        let functions = [
-            "sun_position",
-            "angular_separation",
-            "julian_day",
-            "sun_rise_set",
-            "rise_transit_set",
-        ];
+        let functions: Vec<_> =
+            "sun_position angular_separation julian_day sun_rise_set rise_transit_set"
+                .split(' ')
+                .collect();
         let rows: Vec<_> = lines
             .filter_map(|line| {
                 let cells: Vec<_> = line.split('\t').collect();
@@ -111,10 +105,10 @@ mod tests {
                 })
             })
             .collect();
-        for function in functions {
+        for function in &functions {
             assert!(
                 rows.iter()
-                    .any(|r| r.function == function && r.error.starts_with("InvalidInput:"))
+                    .any(|r| r.function == *function && r.error.starts_with("InvalidInput:"))
             );
         }
         assert!(
