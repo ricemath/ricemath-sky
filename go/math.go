@@ -2,32 +2,27 @@ package sky
 
 import "math"
 
-func checkFinite(name string, v float64) error {
-	if !math.IsNaN(v) && !math.IsInf(v, 0) {
+func inputCheck(name string, valid bool, reason string) error {
+	if valid {
 		return nil
 	}
-	return &InvalidInputError{name, "must be finite"}
+	return &InvalidInputError{name, reason}
+}
+
+func checkFinite(name string, v float64) error {
+	return inputCheck(name, !math.IsNaN(v) && !math.IsInf(v, 0), "must be finite")
 }
 
 func checkLatitude(name string, v float64) error {
-	if v >= -math.Pi/2 && v <= math.Pi/2 {
-		return nil
-	}
-	return &InvalidInputError{name, "must be finite and in [-pi/2, pi/2]"}
+	return inputCheck(name, v >= -math.Pi/2 && v <= math.Pi/2, "must be finite and in [-pi/2, pi/2]")
 }
 
 func checkJd(name string, v float64) error {
-	if math.Abs(v-J2000) <= JDSpan {
-		return nil
-	}
-	return &InvalidInputError{name, "must be finite and within 365250 days of J2000.0"}
+	return inputCheck(name, math.Abs(v-J2000) <= JDSpan, "must be finite and within 365250 days of J2000.0")
 }
 
 func checkDeltaT(name string, v float64) error {
-	if math.Abs(v) <= 1e6 {
-		return nil
-	}
-	return &InvalidInputError{name, "must be finite and at most 1e6 seconds in magnitude"}
+	return inputCheck(name, math.Abs(v) <= 1e6, "must be finite and at most 1e6 seconds in magnitude")
 }
 func degToRad(x float64) float64 { return math.Mod(x, 360) * (float64(math.Pi) / 180) }
 func wrapTau(x float64) float64 {
