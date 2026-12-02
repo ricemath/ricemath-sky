@@ -82,13 +82,14 @@ func evaluate(f any, variant string, a []float64) (*float64, error) {
 	in := make([]reflect.Value, fn.Type().NumIn())
 	for i := range in {
 		typ := fn.Type().In(i)
-		if typ.Kind() == reflect.Func {
+		switch {
+		case typ.Kind() == reflect.Func:
 			state := sky.BodyState{RightAscension: a[4], Declination: a[5], StandardAltitude: a[6]}
 			in[i] = reflect.ValueOf(func(float64) (sky.BodyState, error) { return state, nil })
-		} else if typ == reflect.TypeFor[sky.Twilight]() {
+		case typ == reflect.TypeFor[sky.Twilight]():
 			kind, _, _ := strings.Cut(variant, "/")
 			in[i] = reflect.ValueOf(map[string]sky.Twilight{"civil": sky.TwilightCivil, "nautical": sky.TwilightNautical, "astronomical": sky.TwilightAstronomical}[kind])
-		} else {
+		default:
 			in[i] = reflect.ValueOf(a[i]).Convert(typ)
 		}
 	}
@@ -107,15 +108,7 @@ func evaluate(f any, variant string, a []float64) (*float64, error) {
 		}
 		value = value.Elem()
 	}
-	var v float64
-	switch value.Kind() {
-	case reflect.Int, reflect.Int32:
-		v = float64(value.Int())
-	case reflect.Uint32:
-		v = float64(value.Uint())
-	default:
-		v = value.Float()
-	}
+	v := value.Convert(reflect.TypeFor[float64]()).Float()
 	return &v, nil
 }
 
@@ -139,15 +132,16 @@ func checkRow(t *testing.T, tab *fixture.Table, row []string, v *float64, err er
 	t.Helper()
 	col := func(key string) string { return row[tab.Col(key)] }
 	want := col("error")
-	if want == "Absent" {
+	switch {
+	case want == "Absent":
 		if err != nil || v != nil {
 			t.Errorf("expected absent, got %v %v", v, err)
 		}
-	} else if want != "-" {
+	case want != "-":
 		if !matches(err, want) {
 			t.Errorf("expected %s, got %v", want, err)
 		}
-	} else {
+	default:
 		if err != nil || v == nil {
 			t.Errorf("expected value, got %v %v", v, err)
 			return
@@ -209,7 +203,7 @@ func TestConcurrentCalls(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for range 20 {
-				year, month := int32(2000+i), uint32(i+1)
+				year, month := 2000+int32(i&7), uint32(i&7)+1
 				if i%2 == 1 {
 					month = 13
 				}
