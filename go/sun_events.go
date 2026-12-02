@@ -58,7 +58,13 @@ func SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude 
 // and NoValueError for invalid states.
 func NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, kind Twilight) (DayEvents, error) {
 	if kind < TwilightCivil || kind > TwilightAstronomical {
-		return DayEvents{}, firstError(checkJd("jd_ut1_start", jdUt1Start), checkDeltaT("delta_t", deltaT), checkLatitude("latitude", latitude), inputCheck("longitude", math.Abs(longitude) <= 2*math.Pi, "must be finite and at most 2 pi in magnitude"), &InvalidInputError{"kind", "must be civil, nautical or astronomical"})
+		return DayEvents{}, firstError(
+			checkJd("jd_ut1_start", jdUt1Start),
+			checkDeltaT("delta_t", deltaT),
+			checkLatitude("latitude", latitude),
+			inputCheck("longitude", math.Abs(longitude) <= 2*math.Pi, "must be finite and at most 2 pi in magnitude"),
+			&InvalidInputError{"kind", "must be civil, nautical or astronomical"},
+		)
 	}
 	degrees := []float64{-6, -12, -18}[kind]
 	altitude := degrees * (float64(math.Pi) / 180)
