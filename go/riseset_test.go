@@ -80,3 +80,40 @@ func TestBodyStateErrorsAndInputOrder(t *testing.T) {
 		t.Errorf("body error: %v", got)
 	}
 }
+
+func TestBodyStateCallbackTTAndSampleErrors(t *testing.T) {
+	calls := 0
+	_, err := RiseTransitSet(J2000, 864, 0, 0, func(tt float64) (BodyState, error) {
+		if calls == 0 && tt != J2000+0.01 {
+			t.Errorf("TT: %.12f", tt)
+		}
+		calls++
+		return BodyState{0, math.Pi / 2, 0}, nil
+	})
+	if err != nil || calls != 25 {
+		t.Errorf("samples=%d: %v", calls, err)
+	}
+	for _, c := range []struct {
+		start, dt float64
+		name      string
+	}{
+		{J2000 + JDSpan, 0, "jd_ut1"}, {J2000 + JDSpan, 1, "jd_tt"},
+	} {
+		_, e := RiseTransitSet(c.start, c.dt, 0, 0, fixedBody(0, 0, 0))
+		if !errorMatches(e, "InvalidInput:"+c.name) {
+			t.Errorf("sample: %v", e)
+		}
+	}
+	want := &NoConvergenceError{"callback failed during refinement"}
+	ra := must(GreenwichApparentSiderealTime(J2000, J2000)) - 2.5
+	_, err = RiseTransitSet(J2000, 0, 0, 0, func(tt float64) (BodyState, error) {
+		hour := (tt - J2000) * 24
+		if math.Abs(hour-math.Round(hour)) > 1e-6 {
+			return BodyState{}, want
+		}
+		return BodyState{ra, 0, 0}, nil
+	})
+	if err != want {
+		t.Errorf("bisection callback error: %v", err)
+	}
+}
