@@ -62,9 +62,15 @@ def main() -> None:
         x = easter(y) if y <= 4099 else None
         assert x is None or o == (x.month, x.day)
         emit("gregorian_easter", (y,), o, (x.month, x.day) if x else ("-", "-"))
+    for jd in (-1930999.5, -0.500001, -0.5, 0, 0.499999, 0.5, 5373484.499999):
+        emit("day_of_week", (jd,), ((Fraction(jd) + Fraction(3, 2)).__floor__() % 7, "-"))
     epoch = Fraction(4881175, 2)
-    for s in (0, -1e9, 1e9, 1.7e9 + 0.5):
+    for s in (0, -1e9, 1e9, 1.7e9 + 0.5, -377705116800, 253402300799):
         jd = epoch + Fraction(s) / 86400
+        if s < -62135596800:
+            emit("jd_from_unix", (s,), (float(jd), "-"), tol=4 * 2**-52 * abs(float(jd)))
+            emit("unix_from_jd", (float(jd),), (s, "-"), tol=0)
+            continue
         x = dt.datetime.fromtimestamp(s, dt.UTC)
         xjd = Fraction(3442849, 2) + x.toordinal() + Fraction(
             x.hour * 3600 + x.minute * 60 + x.second, 86400) + Fraction(x.microsecond, 86400000000)

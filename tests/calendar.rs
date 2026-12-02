@@ -28,14 +28,7 @@ fn replay_calendar() {
             "unix_from_jd" => unix_from_jd(c[1].parse().unwrap()).map(|v| (v, 0)),
             _ => panic!("unknown function: {line}"),
         };
-        if c[4] != "-" {
-            match result {
-                Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(c[4], format!("InvalidInput:{name}"))
-                }
-                other => panic!("{line}: {other:?}"),
-            }
-        } else {
+        if c[4] == "-" {
             let (value, day) = result.unwrap();
             let tol: f64 = c[7].parse().unwrap();
             for reference in [c[5], c[8]].into_iter().filter(|s| *s != "-") {
@@ -46,6 +39,13 @@ fn replay_calendar() {
             }
             for reference in [c[6], c[9]].into_iter().filter(|s| *s != "-") {
                 assert_eq!(day, reference.parse::<u32>().unwrap(), "{line}");
+            }
+        } else {
+            match result {
+                Err(Error::InvalidInput { name, .. }) => {
+                    assert_eq!(c[4], format!("InvalidInput:{name}"));
+                }
+                other => panic!("{line}: {other:?}"),
             }
         }
         count += 1;
