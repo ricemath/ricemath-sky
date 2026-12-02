@@ -78,25 +78,38 @@ pub struct RmSkyCalendarDateValues {
 
 impl From<Equatorial> for RmSkyEquatorial {
     fn from(v: Equatorial) -> Self {
-        Self { right_ascension: v.right_ascension, declination: v.declination }
+        Self {
+            right_ascension: v.right_ascension,
+            declination: v.declination,
+        }
     }
 }
 
 impl From<Horizontal> for RmSkyHorizontal {
     fn from(v: Horizontal) -> Self {
-        Self { azimuth: v.azimuth, altitude: v.altitude }
+        Self {
+            azimuth: v.azimuth,
+            altitude: v.altitude,
+        }
     }
 }
 
 impl From<Nutation> for RmSkyNutationValues {
     fn from(v: Nutation) -> Self {
-        Self { longitude: v.longitude, obliquity: v.obliquity }
+        Self {
+            longitude: v.longitude,
+            obliquity: v.obliquity,
+        }
     }
 }
 
 impl From<CalendarDate> for RmSkyCalendarDateValues {
     fn from(v: CalendarDate) -> Self {
-        Self { year: v.year, month: v.month, day: v.day }
+        Self {
+            year: v.year,
+            month: v.month,
+            day: v.day,
+        }
     }
 }
 
@@ -163,17 +176,93 @@ macro_rules! export {
     };
 }
 
-export!("Calendar date of a Julian day number (day in days).", rm_sky_calendar_date, ricemath_sky::time::calendar_date, RmSkyCalendarDateValues, jd);
-export!("Delta T for a decimal year, in seconds.", rm_sky_delta_t, ricemath_sky::time::delta_t, f64, year);
-export!("Julian day TT from Julian day UT1 and delta T (seconds), in days.", rm_sky_tt_from_ut1, ricemath_sky::time::tt_from_ut1, f64, jd_ut1, delta_t);
-export!("Julian day UT1 from Julian day TT and delta T (seconds), in days.", rm_sky_ut1_from_tt, ricemath_sky::time::ut1_from_tt, f64, jd_tt, delta_t);
-export!("Mean obliquity of the ecliptic at a Julian day TT, in radians.", rm_sky_mean_obliquity, ricemath_sky::frames::mean_obliquity, f64, jd_tt);
-export!("Nutation at a Julian day TT, in radians.", rm_sky_nutation, ricemath_sky::frames::nutation, RmSkyNutationValues, jd_tt);
-export!("Ecliptic to equatorial coordinates, in radians.", rm_sky_ecliptic_to_equatorial, ricemath_sky::frames::ecliptic_to_equatorial, RmSkyEquatorial, longitude, latitude, obliquity);
-export!("Equatorial to horizontal coordinates, in radians.", rm_sky_equatorial_to_horizontal, ricemath_sky::frames::equatorial_to_horizontal, RmSkyHorizontal, hour_angle, declination, latitude);
-export!("Greenwich mean sidereal time at a Julian day UT1, in radians.", rm_sky_greenwich_mean_sidereal_time, ricemath_sky::frames::greenwich_mean_sidereal_time, f64, jd_ut1);
-export!("Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", rm_sky_greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, f64, jd_ut1, jd_tt);
-export!("Angular separation of two equatorial positions, in radians.", rm_sky_angular_separation, ricemath_sky::frames::angular_separation, f64, ra1, dec1, ra2, dec2);
+export!(
+    "Calendar date of a Julian day number (day in days).",
+    rm_sky_calendar_date,
+    ricemath_sky::time::calendar_date,
+    RmSkyCalendarDateValues,
+    jd
+);
+export!(
+    "Delta T for a decimal year, in seconds.",
+    rm_sky_delta_t,
+    ricemath_sky::time::delta_t,
+    f64,
+    year
+);
+export!(
+    "Julian day TT from Julian day UT1 and delta T (seconds), in days.",
+    rm_sky_tt_from_ut1,
+    ricemath_sky::time::tt_from_ut1,
+    f64,
+    jd_ut1,
+    delta_t
+);
+export!(
+    "Julian day UT1 from Julian day TT and delta T (seconds), in days.",
+    rm_sky_ut1_from_tt,
+    ricemath_sky::time::ut1_from_tt,
+    f64,
+    jd_tt,
+    delta_t
+);
+export!(
+    "Mean obliquity of the ecliptic at a Julian day TT, in radians.",
+    rm_sky_mean_obliquity,
+    ricemath_sky::frames::mean_obliquity,
+    f64,
+    jd_tt
+);
+export!(
+    "Nutation at a Julian day TT, in radians.",
+    rm_sky_nutation,
+    ricemath_sky::frames::nutation,
+    RmSkyNutationValues,
+    jd_tt
+);
+export!(
+    "Ecliptic to equatorial coordinates, in radians.",
+    rm_sky_ecliptic_to_equatorial,
+    ricemath_sky::frames::ecliptic_to_equatorial,
+    RmSkyEquatorial,
+    longitude,
+    latitude,
+    obliquity
+);
+export!(
+    "Equatorial to horizontal coordinates, in radians.",
+    rm_sky_equatorial_to_horizontal,
+    ricemath_sky::frames::equatorial_to_horizontal,
+    RmSkyHorizontal,
+    hour_angle,
+    declination,
+    latitude
+);
+export!(
+    "Greenwich mean sidereal time at a Julian day UT1, in radians.",
+    rm_sky_greenwich_mean_sidereal_time,
+    ricemath_sky::frames::greenwich_mean_sidereal_time,
+    f64,
+    jd_ut1
+);
+export!(
+    "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.",
+    rm_sky_greenwich_apparent_sidereal_time,
+    ricemath_sky::frames::greenwich_apparent_sidereal_time,
+    f64,
+    jd_ut1,
+    jd_tt
+);
+export!(
+    "Angular separation of two equatorial positions, in radians.",
+    rm_sky_angular_separation,
+    ricemath_sky::frames::angular_separation,
+    f64,
+    ra1,
+    dec1,
+    ra2,
+    dec2
+);
 
 /// Julian day number of a calendar date (day with fraction, in days).
 ///
@@ -183,7 +272,9 @@ export!("Angular separation of two equatorial positions, in radians.", rm_sky_an
 pub unsafe extern "C" fn rm_sky_julian_day(year: i32, month: u32, day: f64, out: *mut f64) -> i32 {
     // SAFETY: the contract of `out` is the one in the `# Safety` section.
     unsafe {
-        call(out, &["year", "month", "day"], || ricemath_sky::time::julian_day(year, month, day))
+        call(out, &["year", "month", "day"], || {
+            ricemath_sky::time::julian_day(year, month, day)
+        })
     }
 }
 
@@ -251,8 +342,16 @@ mod tests {
     #[test]
     fn scalar_exports_match_core() {
         for jd in [2451545.0, 2460000.5] {
-            same(rm_sky_mean_obliquity, jd, frames::mean_obliquity(jd).unwrap());
-            same(rm_sky_greenwich_mean_sidereal_time, jd, frames::greenwich_mean_sidereal_time(jd).unwrap());
+            same(
+                rm_sky_mean_obliquity,
+                jd,
+                frames::mean_obliquity(jd).unwrap(),
+            );
+            same(
+                rm_sky_greenwich_mean_sidereal_time,
+                jd,
+                frames::greenwich_mean_sidereal_time(jd).unwrap(),
+            );
         }
         for y in [1990.0, 2024.5] {
             same(rm_sky_delta_t, y, time::delta_t(y).unwrap());
@@ -261,20 +360,32 @@ mod tests {
         // SAFETY: valid local pointers in this test.
         let c = unsafe { rm_sky_tt_from_ut1(2451545.0, 63.8, &mut out) };
         assert_eq!(c, 0);
-        assert_eq!(out.to_bits(), time::tt_from_ut1(2451545.0, 63.8).unwrap().to_bits());
+        assert_eq!(
+            out.to_bits(),
+            time::tt_from_ut1(2451545.0, 63.8).unwrap().to_bits()
+        );
         // SAFETY: as above.
         let c = unsafe { rm_sky_ut1_from_tt(2451545.0, 63.8, &mut out) };
         assert_eq!(c, 0);
-        assert_eq!(out.to_bits(), time::ut1_from_tt(2451545.0, 63.8).unwrap().to_bits());
+        assert_eq!(
+            out.to_bits(),
+            time::ut1_from_tt(2451545.0, 63.8).unwrap().to_bits()
+        );
         // SAFETY: as above.
-        let c = unsafe { rm_sky_greenwich_apparent_sidereal_time(2460000.5, 2460000.5008, &mut out) };
+        let c =
+            unsafe { rm_sky_greenwich_apparent_sidereal_time(2460000.5, 2460000.5008, &mut out) };
         assert_eq!(c, 0);
         let w = frames::greenwich_apparent_sidereal_time(2460000.5, 2460000.5008).unwrap();
         assert_eq!(out.to_bits(), w.to_bits());
         // SAFETY: as above.
         let c = unsafe { rm_sky_angular_separation(0.1, 0.2, 2.0, -0.5, &mut out) };
         assert_eq!(c, 0);
-        assert_eq!(out.to_bits(), frames::angular_separation(0.1, 0.2, 2.0, -0.5).unwrap().to_bits());
+        assert_eq!(
+            out.to_bits(),
+            frames::angular_separation(0.1, 0.2, 2.0, -0.5)
+                .unwrap()
+                .to_bits()
+        );
         for (y, m, d) in [(2000, 1, 1.5), (1858, 11, 17.0)] {
             // SAFETY: as above.
             let c = unsafe { rm_sky_julian_day(y, m, d, &mut out) };
@@ -286,27 +397,49 @@ mod tests {
     #[test]
     fn struct_exports_match_core() {
         for jd in [2451545.0, 2460000.5] {
-            let mut cd = RmSkyCalendarDateValues { year: 0, month: 0, day: 0.0 };
+            let mut cd = RmSkyCalendarDateValues {
+                year: 0,
+                month: 0,
+                day: 0.0,
+            };
             // SAFETY: valid local pointer.
             assert_eq!(unsafe { rm_sky_calendar_date(jd, &mut cd) }, 0);
             let w = time::calendar_date(jd).unwrap();
-            assert_eq!((cd.year, cd.month, cd.day.to_bits()), (w.year, w.month, w.day.to_bits()));
-            let mut n = RmSkyNutationValues { longitude: 0.0, obliquity: 0.0 };
+            assert_eq!(
+                (cd.year, cd.month, cd.day.to_bits()),
+                (w.year, w.month, w.day.to_bits())
+            );
+            let mut n = RmSkyNutationValues {
+                longitude: 0.0,
+                obliquity: 0.0,
+            };
             // SAFETY: valid local pointer.
             assert_eq!(unsafe { rm_sky_nutation(jd, &mut n) }, 0);
             let w = frames::nutation(jd).unwrap();
             assert_eq!(n.longitude.to_bits(), w.longitude.to_bits());
             assert_eq!(n.obliquity.to_bits(), w.obliquity.to_bits());
         }
-        let mut e = RmSkyEquatorial { right_ascension: 0.0, declination: 0.0 };
+        let mut e = RmSkyEquatorial {
+            right_ascension: 0.0,
+            declination: 0.0,
+        };
         // SAFETY: valid local pointer.
-        assert_eq!(unsafe { rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409, &mut e) }, 0);
+        assert_eq!(
+            unsafe { rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409, &mut e) },
+            0
+        );
         let w = frames::ecliptic_to_equatorial(1.0, 0.1, 0.409).unwrap();
         assert_eq!(e.right_ascension.to_bits(), w.right_ascension.to_bits());
         assert_eq!(e.declination.to_bits(), w.declination.to_bits());
-        let mut h = RmSkyHorizontal { azimuth: 0.0, altitude: 0.0 };
+        let mut h = RmSkyHorizontal {
+            azimuth: 0.0,
+            altitude: 0.0,
+        };
         // SAFETY: valid local pointer.
-        assert_eq!(unsafe { rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9, &mut h) }, 0);
+        assert_eq!(
+            unsafe { rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9, &mut h) },
+            0
+        );
         let w = frames::equatorial_to_horizontal(0.5, 0.2, 0.9).unwrap();
         assert_eq!(h.azimuth.to_bits(), w.azimuth.to_bits());
         assert_eq!(h.altitude.to_bits(), w.altitude.to_bits());
@@ -321,7 +454,10 @@ mod tests {
         let (c, v) = run1(rm_sky_mean_obliquity, f64::NAN);
         assert_eq!((c, v.to_bits()), (257, MARK.to_bits()));
         // SAFETY: valid local pointer.
-        assert_eq!(unsafe { rm_sky_angular_separation(0.0, 2.0, 0.0, 0.0, &mut out) }, 513);
+        assert_eq!(
+            unsafe { rm_sky_angular_separation(0.0, 2.0, 0.0, 0.0, &mut out) },
+            513
+        );
         assert_eq!(out.to_bits(), MARK.to_bits());
     }
 
@@ -331,21 +467,41 @@ mod tests {
         unsafe {
             assert_eq!(rm_sky_mean_obliquity(0.0, core::ptr::null_mut()), 516);
             assert_eq!(rm_sky_julian_day(2000, 1, 1.0, core::ptr::null_mut()), 1028);
-            assert_eq!(rm_sky_angular_separation(0.0, 0.0, 0.0, 0.0, core::ptr::null_mut()), 1284);
+            assert_eq!(
+                rm_sky_angular_separation(0.0, 0.0, 0.0, 0.0, core::ptr::null_mut()),
+                1284
+            );
         }
     }
 
     #[test]
     fn error_code_cases() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["x"]), 2);
-        assert_eq!(error_code(&Error::InvalidInput { name: "q", reason: "r" }, &["x"]), 1);
+        assert_eq!(
+            error_code(
+                &Error::InvalidInput {
+                    name: "q",
+                    reason: "r"
+                },
+                &["x"]
+            ),
+            1
+        );
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
     }
 
     #[test]
     fn kinds_names_version() {
         assert_eq!(rm_sky_error_kind(513), 1);
-        let names = ["ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"];
+        let names = [
+            "ok",
+            "invalid_input",
+            "no_value",
+            "no_convergence",
+            "null_pointer",
+            "panic",
+            "unknown_error",
+        ];
         for (i, n) in names.iter().enumerate() {
             let code = i32::try_from(i).unwrap();
             // SAFETY: the pointer is a static C string.
@@ -364,9 +520,27 @@ mod tests {
 
     #[test]
     fn layouts() {
-        assert_eq!((size_of::<RmSkyEquatorial>(), offset_of!(RmSkyEquatorial, declination)), (16, 8));
-        assert_eq!((size_of::<RmSkyHorizontal>(), offset_of!(RmSkyHorizontal, altitude)), (16, 8));
-        assert_eq!((size_of::<RmSkyNutationValues>(), offset_of!(RmSkyNutationValues, obliquity)), (16, 8));
+        assert_eq!(
+            (
+                size_of::<RmSkyEquatorial>(),
+                offset_of!(RmSkyEquatorial, declination)
+            ),
+            (16, 8)
+        );
+        assert_eq!(
+            (
+                size_of::<RmSkyHorizontal>(),
+                offset_of!(RmSkyHorizontal, altitude)
+            ),
+            (16, 8)
+        );
+        assert_eq!(
+            (
+                size_of::<RmSkyNutationValues>(),
+                offset_of!(RmSkyNutationValues, obliquity)
+            ),
+            (16, 8)
+        );
         assert_eq!(size_of::<RmSkyCalendarDateValues>(), 16);
         assert_eq!(offset_of!(RmSkyCalendarDateValues, month), 4);
         assert_eq!(offset_of!(RmSkyCalendarDateValues, day), 8);
