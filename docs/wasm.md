@@ -11,7 +11,19 @@ One instance serves one thread; a Rust panic is a WebAssembly trap.
 | 2 | Host import for rise_transit_set | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 5 | Document, Node example, README | planned |
+| 5 | Document, Node example, README | done |
+
+## Build
+
+Add the target once (an owner step; the gate does not install it):
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-sky-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_sky_wasm.wasm`.
+No wasm-bindgen, no wasm-pack and no npm is used.
 
 ## Module ABI
 
@@ -151,3 +163,49 @@ target `wasm32-unknown-unknown` is missing). It builds the module, copies it to
   any difference, on a count that is not the END count, or on a function with no R line. Then it checks
   the named members of the wrapper. It prints
   `wasm replay: <n> fixture rows with equal bits, <c> wrapper checks`.
+
+## Use from Node
+
+Read the bytes of the module and pass them to `load`:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/sky.js';
+const sky = await load(readFileSync('target/wasm/ricemath_sky_wasm.wasm'));
+console.log(sky.julianDay(2024, 6, 21));
+```
+
+## Rules
+
+- One instance is for one thread.
+- The one import `env.rm_sky_host` is supplied by the wrapper.
+- A body function runs on the calling thread and may call the module again.
+- Units: angles in radians; Julian days carry the scale in the name (`jdUt1`, `jdTt`); delta T in seconds; distances in km (au for the Sun); height in metres; pressure in hPa; temperature in degrees C.
+- A Rust panic is a `WebAssembly.RuntimeError`.
+- `@ricemath/sky` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
+
+## Example
+
+The program is `wasm/js/example.mjs`. It prints the lines of `capi/examples/example.c`.
+The gate runs it with the module it built and compares the output with the block below:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_sky_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+julian_day 2460482.500000000
+delta_t 74.167962250
+tt_from_ut1 2460482.500858426
+sun_position 1.5732137487582 0.409079942063666 1.01624172756435
+sun_rise 2460482.654742879
+sun_transit 2460483.001340760
+sun_set 2460483.347923171
+twilight_rise none
+twilight_transit 2460483.001340760
+twilight_set none
+next_moon_quarter 2 2460483.548077075
+error 513 1 invalid_input 1 month
+```

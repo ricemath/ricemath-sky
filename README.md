@@ -118,6 +118,12 @@ The C library `capi/` gives every function to C with the bits of the Rust result
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
 
+## JavaScript and WebAssembly
+
+The module `wasm/` and the JavaScript wrapper `wasm/js/` give the functions to Node and browsers with the bits of the native build.
+The wrapper is not published.
+See [docs/wasm.md](docs/wasm.md) for building the module and calling it.
+
 ## Citations and licence
 
 The [specifications](spec/) record all citations below as `read: none`.

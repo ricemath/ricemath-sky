@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_sky.h`, all 27 functions, not published).
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/sky`, private, not published); every fixture row replays under Node with the bits of the native build.
 
 ## 0.1.0 (not yet published)
 
