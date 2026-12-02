@@ -522,7 +522,8 @@ mod tests {
         let end = bytes.iter().position(|b| *b == 0).unwrap();
         let mut text = [0; 128];
         for (dst, src) in text.iter_mut().zip(bytes) {
-            *dst = src.to_ne_bytes()[0];
+            let [byte] = src.to_ne_bytes();
+            *dst = byte;
         }
         assert_eq!(
             core::str::from_utf8(text.get(..end).unwrap()).unwrap(),
@@ -652,23 +653,13 @@ mod tests {
 
     #[test]
     fn detail_text_truncates_at_utf8_boundaries() {
+        let thirty = "123456789012345678901234567890";
+        let thirty_one = "1234567890123456789012345678901";
         for (text, want) in [
-            (
-                "1234567890123456789012345678901",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "12345678901234567890123456789012",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "1234567890123456789012345678901234567890",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "123456789012345678901234567890é",
-                "123456789012345678901234567890",
-            ),
+            (thirty_one, thirty_one),
+            ("12345678901234567890123456789012", thirty_one),
+            ("1234567890123456789012345678901234567890", thirty_one),
+            ("123456789012345678901234567890é", thirty),
         ] {
             let d = Fault {
                 code: 1,
@@ -740,7 +731,7 @@ mod tests {
                     257,
                     "year",
                     "must be finite and in [-9999, 9999]"
-                )
+                );
             });
         });
     }
