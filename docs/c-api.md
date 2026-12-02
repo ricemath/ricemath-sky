@@ -203,3 +203,17 @@ The gate compiles it with both static and shared libraries and compares each run
 with the following output, captured from the program:
 
 <!-- expected output of capi/examples/example.c -->
+```text
+julian_day 2460482.500000000
+delta_t 74.167962250
+tt_from_ut1 2460482.500858426
+sun_position 1.5732137487582 0.409079942063666 1.01624172756435
+sun_rise 2460482.654742879
+sun_transit 2460483.001340760
+sun_set 2460483.347923171
+twilight_rise none
+twilight_transit 2460483.001340760
+twilight_set none
+next_moon_quarter 2 2460483.548077075
+error 513 1 invalid_input 1 month
+```
