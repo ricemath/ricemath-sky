@@ -1052,11 +1052,7 @@ mod tests {
         }
     }
 
-    unsafe extern "C" fn fixed_body(
-        ctx: *mut c_void,
-        jd_tt: f64,
-        out: *mut RmSkyBodyState,
-    ) -> i32 {
+    unsafe extern "C" fn fixed_body(ctx: *mut c_void, jd_tt: f64, out: *mut RmSkyBodyState) -> i32 {
         assert!(jd_tt >= JD1 + 69.0 / 86400.0);
         // SAFETY: the test supplies a context pointing to an initialized body state.
         let state = unsafe { ctx.cast::<RmSkyBodyState>().read() };
@@ -1120,38 +1116,11 @@ mod tests {
     #[test]
     fn event_errors_and_details() {
         for kind in [3, -1] {
-            event_failure!(
-                rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, kind),
-                1281,
-                "kind",
-                "the code is not 0, 1 or 2"
-            );
+            event_failure! { rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, kind), 1281, "kind", "the code is not 0, 1 or 2" }
         }
-        event_failure!(
-            rm_sky_sun_rise_set(JD1, 69.0, 2.0, 0.0),
-            769,
-            "latitude",
-            "must be finite and in [-pi/2, pi/2]"
-        );
-        event_failure!(
-            rm_sky_rise_transit_set(
-                JD1,
-                69.0,
-                1.0,
-                0.0,
-                Some(failing_body),
-                core::ptr::null_mut()
-            ),
-            1281,
-            "body",
-            "the body callback returned a nonzero code"
-        );
-        event_failure!(
-            rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut()),
-            1284,
-            "body",
-            "the pointer is null"
-        );
+        event_failure! { rm_sky_sun_rise_set(JD1, 69.0, 2.0, 0.0), 769, "latitude", "must be finite and in [-pi/2, pi/2]" }
+        event_failure! { rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, Some(failing_body), core::ptr::null_mut()), 1281, "body", "the body callback returned a nonzero code" }
+        event_failure! { rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut()), 1284, "body", "the pointer is null" }
         let mut d = dirty_detail();
         // SAFETY: null output is permitted; detail is aligned and writable.
         let code = unsafe {
@@ -1192,48 +1161,21 @@ mod tests {
         );
     }
 
+    macro_rules! codes {
+        ($($code:ident => $value:expr),*) => { $(assert_eq!($code, $value);)* };
+    }
+    macro_rules! sizes {
+        ($($t:ty => $size:expr),*) => { $(assert_eq!(size_of::<$t>(), $size);)* };
+    }
+    macro_rules! offsets {
+        ($t:ty, $($f:ident => $offset:expr),*) => { $(assert_eq!(offset_of!($t, $f), $offset);)* };
+    }
     #[test]
     fn position_event_layouts_and_codes() {
-        assert_eq!(
-            [
-                size_of::<RmSkySunPositionValues>(),
-                size_of::<RmSkyMoonPositionValues>(),
-                size_of::<RmSkyObserverPosition>(),
-                size_of::<RmSkyMoonIlluminationValues>(),
-                size_of::<RmSkyMoonQuarter>(),
-                size_of::<RmSkyBodyState>(),
-                size_of::<RmSkyDayEvents>()
-            ],
-            [40, 56, 16, 24, 16, 24, 40]
-        );
-        assert_eq!(offset_of!(RmSkyMoonQuarter, jd_tt), 8);
-        assert_eq!(
-            [
-                offset_of!(RmSkyDayEvents, rise),
-                offset_of!(RmSkyDayEvents, transit),
-                offset_of!(RmSkyDayEvents, set),
-                offset_of!(RmSkyDayEvents, has_rise),
-                offset_of!(RmSkyDayEvents, has_transit),
-                offset_of!(RmSkyDayEvents, has_set)
-            ],
-            [0, 8, 16, 24, 28, 32]
-        );
-        assert_eq!(
-            [
-                RM_SKY_QUARTER_NEW,
-                RM_SKY_QUARTER_FIRST_QUARTER,
-                RM_SKY_QUARTER_FULL,
-                RM_SKY_QUARTER_LAST_QUARTER
-            ],
-            [0, 1, 2, 3]
-        );
-        assert_eq!(
-            [
-                RM_SKY_TWILIGHT_CIVIL,
-                RM_SKY_TWILIGHT_NAUTICAL,
-                RM_SKY_TWILIGHT_ASTRONOMICAL
-            ],
-            [0, 1, 2]
-        );
+        sizes! { RmSkySunPositionValues => 40, RmSkyMoonPositionValues => 56, RmSkyObserverPosition => 16, RmSkyMoonIlluminationValues => 24, RmSkyMoonQuarter => 16, RmSkyBodyState => 24, RmSkyDayEvents => 40 }
+        offsets! { RmSkyMoonQuarter, jd_tt => 8 }
+        offsets! { RmSkyDayEvents, rise => 0, transit => 8, set => 16, has_rise => 24, has_transit => 28, has_set => 32 }
+        codes! { RM_SKY_QUARTER_NEW => 0, RM_SKY_QUARTER_FIRST_QUARTER => 1, RM_SKY_QUARTER_FULL => 2, RM_SKY_QUARTER_LAST_QUARTER => 3 }
+        codes! { RM_SKY_TWILIGHT_CIVIL => 0, RM_SKY_TWILIGHT_NAUTICAL => 1, RM_SKY_TWILIGHT_ASTRONOMICAL => 2 }
     }
 }
