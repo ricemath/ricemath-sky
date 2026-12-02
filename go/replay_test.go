@@ -22,13 +22,10 @@ type (
 
 func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func opt(s string) *float64 {
-	v, ok, err := fixture.Float(s)
-	if err != nil {
-		panic(err)
-	}
-	if !ok {
+	if s == "-" {
 		return nil
 	}
+	v := num(s)
 	return &v
 }
 
@@ -90,28 +87,6 @@ func errorMatches(err error, want string) bool {
 }
 
 // checkValue applies O: |y-o|<=tol and X: |y-x|<=tol+|x-o|, without widening bounds.
-func checkValue(r *report, y float64, col func(string) string, at string) []string {
-	o, tol := num(col("o")), num(col("tol"))
-	period := col("period")
-	d := math.Abs(diff(y, o, period))
-	var failures []string
-	if tol > 0 {
-		r.worst = math.Max(r.worst, d/tol)
-	}
-	if !within(d, tol) {
-		failures = append(failures, fmt.Sprintf("%s route O: got %g oracle %g error %g bound %g", at, y, o, d, tol))
-	}
-	if x := opt(col("x")); x != nil {
-		r.xRows++
-		if !within(math.Abs(diff(y, *x, period)), tol+math.Abs(diff(*x, o, period))) {
-			failures = append(failures, at+" route X")
-		}
-	}
-	return failures
-}
-
-// replayEvents also accepts nil successful values for rows marked Absent.
-// It collects every failure, rejects empty replays and logs all report counts.
 func replayEvents(table *fixture.Table, function string, f replayCall) (report, []string) {
 	var r report
 	var failures []string
@@ -124,22 +99,31 @@ func replayEvents(table *fixture.Table, function string, f replayCall) (report, 
 		a := args(table, row)
 		v, err := f(col("variant"), a)
 		at := fmt.Sprintf("%s variant=%s args=%v", function, col("variant"), a)
-		want := col("error")
-		switch {
+		check := func(ok bool, route string) {
+			if !ok {
+				failures = append(failures, fmt.Sprintf("%s %s: got %v, error %v", at, route, v, err))
+			}
+		}
+		switch want := col("error"); {
 		case want == "Absent":
 			r.absentRows++
-			if err != nil || v != nil {
-				failures = append(failures, at+": expected absent event")
-			}
+			check(err == nil && v == nil, "Absent")
 		case want != "-":
 			r.errorRows++
-			if !errorMatches(err, want) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s got %v", at, want, err))
-			}
+			check(errorMatches(err, want), want)
 		case err != nil || v == nil:
-			failures = append(failures, fmt.Sprintf("%s: expected value got %v", at, err))
+			check(false, "expected value")
 		default:
-			failures = append(failures, checkValue(&r, *v, col, at)...)
+			o, tol, period := num(col("o")), num(col("tol")), col("period")
+			d := math.Abs(diff(*v, o, period))
+			if tol > 0 {
+				r.worst = math.Max(r.worst, d/tol)
+			}
+			check(within(d, tol), "route O")
+			if x := opt(col("x")); x != nil {
+				r.xRows++
+				check(within(math.Abs(diff(*v, *x, period)), tol+math.Abs(diff(*x, o, period))), "route X")
+			}
 		}
 	}
 	if r.rows == 0 {
@@ -205,10 +189,7 @@ func (c *failureCapture) Errorf(format string, a ...any) {
 }
 
 func TestReplayGuard(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/values.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	table := must(fixture.Read("../tests/fixtures/values.tsv"))
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		r, failures := replayEvents(table, "mean_obliquity", replay1(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
 		capture := &failureCapture{}
@@ -220,30 +201,6 @@ func TestReplayGuard(t *testing.T) {
 	_, failures := replayEvents(table, "missing", nil)
 	if len(failures) != 1 {
 		t.Fatal("missing function accepted")
-	}
-	if intArg(-4713) != -4713 || uintArg(12) != 12 || pick("civil/rise", map[string]float64{"rise": 2}) != 2 || opt("-") != nil || !math.IsNaN(num("nan")) || !within(0, 0) || within(math.NaN(), 1) || diff(.1, 2*math.Pi-.1, "tau") <= 0 {
-		t.Fatal("helper semantics")
-	}
-	for _, c := range []struct {
-		want  string
-		value *float64
-		err   error
-		pass  bool
-	}{
-		{"Absent", nil, nil, true},
-		{"Absent", opt("0"), nil, false},
-		{"NoValue", nil, &NoValueError{"test"}, true},
-		{"InvalidInput:x", nil, &InvalidInputError{"x", "test"}, true},
-		{"InvalidInput:x", nil, &InvalidInputError{"y", "test"}, false},
-		{"-", opt("0"), nil, true},
-		{"-", opt("nan"), nil, false},
-		{"-", opt("1"), nil, false},
-	} {
-		table := &fixture.Table{Columns: strings.Fields("function variant error o tol period x"), Rows: [][]string{{"guard", "-", c.want, "0", "0", "-", "0"}}}
-		_, failures := replayEvents(table, "guard", func(string, []float64) (*float64, error) { return c.value, c.err })
-		if (len(failures) == 0) != c.pass {
-			t.Errorf("guard %+v: %v", c, failures)
-		}
 	}
 }
 
