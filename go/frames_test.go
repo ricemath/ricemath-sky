@@ -26,13 +26,11 @@ func TestReplayFrames(t *testing.T) {
 		{"data/precession", "equatorial_to_galactic", replayFunction(EquatorialToGalactic), 29},
 		{"data/precession", "galactic_to_equatorial", replayFunction(GalacticToEquatorial), 29},
 	} {
-		t.Run(c.name, func(t *testing.T) {
-			r, failures := replay(must(fixture.Read("../tests/"+c.path+".tsv")), c.name, c.call)
-			finish(t, failures)
-			t.Logf("%s: %+v", c.name, r)
-			if r.rows != c.rows {
-				t.Errorf("counts: %+v", r)
-			}
-		})
+		r, failures := replay(must(fixture.Read("../tests/"+c.path+".tsv")), c.name, c.call)
+		finish(t, failures)
+		t.Logf("%s: %+v", c.name, r)
+		if r.rows != c.rows {
+			t.Errorf("counts: %+v", r)
+		}
 	}
 }
