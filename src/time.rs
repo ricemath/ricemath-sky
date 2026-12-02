@@ -333,35 +333,6 @@ pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
     Ok(jd_tt - delta_t / SECONDS_PER_DAY)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{calendar_date, day_number, floor_to_i32, julian_day};
-
-    #[test]
-    fn floor_and_day_numbers() {
-        assert_eq!(floor_to_i32(-0.5), -1);
-        assert_eq!(floor_to_i32(2.0), 2);
-        assert_eq!(floor_to_i32(2_451_545.0), 2_451_545);
-        assert_eq!(day_number(2000, 1, 1), 2_451_545);
-        assert_eq!(day_number(-4713, 11, 24), 0);
-    }
-
-    #[test]
-    fn round_trip_of_some_dates() {
-        for (y, m, d) in [
-            (1582, 10, 15.25),
-            (-4713, 11, 24.0),
-            (9999, 12, 31.5),
-            (0, 2, 29.0),
-        ] {
-            let jd = julian_day(y, m, d).unwrap();
-            let c = calendar_date(jd).unwrap();
-            assert_eq!((c.year, c.month), (y, m));
-            assert!(libm::fabs(c.day - d) <= 1e-9);
-        }
-    }
-}
-
 /// The weekday, Sunday = 0 through Saturday = 6, from `floor(jd + 1.5)` modulo 7.
 /// # Usage
 /// Supply a Julian day in the calendar range, in the desired day's time scale.
@@ -465,4 +436,33 @@ pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
 pub fn unix_from_jd(jd: f64) -> Result<f64, Error> {
     calendar_date(jd)?;
     Ok((jd - 2_440_587.5) * SECONDS_PER_DAY)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{calendar_date, day_number, floor_to_i32, julian_day};
+
+    #[test]
+    fn floor_and_day_numbers() {
+        assert_eq!(floor_to_i32(-0.5), -1);
+        assert_eq!(floor_to_i32(2.0), 2);
+        assert_eq!(floor_to_i32(2_451_545.0), 2_451_545);
+        assert_eq!(day_number(2000, 1, 1), 2_451_545);
+        assert_eq!(day_number(-4713, 11, 24), 0);
+    }
+
+    #[test]
+    fn round_trip_of_some_dates() {
+        for (y, m, d) in [
+            (1582, 10, 15.25),
+            (-4713, 11, 24.0),
+            (9999, 12, 31.5),
+            (0, 2, 29.0),
+        ] {
+            let jd = julian_day(y, m, d).unwrap();
+            let c = calendar_date(jd).unwrap();
+            assert_eq!((c.year, c.month), (y, m));
+            assert!(libm::fabs(c.day - d) <= 1e-9);
+        }
+    }
 }
