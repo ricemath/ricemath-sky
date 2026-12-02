@@ -5,7 +5,7 @@
 
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use crate::constants::ASTRONOMICAL_UNIT_KM;
+use crate::constants::{ASTRONOMICAL_UNIT_KM, EARTH_EQUATORIAL_RADIUS_KM};
 use crate::error::{Error, check_jd};
 use crate::frames::angular_separation;
 use crate::illumination::{illuminated_fraction, phase_angle};
@@ -448,5 +448,150 @@ pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
     }
     Err(Error::NoConvergence {
         reason: "no lunar eclipse among eight full Moons",
+    })
+}
+/// Kind of a solar eclipse at greatest eclipse.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SolarEclipseKind {
+    /// The shadow axis misses the Earth sphere; only the penumbra touches it.
+    Partial,
+    /// The axis meets the sphere and the Moon looks smaller than the Sun there.
+    Annular,
+    /// The axis meets the sphere and the Moon looks larger than the Sun there.
+    Total,
+}
+/// Greatest solar eclipse in the truncated Sun and Moon model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SolarEclipse {
+    /// Kind of the eclipse.
+    pub kind: SolarEclipseKind,
+    /// Time of least shadow-axis distance, TT Julian day.
+    pub jd_tt: f64,
+    /// Distance of the shadow axis from the geocentre in Earth equatorial radii.
+    pub axis_distance: f64,
+}
+const SUN_RADIUS_KM: f64 = 695_700.0;
+const MOON_RADIUS_KM: f64 = 1_737.4;
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+/// Returns the axis distance and Sun-Moon distance in km, and the km from the Moon to the geocentre plane.
+fn axis_geometry(jd_tt: f64) -> Result<(f64, f64, f64), Error> {
+    let moon = moon_position(jd_tt)?;
+    let sun = sun_position(jd_tt)?;
+    let rs = sun.distance * ASTRONOMICAL_UNIT_KM;
+    let (sl, scl) = libm::sincos(sun.apparent_longitude);
+    let (ml, mcl) = libm::sincos(moon.apparent_longitude);
+    let (lat_s, lat_c) = libm::sincos(moon.latitude);
+    let s = [rs * scl, rs * sl, 0.0];
+    let m = [
+        moon.distance * lat_c * mcl,
+        moon.distance * lat_c * ml,
+        moon.distance * lat_s,
+    ];
+    let w = [m[0] - s[0], m[1] - s[1], m[2] - s[2]];
+    let len = libm::sqrt(dot(w, w));
+    let d = [w[0] / len, w[1] / len, w[2] / len];
+    let along = dot(m, d);
+    let p = [
+        m[0] - along * d[0],
+        m[1] - along * d[1],
+        m[2] - along * d[2],
+    ];
+    Ok((libm::sqrt(dot(p, p)), len, -along))
+}
+fn axis_distance(jd_tt: f64) -> Result<f64, Error> {
+    Ok(axis_geometry(jd_tt)?.0 / EARTH_EQUATORIAL_RADIUS_KM)
+}
+fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
+    let difference = |t| -> Result<f64, Error> {
+        Ok(axis_distance(t + 1.0 / 128.0)? - axis_distance(t - 1.0 / 128.0)?)
+    };
+    let (mut a, mut b) = (new - 0.25, new + 0.25);
+    if difference(a)? >= 0.0 || difference(b)? <= 0.0 {
+        return Err(Error::NoConvergence {
+            reason: "no axis minimum bracketed near new Moon",
+        });
+    }
+    while b - a > 1.0 / 1_073_741_824.0 {
+        let mid = a.midpoint(b);
+        if difference(mid)? < 0.0 {
+            a = mid;
+        } else {
+            b = mid;
+        }
+    }
+    let jd_tt = a.midpoint(b);
+    let (perp, length, behind) = axis_geometry(jd_tt)?;
+    let distance = perp / EARTH_EQUATORIAL_RADIUS_KM;
+    let radius = MOON_RADIUS_KM + behind * (SUN_RADIUS_KM + MOON_RADIUS_KM) / length;
+    let kind = if distance >= 1.0 || perp >= EARTH_EQUATORIAL_RADIUS_KM {
+        SolarEclipseKind::Partial
+    } else {
+        // Nearest point where the axis meets the sphere, measured from the Moon.
+        let near = behind
+            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM - perp * perp);
+        if MOON_RADIUS_KM * (near + length) > SUN_RADIUS_KM * near {
+            SolarEclipseKind::Total
+        } else {
+            SolarEclipseKind::Annular
+        }
+    };
+    let touches = perp < EARTH_EQUATORIAL_RADIUS_KM + radius;
+    Ok((
+        SolarEclipse {
+            kind,
+            jd_tt,
+            axis_distance: distance,
+        },
+        touches,
+    ))
+}
+/// Finds the next solar eclipse among at most eight subsequent new Moons.
+///
+/// Uses geocentric Sun and Moon vectors, a spherical Earth of
+/// [`crate::constants::EARTH_EQUATORIAL_RADIUS_KM`], the Sun radius 695700 km and the Moon
+/// radius 1737.4 km. The axis distance is minimised within new Moon +/- 0.25 day by bisecting
+/// `f(t+2^-7)-f(t-2^-7)` to `2^-30` day. An eclipse needs the axis distance times the Earth
+/// radius below the Earth radius plus the penumbral radius at the plane through the geocentre.
+///
+/// # Usage
+///
+/// Supply TT within 365250 days of J2000.0, leaving room for all search samples. The result
+/// is the greatest eclipse strictly after the start. `axis_distance` is in Earth radii.
+///
+/// # Errors
+///
+/// Invalid starts or sampled times return [`Error::InvalidInput`] for `jd_tt`. Returns
+/// [`Error::NoConvergence`] if no minimum is bracketed or no eclipse is found.
+///
+/// # Examples
+///
+/// ```
+/// let e = ricemath_sky::phases::next_solar_eclipse(2_451_545.0).unwrap();
+/// assert!(e.jd_tt > 2_451_545.0 && e.axis_distance < 1.6);
+/// ```
+///
+/// # See also
+///
+/// [`next_lunar_eclipse`] for the Moon in the Earth shadow; [`next_moon_quarter`] finds phases.
+pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let mut cursor = jd_tt;
+    for _ in 0..8 {
+        let new = loop {
+            let q = next_moon_quarter(cursor)?;
+            cursor = q.jd_tt + 1e-7;
+            if q.quarter == Quarter::New {
+                break q.jd_tt;
+            }
+        };
+        let (eclipse, touches) = greatest_solar(new)?;
+        if eclipse.jd_tt > jd_tt && touches {
+            return Ok(eclipse);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "no solar eclipse among eight new Moons",
     })
 }
