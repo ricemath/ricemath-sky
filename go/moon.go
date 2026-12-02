@@ -2,8 +2,7 @@ package sky
 
 import "math"
 
-// MoonPosition is the geocentric Moon at a TT Julian day (equinox of the date).
-// Longitude and ApparentLongitude are radians in [0, 2 pi); Latitude and Declination
+// MoonPosition is the geocentric Moon at a TT Julian day (equinox of the date). Longitude and ApparentLongitude are radians in [0, 2 pi); Latitude and Declination
 // are radians; Distance is kilometres; Parallax is radians; RightAscension is in [0, 2 pi).
 type MoonPosition struct {
 	Longitude, Latitude, Distance, Parallax, ApparentLongitude, RightAscension, Declination float64
@@ -73,12 +72,9 @@ func (a moonArgs) latitudeSum() float64 {
 		float64(175*sinDeg(a.add1+node)) + float64(127*sinDeg(mean-lunar)) - float64(115*sinDeg(mean+lunar))
 }
 
-// NewMoonPosition evaluates the truncated 60-term lunar series at jdTt (TT Julian day):
-// longitude = fmod(L',360) + Sl/1e6 degrees, latitude = Sb/1e6 degrees,
-// distance = 385000.56 + Sr/1000 km, parallax = asin(6378.14/distance), apparent
-// longitude = longitude + nutation in longitude; right ascension and declination come
-// from the apparent longitude at obliquity mean + nutation. Angles are radians.
-// InvalidInputError "jd_tt" when not finite or more than 365250 days from J2000.0.
+// NewMoonPosition evaluates the truncated 60-term lunar series at jdTt (TT Julian day): longitude = fmod(L',360) + Sl/1e6 degrees, latitude = Sb/1e6 degrees,
+// distance = 385000.56 + Sr/1000 km, parallax = asin(6378.14/distance), apparent longitude = longitude + nutation in longitude; right ascension and declination come
+// from the apparent longitude at obliquity mean + nutation. Angles are radians. InvalidInputError "jd_tt" when not finite or more than 365250 days from J2000.0.
 func NewMoonPosition(jdTt float64) (MoonPosition, error) {
 	if err := checkJd("jd_tt", jdTt); err != nil {
 		return MoonPosition{}, err
@@ -120,10 +116,8 @@ func moonLocal(jdUt1, deltaT, latitude, longitude, heightM float64) (tt, lst flo
 	return tt, wrapTau(gast + wrapTau(longitude)), err
 }
 
-// MoonTopocentric returns the apparent topocentric right ascension [0, 2 pi) and
-// declination of the Moon, radians, without refraction. jdUt1 is UT1 days, deltaT is
-// TT-UT1 seconds, latitude and longitude (east positive) are radians, heightM metres.
-// InvalidInputError, in order: jd_ut1, delta_t, latitude, longitude, height_m, then
+// MoonTopocentric returns the apparent topocentric right ascension [0, 2 pi) and declination of the Moon, radians, without refraction. jdUt1 is UT1 days, deltaT is
+// TT-UT1 seconds, latitude and longitude (east positive) are radians, heightM metres. InvalidInputError, in order: jd_ut1, delta_t, latitude, longitude, height_m, then
 // the converted jd_tt; errors of NewMoonPosition propagate.
 func MoonTopocentric(jdUt1 float64, deltaT float64, latitude float64, longitude float64, heightM float64) (Equatorial, error) {
 	tt, lst, err := moonLocal(jdUt1, deltaT, latitude, longitude, heightM)
@@ -137,8 +131,7 @@ func MoonTopocentric(jdUt1 float64, deltaT float64, latitude float64, longitude 
 	return TopocentricEquatorial(m.RightAscension, m.Declination, m.Distance, latitude, heightM, lst)
 }
 
-// MoonHorizontal returns the topocentric azimuth (north through east, [0, 2 pi)) and
-// altitude of the Moon in radians, without refraction. Inputs, units and errors follow
+// MoonHorizontal returns the topocentric azimuth (north through east, [0, 2 pi)) and altitude of the Moon in radians, without refraction. Inputs, units and errors follow
 // MoonTopocentric.
 func MoonHorizontal(jdUt1 float64, deltaT float64, latitude float64, longitude float64, heightM float64) (Horizontal, error) {
 	q, err := MoonTopocentric(jdUt1, deltaT, latitude, longitude, heightM)
