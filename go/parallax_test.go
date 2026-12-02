@@ -15,7 +15,7 @@ func TestReplayTopocentricEquatorial(t *testing.T) {
 
 func TestObserverPositionHeightZeroLiesOnEllipsoid(t *testing.T) {
 	for _, latitude := range []float64{-math.Pi / 2, -1, 0, 0.7, math.Pi / 2} {
-		var o ObserverPosition = must(GeocentricObserver(latitude, 0))
+		o := must(GeocentricObserver(latitude, 0))
 		scaled := o.RhoSin / (1 - EarthFlattening)
 		ellipse := scaled*scaled + o.RhoCos*o.RhoCos
 		if math.Abs(ellipse-1) >= 1e-15 {
