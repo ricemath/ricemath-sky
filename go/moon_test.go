@@ -35,26 +35,7 @@ func TestMoonTopocentricMoonHorizontalReplay(t *testing.T) {
 		for i := range a {
 			a[i] = must(strconv.ParseFloat(c[i+2], 64))
 		}
-		var y float64
-		var err error
-		switch c[0] {
-		case "moon_topocentric":
-			var q Equatorial
-			q, err = MoonTopocentric(a[0], a[1], a[2], a[3], a[4])
-			y = q.RightAscension
-			if c[1] == "declination" {
-				y = q.Declination
-			}
-		case "moon_horizontal":
-			var q Horizontal
-			q, err = MoonHorizontal(a[0], a[1], a[2], a[3], a[4])
-			y = q.Azimuth
-			if c[1] == "altitude" {
-				y = q.Altitude
-			}
-		default:
-			t.Fatalf("unknown function: %q", c[0])
-		}
+		y, err := replayMoonLocal(t, c[0], c[1], a)
 		rows[c[0]]++
 		if c[7] != "-" {
 			var invalid *InvalidInputError
@@ -93,4 +74,29 @@ func TestNewMoonPositionRejectsJdOutsideSpan(t *testing.T) {
 	_, err := NewMoonPosition(J2000 + 400000)
 	var invalid *InvalidInputError
 	checkPort(t, errors.As(err, &invalid) && invalid.Name == "jd_tt", err)
+}
+
+func replayMoonLocal(t *testing.T, function, variant string, a [5]float64) (float64, error) {
+	t.Helper()
+	var y float64
+	var err error
+	switch function {
+	case "moon_topocentric":
+		var q Equatorial
+		q, err = MoonTopocentric(a[0], a[1], a[2], a[3], a[4])
+		y = q.RightAscension
+		if variant == "declination" {
+			y = q.Declination
+		}
+	case "moon_horizontal":
+		var q Horizontal
+		q, err = MoonHorizontal(a[0], a[1], a[2], a[3], a[4])
+		y = q.Azimuth
+		if variant == "altitude" {
+			y = q.Altitude
+		}
+	default:
+		t.Fatalf("unknown function: %q", function)
+	}
+	return y, err
 }
