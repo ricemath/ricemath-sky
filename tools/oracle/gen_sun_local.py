@@ -17,18 +17,21 @@ SPEC.loader.exec_module(fm)
 mp.mp.dps = 40
 
 
-def signed(value):
+def signed(value: mp.mpf) -> mp.mpf:
     """Reduce an angle to (-pi, pi]."""
     value = fm.wrap_tau(value)
     return value - 2 * mp.pi if value > mp.pi else value
 
 
-def solar(jd, backend):
-    """Evaluate the stated solar and nutation series in either precision."""
-    n = backend
+def solar(jd: np.float64) -> tuple:
+    """Evaluate the stated solar and nutation series in float64."""
+    n = np
     t = (jd - 2451545) / 36525
-    c = lambda s: mp.mpf(s) if n is mp else np.float64(s)
-    rad = lambda v: v * n.pi / 180
+    c = np.float64
+
+    def rad(v: np.float64) -> np.float64:
+        return v * np.pi / 180
+
     l0 = c("280.46646") + c("36000.76983") * t + c("0.0003032") * t**2
     m = rad(c("357.52911") + c("35999.05029") * t - c("0.0001537") * t**2)
     centre = (c("1.914602") - c("0.004817") * t - c("0.000014") * t**2) * n.sin(m)
@@ -52,7 +55,8 @@ def solar(jd, backend):
     return rad(l0 - c("0.0057183")), ra, dec, rad(psi / 3600) * n.cos(eps0 + rad(deps / 3600))
 
 
-def row(function, variant, args, oracle=0, mirror=0, error="-", tol=2e-11):
+def row(function: str, variant: str, args: list, oracle: mp.mpf = 0,
+        mirror: float = 0, *, error: str = "-", tol: float = 2e-11) -> str:
     """Serialize one replay row, preserving exact float64 arguments."""
     period = "tau" if variant in ("azimuth", "hour_angle") else "-"
     return "\t".join([function, variant, *[repr(float(a)) for a in args],
@@ -60,7 +64,7 @@ def row(function, variant, args, oracle=0, mirror=0, error="-", tol=2e-11):
                       mp.nstr(oracle, 30), repr(tol), period, repr(float(mirror))])
 
 
-def main():
+def main() -> None:
     """Write reproducible rows and check the independent sidereal relation."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -79,26 +83,32 @@ def main():
         s = signed(fm.gast_rad(j, j) - fm.sun_o(j)["right_ascension"]
                    - fm.rad(fm.gmst_deg(j) - l0 + mp.mpf("0.0057183")))
         assert abs(signed(e - s)) < mp.mpf("1e-30")
-        lon, ra, _, eqx = solar(np.float64(jd), np)
+        lon, ra, _, eqx = solar(np.float64(jd))
         rows.append(row("equation_of_time", "value", [jd], e, signed(lon - ra + eqx)))
     for k in range(40):
         jd = dates[k] + (k % 4) / 4
-        dt, lat, lon = (0.0 if k < 12 else 69.0), [-np.pi / 2, 0.0, 0.7, np.pi / 2][k % 4], [-np.pi, np.pi, 0.0, 1.2][k % 4]
+        dt = 0.0 if k < 12 else 69.0
+        lat = [-np.pi / 2, 0.0, 0.7, np.pi / 2][k % 4]
+        lon = [-np.pi, np.pi, 0.0, 1.2][k % 4]
         tt = jd + dt / 86400
         sun = fm.sun_o(mp.mpf(tt))
         ha = fm.wrap_tau(fm.gast_rad(mp.mpf(jd), mp.mpf(tt)) + mp.mpf(lon) - sun["right_ascension"])
-        _, ra, dec, eqx = solar(np.float64(tt), np)
+        _, ra, dec, eqx = solar(np.float64(tt))
         hx = (fm.x_gmst(jd) + eqx + lon - ra) % (2 * np.pi)
-        rows.append(row("sun_hour_angle", "hour_angle", [jd, dt, lon], ha, hx))
+        rows.append(row("sun_hour_angle", "hour_angle", [jd, dt, lon], ha, hx,
+                        tol=1e-11 + 8 * 2**-52 * (1 + abs(0.9856 * (jd - 2451545))) * np.pi / 180))
         o = fm.eq_to_hor_o(ha, sun["declination"], mp.mpf(lat))
         x = fm.x_eq_to_hor(float(hx), float(dec), lat)
         for v, a, b in zip(("azimuth", "altitude"), o, x, strict=True):
-            rows.append(row("sun_horizontal", v, [jd, dt, lat, lon], a, b, tol=4e-11))
+            rows.append(row("sun_horizontal", v, [jd, dt, lat, lon], a, b, tol=1e-11 + 8 * 2**-52 * (1 + abs(0.9856 * (jd - 2451545)))
+                            * np.pi / 180 + 8 * 2**-52 / max(float(mp.cos(o[1])), 1e-16)))
     bad = [float("nan"), float("inf"), -float("inf")]
     for function, args, names, limits in [
         ("equation_of_time", [2451545.0], ["jd_tt"], [2086294.0]),
-        ("sun_hour_angle", [2451545.0, 0.0, 0.0], ["jd_ut1", "delta_t", "longitude"], [2086294.0, 1000001.0, None]),
-        ("sun_horizontal", [2451545.0, 0.0, 0.0, 0.0], ["jd_ut1", "delta_t", "latitude", "longitude"], [2086294.0, 1000001.0, 1.6, None]),
+        ("sun_hour_angle", [2451545.0, 0.0, 0.0], ["jd_ut1", "delta_t", "longitude"],
+         [2086294.0, 1000001.0, None]),
+        ("sun_horizontal", [2451545.0, 0.0, 0.0, 0.0], 
+         ["jd_ut1", "delta_t", "latitude", "longitude"], [2086294.0, 1000001.0, 1.6, None]),
     ]:
         for i, (name, limit) in enumerate(zip(names, limits, strict=True)):
             for value in [*bad, *([] if limit is None else [limit])]:
@@ -106,14 +116,16 @@ def main():
                 a[i] = value
                 rows.append(row(function, "value", a, error=f"InvalidInput:{name}"))
         if len(args) > 1:
-            rows.append(row(function, "value", [2816795.0, 1.0, *args[2:]], error="InvalidInput:jd_tt"))
+            rows.append(row(function, "value", [2816795.0, 1.0, *args[2:]],
+                            error="InvalidInput:jd_tt"))
     header = (f"# generator: tools/oracle/gen_sun_local.py 1.0; python {sys.version.split()[0]}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"
-              "# O: mpmath 40 digits; S: GAST - alpha - mean sidereal angle relation; X: float64 mirror\n"
-              "# C9: E 2e-11 rad; Sun/frame composition 4e-11 rad; |y-o| <= tol; tau wraps differences\n"
-              "# X: |y-x| <= tol + |x-o|; o_dec: 30 digits; invalid inputs name the first argument\n"
+              "# O: mpmath 40 digits; S: GAST - alpha - mean sidereal angle; X: float64 mirror\n"
+              "# C9: E 2e-11 rad; Sun 1e-11 + frame conditioning + sidereal rounding; |y-o| <= tol\n"
+              "# X: |y-x| <= tol + |x-o|; o_dec: 30 digits; errors name first bad argument\n"
               "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\to_dec\ttol\tperiod\tx\n")
-    (ROOT / "tests/data/sun_local.tsv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
+    (ROOT / "tests/data/sun_local.tsv").write_text(
+        header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
