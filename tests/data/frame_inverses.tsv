@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_frame_inverses.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# rows: 193; route O: mpmath at 40 digits; route S: inverse checked by forward formulas; route X: numpy float64 rotation
-# C9 frame bound: 1e-14 rad + 8 eps / cos(latitude-type output); angles reduced modulo tau
+# rows: 193; route O: mpmath at 40 digits; route S: forward formula round trip; route X: numpy float64 rotation
+# C9: 1e-14 rad + 8 eps / cos(latitude-type output); periodic angles reduced modulo tau
 # columns: function a1 a2 a3 variant o tol period x error; error: - or InvalidInput:<name>
 function	a1	a2	a3	variant	o	tol	period	x	error
 equatorial_to_ecliptic	0.0	0.0	0.0	longitude	0.0	1.177635683940025e-14	tau	0.0	-

@@ -173,12 +173,20 @@ def main() -> None:
     date = parser.parse_args().date
     _make_rows()
     header = [
-        f"# generator: tools/oracle/gen_frame_inverses.py {VERSION}; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-        f"# rows: {len(ROWS)}; route O: mpmath at 40 digits; route S: forward formula round trip; "
-        "route X: numpy float64 rotation",
-        "# C9: 1e-14 rad + 8 eps / cos(latitude-type output); periodic angles reduced modulo tau",
-        "# columns: function a1 a2 a3 variant o tol period x error; error: - or InvalidInput:<name>",
+        (
+            f"# generator: tools/oracle/gen_frame_inverses.py {VERSION}; python "
+            f"{platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; date {date}"
+        ),
+        (
+            f"# rows: {len(ROWS)}; route O: mpmath at 40 digits; route S: forward formula "
+            "round trip; route X: numpy float64 rotation"
+        ),
+        ("# C9: 1e-14 rad + 8 eps / cos(latitude-type output); periodic angles reduced modulo tau"),
+        (
+            "# columns: function a1 a2 a3 variant o tol period x error; "
+            "error: - or InvalidInput:<name>"
+        ),
         "function\ta1\ta2\ta3\tvariant\to\ttol\tperiod\tx\terror",
     ]
     OUT.parent.mkdir(parents=True, exist_ok=True)
