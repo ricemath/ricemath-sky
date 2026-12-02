@@ -30,17 +30,16 @@ func opt(s string) *float64 {
 
 func diff(y, o float64, period string) float64 {
 	d := y - o
-	if period != "tau" {
-		return d
+	if period == "tau" {
+		d = math.Mod(d, 2*math.Pi)
+		if d < 0 {
+			d += 2 * math.Pi
+		}
+		if d > math.Pi {
+			d -= 2 * math.Pi
+		}
 	}
-	r := math.Mod(d, 2*math.Pi)
-	if r < 0 {
-		r += 2 * math.Pi
-	}
-	if r > math.Pi {
-		return r - 2*math.Pi
-	}
-	return r
+	return d
 }
 func within(err, bound float64) bool { return err <= bound }
 func finish(t interface{ Errorf(string, ...any) }, failures []string) {
@@ -51,10 +50,9 @@ func finish(t interface{ Errorf(string, ...any) }, failures []string) {
 
 func args(table *fixture.Table, row []string) []float64 {
 	var a []float64
-	for i := 1; i <= 7; i++ {
-		c := table.Col(fmt.Sprintf("a%d", i))
-		if c >= 0 && row[c] != "-" {
-			a = append(a, num(row[c]))
+	for _, c := range strings.Fields("a1 a2 a3 a4 a5 a6 a7") {
+		if field := row[table.Col(c)]; field != "-" {
+			a = append(a, num(field))
 		}
 	}
 	return a
