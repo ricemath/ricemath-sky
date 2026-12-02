@@ -134,12 +134,10 @@ func PrecessEquatorial(rightAscension float64, declination float64, jdTtFrom flo
 	z := (float64((float64(0.018_203*t)+(1.094_68+float64(0.000_066*t0)))*t) + base) * t * arcsec
 	thetaBase := float64((float64(-0.000_217*t0)-0.853_30)*t0) + 2_004.310_9
 	theta := (float64((float64(-0.041_833*t)-(0.426_65+float64(0.000_217*t0)))*t) + thetaBase) * t * arcsec
-	sd, cd := math.Sin(declination), math.Cos(declination)
+	sd, cd, st, ct, sz, cz := math.Sin(declination), math.Cos(declination), math.Sin(theta), math.Cos(theta), math.Sin(z), math.Cos(z)
 	a := rightAscension + zeta
 	x1, y1, z1 := cd*math.Cos(a), cd*math.Sin(a), sd
-	st, ct := math.Sin(theta), math.Cos(theta)
 	x2, z2 := float64(ct*x1)-float64(st*z1), float64(st*x1)+float64(ct*z1)
-	sz, cz := math.Sin(z), math.Cos(z)
 	x3, y3 := float64(cz*x2)-float64(sz*y1), float64(sz*x2)+float64(cz*y1)
 	return Equatorial{RightAscension: wrapTau(math.Atan2(y3, x3)), Declination: math.Atan2(z2, math.Hypot(x3, y3))}, nil
 }
