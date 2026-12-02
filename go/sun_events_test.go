@@ -105,7 +105,7 @@ func TestNextSolarLongitudeAfterStartAndAtTarget(t *testing.T) {
 	_, err := NextSolarLongitude(J2000-JDSpan, 0)
 	checkPort(t, err == nil, err)
 	_, err = NextSolarLongitude(J2000+JDSpan, 0)
-	checkPort(t, errorMatches(err, "InvalidInput:"+"jd_tt"), err)
+	checkPort(t, errorMatches(err, "InvalidInput:jd_tt"), err)
 }
 
 func solarTestDay(month uint32, day, latitude float64) (float64, float64, float64) {
@@ -120,15 +120,13 @@ func TestNewTwilightJuneSolsticeDawnBeforeDusk(t *testing.T) {
 	civil := must(NewTwilight(start, dt, lat, 0, TwilightCivil))
 	sun := must(SunRiseSet(start, dt, lat, 0))
 	order := []*float64{nautical.Rise, civil.Rise, sun.Rise, sun.Transit, sun.Set, civil.Set}
-	var previous *float64
 	for i, event := range order {
 		if event == nil {
 			t.Fatalf("missing event %d", i)
 		}
-		if previous != nil {
-			checkPort(t, *previous < *event, i, *event)
+		if i > 0 {
+			checkPort(t, *order[i-1] < *event, i, *event)
 		}
-		previous = event
 	}
 	if astronomical.Rise != nil {
 		checkPort(t, *astronomical.Rise < *nautical.Rise, astronomical)
@@ -239,9 +237,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 func TestNewTwilightNextSolarLongitudeEquinoxSolsticeInvalidInputs(t *testing.T) {
 	for _, kind := range []Twilight{-1, 3} {
 		_, err := NewTwilight(J2000, 0, 0, 0, kind)
-		checkPort(t, errorMatches(err, "InvalidInput:"+"kind"), err)
+		checkPort(t, errorMatches(err, "InvalidInput:kind"), err)
 		_, err = NewTwilight(math.NaN(), 0, 0, 0, kind)
-		checkPort(t, errorMatches(err, "InvalidInput:"+"jd_ut1_start"), err)
+		checkPort(t, errorMatches(err, "InvalidInput:jd_ut1_start"), err)
 	}
 	for _, tc := range []struct {
 		jd, lon float64
