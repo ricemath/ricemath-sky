@@ -55,3 +55,16 @@ func TestMoonIlluminationMoonQuarterMoonApsisMoonNodeLunarEclipseSolarEclipseRep
 		})
 	}
 }
+
+func TestSolarEclipseKnown(t *testing.T) {
+	for day, kind := range map[float64]SolarEclipseKind{
+		2457986.5: SolarEclipseKindTotal,
+		2458666.5: SolarEclipseKindTotal,
+		2459021.5: SolarEclipseKindAnnular,
+		2460231.5: SolarEclipseKindAnnular,
+		2460408.5: SolarEclipseKindTotal,
+	} {
+		e := must(NextSolarEclipse(day - 20))
+		checkPort(t, e.JdTt >= day && e.JdTt < day+1 && e.Kind == kind, day, e)
+	}
+}
