@@ -22,31 +22,31 @@ const arcsec = math.Pi / 648000.0
 func centuries(jd float64) float64 { return (jd - J2000) / DaysPerJulianCentury }
 
 // MeanObliquity uses the IAU 1980 cubic (84381.448 - 46.8150 T - 0.00059 T² + 0.001813 T³) arcseconds, returned in radians.
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: jd_tt (finite, within JDSpan of J2000).
-func MeanObliquity(jd_tt float64) (float64, error) {
-	if err := checkJd("jd_tt", jd_tt); err != nil {
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: jdTt (finite, within JDSpan of J2000).
+func MeanObliquity(jdTt float64) (float64, error) {
+	if err := checkJd("jd_tt", jdTt); err != nil {
 		return 0, err
 	}
-	t := centuries(jd_tt)
-	arcsec := ((0.001_813*t-0.000_59)*t-46.815_0)*t + 84_381.448
-	return arcsec * arcsec, nil
+	t := centuries(jdTt)
+	obliquityArcsec := float64((float64((float64(0.001_813*t)-0.000_59)*t)-46.815_0)*t) + 84_381.448
+	return obliquityArcsec * arcsec, nil
 }
 
 // NewNutation uses the four-term sine/cosine nutation series in radians (Omega, solar and lunar mean longitudes).
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: jd_tt (finite, within JDSpan of J2000).
-func NewNutation(jd_tt float64) (Nutation, error) {
-	if err := checkJd("jd_tt", jd_tt); err != nil {
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: jdTt (finite, within JDSpan of J2000).
+func NewNutation(jdTt float64) (Nutation, error) {
+	if err := checkJd("jd_tt", jdTt); err != nil {
 		return Nutation{}, err
 	}
-	t := centuries(jd_tt)
-	omega := degToRad(((t/450_000.0+0.002_070_8)*t-1_934.136_261)*t + 125.044_52)
-	sun := degToRad(36_000.769_8*t + 280.466_5)
-	moon := degToRad(481_267.881_3*t + 218.316_5)
+	t := centuries(jdTt)
+	omega := degToRad(float64((float64((t/450_000.0+0.002_070_8)*t)-1_934.136_261)*t) + 125.044_52)
+	sun := degToRad(float64(36_000.769_8*t) + 280.466_5)
+	moon := degToRad(float64(481_267.881_3*t) + 218.316_5)
 	s := math.Sin
 	c := math.Cos
 	dpsi :=
 		-17.20*s(omega) - 1.32*s(2.0*sun) - 0.23*s(2.0*moon) + 0.21*s(2.0*omega)
-	deps := 9.20*c(omega) + 0.57*c(2.0*sun) + 0.10*c(2.0*moon) - 0.09*c(2.0*omega)
+	deps := float64(9.20*c(omega)) + float64(0.57*c(2.0*sun)) + float64(0.10*c(2.0*moon)) - float64(0.09*c(2.0*omega))
 	return Nutation{
 		Longitude: dpsi * arcsec,
 		Obliquity: deps * arcsec,
@@ -72,8 +72,8 @@ func EclipticToEquatorial(longitude float64,
 	sb, cb := math.Sin(latitude), math.Cos(latitude)
 	se, ce := math.Sin(obliquity), math.Cos(obliquity)
 	x := cb * cl
-	y := cb*sl*ce - sb*se
-	z := sb*ce + cb*se*sl
+	y := float64(cb*sl*ce) - float64(sb*se)
+	z := float64(sb*ce) + float64(cb*se*sl)
 	return Equatorial{
 		RightAscension: wrapTau(math.Atan2(y, x)),
 		Declination:    math.Atan2(z, math.Hypot(x, y)),
@@ -81,12 +81,12 @@ func EclipticToEquatorial(longitude float64,
 }
 
 // EquatorialToEcliptic uses the inverse x-axis unit-vector rotation by obliquity; atan2 gives longitude and latitude in radians.
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: right_ascension (finite), declination (finite, [-pi/2, pi/2]), obliquity (finite, [-pi/2, pi/2]).
-func EquatorialToEcliptic(right_ascension float64,
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), obliquity (finite, [-pi/2, pi/2]).
+func EquatorialToEcliptic(rightAscension float64,
 	declination float64,
 	obliquity float64,
 ) (Ecliptic, error) {
-	if err := checkFinite("right_ascension", right_ascension); err != nil {
+	if err := checkFinite("right_ascension", rightAscension); err != nil {
 		return Ecliptic{}, err
 	}
 	if err := checkLatitude("declination", declination); err != nil {
@@ -95,12 +95,12 @@ func EquatorialToEcliptic(right_ascension float64,
 	if err := checkLatitude("obliquity", obliquity); err != nil {
 		return Ecliptic{}, err
 	}
-	sa, ca := math.Sin(right_ascension), math.Cos(right_ascension)
+	sa, ca := math.Sin(rightAscension), math.Cos(rightAscension)
 	sd, cd := math.Sin(declination), math.Cos(declination)
 	se, ce := math.Sin(obliquity), math.Cos(obliquity)
 	x := cd * ca
-	y := cd*sa*ce + sd*se
-	z := sd*ce - cd*sa*se
+	y := float64(cd*sa*ce) + float64(sd*se)
+	z := float64(sd*ce) - float64(cd*sa*se)
 	return Ecliptic{
 		Longitude: wrapTau(math.Atan2(y, x)),
 		Latitude:  math.Atan2(z, math.Hypot(x, y)),
@@ -108,12 +108,12 @@ func EquatorialToEcliptic(right_ascension float64,
 }
 
 // EquatorialToHorizontal uses the local unit-vector rotation; atan2 gives north-through-east azimuth and altitude in radians.
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: hour_angle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
-func EquatorialToHorizontal(hour_angle float64,
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: hourAngle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
+func EquatorialToHorizontal(hourAngle float64,
 	declination float64,
 	latitude float64,
 ) (Horizontal, error) {
-	if err := checkFinite("hour_angle", hour_angle); err != nil {
+	if err := checkFinite("hour_angle", hourAngle); err != nil {
 		return Horizontal{}, err
 	}
 	if err := checkLatitude("declination", declination); err != nil {
@@ -122,12 +122,12 @@ func EquatorialToHorizontal(hour_angle float64,
 	if err := checkLatitude("latitude", latitude); err != nil {
 		return Horizontal{}, err
 	}
-	sh, ch := math.Sin(hour_angle), math.Cos(hour_angle)
+	sh, ch := math.Sin(hourAngle), math.Cos(hourAngle)
 	sd, cd := math.Sin(declination), math.Cos(declination)
 	sp, cp := math.Sin(latitude), math.Cos(latitude)
-	x := sd*cp - cd*sp*ch
+	x := float64(sd*cp) - float64(cd*sp*ch)
 	y := -cd * sh
-	z := sp*sd + cp*cd*ch
+	z := float64(sp*sd) + float64(cp*cd*ch)
 	return Horizontal{
 		Azimuth:  wrapTau(math.Atan2(y, x)),
 		Altitude: math.Atan2(z, math.Hypot(x, y)),
@@ -150,22 +150,22 @@ func HorizontalToEquatorial(azimuth float64,
 		return HourAngleDeclination{}, err
 	}
 	sa, ca := math.Sin(azimuth), math.Cos(azimuth)
-	sh, sp_alt := math.Sin(altitude), math.Cos(altitude)
+	sh, spAlt := math.Sin(altitude), math.Cos(altitude)
 	sp, cp := math.Sin(latitude), math.Cos(latitude)
-	x := sp_alt * ca
-	y := sp_alt * sa
-	sd := cp*x + sp*sh
-	ch_dec := -sp*x + cp*sh
+	x := spAlt * ca
+	y := spAlt * sa
+	sd := float64(cp*x) + float64(sp*sh)
+	chDec := float64(-sp*x) + float64(cp*sh)
 	return HourAngleDeclination{
-		HourAngle:   wrapTau(math.Atan2(-y, ch_dec)),
-		Declination: math.Atan2(sd, math.Hypot(y, ch_dec)),
+		HourAngle:   wrapTau(math.Atan2(-y, chDec)),
+		Declination: math.Atan2(sd, math.Hypot(y, chDec)),
 	}, nil
 }
 
 // ParallacticAngle uses the atan2(sin H cos p, sin p cos d - cos p sin d cos H), radians.
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: hour_angle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
-func ParallacticAngle(hour_angle float64, declination float64, latitude float64) (float64, error) {
-	if err := checkFinite("hour_angle", hour_angle); err != nil {
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: hourAngle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
+func ParallacticAngle(hourAngle float64, declination float64, latitude float64) (float64, error) {
+	if err := checkFinite("hour_angle", hourAngle); err != nil {
 		return 0, err
 	}
 	if err := checkLatitude("declination", declination); err != nil {
@@ -174,43 +174,42 @@ func ParallacticAngle(hour_angle float64, declination float64, latitude float64)
 	if err := checkLatitude("latitude", latitude); err != nil {
 		return 0, err
 	}
-	sh, ch := math.Sin(hour_angle), math.Cos(hour_angle)
+	sh, ch := math.Sin(hourAngle), math.Cos(hourAngle)
 	sd, cd := math.Sin(declination), math.Cos(declination)
 	sp, cp := math.Sin(latitude), math.Cos(latitude)
-	return math.Atan2(sh*cp, sp*cd-cp*sd*ch), nil
+	return math.Atan2(sh*cp, float64(sp*cd)-float64(cp*sd*ch)), nil
 }
 
 // GreenwichMeanSiderealTime uses the IAU 1982 cubic with whole turns removed from 360 d, radians in [0, 2 pi).
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: jd_ut1 (finite, within JDSpan of J2000).
-func GreenwichMeanSiderealTime(jd_ut1 float64) (float64, error) {
-	if err := checkJd("jd_ut1", jd_ut1); err != nil {
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: jdUt1 (finite, within JDSpan of J2000).
+func GreenwichMeanSiderealTime(jdUt1 float64) (float64, error) {
+	if err := checkJd("jd_ut1", jdUt1); err != nil {
 		return 0, err
 	}
-	d := jd_ut1 - J2000
+	d := jdUt1 - J2000
 	t := d / DaysPerJulianCentury
 	fraction := d - math.Floor(d)
-	theta := (280.460_618_37 + 360.0*fraction) + 0.985_647_366_29*d + t*t*(0.000_387_933-t/38_710_000.0)
+	theta := (280.460_618_37 + float64(360.0*fraction)) + float64(0.985_647_366_29*d) + float64(t*t*(0.000_387_933-t/38_710_000.0))
 	return wrapTau(degToRad(theta)), nil
 }
 
 // GreenwichApparentSiderealTime uses the mean sidereal time plus dpsi cos(eps0 + deps), radians in [0, 2 pi).
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: .
-// InvalidInputError checks jd_ut1, then jd_tt, each finite and within JDSpan of J2000.
-func GreenwichApparentSiderealTime(jd_ut1 float64, jd_tt float64) (float64, error) {
-	mean, err := GreenwichMeanSiderealTime(jd_ut1)
+// InvalidInputError checks jdUt1, then jdTt, each finite and within JDSpan of J2000.
+func GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error) {
+	mean, err := GreenwichMeanSiderealTime(jdUt1)
 	if err != nil {
 		return 0, err
 	}
-	n, err := NewNutation(jd_tt)
+	n, err := NewNutation(jdTt)
 	if err != nil {
 		return 0, err
 	}
-	eps0, err := MeanObliquity(jd_tt)
+	eps0, err := MeanObliquity(jdTt)
 	if err != nil {
 		return 0, err
 	}
 	eps := eps0 + n.Obliquity
-	return wrapTau(mean + n.Longitude*math.Cos(eps)), nil
+	return wrapTau(mean + float64(n.Longitude*math.Cos(eps))), nil
 }
 
 // AngularSeparation uses the Vincenty atan2 of cross-product norm and dot product, radians in [0, pi].
@@ -232,44 +231,44 @@ func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (fl
 	s1, c1 := math.Sin(dec1), math.Cos(dec1)
 	s2, c2 := math.Sin(dec2), math.Cos(dec2)
 	sa, ca := math.Sin(da), math.Cos(da)
-	num := math.Hypot(c2*sa, c1*s2-s1*c2*ca)
-	return math.Atan2(num, s1*s2+c1*c2*ca), nil
+	num := math.Hypot(c2*sa, float64(c1*s2)-float64(s1*c2*ca))
+	return math.Atan2(num, float64(s1*s2)+float64(c1*c2*ca)), nil
 }
 
 // PrecessEquatorial uses the IAU 1976 cubic precession angles and three unit-vector rotations, radians.
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: right_ascension (finite), declination (finite, [-pi/2, pi/2]), jd_tt_from (finite, within JDSpan of J2000), jd_tt_to (finite, within JDSpan of J2000).
-func PrecessEquatorial(right_ascension float64,
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), jdTtFrom (finite, within JDSpan of J2000), jdTtTo (finite, within JDSpan of J2000).
+func PrecessEquatorial(rightAscension float64,
 	declination float64,
-	jd_tt_from float64,
-	jd_tt_to float64,
+	jdTtFrom float64,
+	jdTtTo float64,
 ) (Equatorial, error) {
-	if err := checkFinite("right_ascension", right_ascension); err != nil {
+	if err := checkFinite("right_ascension", rightAscension); err != nil {
 		return Equatorial{}, err
 	}
 	if err := checkLatitude("declination", declination); err != nil {
 		return Equatorial{}, err
 	}
-	if err := checkJd("jd_tt_from", jd_tt_from); err != nil {
+	if err := checkJd("jd_tt_from", jdTtFrom); err != nil {
 		return Equatorial{}, err
 	}
-	if err := checkJd("jd_tt_to", jd_tt_to); err != nil {
+	if err := checkJd("jd_tt_to", jdTtTo); err != nil {
 		return Equatorial{}, err
 	}
-	t0 := centuries(jd_tt_from)
-	t := centuries(jd_tt_to) - t0
-	base := (-0.000_139*t0+1.396_56)*t0 + 2_306.218_1
-	zeta := (((0.017_998*t + (0.301_88 - 0.000_344*t0)) * t) + base) * t * arcsec
-	z := (((0.018_203*t + (1.094_68 + 0.000_066*t0)) * t) + base) * t * arcsec
-	theta_base := (-0.000_217*t0-0.853_30)*t0 + 2_004.310_9
-	theta := (((-0.041_833*t - (0.426_65 + 0.000_217*t0)) * t) + theta_base) * t * arcsec
+	t0 := centuries(jdTtFrom)
+	t := centuries(jdTtTo) - t0
+	base := float64((float64(-0.000_139*t0)+1.396_56)*t0) + 2_306.218_1
+	zeta := (float64((float64(0.017_998*t)+(0.301_88-float64(0.000_344*t0)))*t) + base) * t * arcsec
+	z := (float64((float64(0.018_203*t)+(1.094_68+float64(0.000_066*t0)))*t) + base) * t * arcsec
+	thetaBase := float64((float64(-0.000_217*t0)-0.853_30)*t0) + 2_004.310_9
+	theta := (float64((float64(-0.041_833*t)-(0.426_65+float64(0.000_217*t0)))*t) + thetaBase) * t * arcsec
 	sd, cd := math.Sin(declination), math.Cos(declination)
-	a := right_ascension + zeta
+	a := rightAscension + zeta
 	x1, y1, z1 := cd*math.Cos(a), cd*math.Sin(a), sd
 	st, ct := math.Sin(theta), math.Cos(theta)
-	x2, z2 := ct*x1-st*z1, st*x1+ct*z1
+	x2, z2 := float64(ct*x1)-float64(st*z1), float64(st*x1)+float64(ct*z1)
 	sz, cz := math.Sin(z), math.Cos(z)
-	x3 := cz*x2 - sz*y1
-	y3 := sz*x2 + cz*y1
+	x3 := float64(cz*x2) - float64(sz*y1)
+	y3 := float64(sz*x2) + float64(cz*y1)
 	return Equatorial{
 		RightAscension: wrapTau(math.Atan2(y3, x3)),
 		Declination:    math.Atan2(z2, math.Hypot(x3, y3)),
@@ -277,9 +276,9 @@ func PrecessEquatorial(right_ascension float64,
 }
 
 // EquatorialToGalactic uses the IAU 1958 unit-vector rotation with pole (192.85948, 27.12825) degrees and NCP longitude 122.93192 degrees, returned in radians.
-// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: right_ascension (finite), declination (finite, [-pi/2, pi/2]).
-func EquatorialToGalactic(right_ascension float64, declination float64) (Galactic, error) {
-	if err := checkFinite("right_ascension", right_ascension); err != nil {
+// Inputs are radians except TT/UT1 Julian days. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]).
+func EquatorialToGalactic(rightAscension float64, declination float64) (Galactic, error) {
+	if err := checkFinite("right_ascension", rightAscension); err != nil {
 		return Galactic{}, err
 	}
 	if err := checkLatitude("declination", declination); err != nil {
@@ -288,11 +287,11 @@ func EquatorialToGalactic(right_ascension float64, declination float64) (Galacti
 	ap := degToRad(192.859_48)
 	dp := degToRad(27.128_25)
 	sd, cd := math.Sin(declination), math.Cos(declination)
-	da := right_ascension - ap
+	da := rightAscension - ap
 	x1, y1, z1 := cd*math.Cos(da), cd*math.Sin(da), sd
 	sp, cp := math.Sin(dp), math.Cos(dp)
-	x2 := x1*sp - z1*cp
-	z2 := x1*cp + z1*sp
+	x2 := float64(x1*sp) - float64(z1*cp)
+	z2 := float64(x1*cp) + float64(z1*sp)
 	return Galactic{
 		Longitude: wrapTau(degToRad(122.931_92) - math.Atan2(y1, -x2)),
 		Latitude:  math.Atan2(z2, math.Hypot(x2, y1)),
@@ -314,11 +313,11 @@ func GalacticToEquatorial(longitude float64, latitude float64) (Equatorial, erro
 	sb, cb := math.Sin(latitude), math.Cos(latitude)
 	x2, y2, z2 := -cb*math.Cos(phi), cb*math.Sin(phi), sb
 	sp, cp := math.Sin(dp), math.Cos(dp)
-	x1 := x2*sp + z2*cp
-	z1 := z2*sp - x2*cp
+	x1 := float64(x2*sp) + float64(z2*cp)
+	z1 := float64(z2*sp) - float64(x2*cp)
 	sa, ca := math.Sin(ap), math.Cos(ap)
-	x := x1*ca - y2*sa
-	y := x1*sa + y2*ca
+	x := float64(x1*ca) - float64(y2*sa)
+	y := float64(x1*sa) + float64(y2*ca)
 	return Equatorial{
 		RightAscension: wrapTau(math.Atan2(y, x)),
 		Declination:    math.Atan2(z1, math.Hypot(x, y)),
