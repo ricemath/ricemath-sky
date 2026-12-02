@@ -6,18 +6,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: 0 success; else kind + 256 * (position + 1) of the argument, or kind alone.
+/* Codes: 0 success; else kind + 256 * (argument position + 1), or kind alone.
  * Kinds: 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic,
- * 6 unknown_error. Decode with rm_sky_error_kind / rm_sky_error_kind_name.
- * Outputs are written only on code 0. Null output/callback pointers are errors;
- * null detail is allowed, never a null pointer error. Other pointers must be valid,
- * aligned; each call uses its own detail, separate from every other argument.
- * Units: radians (RA, azimuth, sidereal time [0, 2*pi); latitudes [-pi/2, pi/2]);
- * Julian days with scale in name; delta T seconds; Moon/observer km; Sun au;
- * height_m metres; rho equatorial radii; pressure hPa; temperature degrees C.
- * Absent events: has_* = 0 and NaN. Callbacks run on the calling thread with ctx
- * unchanged; nonzero returns give code 1281. Calls have no state and may run
- * concurrently on any thread. Returned strings are static and must not be freed.
+ * 6 unknown_error; decode with rm_sky_error_kind and rm_sky_error_kind_name.
+ * Outputs written only on code 0. Null output/callback pointers are errors;
+ * null detail is allowed, never a null pointer error. Pointers must be valid and
+ * aligned; each concurrent call uses its own detail, separate from other arguments.
+ * Units: radians (RA/azimuth/sidereal [0, 2*pi), latitudes [-pi/2, pi/2]); Julian
+ * days with scale in name; delta T seconds; Moon/observer km; Sun au; height_m
+ * metres; rho equatorial radii; pressure hPa; temperature degrees C.
+ * Absent events: has_* = 0 and NaN. Callbacks: calling thread, ctx unchanged,
+ * nonzero return gives 1281. No state; concurrent calls on any thread allowed.
+ * Returned strings are static; do not free.
  */
 #define RM_SKY_OK 0
 #define RM_SKY_INVALID_INPUT 1
