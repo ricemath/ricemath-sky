@@ -49,11 +49,8 @@ func calendarCall(c []string) (float64, uint32, error) {
 	case "gregorian_easter":
 		m, d, e := GregorianEaster(intArg(num(c[1])))
 		return float64(m), d, e
-	case "jd_from_unix":
-		v, e := JdFromUnix(num(c[1]))
-		return v, 0, e
 	default:
-		v, e := UnixFromJd(num(c[1]))
+		v, e := map[string]func(float64) (float64, error){"jd_from_unix": JdFromUnix, "unix_from_jd": UnixFromJd}[c[0]](num(c[1]))
 		return v, 0, e
 	}
 }
