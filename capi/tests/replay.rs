@@ -168,7 +168,13 @@ where
     T::Err: core::fmt::Debug,
 {
     // Match common::int/uint: fixture integers have decimal float spelling.
-    text.parse::<f64>().unwrap().to_string().parse().unwrap()
+    let value = text
+        .parse::<f64>()
+        .unwrap_or_else(|e| panic!("bad argument {text}: {e}"));
+    value
+        .to_string()
+        .parse()
+        .unwrap_or_else(|e| panic!("bad typed argument {text}: {e:?}"))
 }
 
 #[derive(Debug)]
@@ -182,7 +188,7 @@ impl Row<'_> {
     fn check<C: Fields + Marker, R: Fields>(
         &self,
         inputs: &[&str],
-        core: Result<R, ricemath_sky::Error>,
+        result: Result<R, ricemath_sky::Error>,
         call: impl Fn(&mut C, *mut RmSkyErrorDetail) -> i32,
     ) -> Vec<&'static str> {
         let mut differences = Vec::new();
@@ -190,7 +196,7 @@ impl Row<'_> {
         let marker = out.fields();
         let mut detail = dirty_detail();
         let code = call(&mut out, &raw mut detail);
-        match core {
+        match result {
             Ok(value) => {
                 if self.error != "-" {
                     differences.push("expected fixture error");
@@ -233,12 +239,64 @@ impl Row<'_> {
             }
         }
         if let Some(name) = self.error.strip_prefix("InvalidInput:") {
-            let position = inputs.iter().position(|input| *input == name).unwrap();
-            if code != 1 + 256 * (i32::try_from(position).unwrap() + 1) {
+            let expected = inputs
+                .iter()
+                .position(|input| *input == name)
+                .and_then(|k| i32::try_from(k).ok())
+                .map(|k| 1 + 256 * (k + 1));
+            if expected != Some(code) {
                 differences.push("fixture input position");
             }
         }
         differences
+    }
+}
+
+fn replay_row(row: &Row<'_>) -> (Vec<&'static str>, (usize, usize)) {
+    // The table binds argument names once for core, C, and error positions.
+    macro_rules! replay {
+        ($($module:ident :: $function:ident, $c:ident, $out:ty, ($($arg:ident: $ty:ty),*), $rows:literal, $errors:literal;)+) => {{
+            match row.function {
+                $(stringify!($function) => {
+                    let mut values = row.args.iter();
+                    $(let $arg: $ty = argument(values.next().unwrap_or_else(|| panic!("missing argument")));)*
+                    assert!(values.next().is_none());
+                    let inputs = [$(stringify!($arg)),*];
+                    let result = $module::$function($($arg),*);
+                    let differences = row.check::<$out, _>(&inputs, result, |out, detail| {
+                        // SAFETY: out and detail are separate aligned, writable locals; detail may be null.
+                        unsafe { $c($($arg),*, out, detail) }
+                    });
+                    (differences, ($rows, $errors))
+                },)+
+                other => panic!("unexpected non-event function {other}"),
+            }
+        }};
+    }
+    replay! {
+        time::julian_day, rm_sky_julian_day, f64, (year: i32, month: u32, day: f64), 68, 10;
+        time::calendar_date, rm_sky_calendar_date, RmSkyCalendarDateValues, (jd: f64), 303, 12;
+        time::delta_t, rm_sky_delta_t, f64, (year: f64), 32, 4;
+        time::tt_from_ut1, rm_sky_tt_from_ut1, f64, (jd_ut1: f64, delta_t: f64), 10, 4;
+        time::ut1_from_tt, rm_sky_ut1_from_tt, f64, (jd_tt: f64, delta_t: f64), 10, 4;
+        frames::mean_obliquity, rm_sky_mean_obliquity, f64, (jd_tt: f64), 32, 4;
+        frames::nutation, rm_sky_nutation, RmSkyNutationValues, (jd_tt: f64), 64, 8;
+        frames::ecliptic_to_equatorial, rm_sky_ecliptic_to_equatorial, RmSkyEquatorial, (longitude: f64, latitude: f64, obliquity: f64), 332, 12;
+        frames::equatorial_to_horizontal, rm_sky_equatorial_to_horizontal, RmSkyHorizontal, (hour_angle: f64, declination: f64, latitude: f64), 564, 12;
+        frames::greenwich_mean_sidereal_time, rm_sky_greenwich_mean_sidereal_time, f64, (jd_ut1: f64), 42, 4;
+        frames::greenwich_apparent_sidereal_time, rm_sky_greenwich_apparent_sidereal_time, f64, (jd_ut1: f64, jd_tt: f64), 44, 6;
+        frames::angular_separation, rm_sky_angular_separation, f64, (ra1: f64, dec1: f64, ra2: f64, dec2: f64), 33, 4;
+        sun::sun_position, rm_sky_sun_position, RmSkySunPositionValues, (jd_tt: f64), 220, 20;
+        moon::moon_position, rm_sky_moon_position, RmSkyMoonPositionValues, (jd_tt: f64), 308, 28;
+        parallax::geocentric_observer, rm_sky_geocentric_observer, RmSkyObserverPosition, (latitude: f64, height_m: f64), 90, 10;
+        parallax::topocentric_equatorial, rm_sky_topocentric_equatorial, RmSkyEquatorial, (right_ascension: f64, declination: f64, distance_km: f64, latitude: f64, height_m: f64, local_sidereal_time: f64), 254, 14;
+        refraction::refraction_from_apparent, rm_sky_refraction_from_apparent, f64, (altitude: f64, pressure_hpa: f64, temperature_c: f64), 67, 7;
+        refraction::refraction_from_true, rm_sky_refraction_from_true, f64, (altitude: f64, pressure_hpa: f64, temperature_c: f64), 67, 7;
+        illumination::phase_angle, rm_sky_phase_angle, f64, (elongation: f64, sun_distance_km: f64, moon_distance_km: f64), 35, 5;
+        illumination::illuminated_fraction, rm_sky_illuminated_fraction, f64, (phase_angle: f64), 14, 3;
+        illumination::bright_limb_angle, rm_sky_bright_limb_angle, f64, (sun_right_ascension: f64, sun_declination: f64, moon_right_ascension: f64, moon_declination: f64), 24, 4;
+        phases::moon_illumination, rm_sky_moon_illumination, RmSkyMoonIlluminationValues, (jd_tt: f64), 123, 12;
+        phases::next_moon_quarter, rm_sky_next_moon_quarter, RmSkyMoonQuarter, (jd_tt: f64), 64, 8;
     }
 }
 
@@ -272,56 +330,20 @@ fn replay_positions_and_frames() {
         ) {
             continue;
         }
-        // The table binds argument names once for core, C, and error positions.
-        macro_rules! replay {
-            ($($path:path, $c:ident, $out:ty, ($($arg:ident: $ty:ty),*), $rows:literal, $errors:literal;)+) => {{
-                match row.function {
-                    $(name if name == stringify!($c).strip_prefix("rm_sky_").unwrap() => {
-                        let mut values = row.args.iter();
-                        $(let $arg: $ty = argument(values.next().unwrap());)*
-                        assert!(values.next().is_none());
-                        let inputs = [$(stringify!($arg)),*];
-                        let result = $path($($arg),*);
-                        let differences = row.check::<$out, _>(&inputs, result, |out, detail| {
-                            // SAFETY: out and detail are separate aligned, writable locals; detail may be null.
-                            unsafe { $c($($arg),*, out, detail) }
-                        });
-                        let count = counts.entry(row.function).or_insert((0, 0, $rows, $errors));
-                        count.0 += 1;
-                        count.1 += usize::from(row.error != "-");
-                        if !differences.is_empty() {
-                            failures.push(format!("{} variant={} args={:?}: {}", row.function,
-                                row.variant, row.args, differences.join(", ")));
-                        }
-                    },)+
-                    other => panic!("unexpected non-event function {other}"),
-                }
-            }};
-        }
-        replay! {
-            time::julian_day, rm_sky_julian_day, f64, (year: i32, month: u32, day: f64), 68, 10;
-            time::calendar_date, rm_sky_calendar_date, RmSkyCalendarDateValues, (jd: f64), 303, 12;
-            time::delta_t, rm_sky_delta_t, f64, (year: f64), 32, 4;
-            time::tt_from_ut1, rm_sky_tt_from_ut1, f64, (jd_ut1: f64, delta_t: f64), 10, 4;
-            time::ut1_from_tt, rm_sky_ut1_from_tt, f64, (jd_tt: f64, delta_t: f64), 10, 4;
-            frames::mean_obliquity, rm_sky_mean_obliquity, f64, (jd_tt: f64), 32, 4;
-            frames::nutation, rm_sky_nutation, RmSkyNutationValues, (jd_tt: f64), 64, 8;
-            frames::ecliptic_to_equatorial, rm_sky_ecliptic_to_equatorial, RmSkyEquatorial, (longitude: f64, latitude: f64, obliquity: f64), 332, 12;
-            frames::equatorial_to_horizontal, rm_sky_equatorial_to_horizontal, RmSkyHorizontal, (hour_angle: f64, declination: f64, latitude: f64), 564, 12;
-            frames::greenwich_mean_sidereal_time, rm_sky_greenwich_mean_sidereal_time, f64, (jd_ut1: f64), 42, 4;
-            frames::greenwich_apparent_sidereal_time, rm_sky_greenwich_apparent_sidereal_time, f64, (jd_ut1: f64, jd_tt: f64), 44, 6;
-            frames::angular_separation, rm_sky_angular_separation, f64, (ra1: f64, dec1: f64, ra2: f64, dec2: f64), 33, 4;
-            sun::sun_position, rm_sky_sun_position, RmSkySunPositionValues, (jd_tt: f64), 220, 20;
-            moon::moon_position, rm_sky_moon_position, RmSkyMoonPositionValues, (jd_tt: f64), 308, 28;
-            parallax::geocentric_observer, rm_sky_geocentric_observer, RmSkyObserverPosition, (latitude: f64, height_m: f64), 90, 10;
-            parallax::topocentric_equatorial, rm_sky_topocentric_equatorial, RmSkyEquatorial, (right_ascension: f64, declination: f64, distance_km: f64, latitude: f64, height_m: f64, local_sidereal_time: f64), 254, 14;
-            refraction::refraction_from_apparent, rm_sky_refraction_from_apparent, f64, (altitude: f64, pressure_hpa: f64, temperature_c: f64), 67, 7;
-            refraction::refraction_from_true, rm_sky_refraction_from_true, f64, (altitude: f64, pressure_hpa: f64, temperature_c: f64), 67, 7;
-            illumination::phase_angle, rm_sky_phase_angle, f64, (elongation: f64, sun_distance_km: f64, moon_distance_km: f64), 35, 5;
-            illumination::illuminated_fraction, rm_sky_illuminated_fraction, f64, (phase_angle: f64), 14, 3;
-            illumination::bright_limb_angle, rm_sky_bright_limb_angle, f64, (sun_right_ascension: f64, sun_declination: f64, moon_right_ascension: f64, moon_declination: f64), 24, 4;
-            phases::moon_illumination, rm_sky_moon_illumination, RmSkyMoonIlluminationValues, (jd_tt: f64), 123, 12;
-            phases::next_moon_quarter, rm_sky_next_moon_quarter, RmSkyMoonQuarter, (jd_tt: f64), 64, 8;
+        let (differences, (want_rows, want_errors)) = replay_row(&row);
+        let count = counts
+            .entry(row.function)
+            .or_insert((0, 0, want_rows, want_errors));
+        count.0 += 1;
+        count.1 += usize::from(row.error != "-");
+        if !differences.is_empty() {
+            failures.push(format!(
+                "{} variant={} args={:?}: {}",
+                row.function,
+                row.variant,
+                row.args,
+                differences.join(", ")
+            ));
         }
     }
     assert_eq!(counts.len(), 23);
