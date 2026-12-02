@@ -1,8 +1,8 @@
 //! Plain C ABI WebAssembly adapter. One instance is for one thread; a Rust panic is a trap.
 use core::ffi::{CStr, c_char};
 use core::mem::MaybeUninit;
-use ricemath_sky_capi::*;
-use std::cell::RefCell;
+use ricemath_sky_capi::{self as capi, RmSkyErrorDetail};
+use core::cell::RefCell;
 
 /// Invalid dispatch, argument count or integer conversion.
 pub const RM_SKY_WASM_BAD_CALL: i32 = 100;
@@ -60,7 +60,7 @@ macro_rules! invoke {
     ($f:ident, $ty:ty, [$($arg:expr),*], $v:ident => [$($value:expr),+], $out:ident, $detail:ident) => {{
         let mut value = MaybeUninit::<$ty>::uninit();
         // SAFETY: output and detail are separate aligned writable locals.
-        let code = unsafe { $f($($arg),*, value.as_mut_ptr(), $detail) };
+        let code = unsafe { capi::$f($($arg),*, value.as_mut_ptr(), $detail) };
         if code == 0 {
             // SAFETY: a successful C call initializes the entire output value.
             let $v = unsafe { value.assume_init() };
@@ -69,157 +69,86 @@ macro_rules! invoke {
         code
     }};
 }
+macro_rules! handlers {
+    ($($name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+];)+) => {$(
+        fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+            let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
+            invoke!($name, $ty, [$(*$arg),+], $v => [$($value),+], out, detail)
+        }
+    )+};
+}
+handlers! {
+    rm_sky_calendar_date [a] -> capi::RmSkyCalendarDateValues, v => [f64::from(v.year), f64::from(v.month), f64::from(v.day)];
+    rm_sky_delta_t [a] -> f64, v => [v];
+    rm_sky_tt_from_ut1 [a, b] -> f64, v => [v];
+    rm_sky_ut1_from_tt [a, b] -> f64, v => [v];
+    rm_sky_mean_obliquity [a] -> f64, v => [v];
+    rm_sky_nutation [a] -> capi::RmSkyNutationValues, v => [f64::from(v.longitude), f64::from(v.obliquity)];
+    rm_sky_ecliptic_to_equatorial [a, b, c] -> capi::RmSkyEquatorial, v => [f64::from(v.right_ascension), f64::from(v.declination)];
+    rm_sky_equatorial_to_horizontal [a, b, c] -> capi::RmSkyHorizontal, v => [f64::from(v.azimuth), f64::from(v.altitude)];
+    rm_sky_greenwich_mean_sidereal_time [a] -> f64, v => [v];
+    rm_sky_greenwich_apparent_sidereal_time [a, b] -> f64, v => [v];
+    rm_sky_angular_separation [a, b, c, d] -> f64, v => [v];
+    rm_sky_sun_position [a] -> capi::RmSkySunPositionValues, v => [f64::from(v.true_longitude), f64::from(v.apparent_longitude), f64::from(v.distance), f64::from(v.right_ascension), f64::from(v.declination)];
+    rm_sky_moon_position [a] -> capi::RmSkyMoonPositionValues, v => [f64::from(v.longitude), f64::from(v.latitude), f64::from(v.distance), f64::from(v.parallax), f64::from(v.apparent_longitude), f64::from(v.right_ascension), f64::from(v.declination)];
+    rm_sky_geocentric_observer [a, b] -> capi::RmSkyObserverPosition, v => [f64::from(v.rho_sin), f64::from(v.rho_cos)];
+    rm_sky_topocentric_equatorial [a, b, c, d, e, f] -> capi::RmSkyEquatorial, v => [f64::from(v.right_ascension), f64::from(v.declination)];
+    rm_sky_refraction_from_apparent [a, b, c] -> f64, v => [v];
+    rm_sky_refraction_from_true [a, b, c] -> f64, v => [v];
+    rm_sky_phase_angle [a, b, c] -> f64, v => [v];
+    rm_sky_illuminated_fraction [a] -> f64, v => [v];
+    rm_sky_bright_limb_angle [a, b, c, d] -> f64, v => [v];
+    rm_sky_moon_illumination [a] -> capi::RmSkyMoonIlluminationValues, v => [f64::from(v.elongation), f64::from(v.phase_angle), f64::from(v.illuminated_fraction)];
+    rm_sky_next_moon_quarter [a] -> capi::RmSkyMoonQuarter, v => [f64::from(v.quarter), f64::from(v.jd_tt)];
+    rm_sky_sun_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [f64::from(v.rise), f64::from(v.transit), f64::from(v.set), f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
+    rm_sky_moon_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [f64::from(v.rise), f64::from(v.transit), f64::from(v.set), f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
+}
+fn twilight(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [a, b, c, d, k] = args else { return bad_call(detail, "wrong argument count"); };
+    let Ok(k) = k.to_string().parse::<i32>() else { return bad_call(detail, "invalid integer argument"); };
+    invoke!(rm_sky_twilight, capi::RmSkyDayEvents, [*a, *b, *c, *d, k], v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)], out, detail)
+}
+fn julian_day(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [year, month, day] = args else { return bad_call(detail, "wrong argument count"); };
+    let (Ok(year), Ok(month)) = (year.to_string().parse::<i32>(), month.to_string().parse::<u32>()) else { return bad_call(detail, "invalid integer argument"); };
+    invoke!(rm_sky_julian_day, f64, [year, month, *day], v => [v], out, detail)
+}
 /// Dispatches C inputs in header order, returning C status and flattened result fields.
 /// Bad calls return 100; all failures clear `out` and replace `detail`.
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     out.clear();
     *detail = ZERO_DETAIL;
-    macro_rules! scalar { ($f:ident, $($arg:expr),+) => { invoke!($f, f64, [$($arg),+], v => [v], out, detail) }; }
-    macro_rules! fields { ($f:ident, $ty:ty, [$($arg:expr),+], $($field:ident),+) => { invoke!($f, $ty, [$($arg),+], v => [$(f64::from(v.$field)),+], out, detail) }; }
-    match (function, args) {
-        (0, [a]) => fields!(
-            rm_sky_calendar_date,
-            RmSkyCalendarDateValues,
-            [*a],
-            year,
-            month,
-            day
-        ),
-        (1, [a]) => scalar!(rm_sky_delta_t, *a),
-        (2, [a, b]) => scalar!(rm_sky_tt_from_ut1, *a, *b),
-        (3, [a, b]) => scalar!(rm_sky_ut1_from_tt, *a, *b),
-        (4, [a]) => scalar!(rm_sky_mean_obliquity, *a),
-        (5, [a]) => fields!(
-            rm_sky_nutation,
-            RmSkyNutationValues,
-            [*a],
-            longitude,
-            obliquity
-        ),
-        (6, [a, b, c]) => fields!(
-            rm_sky_ecliptic_to_equatorial,
-            RmSkyEquatorial,
-            [*a, *b, *c],
-            right_ascension,
-            declination
-        ),
-        (7, [a, b, c]) => fields!(
-            rm_sky_equatorial_to_horizontal,
-            RmSkyHorizontal,
-            [*a, *b, *c],
-            azimuth,
-            altitude
-        ),
-        (8, [a]) => scalar!(rm_sky_greenwich_mean_sidereal_time, *a),
-        (9, [a, b]) => scalar!(rm_sky_greenwich_apparent_sidereal_time, *a, *b),
-        (10, [a, b, c, d]) => scalar!(rm_sky_angular_separation, *a, *b, *c, *d),
-        (11, [a]) => fields!(
-            rm_sky_sun_position,
-            RmSkySunPositionValues,
-            [*a],
-            true_longitude,
-            apparent_longitude,
-            distance,
-            right_ascension,
-            declination
-        ),
-        (12, [a]) => fields!(
-            rm_sky_moon_position,
-            RmSkyMoonPositionValues,
-            [*a],
-            longitude,
-            latitude,
-            distance,
-            parallax,
-            apparent_longitude,
-            right_ascension,
-            declination
-        ),
-        (13, [a, b]) => fields!(
-            rm_sky_geocentric_observer,
-            RmSkyObserverPosition,
-            [*a, *b],
-            rho_sin,
-            rho_cos
-        ),
-        (14, [a, b, c, d, e, f]) => fields!(
-            rm_sky_topocentric_equatorial,
-            RmSkyEquatorial,
-            [*a, *b, *c, *d, *e, *f],
-            right_ascension,
-            declination
-        ),
-        (15, [a, b, c]) => scalar!(rm_sky_refraction_from_apparent, *a, *b, *c),
-        (16, [a, b, c]) => scalar!(rm_sky_refraction_from_true, *a, *b, *c),
-        (17, [a, b, c]) => scalar!(rm_sky_phase_angle, *a, *b, *c),
-        (18, [a]) => scalar!(rm_sky_illuminated_fraction, *a),
-        (19, [a, b, c, d]) => scalar!(rm_sky_bright_limb_angle, *a, *b, *c, *d),
-        (20, [a]) => fields!(
-            rm_sky_moon_illumination,
-            RmSkyMoonIlluminationValues,
-            [*a],
-            elongation,
-            phase_angle,
-            illuminated_fraction
-        ),
-        (21, [a]) => fields!(
-            rm_sky_next_moon_quarter,
-            RmSkyMoonQuarter,
-            [*a],
-            quarter,
-            jd_tt
-        ),
-        (22, [a, b, c, d]) => fields!(
-            rm_sky_sun_rise_set,
-            RmSkyDayEvents,
-            [*a, *b, *c, *d],
-            rise,
-            transit,
-            set,
-            has_rise,
-            has_transit,
-            has_set
-        ),
-        (23, [a, b, c, d]) => fields!(
-            rm_sky_moon_rise_set,
-            RmSkyDayEvents,
-            [*a, *b, *c, *d],
-            rise,
-            transit,
-            set,
-            has_rise,
-            has_transit,
-            has_set
-        ),
-        (24, [a, b, c, d, k]) => {
-            let Ok(k) = k.to_string().parse::<i32>() else {
-                return bad_call(detail, "invalid integer argument");
-            };
-            fields!(
-                rm_sky_twilight,
-                RmSkyDayEvents,
-                [*a, *b, *c, *d, k],
-                rise,
-                transit,
-                set,
-                has_rise,
-                has_transit,
-                has_set
-            )
-        }
-        (25, [year, month, day]) => {
-            let (Ok(year), Ok(month)) = (
-                year.to_string().parse::<i32>(),
-                month.to_string().parse::<u32>(),
-            ) else {
-                return bad_call(detail, "invalid integer argument");
-            };
-            invoke!(rm_sky_julian_day, f64, [year, month, *day], v => [v], out, detail)
-        }
-        (26, _) => bad_call(detail, "callback not implemented"),
-        (27.., _) => bad_call(detail, "unknown function"),
-        _ => bad_call(detail, "wrong argument count"),
-    }
+    type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
+    const HANDLERS: [Handler; 26] = [
+        rm_sky_calendar_date,
+        rm_sky_delta_t,
+        rm_sky_tt_from_ut1,
+        rm_sky_ut1_from_tt,
+        rm_sky_mean_obliquity,
+        rm_sky_nutation,
+        rm_sky_ecliptic_to_equatorial,
+        rm_sky_equatorial_to_horizontal,
+        rm_sky_greenwich_mean_sidereal_time,
+        rm_sky_greenwich_apparent_sidereal_time,
+        rm_sky_angular_separation,
+        rm_sky_sun_position,
+        rm_sky_moon_position,
+        rm_sky_geocentric_observer,
+        rm_sky_topocentric_equatorial,
+        rm_sky_refraction_from_apparent,
+        rm_sky_refraction_from_true,
+        rm_sky_phase_angle,
+        rm_sky_illuminated_fraction,
+        rm_sky_bright_limb_angle,
+        rm_sky_moon_illumination,
+        rm_sky_next_moon_quarter,
+        rm_sky_sun_rise_set,
+        rm_sky_moon_rise_set,
+        twilight, julian_day,
+    ];
+    if function == 26 { return bad_call(detail, "callback not implemented"); }
+    let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else { return bad_call(detail, "unknown function"); };
+    handler(args, out, detail)
 }
 struct State {
     args: Vec<f64>,
@@ -256,7 +185,7 @@ fn kind_name(code: i32) -> *const c_char {
     if code == RM_SKY_WASM_BAD_CALL {
         c"bad_call".as_ptr()
     } else {
-        rm_sky_error_kind_name(code)
+        capi::rm_sky_error_kind_name(code)
     }
 }
 macro_rules! exports {
@@ -274,8 +203,8 @@ exports! {
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
     rm_sky_wasm_function_count() -> u32, "Returns 27, including the reserved callback function.", 27;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
-    rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including bad_call for 100.", address(kind_name(code));
-    rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(rm_sky_version());
+    rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
+    rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
 }
 
 #[cfg(test)]
@@ -487,7 +416,7 @@ mod tests {
         assert_eq!(unsafe { CStr::from_ptr(kind_name(513)) }, c"invalid_input");
         // SAFETY: the C helper returns a static NUL-terminated version string.
         assert_eq!(
-            unsafe { CStr::from_ptr(rm_sky_version()) }.to_str(),
+            unsafe { CStr::from_ptr(capi::rm_sky_version()) }.to_str(),
             Ok(core_sky::VERSION)
         );
         assert_eq!(rm_sky_wasm_function_count(), 27);
