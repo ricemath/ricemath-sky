@@ -48,20 +48,20 @@ const (
 	// QuarterLastQuarter denotes a longitude difference of 3pi/2 radians.
 	QuarterLastQuarter
 	// LunarEclipseKindPenumbral denotes a disk entering only the penumbra.
-	LunarEclipseKindPenumbral LunarEclipseKind = iota
+	LunarEclipseKindPenumbral LunarEclipseKind = 0
 	// LunarEclipseKindPartial denotes a disk partly inside the umbra.
-	LunarEclipseKindPartial
+	LunarEclipseKindPartial LunarEclipseKind = 1
 	// LunarEclipseKindTotal denotes a disk wholly inside the umbra.
-	LunarEclipseKindTotal
+	LunarEclipseKindTotal LunarEclipseKind = 2
 	// SolarEclipseKindPartial denotes a shadow axis missing Earth while the penumbra touches.
-	SolarEclipseKindPartial SolarEclipseKind = iota
+	SolarEclipseKindPartial SolarEclipseKind = 0
 	// SolarEclipseKindAnnular denotes axis contact with a smaller apparent Moon than Sun.
-	SolarEclipseKindAnnular
+	SolarEclipseKindAnnular SolarEclipseKind = 1
 	// SolarEclipseKindTotal denotes axis contact with a larger apparent Moon than Sun.
-	SolarEclipseKindTotal
-	phaseOffset  = 1.0 / 128.0
-	sunRadiusKm  = 695700.0
-	moonRadiusKm = 1737.4
+	SolarEclipseKindTotal SolarEclipseKind = 2
+	phaseOffset                            = 1.0 / 128.0
+	sunRadiusKm                            = 695700.0
+	moonRadiusKm                           = 1737.4
 )
 
 // String returns the phase name, or Unknown for an unrecognised value; it cannot fail.

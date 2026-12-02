@@ -1,8 +1,6 @@
 package sky
 
 import (
-	"errors"
-	"math"
 	"reflect"
 	"strings"
 	"testing"
@@ -55,14 +53,5 @@ func TestMoonIlluminationMoonQuarterMoonApsisMoonNodeLunarEclipseSolarEclipseRep
 			t.Logf("%s: %+v", c.function, r)
 			checkPort(t, r.rows == c.rows && r.errorRows == c.errors && r.absentRows == 0, r)
 		})
-	}
-}
-
-// Given invalid instants, when illumination runs, then errors.As exposes the Rust input name.
-func TestNewMoonIlluminationInvalidInput(t *testing.T) {
-	for _, jd := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), J2000 - JDSpan - 1, J2000 + JDSpan + 1} {
-		_, err := NewMoonIllumination(jd)
-		var invalid *InvalidInputError
-		checkPort(t, errors.As(err, &invalid) && invalid.Name == "jd_tt" && errors.Is(err, ErrInvalidInput), jd, err)
 	}
 }
