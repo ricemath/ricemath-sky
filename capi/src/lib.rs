@@ -146,9 +146,8 @@ unsafe fn call<R, C: From<R>>(
         return RM_SKY_NULL_POINTER + 256 * (n + 1);
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(r) => r,
-        Err(_) => return RM_SKY_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_SKY_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -302,12 +301,13 @@ pub extern "C" fn rm_sky_error_kind_name(code: i32) -> *const c_char {
 
 const VERSION_LEN: usize = ricemath_sky::VERSION.len() + 1;
 static VERSION_BYTES: [u8; VERSION_LEN] = {
-    let src = ricemath_sky::VERSION.as_bytes();
     let mut a = [0u8; VERSION_LEN];
-    let mut i = 0;
-    while i < src.len() {
-        a[i] = src[i];
-        i += 1;
+    let mut src = ricemath_sky::VERSION.as_bytes();
+    let mut dst: &mut [u8] = &mut a;
+    while let ([s, src_rest @ ..], Some((d, dst_rest))) = (src, dst.split_first_mut()) {
+        *d = *s;
+        src = src_rest;
+        dst = dst_rest;
     }
     a
 };
