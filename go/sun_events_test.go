@@ -120,13 +120,15 @@ func TestNewTwilightJuneSolsticeDawnBeforeDusk(t *testing.T) {
 	civil := must(NewTwilight(start, dt, lat, 0, TwilightCivil))
 	sun := must(SunRiseSet(start, dt, lat, 0))
 	order := []*float64{nautical.Rise, civil.Rise, sun.Rise, sun.Transit, sun.Set, civil.Set}
+	var previous *float64
 	for i, event := range order {
 		if event == nil {
 			t.Fatalf("missing event %d", i)
 		}
-		if i > 0 {
-			checkPort(t, *order[i-1] < *event, i, *event)
+		if previous != nil {
+			checkPort(t, *previous < *event, i, *event)
 		}
+		previous = event
 	}
 	if astronomical.Rise != nil {
 		checkPort(t, *astronomical.Rise < *nautical.Rise, astronomical)
