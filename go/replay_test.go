@@ -224,3 +224,56 @@ func replay4[T any](f func(float64, float64, float64, float64) (T, error)) repla
 		return resultValue(v, out, err)
 	}
 }
+
+type failureCapture struct {
+	message string
+	calls   int
+}
+
+func (c *failureCapture) Errorf(format string, a ...any) {
+	c.calls++
+	c.message = fmt.Sprintf(format, a...)
+}
+
+func TestReplayGuard(t *testing.T) {
+	table, err := fixture.Read("../tests/fixtures/values.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+		r, failures := replayEvents(table, "mean_obliquity", replay1(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
+		capture := &failureCapture{}
+		finish(capture, failures)
+		if r.rows != 32 || len(failures) != 28 || capture.calls != 1 || !strings.HasPrefix(capture.message, "failed rows") {
+			t.Fatalf("mutation not detected: %+v %s", r, capture.message)
+		}
+	}
+	_, failures := replayEvents(table, "missing", nil)
+	if len(failures) != 1 {
+		t.Fatal("missing function accepted")
+	}
+	if intArg(-4713) != -4713 || uintArg(12) != 12 || pick("civil/rise", map[string]float64{"rise": 2}) != 2 || opt("-") != nil || !math.IsNaN(num("nan")) || !within(0, 0) || within(math.NaN(), 1) || diff(.1, 2*math.Pi-.1, "tau") <= 0 {
+		t.Fatal("helper semantics")
+	}
+	for _, c := range []struct {
+		want  string
+		value *float64
+		err   error
+		pass  bool
+	}{
+		{"Absent", nil, nil, true},
+		{"Absent", opt("0"), nil, false},
+		{"NoValue", nil, &NoValueError{"test"}, true},
+		{"InvalidInput:x", nil, &InvalidInputError{"x", "test"}, true},
+		{"InvalidInput:x", nil, &InvalidInputError{"y", "test"}, false},
+		{"-", opt("0"), nil, true},
+		{"-", opt("nan"), nil, false},
+		{"-", opt("1"), nil, false},
+	} {
+		table := &fixture.Table{Columns: strings.Fields("function variant error o tol period x"), Rows: [][]string{{"guard", "-", c.want, "0", "0", "-", "0"}}}
+		_, failures := replayEvents(table, "guard", func(string, []float64) (*float64, error) { return c.value, c.err })
+		if (len(failures) == 0) != c.pass {
+			t.Errorf("guard %+v: %v", c, failures)
+		}
+	}
+}
