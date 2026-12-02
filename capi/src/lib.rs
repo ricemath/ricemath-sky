@@ -371,4 +371,125 @@ mod tests {
         assert_eq!(at, [8; 4]);
         assert_eq!(offset_of!(RmSkyCalendarDateValues, month), 4);
     }
+
+    fn dirty_detail() -> RmSkyErrorDetail {
+        RmSkyErrorDetail { code: -1, set: u32::MAX, expected: 1, found: 2,
+            index: 3, expected_value: 4.0, found_value: 5.0,
+            field: [1; 32], reason: [1; 128] }
+    }
+
+    fn text_eq(bytes: &[c_char], want: &str) {
+        let text: std::vec::Vec<u8> = bytes.iter().map(|b| b.to_ne_bytes()[0]).collect();
+        let end = text.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(core::str::from_utf8(&text[..end]).unwrap(), want);
+        assert!(text[end..].iter().all(|b| *b == 0));
+    }
+
+    fn detail_eq(d: RmSkyErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        text_eq(&d.field, field);
+        text_eq(&d.reason, reason);
+    }
+
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
+        assert_eq!([
+            offset_of!(RmSkyErrorDetail, code), offset_of!(RmSkyErrorDetail, set),
+            offset_of!(RmSkyErrorDetail, expected), offset_of!(RmSkyErrorDetail, found),
+            offset_of!(RmSkyErrorDetail, index), offset_of!(RmSkyErrorDetail, expected_value),
+            offset_of!(RmSkyErrorDetail, found_value), offset_of!(RmSkyErrorDetail, field),
+            offset_of!(RmSkyErrorDetail, reason),
+        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_SKY_DETAIL_EXPECTED, RM_SKY_DETAIL_FOUND, RM_SKY_DETAIL_INDEX,
+            RM_SKY_DETAIL_EXPECTED_VALUE, RM_SKY_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    macro_rules! failed_detail {
+        ($f:ident($($a:expr),*), $code:expr, $field:expr, $reason:expr) => {{
+            let mut out = MARK;
+            let mut d = dirty_detail();
+            // SAFETY: the output and detail are separate aligned, writable locals.
+            let code = unsafe { $f($($a,)* &raw mut out, &raw mut d) };
+            assert_eq!((code, out.to_bits()), ($code, MARK.to_bits()));
+            detail_eq(d, $code, $field, $reason);
+            assert_eq!(go!(MARK, $f($($a),*)), ($code, MARK));
+        }};
+    }
+
+    #[test]
+    fn failed_calls_fill_details_and_preserve_output() {
+        failed_detail!(rm_sky_julian_day(2000, 13, 1.0), 513, "month", "must be in 1 ..= 12");
+        failed_detail!(rm_sky_mean_obliquity(f64::NAN), 257, "jd_tt",
+            "must be finite and within 365250 days of J2000.0");
+        failed_detail!(rm_sky_angular_separation(0.0, 2.0, 0.0, 0.0), 513, "dec1",
+            "must be finite and in [-pi/2, pi/2]");
+        let mut d = dirty_detail();
+        // SAFETY: null output is permitted; detail is aligned and writable.
+        let code = unsafe { rm_sky_mean_obliquity(f64::NAN, core::ptr::null_mut(), &raw mut d) };
+        assert_eq!(code, 516);
+        detail_eq(d, 516, "out", "the pointer is null");
+        assert_eq!(null!(rm_sky_mean_obliquity(f64::NAN)), 516);
+        // SAFETY: output and detail are separate aligned, writable locals.
+        let code = unsafe { rm_sky_mean_obliquity(JD0, &raw mut MARK.clone(), &raw mut d) };
+        assert_eq!(code, 0);
+        detail_eq(d, 0, "", "");
+    }
+
+    #[test]
+    fn faults_preserve_core_names_and_reasons() {
+        let e = Error::InvalidInput { name: "month", reason: "must be in 1 ..= 12" };
+        detail_eq(fault_of(&e, &["year", "month", "day"]).detail(), 513, "month", "must be in 1 ..= 12");
+        detail_eq(fault_of(&e, &["x"]).detail(), 1, "month", "must be in 1 ..= 12");
+        let reason = "the body state must be finite and the declination at most pi/2 in magnitude";
+        detail_eq(fault_of(&Error::NoValue { reason }, &[]).detail(), 2, "", reason);
+        let reason = "no lunar quarter bracketed in ten days";
+        detail_eq(fault_of(&Error::NoConvergence { reason }, &[]).detail(), 3, "", reason);
+    }
+
+    #[test]
+    fn detail_text_truncates_at_utf8_boundaries() {
+        for (text, want) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            text_eq(&d.field, want);
+            text_eq(&d.reason, text);
+        }
+        let long = "a".repeat(126) + "é";
+        let mut buffer = [0; 128];
+        copy_text(&mut buffer, &long);
+        text_eq(&buffer, &"a".repeat(126));
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills_detail_after_unwind() {
+        let mut out = MARK;
+        let mut d = dirty_detail();
+        // SAFETY: output is an aligned, writable local.
+        let result = unsafe { call::<f64, f64>(&raw mut out, &[], || panic!("test panic")) };
+        assert_eq!(finish(result, &raw mut d), 5);
+        detail_eq(d, 5, "", "the library had an internal error");
+        assert_eq!(out, MARK);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_calls_use_their_own_details() {
+        std::thread::scope(|scope| {
+            scope.spawn(|| failed_detail!(rm_sky_julian_day(2000, 13, 1.0), 513, "month", "must be in 1 ..= 12"));
+            scope.spawn(|| failed_detail!(rm_sky_mean_obliquity(f64::NAN), 257, "jd_tt",
+                "must be finite and within 365250 days of J2000.0"));
+            scope.spawn(|| failed_detail!(rm_sky_angular_separation(0.0, 2.0, 0.0, 0.0), 513, "dec1",
+                "must be finite and in [-pi/2, pi/2]"));
+            scope.spawn(|| failed_detail!(rm_sky_delta_t(f64::NAN), 257, "year", "must be finite"));
+        });
+    }
+
 }
