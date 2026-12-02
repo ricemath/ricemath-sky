@@ -3,15 +3,15 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import runpy
+import importlib.util
 import pathlib
 import platform
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
-mp = importlib.import_module("mpmath")
+mp = cast("Any", importlib.import_module("mpmath"))
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
@@ -19,7 +19,13 @@ LOW, HIGH = 2451545 - 365250, 2451545 + 365250
 
 BACKENDS = []
 for floating in (False, True):
-    namespace = runpy.run_path(str(pathlib.Path(__file__).with_name("formulas.py")))
+    spec = importlib.util.spec_from_file_location(
+        "formulas", pathlib.Path(__file__).with_name("formulas.py"))
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    namespace = vars(module)
     q = mp
     if floating:
         for key, value in namespace.copy().items():
@@ -33,7 +39,7 @@ for floating in (False, True):
         elongation_q=namespace["elongation_q"], wrap_pi=namespace["wrap_pi"]))
 
 
-def geometry(t: Any, fm: SimpleNamespace) -> tuple:
+def geometry(t: mp.mpf, fm: SimpleNamespace) -> tuple:
     """Evaluate separation, disk radius, and enlarged shadow radii."""
     m, s, q = fm.moon(t), fm.sun(t), fm.math
     d = m["apparent_longitude"] - s["apparent_longitude"] - q.pi
@@ -45,14 +51,14 @@ def geometry(t: Any, fm: SimpleNamespace) -> tuple:
             q.mpf("1.02") * (par - sd), q.mpf("1.02") * (par + sd))
 
 
-def quarter(start: Any, fm: SimpleNamespace) -> tuple[int, Any]:
+def quarter(start: mp.mpf, fm: SimpleNamespace) -> tuple[int, mp.mpf]:
     """Replay principal-phase day steps and bisection in the selected precision."""
     pi = fm.math.pi
 
     k = int(fm.elongation_q(start) // (pi / 2)) + 1
     target = k * pi / 2
 
-    def residual(t: Any) -> Any:
+    def residual(t: mp.mpf) -> mp.mpf:
         return fm.wrap_pi(fm.elongation_q(t) - target)
 
     a = start
@@ -68,7 +74,7 @@ def quarter(start: Any, fm: SimpleNamespace) -> tuple[int, Any]:
     raise ValueError(msg)
 
 
-def eclipse(start: Any, fm: SimpleNamespace) -> tuple:
+def eclipse(start: mp.mpf, fm: SimpleNamespace) -> tuple:
     """Replay eight full Moons and the finite-difference minimum search."""
     cursor = full = start
     for _ in range(8):
@@ -79,7 +85,7 @@ def eclipse(start: Any, fm: SimpleNamespace) -> tuple:
                 break
         a, b = full - fm.math.mpf("0.25"), full + fm.math.mpf("0.25")
 
-        def difference(t: Any) -> Any:
+        def difference(t: mp.mpf) -> mp.mpf:
             return geometry(t + 2**-7, fm)[0] - geometry(t - 2**-7, fm)[0]
 
         assert difference(a) < 0 < difference(b)
