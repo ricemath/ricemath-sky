@@ -5,11 +5,13 @@
 //! degree in longitude for the years 1900 to 2100. Angles are radians. A longitude or a
 //! right ascension is in `[0, 2 pi)`. The distance is in astronomical units.
 
-use core::f64::consts::PI;
+use core::f64::consts::{PI, TAU};
 
 use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000};
-use crate::error::{Error, check_jd};
-use crate::frames::{ecliptic_to_equatorial, mean_obliquity};
+use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
+use crate::frames::{Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal,
+    greenwich_apparent_sidereal_time, mean_obliquity, nutation};
+use crate::time::tt_from_ut1;
 use crate::math::{deg_to_rad, wrap_tau};
 
 /// The position of the Sun at a TT Julian day (geocentric, equinox of the date).
@@ -103,4 +105,94 @@ pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
         right_ascension: equatorial.right_ascension,
         declination: equatorial.declination,
     })
+}
+
+/// The equation of time, apparent minus mean solar time, radians in `(-pi, pi]`.
+/// Uses `L0 - 0.0057183 degrees - alpha + delta_psi cos(epsilon)` with the
+/// mean longitude polynomial of [`sun_position`] and true frame obliquity.
+///
+/// # Usage
+/// Convert radians to minutes of time by multiplying by `720 / pi`.
+/// The input is TT; this is the crate's short solar model, not an ephemeris.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for non-finite `jd_tt` or outside 365250 days of J2000.0.
+///
+/// # Examples
+/// ```
+/// let e = ricemath_sky::sun::equation_of_time(2_451_545.0).unwrap();
+/// assert!(e.abs() < 0.0745);
+/// ```
+///
+/// # See also
+/// [`sun_hour_angle`] gives local apparent solar time.
+pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
+    let sun = sun_position(jd_tt)?;
+    let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
+    let l0 = deg_to_rad(280.466_46 + 36_000.769_83 * t + 0.000_303_2 * t * t);
+    let n = nutation(jd_tt)?;
+    let eps = mean_obliquity(jd_tt)? + n.obliquity;
+    let e = wrap_tau(l0 - deg_to_rad(0.005_718_3) - sun.right_ascension
+        + n.longitude * libm::cos(eps));
+    Ok(if e > PI { e - TAU } else { e })
+}
+
+/// The Sun's local apparent hour angle, westward in `[0, 2 pi)` radians.
+///
+/// # Usage
+/// Supply UT1, `delta_t = TT - UT1` in seconds, and east-positive longitude
+/// in radians. Zero is upper transit; this is geocentric, without refraction.
+///
+/// # Errors
+/// [`Error::InvalidInput`], in argument order: `jd_ut1` outside the model range,
+/// `delta_t` non-finite or above 1e6 seconds in magnitude, `longitude` non-finite.
+/// A converted TT outside the model range reports `jd_tt`.
+///
+/// # Examples
+/// ```
+/// let h = ricemath_sky::sun::sun_hour_angle(2_451_545.0, 64.0, 0.0).unwrap();
+/// assert!((0.0..core::f64::consts::TAU).contains(&h));
+/// ```
+///
+/// # See also
+/// [`sun_horizontal`] rotates into the observer's horizon frame.
+pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error> {
+    check_jd("jd_ut1", jd_ut1)?;
+    check_delta_t("delta_t", delta_t)?;
+    check_finite("longitude", longitude)?;
+    let tt = tt_from_ut1(jd_ut1, delta_t)?;
+    let sun = sun_position(tt)?;
+    Ok(wrap_tau(greenwich_apparent_sidereal_time(jd_ut1, tt)?
+        + wrap_tau(longitude) - sun.right_ascension))
+}
+
+/// The Sun's geocentric azimuth (north through east) and altitude, radians.
+///
+/// # Usage
+/// Supply UT1, `TT - UT1` in seconds, north-positive latitude and east-positive
+/// longitude in radians. No parallax or atmospheric refraction is applied.
+///
+/// # Errors
+/// [`Error::InvalidInput`], in argument order: invalid model `jd_ut1`, invalid
+/// `delta_t` (non-finite or magnitude above 1e6 seconds), `latitude` non-finite or
+/// outside `[-pi/2, pi/2]`, `longitude` non-finite; then converted TT (`jd_tt`).
+///
+/// # Examples
+/// ```
+/// let q = ricemath_sky::sun::sun_horizontal(2_451_545.0, 64.0, 0.5, 0.0).unwrap();
+/// assert!(q.altitude.abs() <= core::f64::consts::FRAC_PI_2);
+/// ```
+///
+/// # See also
+/// [`sun_hour_angle`] supplies the local hour angle.
+pub fn sun_horizontal(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64)
+    -> Result<Horizontal, Error>
+{
+    check_jd("jd_ut1", jd_ut1)?;
+    check_delta_t("delta_t", delta_t)?;
+    check_latitude("latitude", latitude)?;
+    check_finite("longitude", longitude)?;
+    let ha = sun_hour_angle(jd_ut1, delta_t, longitude)?;
+    let sun = sun_position(tt_from_ut1(jd_ut1, delta_t)?)?;
+    equatorial_to_horizontal(ha, sun.declination, latitude)
 }
