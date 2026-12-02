@@ -71,7 +71,7 @@ func errorMatches(err error, want string) bool {
 }
 
 // replayEvents applies O: |y-o|<=tol and X: |y-x|<=tol+|x-o|, without widening bounds.
-func replayEvents(table *fixture.Table, function string, f replayCall) (report, []string) {
+func replay(table *fixture.Table, function string, f replayCall) (report, []string) {
 	var r report
 	var failures []string
 	for _, row := range table.Rows {
@@ -116,15 +116,6 @@ func replayEvents(table *fixture.Table, function string, f replayCall) (report, 
 	return r, failures
 }
 
-func replay(t *testing.T, path, function string, f replayCall) report {
-	t.Helper()
-	table := must(fixture.Read(path))
-	r, failures := replayEvents(table, function, f)
-	finish(t, failures)
-	t.Logf("%s %s: %+v", path, function, r)
-	return r
-}
-
 // replayFunction adapts float argument lists and selects snake_case result fields.
 // Reflection keeps the fixture adapter independent of the growing public result types.
 func replayFunction[F any](f F) replayCall {
@@ -139,11 +130,8 @@ func replayFunction[F any](f F) replayCall {
 		}
 		value := out[0]
 		if value.Kind() == reflect.Struct {
-			names := strings.Split(variant[strings.LastIndex(variant, "/")+1:], "_")
-			for i, name := range names {
-				names[i] = strings.ToUpper(name[:1]) + name[1:]
-			}
-			value = value.FieldByName(strings.Join(names, ""))
+			name := strings.ReplaceAll(variant[strings.LastIndex(variant, "/")+1:], "_", "")
+			value = value.FieldByNameFunc(func(field string) bool { return strings.EqualFold(field, name) })
 		}
 		y := value.Float()
 		return &y, nil
@@ -156,7 +144,7 @@ func (f failureCapture) Errorf(format string, a ...any) { f(format, a...) }
 func TestReplayGuard(t *testing.T) {
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		_, failures := replayEvents(table, "mean_obliquity", replayFunction(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
+		_, failures := replay(table, "mean_obliquity", replayFunction(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
 		if len(failures) != 28 {
 			t.Fatalf("mutation not detected: %v", failures)
 		}

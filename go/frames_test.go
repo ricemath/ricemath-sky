@@ -1,6 +1,10 @@
 package sky
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+)
 
 func TestReplayFrames(t *testing.T) {
 	for _, c := range []struct {
@@ -23,7 +27,10 @@ func TestReplayFrames(t *testing.T) {
 		{"data/precession", "galactic_to_equatorial", replayFunction(GalacticToEquatorial), 29},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			if r := replay(t, "../tests/"+c.path+".tsv", c.name, c.call); r.rows != c.rows {
+			r, failures := replay(must(fixture.Read("../tests/"+c.path+".tsv")), c.name, c.call)
+			finish(t, failures)
+			t.Logf("%s: %+v", c.name, r)
+			if r.rows != c.rows {
 				t.Errorf("counts: %+v", r)
 			}
 		})
