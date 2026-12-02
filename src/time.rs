@@ -361,3 +361,108 @@ mod tests {
         }
     }
 }
+
+/// The weekday, Sunday = 0 through Saturday = 6, from `floor(jd + 1.5)` modulo 7.
+/// # Usage
+/// Supply a Julian day in the calendar range, in the desired day's time scale.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"jd"` for nonfinite or out-of-range input.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sky::time::day_of_week(2_440_587.5), Ok(4));
+/// ```
+/// # See also
+/// [`julian_day`] supplies a Julian day; [`day_of_year`] gives the ordinal day.
+pub fn day_of_week(jd: f64) -> Result<u32, Error> {
+    calendar_date(jd)?;
+    Ok(floor_to_i32(jd + 1.5).rem_euclid(7).unsigned_abs())
+}
+
+/// The ordinal day of a proleptic Gregorian date, in `1 ..= 366`.
+/// # Usage
+/// Use astronomical years in `-9999 ..= 9999` and integer month and day numbers.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `"year"`, `"month"`, or `"day"`,
+/// checked in argument order, as for [`julian_day`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sky::time::day_of_year(2000, 12, 31), Ok(366));
+/// ```
+/// # See also
+/// [`day_of_week`] gives the weekday; [`julian_day`] accepts fractional days.
+pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
+    julian_day(year, month, f64::from(day))?;
+    let mut total = day;
+    for m in 1..i32::try_from(month).map_err(|_| invalid("month", "must be in 1 ..= 12"))? {
+        total += days_in_month(year, m).unsigned_abs();
+    }
+    Ok(total)
+}
+
+/// The Gregorian Easter Sunday `(month, day)` by integer Gregorian computus.
+/// # Usage
+/// Supply a year in `1583 ..= 9999`. This is a calendar rule, not a lunar model.
+/// The Meeus attribution has `read: none`; no source text was read.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"year"` outside `1583 ..= 9999`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sky::time::gregorian_easter(2024), Ok((3, 31)));
+/// ```
+/// # See also
+/// [`julian_day`] and [`day_of_week`] convert and identify the resulting Sunday.
+pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error> {
+    if !(1583..=9999).contains(&year) {
+        return Err(invalid("year", "must be in 1583 ..= 9999"));
+    }
+    let a = year % 19;
+    let b = year / 100;
+    let c = year % 100;
+    let h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30;
+    let l = (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7;
+    let m = (a + 11 * h + 22 * l) / 451;
+    let n = h + l - 7 * m + 114;
+    Ok(((n / 31).unsigned_abs(), (n % 31 + 1).unsigned_abs()))
+}
+
+/// Convert Unix seconds to a Julian day: `2440587.5 + seconds / 86400`.
+/// # Usage
+/// Seconds count from 1970-01-01 midnight, excluding leap seconds; this is not TT.
+/// Floating point rounding limits precision near the calendar endpoints.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"seconds"` for nonfinite input or seconds
+/// outside the calendar years `-9999 ..= 9999` (upper endpoint excluded).
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sky::time::jd_from_unix(0.0), Ok(2_440_587.5));
+/// ```
+/// # See also
+/// [`unix_from_jd`] is the inverse; [`calendar_date`] gives the calendar date.
+pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
+    let start = (JD_CALENDAR_MIN - 2_440_587.5) * SECONDS_PER_DAY;
+    let end = (JD_CALENDAR_END - 2_440_587.5) * SECONDS_PER_DAY;
+    if !(seconds.is_finite() && (start..end).contains(&seconds)) {
+        return Err(invalid(
+            "seconds",
+            "must be finite and in the years -9999 ..= 9999",
+        ));
+    }
+    Ok(2_440_587.5 + seconds / SECONDS_PER_DAY)
+}
+
+/// Convert a Julian day to Unix seconds: `(jd - 2440587.5) * 86400`.
+/// # Usage
+/// Supply a Julian day on the Unix calendar scale, excluding leap seconds, not TT.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"jd"` for nonfinite or out-of-range input,
+/// using the same calendar bounds as [`calendar_date`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sky::time::unix_from_jd(2_440_587.5), Ok(0.0));
+/// ```
+/// # See also
+/// [`jd_from_unix`] is the inverse; [`tt_from_ut1`] changes a physical time scale.
+pub fn unix_from_jd(jd: f64) -> Result<f64, Error> {
+    calendar_date(jd)?;
+    Ok((jd - 2_440_587.5) * SECONDS_PER_DAY)
+}
