@@ -3,6 +3,8 @@ package sky_test
 import (
 	"errors"
 	"fmt"
+
+	sky "github.com/ricemath/ricemath-sky-rust/go"
 )
 
 func ExampleMeanObliquity() {
