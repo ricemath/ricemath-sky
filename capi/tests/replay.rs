@@ -1,4 +1,4 @@
-//! Replay non-event fixtures through the exported C boundary and the Rust core.
+//! Replay fixtures through the exported C boundary and the Rust core.
 
 #[cfg(test)]
 mod tests {
@@ -373,5 +373,163 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
+    }
+
+    impl Fields for RmSkyDayEvents {
+        fn fields(&self) -> Vec<(&'static str, u64)> {
+            vec![("rise", self.rise.word()), ("transit", self.transit.word()),
+                ("set", self.set.word()), ("has_rise", self.has_rise.word()),
+                ("has_transit", self.has_transit.word()), ("has_set", self.has_set.word())]
+        }
+    }
+    impl Marker for RmSkyDayEvents {
+        fn marker() -> Self {
+            Self { rise: f64::marker(), transit: f64::marker(), set: f64::marker(),
+                has_rise: -1, has_transit: -2, has_set: -3 }
+        }
+    }
+    unsafe extern "C" fn body(ctx: *mut core::ffi::c_void, _: f64, out: *mut RmSkyBodyState) -> i32 {
+        // SAFETY: callers pass a live body state as ctx.
+        let state = unsafe { ctx.cast::<RmSkyBodyState>().read() };
+        // SAFETY: the library supplies an aligned, writable state.
+        unsafe { out.write(state) };
+        0
+    }
+    unsafe extern "C" fn failing_body(_: *mut core::ffi::c_void, _: f64, _: *mut RmSkyBodyState) -> i32 { 1 }
+
+    #[test]
+    fn replay_events() {
+        let started = Instant::now();
+        let mut counts = [(0, 0, 0); 4];
+        let functions = ["rise_transit_set", "sun_rise_set", "twilight", "moon_rise_set"];
+        let mut no_value = 0;
+        let mut all_rows = 0;
+        for line in include_str!("../../tests/fixtures/values.tsv").lines().filter(|l| !l.starts_with('#')).skip(1) {
+            all_rows += 1;
+            let r: Vec<_> = line.split('\t').collect();
+            let Some(index) = functions.iter().position(|f| *f == r[0]) else { continue };
+            let a: Vec<f64> = r[2..9].iter().map(|s| if *s == "-" { 0.0 } else { argument(s) }).collect();
+            let mut state = RmSkyBodyState { right_ascension: a[4], declination: a[5], standard_altitude: a[6] };
+            let (kind, twilight) = match r[1].split('/').next().unwrap() {
+                "nautical" => (1, ricemath_sky::Twilight::Nautical),
+                "astronomical" => (2, ricemath_sky::Twilight::Astronomical),
+                _ => (0, ricemath_sky::Twilight::Civil),
+            };
+            let inputs: &[&str] = if index == 0 { &["jd_ut1_start", "delta_t", "latitude", "longitude", "body", "ctx"] }
+                else if index == 2 { &["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"] }
+                else { &["jd_ut1_start", "delta_t", "latitude", "longitude"] };
+            let core = match index {
+                0 => ricemath_sky::rise_transit_set(a[0], a[1], a[2], a[3], |_| Ok(state.into())),
+                1 => ricemath_sky::sun_rise_set(a[0], a[1], a[2], a[3]),
+                2 => ricemath_sky::twilight(a[0], a[1], a[2], a[3], twilight),
+                _ => ricemath_sky::moon_rise_set(a[0], a[1], a[2], a[3]),
+            };
+            let ctx = (&raw mut state).cast();
+            let call = |out: *mut RmSkyDayEvents, detail| {
+                // SAFETY: outputs are separate writable locals; ctx points to this row's live state.
+                unsafe { match index {
+                    0 => rm_sky_rise_transit_set(a[0], a[1], a[2], a[3], Some(body), ctx, out, detail),
+                    1 => rm_sky_sun_rise_set(a[0], a[1], a[2], a[3], out, detail),
+                    2 => rm_sky_twilight(a[0], a[1], a[2], a[3], kind, out, detail),
+                    _ => rm_sky_moon_rise_set(a[0], a[1], a[2], a[3], out, detail),
+                } }
+            };
+            let mut out = RmSkyDayEvents::marker();
+            let mut detail = dirty_detail();
+            let code = call(&raw mut out, &raw mut detail);
+            counts[index].0 += 1;
+            match core {
+                Ok(events) => {
+                    assert_eq!(code, 0, "{line}");
+                    assert!(same_detail(&detail, &zero_detail()), "{line}");
+                    let (want, has, got) = match r[1].rsplit('/').next().unwrap() {
+                        "rise" => (events.rise, out.has_rise, out.rise),
+                        "transit" => (events.transit, out.has_transit, out.transit),
+                        "set" => (events.set, out.has_set, out.set),
+                        _ => panic!("unknown event {line}"),
+                    };
+                    assert_eq!(has, i32::from(want.is_some()), "{line}");
+                    if let Some(value) = want {
+                        assert_eq!(r[9], "-", "{line}");
+                        assert_eq!(got.to_bits(), value.to_bits(), "{line}");
+                    } else {
+                        counts[index].2 += 1;
+                        assert_eq!(r[9], "Absent", "{line}");
+                        assert!(got.is_nan(), "{line}");
+                    }
+                }
+                Err(e) => {
+                    counts[index].1 += 1;
+                    no_value += usize::from(index == 0 && matches!(e, ricemath_sky::Error::NoValue { .. }));
+                    assert_eq!(code, error_code(&e, inputs), "{line}");
+                    assert!(same_detail(&detail, &fault_of(&e, inputs).detail()), "{line}");
+                    assert_eq!(out.fields(), RmSkyDayEvents::marker().fields(), "{line}");
+                    let mut retry = RmSkyDayEvents::marker();
+                    assert_eq!(call(&raw mut retry, core::ptr::null_mut()), code, "{line}");
+                    assert_eq!(retry.fields(), RmSkyDayEvents::marker().fields(), "{line}");
+                    if let Some(name) = r[9].strip_prefix("InvalidInput:") {
+                        let position = i32::try_from(inputs.iter().position(|n| *n == name).unwrap()).unwrap();
+                        assert_eq!(code, 1 + 256 * (position + 1), "{line}");
+                    } else { assert_eq!(r[9], "NoValue", "{line}"); }
+                }
+            }
+        }
+        assert_eq!(counts, [(96, 24, 20), (117, 12, 28), (327, 12, 76), (144, 12, 16)]);
+        assert_eq!(no_value, 3);
+        let total = counts.iter().fold((0, 0, 0), |t, c| (t.0 + c.0, t.1 + c.1, t.2 + c.2));
+        assert_eq!(total, (684, 60, 140));
+        assert_eq!(all_rows, 3484);
+        assert_eq!(2800 + total.0, all_rows);
+        println!("events: {} rows / {} error rows / {} absent rows in {:.6} seconds", total.0, total.1, total.2, started.elapsed().as_secs_f64());
+    }
+
+    #[test]
+    fn input_checks() {
+        macro_rules! bad {
+            ($ty:ty, $f:ident($($a:expr),*), $code:expr, $field:expr, $reason:expr) => {{
+                for null_detail in [false, true] {
+                    let mut out = <$ty>::marker();
+                    let marker = out.fields();
+                    let mut detail = dirty_detail();
+                    let d = if null_detail { core::ptr::null_mut() } else { &raw mut detail };
+                    // SAFETY: output and optional detail are separate writable locals; callbacks obey their contracts.
+                    let code = unsafe { $f($($a,)* &raw mut out, d) };
+                    assert_eq!(code, $code, "{}", stringify!($f));
+                    assert_eq!(out.fields(), marker, "{}", stringify!($f));
+                    if !null_detail {
+                        let expected = Fault { code: $code, field: $field, reason: $reason }.detail();
+                        if $reason.is_empty() { detail.reason = [0; 128]; }
+                        assert!(same_detail(&detail, &expected), "{}: {detail:?}", stringify!($f));
+                    }
+                }
+            }};
+        }
+        for jd in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 2_451_545.0 + 365_251.0, 2_451_545.0 - 365_251.0] {
+            bad!(f64, rm_sky_mean_obliquity(jd), 257, "jd_tt", "");
+            bad!(RmSkyNutationValues, rm_sky_nutation(jd), 257, "jd_tt", "");
+            bad!(RmSkySunPositionValues, rm_sky_sun_position(jd), 257, "jd_tt", "");
+            bad!(RmSkyMoonPositionValues, rm_sky_moon_position(jd), 257, "jd_tt", "");
+            bad!(RmSkyMoonIlluminationValues, rm_sky_moon_illumination(jd), 257, "jd_tt", "");
+            bad!(RmSkyMoonQuarter, rm_sky_next_moon_quarter(jd), 257, "jd_tt", "");
+        }
+        bad!(f64, rm_sky_julian_day(10000, 1, 1.0), 257, "year", "");
+        bad!(f64, rm_sky_julian_day(2000, 0, 1.0), 513, "month", "");
+        bad!(f64, rm_sky_julian_day(2000, 1, f64::NAN), 769, "day", "");
+        let jd = 2_451_545.0;
+        let mut state = RmSkyBodyState { right_ascension: 0.0, declination: 0.0, standard_altitude: 0.0 };
+        let ctx = (&raw mut state).cast();
+        for (lat, lon, code, field) in [(2.0, 0.0, 769, "latitude"), (0.0, 7.0, 1025, "longitude")] {
+            bad!(RmSkyDayEvents, rm_sky_sun_rise_set(jd, 0.0, lat, lon), code, field, "");
+            bad!(RmSkyDayEvents, rm_sky_moon_rise_set(jd, 0.0, lat, lon), code, field, "");
+            bad!(RmSkyDayEvents, rm_sky_twilight(jd, 0.0, lat, lon, 0), code, field, "");
+            bad!(RmSkyDayEvents, rm_sky_rise_transit_set(jd, 0.0, lat, lon, Some(body), ctx), code, field, "");
+        }
+        for kind in [-1, 3] {
+            bad!(RmSkyDayEvents, rm_sky_twilight(jd, 0.0, 0.0, 0.0, kind), 1281, "kind", "the code is not 0, 1 or 2");
+        }
+        bad!(RmSkyDayEvents, rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, None, ctx), 1284, "body", "the pointer is null");
+        bad!(RmSkyDayEvents, rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(failing_body), ctx), 1281, "body", "the body callback returned a nonzero code");
+        state.declination = f64::NAN;
+        bad!(RmSkyDayEvents, rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(body), ctx), 2, "", "the body state must be finite and the declination at most pi/2 in magnitude");
     }
 }
