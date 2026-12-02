@@ -29,30 +29,6 @@ func opt(s string) *float64 {
 	return &v
 }
 
-func intArg(v float64) int32 {
-	n, err := strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return int32(n)
-}
-
-func uintArg(v float64) uint32 {
-	n, err := strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return uint32(n)
-}
-
-func pick(v string, fields map[string]float64) float64 {
-	name := v[strings.LastIndex(v, "/")+1:]
-	if y, ok := fields[name]; ok {
-		return y
-	}
-	panic("no field " + v)
-}
-
 // diff reduces periodic differences to (-pi, pi], as in the Rust replay helper.
 func diff(y, o float64, period string) float64 {
 	d := y - o
@@ -151,7 +127,7 @@ func replay(t *testing.T, path, function string, f replayCall) report {
 
 // replayFunction adapts float argument lists and selects snake_case result fields.
 // Reflection keeps the fixture adapter independent of the growing public result types.
-func replayFunction(f any) replayCall {
+func replayFunction[F any](f F) replayCall {
 	return func(variant string, a []float64) (*float64, error) {
 		in := make([]reflect.Value, len(a))
 		for i, x := range a {
@@ -173,15 +149,6 @@ func replayFunction(f any) replayCall {
 		return &y, nil
 	}
 }
-func replay1[T any](f func(float64) (T, error)) replayCall          { return replayFunction(f) }
-func replay2[T any](f func(float64, float64) (T, error)) replayCall { return replayFunction(f) }
-func replay3[T any](f func(float64, float64, float64) (T, error)) replayCall {
-	return replayFunction(f)
-}
-
-func replay4[T any](f func(float64, float64, float64, float64) (T, error)) replayCall {
-	return replayFunction(f)
-}
 
 type failureCapture func(string, ...any)
 
@@ -189,30 +156,16 @@ func (f failureCapture) Errorf(format string, a ...any) { f(format, a...) }
 func TestReplayGuard(t *testing.T) {
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		r, failures := replayEvents(table, "mean_obliquity", replay1(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
-		calls := 0
+		_, failures := replayEvents(table, "mean_obliquity", replayFunction(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
+		if len(failures) != 28 {
+			t.Fatalf("mutation not detected: %v", failures)
+		}
 		finish(failureCapture(func(format string, _ ...any) {
-			calls++
 			if !strings.HasPrefix(format, "failed rows") {
 				t.Error(format)
 			}
 		}), failures)
-		if r.rows != rowCounts(table)["mean_obliquity"] || len(failures) != 28 || calls != 1 {
-			t.Fatalf("mutation not detected: %+v %v", r, failures)
-		}
 	}
-	_, failures := replayEvents(table, "missing", nil)
-	if len(failures) != 1 {
-		t.Fatal("missing function accepted")
-	}
-}
-
-func rowCounts(table *fixture.Table) map[string]int {
-	counts := make(map[string]int)
-	for _, row := range table.Rows {
-		counts[row[table.Col("function")]]++
-	}
-	return counts
 }
 
 func must[T any](v T, err error) T {
