@@ -46,7 +46,7 @@ func TestSunHorizontalEquationOfTimeReplay(t *testing.T) {
 
 // Given dates of 2024, when the Sun is computed, then distance, daily longitude change and declination stay within the model bounds.
 func TestNewSunPositionProperties(t *testing.T) {
-	for d := 0; d < 20; d++ {
+	for d := uint32(0); d < 20; d++ {
 		jd := must(JulianDay(2024, d/2+1, float64(d%2*15+1)))
 		s := must(NewSunPosition(jd))
 		next := must(NewSunPosition(jd + 1))

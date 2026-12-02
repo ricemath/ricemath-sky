@@ -3,6 +3,9 @@ package sky
 import (
 	"errors"
 	"math"
+	"os"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
@@ -16,9 +19,65 @@ func TestNewMoonPositionReplay(t *testing.T) {
 	checkPort(t, r.rows == 308 && r.errorRows == 28 && r.absentRows == 0, r)
 }
 
+// Given generated moon_local.tsv, when both lunar local functions run, then O/X values and named errors match.
+func TestMoonTopocentricMoonHorizontalReplay(t *testing.T) {
+	data := must(os.ReadFile("../tests/data/moon_local.tsv"))
+	rows := map[string]int{}
+	for _, line := range strings.Split(string(data), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
+			continue
+		}
+		c := strings.Split(line, "\t")
+		if len(c) != 12 {
+			t.Fatalf("expected 12 columns: %q", line)
+		}
+		var a [5]float64
+		for i := range a {
+			a[i] = must(strconv.ParseFloat(c[i+2], 64))
+		}
+		var y float64
+		var err error
+		switch c[0] {
+		case "moon_topocentric":
+			var q Equatorial
+			q, err = MoonTopocentric(a[0], a[1], a[2], a[3], a[4])
+			y = q.RightAscension
+			if c[1] == "declination" {
+				y = q.Declination
+			}
+		case "moon_horizontal":
+			var q Horizontal
+			q, err = MoonHorizontal(a[0], a[1], a[2], a[3], a[4])
+			y = q.Azimuth
+			if c[1] == "altitude" {
+				y = q.Altitude
+			}
+		default:
+			t.Fatalf("unknown function: %q", c[0])
+		}
+		rows[c[0]]++
+		if c[7] != "-" {
+			var invalid *InvalidInputError
+			checkPort(t, errors.As(err, &invalid) && invalid.Name == c[7], line, err)
+			continue
+		}
+		checkPort(t, err == nil, line, err)
+		tol := must(strconv.ParseFloat(c[10], 64))
+		for _, reference := range c[8:10] {
+			diff := y - must(strconv.ParseFloat(reference, 64))
+			if c[11] == "tau" {
+				diff = math.Remainder(diff, 2*math.Pi)
+			}
+			checkPort(t, math.Abs(diff) <= tol, line, y, diff)
+		}
+	}
+	checkPort(t, rows["moon_topocentric"] == 2172 && rows["moon_horizontal"] == 2172, rows)
+	t.Logf("moon_local O/X replay: %+v", rows)
+}
+
 // Given dates of 2024, when the Moon is computed, then distance, parallax and latitude hold.
 func TestNewMoonPositionProperties(t *testing.T) {
-	for d := 0; d < 30; d++ {
+	for d := uint32(0); d < 30; d++ {
 		jd := must(JulianDay(2024, d/3+1, float64(d%3*10+1)))
 		m := must(NewMoonPosition(jd))
 		checkPort(t, m.Distance >= 356000 && m.Distance <= 407000 && math.Abs(m.Latitude) <= 5.4*math.Pi/180, jd, m)
