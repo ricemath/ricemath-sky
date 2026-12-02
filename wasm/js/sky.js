@@ -1,8 +1,9 @@
-/** Status kinds; positioned errors encode the argument above the low byte. */
+/** Status kinds; positioned errors encode the argument above the low byte.
+ * @type {typeof import("./sky.d.ts").KIND} */
 export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
-/** Lunar quarter codes. */
+/** Lunar quarter codes. @type {typeof import("./sky.d.ts").QUARTER} */
 export const QUARTER = Object.freeze({ NEW: 0, FIRST_QUARTER: 1, FULL: 2, LAST_QUARTER: 3 });
-/** Twilight codes. */
+/** Twilight codes. @type {typeof import("./sky.d.ts").TWILIGHT} */
 export const TWILIGHT = Object.freeze({ CIVIL: 0, NAUTICAL: 1, ASTRONOMICAL: 2 });
 
 /** A module status with its argument position and detail texts. */
