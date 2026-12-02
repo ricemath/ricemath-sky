@@ -128,7 +128,7 @@ func DayOfYear(year int32, month, day uint32) (uint32, error) {
 	if _, e := JulianDay(year, month, float64(day)); e != nil {
 		return 0, e
 	}
-	return uint32(dayNumber(year, int32(month&math.MaxInt32), int32(day&math.MaxInt32)) - dayNumber(year, 1, 1) + 1), nil
+	return uint32((dayNumber(year, int32(month&math.MaxInt32), int32(day&math.MaxInt32)) - dayNumber(year, 1, 1) + 1) & math.MaxInt32), nil
 }
 
 // GregorianEaster returns month and day of Easter Sunday by integer Gregorian
