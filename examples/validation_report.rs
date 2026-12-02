@@ -9,6 +9,9 @@
 )]
 mod common;
 
+#[path = "validation/fixture_inventory.rs"]
+mod fixture_inventory;
+
 use core::fmt::Write as _;
 use ricemath_sky::{
     BodyState, Error, Quarter, Twilight, angular_separation, bright_limb_angle, calendar_date,
@@ -46,7 +49,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     report_sun_events(&mut entries);
     report_time(&mut entries);
     let counts = common::row_counts();
-    if entries.len() != 27
+    if !fixture_inventory::covers_plan(&counts)
+        || entries.len() != fixture_inventory::PLAN.len()
         || counts.len() != entries.len()
         || entries
             .iter()
