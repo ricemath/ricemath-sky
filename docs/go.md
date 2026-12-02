@@ -1,0 +1,252 @@
+# Go package
+
+`go/` is a pure Go port of every public function of the Rust crate, with package
+name `sky`. It uses the Go standard library only. It is not published.
+
+## Status
+
+| Part | Content | Status |
+|---|---|---|
+| 1 | Module, constants, errors and fixture reader | done |
+| 2 | Time and calendar | done |
+| 3 | Frames and coordinate transformations | done |
+| 4 | Sun and Moon positions | done |
+| 5 | Parallax, refraction and illumination geometry | done |
+| 6 | Event search, lunar events and phases | done |
+| 7 | Solar events and function coverage | done |
+| 8 | Document, checked examples and README | done |
+| 9 | cgo package | planned |
+
+## Use
+
+Use Go 1.24 or newer. The module path is
+`github.com/ricemath/ricemath-sky-rust/go`; import it as package `sky`:
+
+```go
+import "github.com/ricemath/ricemath-sky-rust/go"
+```
+
+Until publication, use a local clone. In your application's `go.mod`, add the
+following lines, replacing `/absolute/path/to/ricemath-sky-rust/go` with the
+clone's `go/` directory:
+
+```gomod
+require github.com/ricemath/ricemath-sky-rust/go v0.0.0
+
+replace github.com/ricemath/ricemath-sky-rust/go => /absolute/path/to/ricemath-sky-rust/go
+```
+
+## API
+
+All real inputs and outputs are `float64` (Rust `f64`). Calendar years are `int32`
+(Rust `i32`), months and integer days are `uint32` (Rust `u32`). Enum selectors
+are named Go integer types. Fallible functions return their result followed by
+`error`; `GregorianEaster` and `LunarShadowRadii` return two values then `error`.
+Names beginning with `New` distinguish functions from result types.
+
+Angles are radians. Right ascension, azimuth and sidereal time are in `[0, 2*pi)`;
+latitude-type coordinates are in `[-pi/2, pi/2]`. Azimuth is north through east,
+longitude is positive eastward, and hour angle is westward. Time inputs are
+Julian days with TT or UT1 in the argument name, not UTC. Delta T is TT minus
+UT1 in seconds. Observer height is metres; pressure is hPa and temperature is
+Celsius. Sun distances are au; Moon and illumination input distances are km.
+
+The model accepts dates within `JDSpan` days of `J2000` (ten Julian centuries
+either side). Calendar functions accept astronomical years -9999 through 9999,
+including year 0, in the proleptic Gregorian calendar. Individual input domains
+and checks are documented on the Go functions.
+
+| Rust function | Go function | Result units or meaning |
+|---|---|---|
+| `mean_obliquity` | `MeanObliquity` | rad |
+| `nutation` | `NewNutation` | coordinates/corrections, rad |
+| `ecliptic_to_equatorial` | `EclipticToEquatorial` | coordinates/corrections, rad |
+| `equatorial_to_ecliptic` | `EquatorialToEcliptic` | coordinates/corrections, rad |
+| `equatorial_to_horizontal` | `EquatorialToHorizontal` | coordinates/corrections, rad |
+| `horizontal_to_equatorial` | `HorizontalToEquatorial` | coordinates/corrections, rad |
+| `parallactic_angle` | `ParallacticAngle` | rad |
+| `greenwich_mean_sidereal_time` | `GreenwichMeanSiderealTime` | rad |
+| `greenwich_apparent_sidereal_time` | `GreenwichApparentSiderealTime` | rad |
+| `angular_separation` | `AngularSeparation` | rad |
+| `precess_equatorial` | `PrecessEquatorial` | coordinates/corrections, rad |
+| `equatorial_to_galactic` | `EquatorialToGalactic` | coordinates/corrections, rad |
+| `galactic_to_equatorial` | `GalacticToEquatorial` | coordinates/corrections, rad |
+| `julian_day` | `JulianDay` | Julian days (scale preserved; Unix excludes leap seconds) |
+| `calendar_date` | `NewCalendarDate` | Gregorian date; fractional day |
+| `delta_t` | `DeltaT` | TT minus UT1, seconds |
+| `day_of_week` | `DayOfWeek` | Sunday = 0 through Saturday = 6 |
+| `day_of_year` | `DayOfYear` | Gregorian ordinal day, 1–366 |
+| `gregorian_easter` | `GregorianEaster` | Gregorian month and day |
+| `jd_from_unix` | `JdFromUnix` | Julian days (scale preserved; Unix excludes leap seconds) |
+| `unix_from_jd` | `UnixFromJd` | Unix seconds, excluding leap seconds |
+| `sun_position` | `NewSunPosition` | angles: rad; distance: au |
+| `equation_of_time` | `EquationOfTime` | rad |
+| `sun_hour_angle` | `SunHourAngle` | rad |
+| `sun_horizontal` | `SunHorizontal` | coordinates/corrections, rad |
+| `moon_position` | `NewMoonPosition` | angles: rad; distance: km |
+| `moon_topocentric` | `MoonTopocentric` | coordinates/corrections, rad |
+| `moon_horizontal` | `MoonHorizontal` | coordinates/corrections, rad |
+| `geocentric_observer` | `GeocentricObserver` | Earth equatorial radii |
+| `topocentric_equatorial` | `TopocentricEquatorial` | coordinates: rad; input distance: km; height: m |
+| `refraction_from_apparent` | `RefractionFromApparent` | rad |
+| `refraction_from_true` | `RefractionFromTrue` | rad |
+| `rise_transit_set` | `RiseTransitSet` | optional UT1 Julian days |
+| `phase_angle` | `PhaseAngle` | rad |
+| `illuminated_fraction` | `IlluminatedFraction` | dimensionless fraction |
+| `bright_limb_angle` | `BrightLimbAngle` | rad |
+| `moon_illumination` | `NewMoonIllumination` | angles: rad; illuminated fraction: dimensionless |
+| `next_moon_quarter` | `NextMoonQuarter` | quarter and TT Julian day |
+| `next_moon_apsis` | `NextMoonApsis` | perigee flag, TT Julian day, distance: km |
+| `next_moon_node` | `NextMoonNode` | ascending flag and TT Julian day |
+| `lunar_shadow_radii` | `LunarShadowRadii` | umbra, penumbra angular radii: rad |
+| `next_lunar_eclipse` | `NextLunarEclipse` | kind, TT Julian day, separation: rad; magnitudes: lunar diameters |
+| `next_solar_eclipse` | `NextSolarEclipse` | kind, TT Julian day, axis distance: Earth equatorial radii |
+| `moon_rise_set` | `MoonRiseSet` | optional UT1 Julian days |
+| `sun_rise_set` | `SunRiseSet` | optional UT1 Julian days |
+| `twilight` | `NewTwilight` | optional UT1 Julian days |
+| `next_solar_longitude` | `NextSolarLongitude` | TT Julian days |
+| `equinox_solstice` | `EquinoxSolstice` | TT Julian days |
+
+Go struct fields use exported CamelCase names; `jd_tt` becomes `JdTt`.
+
+| Rust type | Go type | Fields and units |
+|---|---|---|
+| `CalendarDate` | `CalendarDate` | `Year` int32, `Month` uint32, `Day` fractional days |
+| `Equatorial` | `Equatorial` | `RightAscension`, `Declination`: rad |
+| `Horizontal` | `Horizontal` | `Azimuth`, `Altitude`: rad |
+| `Ecliptic` | `Ecliptic` | `Longitude`, `Latitude`: rad |
+| `HourAngleDeclination` | `HourAngleDeclination` | `HourAngle`, `Declination`: rad |
+| `Nutation` | `Nutation` | `Longitude`, `Obliquity`: rad |
+| `Galactic` | `Galactic` | `Longitude`, `Latitude`: rad |
+| `SunPosition` | `SunPosition` | `TrueLongitude`, `ApparentLongitude`, `RightAscension`, `Declination`: rad; `Distance`: au |
+| `MoonPosition` | `MoonPosition` | `Longitude`, `Latitude`, `Parallax`, `ApparentLongitude`, `RightAscension`, `Declination`: rad; `Distance`: km |
+| `ObserverPosition` | `ObserverPosition` | `RhoSin`, `RhoCos`: Earth equatorial radii |
+| `BodyState` | `BodyState` | `RightAscension`, `Declination`, `StandardAltitude`: rad |
+| `DayEvents` | `DayEvents` | `Rise`, `Transit`, `Set`: *float64, UT1 days; nil when absent |
+| `MoonIllumination` | `MoonIllumination` | `Elongation`, `PhaseAngle`: rad; `IlluminatedFraction`: dimensionless |
+| `Quarter` | `Quarter` | selector, dimensionless |
+| `MoonQuarter` | `MoonQuarter` | `Quarter` selector; `JdTt`: TT days |
+| `MoonApsis` | `MoonApsis` | `Perigee` bool; `JdTt`: TT days; `Distance`: km |
+| `MoonNode` | `MoonNode` | `Ascending` bool; `JdTt`: TT days |
+| `LunarEclipseKind` | `LunarEclipseKind` | selector, dimensionless |
+| `LunarEclipse` | `LunarEclipse` | `Kind` selector; `JdTt`: TT days; `Separation`: rad; `UmbralMagnitude`, `PenumbralMagnitude`: lunar diameters |
+| `SolarEclipseKind` | `SolarEclipseKind` | selector, dimensionless |
+| `SolarEclipse` | `SolarEclipse` | `Kind` selector; `JdTt`: TT days; `AxisDistance`: Earth equatorial radii |
+| `Twilight` | `Twilight` | selector for solar depression |
+| `Error` | `error` with the three concrete types below | named input and reason strings |
+
+`RiseTransitSet` takes a callback `func(float64) (BodyState, error)` receiving a
+TT Julian day. Callback errors propagate. Each `DayEvents` pointer is nil if its
+event is absent; polar day or night can be a successful result. Transit means
+upper transit. The search samples hourly over one UT1 day and bisects the first
+crossing of each kind; two crossings within an hour can be missed.
+
+| Rust constant or variant | Go name | Unit or meaning |
+|---|---|---|
+| `VERSION` | `Version` | version string |
+| `J2000` | `J2000` | TT Julian days |
+| `DAYS_PER_JULIAN_CENTURY` | `DaysPerJulianCentury` | days |
+| `SECONDS_PER_DAY` | `SecondsPerDay` | seconds |
+| `JD_SPAN` | `JDSpan` | days |
+| `JD_CALENDAR_MIN` | `JDCalendarMin` | Julian days, inclusive |
+| `JD_CALENDAR_END` | `JDCalendarEnd` | Julian days, exclusive |
+| `EARTH_EQUATORIAL_RADIUS_KM` | `EarthEquatorialRadiusKm` | km |
+| `EARTH_FLATTENING` | `EarthFlattening` | dimensionless |
+| `ASTRONOMICAL_UNIT_KM` | `AstronomicalUnitKm` | km per au |
+| `SUN_RISE_SET_ALTITUDE` | `SunRiseSetAltitude` | rad, -50 arcminutes |
+| `Quarter::New` | `QuarterNew` | 0; dimensionless selector |
+| `Quarter::FirstQuarter` | `QuarterFirstQuarter` | 1; dimensionless selector |
+| `Quarter::Full` | `QuarterFull` | 2; dimensionless selector |
+| `Quarter::LastQuarter` | `QuarterLastQuarter` | 3; dimensionless selector |
+| `LunarEclipseKind::Penumbral` | `LunarEclipseKindPenumbral` | 0; dimensionless selector |
+| `LunarEclipseKind::Partial` | `LunarEclipseKindPartial` | 1; dimensionless selector |
+| `LunarEclipseKind::Total` | `LunarEclipseKindTotal` | 2; dimensionless selector |
+| `SolarEclipseKind::Partial` | `SolarEclipseKindPartial` | 0; dimensionless selector |
+| `SolarEclipseKind::Annular` | `SolarEclipseKindAnnular` | 1; dimensionless selector |
+| `SolarEclipseKind::Total` | `SolarEclipseKindTotal` | 2; dimensionless selector |
+| `Twilight::Civil` | `TwilightCivil` | 0; -6 degrees |
+| `Twilight::Nautical` | `TwilightNautical` | 1; -12 degrees |
+| `Twilight::Astronomical` | `TwilightAstronomical` | 2; -18 degrees |
+
+## Errors
+
+Use `errors.Is` to classify an error, including a wrapped error. Use `errors.As`
+with a pointer to the concrete error pointer to read `Name` and `Reason`.
+The error texts match Rust `Display`, with the fields substituted:
+
+| Rust error variant | Go sentinel | Go concrete type | Text |
+|---|---|---|---|
+| `Error::InvalidInput { name, reason }` | `ErrInvalidInput` | `*InvalidInputError` | `invalid input {name}: {reason}` |
+| `Error::NoValue { reason }` | `ErrNoValue` | `*NoValueError` | `no value: {reason}` |
+| `Error::NoConvergence { reason }` | `ErrNoConvergence` | `*NoConvergenceError` | `no convergence: {reason}` |
+
+`InvalidInputError` has `Name` and `Reason` strings; the other two have `Reason`.
+Inputs are checked in argument order, and the first failing name uses the Rust
+input spelling, such as `jd_tt`. Check the returned error before using results.
+
+## Results
+
+The Go functions follow the steps of the Rust code with the same fixed-width
+integer and floating-point types for numerical inputs and outputs. Go uses
+`math` from the standard library, while Rust uses `libm`; bit equality between
+the two implementations is not promised. Explicit float conversions preserve
+rounding where a product feeds a sum; the lunar polynomial uses `math.FMA`.
+The Go tests replay the same generated fixture rows as the Rust tests, with the
+same per-row tolerances, periodic angle comparisons, named errors and absent
+events. Property tests also cover input order and limiting cases. These checks
+measure agreement with the stated models; accuracy against a real ephemeris
+has not been measured. See [PLAN.md](../PLAN.md) for model and route definitions.
+
+## Tests
+
+The Go tests read `tests/fixtures/values.tsv` and these tables under `tests/data/`:
+`calendar.tsv`, `frame_inverses.tsv`, `precession.tsv`, `sun_local.tsv`,
+`moon_local.tsv`, `moon_apsides.tsv`, `lunar_eclipse.tsv`, `solar_eclipse.tsv`
+and `seasons.tsv`. They use the checked-in generated values without running the
+Python generator. No third-party Go module is required.
+
+Run the complete repository gate from the root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The Go steps run the following commands from `go/`. `gofumpt` and `goimports`
+must print no filenames. `golangci-lint` reads `go/.golangci.yml` (relative to
+the repository root). The gate uses installed tools and reports skipped tools;
+it does not install them. The race detector needs a C compiler.
+
+```sh
+go build ./...
+go vet ./...
+gofumpt -l .
+goimports -l .
+staticcheck ./...
+golangci-lint run ./...
+CGO_ENABLED=1 go test -race -count=1 ./...
+CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...
+done
+CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
+```
+
+The gate also checks that `go.sum` is absent and `go.mod` has no `require`.
+Without a C compiler, it runs the tests and benchmarks with `CGO_ENABLED=0`
+instead of the race detector. Cross builds compile the package for each target;
+they do not execute its tests there. The gate ends with `GATE GREEN` on success.
+
+## Example
+
+[go/example_test.go](../go/example_test.go) contains five executable examples,
+using the first successful fixture arguments for each function and the first
+`julian_day` error row. Run the examples and document checks from `go/`:
+
+```sh
+go test -race -run 'Example|Docs' -v ./...
+```
+
+The following two function bodies are checked against their marked source and
+output by `TestDocsGoHoldsTheExample`. Use the import for `sky` shown above;
+the first body also needs `fmt`, and the second needs `errors` and `fmt`.
+
