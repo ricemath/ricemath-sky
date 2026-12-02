@@ -62,7 +62,7 @@ func TestConstantsMatchTheRust(t *testing.T) {
 		expr = strings.ReplaceAll(expr, "core::f64::consts::PI", strconv.FormatFloat(math.Pi, 'g', -1, 64))
 		// Typed operands reproduce Rust's rounding at every arithmetic operation.
 		expr = number.ReplaceAllString(expr, "float64($0)")
-		result, err := types.Eval(nil, nil, token.NoPos, expr)
+		result, err := types.Eval(token.NewFileSet(), nil, token.NoPos, expr)
 		if err != nil {
 			t.Fatal(err)
 		}
