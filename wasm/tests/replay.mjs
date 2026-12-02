@@ -1,0 +1,113 @@
+// Replays the native fixture results under Node. Usage: node replay.mjs <module.wasm> < fixture_results.tsv
+import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { load, SkyError, TWILIGHT } from '../js/sky.js';
+
+const bytes = await readFile(process.argv[2]);
+const module = await WebAssembly.compile(bytes);
+const imports = WebAssembly.Module.imports(module);
+if (imports.length !== 1 || imports[0].module !== 'env' || imports[0].name !== 'rm_sky_host') {
+  console.error(`wasm replay FAILED: unexpected imports ${JSON.stringify(imports)}`);
+  process.exit(1);
+}
+const m = await load(module);
+
+const toBits = hex => BigInt('0x' + hex);
+const fromHex = text => {
+  if (text === '') return [];
+  const u = new BigUint64Array(1), f = new Float64Array(u.buffer);
+  return text.split(',').map(h => { u[0] = toBits(h); return f[0]; });
+};
+const bitsOf = values => {
+  const f = Float64Array.from(values), u = new BigUint64Array(f.buffer);
+  return Array.from(u, v => v.toString(16).padStart(16, '0')).join(',');
+};
+
+const ex = m.exports;
+const text = address => {
+  const b = new Uint8Array(ex.memory.buffer, address);
+  return new TextDecoder().decode(b.subarray(0, b.indexOf(0)));
+};
+const diffs = [];
+const seen = new Set();
+let rows = 0, endCount = -1;
+const lines = readFileSync(0, 'utf8').split('\n').filter(Boolean);
+for (const line of lines) {
+  if (line.startsWith('END ')) { endCount = Number(line.slice(4)); continue; }
+  const [tag, name, id, argText, codeText, resText, field] = line.split('\t');
+  if (tag !== 'R') { diffs.push([name, id, 'bad line']); continue; }
+  rows++; seen.add(name);
+  const number = m.functionNames.indexOf(name);
+  if (number < 0) { diffs.push([name, id, 'unknown function']); continue; }
+  const args = fromHex(argText);
+  let callArgs = args, state = null;
+  if (name === 'rise_transit_set') {
+    state = { rightAscension: args[4], declination: args[5], standardAltitude: args[6] };
+    callArgs = args.slice(0, 4);
+  }
+  let code, results = [], gotField = '-';
+  if (state) {
+    // the wrapper registers a handle whose body function returns the 3 extra values
+    try {
+      m.riseTransitSet(...callArgs, () => state);
+      code = 0;
+      const n = ex.rm_sky_wasm_result_len(), p = ex.rm_sky_wasm_result_ptr();
+      results = Array.from(new Float64Array(ex.memory.buffer, p, n));
+    } catch (e) {
+      if (!(e instanceof SkyError)) throw e;
+      code = e.code; gotField = e.field || '-';
+    }
+  } else {
+    const address = ex.rm_sky_wasm_args(args.length);
+    new Float64Array(ex.memory.buffer, address, args.length).set(args);
+    code = ex.rm_sky_wasm_call(number);
+    if (code === 0) {
+      const n = ex.rm_sky_wasm_result_len(), p = ex.rm_sky_wasm_result_ptr();
+      results = Array.from(new Float64Array(ex.memory.buffer, p, n));
+    } else {
+      const d = ex.rm_sky_wasm_detail_ptr();
+      gotField = text(d + 48) || '-';
+    }
+  }
+  const want = Number(codeText);
+  if (code !== want) { diffs.push([name, id, `code ${code} != ${want}`]); continue; }
+  if (code === 0) {
+    const wantRes = resText === '-' ? '' : resText;
+    if (bitsOf(results) !== wantRes) diffs.push([name, id, 'result bits differ']);
+  } else if (gotField !== field) diffs.push([name, id, `field ${gotField} != ${field}`]);
+}
+
+const functions = m.functionNames;
+for (const f of functions) if (!seen.has(f)) diffs.push([f, '-', 'no R line']);
+if (endCount !== rows) diffs.push(['-', '-', `R lines ${rows} != END ${endCount}`]);
+if (diffs.length) {
+  console.error(`wasm replay FAILED: ${diffs.length} differences`);
+  for (const d of diffs.slice(0, 20)) console.error(d.join('\t'));
+  process.exit(1);
+}
+
+// wrapper checks
+const call = (name, a) => Array.from(m.call(name, a));
+let checks = 0;
+const check = fn => { fn(); checks++; };
+const jd = m.julianDay(2024, 6, 21);
+const latitude = 51.48 * (3.141592653589793 / 180.0);
+check(() => assert.equal(jd, call('julian_day', [2024, 6, 21])[0]));
+const delta = m.deltaT(2024.5);
+const tt = m.ttFromUt1(jd, delta);
+check(() => assert.deepEqual(Object.values(m.sunPosition(tt)), call('sun_position', [tt])));
+const ev = (v, r) => [r[3] ? r[0] : null, r[4] ? r[1] : null, r[5] ? r[2] : null].every((x, i) => x === Object.values(v)[i]);
+check(() => assert.ok(ev(m.sunRiseSet(jd, delta, latitude, 0), call('sun_rise_set', [jd, delta, latitude, 0]))));
+check(() => assert.ok(ev(m.twilight(jd, delta, latitude, 0, TWILIGHT.ASTRONOMICAL), call('twilight', [jd, delta, latitude, 0, 2]))));
+check(() => assert.equal(m.twilight(jd, delta, latitude, 0, TWILIGHT.ASTRONOMICAL).rise, null));
+const q = call('next_moon_quarter', [tt]);
+check(() => assert.deepEqual(Object.values(m.nextMoonQuarter(tt)), q));
+const sun = m.sunPosition(tt);
+const body = () => ({ rightAscension: sun.rightAscension, declination: sun.declination, standardAltitude: -0.014835 });
+const rts = m.riseTransitSet(jd, delta, latitude, 0, body);
+check(() => assert.ok(ev(rts, (() => { m.riseTransitSet(jd, delta, latitude, 0, body); const p = ex.rm_sky_wasm_result_ptr(); return Array.from(new Float64Array(ex.memory.buffer, p, ex.rm_sky_wasm_result_len())); })())));
+check(() => assert.throws(() => m.julianDay(2024, 13, 1), e => e instanceof SkyError && e.code === 513 && e.field === 'month'));
+const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+check(() => assert.equal(m.version, /^version\s*=\s*"([^"]+)"/m.exec(cargo)[1]));
+console.log(`wasm replay: ${rows} fixture rows with equal bits, ${checks} wrapper checks`);
