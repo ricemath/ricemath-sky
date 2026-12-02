@@ -46,7 +46,7 @@ fn the_plan_requires_each_function_even_with_extra_rows() {
         let mut missing = counts.clone();
         let removed = missing.remove(name).unwrap();
         *missing
-            .get_mut(PLAN.iter().find(|other| **other != name).unwrap())
+            .get_mut(PLAN.iter().copied().find(|other| *other != name).unwrap())
             .unwrap() += removed;
         assert!(!covers_plan(&missing), "missing {name}");
 
