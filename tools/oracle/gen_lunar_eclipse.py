@@ -7,11 +7,13 @@ import importlib.util
 import pathlib
 import platform
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any, TypeAlias
 
 import numpy as np
 
-mp = cast("Any", importlib.import_module("mpmath"))
+mp = importlib.import_module("mpmath")
+# The arithmetic backend supplies either arbitrary-precision mpf or numpy float64.
+Scalar: TypeAlias = Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
@@ -39,7 +41,7 @@ for floating in (False, True):
         elongation_q=namespace["elongation_q"], wrap_pi=namespace["wrap_pi"]))
 
 
-def geometry(t: mp.mpf, fm: SimpleNamespace) -> tuple:
+def geometry(t: Scalar, fm: SimpleNamespace) -> tuple:
     """Evaluate separation, disk radius, and enlarged shadow radii."""
     m, s, q = fm.moon(t), fm.sun(t), fm.math
     d = m["apparent_longitude"] - s["apparent_longitude"] - q.pi
@@ -51,14 +53,14 @@ def geometry(t: mp.mpf, fm: SimpleNamespace) -> tuple:
             q.mpf("1.02") * (par - sd), q.mpf("1.02") * (par + sd))
 
 
-def quarter(start: mp.mpf, fm: SimpleNamespace) -> tuple[int, mp.mpf]:
+def quarter(start: Scalar, fm: SimpleNamespace) -> tuple[int, Scalar]:
     """Replay principal-phase day steps and bisection in the selected precision."""
     pi = fm.math.pi
 
     k = int(fm.elongation_q(start) // (pi / 2)) + 1
     target = k * pi / 2
 
-    def residual(t: mp.mpf) -> mp.mpf:
+    def residual(t: Scalar) -> Scalar:
         return fm.wrap_pi(fm.elongation_q(t) - target)
 
     a = start
@@ -74,7 +76,7 @@ def quarter(start: mp.mpf, fm: SimpleNamespace) -> tuple[int, mp.mpf]:
     raise ValueError(msg)
 
 
-def eclipse(start: mp.mpf, fm: SimpleNamespace) -> tuple:
+def eclipse(start: Scalar, fm: SimpleNamespace) -> tuple:
     """Replay eight full Moons and the finite-difference minimum search."""
     cursor = full = start
     for _ in range(8):
@@ -85,7 +87,7 @@ def eclipse(start: mp.mpf, fm: SimpleNamespace) -> tuple:
                 break
         a, b = full - fm.math.mpf("0.25"), full + fm.math.mpf("0.25")
 
-        def difference(t: mp.mpf) -> mp.mpf:
+        def difference(t: Scalar) -> Scalar:
             return geometry(t + 2**-7, fm)[0] - geometry(t - 2**-7, fm)[0]
 
         assert difference(a) < 0 < difference(b)
