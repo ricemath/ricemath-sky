@@ -35,6 +35,24 @@ pub struct Horizontal {
     pub altitude: f64,
 }
 
+/// An ecliptic direction: longitude in [0, 2 pi) and latitude, radians.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ecliptic {
+    /// The ecliptic longitude, radians in [0, 2 pi).
+    pub longitude: f64,
+    /// The ecliptic latitude, radians in [-pi/2, pi/2].
+    pub latitude: f64,
+}
+
+/// An equatorial direction in the local hour-angle frame, radians.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HourAngleDeclination {
+    /// The local hour angle, positive westward, radians.
+    pub hour_angle: f64,
+    /// The declination, radians in [-pi/2, pi/2].
+    pub declination: f64,
+}
+
 /// The nutation in longitude and in obliquity, radians.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Nutation {
@@ -192,6 +210,53 @@ pub fn ecliptic_to_equatorial(
     })
 }
 
+/// Convert right ascension and declination to ecliptic longitude and latitude by inverse
+/// rotation of the equatorial unit vector about the x axis by negative obliquity.
+///
+/// All angles are radians. Right ascension must be finite. Declination and obliquity must be
+/// finite and in [-pi/2, pi/2].
+///
+/// # Usage
+///
+/// Use the same mean or apparent obliquity convention as the paired ecliptic rotation.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in argument order: `right_ascension` not finite; `declination` or
+/// `obliquity` not finite or outside [-pi/2, pi/2].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::frames::equatorial_to_ecliptic;
+/// let e = equatorial_to_ecliptic(0.0, 0.0, 0.409).unwrap();
+/// assert_eq!(e.longitude, 0.0);
+/// assert!(e.latitude.abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`ecliptic_to_equatorial`] applies the forward rotation.
+pub fn equatorial_to_ecliptic(
+    right_ascension: f64,
+    declination: f64,
+    obliquity: f64,
+) -> Result<Ecliptic, Error> {
+    check_finite("right_ascension", right_ascension)?;
+    check_latitude("declination", declination)?;
+    check_latitude("obliquity", obliquity)?;
+    let (sa, ca) = (libm::sin(right_ascension), libm::cos(right_ascension));
+    let (sd, cd) = (libm::sin(declination), libm::cos(declination));
+    let (se, ce) = (libm::sin(obliquity), libm::cos(obliquity));
+    let x = cd * ca;
+    let y = cd * sa * ce + sd * se;
+    let z = sd * ce - cd * sa * se;
+    Ok(Ecliptic {
+        longitude: wrap_tau(libm::atan2(y, x)),
+        latitude: libm::atan2(z, libm::hypot(x, y)),
+    })
+}
+
 /// The horizontal direction of an equatorial direction, from the local hour angle `H`
 /// (positive to the west), the declination `d` and the observer's latitude `p`, radians:
 ///
@@ -247,6 +312,89 @@ pub fn equatorial_to_horizontal(
         azimuth: wrap_tau(libm::atan2(y, x)),
         altitude: libm::atan2(z, libm::hypot(x, y)),
     })
+}
+
+/// Convert azimuth and altitude to local hour angle and declination by inverse rotation of the
+/// local unit vector. Azimuth is measured north through east; hour angle is positive westward.
+///
+/// All angles are radians. Azimuth must be finite. Altitude and latitude must be finite and in
+/// [-pi/2, pi/2].
+///
+/// # Usage
+///
+/// Use azimuth from the north-through-east convention of
+/// [`equatorial_to_horizontal`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in argument order: `azimuth` not finite; `altitude` or `latitude` not
+/// finite or outside [-pi/2, pi/2].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::frames::horizontal_to_equatorial;
+/// let q = horizontal_to_equatorial(0.0, core::f64::consts::FRAC_PI_2, 0.4).unwrap();
+/// assert!(q.hour_angle.abs() < 1e-15);
+/// assert!((q.declination - 0.4).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`equatorial_to_horizontal`] applies the forward local rotation.
+pub fn horizontal_to_equatorial(
+    azimuth: f64,
+    altitude: f64,
+    latitude: f64,
+) -> Result<HourAngleDeclination, Error> {
+    check_finite("azimuth", azimuth)?;
+    check_latitude("altitude", altitude)?;
+    check_latitude("latitude", latitude)?;
+    let (sa, ca) = (libm::sin(azimuth), libm::cos(azimuth));
+    let (sh, sp_alt) = (libm::sin(altitude), libm::cos(altitude));
+    let (sp, cp) = (libm::sin(latitude), libm::cos(latitude));
+    let x = sp_alt * ca;
+    let y = sp_alt * sa;
+    let sd = cp * x + sp * sh;
+    let ch_dec = -sp * x + cp * sh;
+    Ok(HourAngleDeclination {
+        hour_angle: wrap_tau(libm::atan2(-y, ch_dec)),
+        declination: libm::atan2(sd, libm::hypot(y, ch_dec)),
+    })
+}
+
+/// The parallactic angle, radians, from hour angle, declination and geodetic latitude.
+///
+/// Uses atan2(sin H cos phi, sin phi cos delta - cos phi sin delta cos H), which remains defined
+/// at the pole without a tangent.
+///
+/// # Usage
+///
+/// Use local hour angle, positive westward, and geodetic latitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in argument order: `hour_angle` not finite; `declination` or
+/// `latitude` not finite or outside [-pi/2, pi/2].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::frames::parallactic_angle;
+/// assert_eq!(parallactic_angle(0.0, 0.2, 0.8).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`equatorial_to_horizontal`] converts the same direction to local coordinates.
+pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Result<f64, Error> {
+    check_finite("hour_angle", hour_angle)?;
+    check_latitude("declination", declination)?;
+    check_latitude("latitude", latitude)?;
+    let (sh, ch) = (libm::sin(hour_angle), libm::cos(hour_angle));
+    let (sd, cd) = (libm::sin(declination), libm::cos(declination));
+    let (sp, cp) = (libm::sin(latitude), libm::cos(latitude));
+    Ok(libm::atan2(sh * cp, sp * cd - cp * sd * ch))
 }
 
 /// The Greenwich mean sidereal time at a UT1 Julian day, radians in `[0, 2 pi)`: the IAU
