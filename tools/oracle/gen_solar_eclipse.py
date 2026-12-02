@@ -7,9 +7,12 @@ import importlib.util
 import pathlib
 import platform
 from types import SimpleNamespace
-from typing import Any, TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp = importlib.import_module("mpmath")
 # The arithmetic backend supplies either arbitrary-precision mpf or numpy float64.
@@ -62,7 +65,7 @@ def geometry(t: Scalar, fm: SimpleNamespace) -> tuple:
     return perp / re, perp, behind, length, reach, re, rsun, rmoon
 
 
-def _load_quarter() -> Any:
+def _load_quarter() -> Callable[[Scalar, SimpleNamespace], tuple[int, Scalar]]:
     """Reuse the lunar generator's principal-phase replay without copying it."""
     path = pathlib.Path(__file__).with_name("gen_lunar_eclipse.py")
     spec_l = importlib.util.spec_from_file_location("gen_lunar_eclipse", path)
