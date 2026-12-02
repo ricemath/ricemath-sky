@@ -1,7 +1,6 @@
 # Go package
 
-`go/` is a pure Go port of every public function of the Rust crate, with package
-name `sky`. It uses the Go standard library only. It is not published.
+`go/` is a pure Go port of every public function of the Rust crate, with package name `sky`. It uses the Go standard library only. It is not published.
 
 ## Status
 
@@ -19,16 +18,13 @@ name `sky`. It uses the Go standard library only. It is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-sky-rust/go`; import it as package `sky`:
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-sky-rust/go`; import it as package `sky`:
 
 ```go
 import "github.com/ricemath/ricemath-sky-rust/go"
 ```
 
-Until publication, use a local clone. In your application's `go.mod`, add the
-following lines, replacing `/absolute/path/to/ricemath-sky-rust/go` with the
-clone's `go/` directory:
+Until publication, use a local clone. In your application's `go.mod`, add the following lines, replacing `/absolute/path/to/ricemath-sky-rust/go` with the clone's `go/` directory:
 
 ```gomod
 require github.com/ricemath/ricemath-sky-rust/go v0.0.0
@@ -38,23 +34,11 @@ replace github.com/ricemath/ricemath-sky-rust/go => /absolute/path/to/ricemath-s
 
 ## API
 
-All real inputs and outputs are `float64` (Rust `f64`). Calendar years are `int32`
-(Rust `i32`), months and integer days are `uint32` (Rust `u32`). Enum selectors
-are named Go integer types. Fallible functions return their result followed by
-`error`; `GregorianEaster` and `LunarShadowRadii` return two values then `error`.
-Names beginning with `New` distinguish functions from result types.
+All real inputs and outputs are `float64` (Rust `f64`). Calendar years are `int32` (Rust `i32`), months and integer days are `uint32` (Rust `u32`). Enum selectors are named Go integer types. Fallible functions return their result followed by `error`; `GregorianEaster` and `LunarShadowRadii` return two values then `error`. Names beginning with `New` distinguish functions from result types.
 
-Angles are radians. Right ascension, azimuth and sidereal time are in `[0, 2*pi)`;
-latitude-type coordinates are in `[-pi/2, pi/2]`. Azimuth is north through east,
-longitude is positive eastward, and hour angle is westward. Time inputs are
-Julian days with TT or UT1 in the argument name, not UTC. Delta T is TT minus
-UT1 in seconds. Observer height is metres; pressure is hPa and temperature is
-Celsius. Sun distances are au; Moon and illumination input distances are km.
+Angles are radians. Right ascension, azimuth and sidereal time are in `[0, 2*pi)`; latitude-type coordinates are in `[-pi/2, pi/2]`. Azimuth is north through east, longitude is positive eastward, and hour angle is westward. Time inputs are Julian days with TT or UT1 in the argument name, not UTC. Delta T is TT minus UT1 in seconds. Observer height is metres; pressure is hPa and temperature is Celsius. Sun distances are au; Moon and illumination input distances are km.
 
-The model accepts dates within `JDSpan` days of `J2000` (ten Julian centuries
-either side). Calendar functions accept astronomical years -9999 through 9999,
-including year 0, in the proleptic Gregorian calendar. Individual input domains
-and checks are documented on the Go functions.
+The model accepts dates within `JDSpan` days of `J2000` (ten Julian centuries either side). Calendar functions accept astronomical years -9999 through 9999, including year 0, in the proleptic Gregorian calendar. Individual input domains and checks are documented on the Go functions.
 
 | Rust function | Go function | Result units or meaning |
 |---|---|---|
@@ -137,11 +121,7 @@ Go struct fields use exported CamelCase names; `jd_tt` becomes `JdTt`.
 | `Twilight` | `Twilight` | selector for solar depression |
 | `Error` | `error` with the three concrete types below | named input and reason strings |
 
-`RiseTransitSet` takes a callback `func(float64) (BodyState, error)` receiving a
-TT Julian day. Callback errors propagate. Each `DayEvents` pointer is nil if its
-event is absent; polar day or night can be a successful result. Transit means
-upper transit. The search samples hourly over one UT1 day and bisects the first
-crossing of each kind; two crossings within an hour can be missed.
+`RiseTransitSet` takes a callback `func(float64) (BodyState, error)` receiving a TT Julian day. Callback errors propagate. Each `DayEvents` pointer is nil if its event is absent; polar day or night can be a successful result. Transit means upper transit. The search samples hourly over one UT1 day and bisects the first crossing of each kind; two crossings within an hour can be missed.
 
 | Rust constant or variant | Go name | Unit or meaning |
 |---|---|---|
@@ -172,9 +152,7 @@ crossing of each kind; two crossings within an hour can be missed.
 
 ## Errors
 
-Use `errors.Is` to classify an error, including a wrapped error. Use `errors.As`
-with a pointer to the concrete error pointer to read `Name` and `Reason`.
-The error texts match Rust `Display`, with the fields substituted:
+Use `errors.Is` to classify an error, including a wrapped error. Use `errors.As` with a pointer to the concrete error pointer to read `Name` and `Reason`. The error texts match Rust `Display`, with the fields substituted:
 
 | Rust error variant | Go sentinel | Go concrete type | Text |
 |---|---|---|---|
@@ -182,30 +160,15 @@ The error texts match Rust `Display`, with the fields substituted:
 | `Error::NoValue { reason }` | `ErrNoValue` | `*NoValueError` | `no value: {reason}` |
 | `Error::NoConvergence { reason }` | `ErrNoConvergence` | `*NoConvergenceError` | `no convergence: {reason}` |
 
-`InvalidInputError` has `Name` and `Reason` strings; the other two have `Reason`.
-Inputs are checked in argument order, and the first failing name uses the Rust
-input spelling, such as `jd_tt`. Check the returned error before using results.
+`InvalidInputError` has `Name` and `Reason` strings; the other two have `Reason`. Inputs are checked in argument order, and the first failing name uses the Rust input spelling, such as `jd_tt`. Check the returned error before using results.
 
 ## Results
 
-The Go functions follow the steps of the Rust code with the same fixed-width
-integer and floating-point types for numerical inputs and outputs. Go uses
-`math` from the standard library, while Rust uses `libm`; bit equality between
-the two implementations is not promised. Explicit float conversions preserve
-rounding where a product feeds a sum; the lunar polynomial uses `math.FMA`.
-The Go tests replay the same generated fixture rows as the Rust tests, with the
-same per-row tolerances, periodic angle comparisons, named errors and absent
-events. Property tests also cover input order and limiting cases. These checks
-measure agreement with the stated models; accuracy against a real ephemeris
-has not been measured. See [PLAN.md](../PLAN.md) for model and route definitions.
+The Go functions follow the steps of the Rust code with the same fixed-width integer and floating-point types for numerical inputs and outputs. Go uses `math` from the standard library, while Rust uses `libm`; bit equality between the two implementations is not promised. Explicit float conversions preserve rounding where a product feeds a sum; the lunar polynomial uses `math.FMA`. The Go tests replay the same generated fixture rows as the Rust tests, with the same per-row tolerances, periodic angle comparisons, named errors and absent events. Property tests also cover input order and limiting cases. These checks measure agreement with the stated models; accuracy against a real ephemeris has not been measured. See [PLAN.md](../PLAN.md) for model and route definitions.
 
 ## Tests
 
-The Go tests read `tests/fixtures/values.tsv` and these tables under `tests/data/`:
-`calendar.tsv`, `frame_inverses.tsv`, `precession.tsv`, `sun_local.tsv`,
-`moon_local.tsv`, `moon_apsides.tsv`, `lunar_eclipse.tsv`, `solar_eclipse.tsv`
-and `seasons.tsv`. They use the checked-in generated values without running the
-Python generator. No third-party Go module is required.
+The Go tests read `tests/fixtures/values.tsv` and these tables under `tests/data/`: `calendar.tsv`, `frame_inverses.tsv`, `precession.tsv`, `sun_local.tsv`, `moon_local.tsv`, `moon_apsides.tsv`, `lunar_eclipse.tsv`, `solar_eclipse.tsv` and `seasons.tsv`. They use the checked-in generated values without running the Python generator. No third-party Go module is required.
 
 Run the complete repository gate from the root:
 
@@ -213,10 +176,7 @@ Run the complete repository gate from the root:
 nice -n 10 tools/gate.sh
 ```
 
-The Go steps run the following commands from `go/`. `gofumpt` and `goimports`
-must print no filenames. `golangci-lint` reads `go/.golangci.yml` (relative to
-the repository root). The gate uses installed tools and reports skipped tools;
-it does not install them. The race detector needs a C compiler.
+The Go steps run the following commands from `go/`. `gofumpt` and `goimports` must print no filenames. `golangci-lint` reads `go/.golangci.yml` (relative to the repository root). The gate uses installed tools and reports skipped tools; it does not install them. The race detector needs a C compiler.
 
 ```sh
 go build ./...
@@ -233,24 +193,17 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The gate also checks that `go.sum` is absent and `go.mod` has no `require`.
-Without a C compiler, it runs the tests and benchmarks with `CGO_ENABLED=0`
-instead of the race detector. Cross builds compile the package for each target;
-they do not execute its tests there. The gate ends with `GATE GREEN` on success.
+The gate also checks that `go.sum` is absent and `go.mod` has no `require`. Without a C compiler, it runs the tests and benchmarks with `CGO_ENABLED=0` instead of the race detector. Cross builds compile the package for each target; they do not execute its tests there. The gate ends with `GATE GREEN` on success.
 
 ## Example
 
-[go/example_test.go](../go/example_test.go) contains five executable examples,
-using the first successful fixture arguments for each function and the first
-`julian_day` error row. Run the examples and document checks from `go/`:
+[go/example_test.go](../go/example_test.go) contains five executable examples, using the first successful fixture arguments for each function and the first `julian_day` error row. Run the examples and document checks from `go/`:
 
 ```sh
 go test -race -run 'Example|Docs' -v ./...
 ```
 
-The following two function bodies are checked against their marked source and
-output by `TestDocsGoHoldsTheExample`. Use the import for `sky` shown above;
-the first body also needs `fmt`, and the second needs `errors` and `fmt`.
+The following two function bodies are checked against their marked source and output by `TestDocsGoHoldsTheExample`. Use the import for `sky` shown above; the first body also needs `fmt`, and the second needs `errors` and `fmt`.
 
 ```go
 angle, err := sky.MeanObliquity(2451545.0)
