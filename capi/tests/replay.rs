@@ -454,20 +454,31 @@ mod tests {
                 "astronomical" => (2, ricemath_sky::Twilight::Astronomical),
                 _ => (0, ricemath_sky::Twilight::Civil),
             };
-            let inputs: &[&str] = if index == 0 {
-                &[
-                    "jd_ut1_start",
-                    "delta_t",
-                    "latitude",
-                    "longitude",
-                    "body",
-                    "ctx",
-                ]
-            } else if index == 2 {
-                &["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"]
-            } else {
-                &["jd_ut1_start", "delta_t", "latitude", "longitude"]
-            };
+            let names = [
+                "jd_ut1_start",
+                "delta_t",
+                "latitude",
+                "longitude",
+                "body",
+                "ctx",
+                "kind",
+            ];
+            let inputs: Vec<_> = names
+                .iter()
+                .copied()
+                .take(4)
+                .chain(
+                    if index == 0 {
+                        &names[4..6]
+                    } else if index == 2 {
+                        &names[6..]
+                    } else {
+                        &[]
+                    }
+                    .iter()
+                    .copied(),
+                )
+                .collect();
             let core = match index {
                 0 => ricemath_sky::rise_transit_set(a[0], a[1], a[2], a[3], |_| Ok(state.into())),
                 1 => ricemath_sky::sun_rise_set(a[0], a[1], a[2], a[3]),
@@ -523,9 +534,9 @@ mod tests {
                     counts[index].1 += 1;
                     no_value +=
                         usize::from(index == 0 && matches!(e, ricemath_sky::Error::NoValue { .. }));
-                    assert_eq!(code, error_code(&e, inputs), "{line}");
+                    assert_eq!(code, error_code(&e, &inputs), "{line}");
                     assert!(
-                        same_detail(&detail, &fault_of(&e, inputs).detail()),
+                        same_detail(&detail, &fault_of(&e, &inputs).detail()),
                         "{line}"
                     );
                     assert_eq!(out.fields(), RmSkyDayEvents::marker().fields(), "{line}");
@@ -615,15 +626,15 @@ mod tests {
             bad! { RmSkyDayEvents => rm_sky_sun_rise_set(jd, 0.0, lat, lon) => code, field, "" }
             bad! { RmSkyDayEvents => rm_sky_moon_rise_set(jd, 0.0, lat, lon) => code, field, "" }
             bad! { RmSkyDayEvents => rm_sky_twilight(jd, 0.0, lat, lon, 0) => code, field, "" }
-            bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, lat, lon, Some(body) => ctx), code, field, "" }
+            bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, lat, lon, Some(body), ctx) => code, field, "" }
         }
         for kind in [-1, 3] {
             bad! { RmSkyDayEvents => rm_sky_twilight(jd, 0.0, 0.0, 0.0, kind) => 1281, "kind", "the code is not 0, 1 or 2" }
         }
         bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, None, ctx) => 1284, "body", "the pointer is null" }
-        bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(failing_body) => ctx), 1281, "body", "the body callback returned a nonzero code" }
+        bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(failing_body), ctx) => 1281, "body", "the body callback returned a nonzero code" }
         state.declination = f64::NAN;
         let ctx = (&raw mut state).cast();
-        bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(body) => ctx), 2, "", "the body state must be finite and the declination at most pi/2 in magnitude" }
+        bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(body), ctx) => 2, "", "the body state must be finite and the declination at most pi/2 in magnitude" }
     }
 }
