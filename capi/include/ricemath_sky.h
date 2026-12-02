@@ -10,17 +10,15 @@ extern "C" {
  * Kinds: 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer,
  * 5 panic, 6 unknown_error. Decode with rm_sky_error_kind / rm_sky_error_kind_name.
  * Outputs are written only on code 0. Null output/callback pointers are errors.
- * A null detail is allowed and is never a null pointer error. Nonnull pointers
- * must be aligned and valid; detail must not overlap any other argument.
- * Use a separate caller-owned detail for each call in progress.
+ * Null detail is allowed, never a null pointer error. Other pointers must be valid
+ * and aligned; each call uses its own detail, separate from every other argument.
  * Angles: radians; right ascension, azimuth, sidereal time in [0, 2*pi),
  * latitude-type angles in [-pi/2, pi/2]. Times: Julian days, scale in the name;
- * delta T: seconds. Moon and observer distances: km; Sun distance: au;
- * observer height_m: metres; observer rho values: equatorial radii.
- * Pressure: hPa; temperature: degrees C. Absent events: has_* = 0 and NaN.
- * Callbacks run on the calling thread with ctx unchanged; nonzero returns
- * give code 1281. Calls have no state and may run concurrently on any thread.
- * Returned strings are static and must not be freed.
+ * delta T: seconds; Moon and observer distances: km; Sun: au; height_m: metres;
+ * observer rho: equatorial radii; pressure: hPa; temperature: degrees C.
+ * Absent events: has_* = 0 and NaN. Callbacks run on the calling thread with ctx
+ * unchanged; nonzero returns give code 1281. Calls have no state and may run
+ * concurrently on any thread. Returned strings are static and must not be freed.
  */
 #define RM_SKY_OK 0
 #define RM_SKY_INVALID_INPUT 1
