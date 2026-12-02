@@ -17,7 +17,10 @@ fn stand_in(_handle: u32, _jd_tt: f64, state: &mut [f64; 3]) -> i32 {
 }
 
 fn hex(values: &[f64]) -> String {
-    let parts: Vec<String> = values.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+    let parts: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
     parts.join(",")
 }
 
@@ -31,7 +34,10 @@ fn text(field: &[core::ffi::c_char]) -> String {
 }
 
 fn main() -> ExitCode {
-    let mut lines = TABLE.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
+    let mut lines = TABLE
+        .lines()
+        .enumerate()
+        .filter(|(_, l)| !l.starts_with('#'));
     let Some((_, header)) = lines.next() else {
         return ExitCode::FAILURE;
     };
@@ -57,7 +63,13 @@ fn main() -> ExitCode {
         let id = format!("values.tsv:{}", index + 1);
         let a: Vec<Option<f64>> = (0..7)
             .map(|i| get(c_a1 + i))
-            .map(|s| if s == "-" { None } else { s.parse::<f64>().ok() })
+            .map(|s| {
+                if s == "-" {
+                    None
+                } else {
+                    s.parse::<f64>().ok()
+                }
+            })
             .collect();
         let mut args: Vec<f64> = a.iter().take(4).flatten().copied().collect();
         let mut shown;
@@ -92,10 +104,22 @@ fn main() -> ExitCode {
         };
         let mut results = Vec::new();
         let mut detail: RmSkyErrorDetail = RmSkyErrorDetail {
-            code: 0, set: 0, expected: 0, found: 0, index: 0,
-            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+            code: 0,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
         };
-        let code = call(u32::try_from(number).unwrap_or(u32::MAX), &args, &mut results, &mut detail);
+        let code = call(
+            u32::try_from(number).unwrap_or(u32::MAX),
+            &args,
+            &mut results,
+            &mut detail,
+        );
         let field = text(&detail.field);
         let error = get(c_err);
         let ok = match error {
@@ -121,9 +145,22 @@ fn main() -> ExitCode {
         let (res, fld) = if code == 0 {
             (hex(&results), "-".to_string())
         } else {
-            ("-".to_string(), if field.is_empty() { "-".to_string() } else { field })
+            (
+                "-".to_string(),
+                if field.is_empty() {
+                    "-".to_string()
+                } else {
+                    field
+                },
+            )
         };
-        if writeln!(out, "R\t{name}\t{id}\t{}\t{code}\t{res}\t{fld}", hex(&shown)).is_err() {
+        if writeln!(
+            out,
+            "R\t{name}\t{id}\t{}\t{code}\t{res}\t{fld}",
+            hex(&shown)
+        )
+        .is_err()
+        {
             return ExitCode::FAILURE;
         }
         count += 1;
@@ -131,5 +168,9 @@ fn main() -> ExitCode {
     if writeln!(out, "END {count}").is_err() {
         return ExitCode::FAILURE;
     }
-    if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }
+    if failed {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
 }
