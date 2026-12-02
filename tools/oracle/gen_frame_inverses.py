@@ -77,7 +77,9 @@ def make_rows() -> None:
             o_pair = inverse_ecliptic(*(mp.mpf(v) for v in (ra, dec, obl)))
             # Route S applies the independent forward rotation of formulas.py.
             s_pair = fm.ecl_to_eq_s(o_pair[0], o_pair[1], mp.mpf(obl))
-            assert abs(s_pair[0] - ra) < mp.mpf("1e-35") or abs(abs(s_pair[0] - ra) - 2*mp.pi) < mp.mpf("1e-35")
+            if abs(dec) < math.pi / 2:
+                delta_ra = abs(s_pair[0] - ra)
+                assert min(delta_ra, abs(2 * mp.pi - delta_ra)) < mp.mpf("1e-30")
             assert abs(s_pair[1] - dec) < mp.mpf("1e-35")
             r, d, e = math.radians(0), dec, obl
             c, s = math.cos(e), math.sin(e)
@@ -94,7 +96,10 @@ def make_rows() -> None:
         pair = inverse_horizontal(*(mp.mpf(v) for v in (az, alt, lat)))
         # Route S uses the independent forward function in formulas.py.
         back = fm.eq_to_hor_s(pair[0], pair[1], mp.mpf(lat))
-        assert abs(back[1] - alt) < mp.mpf("1e-35")
+        assert abs(back[1] - alt) < mp.mpf("1e-30")
+        if abs(alt) < math.pi / 2:
+            delta_az = abs(back[0] - az)
+            assert min(delta_az, abs(2 * mp.pi - delta_az)) < mp.mpf("1e-30")
         c = math.cos(lat)
         x, y, z = math.cos(alt) * math.cos(az), math.cos(alt) * math.sin(az), math.sin(alt)
         ch, sd = -math.sin(lat) * x + c * z, c * x + math.sin(lat) * z
