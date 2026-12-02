@@ -11,17 +11,10 @@ type CalendarDate struct {
 }
 
 func daysInMonth(year int32, month uint32) uint32 {
-	switch month {
-	case 2:
-		if year%4 == 0 && (year%100 != 0 || year%400 == 0) {
-			return 29
-		}
-		return 28
-	case 4, 6, 9, 11:
-		return 30
-	default:
-		return 31
+	if month == 2 && year%4 == 0 && (year%100 != 0 || year%400 == 0) {
+		return 29
 	}
+	return [...]uint32{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}[month-1]
 }
 
 func floorDiv(a, b int32) int32 {
@@ -155,11 +148,7 @@ func DayOfYear(year int32, month, day uint32) (uint32, error) {
 	if _, e := JulianDay(year, month, float64(day)); e != nil {
 		return 0, e
 	}
-	total := day
-	for m := uint32(1); m < month; m++ {
-		total += daysInMonth(year, m)
-	}
-	return total, nil
+	return uint32(dayNumber(year, int32(month), int32(day)) - dayNumber(year, 1, 1) + 1), nil
 }
 
 // GregorianEaster returns month and day of Easter Sunday by integer Gregorian

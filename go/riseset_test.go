@@ -20,9 +20,7 @@ func TestDayEventsReplayRiseTransitSet(t *testing.T) {
 	})
 	finish(t, f)
 	t.Logf("rise_transit_set: %+v", r)
-	if r.rows != 96 || r.errorRows != 24 || r.absentRows != 20 {
-		t.Errorf("counts: %+v", r)
-	}
+	checkPort(t, r.rows == 96 && r.errorRows == 24 && r.absentRows == 20, r)
 }
 
 func TestBodyStateErrorsAndInputOrder(t *testing.T) {
@@ -37,21 +35,14 @@ func TestBodyStateErrorsAndInputOrder(t *testing.T) {
 	} {
 		_, e := RiseTransitSet(c.start, c.dt, c.lat, c.lon, func(float64) (BodyState, error) { t.Error("body called before validation"); return BodyState{}, nil })
 		var invalid *InvalidInputError
-		if !errors.As(e, &invalid) || invalid.Name != c.name {
-			t.Errorf("%s: %v", c.name, e)
-		}
+		checkPort(t, errors.As(e, &invalid) && invalid.Name == c.name, c.name, e)
 	}
 	for _, s := range []BodyState{{math.NaN(), 0, 0}, {0, math.Inf(1), 0}, {0, 0, math.NaN()}, {0, math.Pi, 0}} {
 		_, e := RiseTransitSet(J2000, 0, 0, 0, fixedBody(s.RightAscension, s.Declination, s.StandardAltitude))
 		var nv *NoValueError
-		if !errors.As(e, &nv) {
-			t.Errorf("state %+v: %v", s, e)
-		}
+		checkPort(t, errors.As(e, &nv), s, e)
 	}
 	want := &NoValueError{"body failed"}
 	_, got := RiseTransitSet(J2000, 0, 0, 0, func(float64) (BodyState, error) { return BodyState{}, want })
-	if !errors.Is(got, want) {
-		t.Errorf("body error: %v", got)
-	}
+	checkPort(t, errors.Is(got, want), got)
 }
-

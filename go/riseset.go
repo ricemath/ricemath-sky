@@ -5,11 +5,7 @@ import "math"
 // BodyState supplies apparent RightAscension, Declination and StandardAltitude
 // in radians. The latter defines g=altitude-StandardAltitude for rise/set.
 // RiseTransitSet returns NoValueError for nonfinite fields or |Declination|>pi/2.
-type BodyState struct {
-	RightAscension   float64
-	Declination      float64
-	StandardAltitude float64
-}
+type BodyState struct{ RightAscension, Declination, StandardAltitude float64 }
 
 // DayEvents holds first Rise, upper Transit and Set as UT1 Julian days, each nil
 // when absent. RiseTransitSet finds sign crossings by hourly samples and bisection;
@@ -54,13 +50,11 @@ func eventBisect(a, b float64, rising bool, f func(float64) (float64, error)) (*
 	return &mid, nil
 }
 
-// RiseTransitSet samples 25 hourly UT1 times in [jdUt1Start,jdUt1Start+1].
-// The body receives TT=UT1+deltaT/86400. First altitude and hour-angle sign
-// crossings are bisected to 2^-30 day; angles are radians, deltaT is seconds.
-// InvalidInputError checks jd_ut1_start (model range), delta_t (|value|<=1e6),
-// latitude (|value|<=pi/2), longitude (|value|<=2*pi), all finite, in that order.
-// Invalid body states yield NoValueError. Callback and sampled model errors propagate.
-// Two crossings within one hour can be missed; nil fields mean no event.
+// RiseTransitSet bisects first hourly altitude and hour-angle crossings to 2^-30
+// UT1 day in [jdUt1Start,jdUt1Start+1]; body receives TT=UT1+deltaT/86400.
+// InvalidInputError checks jd_ut1_start (model range), delta_t (seconds, |x|<=1e6),
+// latitude (radians, |x|<=pi/2), longitude (radians, |x|<=2*pi), in order, all finite.
+// Invalid states yield NoValueError; callback/model errors propagate. Nil means absent.
 func RiseTransitSet(jdUt1Start, deltaT, latitude, longitude float64, body func(float64) (BodyState, error)) (DayEvents, error) {
 	var events DayEvents
 	if e := firstError(checkJd("jd_ut1_start", jdUt1Start), checkDeltaT("delta_t", deltaT), checkLatitude("latitude", latitude), inputCheck("longitude", math.Abs(longitude) <= 2*math.Pi, "must be finite and at most 2 pi in magnitude")); e != nil {
@@ -80,22 +74,20 @@ func RiseTransitSet(jdUt1Start, deltaT, latitude, longitude float64, body func(f
 		if err != nil {
 			return DayEvents{}, err
 		}
-		if events.Rise == nil && g0 < 0 && g1 >= 0 {
-			events.Rise, e = eventBisect(t0, t1, true, altitude)
-			if e != nil {
-				return DayEvents{}, e
-			}
-		}
-		if events.Set == nil && g0 >= 0 && g1 < 0 {
-			events.Set, e = eventBisect(t0, t1, false, altitude)
-			if e != nil {
-				return DayEvents{}, e
-			}
-		}
-		if events.Transit == nil && h0 < 0 && h1 >= 0 && h1-h0 < math.Pi {
-			events.Transit, e = eventBisect(t0, t1, true, hourAngle)
-			if e != nil {
-				return DayEvents{}, e
+		for _, crossing := range []struct {
+			event         **float64
+			found, rising bool
+			value         func(float64) (float64, error)
+		}{
+			{&events.Rise, g0 < 0 && g1 >= 0, true, altitude},
+			{&events.Set, g0 >= 0 && g1 < 0, false, altitude},
+			{&events.Transit, h0 < 0 && h1 >= 0 && h1-h0 < math.Pi, true, hourAngle},
+		} {
+			if *crossing.event == nil && crossing.found {
+				*crossing.event, e = eventBisect(t0, t1, crossing.rising, crossing.value)
+				if e != nil {
+					return DayEvents{}, e
+				}
 			}
 		}
 		t0, g0, h0 = t1, g1, h1

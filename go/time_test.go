@@ -7,6 +7,13 @@ import (
 	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
 )
 
+func checkPort(t *testing.T, ok bool, context ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(context...)
+	}
+}
+
 // Given generated time rows, when replayed, then values and named errors match O and X.
 func TestCalendarDateReplayTime(t *testing.T) {
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
@@ -27,9 +34,7 @@ func TestCalendarDateReplayTime(t *testing.T) {
 		r, f := replay(table, name, call)
 		finish(t, f)
 		t.Logf("%s: %+v", name, r)
-		if r.rows != counts[name][0] || r.errorRows != counts[name][1] {
-			t.Errorf("counts: %+v", r)
-		}
+		checkPort(t, r.rows == counts[name][0] && r.errorRows == counts[name][1], name, r)
 	}
 }
 
@@ -63,29 +68,17 @@ func TestDayOfWeekDayOfYearGregorianEasterJdFromUnixReplay(t *testing.T) {
 		v, d, e := calendarCall(c)
 		if c[4] != "-" {
 			errors++
-			if !errorMatches(e, c[4]) {
-				t.Errorf("%v: %v", c, e)
-			}
+			checkPort(t, errorMatches(e, c[4]), c, e)
 			continue
 		}
-		if e != nil {
-			t.Errorf("%v: %v", c, e)
-			continue
-		}
+		checkPort(t, e == nil, c, e)
 		for _, i := range []int{5, 8} {
-			if c[i] != "-" && math.Abs(v-num(c[i])) > num(c[7]) {
-				t.Errorf("%v: %g", c, v)
-			}
+			checkPort(t, c[i] == "-" || math.Abs(v-num(c[i])) <= num(c[7]), c, v)
 		}
 		for _, i := range []int{6, 9} {
-			if c[i] != "-" && float64(d) != num(c[i]) {
-				t.Errorf("%v: day %d", c, d)
-			}
+			checkPort(t, c[i] == "-" || float64(d) == num(c[i]), c, d)
 		}
 	}
 	t.Logf("calendar: rows=%d errorRows=%d", len(rows), errors)
-	if len(rows) != 186 {
-		t.Errorf("rows: %d", len(rows))
-	}
+	checkPort(t, len(rows) == 186, len(rows))
 }
-
