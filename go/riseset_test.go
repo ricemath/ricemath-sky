@@ -24,6 +24,7 @@ func TestDayEventsReplayRiseTransitSet(t *testing.T) {
 }
 
 func TestBodyStateErrorsAndInputOrder(t *testing.T) {
+	checkPort(t, errorMatches(checkDeltaT("offset", math.NaN()), "InvalidInput:offset"), "named delta T check")
 	for _, c := range []struct {
 		start, dt, lat, lon float64
 		name                string
