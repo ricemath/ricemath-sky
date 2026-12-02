@@ -30,7 +30,7 @@ func TestReplayFrames(t *testing.T) {
 		t.Logf("%s: %+v", name, r)
 		total += r.rows
 	}
-	if total != 1111+193+544 || checkDeltaT("delta_t", 0) != nil {
+	if total != 1111+193+544 || intArg(-4713) != -4713 || uintArg(12) != 12 || checkDeltaT("delta_t", 0) != nil {
 		t.Errorf("rows: %d", total)
 	}
 }
