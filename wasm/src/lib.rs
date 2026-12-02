@@ -1,8 +1,8 @@
 //! Plain C ABI WebAssembly adapter. One instance is for one thread; a Rust panic is a trap.
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use core::mem::MaybeUninit;
 use ricemath_sky_capi::{self as capi, RmSkyErrorDetail};
-use core::cell::RefCell;
 
 /// Invalid dispatch, argument count or integer conversion.
 pub const RM_SKY_WASM_BAD_CALL: i32 = 100;
@@ -104,13 +104,24 @@ handlers! {
     rm_sky_moon_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [f64::from(v.rise), f64::from(v.transit), f64::from(v.set), f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
 }
 fn twilight(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
-    let [a, b, c, d, k] = args else { return bad_call(detail, "wrong argument count"); };
-    let Ok(k) = k.to_string().parse::<i32>() else { return bad_call(detail, "invalid integer argument"); };
+    let [a, b, c, d, k] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let Ok(k) = k.to_string().parse::<i32>() else {
+        return bad_call(detail, "invalid integer argument");
+    };
     invoke!(rm_sky_twilight, capi::RmSkyDayEvents, [*a, *b, *c, *d, k], v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)], out, detail)
 }
 fn julian_day(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
-    let [year, month, day] = args else { return bad_call(detail, "wrong argument count"); };
-    let (Ok(year), Ok(month)) = (year.to_string().parse::<i32>(), month.to_string().parse::<u32>()) else { return bad_call(detail, "invalid integer argument"); };
+    let [year, month, day] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (Ok(year), Ok(month)) = (
+        year.to_string().parse::<i32>(),
+        month.to_string().parse::<u32>(),
+    ) else {
+        return bad_call(detail, "invalid integer argument");
+    };
     invoke!(rm_sky_julian_day, f64, [year, month, *day], v => [v], out, detail)
 }
 /// Dispatches C inputs in header order, returning C status and flattened result fields.
@@ -144,10 +155,15 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyE
         rm_sky_next_moon_quarter,
         rm_sky_sun_rise_set,
         rm_sky_moon_rise_set,
-        twilight, julian_day,
+        twilight,
+        julian_day,
     ];
-    if function == 26 { return bad_call(detail, "callback not implemented"); }
-    let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else { return bad_call(detail, "unknown function"); };
+    if function == 26 {
+        return bad_call(detail, "callback not implemented");
+    }
+    let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {
+        return bad_call(detail, "unknown function");
+    };
     handler(args, out, detail)
 }
 struct State {
@@ -212,109 +228,79 @@ mod tests {
     use super::*;
     use ricemath_sky as core_sky;
 
+    fn bits(values: &[f64]) -> Vec<u64> {
+        values.iter().map(|v| v.to_bits()).collect()
+    }
     fn check(number: u32, args: &[f64], expected: &[f64]) {
         let mut out = vec![123.0];
         let mut detail = ZERO_DETAIL;
         assert_eq!(call(number, args, &mut out, &mut detail), 0);
-        assert_eq!(
-            out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-            expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>()
-        );
+        assert_eq!(bits(&out), bits(expected));
         assert_eq!(detail, ZERO_DETAIL);
         STATE.with(|s| s.borrow_mut().args = args.to_vec());
         assert_eq!(run(number), 0);
         STATE.with(|s| {
-            assert_eq!(
-                s.borrow()
-                    .out
-                    .iter()
-                    .map(|x| x.to_bits())
-                    .collect::<Vec<_>>(),
-                expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>()
-            )
+            assert_eq!(bits(&s.borrow().out), bits(expected));
         });
     }
-
+    fn jd() -> f64 {
+        core_sky::julian_day(2024, 6, 21.0).unwrap_or(f64::NAN)
+    }
+    fn delta() -> f64 {
+        core_sky::delta_t(2024.5).unwrap_or(f64::NAN)
+    }
+    fn tt() -> f64 {
+        core_sky::tt_from_ut1(jd(), delta()).unwrap_or(f64::NAN)
+    }
+    fn latitude() -> f64 {
+        51.48 * (core::f64::consts::PI / 180.0)
+    }
+    macro_rules! scalar_tests {
+        ($($n:expr, $f:ident, [$($a:expr),+];)+) => {$(
+            #[test]
+            fn $f() -> Result<(), core_sky::Error> { check($n, &[$($a),+], &[core_sky::$f($($a),+)?]); Ok(()) }
+        )+};
+    }
+    macro_rules! field_tests {
+        ($($n:expr, $f:ident, [$($a:expr),+], $($field:ident),+;)+) => {$(
+            #[test]
+            fn $f() -> Result<(), core_sky::Error> { let v = core_sky::$f($($a),+)?; check($n, &[$($a),+], &[$(v.$field),+]); Ok(()) }
+        )+};
+    }
+    scalar_tests! {
+        1, delta_t, [2024.5];
+        2, tt_from_ut1, [jd(), delta()];
+        3, ut1_from_tt, [tt(), delta()];
+        4, mean_obliquity, [tt()];
+        8, greenwich_mean_sidereal_time, [jd()];
+        9, greenwich_apparent_sidereal_time, [jd(), tt()];
+        10, angular_separation, [1.0, 0.1, 2.0, 0.2];
+        15, refraction_from_apparent, [0.1, 1010.0, 10.0];
+        16, refraction_from_true, [0.1, 1010.0, 10.0];
+        17, phase_angle, [1.0, 149_600_000.0, 384_000.0];
+        18, illuminated_fraction, [1.0];
+        19, bright_limb_angle, [1.0, 0.1, 2.0, 0.2];
+    }
+    field_tests! {
+        5, nutation, [tt()], longitude, obliquity;
+        6, ecliptic_to_equatorial, [1.0, 0.1, 0.4], right_ascension, declination;
+        7, equatorial_to_horizontal, [1.0, 0.1, latitude()], azimuth, altitude;
+        11, sun_position, [tt()], true_longitude, apparent_longitude, distance, right_ascension, declination;
+        12, moon_position, [tt()], longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination;
+        13, geocentric_observer, [latitude(), 0.0], rho_sin, rho_cos;
+        14, topocentric_equatorial, [1.0, 0.1, 384_000.0, latitude(), 0.0, 2.0], right_ascension, declination;
+        20, moon_illumination, [tt()], elongation, phase_angle, illuminated_fraction;
+    }
     #[test]
-    fn all_functions_match_core() -> Result<(), core_sky::Error> {
-        let jd = core_sky::julian_day(2024, 6, 21.0)?;
-        let delta = core_sky::delta_t(2024.5)?;
-        let tt = core_sky::tt_from_ut1(jd, delta)?;
-        let latitude = 51.48 * (core::f64::consts::PI / 180.0);
-        macro_rules! scalar { ($n:expr, $f:ident, $($a:expr),+) => { check($n, &[$($a),+], &[core_sky::$f($($a),+)?]); }; }
-        macro_rules! fields { ($n:expr, $f:ident, [$($a:expr),+], $($field:ident),+) => { let v = core_sky::$f($($a),+)?; check($n, &[$($a),+], &[$(v.$field),+]); }; }
-        let date = core_sky::calendar_date(jd)?;
+    fn calendar_and_quarter() -> Result<(), core_sky::Error> {
+        let date = core_sky::calendar_date(jd())?;
         check(
             0,
-            &[jd],
+            &[jd()],
             &[f64::from(date.year), f64::from(date.month), date.day],
         );
-        scalar!(1, delta_t, 2024.5);
-        scalar!(2, tt_from_ut1, jd, delta);
-        scalar!(3, ut1_from_tt, tt, delta);
-        scalar!(4, mean_obliquity, tt);
-        fields!(5, nutation, [tt], longitude, obliquity);
-        fields!(
-            6,
-            ecliptic_to_equatorial,
-            [1.0, 0.1, 0.4],
-            right_ascension,
-            declination
-        );
-        fields!(
-            7,
-            equatorial_to_horizontal,
-            [1.0, 0.1, latitude],
-            azimuth,
-            altitude
-        );
-        scalar!(8, greenwich_mean_sidereal_time, jd);
-        scalar!(9, greenwich_apparent_sidereal_time, jd, tt);
-        scalar!(10, angular_separation, 1.0, 0.1, 2.0, 0.2);
-        fields!(
-            11,
-            sun_position,
-            [tt],
-            true_longitude,
-            apparent_longitude,
-            distance,
-            right_ascension,
-            declination
-        );
-        fields!(
-            12,
-            moon_position,
-            [tt],
-            longitude,
-            latitude,
-            distance,
-            parallax,
-            apparent_longitude,
-            right_ascension,
-            declination
-        );
-        fields!(13, geocentric_observer, [latitude, 0.0], rho_sin, rho_cos);
-        fields!(
-            14,
-            topocentric_equatorial,
-            [1.0, 0.1, 384000.0, latitude, 0.0, 2.0],
-            right_ascension,
-            declination
-        );
-        scalar!(15, refraction_from_apparent, 0.1, 1010.0, 10.0);
-        scalar!(16, refraction_from_true, 0.1, 1010.0, 10.0);
-        scalar!(17, phase_angle, 1.0, 149600000.0, 384000.0);
-        scalar!(18, illuminated_fraction, 1.0);
-        scalar!(19, bright_limb_angle, 1.0, 0.1, 2.0, 0.2);
-        fields!(
-            20,
-            moon_illumination,
-            [tt],
-            elongation,
-            phase_angle,
-            illuminated_fraction
-        );
-        let quarter = core_sky::next_moon_quarter(tt)?;
+        check(25, &[2024.0, 6.0, 21.0], &[jd()]);
+        let quarter = core_sky::next_moon_quarter(tt())?;
         let q = match quarter.quarter {
             core_sky::Quarter::New => 0,
             core_sky::Quarter::FirstQuarter => 1,
@@ -322,19 +308,29 @@ mod tests {
             core_sky::Quarter::LastQuarter => 3,
             _ => -1,
         };
-        check(21, &[tt], &[f64::from(q), quarter.jd_tt]);
+        check(21, &[tt()], &[f64::from(q), quarter.jd_tt]);
+        Ok(())
+    }
+    #[test]
+    fn events() -> Result<(), core_sky::Error> {
         for (n, events) in [
-            (22, core_sky::sun_rise_set(jd, delta, latitude, 0.0)?),
-            (23, core_sky::moon_rise_set(jd, delta, latitude, 0.0)?),
+            (22, core_sky::sun_rise_set(jd(), delta(), latitude(), 0.0)?),
+            (23, core_sky::moon_rise_set(jd(), delta(), latitude(), 0.0)?),
             (
                 24,
-                core_sky::twilight(jd, delta, latitude, 0.0, core_sky::Twilight::Astronomical)?,
+                core_sky::twilight(
+                    jd(),
+                    delta(),
+                    latitude(),
+                    0.0,
+                    core_sky::Twilight::Astronomical,
+                )?,
             ),
         ] {
             let args = if n == 24 {
-                vec![jd, delta, latitude, 0.0, 2.0]
+                vec![jd(), delta(), latitude(), 0.0, 2.0]
             } else {
-                vec![jd, delta, latitude, 0.0]
+                vec![jd(), delta(), latitude(), 0.0]
             };
             check(
                 n,
@@ -349,7 +345,6 @@ mod tests {
                 ],
             );
         }
-        check(25, &[2024.0, 6.0, 21.0], &[jd]);
         Ok(())
     }
 
@@ -370,7 +365,7 @@ mod tests {
             assert_eq!(run(n), code);
             STATE.with(|s| {
                 let s = s.borrow();
-                assert!(s.out.is_empty());
+                assert_eq!(s.out.len(), 0);
                 assert_eq!(s.detail.code, code);
                 assert_eq!(
                     text(&s.detail.field),
@@ -415,10 +410,8 @@ mod tests {
         // SAFETY: the C helpers return static NUL-terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(513)) }, c"invalid_input");
         // SAFETY: the C helper returns a static NUL-terminated version string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(capi::rm_sky_version()) }.to_str(),
-            Ok(core_sky::VERSION)
-        );
+        let version = unsafe { CStr::from_ptr(capi::rm_sky_version()) };
+        assert_eq!(version.to_str(), Ok(core_sky::VERSION));
         assert_eq!(rm_sky_wasm_function_count(), 27);
         assert_eq!(rm_sky_wasm_function_name(27), 0);
         assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
