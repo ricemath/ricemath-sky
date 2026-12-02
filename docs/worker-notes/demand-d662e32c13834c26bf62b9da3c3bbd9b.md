@@ -8,3 +8,4 @@ The first compile exposed a table-generation parsing error in documentation cont
 Mutation verified: routing apparent refraction to true refraction failed with 42 differing rows naming refraction_from_apparent; restored capi/src/lib.rs exactly. Refactoring the test dispatch to meet complexity and helper lint limits without exceptions.
 Replay still passes after dispatch refactoring (2800 rows, 202 errors, 0.230323 s). Moved helpers into the test module and removed repeated macro assertions to satisfy the remaining lint checks.
 Workspace clippy now passes with warnings denied and no new lint exceptions; replay.rs is 377 lines. The full gate has passed fixture integrity, specs, documentation, formatting, Rust lint, and lint self-tests; continuing through C and runtime checks.
+The gate has passed C, JavaScript, Python, and shell lint and is building the workspace tests. git diff --check passes; the replay and required notes total 387 lines.
