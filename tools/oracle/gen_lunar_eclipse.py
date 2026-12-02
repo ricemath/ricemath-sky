@@ -7,29 +7,12 @@ import pathlib
 import platform
 from types import SimpleNamespace
 
-import mpmath as mp
 import numpy as np
+
+mp = importlib.import_module("mpmath")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOW, HIGH = 2451545 - 365250, 2451545 + 365250
-
-
-def formulas(*, floating: bool) -> SimpleNamespace:
-    """Load the authorized formulas with a separate arithmetic backend for route X."""
-    spec = importlib.util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name(
-        "formulas.py"))
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    if floating:
-        for key, value in vars(module).copy().items():
-            if isinstance(value, mp.mpf):
-                setattr(module, key, np.float64(value))
-        module.mp = SimpleNamespace(mpf=np.float64, pi=np.pi, fmod=np.fmod, sin=np.sin,
-            cos=np.cos, asin=np.arcsin, atan2=np.arctan2, sqrt=np.sqrt, hypot=np.hypot,
-            fsum=np.sum)
-    return SimpleNamespace(moon=module.moon_o, sun=module.sun_o, math=module.mp)
 
 
 def geometry(t: mp.mpf, fm: SimpleNamespace) -> tuple:
@@ -48,14 +31,11 @@ def quarter(start: mp.mpf, fm: SimpleNamespace) -> tuple[int, mp.mpf]:
     """Replay principal-phase day steps and bisection in the selected precision."""
     pi = fm.math.pi
 
-    def angle(t: mp.mpf) -> mp.mpf:
-        return (fm.moon(t)["apparent_longitude"] - fm.sun(t)["apparent_longitude"]) % (2*pi)
-
-    k = int(angle(start) // (pi / 2)) + 1
+    k = int(fm.elongation_q(start) // (pi / 2)) + 1
     target = k * pi / 2
 
     def residual(t: mp.mpf) -> mp.mpf:
-        return (angle(t) - target + pi) % (2*pi) - pi
+        return fm.wrap_pi(fm.elongation_q(t) - target)
 
     a = start
     for _ in range(10):
@@ -72,7 +52,7 @@ def quarter(start: mp.mpf, fm: SimpleNamespace) -> tuple[int, mp.mpf]:
 
 def eclipse(start: mp.mpf, fm: SimpleNamespace) -> tuple:
     """Replay eight full Moons and the finite-difference minimum search."""
-    cursor = start
+    cursor = full = start
     for _ in range(8):
         for _ in range(4):
             kind, full = quarter(cursor, fm)
@@ -102,26 +82,41 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    oracle, mirror = formulas(floating=False), formulas(floating=True)
+    backends = []
+    for floating in (False, True):
+        spec = importlib.util.spec_from_file_location(
+            "formulas", pathlib.Path(__file__).with_name("formulas.py"))
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        q = mp
+        if floating:
+            for key, value in vars(module).copy().items():
+                if isinstance(value, mp.mpf):
+                    setattr(module, key, np.float64(value))
+            q = SimpleNamespace(mpf=np.float64, pi=np.pi, fmod=np.fmod, sin=np.sin,
+                cos=np.cos, asin=np.arcsin, atan2=np.arctan2, sqrt=np.sqrt, hypot=np.hypot,
+                fsum=np.sum)
+            setattr(module, "mp", q)
+        backends.append(SimpleNamespace(moon=module.moon_o, sun=module.sun_o, math=q,
+            elongation_q=module.elongation_q, wrap_pi=module.wrap_pi))
+    oracle, mirror = backends
     rows = []
 
-    def add(function: str, field: str, start: float, pair: tuple, tol: str) -> None:
-        o, x = pair
-        rows.append([function, field, repr(start), *(["-"] * 6), "-", repr(float(o)),
-                     mp.nstr(o, 35), tol, "-", repr(float(x))])
-
-    starts = [float(LOW + 1 + (HIGH - LOW - 250) * i / 29) for i in range(30)]
+    starts = [LOW + 1 + (HIGH - LOW - 250) * i / 29 for i in range(30)]
     for start in starts:
         o, x = eclipse(mp.mpf(start), oracle), eclipse(np.float64(start), mirror)
         for field, ov, xv, tol in zip(
             ("kind", "jd_tt", "separation", "umbral_magnitude", "penumbral_magnitude"),
             o, x, ("0", "1e-8", "1e-10", "1e-8", "1e-8"), strict=True):
-            add("next_lunar_eclipse", field, start, (ov, xv), tol)
+            rows.append(["next_lunar_eclipse", field, repr(start), *(["-"] * 6), "-",
+                         repr(float(ov)), mp.nstr(ov, 35), tol, "-", repr(float(xv))])
     for i in range(10):
-        start = float(LOW + (HIGH - LOW) * i / 9)
+        start = LOW + (HIGH - LOW) * i / 9
         o, x = geometry(mp.mpf(start), oracle), geometry(np.float64(start), mirror)
         for field, ov, xv in zip(("umbra", "penumbra"), o[2:], x[2:], strict=True):
-            add("lunar_shadow_radii", field, start, (ov, xv), "1e-10")
+            rows.append(["lunar_shadow_radii", field, repr(start), *(["-"] * 6), "-",
+                         repr(float(ov)), mp.nstr(ov, 35), "1e-10", "-", repr(float(xv))])
     for function in ("lunar_shadow_radii", "next_lunar_eclipse"):
         invalid = [float("nan"), float("inf"), float("-inf"), LOW - 1.0, HIGH + 1.0]
         if function == "next_lunar_eclipse":
