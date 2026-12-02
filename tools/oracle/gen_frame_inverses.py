@@ -39,8 +39,9 @@ def wrap(x: mp.mpf) -> mp.mpf:
 
 
 def values() -> list[tuple[float, float]]:
-    return [(0.0, 0.0), (1e-12, 0.4), (TAU - 1e-12, -0.4), (0.7, math.pi / 2),
-            (2.1, -math.pi / 2), (math.pi, 0.0), (4.2, 1.2), (5.4, -1.2)] * 5
+    special = [(0.0, 0.0), (1e-12, 0.4), (TAU - 1e-12, -0.4), (0.7, math.pi / 2),
+               (2.1, -math.pi / 2), (math.pi, 0.0), (4.2, 1.2), (5.4, -1.2)]
+    return special + [((i * 2.399963229728653) % TAU, -1.45 + i * (2.9 / 31)) for i in range(32)]
 
 
 def add(function: str, args: tuple[float, float, float], variant: str,
@@ -81,11 +82,10 @@ def make_rows() -> None:
                 delta_ra = abs(s_pair[0] - ra)
                 assert min(delta_ra, abs(2 * mp.pi - delta_ra)) < mp.mpf("1e-30")
             assert abs(s_pair[1] - dec) < mp.mpf("1e-35")
-            r, d, e = math.radians(0), dec, obl
-            c, s = math.cos(e), math.sin(e)
-            xx = math.cos(d) * math.cos(ra)
-            yy = math.cos(d) * math.sin(ra) * c + math.sin(d) * s
-            zz = math.sin(d) * c - math.cos(d) * math.sin(ra) * s
+            c, s = math.cos(obl), math.sin(obl)
+            vec = np.array([math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)])
+            rot = np.array([[1.0, 0.0, 0.0], [0.0, c, s], [0.0, -s, c]])
+            xx, yy, zz = rot @ vec
             xp = float((math.atan2(yy, xx) % TAU) if index == 0 else math.atan2(zz, math.hypot(xx, yy)))
             add("equatorial_to_ecliptic", (ra, dec, obl), variant, o_pair[index], xp,
                 index == 0, math.cos(float(o_pair[1])))
@@ -101,9 +101,11 @@ def make_rows() -> None:
             delta_az = abs(back[0] - az)
             assert min(delta_az, abs(2 * mp.pi - delta_az)) < mp.mpf("1e-30")
         c = math.cos(lat)
-        x, y, z = math.cos(alt) * math.cos(az), math.cos(alt) * math.sin(az), math.sin(alt)
-        ch, sd = -math.sin(lat) * x + c * z, c * x + math.sin(lat) * z
-        hx, dec = (math.atan2(-y, ch) % TAU), math.atan2(sd, math.hypot(y, ch))
+        local = np.array([math.cos(alt) * math.cos(az), math.cos(alt) * math.sin(az), math.sin(alt)])
+        rot = np.array([[c, 0.0, math.sin(lat)], [0.0, 1.0, 0.0],
+                        [-math.sin(lat), 0.0, c]])
+        xx, yy, zz = rot @ local
+        hx, dec = (math.atan2(-yy, zz) % TAU), math.atan2(xx, math.hypot(yy, zz))
         for variant, index in (("hour_angle", 0), ("declination", 1)):
             add("horizontal_to_equatorial", (az, alt, lat), variant, pair[index],
                 (hx, dec)[index], index == 0, math.cos(float(pair[1])))
