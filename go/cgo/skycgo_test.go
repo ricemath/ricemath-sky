@@ -276,16 +276,19 @@ func TestCallbackFailures(t *testing.T) {
 	if !errors.Is(err, want) {
 		t.Fatalf("callback error: %v", err)
 	}
-	marker := new(int)
-	func() {
-		defer func() {
-			if got := recover(); got != marker {
-				t.Errorf("panic: got %v, want %v", got, marker)
-			}
+	for _, wantPanic := range []any{new(int), nil} {
+		func() {
+			returned := false
+			defer func() {
+				got := recover()
+				if returned || (wantPanic != nil && got != wantPanic) {
+					t.Errorf("callback panic: returned=%v got=%v want=%v", returned, got, wantPanic)
+				}
+			}()
+			_, _ = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { panic(wantPanic) })
+			returned = true
 		}()
-		_, _ = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { panic(marker) })
-		t.Error("callback panic did not resume")
-	}()
+	}
 	for _, state := range []sky.BodyState{{RightAscension: math.NaN()}, {Declination: math.Pi}, {StandardAltitude: math.Inf(1)}} {
 		_, err = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { return state, nil })
 		var noValue *sky.NoValueError
