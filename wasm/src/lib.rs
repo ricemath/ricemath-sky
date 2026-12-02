@@ -6,36 +6,6 @@ use ricemath_sky_capi::{self as capi, RmSkyErrorDetail};
 
 /// Invalid dispatch, argument count or integer conversion.
 pub const RM_SKY_WASM_BAD_CALL: i32 = 100;
-/// Stable function numbers; number 26 is reserved for the host callback.
-pub const FUNCTION_NAMES: [&CStr; 27] = [
-    c"calendar_date",
-    c"delta_t",
-    c"tt_from_ut1",
-    c"ut1_from_tt",
-    c"mean_obliquity",
-    c"nutation",
-    c"ecliptic_to_equatorial",
-    c"equatorial_to_horizontal",
-    c"greenwich_mean_sidereal_time",
-    c"greenwich_apparent_sidereal_time",
-    c"angular_separation",
-    c"sun_position",
-    c"moon_position",
-    c"geocentric_observer",
-    c"topocentric_equatorial",
-    c"refraction_from_apparent",
-    c"refraction_from_true",
-    c"phase_angle",
-    c"illuminated_fraction",
-    c"bright_limb_angle",
-    c"moon_illumination",
-    c"next_moon_quarter",
-    c"sun_rise_set",
-    c"moon_rise_set",
-    c"twilight",
-    c"julian_day",
-    c"rise_transit_set",
-];
 const ZERO_DETAIL: RmSkyErrorDetail = RmSkyErrorDetail {
     code: 0,
     set: 0,
@@ -70,38 +40,43 @@ macro_rules! invoke {
     }};
 }
 macro_rules! handlers {
-    ($($name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+];)+) => {$(
+    ($($text:expr, $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+];)+) => {$(
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
             let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
             invoke!($name, $ty, [$(*$arg),+], $v => [$($value),+], out, detail)
         }
-    )+};
+    )+
+        /// Stable function numbers; number 26 is reserved for the host callback.
+        pub const FUNCTION_NAMES: [&CStr; 27] = [$($text,)+ c"twilight", c"julian_day", c"rise_transit_set"];
+        type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
+        const HANDLERS: [Handler; 26] = [$($name,)+ twilight, julian_day];
+    };
 }
 handlers! {
-    rm_sky_calendar_date [a] -> capi::RmSkyCalendarDateValues, v => [f64::from(v.year), f64::from(v.month), f64::from(v.day)];
-    rm_sky_delta_t [a] -> f64, v => [v];
-    rm_sky_tt_from_ut1 [a, b] -> f64, v => [v];
-    rm_sky_ut1_from_tt [a, b] -> f64, v => [v];
-    rm_sky_mean_obliquity [a] -> f64, v => [v];
-    rm_sky_nutation [a] -> capi::RmSkyNutationValues, v => [f64::from(v.longitude), f64::from(v.obliquity)];
-    rm_sky_ecliptic_to_equatorial [a, b, c] -> capi::RmSkyEquatorial, v => [f64::from(v.right_ascension), f64::from(v.declination)];
-    rm_sky_equatorial_to_horizontal [a, b, c] -> capi::RmSkyHorizontal, v => [f64::from(v.azimuth), f64::from(v.altitude)];
-    rm_sky_greenwich_mean_sidereal_time [a] -> f64, v => [v];
-    rm_sky_greenwich_apparent_sidereal_time [a, b] -> f64, v => [v];
-    rm_sky_angular_separation [a, b, c, d] -> f64, v => [v];
-    rm_sky_sun_position [a] -> capi::RmSkySunPositionValues, v => [f64::from(v.true_longitude), f64::from(v.apparent_longitude), f64::from(v.distance), f64::from(v.right_ascension), f64::from(v.declination)];
-    rm_sky_moon_position [a] -> capi::RmSkyMoonPositionValues, v => [f64::from(v.longitude), f64::from(v.latitude), f64::from(v.distance), f64::from(v.parallax), f64::from(v.apparent_longitude), f64::from(v.right_ascension), f64::from(v.declination)];
-    rm_sky_geocentric_observer [a, b] -> capi::RmSkyObserverPosition, v => [f64::from(v.rho_sin), f64::from(v.rho_cos)];
-    rm_sky_topocentric_equatorial [a, b, c, d, e, f] -> capi::RmSkyEquatorial, v => [f64::from(v.right_ascension), f64::from(v.declination)];
-    rm_sky_refraction_from_apparent [a, b, c] -> f64, v => [v];
-    rm_sky_refraction_from_true [a, b, c] -> f64, v => [v];
-    rm_sky_phase_angle [a, b, c] -> f64, v => [v];
-    rm_sky_illuminated_fraction [a] -> f64, v => [v];
-    rm_sky_bright_limb_angle [a, b, c, d] -> f64, v => [v];
-    rm_sky_moon_illumination [a] -> capi::RmSkyMoonIlluminationValues, v => [f64::from(v.elongation), f64::from(v.phase_angle), f64::from(v.illuminated_fraction)];
-    rm_sky_next_moon_quarter [a] -> capi::RmSkyMoonQuarter, v => [f64::from(v.quarter), f64::from(v.jd_tt)];
-    rm_sky_sun_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [f64::from(v.rise), f64::from(v.transit), f64::from(v.set), f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
-    rm_sky_moon_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [f64::from(v.rise), f64::from(v.transit), f64::from(v.set), f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
+    c"calendar_date", rm_sky_calendar_date [a] -> capi::RmSkyCalendarDateValues, v => [f64::from(v.year), f64::from(v.month), v.day];
+    c"delta_t", rm_sky_delta_t [a] -> f64, v => [v];
+    c"tt_from_ut1", rm_sky_tt_from_ut1 [a, b] -> f64, v => [v];
+    c"ut1_from_tt", rm_sky_ut1_from_tt [a, b] -> f64, v => [v];
+    c"mean_obliquity", rm_sky_mean_obliquity [a] -> f64, v => [v];
+    c"nutation", rm_sky_nutation [a] -> capi::RmSkyNutationValues, v => [v.longitude, v.obliquity];
+    c"ecliptic_to_equatorial", rm_sky_ecliptic_to_equatorial [a, b, c] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"equatorial_to_horizontal", rm_sky_equatorial_to_horizontal [a, b, c] -> capi::RmSkyHorizontal, v => [v.azimuth, v.altitude];
+    c"greenwich_mean_sidereal_time", rm_sky_greenwich_mean_sidereal_time [a] -> f64, v => [v];
+    c"greenwich_apparent_sidereal_time", rm_sky_greenwich_apparent_sidereal_time [a, b] -> f64, v => [v];
+    c"angular_separation", rm_sky_angular_separation [a, b, c, d] -> f64, v => [v];
+    c"sun_position", rm_sky_sun_position [a] -> capi::RmSkySunPositionValues, v => [v.true_longitude, v.apparent_longitude, v.distance, v.right_ascension, v.declination];
+    c"moon_position", rm_sky_moon_position [a] -> capi::RmSkyMoonPositionValues, v => [v.longitude, v.latitude, v.distance, v.parallax, v.apparent_longitude, v.right_ascension, v.declination];
+    c"geocentric_observer", rm_sky_geocentric_observer [a, b] -> capi::RmSkyObserverPosition, v => [v.rho_sin, v.rho_cos];
+    c"topocentric_equatorial", rm_sky_topocentric_equatorial [a, b, c, d, e, f] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"refraction_from_apparent", rm_sky_refraction_from_apparent [a, b, c] -> f64, v => [v];
+    c"refraction_from_true", rm_sky_refraction_from_true [a, b, c] -> f64, v => [v];
+    c"phase_angle", rm_sky_phase_angle [a, b, c] -> f64, v => [v];
+    c"illuminated_fraction", rm_sky_illuminated_fraction [a] -> f64, v => [v];
+    c"bright_limb_angle", rm_sky_bright_limb_angle [a, b, c, d] -> f64, v => [v];
+    c"moon_illumination", rm_sky_moon_illumination [a] -> capi::RmSkyMoonIlluminationValues, v => [v.elongation, v.phase_angle, v.illuminated_fraction];
+    c"next_moon_quarter", rm_sky_next_moon_quarter [a] -> capi::RmSkyMoonQuarter, v => [f64::from(v.quarter), v.jd_tt];
+    c"sun_rise_set", rm_sky_sun_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
+    c"moon_rise_set", rm_sky_moon_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
 }
 fn twilight(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     let [a, b, c, d, k] = args else {
@@ -129,35 +104,6 @@ fn julian_day(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     out.clear();
     *detail = ZERO_DETAIL;
-    type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-    const HANDLERS: [Handler; 26] = [
-        rm_sky_calendar_date,
-        rm_sky_delta_t,
-        rm_sky_tt_from_ut1,
-        rm_sky_ut1_from_tt,
-        rm_sky_mean_obliquity,
-        rm_sky_nutation,
-        rm_sky_ecliptic_to_equatorial,
-        rm_sky_equatorial_to_horizontal,
-        rm_sky_greenwich_mean_sidereal_time,
-        rm_sky_greenwich_apparent_sidereal_time,
-        rm_sky_angular_separation,
-        rm_sky_sun_position,
-        rm_sky_moon_position,
-        rm_sky_geocentric_observer,
-        rm_sky_topocentric_equatorial,
-        rm_sky_refraction_from_apparent,
-        rm_sky_refraction_from_true,
-        rm_sky_phase_angle,
-        rm_sky_illuminated_fraction,
-        rm_sky_bright_limb_angle,
-        rm_sky_moon_illumination,
-        rm_sky_next_moon_quarter,
-        rm_sky_sun_rise_set,
-        rm_sky_moon_rise_set,
-        twilight,
-        julian_day,
-    ];
     if function == 26 {
         return bad_call(detail, "callback not implemented");
     }
@@ -255,99 +201,53 @@ mod tests {
     fn latitude() -> f64 {
         51.48 * (core::f64::consts::PI / 180.0)
     }
-    macro_rules! scalar_tests {
-        ($($n:expr, $f:ident, [$($a:expr),+];)+) => {$(
+    macro_rules! core_tests {
+        ($($n:expr, $name:ident, $args:expr, $expr:expr, $v:ident => [$($value:expr),+];)+) => {$(
             #[test]
-            fn $f() -> Result<(), core_sky::Error> { check($n, &[$($a),+], &[core_sky::$f($($a),+)?]); Ok(()) }
+            fn $name() -> Result<(), core_sky::Error> {
+                let $v = $expr;
+                check($n, &$args, &[$($value),+]);
+                Ok(())
+            }
         )+};
     }
-    macro_rules! field_tests {
-        ($($n:expr, $f:ident, [$($a:expr),+], $($field:ident),+;)+) => {$(
-            #[test]
-            fn $f() -> Result<(), core_sky::Error> { let v = core_sky::$f($($a),+)?; check($n, &[$($a),+], &[$(v.$field),+]); Ok(()) }
-        )+};
-    }
-    scalar_tests! {
-        1, delta_t, [2024.5];
-        2, tt_from_ut1, [jd(), delta()];
-        3, ut1_from_tt, [tt(), delta()];
-        4, mean_obliquity, [tt()];
-        8, greenwich_mean_sidereal_time, [jd()];
-        9, greenwich_apparent_sidereal_time, [jd(), tt()];
-        10, angular_separation, [1.0, 0.1, 2.0, 0.2];
-        15, refraction_from_apparent, [0.1, 1010.0, 10.0];
-        16, refraction_from_true, [0.1, 1010.0, 10.0];
-        17, phase_angle, [1.0, 149_600_000.0, 384_000.0];
-        18, illuminated_fraction, [1.0];
-        19, bright_limb_angle, [1.0, 0.1, 2.0, 0.2];
-    }
-    field_tests! {
-        5, nutation, [tt()], longitude, obliquity;
-        6, ecliptic_to_equatorial, [1.0, 0.1, 0.4], right_ascension, declination;
-        7, equatorial_to_horizontal, [1.0, 0.1, latitude()], azimuth, altitude;
-        11, sun_position, [tt()], true_longitude, apparent_longitude, distance, right_ascension, declination;
-        12, moon_position, [tt()], longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination;
-        13, geocentric_observer, [latitude(), 0.0], rho_sin, rho_cos;
-        14, topocentric_equatorial, [1.0, 0.1, 384_000.0, latitude(), 0.0, 2.0], right_ascension, declination;
-        20, moon_illumination, [tt()], elongation, phase_angle, illuminated_fraction;
-    }
-    #[test]
-    fn calendar_and_quarter() -> Result<(), core_sky::Error> {
-        let date = core_sky::calendar_date(jd())?;
-        check(
-            0,
-            &[jd()],
-            &[f64::from(date.year), f64::from(date.month), date.day],
-        );
-        check(25, &[2024.0, 6.0, 21.0], &[jd()]);
-        let quarter = core_sky::next_moon_quarter(tt())?;
-        let q = match quarter.quarter {
+    fn quarter_number(q: core_sky::Quarter) -> f64 {
+        f64::from(match q {
             core_sky::Quarter::New => 0,
             core_sky::Quarter::FirstQuarter => 1,
             core_sky::Quarter::Full => 2,
             core_sky::Quarter::LastQuarter => 3,
             _ => -1,
-        };
-        check(21, &[tt()], &[f64::from(q), quarter.jd_tt]);
-        Ok(())
+        })
     }
-    #[test]
-    fn events() -> Result<(), core_sky::Error> {
-        for (n, events) in [
-            (22, core_sky::sun_rise_set(jd(), delta(), latitude(), 0.0)?),
-            (23, core_sky::moon_rise_set(jd(), delta(), latitude(), 0.0)?),
-            (
-                24,
-                core_sky::twilight(
-                    jd(),
-                    delta(),
-                    latitude(),
-                    0.0,
-                    core_sky::Twilight::Astronomical,
-                )?,
-            ),
-        ] {
-            let args = if n == 24 {
-                vec![jd(), delta(), latitude(), 0.0, 2.0]
-            } else {
-                vec![jd(), delta(), latitude(), 0.0]
-            };
-            check(
-                n,
-                &args,
-                &[
-                    events.rise.unwrap_or(f64::NAN),
-                    events.transit.unwrap_or(f64::NAN),
-                    events.set.unwrap_or(f64::NAN),
-                    f64::from(events.rise.is_some()),
-                    f64::from(events.transit.is_some()),
-                    f64::from(events.set.is_some()),
-                ],
-            );
-        }
-        Ok(())
+    core_tests! {
+        0, calendar_date, [jd()], core_sky::calendar_date(jd())?, v => [f64::from(v.year), f64::from(v.month), v.day];
+        1, delta_t, [2024.5], core_sky::delta_t(2024.5)?, v => [v];
+        2, tt_from_ut1, [jd(), delta()], core_sky::tt_from_ut1(jd(), delta())?, v => [v];
+        3, ut1_from_tt, [tt(), delta()], core_sky::ut1_from_tt(tt(), delta())?, v => [v];
+        4, mean_obliquity, [tt()], core_sky::mean_obliquity(tt())?, v => [v];
+        5, nutation, [tt()], core_sky::nutation(tt())?, v => [v.longitude, v.obliquity];
+        6, ecliptic_to_equatorial, [1.0, 0.1, 0.4], core_sky::ecliptic_to_equatorial(1.0, 0.1, 0.4)?, v => [v.right_ascension, v.declination];
+        7, equatorial_to_horizontal, [1.0, 0.1, latitude()], core_sky::equatorial_to_horizontal(1.0, 0.1, latitude())?, v => [v.azimuth, v.altitude];
+        8, greenwich_mean_sidereal_time, [jd()], core_sky::greenwich_mean_sidereal_time(jd())?, v => [v];
+        9, greenwich_apparent_sidereal_time, [jd(), tt()], core_sky::greenwich_apparent_sidereal_time(jd(), tt())?, v => [v];
+        10, angular_separation, [1.0, 0.1, 2.0, 0.2], core_sky::angular_separation(1.0, 0.1, 2.0, 0.2)?, v => [v];
+        11, sun_position, [tt()], core_sky::sun_position(tt())?, v => [v.true_longitude, v.apparent_longitude, v.distance, v.right_ascension, v.declination];
+        12, moon_position, [tt()], core_sky::moon_position(tt())?, v => [v.longitude, v.latitude, v.distance, v.parallax, v.apparent_longitude, v.right_ascension, v.declination];
+        13, geocentric_observer, [latitude(), 0.0], core_sky::geocentric_observer(latitude(), 0.0)?, v => [v.rho_sin, v.rho_cos];
+        14, topocentric_equatorial, [1.0, 0.1, 384_000.0, latitude(), 0.0, 2.0], core_sky::topocentric_equatorial(1.0, 0.1, 384_000.0, latitude(), 0.0, 2.0)?, v => [v.right_ascension, v.declination];
+        15, refraction_from_apparent, [0.1, 1010.0, 10.0], core_sky::refraction_from_apparent(0.1, 1010.0, 10.0)?, v => [v];
+        16, refraction_from_true, [0.1, 1010.0, 10.0], core_sky::refraction_from_true(0.1, 1010.0, 10.0)?, v => [v];
+        17, phase_angle, [1.0, 149_600_000.0, 384_000.0], core_sky::phase_angle(1.0, 149_600_000.0, 384_000.0)?, v => [v];
+        18, illuminated_fraction, [1.0], core_sky::illuminated_fraction(1.0)?, v => [v];
+        19, bright_limb_angle, [1.0, 0.1, 2.0, 0.2], core_sky::bright_limb_angle(1.0, 0.1, 2.0, 0.2)?, v => [v];
+        20, moon_illumination, [tt()], core_sky::moon_illumination(tt())?, v => [v.elongation, v.phase_angle, v.illuminated_fraction];
+        21, next_moon_quarter, [tt()], core_sky::next_moon_quarter(tt())?, v => [quarter_number(v.quarter), v.jd_tt];
+        22, sun_rise_set, [jd(), delta(), latitude(), 0.0], core_sky::sun_rise_set(jd(), delta(), latitude(), 0.0)?, v => [v.rise.unwrap_or(f64::NAN), v.transit.unwrap_or(f64::NAN), v.set.unwrap_or(f64::NAN), f64::from(v.rise.is_some()), f64::from(v.transit.is_some()), f64::from(v.set.is_some())];
+        23, moon_rise_set, [jd(), delta(), latitude(), 0.0], core_sky::moon_rise_set(jd(), delta(), latitude(), 0.0)?, v => [v.rise.unwrap_or(f64::NAN), v.transit.unwrap_or(f64::NAN), v.set.unwrap_or(f64::NAN), f64::from(v.rise.is_some()), f64::from(v.transit.is_some()), f64::from(v.set.is_some())];
+        24, twilight, [jd(), delta(), latitude(), 0.0, 2.0], core_sky::twilight(jd(), delta(), latitude(), 0.0, core_sky::Twilight::Astronomical)?, v => [v.rise.unwrap_or(f64::NAN), v.transit.unwrap_or(f64::NAN), v.set.unwrap_or(f64::NAN), f64::from(v.rise.is_some()), f64::from(v.transit.is_some()), f64::from(v.set.is_some())];
+        25, julian_day, [2024.0, 6.0, 21.0], core_sky::julian_day(2024, 6, 21.0)?, v => [v];
     }
-
     #[test]
     fn errors_and_state() {
         for (n, args, code, reason) in [
