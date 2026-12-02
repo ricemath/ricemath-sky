@@ -28,8 +28,10 @@ fn replay_lunar_eclipse() {
                 "jd_tt" => e.jd_tt,
                 "separation" => e.separation,
                 "umbral_magnitude" => e.umbral_magnitude,
-                "penumbral_magnitude" => e.penumbral_magnitude,
-                field => unreachable!("unknown field {field}"),
+                _ => {
+                    assert_eq!(c[1], "penumbral_magnitude");
+                    e.penumbral_magnitude
+                }
             })
         };
         if c[9] != "-" {
@@ -38,20 +40,20 @@ fn replay_lunar_eclipse() {
                 matches!(result, Err(Error::InvalidInput { name: "jd_tt", .. })),
                 "{line}"
             );
-        } else {
-            let (o, x, tol): (f64, f64, f64) = (
-                c[10].parse().unwrap(),
-                c[14].parse().unwrap(),
-                c[12].parse().unwrap(),
-            );
-            let y = result.unwrap();
-            assert!(
-                (y - o).abs() <= tol,
-                "O: {line}; got {y}; error {}",
-                (y - o).abs()
-            );
-            assert!((y - x).abs() <= tol + (x - o).abs(), "X: {line}; got {y}");
+            continue;
         }
+        let (o, x, tol): (f64, f64, f64) = (
+            c[10].parse().unwrap(),
+            c[14].parse().unwrap(),
+            c[12].parse().unwrap(),
+        );
+        let y = result.unwrap();
+        assert!(
+            (y - o).abs() <= tol,
+            "O: {line}; got {y}; error {}",
+            (y - o).abs()
+        );
+        assert!((y - x).abs() <= tol + (x - o).abs(), "X: {line}; got {y}");
     }
     assert_eq!(counts, [25, 157, 12]);
 }
