@@ -17,10 +17,8 @@ func scaledRefractionRadians(rawArcmin, pressureHpa, temperatureC float64) float
 
 // RefractionFromApparent returns Bennett refraction: max(0, 1/tan(h+7.31/(h+4.4)))
 // times (pressureHpa/1010)*(283/(273+temperatureC)), converted from arcminutes to radians.
-// h is altitude in degrees; the tangent takes the degree sum converted to radians.
-// Subtract the result from apparent altitude to obtain true altitude.
-// InvalidInputError checks, in order: altitude (finite radians in [-2 degrees, pi/2]),
-// pressure_hpa (finite hPa, at least 0), temperature_c (finite Celsius, above -273).
+// h is altitude in degrees; the tangent takes radians. Subtract the result from apparent altitude to obtain true altitude.
+// InvalidInputError checks altitude (finite radians in [-2 degrees, pi/2]), pressure_hpa (finite hPa, at least 0), then temperature_c (finite Celsius, above -273).
 func RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
 	if err := checkRefractionInputs(altitude, pressureHpa, temperatureC); err != nil {
 		return 0, err
@@ -33,10 +31,8 @@ func RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC 
 
 // RefractionFromTrue returns Saemundsson refraction: max(0, 1.02/tan(h+10.3/(h+5.11)))
 // times (pressureHpa/1010)*(283/(273+temperatureC)), converted from arcminutes to radians.
-// h is altitude in degrees; the tangent takes the degree sum converted to radians.
-// Add the result to true altitude to obtain apparent altitude.
-// InvalidInputError checks, in order: altitude (finite radians in [-2 degrees, pi/2]),
-// pressure_hpa (finite hPa, at least 0), temperature_c (finite Celsius, above -273).
+// h is altitude in degrees; the tangent takes radians. Add the result to true altitude to obtain apparent altitude.
+// InvalidInputError checks altitude (finite radians in [-2 degrees, pi/2]), pressure_hpa (finite hPa, at least 0), then temperature_c (finite Celsius, above -273).
 func RefractionFromTrue(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
 	if err := checkRefractionInputs(altitude, pressureHpa, temperatureC); err != nil {
 		return 0, err
