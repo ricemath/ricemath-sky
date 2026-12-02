@@ -328,7 +328,6 @@ pub enum LunarEclipseKind {
     /// The whole disk enters the umbra.
     Total,
 }
-
 /// Greatest lunar eclipse in the truncated Sun and Moon model.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LunarEclipse {
@@ -343,7 +342,6 @@ pub struct LunarEclipse {
     /// Fraction of a lunar diameter inside the penumbra.
     pub penumbral_magnitude: f64,
 }
-
 /// Computes angular umbral and penumbral radii at the lunar distance, in radians.
 /// Uses `1.02 (p_m + p_s -/+ s_s)`, with solar semidiameter `959.63 / r_au` arcsec.
 /// The 1.02 shadow enlargement is the stated Chauvenet model; no source text was read.
@@ -371,7 +369,6 @@ pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error> {
         1.02 * (parallax + semidiameter),
     ))
 }
-
 fn shadow_separation(jd_tt: f64) -> Result<f64, Error> {
     let moon = moon_position(jd_tt)?;
     let sun = sun_position(jd_tt)?;
@@ -382,7 +379,6 @@ fn shadow_separation(jd_tt: f64) -> Result<f64, Error> {
         0.0,
     )
 }
-
 fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
     let difference = |t| -> Result<f64, Error> {
         Ok(shadow_separation(t + 1.0 / 128.0)? - shadow_separation(t - 1.0 / 128.0)?)
@@ -420,7 +416,6 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
         penumbral_magnitude: (penumbra + radius - separation) / (2.0 * radius),
     })
 }
-
 /// Finds the next lunar eclipse among at most eight subsequent full Moons.
 /// Minimizes antisolar separation within full Moon +/- 0.25 day by bisecting
 /// `sep(t+2^-7)-sep(t-2^-7)` to `2^-30` day. Magnitudes use the lunar disk diameter.

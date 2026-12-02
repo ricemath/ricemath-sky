@@ -2,7 +2,6 @@
 use ricemath_sky::Error;
 use ricemath_sky::moon::moon_position;
 use ricemath_sky::phases::{LunarEclipseKind, lunar_shadow_radii, next_lunar_eclipse};
-
 #[test]
 fn replay_lunar_eclipse() {
     // Given generated rows, when each API runs, then all fields and errors match O and X.
@@ -56,7 +55,6 @@ fn replay_lunar_eclipse() {
     }
     assert_eq!(counts, [25, 157, 12]);
 }
-
 #[test]
 fn lunar_eclipse_geometry_and_sequence() {
     // Given successive starts, when eclipses are found, then geometry and lunations agree.
