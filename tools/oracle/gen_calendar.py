@@ -32,10 +32,10 @@ def main() -> None:
         jd, doy = Fraction(3442849, 2) + n, n - (jdn(y, 1, 1) - 1721425) + 1
         x = dt.date(y, m, d) if y > 0 else None
         assert x is None or ((x.weekday() + 1) % 7, x.timetuple().tm_yday) == (n % 7, doy)
-        rows.append(("day_of_week", (float(jd),), "-", (n % 7, "-"), 0,
-                     ((x.weekday() + 1) % 7, "-") if x else absent))
-        rows.append(("day_of_year", (y, m, d), "-", (doy, "-"), 0,
-                     (x.timetuple().tm_yday, "-") if x else absent))
+        rows.extend((("day_of_week", (float(jd),), "-", (n % 7, "-"), 0,
+                      ((x.weekday() + 1) % 7, "-") if x else absent),
+                     ("day_of_year", (y, m, d), "-", (doy, "-"), 0,
+                      (x.timetuple().tm_yday, "-") if x else absent)))
     years = sorted({1583, 1818, 2285, 9999, *(1600 + 42 * i for i in range(56))})
     for y in years:
         # Corrected epact and the following Sunday, independent of the Rust computus.
@@ -56,9 +56,9 @@ def main() -> None:
     for s in (0, -1e9, 1e9, 1.7e9 + 0.5, -377705116800, 253402300799):
         jd = epoch + Fraction(s) / 86400
         if s < -62135596800:
-            rows.append(("jd_from_unix", (s,), "-", (float(jd), "-"),
-                         4 * 2**-52 * abs(float(jd)), absent))
-            rows.append(("unix_from_jd", (float(jd),), "-", (s, "-"), 0, absent))
+            rows.extend((("jd_from_unix", (s,), "-", (float(jd), "-"),
+                          4 * 2**-52 * abs(float(jd)), absent),
+                         ("unix_from_jd", (float(jd),), "-", (s, "-"), 0, absent)))
             continue
         x = dt.datetime.fromtimestamp(s, dt.UTC)
         xjd = Fraction(3442849, 2) + x.toordinal() + Fraction(

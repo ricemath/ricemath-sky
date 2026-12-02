@@ -7,38 +7,48 @@ use ricemath_sky::time::{
 #[test]
 fn replay_calendar() {
     let mut count = 0;
-    for line in include_str!("data/calendar.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-    {
+    for line in include_str!("data/calendar.tsv").lines() {
+        if line.starts_with('#') {
+            continue;
+        }
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 10);
+        let mut day = 0;
         let result = match c[0] {
-            "day_of_week" => day_of_week(c[1].parse().unwrap()).map(|v| (f64::from(v), 0)),
+            "day_of_week" => day_of_week(c[1].parse().unwrap()).map(f64::from),
             "day_of_year" => day_of_year(
                 c[1].parse().unwrap(),
                 c[2].parse().unwrap(),
                 c[3].parse().unwrap(),
             )
-            .map(|v| (f64::from(v), 0)),
-            "gregorian_easter" => {
-                gregorian_easter(c[1].parse().unwrap()).map(|(m, d)| (f64::from(m), d))
-            }
-            "jd_from_unix" => jd_from_unix(c[1].parse().unwrap()).map(|v| (v, 0)),
-            "unix_from_jd" => unix_from_jd(c[1].parse().unwrap()).map(|v| (v, 0)),
+            .map(f64::from),
+            "gregorian_easter" => match gregorian_easter(c[1].parse().unwrap()) {
+                Ok((m, d)) => {
+                    day = d;
+                    Ok(f64::from(m))
+                }
+                Err(error) => Err(error),
+            },
+            "jd_from_unix" => jd_from_unix(c[1].parse().unwrap()),
+            "unix_from_jd" => unix_from_jd(c[1].parse().unwrap()),
             _ => panic!("unknown function: {line}"),
         };
         if c[4] == "-" {
-            let (value, day) = result.unwrap();
+            let value = result.unwrap();
             let tol: f64 = c[7].parse().unwrap();
-            for reference in [c[5], c[8]].into_iter().filter(|s| *s != "-") {
+            for reference in [c[5], c[8]] {
+                if reference == "-" {
+                    continue;
+                }
                 assert!(
                     (value - reference.parse::<f64>().unwrap()).abs() <= tol,
                     "{line}: {value}"
                 );
             }
-            for reference in [c[6], c[9]].into_iter().filter(|s| *s != "-") {
-                assert_eq!(day, reference.parse::<u32>().unwrap(), "{line}");
+            for reference in [c[6], c[9]] {
+                if reference != "-" {
+                    assert_eq!(day, reference.parse::<u32>().unwrap(), "{line}");
+                }
             }
         } else {
             match result {
