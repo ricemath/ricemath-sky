@@ -40,7 +40,8 @@ fn replay_solar_eclipse() {
         );
         let y = result.unwrap();
         if c[1] == "kind" {
-            kinds[c[10].parse::<f64>().unwrap() as usize] = true;
+            let k: f64 = c[10].parse().unwrap();
+            kinds[usize::from(k > 0.5) + usize::from(k > 1.5)] = true;
         }
         assert!((y - o).abs() <= tol, "O: {line}; got {y}");
         assert!((y - x).abs() <= tol + (x - o).abs(), "X: {line}; got {y}");

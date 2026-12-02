@@ -493,7 +493,11 @@ fn axis_geometry(jd_tt: f64) -> Result<(f64, f64, f64), Error> {
     let len = libm::sqrt(dot(w, w));
     let d = [w[0] / len, w[1] / len, w[2] / len];
     let along = dot(m, d);
-    let p = [m[0] - along * d[0], m[1] - along * d[1], m[2] - along * d[2]];
+    let p = [
+        m[0] - along * d[0],
+        m[1] - along * d[1],
+        m[2] - along * d[2],
+    ];
     Ok((libm::sqrt(dot(p, p)), len, -along))
 }
 fn axis_distance(jd_tt: f64) -> Result<f64, Error> {
@@ -526,9 +530,7 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
     } else {
         // Nearest point where the axis meets the sphere, measured from the Moon.
         let near = behind
-            - libm::sqrt(
-                EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM - perp * perp,
-            );
+            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM - perp * perp);
         if MOON_RADIUS_KM * (near + length) > SUN_RADIUS_KM * near {
             SolarEclipseKind::Total
         } else {
