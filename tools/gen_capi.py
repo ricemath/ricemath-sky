@@ -118,6 +118,23 @@ def translate(item: str, types: set[str]) -> tuple[str, str]:
     raise ValueError(msg)
 
 
+def validate(source: str, matches: list[re.Match[str]]) -> None:
+    """Reject unmapped items and changes to the export macro contract."""
+    starts = {m.start() for m in matches}
+    candidate = r'^pub const RM_SKY_|^export!|^pub struct RmSky|^c_struct!|^pub type |^pub .*extern '
+    for item in re.finditer(candidate, source, re.MULTILINE):
+        if item.start() not in starts:
+            number = source.count("\n", 0, item.start()) + 1
+            msg = f"capi/src/lib.rs:{number}: unsupported item: {source[item.start():].splitlines()[0]}"
+            raise ValueError(msg)
+    template = re.search(r'pub unsafe extern "C" fn \$name\((.*?)\) -> i32', source)
+    expected = "$(" + "$arg: f64),*, out: *mut $out, detail: *mut RmSkyErrorDetail"
+    if template is None or template[1] != expected:
+        number = source.count("\n", 0, template.start()) + 1 if template else 1
+        msg = f"capi/src/lib.rs:{number}: unsupported export macro or missing last argument detail"
+        raise ValueError(msg)
+
+
 def generate(source: str) -> str:
     """Read boundary items in source order, hoisting types before declarations."""
     source = source.split("#[cfg(test)]", 1)[0]
@@ -130,10 +147,19 @@ def generate(source: str) -> str:
     )
     sections: dict[str, list[str]] = {"constant": [], "typedef": [], "functions": []}
     previous = ""
-    for match in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
+    matches = list(re.finditer(pattern, source, re.MULTILINE | re.DOTALL))
+    validate(source, matches)
+    functions: dict[str, int] = {}
+    for match in matches:
         item = match.group()
         try:
             group, line = translate(item, types)
+            if group not in {"constant", "typedef"}:
+                name = re.search(r"(rm_sky_\w+)\(", line)[1]
+                if name in functions or name in {c_name(t) for t in types}:
+                    msg = f"duplicate function or typedef collision: {name}"
+                    raise ValueError(msg)
+                functions[name] = match.start()
             if group not in {"constant", "typedef"}:
                 if group in {"sun_events", "moon_events", "riseset"}:
                     group = "events"
@@ -148,14 +174,6 @@ def generate(source: str) -> str:
             number = source.count("\n", 0, match.start()) + 1
             msg = f"capi/src/lib.rs:{number}: {error}: {item.splitlines()[0]}"
             raise ValueError(msg) from error
-    functions = {
-        re.search(r"(rm_sky_\w+)\(", line)[1]
-        for line in sections["functions"]
-        if line.endswith(";")
-    }
-    if functions & {c_name(t) for t in types}:
-        msg = "capi/src/lib.rs: typedef name equals function name"
-        raise ValueError(msg)
     return "\n".join(
         [
             PREAMBLE,
