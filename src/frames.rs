@@ -13,7 +13,7 @@
 use core::f64::consts::PI;
 
 use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000};
-use crate::error::{Error, check_finite, check_jd, check_latitude};
+use crate::error::{check_finite, check_jd, check_latitude, Error};
 use crate::math::{deg_to_rad, wrap_tau};
 
 /// An equatorial direction: right ascension in `[0, 2 pi)` and declination, radians.
