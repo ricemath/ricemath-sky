@@ -6,6 +6,24 @@ package skycgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_sky_capi.a -ldl -lpthread -lm
 #include "ricemath_sky.h"
+enum scalar_function { scalar_rm_sky_delta_t, scalar_rm_sky_tt_from_ut1, scalar_rm_sky_ut1_from_tt, scalar_rm_sky_mean_obliquity, scalar_rm_sky_greenwich_mean_sidereal_time, scalar_rm_sky_greenwich_apparent_sidereal_time, scalar_rm_sky_angular_separation, scalar_rm_sky_refraction_from_apparent, scalar_rm_sky_refraction_from_true, scalar_rm_sky_phase_angle, scalar_rm_sky_illuminated_fraction, scalar_rm_sky_bright_limb_angle };
+static inline int32_t call_scalar(enum scalar_function fn, const double *a, double *out, rm_sky_error_detail *d) {
+    switch (fn) {
+    case scalar_rm_sky_delta_t: return rm_sky_delta_t(a[0], out, d);
+    case scalar_rm_sky_tt_from_ut1: return rm_sky_tt_from_ut1(a[0], a[1], out, d);
+    case scalar_rm_sky_ut1_from_tt: return rm_sky_ut1_from_tt(a[0], a[1], out, d);
+    case scalar_rm_sky_mean_obliquity: return rm_sky_mean_obliquity(a[0], out, d);
+    case scalar_rm_sky_greenwich_mean_sidereal_time: return rm_sky_greenwich_mean_sidereal_time(a[0], out, d);
+    case scalar_rm_sky_greenwich_apparent_sidereal_time: return rm_sky_greenwich_apparent_sidereal_time(a[0], a[1], out, d);
+    case scalar_rm_sky_angular_separation: return rm_sky_angular_separation(a[0], a[1], a[2], a[3], out, d);
+    case scalar_rm_sky_refraction_from_apparent: return rm_sky_refraction_from_apparent(a[0], a[1], a[2], out, d);
+    case scalar_rm_sky_refraction_from_true: return rm_sky_refraction_from_true(a[0], a[1], a[2], out, d);
+    case scalar_rm_sky_phase_angle: return rm_sky_phase_angle(a[0], a[1], a[2], out, d);
+    case scalar_rm_sky_illuminated_fraction: return rm_sky_illuminated_fraction(a[0], out, d);
+    case scalar_rm_sky_bright_limb_angle: return rm_sky_bright_limb_angle(a[0], a[1], a[2], a[3], out, d);
+    default: return RM_SKY_UNKNOWN_ERROR;
+    }
+}
 extern int32_t goSkyBody(void *, double, rm_sky_body_state *);
 static inline int32_t call_events(double start, double dt, double lat, double lon,
     uintptr_t handle, rm_sky_day_events *out, rm_sky_error_detail *detail) {
@@ -46,6 +64,18 @@ func result[T any](value T, code C.int32_t, d *C.rm_sky_error_detail) (T, error)
 	return value, nil
 }
 
+// scalar shares storage and status handling for scalar-output argument shapes.
+func scalar(fn C.enum_scalar_function, args ...float64) (float64, error) {
+	var a [4]C.double
+	for i, arg := range args {
+		a[i] = C.double(arg)
+	}
+	var out C.double
+	var detail C.rm_sky_error_detail
+	code := C.call_scalar(fn, &a[0], &out, &detail)
+	return result(float64(out), code, &detail)
+}
+
 func optional(v C.double, present C.int32_t) *float64 {
 	if present == 0 {
 		return nil
@@ -58,7 +88,7 @@ func events(v C.rm_sky_day_events) sky.DayEvents {
 	return sky.DayEvents{Rise: optional(v.rise, v.has_rise), Transit: optional(v.transit, v.has_transit), Set: optional(v.set, v.has_set)}
 }
 
-// NewCalendarDate calls the Rust calendar_date function; units and errors match sky.NewCalendarDate.
+// NewCalendarDate calls Rust; units and errors match sky.NewCalendarDate.
 func NewCalendarDate(jd float64) (sky.CalendarDate, error) {
 	var out C.rm_sky_calendar_date_values
 	var detail C.rm_sky_error_detail
@@ -66,39 +96,27 @@ func NewCalendarDate(jd float64) (sky.CalendarDate, error) {
 	return result(sky.CalendarDate{Year: int32(out.year), Month: uint32(out.month), Day: float64(out.day)}, code, &detail)
 }
 
-// DeltaT calls the Rust delta_t function; units and errors match sky.DeltaT.
+// DeltaT calls Rust; units and errors match sky.DeltaT.
 func DeltaT(year float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_delta_t(C.double(year), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_delta_t, year)
 }
 
-// TtFromUt1 calls the Rust tt_from_ut1 function; units and errors match sky.TtFromUt1.
+// TtFromUt1 calls Rust; units and errors match sky.TtFromUt1.
 func TtFromUt1(jdUt1 float64, deltaT float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_tt_from_ut1(C.double(jdUt1), C.double(deltaT), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_tt_from_ut1, jdUt1, deltaT)
 }
 
-// Ut1FromTt calls the Rust ut1_from_tt function; units and errors match sky.Ut1FromTt.
+// Ut1FromTt calls Rust; units and errors match sky.Ut1FromTt.
 func Ut1FromTt(jdTt float64, deltaT float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_ut1_from_tt(C.double(jdTt), C.double(deltaT), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_ut1_from_tt, jdTt, deltaT)
 }
 
-// MeanObliquity calls the Rust mean_obliquity function; units and errors match sky.MeanObliquity.
+// MeanObliquity calls Rust; units and errors match sky.MeanObliquity.
 func MeanObliquity(jdTt float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_mean_obliquity(C.double(jdTt), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_mean_obliquity, jdTt)
 }
 
-// NewNutation calls the Rust nutation function; units and errors match sky.NewNutation.
+// NewNutation calls Rust; units and errors match sky.NewNutation.
 func NewNutation(jdTt float64) (sky.Nutation, error) {
 	var out C.rm_sky_nutation_values
 	var detail C.rm_sky_error_detail
@@ -106,7 +124,7 @@ func NewNutation(jdTt float64) (sky.Nutation, error) {
 	return result(sky.Nutation{Longitude: float64(out.longitude), Obliquity: float64(out.obliquity)}, code, &detail)
 }
 
-// EclipticToEquatorial calls the Rust ecliptic_to_equatorial function; units and errors match sky.EclipticToEquatorial.
+// EclipticToEquatorial calls Rust; units and errors match sky.EclipticToEquatorial.
 func EclipticToEquatorial(longitude float64, latitude float64, obliquity float64) (sky.Equatorial, error) {
 	var out C.rm_sky_equatorial
 	var detail C.rm_sky_error_detail
@@ -114,7 +132,7 @@ func EclipticToEquatorial(longitude float64, latitude float64, obliquity float64
 	return result(sky.Equatorial{RightAscension: float64(out.right_ascension), Declination: float64(out.declination)}, code, &detail)
 }
 
-// EquatorialToHorizontal calls the Rust equatorial_to_horizontal function; units and errors match sky.EquatorialToHorizontal.
+// EquatorialToHorizontal calls Rust; units and errors match sky.EquatorialToHorizontal.
 func EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64) (sky.Horizontal, error) {
 	var out C.rm_sky_horizontal
 	var detail C.rm_sky_error_detail
@@ -122,31 +140,22 @@ func EquatorialToHorizontal(hourAngle float64, declination float64, latitude flo
 	return result(sky.Horizontal{Azimuth: float64(out.azimuth), Altitude: float64(out.altitude)}, code, &detail)
 }
 
-// GreenwichMeanSiderealTime calls the Rust greenwich_mean_sidereal_time function; units and errors match sky.GreenwichMeanSiderealTime.
+// GreenwichMeanSiderealTime calls Rust; units and errors match sky.GreenwichMeanSiderealTime.
 func GreenwichMeanSiderealTime(jdUt1 float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_greenwich_mean_sidereal_time(C.double(jdUt1), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_greenwich_mean_sidereal_time, jdUt1)
 }
 
-// GreenwichApparentSiderealTime calls the Rust greenwich_apparent_sidereal_time function; units and errors match sky.GreenwichApparentSiderealTime.
+// GreenwichApparentSiderealTime calls Rust; units and errors match sky.GreenwichApparentSiderealTime.
 func GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_greenwich_apparent_sidereal_time(C.double(jdUt1), C.double(jdTt), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_greenwich_apparent_sidereal_time, jdUt1, jdTt)
 }
 
-// AngularSeparation calls the Rust angular_separation function; units and errors match sky.AngularSeparation.
+// AngularSeparation calls Rust; units and errors match sky.AngularSeparation.
 func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_angular_separation(C.double(ra1), C.double(dec1), C.double(ra2), C.double(dec2), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_angular_separation, ra1, dec1, ra2, dec2)
 }
 
-// NewSunPosition calls the Rust sun_position function; units and errors match sky.NewSunPosition.
+// NewSunPosition calls Rust; units and errors match sky.NewSunPosition.
 func NewSunPosition(jdTt float64) (sky.SunPosition, error) {
 	var out C.rm_sky_sun_position_values
 	var detail C.rm_sky_error_detail
@@ -154,7 +163,7 @@ func NewSunPosition(jdTt float64) (sky.SunPosition, error) {
 	return result(sky.SunPosition{TrueLongitude: float64(out.true_longitude), ApparentLongitude: float64(out.apparent_longitude), Distance: float64(out.distance), RightAscension: float64(out.right_ascension), Declination: float64(out.declination)}, code, &detail)
 }
 
-// NewMoonPosition calls the Rust moon_position function; units and errors match sky.NewMoonPosition.
+// NewMoonPosition calls Rust; units and errors match sky.NewMoonPosition.
 func NewMoonPosition(jdTt float64) (sky.MoonPosition, error) {
 	var out C.rm_sky_moon_position_values
 	var detail C.rm_sky_error_detail
@@ -162,7 +171,7 @@ func NewMoonPosition(jdTt float64) (sky.MoonPosition, error) {
 	return result(sky.MoonPosition{Longitude: float64(out.longitude), Latitude: float64(out.latitude), Distance: float64(out.distance), Parallax: float64(out.parallax), ApparentLongitude: float64(out.apparent_longitude), RightAscension: float64(out.right_ascension), Declination: float64(out.declination)}, code, &detail)
 }
 
-// GeocentricObserver calls the Rust geocentric_observer function; units and errors match sky.GeocentricObserver.
+// GeocentricObserver calls Rust; units and errors match sky.GeocentricObserver.
 func GeocentricObserver(latitude float64, heightM float64) (sky.ObserverPosition, error) {
 	var out C.rm_sky_observer_position
 	var detail C.rm_sky_error_detail
@@ -170,7 +179,7 @@ func GeocentricObserver(latitude float64, heightM float64) (sky.ObserverPosition
 	return result(sky.ObserverPosition{RhoSin: float64(out.rho_sin), RhoCos: float64(out.rho_cos)}, code, &detail)
 }
 
-// TopocentricEquatorial calls the Rust topocentric_equatorial function; units and errors match sky.TopocentricEquatorial.
+// TopocentricEquatorial calls Rust; units and errors match sky.TopocentricEquatorial.
 func TopocentricEquatorial(rightAscension float64, declination float64, distanceKm float64, latitude float64, heightM float64, localSiderealTime float64) (sky.Equatorial, error) {
 	var out C.rm_sky_equatorial
 	var detail C.rm_sky_error_detail
@@ -178,47 +187,32 @@ func TopocentricEquatorial(rightAscension float64, declination float64, distance
 	return result(sky.Equatorial{RightAscension: float64(out.right_ascension), Declination: float64(out.declination)}, code, &detail)
 }
 
-// RefractionFromApparent calls the Rust refraction_from_apparent function; units and errors match sky.RefractionFromApparent.
+// RefractionFromApparent calls Rust; units and errors match sky.RefractionFromApparent.
 func RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_refraction_from_apparent(C.double(altitude), C.double(pressureHpa), C.double(temperatureC), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_refraction_from_apparent, altitude, pressureHpa, temperatureC)
 }
 
-// RefractionFromTrue calls the Rust refraction_from_true function; units and errors match sky.RefractionFromTrue.
+// RefractionFromTrue calls Rust; units and errors match sky.RefractionFromTrue.
 func RefractionFromTrue(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_refraction_from_true(C.double(altitude), C.double(pressureHpa), C.double(temperatureC), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_refraction_from_true, altitude, pressureHpa, temperatureC)
 }
 
-// PhaseAngle calls the Rust phase_angle function; units and errors match sky.PhaseAngle.
+// PhaseAngle calls Rust; units and errors match sky.PhaseAngle.
 func PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_phase_angle(C.double(elongation), C.double(sunDistanceKm), C.double(moonDistanceKm), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_phase_angle, elongation, sunDistanceKm, moonDistanceKm)
 }
 
-// IlluminatedFraction calls the Rust illuminated_fraction function; units and errors match sky.IlluminatedFraction.
+// IlluminatedFraction calls Rust; units and errors match sky.IlluminatedFraction.
 func IlluminatedFraction(phaseAngle float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_illuminated_fraction(C.double(phaseAngle), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_illuminated_fraction, phaseAngle)
 }
 
-// BrightLimbAngle calls the Rust bright_limb_angle function; units and errors match sky.BrightLimbAngle.
+// BrightLimbAngle calls Rust; units and errors match sky.BrightLimbAngle.
 func BrightLimbAngle(sunRightAscension float64, sunDeclination float64, moonRightAscension float64, moonDeclination float64) (float64, error) {
-	var out C.double
-	var detail C.rm_sky_error_detail
-	code := C.rm_sky_bright_limb_angle(C.double(sunRightAscension), C.double(sunDeclination), C.double(moonRightAscension), C.double(moonDeclination), &out, &detail)
-	return result(float64(out), code, &detail)
+	return scalar(C.scalar_rm_sky_bright_limb_angle, sunRightAscension, sunDeclination, moonRightAscension, moonDeclination)
 }
 
-// NewMoonIllumination calls the Rust moon_illumination function; units and errors match sky.NewMoonIllumination.
+// NewMoonIllumination calls Rust; units and errors match sky.NewMoonIllumination.
 func NewMoonIllumination(jdTt float64) (sky.MoonIllumination, error) {
 	var out C.rm_sky_moon_illumination_values
 	var detail C.rm_sky_error_detail
@@ -226,7 +220,7 @@ func NewMoonIllumination(jdTt float64) (sky.MoonIllumination, error) {
 	return result(sky.MoonIllumination{Elongation: float64(out.elongation), PhaseAngle: float64(out.phase_angle), IlluminatedFraction: float64(out.illuminated_fraction)}, code, &detail)
 }
 
-// NextMoonQuarter calls the Rust next_moon_quarter function; units and errors match sky.NextMoonQuarter.
+// NextMoonQuarter calls Rust; units and errors match sky.NextMoonQuarter.
 func NextMoonQuarter(jdTt float64) (sky.MoonQuarter, error) {
 	var out C.rm_sky_moon_quarter
 	var detail C.rm_sky_error_detail
@@ -234,7 +228,7 @@ func NextMoonQuarter(jdTt float64) (sky.MoonQuarter, error) {
 	return result(sky.MoonQuarter{Quarter: sky.Quarter(out.quarter), JdTt: float64(out.jd_tt)}, code, &detail)
 }
 
-// SunRiseSet calls the Rust sun_rise_set function; units and errors match sky.SunRiseSet.
+// SunRiseSet calls Rust; units and errors match sky.SunRiseSet.
 func SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (sky.DayEvents, error) {
 	var out C.rm_sky_day_events
 	var detail C.rm_sky_error_detail
@@ -242,7 +236,7 @@ func SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude 
 	return result(events(out), code, &detail)
 }
 
-// MoonRiseSet calls the Rust moon_rise_set function; units and errors match sky.MoonRiseSet.
+// MoonRiseSet calls Rust; units and errors match sky.MoonRiseSet.
 func MoonRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (sky.DayEvents, error) {
 	var out C.rm_sky_day_events
 	var detail C.rm_sky_error_detail
@@ -250,7 +244,7 @@ func MoonRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude
 	return result(events(out), code, &detail)
 }
 
-// NewTwilight calls the Rust twilight function; units and errors match sky.NewTwilight.
+// NewTwilight calls Rust; units and errors match sky.NewTwilight.
 func NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, kind sky.Twilight) (sky.DayEvents, error) {
 	var out C.rm_sky_day_events
 	var detail C.rm_sky_error_detail
@@ -258,7 +252,7 @@ func NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude
 	return result(events(out), code, &detail)
 }
 
-// JulianDay calls the Rust julian_day function; units and errors match sky.JulianDay.
+// JulianDay calls Rust; units and errors match sky.JulianDay.
 func JulianDay(year int32, month uint32, day float64) (float64, error) {
 	var out C.double
 	var detail C.rm_sky_error_detail
