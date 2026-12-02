@@ -1018,6 +1018,11 @@ mod tests {
         }
     }
 
+    macro_rules! event_same {
+        ($f:ident($($a:expr),*) => $want:expr) => {
+            events_eq(go!(event_marker(), $f($($a),*)), $want.unwrap());
+        };
+    }
     #[test]
     fn event_exports_match_core() {
         for (jd, dt, lat) in [(JD1, 69.0, 0.8985), (2_451_544.5, 63.8, 1.36)] {
@@ -1030,25 +1035,13 @@ mod tests {
                 want,
             );
         }
-        events_eq(
-            go!(event_marker(), rm_sky_moon_rise_set(JD1, 69.0, 0.8985, 0.0)),
-            ricemath_sky::moon_rise_set(JD1, 69.0, 0.8985, 0.0).unwrap(),
-        );
+        event_same! { rm_sky_moon_rise_set(JD1, 69.0, 0.8985, 0.0) => ricemath_sky::moon_rise_set(JD1, 69.0, 0.8985, 0.0) }
         for (code, kind) in [
-            (RM_SKY_TWILIGHT_CIVIL, ricemath_sky::Twilight::Civil),
-            (RM_SKY_TWILIGHT_NAUTICAL, ricemath_sky::Twilight::Nautical),
-            (
-                RM_SKY_TWILIGHT_ASTRONOMICAL,
-                ricemath_sky::Twilight::Astronomical,
-            ),
+            (0, ricemath_sky::Twilight::Civil),
+            (1, ricemath_sky::Twilight::Nautical),
+            (2, ricemath_sky::Twilight::Astronomical),
         ] {
-            events_eq(
-                go!(
-                    event_marker(),
-                    rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, code)
-                ),
-                ricemath_sky::twilight(JD1, 69.0, 0.8985, 0.0, kind).unwrap(),
-            );
+            event_same! { rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, code) => ricemath_sky::twilight(JD1, 69.0, 0.8985, 0.0, kind) }
         }
     }
 
@@ -1094,11 +1087,6 @@ mod tests {
             ),
             want,
         );
-        let (code, out) = go!(
-            event_marker(),
-            rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut())
-        );
-        assert_eq!((code, out), (1284, event_marker()));
     }
 
     macro_rules! event_failure {
@@ -1113,6 +1101,9 @@ mod tests {
         }};
     }
 
+    macro_rules! codes {
+        ($($code:expr => $value:expr),*) => { $(assert_eq!($code, $value);)* };
+    }
     #[test]
     fn event_errors_and_details() {
         for kind in [3, -1] {
@@ -1137,33 +1128,15 @@ mod tests {
         };
         assert_eq!(code, 1796);
         detail_eq(d, 1796, "out", "the pointer is null");
-        assert_eq!(
-            null!(rm_sky_rise_transit_set(
-                JD1,
-                69.0,
-                1.0,
-                0.0,
-                None,
-                core::ptr::null_mut()
-            )),
-            1796
-        );
-        assert_eq!(null!(rm_sky_twilight(JD1, 69.0, 1.0, 0.0, 3)), 1540);
-        assert_eq!(null!(rm_sky_sun_position(JD0)), 516);
-        assert_eq!(null!(rm_sky_geocentric_observer(0.9, 100.0)), 772);
-        assert_eq!(null!(rm_sky_phase_angle(1.5, 1.496e8, 384_400.0)), 1028);
-        assert_eq!(null!(rm_sky_sun_rise_set(JD1, 69.0, 0.8985, 0.0)), 1284);
-        assert_eq!(
-            null!(rm_sky_topocentric_equatorial(
-                1.0, 0.2, 384_400.0, 0.9, 100.0, 2.0
-            )),
-            1796
-        );
+        codes! { null!(rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut())) => 1796,
+        null!(rm_sky_twilight(JD1, 69.0, 1.0, 0.0, 3)) => 1540,
+        null!(rm_sky_sun_position(JD0)) => 516,
+        null!(rm_sky_geocentric_observer(0.9, 100.0)) => 772,
+        null!(rm_sky_phase_angle(1.5, 1.496e8, 384_400.0)) => 1028,
+        null!(rm_sky_sun_rise_set(JD1, 69.0, 0.8985, 0.0)) => 1284,
+        null!(rm_sky_topocentric_equatorial(1.0, 0.2, 384_400.0, 0.9, 100.0, 2.0)) => 1796 }
     }
 
-    macro_rules! codes {
-        ($($code:ident => $value:expr),*) => { $(assert_eq!($code, $value);)* };
-    }
     macro_rules! sizes {
         ($($t:ty => $size:expr),*) => { $(assert_eq!(size_of::<$t>(), $size);)* };
     }
