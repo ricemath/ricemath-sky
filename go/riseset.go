@@ -2,14 +2,12 @@ package sky
 
 import "math"
 
-// BodyState supplies apparent RightAscension, Declination and StandardAltitude
-// in radians. The latter defines g=altitude-StandardAltitude for rise/set.
-// RiseTransitSet returns NoValueError for nonfinite fields or |Declination|>pi/2.
+// BodyState holds apparent angles in radians; g=altitude-StandardAltitude.
+// RiseTransitSet yields NoValueError for nonfinite fields or |Declination|>pi/2.
 type BodyState struct{ RightAscension, Declination, StandardAltitude float64 }
 
-// DayEvents holds first Rise, upper Transit and Set as UT1 Julian days, each nil
-// when absent. RiseTransitSet finds sign crossings by hourly samples and bisection;
-// errors are returned separately from absent events.
+// DayEvents holds first Rise, upper Transit and Set as UT1 Julian days, nil when
+// absent. RiseTransitSet bisects hourly sign crossings and returns errors separately.
 type DayEvents struct{ Rise, Transit, Set *float64 }
 
 func eventPlace(t, dt, lat, lon float64, body func(float64) (BodyState, error)) (float64, float64, error) {
