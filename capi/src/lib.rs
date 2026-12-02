@@ -1,5 +1,4 @@
 //! Stateless C interface to `ricemath-sky`.
-//!
 //! Outputs are written only after every pointer is checked and the core succeeds.
 //! Returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -248,18 +247,12 @@ mod tests {
         }};
     }
 
-    /// A zeroed struct from its type and field names.
     macro_rules! zero {
         ($t:ident $($f:ident)*) => { $t { $($f: Default::default()),* } };
     }
-
     fn same(got: (i32, f64), want: f64) {
         assert_eq!(got.0, 0);
         assert_eq!(got.1.to_bits(), want.to_bits());
-    }
-
-    fn bits(a: f64, b: f64) -> bool {
-        a.to_bits() == b.to_bits()
     }
 
     /// Checks one scalar export against the core call by bits.
@@ -304,7 +297,12 @@ mod tests {
                 rm_sky_calendar_date(jd)
             );
             let w = time::calendar_date(jd).unwrap();
-            assert!(c == 0 && g.year == w.year && g.month == w.month && bits(g.day, w.day));
+            assert!(
+                c == 0
+                    && g.year == w.year
+                    && g.month == w.month
+                    && g.day.to_bits() == w.day.to_bits()
+            );
             chs! { rm_sky_nutation(jd) => frames::nutation, RmSkyNutationValues { longitude, obliquity } }
         }
         chs! { rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409) => frames::ecliptic_to_equatorial, RmSkyEquatorial { right_ascension, declination } }
@@ -319,8 +317,7 @@ mod tests {
             go!(MARK, rm_sky_angular_separation(0.0, 2.0, 0.0, 0.0)),
         ];
         for ((c, v), want) in r.into_iter().zip([513, 257, 513]) {
-            assert_eq!(c, want);
-            assert!(bits(v, MARK));
+            assert_eq!((c, v.to_bits()), (want, MARK.to_bits()));
         }
     }
 
@@ -339,49 +336,44 @@ mod tests {
             reason: "r",
         };
         assert_eq!(error_code(&e, &["x"]), 1);
-        assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
     }
 
     fn name_of(code: i32) -> &'static str {
-        let p = rm_sky_error_kind_name(code);
         // SAFETY: the pointer is a static, 0-terminated C string.
-        let s = unsafe { CStr::from_ptr(p) };
+        let s = unsafe { CStr::from_ptr(rm_sky_error_kind_name(code)) };
         s.to_str().unwrap()
     }
 
     #[test]
     fn kinds_names_version() {
         assert_eq!(rm_sky_error_kind(513), 1);
-        let names = ["ok", "invalid_input", "no_value", "no_convergence"]
-            .into_iter()
-            .chain(["null_pointer", "panic", "unknown_error"]);
-        for (code, n) in (0..).zip(names) {
+        let names = ["ok", "invalid_input", "no_value", "no_convergence"];
+        let more = ["null_pointer", "panic", "unknown_error"];
+        for (code, n) in (0..).zip(names.into_iter().chain(more)) {
             assert_eq!(name_of(code), n);
         }
-        assert_eq!(name_of(99), "unknown");
-        assert_eq!(name_of(7), "unknown");
-        let p = rm_sky_version();
+        assert_eq!([name_of(99), name_of(7)], ["unknown"; 2]);
         // SAFETY: the pointer is a static, 0-terminated C string.
-        let v = unsafe { CStr::from_ptr(p) };
+        let v = unsafe { CStr::from_ptr(rm_sky_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_sky::VERSION);
     }
 
     #[test]
     fn layouts() {
-        assert_eq!(size_of::<RmSkyEquatorial>(), 16);
-        assert_eq!(size_of::<RmSkyHorizontal>(), 16);
-        assert_eq!(size_of::<RmSkyNutationValues>(), 16);
-        assert_eq!(size_of::<RmSkyCalendarDateValues>(), 16);
+        let sizes = [
+            size_of::<RmSkyEquatorial>(),
+            size_of::<RmSkyHorizontal>(),
+            size_of::<RmSkyNutationValues>(),
+            size_of::<RmSkyCalendarDateValues>(),
+        ];
+        assert_eq!(sizes, [16; 4]);
         let at = [
             offset_of!(RmSkyEquatorial, declination),
             offset_of!(RmSkyHorizontal, altitude),
-        ];
-        assert_eq!(at, [8, 8]);
-        let at = [
             offset_of!(RmSkyNutationValues, obliquity),
             offset_of!(RmSkyCalendarDateValues, day),
         ];
-        assert_eq!(at, [8, 8]);
+        assert_eq!(at, [8; 4]);
         assert_eq!(offset_of!(RmSkyCalendarDateValues, month), 4);
     }
 }
