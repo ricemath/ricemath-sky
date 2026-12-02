@@ -139,7 +139,6 @@ fi
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $*"; return 1; }; }
-
 step "Go: build, vet, standard library only (go/)"
 if have_go "build, vet, standard library only"; then
   test ! -e go/go.sum
