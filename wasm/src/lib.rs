@@ -3,7 +3,6 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use core::mem::MaybeUninit;
 use ricemath_sky_capi::{self as capi, RmSkyErrorDetail};
-
 /// Invalid dispatch, argument count or integer conversion.
 pub const RM_SKY_WASM_BAD_CALL: i32 = 100;
 const ZERO_DETAIL: RmSkyErrorDetail = RmSkyErrorDetail {
@@ -25,7 +24,6 @@ fn bad_call(detail: &mut RmSkyErrorDetail, reason: &str) -> i32 {
     }
     RM_SKY_WASM_BAD_CALL
 }
-
 macro_rules! invoke {
     ($f:ident, $ty:ty, [$($arg:expr),*], $v:ident => [$($value:expr),+], $out:ident, $detail:ident) => {{
         let mut value = MaybeUninit::<$ty>::uninit();
@@ -168,12 +166,10 @@ exports! {
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use ricemath_sky as core_sky;
-
     fn bits(values: &[f64]) -> Vec<u64> {
         values.iter().map(|v| v.to_bits()).collect()
     }
@@ -211,15 +207,6 @@ mod tests {
             }
         )+};
     }
-    fn quarter_number(q: core_sky::Quarter) -> f64 {
-        f64::from(match q {
-            core_sky::Quarter::New => 0,
-            core_sky::Quarter::FirstQuarter => 1,
-            core_sky::Quarter::Full => 2,
-            core_sky::Quarter::LastQuarter => 3,
-            _ => -1,
-        })
-    }
     core_tests! {
         0, calendar_date, [jd()], core_sky::calendar_date(jd())?, v => [f64::from(v.year), f64::from(v.month), v.day];
         1, delta_t, [2024.5], core_sky::delta_t(2024.5)?, v => [v];
@@ -242,7 +229,7 @@ mod tests {
         18, illuminated_fraction, [1.0], core_sky::illuminated_fraction(1.0)?, v => [v];
         19, bright_limb_angle, [1.0, 0.1, 2.0, 0.2], core_sky::bright_limb_angle(1.0, 0.1, 2.0, 0.2)?, v => [v];
         20, moon_illumination, [tt()], core_sky::moon_illumination(tt())?, v => [v.elongation, v.phase_angle, v.illuminated_fraction];
-        21, next_moon_quarter, [tt()], core_sky::next_moon_quarter(tt())?, v => [quarter_number(v.quarter), v.jd_tt];
+        21, next_moon_quarter, [tt()], core_sky::next_moon_quarter(tt())?, v => [f64::from(match v.quarter { core_sky::Quarter::New => 0, core_sky::Quarter::FirstQuarter => 1, core_sky::Quarter::Full => 2, core_sky::Quarter::LastQuarter => 3, _ => -1 }), v.jd_tt];
         22, sun_rise_set, [jd(), delta(), latitude(), 0.0], core_sky::sun_rise_set(jd(), delta(), latitude(), 0.0)?, v => [v.rise.unwrap_or(f64::NAN), v.transit.unwrap_or(f64::NAN), v.set.unwrap_or(f64::NAN), f64::from(v.rise.is_some()), f64::from(v.transit.is_some()), f64::from(v.set.is_some())];
         23, moon_rise_set, [jd(), delta(), latitude(), 0.0], core_sky::moon_rise_set(jd(), delta(), latitude(), 0.0)?, v => [v.rise.unwrap_or(f64::NAN), v.transit.unwrap_or(f64::NAN), v.set.unwrap_or(f64::NAN), f64::from(v.rise.is_some()), f64::from(v.transit.is_some()), f64::from(v.set.is_some())];
         24, twilight, [jd(), delta(), latitude(), 0.0, 2.0], core_sky::twilight(jd(), delta(), latitude(), 0.0, core_sky::Twilight::Astronomical)?, v => [v.rise.unwrap_or(f64::NAN), v.transit.unwrap_or(f64::NAN), v.set.unwrap_or(f64::NAN), f64::from(v.rise.is_some()), f64::from(v.transit.is_some()), f64::from(v.set.is_some())];
@@ -254,34 +241,26 @@ mod tests {
             fn $name() {
                 STATE.with(|s| { let mut s = s.borrow_mut(); s.args = $args; s.out = vec![1.0]; });
                 assert_eq!(run($n), $code);
-                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.out.len(), 0); assert_eq!(s.detail.code, $code); assert_eq!(text(&s.detail.field), $field); assert_eq!(text(&s.detail.reason), $reason); });
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.out.len(), 0); assert_eq!(s.detail.code, $code); assert_eq!(text(&s.detail.field), $field); if let Some(reason) = $reason { assert_eq!(text(&s.detail.reason), reason); } });
             }
         )+};
     }
     error_tests! {
-        reserved, 26, vec![], 100, "", "callback not implemented";
-        unknown, 27, vec![], 100, "", "unknown function";
-        wrong_count, 1, vec![2024.0, 0.0], 100, "", "wrong argument count";
-        fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", "invalid integer argument";
-        nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", "invalid integer argument";
-        overflowing_month, 25, vec![2024.0, 4_294_967_296.0, 21.0], 100, "", "invalid integer argument";
-        fractional_twilight, 24, vec![jd(), delta(), latitude(), 0.0, 1.5], 100, "", "invalid integer argument";
+        invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
+        reserved, 26, vec![], 100, "", Some("callback not implemented");
+        unknown, 27, vec![], 100, "", Some("unknown function");
+        wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
+        fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
+        nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", Some("invalid integer argument");
+        overflowing_month, 25, vec![2024.0, 4_294_967_296.0, 21.0], 100, "", Some("invalid integer argument");
+        fractional_twilight, 24, vec![jd(), delta(), latitude(), 0.0, 1.5], 100, "", Some("invalid integer argument");
     }
     #[test]
-    fn invalid_month_and_reset() {
-        STATE.with(|s| s.borrow_mut().args = vec![2024.0, 13.0, 1.0]);
-        assert_eq!(run(25), 513);
-        STATE.with(|s| {
-            let s = s.borrow();
-            assert_eq!(s.out.len(), 0);
-            assert_eq!(s.detail.code, 513);
-            assert_eq!(text(&s.detail.field), "month");
-        });
+    fn resets_inputs() {
         let _ptr = args_ptr(3);
         STATE.with(|s| assert_eq!(s.borrow().args, vec![0.0; 3]));
         assert_eq!(rm_sky_wasm_result_len(), 0);
     }
-
     fn text(chars: &[c_char]) -> String {
         chars
             .iter()
