@@ -7,7 +7,6 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
 )
