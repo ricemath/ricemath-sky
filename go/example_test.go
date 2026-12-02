@@ -15,8 +15,9 @@ func ExampleMeanObliquity() {
 	}
 	fmt.Printf("mean obliquity %.10g rad\n", angle)
 	// docs:end
+
 	// Output:
-	// pending
+	// mean obliquity 0.4090928042 rad
 }
 
 func ExamplePhaseAngle() {
@@ -26,7 +27,7 @@ func ExamplePhaseAngle() {
 	}
 	fmt.Printf("phase angle %.10g rad\n", angle)
 	// Output:
-	// pending
+	// phase angle 3.141592644 rad
 }
 
 func ExampleRiseTransitSet() {
@@ -48,7 +49,9 @@ func ExampleRiseTransitSet() {
 		}
 	}
 	// Output:
-	// pending
+	// rise 2451545.128 UT1
+	// transit 2451545.379 UT1
+	// set 2451544.633 UT1
 }
 
 func ExampleNewMoonPosition() {
@@ -58,7 +61,7 @@ func ExampleNewMoonPosition() {
 	}
 	fmt.Printf("Moon longitude %.10g rad, latitude %.10g rad, distance %.10g km\n", moon.Longitude, moon.Latitude, moon.Distance)
 	// Output:
-	// pending
+	// Moon longitude 3.897646789 rad, latitude 0.09025586379 rad, distance 402444.8124 km
 }
 
 func Example_errors() {
@@ -70,6 +73,8 @@ func Example_errors() {
 		fmt.Printf("field %s: %s\n", invalid.Name, invalid.Reason)
 	}
 	// docs:end
+
 	// Output:
-	// pending
+	// invalid input: true
+	// field year: must be in -9999 ..= 9999
 }

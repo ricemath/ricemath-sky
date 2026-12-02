@@ -74,6 +74,8 @@ and checks are documented on the Go functions.
 | `julian_day` | `JulianDay` | Julian days (scale preserved; Unix excludes leap seconds) |
 | `calendar_date` | `NewCalendarDate` | Gregorian date; fractional day |
 | `delta_t` | `DeltaT` | TT minus UT1, seconds |
+| `tt_from_ut1` | `TtFromUt1` | TT Julian days |
+| `ut1_from_tt` | `Ut1FromTt` | UT1 Julian days |
 | `day_of_week` | `DayOfWeek` | Sunday = 0 through Saturday = 6 |
 | `day_of_year` | `DayOfYear` | Gregorian ordinal day, 1–366 |
 | `gregorian_easter` | `GregorianEaster` | Gregorian month and day |
@@ -250,3 +252,26 @@ The following two function bodies are checked against their marked source and
 output by `TestDocsGoHoldsTheExample`. Use the import for `sky` shown above;
 the first body also needs `fmt`, and the second needs `errors` and `fmt`.
 
+```go
+angle, err := sky.MeanObliquity(2451545.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("mean obliquity %.10g rad\n", angle)
+```
+
+```go
+_, err := sky.JulianDay(10000, 1, 1.0)
+fmt.Printf("invalid input: %t\n", errors.Is(err, sky.ErrInvalidInput))
+var invalid *sky.InvalidInputError
+if errors.As(err, &invalid) {
+	fmt.Printf("field %s: %s\n", invalid.Name, invalid.Reason)
+}
+```
+
+<!-- expected output of go/example_test.go -->
+```text
+mean obliquity 0.4090928042 rad
+invalid input: true
+field year: must be in -9999 ..= 9999
+```
