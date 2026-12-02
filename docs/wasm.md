@@ -9,7 +9,7 @@ One instance serves one thread; a Rust panic is a WebAssembly trap.
 |---|---|---|
 | 1 | Crate wasm/: call export for the 26 functions without a callback | done |
 | 2 | Host import for rise_transit_set | done |
-| 3 | JavaScript wrapper wasm/js/ with types | planned |
+| 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
 
@@ -67,3 +67,66 @@ All inputs and results below are f64, including flags and enum codes. Year and t
 The import has WebAssembly type `(param i32 f64 i32) (result i32)`: `handle` is a u32 body-function handle, `jd_tt` is a TT Julian day, and `state` is a byte offset to three writable f64 values. The host calls the JavaScript body function identified by `handle`, writes right ascension, declination and standard altitude in that order (radians), and returns 0. A nonzero return stops the search with code 1281 and detail field `body`. The handle input to number 26 must be a whole number in the u32 range; otherwise the call returns 100 without calling the host.
 
 During the C call, `run` holds no borrow of the instance state. A host body function may call the module again: the nested call changes the result list, and the outer call replaces it with its own results and detail at completion. Each callback uses a separate local state buffer initialized to NaN. Native builds use a thread-local callback set by `set_host_stand_in`; with no stand-in, the callback returns 1.
+
+## JavaScript wrapper
+
+`wasm/js/sky.js` is an ES module for Node 22 and browsers, with declarations in `sky.d.ts`.
+It exports `load`, `SkyError`, and the frozen constants `KIND`, `QUARTER` (NEW=0,
+FIRST_QUARTER=1, FULL=2, LAST_QUARTER=3), and `TWILIGHT` (CIVIL=0, NAUTICAL=1,
+ASTRONOMICAL=2). `KIND` names the seven ABI kinds and BAD_CALL=100.
+`await load(source)` accepts an ArrayBuffer, typed array (including a Node Buffer), or
+WebAssembly.Module. Supply the bytes yourself; the wrapper performs no network access.
+The returned object has `version`, raw `exports`, frozen `functionNames`, `call`, and
+these 27 members. Dispatch numbers are discovered from the module by name.
+
+| Member | Arguments in order | Result | Unit |
+|---|---|---|---|
+| calendarDate | jd | { year, month, day } | Gregorian date; fractional day |
+| deltaT | year | number | seconds |
+| ttFromUt1 | jdUt1, deltaT | number | TT Julian day; deltaT in seconds |
+| ut1FromTt | jdTt, deltaT | number | UT1 Julian day; deltaT in seconds |
+| meanObliquity | jdTt | number | radians |
+| nutation | jdTt | { longitude, obliquity } | radians |
+| eclipticToEquatorial | longitude, latitude, obliquity | { rightAscension, declination } | radians |
+| equatorialToHorizontal | hourAngle, declination, latitude | { azimuth, altitude } | radians |
+| greenwichMeanSiderealTime | jdUt1 | number | radians |
+| greenwichApparentSiderealTime | jdUt1, jdTt | number | radians |
+| angularSeparation | ra1, dec1, ra2, dec2 | number | radians |
+| sunPosition | jdTt | { trueLongitude, apparentLongitude, distance, rightAscension, declination } | radians; distance in au |
+| moonPosition | jdTt | { longitude, latitude, distance, parallax, apparentLongitude, rightAscension, declination } | radians; distance in km |
+| geocentricObserver | latitude, heightM | { rhoSin, rhoCos } | radians, metres in; equatorial radii out |
+| topocentricEquatorial | rightAscension, declination, distanceKm, latitude, heightM, localSiderealTime | { rightAscension, declination } | radians; km; metres |
+| refractionFromApparent | altitude, pressureHpa, temperatureC | number | radians; hPa; degrees C |
+| refractionFromTrue | altitude, pressureHpa, temperatureC | number | radians; hPa; degrees C |
+| phaseAngle | elongation, sunDistanceKm, moonDistanceKm | number | radians; km |
+| illuminatedFraction | phaseAngle | number | radians in; fraction out |
+| brightLimbAngle | sunRightAscension, sunDeclination, moonRightAscension, moonDeclination | number | radians |
+| moonIllumination | jdTt | { elongation, phaseAngle, illuminatedFraction } | radians; fraction |
+| nextMoonQuarter | jdTt | { quarter, jdTt } | QUARTER code; TT Julian day |
+| sunRiseSet | jdUt1Start, deltaT, latitude, longitude | { rise, transit, set } | UT1 Julian days; seconds; radians |
+| moonRiseSet | jdUt1Start, deltaT, latitude, longitude | { rise, transit, set } | UT1 Julian days; seconds; radians |
+| twilight | jdUt1Start, deltaT, latitude, longitude, kind | { rise, transit, set } | UT1 Julian days; seconds; radians; TWILIGHT code |
+| julianDay | year, month, day | number | Gregorian date in; Julian day out |
+| riseTransitSet | jdUt1Start, deltaT, latitude, longitude, body | { rise, transit, set } | UT1 Julian days; seconds; radians |
+
+Absent events are `null`. `call(name, args)` accepts an ABI function name and a number
+array in ABI order, returning an independent Float64Array copy in ABI result order.
+An unknown name throws code 100 without dispatching a module call.
+`riseTransitSet` calls synchronous `body(jdTt)` functions returning numeric
+`{ rightAscension, declination, standardAltitude }` in radians. Each invocation owns a
+new handle, removed in `finally`. Body functions may call other members, including
+`riseTransitSet`; nested calls keep separate handles. A thrown exception or malformed
+state produces `SkyError` code 1281 with the exception as `cause`. Numeric domain
+validation remains in the module.
+
+`SkyError` exposes `code`, `kind`, `kindName`, `position` (-1 if unpositioned), `field`,
+and `reason`. Its message is `kindName (code N)` followed by nonempty detail texts.
+For example, an invalid month gives code 513, kindName `invalid_input`, position 1,
+and field `month`. Detail strings end at the first NUL byte.
+
+```js
+import { load } from './wasm/js/sky.js';
+// bytes is an ArrayBuffer or typed array supplied by the application.
+const sky = await load(bytes);
+console.log(sky.calendarDate(sky.julianDay(2024, 6, 21)));
+```
