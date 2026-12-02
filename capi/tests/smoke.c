@@ -32,6 +32,27 @@ static void layouts(void) {
     CHECK(offsetof(rm_sky_day_events, has_rise) == 24);
     CHECK(offsetof(rm_sky_day_events, has_transit) == 28);
 }
+static void error_details(void) {
+    rm_sky_error_detail detail;
+    double value = 0.0;
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    size_t i;
+    LAYOUT(rm_sky_error_detail, 208, code, 0);
+    CHECK(offsetof(rm_sky_error_detail, set) == 4);
+    CHECK(offsetof(rm_sky_error_detail, expected) == 8);
+    CHECK(offsetof(rm_sky_error_detail, found) == 16);
+    CHECK(offsetof(rm_sky_error_detail, index) == 24);
+    CHECK(offsetof(rm_sky_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_sky_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_sky_error_detail, field) == 48);
+    CHECK(offsetof(rm_sky_error_detail, reason) == 80);
+    memset(&detail, 0xff, sizeof(detail));
+    CHECK(rm_sky_julian_day(2000, 13, 1.0, &value, &detail) == 513);
+    CHECK(detail.code == 513 && detail.set == 0);
+    CHECK(strcmp(detail.field, "month") == 0 && detail.reason[0] != '\0');
+    CHECK(rm_sky_julian_day(2000, 1, 1.5, &value, &detail) == 0);
+    for (i = 0; i < sizeof(detail); ++i) { CHECK(bytes[i] == 0); }
+}
 static void positions(void) {
     rm_sky_equatorial eq = {0}; rm_sky_horizontal hz = {0};
     rm_sky_nutation_values nu = {0}; rm_sky_calendar_date_values date = {0};
@@ -102,6 +123,7 @@ static void events(void) {
     CHECK(rm_sky_twilight(2460000.5, 69.0, 0.8985, 0.0, 3, &ev, NULL) == 1281);
 }
 int main(void) {
+    error_details();
     layouts(); positions(); bodies(); events();
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     double marker = 123.456; int32_t code;
