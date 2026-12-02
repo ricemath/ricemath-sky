@@ -286,38 +286,29 @@ mod tests {
         chk! { rm_sky_julian_day(1858, 11, 17.0) => time::julian_day }
     }
 
+    /// Checks one struct export against the core call, field by field (floats by bits).
+    macro_rules! chs {
+        ($f:ident($($a:expr),*) => $core:path, $t:ident { $($fl:ident),* }) => {{
+            let (c, g) = go!(zero! { $t $($fl)* }, $f($($a),*));
+            let w = $core($($a),*).unwrap();
+            assert_eq!(c, 0);
+            $(assert_eq!(g.$fl.to_bits(), w.$fl.to_bits());)*
+        }};
+    }
+
     #[test]
     fn struct_exports_match_core() {
         for jd in [JD0, JD1] {
-            let (c, cd) = go!(
+            let (c, g) = go!(
                 zero! { RmSkyCalendarDateValues year month day },
                 rm_sky_calendar_date(jd)
             );
             let w = time::calendar_date(jd).unwrap();
-            assert_eq!(c, 0);
-            assert!(cd.year == w.year && cd.month == w.month && bits(cd.day, w.day));
-            let (c, n) = go!(
-                zero! { RmSkyNutationValues longitude obliquity },
-                rm_sky_nutation(jd)
-            );
-            let w = frames::nutation(jd).unwrap();
-            assert_eq!(c, 0);
-            assert!(bits(n.longitude, w.longitude) && bits(n.obliquity, w.obliquity));
+            assert!(c == 0 && g.year == w.year && g.month == w.month && bits(g.day, w.day));
+            chs! { rm_sky_nutation(jd) => frames::nutation, RmSkyNutationValues { longitude, obliquity } }
         }
-        let (c, e) = go!(
-            zero! { RmSkyEquatorial right_ascension declination },
-            rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409)
-        );
-        let w = frames::ecliptic_to_equatorial(1.0, 0.1, 0.409).unwrap();
-        assert_eq!(c, 0);
-        assert!(bits(e.right_ascension, w.right_ascension) && bits(e.declination, w.declination));
-        let (c, h) = go!(
-            zero! { RmSkyHorizontal azimuth altitude },
-            rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9)
-        );
-        let w = frames::equatorial_to_horizontal(0.5, 0.2, 0.9).unwrap();
-        assert_eq!(c, 0);
-        assert!(bits(h.azimuth, w.azimuth) && bits(h.altitude, w.altitude));
+        chs! { rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409) => frames::ecliptic_to_equatorial, RmSkyEquatorial { right_ascension, declination } }
+        chs! { rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9) => frames::equatorial_to_horizontal, RmSkyHorizontal { azimuth, altitude } }
     }
 
     #[test]
@@ -377,20 +368,20 @@ mod tests {
 
     #[test]
     fn layouts() {
-        let sizes = [
-            size_of::<RmSkyEquatorial>(),
-            size_of::<RmSkyHorizontal>(),
-            size_of::<RmSkyNutationValues>(),
-            size_of::<RmSkyCalendarDateValues>(),
-        ];
-        assert_eq!(sizes, [16; 4]);
+        assert_eq!(size_of::<RmSkyEquatorial>(), 16);
+        assert_eq!(size_of::<RmSkyHorizontal>(), 16);
+        assert_eq!(size_of::<RmSkyNutationValues>(), 16);
+        assert_eq!(size_of::<RmSkyCalendarDateValues>(), 16);
         let at = [
             offset_of!(RmSkyEquatorial, declination),
             offset_of!(RmSkyHorizontal, altitude),
+        ];
+        assert_eq!(at, [8, 8]);
+        let at = [
             offset_of!(RmSkyNutationValues, obliquity),
             offset_of!(RmSkyCalendarDateValues, day),
-            offset_of!(RmSkyCalendarDateValues, month),
         ];
-        assert_eq!(at, [8, 8, 8, 8, 4]);
+        assert_eq!(at, [8, 8]);
+        assert_eq!(offset_of!(RmSkyCalendarDateValues, month), 4);
     }
 }
