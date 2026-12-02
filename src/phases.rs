@@ -345,10 +345,8 @@ pub struct LunarEclipse {
 /// Computes angular umbral and penumbral radii at the lunar distance, in radians.
 /// Uses `1.02 (p_m + p_s -/+ s_s)`, with solar semidiameter `959.63 / r_au` arcsec.
 /// The 1.02 shadow enlargement is the stated Chauvenet model; no source text was read.
-///
 /// # Usage
 /// Supply a TT Julian day within 365250 days of J2000.0. Returns `(umbra, penumbra)`.
-/// These are geocentric model angles, not contact times or observed eclipse predictions.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for non-finite or out-of-range `jd_tt`.
 /// # Examples
@@ -419,12 +417,9 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
 /// Finds the next lunar eclipse among at most eight subsequent full Moons.
 /// Minimizes antisolar separation within full Moon +/- 0.25 day by bisecting
 /// `sep(t+2^-7)-sep(t-2^-7)` to `2^-30` day. Magnitudes use the lunar disk diameter.
-///
 /// # Usage
-/// Supply a finite TT Julian day within 365250 days of J2000.0, leaving room for
-/// the search and its samples. The result is strictly after the start. The search
-/// considers subsequent full Moons; a greatest eclipse preceding its full Moon is
-/// returned only when it also follows the start. This truncated model is not an ephemeris.
+/// Supply TT within 365250 days of J2000.0, leaving room for all search samples.
+/// Searches subsequent full Moons and returns greatest eclipse strictly after the start.
 /// # Errors
 /// Invalid starts or sampled times return [`Error::InvalidInput`] for `jd_tt`.
 /// Returns [`Error::NoConvergence`] if no minimum is bracketed or no eclipse is found.
