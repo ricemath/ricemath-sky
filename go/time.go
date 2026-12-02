@@ -10,7 +10,7 @@ type CalendarDate struct {
 	Day   float64
 }
 
-func daysInMonth(year, month int32) int32 {
+func daysInMonth(year int32, month uint32) uint32 {
 	switch month {
 	case 2:
 		if year%4 == 0 && (year%100 != 0 || year%400 == 0) {
@@ -51,7 +51,7 @@ func JulianDay(year int32, month uint32, day float64) (float64, error) {
 	if month < 1 || month > 12 {
 		return 0, &InvalidInputError{"month", "must be in 1 ..= 12"}
 	}
-	last := float64(daysInMonth(year, int32(month)))
+	last := float64(daysInMonth(year, month))
 	if e := inputCheck("day", day >= 1 && day < last+1, "must be finite, at least 1 and below the days of the month plus 1"); e != nil {
 		return 0, e
 	}
@@ -79,7 +79,7 @@ func NewCalendarDate(jd float64) (CalendarDate, error) {
 	day := e - floorDiv(153*m+2, 5) + 1
 	month := m + 3 - 12*floorDiv(m, 10)
 	year := 100*b + d - 4800 + floorDiv(m, 10)
-	return CalendarDate{year, uint32(month & 0x7fffffff), float64(day) + fraction}, nil
+	return CalendarDate{year, uint32(month & math.MaxInt32), float64(day) + fraction}, nil
 }
 
 // DeltaT estimates TT-UT1 in seconds using Horner polynomials (1900..2050),
@@ -146,7 +146,7 @@ func DayOfWeek(jd float64) (uint32, error) {
 	if n < 0 {
 		n += 7
 	}
-	return uint32(n & 0x7fffffff), nil
+	return uint32(n & math.MaxInt32), nil
 }
 
 // DayOfYear sums preceding Gregorian month lengths and day, returning 1..366.
@@ -157,7 +157,7 @@ func DayOfYear(year int32, month, day uint32) (uint32, error) {
 	}
 	total := day
 	for m := uint32(1); m < month; m++ {
-		total += uint32(daysInMonth(year, int32(m&15)) & 0x7fffffff)
+		total += daysInMonth(year, m)
 	}
 	return total, nil
 }
