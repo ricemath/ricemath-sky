@@ -274,3 +274,63 @@ func BenchmarkMeanObliquityGo(b *testing.B)  { benchObliquity(b, sky.MeanObliqui
 func BenchmarkMeanObliquityCgo(b *testing.B) { benchObliquity(b, MeanObliquity) }
 func BenchmarkSunRiseSetGo(b *testing.B)     { benchEvents(b, sky.SunRiseSet) }
 func BenchmarkSunRiseSetCgo(b *testing.B)    { benchEvents(b, SunRiseSet) }
+
+// Given callback failures, when C returns, then errors retain identity and panics resume in Go.
+func TestCallbackFailures(t *testing.T) {
+	want := &sky.NoConvergenceError{Reason: "callback stopped"}
+	_, err := RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { return sky.BodyState{}, want })
+	if !errors.Is(err, want) {
+		t.Fatalf("callback error: %v", err)
+	}
+	marker := new(int)
+	func() {
+		defer func() {
+			if got := recover(); got != marker {
+				t.Errorf("panic: got %v, want %v", got, marker)
+			}
+		}()
+		_, _ = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { panic(marker) })
+		t.Error("callback panic did not resume")
+	}()
+	for _, state := range []sky.BodyState{{RightAscension: math.NaN()}, {Declination: math.Pi}, {StandardAltitude: math.Inf(1)}} {
+		_, err = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { return state, nil })
+		var noValue *sky.NoValueError
+		if !errors.As(err, &noValue) {
+			t.Errorf("invalid state %v: %v", state, err)
+		}
+	}
+	called := false
+	_, err = RiseTransitSet(math.NaN(), 0, 0, 0, func(float64) (sky.BodyState, error) { called = true; return sky.BodyState{}, nil })
+	if called || !matches(err, "InvalidInput:jd_ut1_start") {
+		t.Errorf("validation: called=%v error=%v", called, err)
+	}
+}
+
+// Given independent callbacks, when concurrent and nested C calls run, then each handle keeps its state.
+func TestConcurrentCallbacks(t *testing.T) {
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			state := sky.BodyState{RightAscension: float64(i) / 8, Declination: float64(i) / 16, StandardAltitude: 0}
+			body := func(jd float64) (sky.BodyState, error) {
+				_, err := MeanObliquity(jd)
+				return state, err
+			}
+			c, ce := RiseTransitSet(sky.J2000, 0, 0, 0, body)
+			g, ge := sky.RiseTransitSet(sky.J2000, 0, 0, 0, body)
+			if ce != nil || ge != nil {
+				t.Errorf("callback %d: %v %v", i, ce, ge)
+				return
+			}
+			for j, cv := range []*float64{c.Rise, c.Transit, c.Set} {
+				gv := []*float64{g.Rise, g.Transit, g.Set}[j]
+				if (cv == nil) != (gv == nil) || (cv != nil && math.Abs(*cv-*gv) > 2e-9) {
+					t.Errorf("callback %d event %d disagrees", i, j)
+				}
+			}
+		}()
+	}
+	wg.Wait()
+}
