@@ -29,6 +29,8 @@ static void layouts(void)
     LAYOUT(rm_sky_moon_quarter, 16, jd_tt, 8);
     LAYOUT(rm_sky_body_state, 24, standard_altitude, 16);
     LAYOUT(rm_sky_day_events, 40, has_set, 32);
+    CHECK(offsetof(rm_sky_day_events, rise) == 0);
+    CHECK(offsetof(rm_sky_day_events, transit) == 8); CHECK(offsetof(rm_sky_day_events, set) == 16);
     CHECK(offsetof(rm_sky_day_events, has_rise) == 24);
     CHECK(offsetof(rm_sky_day_events, has_transit) == 28);
 }
