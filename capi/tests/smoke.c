@@ -14,7 +14,7 @@ static void check(int ok, const char *name)
 }
 #define CHECK(x) check((x), #x)
 #define LAYOUT(t, n, f, o) CHECK(sizeof(t) == (n)); CHECK(offsetof(t, f) == (o))
-#define SCALAR(f, ...) do { double v = NAN; CHECK(f(__VA_ARGS__, &v, NULL) == 0); CHECK(isfinite(v)); } while (0)
+#define SCALAR(f, ...) do { double scalar = NAN; CHECK(f(__VA_ARGS__, &scalar, NULL) == 0); CHECK(isfinite(scalar)); } while (0)
 static void layouts(void)
 {
     LAYOUT(rm_sky_equatorial, 16, declination, 8);
