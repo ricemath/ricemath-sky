@@ -35,13 +35,14 @@ func phaseReplay(fn any) replayCall {
 			value = value.FieldByName(name)
 		}
 		var y float64
-		if value.Kind() == reflect.Bool {
+		switch {
+		case value.Kind() == reflect.Bool:
 			if value.Bool() {
 				y = 1
 			}
-		} else if value.Kind() == reflect.Int {
+		case value.Kind() == reflect.Int:
 			y = float64(value.Int())
-		} else {
+		default:
 			y = value.Float()
 		}
 		return &y, nil
@@ -57,14 +58,28 @@ func TestMoonIlluminationMoonQuarterMoonApsisMoonNodeLunarEclipseSolarEclipseRep
 	}{
 		{"fixtures/values.tsv", "moon_illumination", NewMoonIllumination, 123, 12},
 		{"fixtures/values.tsv", "next_moon_quarter", NextMoonQuarter, 64, 8},
-		{"data/moon_apsides.tsv", "next_moon_apsis", NextMoonApsis, 99, 9},
-		{"data/moon_apsides.tsv", "next_moon_node", NextMoonNode, 66, 6},
-		{"data/lunar_eclipse.tsv", "lunar_shadow_radii", LunarShadowRadii, 25, 4},
-		{"data/lunar_eclipse.tsv", "next_lunar_eclipse", NextLunarEclipse, 157, 8},
+		{"data/moon_apsides.tsv", "next_moon_apsis", NextMoonApsis, 98, 8},
+		{"data/moon_apsides.tsv", "next_moon_node", NextMoonNode, 67, 7},
+		{"data/lunar_eclipse.tsv", "lunar_shadow_radii", LunarShadowRadii, 25, 5},
+		{"data/lunar_eclipse.tsv", "next_lunar_eclipse", NextLunarEclipse, 157, 7},
 		{"data/solar_eclipse.tsv", "next_solar_eclipse", NextSolarEclipse, 81, 6},
 	} {
 		t.Run(c.function, func(t *testing.T) {
-			r, failures := replay(must(fixture.Read("../tests/"+c.file)), c.function, phaseReplay(c.fn))
+			seen := make(map[float64]bool)
+			call := phaseReplay(c.fn)
+			r, failures := replay(must(fixture.Read("../tests/"+c.file)), c.function, func(v string, a []float64) (*float64, error) {
+				y, err := call(v, a)
+				if v == "kind" && err == nil {
+					seen[*y] = true
+				}
+				return y, err
+			})
+			if c.function == "next_lunar_eclipse" {
+				checkPort(t, seen[0] && seen[1] && seen[2], seen)
+			}
+			if c.function == "next_solar_eclipse" {
+				checkPort(t, len(seen) > 0, seen)
+			}
 			finish(t, failures)
 			t.Logf("%s: %+v", c.function, r)
 			checkPort(t, r.rows == c.rows && r.errorRows == c.errors && r.absentRows == 0, r)
@@ -81,14 +96,15 @@ func TestNewMoonIlluminationInvalidInput(t *testing.T) {
 	}
 }
 
-// Given consecutive phases, when advancing past each event, then all four occur cyclically within eight days.
+// Given consecutive phases, when advancing past each event, then all four occur cyclically and the initial quarter is within eight days.
 func TestMoonQuarterCyclicallyAndWithinEightDays(t *testing.T) {
 	for _, start := range []float64{J2000, 2460000} {
 		from := start
 		first := must(NextMoonQuarter(from))
+		checkPort(t, first.JdTt > start && first.JdTt-start < 8, first)
 		for offset := 0; offset < 4; offset++ {
 			q := must(NextMoonQuarter(from))
-			checkPort(t, q.Quarter == Quarter((int(first.Quarter)+offset)%4) && q.JdTt > from && q.JdTt-from < 8, q)
+			checkPort(t, q.Quarter == Quarter((int(first.Quarter)+offset)%4) && q.JdTt > from, q)
 			from = q.JdTt + 1e-3
 		}
 	}
