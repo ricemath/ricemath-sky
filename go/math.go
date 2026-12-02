@@ -29,7 +29,7 @@ func checkDeltaT(name string, v float64) error {
 	}
 	return &InvalidInputError{name, "must be finite and at most 1e6 seconds in magnitude"}
 }
-func degToRad(x float64) float64 { return math.Mod(x, 360) * (math.Pi / 180) }
+func degToRad(x float64) float64 { return math.Mod(x, 360) * (float64(math.Pi) / 180) }
 func wrapTau(x float64) float64 {
 	r := math.Mod(x, 2*math.Pi)
 	if r < 0 {
