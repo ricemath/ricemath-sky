@@ -40,9 +40,9 @@ def main() -> None:
     rows = []
 
     def emit(function: str, args: tuple, o: tuple, x: tuple = ("-", "-"),
-             tol: float = 0, error: str = "-") -> None:
+             tol: float = 0) -> None:
         rows.append("\t".join(map(str, (function, *args, *(["-"] * (3 - len(args))),
-                                        error, *o, tol, *x))))
+                                        "-", *o, tol, *x))))
 
     dates = [(y, m, d) for y in (-9999, -4713, -400, -1, 0, 1, 1583, 1900, 2000, 9999)
              for m, d in ((1, 1), (2, 28), (3, 1), (12, 31))] + [(2000, 2, 29)]
@@ -83,8 +83,10 @@ def main() -> None:
                             ("jd_from_unix", "seconds", (-377705116801, 253402300800))):
         errors += [(f, (v,), name) for v in ("nan", "inf", "-inf", *limits)]
     for f, args, name in errors:
-        emit(f, args, ("-", "-"), error=f"InvalidInput:{name}")
-    header = (f"# gen_calendar.py v1; Python {platform.python_version()}; dateutil {dateutil_version}; "
+        rows.append("\t".join(map(str, (f, *args, *(["-"] * (3 - len(args))),
+                                        f"InvalidInput:{name}", "-", "-", 0, "-", "-"))))
+    header = (f"# gen_calendar.py v1; Python {platform.python_version()}; "
+              f"dateutil {dateutil_version}; "
               f"{date}; exact integers/fractions; O and X; tol: 4 eps |JD| (seconds: times 86400)\n"
               "# function\ta\tb\tc\terror\to\to_day\ttol\tx\tx_day\n")
     (Path(__file__).resolve().parents[2] / "tests/data/calendar.tsv").write_text(
