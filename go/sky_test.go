@@ -137,6 +137,9 @@ func TestFixtureReader(t *testing.T) {
 	if _, err := fixture.Read(filepath.Join(t.TempDir(), "missing")); err == nil {
 		t.Fatal("accepted missing file")
 	}
+}
+
+func TestFixtureNumbers(t *testing.T) {
 	for _, field := range []string{"-", "nan", "inf", "-inf", "1.25", "bad"} {
 		v, ok, err := fixture.Float(field)
 		if ok != (field != "-") || (err != nil) != (field == "bad") {
