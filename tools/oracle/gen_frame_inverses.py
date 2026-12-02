@@ -55,13 +55,10 @@ def _values() -> list[tuple[float, float]]:
 def _add(
     function: str,
     args: tuple[float, float, float],
-    variant: str,
-    oracle: mp.mpf,
-    x: float,
-    *,
-    period: bool = False,
+    result: tuple[str, mp.mpf, float],
     conditioning: float = 1.0,
 ) -> None:
+    variant, oracle, x = result
     tol = 1e-14 + 8 * EPS / max(conditioning, 1e-16)
     ROWS.append(
         [
@@ -70,7 +67,7 @@ def _add(
             variant,
             repr(float(oracle)),
             repr(tol),
-            "tau" if period else "-",
+            "tau" if variant in ("longitude", "hour_angle") else "-",
             repr(float(x)),
             "-",
         ]
@@ -121,11 +118,8 @@ def _make_rows() -> None:
             _add(
                 "equatorial_to_ecliptic",
                 (ra, dec, obl),
-                variant,
-                o_pair[index],
-                xp,
-                period=index == 0,
-                conditioning=math.cos(float(o_pair[1])),
+                (variant, o_pair[index], xp),
+                math.cos(float(o_pair[1])),
             )
 
     latitudes = [0.0, 0.409, 1.5, -1.5]
@@ -149,11 +143,8 @@ def _make_rows() -> None:
             _add(
                 "horizontal_to_equatorial",
                 (az, alt, lat),
-                variant,
-                pair[index],
-                (hx, dec)[index],
-                period=index == 0,
-                conditioning=math.cos(float(pair[1])),
+                (variant, pair[index], (hx, dec)[index]),
+                math.cos(float(pair[1])),
             )
 
     for i in range(30):
@@ -168,7 +159,7 @@ def _make_rows() -> None:
             math.sin(hour) * math.cos(lat),
             math.sin(lat) * math.cos(dec) - math.cos(lat) * math.sin(dec) * math.cos(hour),
         )
-        _add("parallactic_angle", (hour, dec, lat), "angle", o, x)
+        _add("parallactic_angle", (hour, dec, lat), ("angle", o, x))
 
     _row_error("equatorial_to_ecliptic", (math.nan, 0.0, 0.0), "right_ascension")
     _row_error("horizontal_to_equatorial", (0.0, math.inf, 0.0), "altitude")
@@ -182,9 +173,11 @@ def main() -> None:
     date = parser.parse_args().date
     _make_rows()
     header = [
-        f"# generator: tools/oracle/gen_frame_inverses.py {VERSION}; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-        f"# rows: {len(ROWS)}; route O: mpmath at 40 digits; route S: inverse checked by forward formulas; route X: numpy float64 rotation",
-        "# C9 frame bound: 1e-14 rad + 8 eps / cos(latitude-type output); angles reduced modulo tau",
+        f"# generator: tools/oracle/gen_frame_inverses.py {VERSION}; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
+        f"# rows: {len(ROWS)}; route O: mpmath at 40 digits; route S: forward formula round trip; "
+        "route X: numpy float64 rotation",
+        "# C9: 1e-14 rad + 8 eps / cos(latitude-type output); periodic angles reduced modulo tau",
         "# columns: function a1 a2 a3 variant o tol period x error; error: - or InvalidInput:<name>",
         "function\ta1\ta2\ta3\tvariant\to\ttol\tperiod\tx\terror",
     ]
