@@ -418,7 +418,7 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
 /// # Usage
 /// Supply UT1, `TT - UT1` in seconds, north-positive geodetic latitude,
 /// east-positive longitude in radians, and height above the ellipsoid in metres.
-/// Right ascension is in `[0, 2 pi)`. No atmospheric refraction is applied.
+/// Right ascension is in `[0, 2 pi)`. No refraction.
 /// # Errors
 /// [`Error::InvalidInput`] in argument order: `jd_ut1` outside 365250 days
 /// of J2000 or non-finite; `delta_t` non-finite or magnitude above 1e6 seconds;
@@ -430,7 +430,7 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
 /// assert!((0.0..core::f64::consts::TAU).contains(&q.right_ascension));
 /// ```
 /// # See also
-/// [`moon_position`] gives geocentric coordinates; [`moon_horizontal`] gives horizon coordinates.
+/// [`moon_position`], [`moon_horizontal`].
 pub fn moon_topocentric(
     jd_ut1: f64,
     delta_t: f64,
@@ -458,8 +458,7 @@ pub fn moon_topocentric(
 
 /// The Moon's topocentric azimuth (north through east) and altitude, radians.
 /// # Usage
-/// Supply UT1, `TT - UT1` in seconds, north-positive geodetic latitude,
-/// east-positive longitude in radians, and ellipsoid height in metres.
+/// Inputs and units follow [`moon_topocentric`].
 /// Azimuth is in `[0, 2 pi)`; altitude is in `[-pi/2, pi/2]`, without refraction.
 /// # Errors
 /// [`Error::InvalidInput`] with the argument order, names and bounds of

@@ -103,11 +103,10 @@ def main() -> None:
             for i, variant in enumerate(("right_ascension", "declination", "azimuth", "altitude")):
                 tol = bound / max(1e-16, abs(float(mp.cos(oracle[1 if i < 2 else 3]))))
                 rows.append((i // 2, variant, args, "-", oracle[i], mirror_values[i], tol))
-    errors = [(0, float("nan"), "jd_ut1"), (0, 2086294.0, "jd_ut1"),
-              (1, float("inf"), "delta_t"), (1, 1000001.0, "delta_t"),
-              (2, float("nan"), "latitude"), (2, 1.6, "latitude"),
-              (3, -float("inf"), "longitude"), (4, float("nan"), "height_m"),
-              (4, -10001.0, "height_m"), (4, 100001.0, "height_m")]
+    errors = [(i, v, name) for i, name, values in (
+        (0, "jd_ut1", (float("nan"), 2086294.0)), (1, "delta_t", (float("inf"), 1000001.0)),
+        (2, "latitude", (float("nan"), 1.6)), (3, "longitude", (-float("inf"),)),
+        (4, "height_m", (float("nan"), -10001.0, 100001.0))) for v in values]
     for function in (0, 1):
         for index, value, name in errors:
             args = [2451545.0, 69.0, 0.0, 0.0, 0.0]
