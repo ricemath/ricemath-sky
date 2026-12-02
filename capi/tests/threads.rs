@@ -44,95 +44,55 @@ mod tests {
             standard_altitude: a[6],
         };
         let mark = f64::from_bits(0x7ff8_1234_5678_9abc);
+        let mut scalar = mark;
+        let ctx = (&raw mut state).cast();
         macro_rules! invoke {
-            ($out:expr, $f:ident($($arg:expr),*), $($field:ident),+) => {{
-                let mut out = $out;
-                // SAFETY: output and detail are separate locals, and callback ctx is the live local state.
+            ($ty:ident { $($field:ident),+ } => $f:ident($($arg:expr),*)) => {{
+                let mut out = $ty { $($field: mark),+ };
+                // SAFETY: output and detail are separate writable locals.
                 let code = unsafe { $f($($arg,)* &raw mut out, &raw mut detail) };
                 (code, vec![$(out.$field.to_bits()),+], detail)
             }};
-        }
-        match row.function {
-            "sun_position" => invoke!(
-                RmSkySunPositionValues {
-                    true_longitude: mark,
-                    apparent_longitude: mark,
-                    distance: mark,
-                    right_ascension: mark,
-                    declination: mark
-                },
-                rm_sky_sun_position(a[0]),
-                true_longitude,
-                apparent_longitude,
-                distance,
-                right_ascension,
-                declination
-            ),
-            "angular_separation" | "julian_day" => {
-                let mut out = mark;
-                let code = if row.function == "julian_day" {
-                    let year = a[0].to_string().parse::<i32>().unwrap();
-                    let month = a[1].to_string().parse::<u32>().unwrap();
-                    // SAFETY: output and detail point to separate writable locals.
-                    unsafe { rm_sky_julian_day(year, month, a[2], &raw mut out, &raw mut detail) }
-                } else {
-                    // SAFETY: output and detail point to separate writable locals.
-                    unsafe {
-                        rm_sky_angular_separation(
-                            a[0],
-                            a[1],
-                            a[2],
-                            a[3],
-                            &raw mut out,
-                            &raw mut detail,
-                        )
-                    }
-                };
-                (code, vec![out.to_bits()], detail)
-            }
-            "sun_rise_set" | "rise_transit_set" => {
-                let mut out = RmSkyDayEvents {
-                    rise: mark,
-                    transit: mark,
-                    set: mark,
-                    has_rise: -1,
-                    has_transit: -2,
-                    has_set: -3,
-                };
-                let code = if row.function == "sun_rise_set" {
-                    // SAFETY: output and detail point to separate writable locals.
-                    unsafe {
-                        rm_sky_sun_rise_set(a[0], a[1], a[2], a[3], &raw mut out, &raw mut detail)
-                    }
-                } else {
-                    // SAFETY: ctx is this call's state, and outputs are separate writable locals.
-                    unsafe {
-                        rm_sky_rise_transit_set(
-                            a[0],
-                            a[1],
-                            a[2],
-                            a[3],
-                            Some(body),
-                            (&raw mut state).cast(),
-                            &raw mut out,
-                            &raw mut detail,
-                        )
-                    }
-                };
+            ($f:ident($($arg:expr),*)) => {{
+                let mut out = RmSkyDayEvents { rise: mark, transit: mark, set: mark,
+                    has_rise: -1, has_transit: -2, has_set: -3 };
+                // SAFETY: outputs are separate writable locals; ctx is this call's live state.
+                let code = unsafe { $f($($arg,)* &raw mut out, &raw mut detail) };
                 let flags = [out.has_rise, out.has_transit, out.has_set]
                     .map(|v| u64::from(u32::from_ne_bytes(v.to_ne_bytes())));
-                (
-                    code,
-                    vec![
-                        out.rise.to_bits(),
-                        out.transit.to_bits(),
-                        out.set.to_bits(),
-                        flags[0],
-                        flags[1],
-                        flags[2],
-                    ],
-                    detail,
-                )
+                (code, vec![out.rise.to_bits(), out.transit.to_bits(), out.set.to_bits(), flags[0], flags[1], flags[2]], detail)
+            }};
+        }
+        match row.function {
+            "sun_position" => {
+                invoke! { RmSkySunPositionValues { true_longitude, apparent_longitude, distance, right_ascension, declination } => rm_sky_sun_position(a[0]) }
+            }
+            "sun_rise_set" => invoke! { rm_sky_sun_rise_set(a[0], a[1], a[2], a[3]) },
+            "rise_transit_set" => {
+                invoke! { rm_sky_rise_transit_set(a[0], a[1], a[2], a[3], Some(body), ctx) }
+            }
+            "angular_separation" => {
+                // SAFETY: output and detail are separate writable locals.
+                let code = unsafe {
+                    rm_sky_angular_separation(
+                        a[0],
+                        a[1],
+                        a[2],
+                        a[3],
+                        &raw mut scalar,
+                        &raw mut detail,
+                    )
+                };
+                (code, vec![scalar.to_bits()], detail)
+            }
+            "julian_day" => {
+                let year = a[0].to_string().parse::<i32>().unwrap();
+                let month = a[1].to_string().parse::<u32>().unwrap();
+                // SAFETY: output and detail are separate writable locals.
+                let code = unsafe {
+                    rm_sky_julian_day(year, month, a[2], &raw mut scalar, &raw mut detail)
+                };
+                (code, vec![scalar.to_bits()], detail)
             }
             _ => panic!("unexpected function {}", row.function),
         }

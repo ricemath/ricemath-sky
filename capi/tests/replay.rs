@@ -418,8 +418,12 @@ mod tests {
         1
     }
 
-    fn check_event(r: &[&str], inputs: &[&str], result: Result<ricemath_sky::DayEvents, ricemath_sky::Error>,
-        call: impl Fn(*mut RmSkyDayEvents, *mut RmSkyErrorDetail) -> i32) {
+    fn check_event(
+        r: &[&str],
+        inputs: &[&str],
+        result: Result<ricemath_sky::DayEvents, ricemath_sky::Error>,
+        call: impl Fn(*mut RmSkyDayEvents, *mut RmSkyErrorDetail) -> i32,
+    ) {
         let mut out = RmSkyDayEvents::marker();
         let mut detail = dirty_detail();
         let code = call(&raw mut out, &raw mut detail);
@@ -444,21 +448,34 @@ mod tests {
             }
             Err(e) => {
                 assert_eq!(code, error_code(&e, inputs), "{r:?}");
-                assert!(same_detail(&detail, &fault_of(&e, inputs).detail()), "{r:?}");
+                assert!(
+                    same_detail(&detail, &fault_of(&e, inputs).detail()),
+                    "{r:?}"
+                );
                 assert_eq!(out.fields(), RmSkyDayEvents::marker().fields(), "{r:?}");
                 let mut retry = RmSkyDayEvents::marker();
                 assert_eq!(call(&raw mut retry, core::ptr::null_mut()), code, "{r:?}");
                 assert_eq!(retry.fields(), RmSkyDayEvents::marker().fields(), "{r:?}");
                 if let Some(name) = r[9].strip_prefix("InvalidInput:") {
-                    let position = i32::try_from(inputs.iter().position(|n| *n == name).unwrap()).unwrap();
+                    let position =
+                        i32::try_from(inputs.iter().position(|n| *n == name).unwrap()).unwrap();
                     assert_eq!(code, 1 + 256 * (position + 1), "{r:?}");
-                } else { assert_eq!(r[9], "NoValue", "{r:?}"); }
+                } else {
+                    assert_eq!(r[9], "NoValue", "{r:?}");
+                }
             }
         }
     }
     fn event_row(r: &[&str]) {
-        let a: Vec<f64> = r[2..9].iter().map(|s| if *s == "-" { 0.0 } else { argument(s) }).collect();
-        let mut state = RmSkyBodyState { right_ascension: a[4], declination: a[5], standard_altitude: a[6] };
+        let a: Vec<f64> = r[2..9]
+            .iter()
+            .map(|s| if *s == "-" { 0.0 } else { argument(s) })
+            .collect();
+        let mut state = RmSkyBodyState {
+            right_ascension: a[4],
+            declination: a[5],
+            standard_altitude: a[6],
+        };
         let (kind, twilight) = match r[1].split('/').next().unwrap() {
             "civil" => (0, ricemath_sky::Twilight::Civil),
             "nautical" => (1, ricemath_sky::Twilight::Nautical),
@@ -475,39 +492,68 @@ mod tests {
                 });
             }};
         }
-        use ricemath_sky::{rise_transit_set, sun_rise_set, twilight as core_twilight, moon_rise_set};
+        use ricemath_sky::{
+            moon_rise_set, rise_transit_set, sun_rise_set, twilight as core_twilight,
+        };
         match r[0] {
-            "rise_transit_set" => event! { rise_transit_set(a[0], a[1], a[2], a[3], |_| Ok(state.into())) => rm_sky_rise_transit_set(a[0], a[1], a[2], a[3], Some(body), ctx); "jd_ut1_start", "delta_t", "latitude", "longitude", "body", "ctx" },
-            "sun_rise_set" => event! { sun_rise_set(a[0], a[1], a[2], a[3]) => rm_sky_sun_rise_set(a[0], a[1], a[2], a[3]); "jd_ut1_start", "delta_t", "latitude", "longitude" },
-            "twilight" => event! { core_twilight(a[0], a[1], a[2], a[3], twilight) => rm_sky_twilight(a[0], a[1], a[2], a[3], kind); "jd_ut1_start", "delta_t", "latitude", "longitude", "kind" },
-            "moon_rise_set" => event! { moon_rise_set(a[0], a[1], a[2], a[3]) => rm_sky_moon_rise_set(a[0], a[1], a[2], a[3]); "jd_ut1_start", "delta_t", "latitude", "longitude" },
+            "rise_transit_set" => {
+                event! { rise_transit_set(a[0], a[1], a[2], a[3], |_| Ok(state.into())) => rm_sky_rise_transit_set(a[0], a[1], a[2], a[3], Some(body), ctx); "jd_ut1_start", "delta_t", "latitude", "longitude", "body", "ctx" }
+            }
+            "sun_rise_set" => {
+                event! { sun_rise_set(a[0], a[1], a[2], a[3]) => rm_sky_sun_rise_set(a[0], a[1], a[2], a[3]); "jd_ut1_start", "delta_t", "latitude", "longitude" }
+            }
+            "twilight" => {
+                event! { core_twilight(a[0], a[1], a[2], a[3], twilight) => rm_sky_twilight(a[0], a[1], a[2], a[3], kind); "jd_ut1_start", "delta_t", "latitude", "longitude", "kind" }
+            }
+            "moon_rise_set" => {
+                event! { moon_rise_set(a[0], a[1], a[2], a[3]) => rm_sky_moon_rise_set(a[0], a[1], a[2], a[3]); "jd_ut1_start", "delta_t", "latitude", "longitude" }
+            }
             _ => panic!("unexpected event {r:?}"),
         }
     }
     #[test]
     fn replay_events() {
         let started = Instant::now();
-        let functions = ["rise_transit_set", "sun_rise_set", "twilight", "moon_rise_set"];
+        let functions = [
+            "rise_transit_set",
+            "sun_rise_set",
+            "twilight",
+            "moon_rise_set",
+        ];
         let mut counts = [(0, 0, 0); 4];
         let mut no_value = 0;
         let mut all_rows = 0;
-        for line in include_str!("../../tests/fixtures/values.tsv").lines().filter(|l| !l.starts_with('#')).skip(1) {
+        for line in include_str!("../../tests/fixtures/values.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+        {
             all_rows += 1;
             let r: Vec<_> = line.split('\t').collect();
-            let Some(index) = functions.iter().position(|f| *f == r[0]) else { continue };
+            let Some(index) = functions.iter().position(|f| *f == r[0]) else {
+                continue;
+            };
             event_row(&r);
             counts[index].0 += 1;
             counts[index].1 += usize::from(r[9] != "-" && r[9] != "Absent");
             counts[index].2 += usize::from(r[9] == "Absent");
             no_value += usize::from(index == 0 && r[9] == "NoValue");
         }
-        assert_eq!(counts, [(96, 24, 20), (117, 12, 28), (327, 12, 76), (144, 12, 16)]);
+        assert_eq!(
+            counts,
+            [(96, 24, 20), (117, 12, 28), (327, 12, 76), (144, 12, 16)]
+        );
         assert_eq!(no_value, 3);
-        let total = counts.iter().fold((0, 0, 0), |t, c| (t.0 + c.0, t.1 + c.1, t.2 + c.2));
+        let total = counts
+            .iter()
+            .fold((0, 0, 0), |t, c| (t.0 + c.0, t.1 + c.1, t.2 + c.2));
         assert_eq!(total, (684, 60, 140));
         assert_eq!(all_rows, 3484);
         assert_eq!(2800 + total.0, all_rows);
-        println!("events: {total:?} rows / errors / absent in {:.6} seconds", started.elapsed().as_secs_f64());
+        println!(
+            "events: {total:?} rows / errors / absent in {:.6} seconds",
+            started.elapsed().as_secs_f64()
+        );
     }
 
     #[test]
