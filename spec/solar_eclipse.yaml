@@ -1,0 +1,22 @@
+name: solar_eclipse
+module: phases
+status: implemented
+row: SOLAR-ECLIPSES
+functions: [next_solar_eclipse]
+signatures: "pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error>"
+summary: "greatest solar eclipse among eight new Moons from the shadow-axis distance"
+fixture: ../data/solar_eclipse.tsv next_solar_eclipse
+formula: "d=(M-S)/|M-S|; axis distance |M-(M.d)d|/R_e minimised within new Moon +/- 0.25 day using differences at h=2^-7, bisection to 2^-30 day; eclipse when axis distance R_e < R_e + penumbral radius at the geocentre plane; total when the Moon looks larger than the Sun where the axis meets the sphere"
+range_note: "finite TT Julian days within 365250 days of J2000.0, including search samples; InvalidInput jd_tt otherwise; no eclipse gives NoConvergence"
+citations:
+  - source: "crate Sun and Moon model; spherical Earth shadow-axis geometry"
+    locator: missing
+    read: none
+validation:
+  - route: O # "40 digits; 25 starts from 1950 to 2050 and invalid inputs; replay_solar_eclipse"
+    test: tests/solar_eclipse.rs
+  - route: X # "numpy float64 mirror; replay_solar_eclipse"
+    test: tests/solar_eclipse.rs
+  - route: P # "known eclipses and new Moon spacing; known_solar_eclipses"
+    test: tests/solar_eclipse.rs
+types: [f64]
