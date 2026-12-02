@@ -7,16 +7,14 @@
 
 static unsigned checks;
 static int failed;
-static void check(int ok, const char *name)
-{
+static void check(int ok, const char *name) {
     ++checks;
     if (!ok) { (void)printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(x) check((x), #x)
 #define LAYOUT(t, n, f, o) CHECK(sizeof(t) == (n)); CHECK(offsetof(t, f) == (o))
 #define SCALAR(f, ...) do { double scalar = NAN; CHECK(f(__VA_ARGS__, &scalar, NULL) == 0); CHECK(isfinite(scalar)); } while (0)
-static void layouts(void)
-{
+static void layouts(void) {
     LAYOUT(rm_sky_equatorial, 16, declination, 8);
     LAYOUT(rm_sky_horizontal, 16, altitude, 8);
     LAYOUT(rm_sky_nutation_values, 16, obliquity, 8);
@@ -34,8 +32,7 @@ static void layouts(void)
     CHECK(offsetof(rm_sky_day_events, has_rise) == 24);
     CHECK(offsetof(rm_sky_day_events, has_transit) == 28);
 }
-static void positions(void)
-{
+static void positions(void) {
     rm_sky_equatorial eq = {0}; rm_sky_horizontal hz = {0};
     rm_sky_nutation_values nu = {0}; rm_sky_calendar_date_values date = {0};
     double v = NAN;
@@ -54,8 +51,7 @@ static void positions(void)
     CHECK(rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9, &hz, NULL) == 0);
     CHECK(isfinite(hz.azimuth) && isfinite(hz.altitude));
 }
-static void bodies(void)
-{
+static void bodies(void) {
     rm_sky_equatorial eq = {0};
     rm_sky_sun_position_values sun = {0}; rm_sky_moon_position_values moon = {0};
     rm_sky_observer_position observer = {0}; rm_sky_moon_illumination_values light = {0};
@@ -81,21 +77,17 @@ static void bodies(void)
     CHECK(quarter.quarter >= 0 && quarter.quarter <= 3 && isfinite(quarter.jd_tt));
 }
 struct body_context { rm_sky_body_state state; unsigned calls; };
-static int32_t fixed_body(void *ctx, double jd_tt, rm_sky_body_state *out)
-{
+static int32_t fixed_body(void *ctx, double jd_tt, rm_sky_body_state *out) {
     struct body_context *body = ctx;
     ++body->calls; CHECK(isfinite(jd_tt)); *out = body->state; return 0;
 }
-static int32_t failing_body(void *ctx, double jd_tt, rm_sky_body_state *out)
-{
+static int32_t failing_body(void *ctx, double jd_tt, rm_sky_body_state *out) {
     (void)ctx; (void)jd_tt; (void)out; return 1;
 }
-static void event_value(double value, int32_t has)
-{
+static void event_value(double value, int32_t has) {
     CHECK(has == 0 || has == 1); CHECK(has == 1 ? isfinite(value) : isnan(value));
 }
-static void events(void)
-{
+static void events(void) {
     rm_sky_day_events ev = {0}; struct body_context body = {{0.0, 1.4, 0.0}, 0}; int32_t kind;
     CHECK(rm_sky_sun_rise_set(2460000.5, 69.0, 0.8985, 0.0, &ev, NULL) == 0);
     event_value(ev.rise, ev.has_rise); event_value(ev.transit, ev.has_transit); event_value(ev.set, ev.has_set);
@@ -112,8 +104,7 @@ static void events(void)
     CHECK(rm_sky_rise_transit_set(2460000.5, 69.0, 1.0, 0.0, failing_body, NULL, &ev, NULL) == 1281);
     CHECK(rm_sky_twilight(2460000.5, 69.0, 0.8985, 0.0, 3, &ev, NULL) == 1281);
 }
-static void errors(void)
-{
+static void errors(void) {
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     double marker = 123.456; int32_t code;
     CHECK(rm_sky_julian_day(2000, 13, 1.0, &marker, NULL) == 513); CHECK(marker == 123.456);
@@ -123,7 +114,6 @@ static void errors(void)
     for (code = 0; code <= 6; ++code) { CHECK(strcmp(rm_sky_error_kind_name(code), names[code]) == 0); }
     CHECK(strcmp(rm_sky_error_kind_name(99), "unknown") == 0); CHECK(rm_sky_version()[0] != '\0');
 }
-int main(void)
-{
+int main(void) {
     layouts(); positions(); bodies(); events(); errors(); (void)printf("%u checks\n", checks); return failed;
 }
