@@ -2,3 +2,4 @@ Implement the caller-owned C error detail layout and shared Fault/finish handlin
 Read the plan and existing boundary code, then add tests before implementation.
 Preserve status codes and output behavior; change only the authorized code and instruction files.
 Run focused C API tests, no-default-features check, and the repository gate.
+Added the failing layout and behavior tests; base compilation failed on the missing detail API. Implemented Fault, finish, and all twelve signatures; now checking focused tests.
