@@ -51,12 +51,12 @@ typedef struct rm_sky_moon_quarter { int32_t quarter; double jd_tt; } rm_sky_moo
 typedef struct rm_sky_body_state { double right_ascension; double declination; double standard_altitude; } rm_sky_body_state;
 typedef struct rm_sky_day_events { double rise; double transit; double set; int32_t has_rise; int32_t has_transit; int32_t has_set; } rm_sky_day_events;
 typedef int32_t (*rm_sky_body_fn)(void *ctx, double jd_tt, rm_sky_body_state *out);
-/* time: Julian days, delta T in seconds, calendar years and months. */
+/* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_calendar_date(double jd, rm_sky_calendar_date_values *out, rm_sky_error_detail *detail);
 int32_t rm_sky_delta_t(double year, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_tt_from_ut1(double jd_ut1, double delta_t, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_ut1_from_tt(double jd_tt, double delta_t, double *out, rm_sky_error_detail *detail);
-/* frames: radians; TT and UT1 Julian days. */
+/* frames: radians; TT/UT1 Julian days. */
 int32_t rm_sky_mean_obliquity(double jd_tt, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_nutation(double jd_tt, rm_sky_nutation_values *out, rm_sky_error_detail *detail);
 int32_t rm_sky_ecliptic_to_equatorial(double longitude, double latitude, double obliquity, rm_sky_equatorial *out, rm_sky_error_detail *detail);
@@ -78,15 +78,15 @@ int32_t rm_sky_refraction_from_true(double altitude, double pressure_hpa, double
 int32_t rm_sky_phase_angle(double elongation, double sun_distance_km, double moon_distance_km, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_illuminated_fraction(double phase_angle, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_bright_limb_angle(double sun_right_ascension, double sun_declination, double moon_right_ascension, double moon_declination, double *out, rm_sky_error_detail *detail);
-/* phases: radians, fraction, quarter code; TT Julian days. */
+/* phases: fraction, quarter; TT Julian days. */
 int32_t rm_sky_moon_illumination(double jd_tt, rm_sky_moon_illumination_values *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_moon_quarter(double jd_tt, rm_sky_moon_quarter *out, rm_sky_error_detail *detail);
-/* events: radians, delta T in seconds; UT1 Julian days. */
+/* events: radians, delta T seconds; UT1 days. */
 int32_t rm_sky_sun_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
-/* time: Julian days, delta T in seconds, calendar years and months. */
+/* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_error_kind(int32_t code);
 const char *rm_sky_error_kind_name(int32_t code);
