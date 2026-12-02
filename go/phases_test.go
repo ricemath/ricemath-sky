@@ -26,17 +26,10 @@ func phaseReplay(fn any) replayCall {
 			name := strings.ReplaceAll(variant, "_", "")
 			value = value.FieldByNameFunc(func(field string) bool { return strings.EqualFold(field, name) })
 		}
-		var y float64
-		switch {
-		case value.Kind() == reflect.Bool:
-			if value.Bool() {
-				y = 1
-			}
-		case value.Kind() == reflect.Int:
-			y = float64(value.Int())
-		default:
-			y = value.Float()
+		if value.Kind() == reflect.Bool {
+			value = reflect.ValueOf(map[bool]float64{true: 1}[value.Bool()])
 		}
+		y := value.Convert(reflect.TypeFor[float64]()).Float()
 		return &y, nil
 	}
 }

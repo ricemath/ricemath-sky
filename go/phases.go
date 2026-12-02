@@ -2,38 +2,12 @@ package sky
 
 import "math"
 
-// MoonIllumination holds elongation and phase angle in radians, and cos(PhaseAngle/2)^2; no error state.
 type (
+	// MoonIllumination holds elongation and phase angle in radians, and cos(PhaseAngle/2)^2; no error state.
 	MoonIllumination struct{ Elongation, PhaseAngle, IlluminatedFraction float64 }
 	// Quarter is apparent longitude difference in pi/2 units; no error state.
 	Quarter int
-)
-
-const (
-	// QuarterNew denotes equal apparent longitudes (zero radians).
-	QuarterNew Quarter = iota
-	// QuarterFirstQuarter denotes a longitude difference of pi/2 radians.
-	QuarterFirstQuarter
-	// QuarterFull denotes a longitude difference of pi radians.
-	QuarterFull
-	// QuarterLastQuarter denotes a longitude difference of 3pi/2 radians.
-	QuarterLastQuarter
-)
-
-// String returns the phase name, or Unknown for an unrecognised value; it cannot fail.
-func (q Quarter) String() string {
-	return phaseName(int(q), "New", "FirstQuarter", "Full", "LastQuarter")
-}
-
-func phaseName(index int, names ...string) string {
-	if index < 0 || index >= len(names) {
-		return "Unknown"
-	}
-	return names[index]
-}
-
-// MoonQuarter holds the principal longitude phase and its TT Julian day; no error state.
-type (
+	// MoonQuarter holds the principal longitude phase and its TT Julian day; no error state.
 	MoonQuarter struct {
 		Quarter Quarter
 		JdTt    float64
@@ -48,55 +22,65 @@ type (
 		Ascending bool
 		JdTt      float64
 	}
+	// LunarEclipseKind denotes the deepest shadow reached by the lunar disk; no units or error state.
+	LunarEclipseKind int
+	// SolarEclipseKind classifies shadow-axis contact with a spherical Earth; no units or error state.
+	SolarEclipseKind int
+	// LunarEclipse holds TT JdTt, antisolar Separation in radians and shadow magnitudes in lunar diameters; no error state.
+	LunarEclipse struct {
+		Kind                                                  LunarEclipseKind
+		JdTt, Separation, UmbralMagnitude, PenumbralMagnitude float64
+	}
+	// SolarEclipse holds TT JdTt and shadow AxisDistance in Earth equatorial radii; no error state.
+	SolarEclipse struct {
+		Kind               SolarEclipseKind
+		JdTt, AxisDistance float64
+	}
 )
 
-// LunarEclipseKind denotes the deepest shadow reached by the lunar disk; no units or error state.
-type LunarEclipseKind int
-
 const (
+	// QuarterNew denotes equal apparent longitudes (zero radians).
+	QuarterNew Quarter = iota
+	// QuarterFirstQuarter denotes a longitude difference of pi/2 radians.
+	QuarterFirstQuarter
+	// QuarterFull denotes a longitude difference of pi radians.
+	QuarterFull
+	// QuarterLastQuarter denotes a longitude difference of 3pi/2 radians.
+	QuarterLastQuarter
 	// LunarEclipseKindPenumbral denotes a disk entering only the penumbra.
 	LunarEclipseKindPenumbral LunarEclipseKind = iota
 	// LunarEclipseKindPartial denotes a disk partly inside the umbra.
 	LunarEclipseKindPartial
 	// LunarEclipseKindTotal denotes a disk wholly inside the umbra.
 	LunarEclipseKindTotal
-)
-
-// String returns the shadow kind name, or Unknown; it cannot fail.
-func (k LunarEclipseKind) String() string { return phaseName(int(k), "Penumbral", "Partial", "Total") }
-
-// LunarEclipse holds TT JdTt, antisolar Separation in radians and shadow magnitudes in lunar diameters; no error state.
-type LunarEclipse struct {
-	Kind                                                  LunarEclipseKind
-	JdTt, Separation, UmbralMagnitude, PenumbralMagnitude float64
-}
-
-// SolarEclipseKind classifies shadow-axis contact with a spherical Earth; no units or error state.
-type SolarEclipseKind int
-
-const (
 	// SolarEclipseKindPartial denotes a shadow axis missing Earth while the penumbra touches.
 	SolarEclipseKindPartial SolarEclipseKind = iota
 	// SolarEclipseKindAnnular denotes axis contact with a smaller apparent Moon than Sun.
 	SolarEclipseKindAnnular
 	// SolarEclipseKindTotal denotes axis contact with a larger apparent Moon than Sun.
 	SolarEclipseKindTotal
-)
-
-// String returns the eclipse kind name, or Unknown; it cannot fail.
-func (k SolarEclipseKind) String() string { return phaseName(int(k), "Partial", "Annular", "Total") }
-
-// SolarEclipse holds TT JdTt and shadow AxisDistance in Earth equatorial radii; no error state.
-type SolarEclipse struct {
-	Kind               SolarEclipseKind
-	JdTt, AxisDistance float64
-}
-
-const (
 	phaseOffset  = 1.0 / 128.0
 	sunRadiusKm  = 695700.0
 	moonRadiusKm = 1737.4
 )
+
+// String returns the phase name, or Unknown for an unrecognised value; it cannot fail.
+func (q Quarter) String() string {
+	return phaseName(int(q), "New", "FirstQuarter", "Full", "LastQuarter")
+}
+
+func phaseName(index int, names ...string) string {
+	if index < 0 || index >= len(names) {
+		return "Unknown"
+	}
+	return names[index]
+}
+
+// String returns the shadow kind name, or Unknown; it cannot fail.
+func (k LunarEclipseKind) String() string { return phaseName(int(k), "Penumbral", "Partial", "Total") }
+
+// String returns the eclipse kind name, or Unknown; it cannot fail.
+func (k SolarEclipseKind) String() string { return phaseName(int(k), "Partial", "Annular", "Total") }
 
 // NewMoonIllumination uses atan2(R sin(psi), Delta-R cos(psi)) and cos(i/2)^2 for radians and disk fraction. jdTt is TT; InvalidInputError names jd_tt for nonfinite/out-of-model dates; position/geometry errors propagate.
 func NewMoonIllumination(jdTt float64) (MoonIllumination, error) {
@@ -252,11 +236,7 @@ func eclipseMinimum(center float64, value func(float64) (float64, error), reason
 	return phaseRoot(a, b, true, difference)
 }
 
-func greatestLunar(full float64) (LunarEclipse, float64, bool, error) {
-	jd, err := eclipseMinimum(full, shadowSeparation, "no shadow minimum bracketed near full Moon")
-	if err != nil {
-		return LunarEclipse{}, 0, false, err
-	}
+func greatestLunar(jd float64) (LunarEclipse, bool, error) {
 	separation, e1 := shadowSeparation(jd)
 	u, p, e2 := LunarShadowRadii(jd)
 	m, e3 := NewMoonPosition(jd)
@@ -267,15 +247,15 @@ func greatestLunar(full float64) (LunarEclipse, float64, bool, error) {
 	} else if separation < u+radius {
 		kind = LunarEclipseKindPartial
 	}
-	return LunarEclipse{kind, jd, separation, (u + radius - separation) / (2 * radius), (p + radius - separation) / (2 * radius)}, jd, (p+radius-separation)/(2*radius) > 0, firstError(e1, e2, e3)
+	return LunarEclipse{kind, jd, separation, (u + radius - separation) / (2 * radius), (p + radius - separation) / (2 * radius)}, (p+radius-separation)/(2*radius) > 0, firstError(e1, e2, e3)
 }
 
 // NextLunarEclipse searches eight full Moons after TT jdTt, minimizing antisolar separation within +/-0.25 day. Magnitudes use lunar diameters; InvalidInputError names jd_tt for invalid dates/samples; NoConvergenceError means no bracket/eclipse.
 func NextLunarEclipse(jdTt float64) (LunarEclipse, error) {
-	return nextEclipse(jdTt, QuarterFull, greatestLunar)
+	return nextEclipse(jdTt, QuarterFull, shadowSeparation, greatestLunar)
 }
 
-func nextEclipse[T any](jdTt float64, wanted Quarter, greatest func(float64) (T, float64, bool, error)) (T, error) {
+func nextEclipse[T any](jdTt float64, wanted Quarter, value func(float64) (float64, error), greatest func(float64) (T, bool, error)) (T, error) {
 	var zero T
 	cursor := jdTt
 	for i := 0; i < 8; {
@@ -288,7 +268,11 @@ func nextEclipse[T any](jdTt float64, wanted Quarter, greatest func(float64) (T,
 			continue
 		}
 		i++
-		e, jd, touches, err := greatest(q.JdTt)
+		jd, err := eclipseMinimum(q.JdTt, value, "no eclipse minimum bracketed")
+		if err != nil {
+			return zero, err
+		}
+		e, touches, err := greatest(jd)
 		if err != nil {
 			return zero, err
 		}
@@ -319,16 +303,12 @@ func axisGeometry(jdTt float64) (float64, float64, float64, error) {
 	return math.Sqrt(phaseDot(p, p)), length, -along, err
 }
 
-func axisDistance(jdTt float64) (float64, error) {
-	perp, _, _, err := axisGeometry(jdTt)
-	return perp / EarthEquatorialRadiusKm, err
+func axisDistance(t float64) (float64, error) {
+	p, _, _, e := axisGeometry(t)
+	return p / EarthEquatorialRadiusKm, e
 }
 
-func greatestSolar(newMoon float64) (SolarEclipse, float64, bool, error) {
-	jd, err := eclipseMinimum(newMoon, axisDistance, "no axis minimum bracketed near new Moon")
-	if err != nil {
-		return SolarEclipse{}, 0, false, err
-	}
+func greatestSolar(jd float64) (SolarEclipse, bool, error) {
 	perp, length, behind, err := axisGeometry(jd)
 	distance := perp / EarthEquatorialRadiusKm
 	radius := moonRadiusKm + float64(behind*(sunRadiusKm+moonRadiusKm)/length)
@@ -341,10 +321,10 @@ func greatestSolar(newMoon float64) (SolarEclipse, float64, bool, error) {
 			kind = SolarEclipseKindAnnular
 		}
 	}
-	return SolarEclipse{kind, jd, distance}, jd, perp < EarthEquatorialRadiusKm+radius, err
+	return SolarEclipse{kind, jd, distance}, perp < EarthEquatorialRadiusKm+radius, err
 }
 
 // NextSolarEclipse searches eight new Moons after TT jdTt, minimizing axis distance within +/-0.25 day. AxisDistance is Earth radii; InvalidInputError names jd_tt for invalid dates/samples; NoConvergenceError means no bracket/eclipse.
 func NextSolarEclipse(jdTt float64) (SolarEclipse, error) {
-	return nextEclipse(jdTt, QuarterNew, greatestSolar)
+	return nextEclipse(jdTt, QuarterNew, axisDistance, greatestSolar)
 }
