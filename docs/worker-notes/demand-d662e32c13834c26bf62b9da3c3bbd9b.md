@@ -5,3 +5,4 @@ Verify the deliberate refraction mutation, restore it, then run the project gate
 - 2026-12-02T11:09:15Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d662e32c13834c26bf62b9da3c3bbd9b.md.
 Read the API exports, fixture header, helpers, and lint configuration; wrote the independent field snapshots and the 23-function replay table. Next compile and exercise the mutation.
 The first compile exposed a table-generation parsing error in documentation containing commas; corrected the parser and macro match guard. Running the focused replay and workspace clippy next.
+Mutation verified: routing apparent refraction to true refraction failed with 42 differing rows naming refraction_from_apparent; restored capi/src/lib.rs exactly. Refactoring the test dispatch to meet complexity and helper lint limits without exceptions.
