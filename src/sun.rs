@@ -9,10 +9,12 @@ use core::f64::consts::{PI, TAU};
 
 use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000};
 use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
-use crate::frames::{Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal,
-    greenwich_apparent_sidereal_time, mean_obliquity, nutation};
-use crate::time::tt_from_ut1;
+use crate::frames::{
+    Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal, greenwich_apparent_sidereal_time,
+    mean_obliquity, nutation,
+};
 use crate::math::{deg_to_rad, wrap_tau};
+use crate::time::tt_from_ut1;
 
 /// The position of the Sun at a TT Julian day (geocentric, equinox of the date).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -132,8 +134,8 @@ pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
     let l0 = deg_to_rad(280.466_46 + 36_000.769_83 * t + 0.000_303_2 * t * t);
     let n = nutation(jd_tt)?;
     let eps = mean_obliquity(jd_tt)? + n.obliquity;
-    let e = wrap_tau(l0 - deg_to_rad(0.005_718_3) - sun.right_ascension
-        + n.longitude * libm::cos(eps));
+    let e =
+        wrap_tau(l0 - deg_to_rad(0.005_718_3) - sun.right_ascension + n.longitude * libm::cos(eps));
     Ok(if e > PI { e - TAU } else { e })
 }
 
@@ -162,8 +164,9 @@ pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, 
     check_finite("longitude", longitude)?;
     let tt = tt_from_ut1(jd_ut1, delta_t)?;
     let sun = sun_position(tt)?;
-    Ok(wrap_tau(greenwich_apparent_sidereal_time(jd_ut1, tt)?
-        + wrap_tau(longitude) - sun.right_ascension))
+    Ok(wrap_tau(
+        greenwich_apparent_sidereal_time(jd_ut1, tt)? + wrap_tau(longitude) - sun.right_ascension,
+    ))
 }
 
 /// The Sun's geocentric azimuth (north through east) and altitude, radians.
@@ -185,9 +188,12 @@ pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, 
 ///
 /// # See also
 /// [`sun_hour_angle`] supplies the local hour angle.
-pub fn sun_horizontal(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64)
-    -> Result<Horizontal, Error>
-{
+pub fn sun_horizontal(
+    jd_ut1: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+) -> Result<Horizontal, Error> {
     check_jd("jd_ut1", jd_ut1)?;
     check_delta_t("delta_t", delta_t)?;
     check_latitude("latitude", latitude)?;

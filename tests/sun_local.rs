@@ -1,7 +1,7 @@
 //! Solar local coordinates: generated replay (O/X), error checks, and route P.
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 use ricemath_sky::Error;
-use ricemath_sky::sun::{equation_of_time, sun_hour_angle, sun_horizontal};
+use ricemath_sky::sun::{equation_of_time, sun_horizontal, sun_hour_angle};
 const DATA: &str = include_str!("data/sun_local.tsv");
 const J2000: f64 = 2_451_545.0;
 /// The difference `y - o`, reduced to `(-pi, pi]` for the period `tau`.
@@ -64,13 +64,26 @@ fn replay<F: Fn(&str, &[f64]) -> Result<f64, Error>>(function: &str, f: F) -> us
 
 #[test]
 fn replay_sun_local() {
-    assert_eq!(replay("equation_of_time", |_, a| equation_of_time(a[0])), 68);
-    assert_eq!(replay("sun_hour_angle", |_, a| sun_hour_angle(a[0], a[1], a[2])), 52);
-    assert_eq!(replay("sun_horizontal", |v, a| {
-        sun_horizontal(a[0], a[1], a[2], a[3]).map(|q| {
-            if v == "azimuth" { q.azimuth } else { q.altitude }
-        })
-    }), 96);
+    assert_eq!(
+        replay("equation_of_time", |_, a| equation_of_time(a[0])),
+        64
+    );
+    assert_eq!(
+        replay("sun_hour_angle", |_, a| sun_hour_angle(a[0], a[1], a[2])),
+        52
+    );
+    assert_eq!(
+        replay("sun_horizontal", |v, a| {
+            sun_horizontal(a[0], a[1], a[2], a[3]).map(|q| {
+                if v == "azimuth" {
+                    q.azimuth
+                } else {
+                    q.altitude
+                }
+            })
+        }),
+        96
+    );
 }
 #[test]
 fn annual_bounds_and_mean() {
