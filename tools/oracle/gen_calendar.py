@@ -24,14 +24,12 @@ def main() -> None:
     formulas = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(formulas)
     jdn = formulas.jdn
-    rows = []
-    absent = ("-", "-")
+    rows, absent, epoch = [], ("-", "-"), Fraction(4881175, 2)
     dates = [(y, m, d) for y in (-9999, -4713, -400, -1, 0, 1, 1583, 1900, 2000, 9999)
              for m, d in ((1, 1), (2, 28), (3, 1), (12, 31))] + [(2000, 2, 29)]
     for y, m, d in dates:
         n = jdn(y, m, d) - 1721425
-        jd = Fraction(3442849, 2) + n
-        doy = n - (jdn(y, 1, 1) - 1721425) + 1
+        jd, doy = Fraction(3442849, 2) + n, n - (jdn(y, 1, 1) - 1721425) + 1
         x = dt.date(y, m, d) if y > 0 else None
         assert x is None or ((x.weekday() + 1) % 7, x.timetuple().tm_yday) == (n % 7, doy)
         rows.append(("day_of_week", (float(jd),), "-", (n % 7, "-"), 0,
@@ -45,19 +43,16 @@ def main() -> None:
         epact = (8 + century // 4 - century + (8 * century + 13) // 25
                  + 11 * (y % 19)) % 30
         paschal = 44 - epact
-        if paschal < 21:
-            paschal += 30
-        if epact == 24 or (epact == 25 and y % 19 > 10):
-            paschal -= 1
+        paschal += 30 * int(paschal < 21)
+        paschal -= int(epact == 24 or (epact == 25 and y % 19 > 10))
         sunday = paschal + 7 - (jdn(y, 3, 1) + paschal) % 7
         o = (3, sunday) if sunday <= 31 else (4, sunday - 31)
         x = easter(y) if y <= 4099 else None
         assert x is None or o == (x.month, x.day)
         rows.append(("gregorian_easter", (y,), "-", o, 0, (x.month, x.day) if x else absent))
-    for jd in (-1930999.5, -0.500001, -0.5, 0, 0.499999, 0.5, 5373484.499999):
-        rows.append(("day_of_week", (jd,), "-",
-                     ((Fraction(jd) + Fraction(3, 2)).__floor__() % 7, "-"), 0, absent))
-    epoch = Fraction(4881175, 2)
+    rows.extend(("day_of_week", (jd,), "-",
+                 ((Fraction(jd) + Fraction(3, 2)).__floor__() % 7, "-"), 0, absent)
+                for jd in (-1930999.5, -0.500001, -0.5, 0, 0.499999, 0.5, 5373484.499999))
     for s in (0, -1e9, 1e9, 1.7e9 + 0.5, -377705116800, 253402300799):
         jd = epoch + Fraction(s) / 86400
         if s < -62135596800:
