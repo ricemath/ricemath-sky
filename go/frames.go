@@ -27,8 +27,7 @@ func MeanObliquity(jdTt float64) (float64, error) {
 		return 0, err
 	}
 	t := centuries(jdTt)
-	obliquityArcsec := float64((float64((float64(0.001_813*t)-0.000_59)*t)-46.815_0)*t) + 84_381.448
-	return obliquityArcsec * arcsec, nil
+	return (float64((float64((float64(0.001_813*t)-0.000_59)*t)-46.815_0)*t) + 84_381.448) * arcsec, nil
 }
 
 // NewNutation uses the four-term sine/cosine nutation series in radians (Omega, solar and lunar mean longitudes). InvalidInputError checks, in order: jdTt (finite, within JDSpan of J2000).
@@ -39,13 +38,9 @@ func NewNutation(jdTt float64) (Nutation, error) {
 		return Nutation{}, err
 	}
 	t := centuries(jdTt)
-	omega := degToRad(float64((float64((t/450_000.0+0.002_070_8)*t)-1_934.136_261)*t) + 125.044_52)
-	sun := degToRad(float64(36_000.769_8*t) + 280.466_5)
-	moon := degToRad(float64(481_267.881_3*t) + 218.316_5)
+	omega, sun, moon := degToRad(float64((float64((t/450_000.0+0.002_070_8)*t)-1_934.136_261)*t)+125.044_52), degToRad(float64(36_000.769_8*t)+280.466_5), degToRad(float64(481_267.881_3*t)+218.316_5)
 	s, c := math.Sin, math.Cos
-	dpsi := float64(-17.20*s(omega)) - float64(1.32*s(2.0*sun)) - float64(0.23*s(2.0*moon)) + float64(0.21*s(2.0*omega))
-	deps := float64(9.20*c(omega)) + float64(0.57*c(2.0*sun)) + float64(0.10*c(2.0*moon)) - float64(0.09*c(2.0*omega))
-	return Nutation{Longitude: dpsi * arcsec, Obliquity: deps * arcsec}, nil
+	return Nutation{Longitude: (float64(-17.20*s(omega)) - float64(1.32*s(2.0*sun)) - float64(0.23*s(2.0*moon)) + float64(0.21*s(2.0*omega))) * arcsec, Obliquity: (float64(9.20*c(omega)) + float64(0.57*c(2.0*sun)) + float64(0.10*c(2.0*moon)) - float64(0.09*c(2.0*omega))) * arcsec}, nil
 }
 
 // EclipticToEquatorial uses the x-axis unit-vector rotation by obliquity; atan2 gives right ascension and declination in radians. InvalidInputError checks, in order: longitude (finite), latitude (finite, [-pi/2, pi/2]), obliquity (finite, [-pi/2, pi/2]).
@@ -105,27 +100,19 @@ func GreenwichMeanSiderealTime(jdUt1 float64) (float64, error) {
 	}
 	d := jdUt1 - J2000
 	t := d / DaysPerJulianCentury
-	theta := (280.460_618_37 + float64(360.0*(d-math.Floor(d)))) + float64(0.985_647_366_29*d) + float64(t*t*(0.000_387_933-t/38_710_000.0))
-	return wrapTau(degToRad(theta)), nil
+	return wrapTau(degToRad((280.460_618_37 + float64(360.0*(d-math.Floor(d)))) + float64(0.985_647_366_29*d) + float64(t*t*(0.000_387_933-t/38_710_000.0)))), nil
 }
 
 // GreenwichApparentSiderealTime uses the mean sidereal time plus dpsi cos(eps0 + deps), radians in [0, 2 pi).
 // InvalidInputError checks jdUt1, then jdTt, each finite and within JDSpan of J2000.
 func GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error) {
-	mean, err := GreenwichMeanSiderealTime(jdUt1)
-	if err != nil {
+	if err := firstError(checkJd("jd_ut1", jdUt1), checkJd("jd_tt", jdTt)); err != nil {
 		return 0, err
 	}
-	n, err := NewNutation(jdTt)
-	if err != nil {
-		return 0, err
-	}
-	eps0, err := MeanObliquity(jdTt)
-	if err != nil {
-		return 0, err
-	}
-	eps := eps0 + n.Obliquity
-	return wrapTau(mean + float64(n.Longitude*math.Cos(eps))), nil
+	mean, _ := GreenwichMeanSiderealTime(jdUt1)
+	n, _ := NewNutation(jdTt)
+	eps0, _ := MeanObliquity(jdTt)
+	return wrapTau(mean + float64(n.Longitude*math.Cos(eps0+n.Obliquity))), nil
 }
 
 // AngularSeparation uses the Vincenty atan2 of cross-product norm and dot product, radians in [0, pi]. InvalidInputError checks, in order: ra1 (finite), dec1 (finite, [-pi/2, pi/2]), ra2 (finite), dec2 (finite, [-pi/2, pi/2]).
@@ -134,8 +121,7 @@ func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (fl
 		return 0, err
 	}
 	s1, c1, s2, c2, sa, ca := math.Sin(dec1), math.Cos(dec1), math.Sin(dec2), math.Cos(dec2), math.Sin(ra2-ra1), math.Cos(ra2-ra1)
-	num := math.Hypot(c2*sa, float64(c1*s2)-float64(s1*c2*ca))
-	return math.Atan2(num, float64(s1*s2)+float64(c1*c2*ca)), nil
+	return math.Atan2(math.Hypot(c2*sa, float64(c1*s2)-float64(s1*c2*ca)), float64(s1*s2)+float64(c1*c2*ca)), nil
 }
 
 // PrecessEquatorial uses the IAU 1976 cubic precession angles and three unit-vector rotations, radians. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), jdTtFrom (finite, within JDSpan of J2000), jdTtTo (finite, within JDSpan of J2000).
