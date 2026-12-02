@@ -565,7 +565,7 @@ mod tests {
     #[test]
     fn input_checks() {
         macro_rules! bad {
-            ($ty:ty, $f:ident($($a:expr),*), $code:expr, $field:expr, $reason:expr) => {{
+            ($ty:ty => $f:ident($($a:expr),*) => $code:expr, $field:expr, $reason:expr) => {{
                 for null_detail in [false, true] {
                     let mut out = <$ty>::marker();
                     let marker = out.fields();
@@ -576,7 +576,10 @@ mod tests {
                     assert_eq!(code, $code, "{}", stringify!($f));
                     assert_eq!(out.fields(), marker, "{}", stringify!($f));
                     if !null_detail {
-                        let expected = Fault { code: $code, field: $field, reason: $reason }.detail();
+                        let mut expected = zero_detail();
+                        expected.code = $code;
+                        for (dst, src) in expected.field.iter_mut().zip($field.as_bytes()) { *dst = *src; }
+                        for (dst, src) in expected.reason.iter_mut().zip($reason.as_bytes()) { *dst = *src; }
                         if $reason.is_empty() { detail.reason = [0; 128]; }
                         assert!(same_detail(&detail, &expected), "{}: {detail:?}", stringify!($f));
                     }
@@ -590,40 +593,16 @@ mod tests {
             2_451_545.0 + 365_251.0,
             2_451_545.0 - 365_251.0,
         ] {
-            bad!(f64, rm_sky_mean_obliquity(jd), 257, "jd_tt", "");
-            bad!(RmSkyNutationValues, rm_sky_nutation(jd), 257, "jd_tt", "");
-            bad!(
-                RmSkySunPositionValues,
-                rm_sky_sun_position(jd),
-                257,
-                "jd_tt",
-                ""
-            );
-            bad!(
-                RmSkyMoonPositionValues,
-                rm_sky_moon_position(jd),
-                257,
-                "jd_tt",
-                ""
-            );
-            bad!(
-                RmSkyMoonIlluminationValues,
-                rm_sky_moon_illumination(jd),
-                257,
-                "jd_tt",
-                ""
-            );
-            bad!(
-                RmSkyMoonQuarter,
-                rm_sky_next_moon_quarter(jd),
-                257,
-                "jd_tt",
-                ""
-            );
+            bad! { f64 => rm_sky_mean_obliquity(jd) => 257, "jd_tt", "" }
+            bad! { RmSkyNutationValues => rm_sky_nutation(jd) => 257, "jd_tt", "" }
+            bad! { RmSkySunPositionValues => rm_sky_sun_position(jd) => 257, "jd_tt", "" }
+            bad! { RmSkyMoonPositionValues => rm_sky_moon_position(jd) => 257, "jd_tt", "" }
+            bad! { RmSkyMoonIlluminationValues => rm_sky_moon_illumination(jd) => 257, "jd_tt", "" }
+            bad! { RmSkyMoonQuarter => rm_sky_next_moon_quarter(jd) => 257, "jd_tt", "" }
         }
-        bad!(f64, rm_sky_julian_day(10000, 1, 1.0), 257, "year", "");
-        bad!(f64, rm_sky_julian_day(2000, 0, 1.0), 513, "month", "");
-        bad!(f64, rm_sky_julian_day(2000, 1, f64::NAN), 769, "day", "");
+        bad! { f64 => rm_sky_julian_day(10000, 1, 1.0) => 257, "year", "" }
+        bad! { f64 => rm_sky_julian_day(2000, 0, 1.0) => 513, "month", "" }
+        bad! { f64 => rm_sky_julian_day(2000, 1, f64::NAN) => 769, "day", "" }
         let jd = 2_451_545.0;
         let mut state = RmSkyBodyState {
             right_ascension: 0.0,
@@ -633,65 +612,18 @@ mod tests {
         let ctx = (&raw mut state).cast();
         for (lat, lon, code, field) in [(2.0, 0.0, 769, "latitude"), (0.0, 7.0, 1025, "longitude")]
         {
-            bad!(
-                RmSkyDayEvents,
-                rm_sky_sun_rise_set(jd, 0.0, lat, lon),
-                code,
-                field,
-                ""
-            );
-            bad!(
-                RmSkyDayEvents,
-                rm_sky_moon_rise_set(jd, 0.0, lat, lon),
-                code,
-                field,
-                ""
-            );
-            bad!(
-                RmSkyDayEvents,
-                rm_sky_twilight(jd, 0.0, lat, lon, 0),
-                code,
-                field,
-                ""
-            );
-            bad!(
-                RmSkyDayEvents,
-                rm_sky_rise_transit_set(jd, 0.0, lat, lon, Some(body), ctx),
-                code,
-                field,
-                ""
-            );
+            bad! { RmSkyDayEvents => rm_sky_sun_rise_set(jd, 0.0, lat, lon) => code, field, "" }
+            bad! { RmSkyDayEvents => rm_sky_moon_rise_set(jd, 0.0, lat, lon) => code, field, "" }
+            bad! { RmSkyDayEvents => rm_sky_twilight(jd, 0.0, lat, lon, 0) => code, field, "" }
+            bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, lat, lon, Some(body) => ctx), code, field, "" }
         }
         for kind in [-1, 3] {
-            bad!(
-                RmSkyDayEvents,
-                rm_sky_twilight(jd, 0.0, 0.0, 0.0, kind),
-                1281,
-                "kind",
-                "the code is not 0, 1 or 2"
-            );
+            bad! { RmSkyDayEvents => rm_sky_twilight(jd, 0.0, 0.0, 0.0, kind) => 1281, "kind", "the code is not 0, 1 or 2" }
         }
-        bad!(
-            RmSkyDayEvents,
-            rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, None, ctx),
-            1284,
-            "body",
-            "the pointer is null"
-        );
-        bad!(
-            RmSkyDayEvents,
-            rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(failing_body), ctx),
-            1281,
-            "body",
-            "the body callback returned a nonzero code"
-        );
+        bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, None, ctx) => 1284, "body", "the pointer is null" }
+        bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(failing_body) => ctx), 1281, "body", "the body callback returned a nonzero code" }
         state.declination = f64::NAN;
-        bad!(
-            RmSkyDayEvents,
-            rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(body), ctx),
-            2,
-            "",
-            "the body state must be finite and the declination at most pi/2 in magnitude"
-        );
+        let ctx = (&raw mut state).cast();
+        bad! { RmSkyDayEvents => rm_sky_rise_transit_set(jd, 0.0, 0.0, 0.0, Some(body) => ctx), 2, "", "the body state must be finite and the declination at most pi/2 in magnitude" }
     }
 }
