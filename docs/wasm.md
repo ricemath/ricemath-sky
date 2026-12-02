@@ -10,7 +10,7 @@ One instance serves one thread; a Rust panic is a WebAssembly trap.
 | 1 | Crate wasm/: call export for the 26 functions without a callback | done |
 | 2 | Host import for rise_transit_set | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
-| 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -130,3 +130,24 @@ import { load } from './wasm/js/sky.js';
 const sky = await load(bytes);
 console.log(sky.calendarDate(sky.julianDay(2024, 6, 21)));
 ```
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` has one step for the module (skipped with a `SKIPPED:` line when `node` or the
+target `wasm32-unknown-unknown` is missing). It builds the module, copies it to
+`target/wasm/ricemath_sky_wasm.wasm` and runs three files:
+
+- `wasm/tests/check-types.mjs <module>`: compares the export lines of `wasm/js/sky.js` with the module keys,
+  the value declarations and the members of `interface Sky` in `wasm/js/sky.d.ts` with the exports and with
+  `Object.keys` of the loaded module, and checks `wasm/js/package.json`. It prints
+  `types check: <n> exports, <m> declarations, <k> members match`.
+- `wasm/examples/fixture_results.rs` (native): calls `call` for every data row of `tests/fixtures/values.tsv`,
+  checks the outcome against the `error` column and prints one line per row:
+  `R`, function, row id (`values.tsv:<line>`), arguments (16 hex digits of the f64 bits, joined by `,`; for
+  `rise_transit_set` the 4 values and the body state), code, results (hex, or `-`), detail field (or `-`).
+  The last line is `END <count>`.
+- `wasm/tests/replay.mjs <module> < results`: checks the one import `env.rm_sky_host`, replays each R line through
+  the export layer under Node, and compares the code, the bits of the results and the detail field. It fails on
+  any difference, on a count that is not the END count, or on a function with no R line. Then it checks
+  the named members of the wrapper. It prints
+  `wasm replay: <n> fixture rows with equal bits, <c> wrapper checks`.
