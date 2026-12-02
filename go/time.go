@@ -17,7 +17,6 @@ func daysInMonth(year int32, month uint32) uint32 {
 	return [...]uint32{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}[month-1]
 }
 
-// floorDiv subtracts a nonnegative remainder before dividing; b is positive.
 func floorDiv(a, b int32) int32 { return (a - (a%b+b)%b) / b }
 
 func dayNumber(year, month, day int32) int32 {
