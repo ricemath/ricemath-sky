@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
@@ -26,7 +27,7 @@ func phaseReplay(fn any) replayCall {
 			name := names[variant]
 			if name == "" {
 				for _, field := range []string{"Elongation", "Quarter", "Perigee", "Distance", "Ascending", "Kind", "Separation"} {
-					if equalFoldField(field, variant) {
+					if strings.EqualFold(field, variant) {
 						name = field
 					}
 				}
@@ -34,22 +35,17 @@ func phaseReplay(fn any) replayCall {
 			value = value.FieldByName(name)
 		}
 		var y float64
-		switch value.Kind() {
-		case reflect.Bool:
+		if value.Kind() == reflect.Bool {
 			if value.Bool() {
 				y = 1
 			}
-		case reflect.Int:
+		} else if value.Kind() == reflect.Int {
 			y = float64(value.Int())
-		default:
+		} else {
 			y = value.Float()
 		}
 		return &y, nil
 	}
-}
-
-func equalFoldField(field, variant string) bool {
-	return field == string(variant[0]-32)+variant[1:]
 }
 
 // Given generated tables, when all seven APIs run, then O/X values and named errors match.
