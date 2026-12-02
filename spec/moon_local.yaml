@@ -22,6 +22,6 @@ validation:
     what: "numpy float64 lunar/frame mirror and equatorial vector subtraction"
     test: tests/moon_local.rs
   - route: P
-    what: "parallax separation with observer height; horizon ranges; altitude depression; longitude periodicity"
+    what: "parallax separation with observer height; horizon ranges; altitude depression"
     test: tests/moon_local.rs
 types: [f64]
