@@ -108,3 +108,72 @@ func TestParallacticAngleIsZeroOnMeridian(t *testing.T) {
 		near(t, v, 0, 1e-15, "")
 	}
 }
+
+func TestEclipticRotationIsInverse(t *testing.T) {
+	for _, a := range [][2]float64{{.3, .1}, {2, -1}, {5.5, 1.4}, {4, 0}} {
+		q, err := EclipticToEquatorial(a[0], a[1], .409)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := EclipticToEquatorial(q.RightAscension, q.Declination, -.409)
+		if err != nil {
+			t.Fatal(err)
+		}
+		near(t, b.RightAscension, a[0], 1e-14, "tau")
+		near(t, b.Declination, a[1], 1e-14, "")
+	}
+}
+
+func TestMeridianAltitude(t *testing.T) {
+	for _, a := range [][2]float64{{.2, .9}, {-.5, .3}, {1, -.2}} {
+		h, err := EquatorialToHorizontal(0, a[0], a[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		near(t, h.Altitude, math.Pi/2-math.Abs(a[1]-a[0]), 1e-15, "")
+		near(t, math.Min(h.Azimuth, math.Abs(h.Azimuth-math.Pi)), 0, 1e-15, "")
+	}
+}
+
+func TestSiderealDay(t *testing.T) {
+	a, err := GreenwichMeanSiderealTime(2460000.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := GreenwichMeanSiderealTime(2460001.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, wrapTau(b-a), 2*math.Pi*.00273790935, 1e-9, "")
+}
+
+func TestAngularSeparationProperties(t *testing.T) {
+	a, err := AngularSeparation(.4, .2, 2.9, -.7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := AngularSeparation(2.9, -.7, .4, .2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, a, b, 1e-15, "")
+	for _, c := range [][5]float64{{1, .1, 1, .6, .5}, {1, .3, 1 + math.Pi, -.3, math.Pi}} {
+		v, err := AngularSeparation(c[0], c[1], c[2], c[3])
+		if err != nil {
+			t.Fatal(err)
+		}
+		near(t, v, c[4], 1e-15, "")
+	}
+}
+
+func TestObliquityRate(t *testing.T) {
+	a, err := MeanObliquity(J2000 - 18262.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := MeanObliquity(J2000 + 18262.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, (a-b)*206264.806, 46.815, .01, "")
+}
