@@ -18,11 +18,14 @@ func TestNewMoonPositionReplay(t *testing.T) {
 
 // Given dates of 2024, when the Moon is computed, then distance, parallax and latitude hold.
 func TestNewMoonPositionProperties(t *testing.T) {
-	for d := 0.0; d < 300; d += 10 {
-		jd := must(JulianDay(2024, 1, 1)) + d
+	for d := 0; d < 30; d++ {
+		jd := must(JulianDay(2024, d/3+1, float64(d%3*10+1)))
 		m := must(NewMoonPosition(jd))
 		checkPort(t, m.Distance >= 356000 && m.Distance <= 407000 && math.Abs(m.Latitude) <= 5.4*math.Pi/180, jd, m)
 		checkPort(t, math.Abs(m.Parallax-math.Asin(EarthEquatorialRadiusKm/m.Distance)) < 1e-15, jd)
+		next := must(NewMoonPosition(jd + 1))
+		step := wrapTau(next.Longitude-m.Longitude) * 180 / math.Pi
+		checkPort(t, step >= 10 && step <= 16, jd, step)
 	}
 }
 
