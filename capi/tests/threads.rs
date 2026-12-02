@@ -27,12 +27,17 @@ mod tests {
             .iter()
             .map(|s| if *s == "-" { 0.0 } else { s.parse().unwrap() })
             .collect();
-        let mut detail = Fault {
+        let mut detail = RmSkyErrorDetail {
             code: -1,
-            field: "dirty",
-            reason: "dirty",
-        }
-        .detail();
+            set: 31,
+            expected: 11,
+            found: 12,
+            index: 13,
+            expected_value: 14.0,
+            found_value: 15.0,
+            field: [1; 32],
+            reason: [2; 128],
+        };
         let mut state = RmSkyBodyState {
             right_ascension: a[4],
             declination: a[5],
