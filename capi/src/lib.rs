@@ -285,7 +285,6 @@ export! { "Greenwich mean sidereal time at a Julian day UT1, in radians.", rm_sk
 export! { "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", rm_sky_greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, f64, jd_ut1, jd_tt }
 export! { "Angular separation of two equatorial positions, in radians.", rm_sky_angular_separation, ricemath_sky::frames::angular_separation, f64, ra1, dec1, ra2, dec2 }
 
-
 /// New Moon quarter code.
 pub const RM_SKY_QUARTER_NEW: i32 = 0;
 /// First quarter code.
@@ -353,14 +352,21 @@ fn quarter_code(quarter: ricemath_sky::Quarter) -> i32 {
 }
 impl From<ricemath_sky::MoonQuarter> for RmSkyMoonQuarter {
     fn from(v: ricemath_sky::MoonQuarter) -> Self {
-        Self { quarter: quarter_code(v.quarter), jd_tt: v.jd_tt }
+        Self {
+            quarter: quarter_code(v.quarter),
+            jd_tt: v.jd_tt,
+        }
     }
 }
 impl From<ricemath_sky::DayEvents> for RmSkyDayEvents {
     fn from(v: ricemath_sky::DayEvents) -> Self {
         Self {
-            rise: v.rise.unwrap_or(f64::NAN), transit: v.transit.unwrap_or(f64::NAN), set: v.set.unwrap_or(f64::NAN),
-            has_rise: i32::from(v.rise.is_some()), has_transit: i32::from(v.transit.is_some()), has_set: i32::from(v.set.is_some()),
+            rise: v.rise.unwrap_or(f64::NAN),
+            transit: v.transit.unwrap_or(f64::NAN),
+            set: v.set.unwrap_or(f64::NAN),
+            has_rise: i32::from(v.rise.is_some()),
+            has_transit: i32::from(v.transit.is_some()),
+            has_set: i32::from(v.set.is_some()),
         }
     }
 }
@@ -385,7 +391,10 @@ fn twilight_kind(kind: i32) -> Result<ricemath_sky::Twilight, Error> {
         RM_SKY_TWILIGHT_CIVIL => Ok(Twilight::Civil),
         RM_SKY_TWILIGHT_NAUTICAL => Ok(Twilight::Nautical),
         RM_SKY_TWILIGHT_ASTRONOMICAL => Ok(Twilight::Astronomical),
-        _ => Err(Error::InvalidInput { name: "kind", reason: "the code is not 0, 1 or 2" }),
+        _ => Err(Error::InvalidInput {
+            name: "kind",
+            reason: "the code is not 0, 1 or 2",
+        }),
     }
 }
 
@@ -397,21 +406,37 @@ fn twilight_kind(kind: i32) -> Result<ricemath_sky::Twilight, Error> {
 /// uses its own detail struct. Overlap is not checked.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sky_twilight(
-    jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, kind: i32,
-    out: *mut RmSkyDayEvents, detail: *mut RmSkyErrorDetail,
+    jd_ut1_start: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    kind: i32,
+    out: *mut RmSkyDayEvents,
+    detail: *mut RmSkyErrorDetail,
 ) -> i32 {
     // SAFETY: the caller supplies a null or aligned, writable output.
     let result = unsafe {
-        call(out, &["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"], || {
-            ricemath_sky::sun_events::twilight(jd_ut1_start, delta_t, latitude, longitude, twilight_kind(kind)?)
-        })
+        call(
+            out,
+            &["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"],
+            || {
+                ricemath_sky::sun_events::twilight(
+                    jd_ut1_start,
+                    delta_t,
+                    latitude,
+                    longitude,
+                    twilight_kind(kind)?,
+                )
+            },
+        )
     };
     finish(result, detail)
 }
 
 /// Called with a TT Julian day; writes the body state to `out` and returns 0.
 /// Any nonzero return stops the search. `ctx` is passed unchanged, including null.
-pub type RmSkyBodyFn = Option<unsafe extern "C" fn(ctx: *mut c_void, jd_tt: f64, out: *mut RmSkyBodyState) -> i32>;
+pub type RmSkyBodyFn =
+    Option<unsafe extern "C" fn(ctx: *mut c_void, jd_tt: f64, out: *mut RmSkyBodyState) -> i32>;
 
 /// Body events in UT1 Julian days; delta T in seconds, coordinates in radians.
 ///
@@ -421,26 +446,62 @@ pub type RmSkyBodyFn = Option<unsafe extern "C" fn(ctx: *mut c_void, jd_tt: f64,
 /// `body`, if present, must accept `ctx` and write only within its provided state.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sky_rise_transit_set(
-    jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64,
-    body: RmSkyBodyFn, ctx: *mut c_void, out: *mut RmSkyDayEvents, detail: *mut RmSkyErrorDetail,
+    jd_ut1_start: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    body: RmSkyBodyFn,
+    ctx: *mut c_void,
+    out: *mut RmSkyDayEvents,
+    detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    let inputs = ["jd_ut1_start", "delta_t", "latitude", "longitude", "body", "ctx"];
-    // SAFETY: the caller supplies a null or aligned, writable output.
-    let result = unsafe {
-        call(out, &inputs, || {
-            let body = body.ok_or(Error::InvalidInput { name: "body", reason: "the pointer is null" })?;
-            ricemath_sky::riseset::rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, |jd_tt| {
-                let mut state = RmSkyBodyState { right_ascension: 0.0, declination: 0.0, standard_altitude: 0.0 };
+    let inputs = [
+        "jd_ut1_start",
+        "delta_t",
+        "latitude",
+        "longitude",
+        "body",
+        "ctx",
+    ];
+    let search = || {
+        let body = body.ok_or(Error::InvalidInput {
+            name: "body",
+            reason: "the pointer is null",
+        })?;
+        ricemath_sky::riseset::rise_transit_set(
+            jd_ut1_start,
+            delta_t,
+            latitude,
+            longitude,
+            |jd_tt| {
+                let mut state = RmSkyBodyState {
+                    right_ascension: 0.0,
+                    declination: 0.0,
+                    standard_altitude: 0.0,
+                };
                 // SAFETY: callback accepts ctx by contract and state is aligned and writable.
-                let code = body(ctx, jd_tt, &raw mut state);
-                if code == 0 { Ok(ricemath_sky::BodyState::from(state)) }
-                else { Err(Error::InvalidInput { name: "body", reason: "the body callback returned a nonzero code" }) }
-            })
-        })
+                let code = unsafe { body(ctx, jd_tt, &raw mut state) };
+                if code == 0 {
+                    Ok(ricemath_sky::BodyState::from(state))
+                } else {
+                    Err(Error::InvalidInput {
+                        name: "body",
+                        reason: "the body callback returned a nonzero code",
+                    })
+                }
+            },
+        )
     };
-    let result = result.map_err(|f| if body.is_none() && !out.is_null() {
-        Fault { code: 1284, ..f }
-    } else { f });
+    let result = if !out.is_null() && body.is_none() {
+        Err(Fault {
+            code: 1284,
+            field: "body",
+            reason: "the pointer is null",
+        })
+    } else {
+        // SAFETY: the caller supplies a null or aligned, writable output.
+        unsafe { call(out, &inputs, search) }
+    };
     finish(result, detail)
 }
 
@@ -896,12 +957,18 @@ mod tests {
     }
     #[test]
     fn position_and_phase_exports_match_core() {
-        use ricemath_sky::{sun, moon, phases, parallax, refraction, illumination};
+        use ricemath_sky::{illumination, moon, parallax, phases, refraction, sun};
         for jd in [JD0, JD1] {
             chs! { rm_sky_sun_position(jd) => sun::sun_position, RmSkySunPositionValues { true_longitude, apparent_longitude, distance, right_ascension, declination } }
             chs! { rm_sky_moon_position(jd) => moon::moon_position, RmSkyMoonPositionValues { longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination } }
             chs! { rm_sky_moon_illumination(jd) => phases::moon_illumination, RmSkyMoonIlluminationValues { elongation, phase_angle, illuminated_fraction } }
-            let (code, got) = go!(RmSkyMoonQuarter { quarter: -1, jd_tt: MARK }, rm_sky_next_moon_quarter(jd));
+            let (code, got) = go!(
+                RmSkyMoonQuarter {
+                    quarter: -1,
+                    jd_tt: MARK
+                },
+                rm_sky_next_moon_quarter(jd)
+            );
             let want = phases::next_moon_quarter(jd).unwrap();
             let quarter = match want.quarter {
                 ricemath_sky::Quarter::New => 0,
@@ -910,7 +977,10 @@ mod tests {
                 ricemath_sky::Quarter::LastQuarter => 3,
                 _ => -1,
             };
-            assert_eq!((code, got.quarter, got.jd_tt.to_bits()), (0, quarter, want.jd_tt.to_bits()));
+            assert_eq!(
+                (code, got.quarter, got.jd_tt.to_bits()),
+                (0, quarter, want.jd_tt.to_bits())
+            );
         }
         chs! { rm_sky_geocentric_observer(0.9, 100.0) => parallax::geocentric_observer, RmSkyObserverPosition { rho_sin, rho_cos } }
         chs! { rm_sky_topocentric_equatorial(1.0, 0.2, 384_400.0, 0.9, 100.0, 2.0) => parallax::topocentric_equatorial, RmSkyEquatorial { right_ascension, declination } }
@@ -922,15 +992,29 @@ mod tests {
     }
 
     fn event_marker() -> RmSkyDayEvents {
-        RmSkyDayEvents { rise: MARK, transit: MARK, set: MARK, has_rise: -1, has_transit: -1, has_set: -1 }
+        RmSkyDayEvents {
+            rise: MARK,
+            transit: MARK,
+            set: MARK,
+            has_rise: -1,
+            has_transit: -1,
+            has_set: -1,
+        }
     }
 
     fn events_eq(got: (i32, RmSkyDayEvents), want: ricemath_sky::DayEvents) {
         assert_eq!(got.0, 0);
-        for (value, has, expected) in [(got.1.rise, got.1.has_rise, want.rise), (got.1.transit, got.1.has_transit, want.transit), (got.1.set, got.1.has_set, want.set)] {
+        for (value, has, expected) in [
+            (got.1.rise, got.1.has_rise, want.rise),
+            (got.1.transit, got.1.has_transit, want.transit),
+            (got.1.set, got.1.has_set, want.set),
+        ] {
             assert_eq!(has, i32::from(expected.is_some()));
-            if let Some(expected) = expected { assert_eq!(value.to_bits(), expected.to_bits()); }
-            else { assert!(value.is_nan()); }
+            if let Some(expected) = expected {
+                assert_eq!(value.to_bits(), expected.to_bits());
+            } else {
+                assert!(value.is_nan());
+            }
         }
     }
 
@@ -938,16 +1022,41 @@ mod tests {
     fn event_exports_match_core() {
         for (jd, dt, lat) in [(JD1, 69.0, 0.8985), (2_451_544.5, 63.8, 1.36)] {
             let want = ricemath_sky::sun_rise_set(jd, dt, lat, 0.0).unwrap();
-            if lat > 1.0 { assert!(want.rise.is_none() && want.set.is_none()); }
-            events_eq(go!(event_marker(), rm_sky_sun_rise_set(jd, dt, lat, 0.0)), want);
+            if lat > 1.0 {
+                assert!(want.rise.is_none() && want.set.is_none());
+            }
+            events_eq(
+                go!(event_marker(), rm_sky_sun_rise_set(jd, dt, lat, 0.0)),
+                want,
+            );
         }
-        events_eq(go!(event_marker(), rm_sky_moon_rise_set(JD1, 69.0, 0.8985, 0.0)), ricemath_sky::moon_rise_set(JD1, 69.0, 0.8985, 0.0).unwrap());
-        for (code, kind) in [(RM_SKY_TWILIGHT_CIVIL, ricemath_sky::Twilight::Civil), (RM_SKY_TWILIGHT_NAUTICAL, ricemath_sky::Twilight::Nautical), (RM_SKY_TWILIGHT_ASTRONOMICAL, ricemath_sky::Twilight::Astronomical)] {
-            events_eq(go!(event_marker(), rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, code)), ricemath_sky::twilight(JD1, 69.0, 0.8985, 0.0, kind).unwrap());
+        events_eq(
+            go!(event_marker(), rm_sky_moon_rise_set(JD1, 69.0, 0.8985, 0.0)),
+            ricemath_sky::moon_rise_set(JD1, 69.0, 0.8985, 0.0).unwrap(),
+        );
+        for (code, kind) in [
+            (RM_SKY_TWILIGHT_CIVIL, ricemath_sky::Twilight::Civil),
+            (RM_SKY_TWILIGHT_NAUTICAL, ricemath_sky::Twilight::Nautical),
+            (
+                RM_SKY_TWILIGHT_ASTRONOMICAL,
+                ricemath_sky::Twilight::Astronomical,
+            ),
+        ] {
+            events_eq(
+                go!(
+                    event_marker(),
+                    rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, code)
+                ),
+                ricemath_sky::twilight(JD1, 69.0, 0.8985, 0.0, kind).unwrap(),
+            );
         }
     }
 
-    unsafe extern "C" fn fixed_body(ctx: *mut core::ffi::c_void, jd_tt: f64, out: *mut RmSkyBodyState) -> i32 {
+    unsafe extern "C" fn fixed_body(
+        ctx: *mut c_void,
+        jd_tt: f64,
+        out: *mut RmSkyBodyState,
+    ) -> i32 {
         assert!(jd_tt >= JD1 + 69.0 / 86400.0);
         // SAFETY: the test supplies a context pointing to an initialized body state.
         let state = unsafe { ctx.cast::<RmSkyBodyState>().read() };
@@ -956,19 +1065,43 @@ mod tests {
         0
     }
 
-    unsafe extern "C" fn failing_body(ctx: *mut core::ffi::c_void, _jd_tt: f64, _out: *mut RmSkyBodyState) -> i32 {
+    unsafe extern "C" fn failing_body(
+        ctx: *mut c_void,
+        _jd_tt: f64,
+        _out: *mut RmSkyBodyState,
+    ) -> i32 {
         assert!(ctx.is_null());
         7
     }
 
     #[test]
     fn callback_events_match_core() {
-        let mut state = RmSkyBodyState { right_ascension: 0.0, declination: 1.4, standard_altitude: 0.0 };
+        let mut state = RmSkyBodyState {
+            right_ascension: 0.0,
+            declination: 1.4,
+            standard_altitude: 0.0,
+        };
         let ctx = (&raw mut state).cast();
-        let want = ricemath_sky::rise_transit_set(JD1, 69.0, 1.0, 0.0, |_| Ok(ricemath_sky::BodyState { right_ascension: 0.0, declination: 1.4, standard_altitude: 0.0 })).unwrap();
+        let want = ricemath_sky::rise_transit_set(JD1, 69.0, 1.0, 0.0, |_| {
+            Ok(ricemath_sky::BodyState {
+                right_ascension: 0.0,
+                declination: 1.4,
+                standard_altitude: 0.0,
+            })
+        })
+        .unwrap();
         assert!(want.rise.is_none() && want.set.is_none() && want.transit.is_some());
-        events_eq(go!(event_marker(), rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, Some(fixed_body), ctx)), want);
-        let (code, out) = go!(event_marker(), rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut()));
+        events_eq(
+            go!(
+                event_marker(),
+                rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, Some(fixed_body), ctx)
+            ),
+            want,
+        );
+        let (code, out) = go!(
+            event_marker(),
+            rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut())
+        );
         assert_eq!((code, out), (1284, event_marker()));
     }
 
@@ -987,32 +1120,120 @@ mod tests {
     #[test]
     fn event_errors_and_details() {
         for kind in [3, -1] {
-            event_failure!(rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, kind), 1281, "kind", "the code is not 0, 1 or 2");
+            event_failure!(
+                rm_sky_twilight(JD1, 69.0, 0.8985, 0.0, kind),
+                1281,
+                "kind",
+                "the code is not 0, 1 or 2"
+            );
         }
-        event_failure!(rm_sky_sun_rise_set(JD1, 69.0, 2.0, 0.0), 769, "latitude", "must be finite and in [-pi/2, pi/2]");
-        event_failure!(rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, Some(failing_body), core::ptr::null_mut()), 1281, "body", "the body callback returned a nonzero code");
-        event_failure!(rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut()), 1284, "body", "the pointer is null");
+        event_failure!(
+            rm_sky_sun_rise_set(JD1, 69.0, 2.0, 0.0),
+            769,
+            "latitude",
+            "must be finite and in [-pi/2, pi/2]"
+        );
+        event_failure!(
+            rm_sky_rise_transit_set(
+                JD1,
+                69.0,
+                1.0,
+                0.0,
+                Some(failing_body),
+                core::ptr::null_mut()
+            ),
+            1281,
+            "body",
+            "the body callback returned a nonzero code"
+        );
+        event_failure!(
+            rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut()),
+            1284,
+            "body",
+            "the pointer is null"
+        );
         let mut d = dirty_detail();
         // SAFETY: null output is permitted; detail is aligned and writable.
-        let code = unsafe { rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut(), core::ptr::null_mut(), &raw mut d) };
+        let code = unsafe {
+            rm_sky_rise_transit_set(
+                JD1,
+                69.0,
+                1.0,
+                0.0,
+                None,
+                core::ptr::null_mut(),
+                core::ptr::null_mut(),
+                &raw mut d,
+            )
+        };
         assert_eq!(code, 1796);
         detail_eq(d, 1796, "out", "the pointer is null");
-        assert_eq!(null!(rm_sky_rise_transit_set(JD1, 69.0, 1.0, 0.0, None, core::ptr::null_mut())), 1796);
+        assert_eq!(
+            null!(rm_sky_rise_transit_set(
+                JD1,
+                69.0,
+                1.0,
+                0.0,
+                None,
+                core::ptr::null_mut()
+            )),
+            1796
+        );
         assert_eq!(null!(rm_sky_twilight(JD1, 69.0, 1.0, 0.0, 3)), 1540);
         assert_eq!(null!(rm_sky_sun_position(JD0)), 516);
         assert_eq!(null!(rm_sky_geocentric_observer(0.9, 100.0)), 772);
         assert_eq!(null!(rm_sky_phase_angle(1.5, 1.496e8, 384_400.0)), 1028);
         assert_eq!(null!(rm_sky_sun_rise_set(JD1, 69.0, 0.8985, 0.0)), 1284);
-        assert_eq!(null!(rm_sky_topocentric_equatorial(1.0, 0.2, 384_400.0, 0.9, 100.0, 2.0)), 1796);
+        assert_eq!(
+            null!(rm_sky_topocentric_equatorial(
+                1.0, 0.2, 384_400.0, 0.9, 100.0, 2.0
+            )),
+            1796
+        );
     }
 
     #[test]
     fn position_event_layouts_and_codes() {
-        assert_eq!([size_of::<RmSkySunPositionValues>(), size_of::<RmSkyMoonPositionValues>(), size_of::<RmSkyObserverPosition>(), size_of::<RmSkyMoonIlluminationValues>(), size_of::<RmSkyMoonQuarter>(), size_of::<RmSkyBodyState>(), size_of::<RmSkyDayEvents>()], [40, 56, 16, 24, 16, 24, 40]);
+        assert_eq!(
+            [
+                size_of::<RmSkySunPositionValues>(),
+                size_of::<RmSkyMoonPositionValues>(),
+                size_of::<RmSkyObserverPosition>(),
+                size_of::<RmSkyMoonIlluminationValues>(),
+                size_of::<RmSkyMoonQuarter>(),
+                size_of::<RmSkyBodyState>(),
+                size_of::<RmSkyDayEvents>()
+            ],
+            [40, 56, 16, 24, 16, 24, 40]
+        );
         assert_eq!(offset_of!(RmSkyMoonQuarter, jd_tt), 8);
-        assert_eq!([offset_of!(RmSkyDayEvents, rise), offset_of!(RmSkyDayEvents, transit), offset_of!(RmSkyDayEvents, set), offset_of!(RmSkyDayEvents, has_rise), offset_of!(RmSkyDayEvents, has_transit), offset_of!(RmSkyDayEvents, has_set)], [0, 8, 16, 24, 28, 32]);
-        assert_eq!([RM_SKY_QUARTER_NEW, RM_SKY_QUARTER_FIRST_QUARTER, RM_SKY_QUARTER_FULL, RM_SKY_QUARTER_LAST_QUARTER], [0, 1, 2, 3]);
-        assert_eq!([RM_SKY_TWILIGHT_CIVIL, RM_SKY_TWILIGHT_NAUTICAL, RM_SKY_TWILIGHT_ASTRONOMICAL], [0, 1, 2]);
+        assert_eq!(
+            [
+                offset_of!(RmSkyDayEvents, rise),
+                offset_of!(RmSkyDayEvents, transit),
+                offset_of!(RmSkyDayEvents, set),
+                offset_of!(RmSkyDayEvents, has_rise),
+                offset_of!(RmSkyDayEvents, has_transit),
+                offset_of!(RmSkyDayEvents, has_set)
+            ],
+            [0, 8, 16, 24, 28, 32]
+        );
+        assert_eq!(
+            [
+                RM_SKY_QUARTER_NEW,
+                RM_SKY_QUARTER_FIRST_QUARTER,
+                RM_SKY_QUARTER_FULL,
+                RM_SKY_QUARTER_LAST_QUARTER
+            ],
+            [0, 1, 2, 3]
+        );
+        assert_eq!(
+            [
+                RM_SKY_TWILIGHT_CIVIL,
+                RM_SKY_TWILIGHT_NAUTICAL,
+                RM_SKY_TWILIGHT_ASTRONOMICAL
+            ],
+            [0, 1, 2]
+        );
     }
-
 }
