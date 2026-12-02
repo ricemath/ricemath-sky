@@ -112,6 +112,12 @@ Route X supplies 1242 numpy float64 reference rows; route S supplies separate ge
 These checks establish agreement with the stated models; accuracy against a real ephemeris has not been measured, and no independent astronomy package was compared.
 No route S or P test count is recorded in the report.
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result, also without `std`.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
+
 ## Citations and licence
 
 The [specifications](spec/) record all citations below as `read: none`.
