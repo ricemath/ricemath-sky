@@ -239,7 +239,6 @@ mod tests {
         }};
     }
 
-    /// Calls an export with a null `out`; gives the code.
     macro_rules! null {
         ($f:ident($($a:expr),*)) => {{
             // SAFETY: a null `out` is allowed and checked by the function.
@@ -251,11 +250,9 @@ mod tests {
         ($t:ident $($f:ident)*) => { $t { $($f: Default::default()),* } };
     }
     fn same(got: (i32, f64), want: f64) {
-        assert_eq!(got.0, 0);
-        assert_eq!(got.1.to_bits(), want.to_bits());
+        assert_eq!((got.0, got.1.to_bits()), (0, want.to_bits()));
     }
 
-    /// Checks one scalar export against the core call by bits.
     macro_rules! chk {
         ($f:ident($($a:expr),*) => $core:path) => {
             same(go!(MARK, $f($($a),*)), $core($($a),*).unwrap())
@@ -279,13 +276,11 @@ mod tests {
         chk! { rm_sky_julian_day(1858, 11, 17.0) => time::julian_day }
     }
 
-    /// Checks one struct export against the core call, field by field (floats by bits).
     macro_rules! chs {
         ($f:ident($($a:expr),*) => $core:path, $t:ident { $($fl:ident),* }) => {{
             let (c, g) = go!(zero! { $t $($fl)* }, $f($($a),*));
             let w = $core($($a),*).unwrap();
-            assert_eq!(c, 0);
-            $(assert_eq!(g.$fl.to_bits(), w.$fl.to_bits());)*
+            assert_eq!(c, 0);            $(assert_eq!(g.$fl.to_bits(), w.$fl.to_bits());)*
         }};
     }
 
