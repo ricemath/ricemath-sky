@@ -3,6 +3,11 @@
 //! Returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+// Host static and dynamic libraries need the runtime's panic handler even when
+// the core and boundary helpers are compiled without their `std` feature.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
+
 use core::ffi::{CStr, c_char};
 
 use ricemath_sky::Error;
@@ -698,7 +703,7 @@ mod tests {
         let result = unsafe { call::<f64, f64>(&raw mut out, &[], || panic!("test panic")) };
         assert_eq!(finish(result, &raw mut d), 5);
         detail_eq(d, 5, "", "the library had an internal error");
-        assert_eq!(out, MARK);
+        assert_eq!(out.to_bits(), MARK.to_bits());
     }
 
     #[cfg(feature = "std")]
@@ -711,7 +716,7 @@ mod tests {
                     513,
                     "month",
                     "must be in 1 ..= 12"
-                )
+                );
             });
             scope.spawn(|| {
                 failed_detail!(
@@ -719,7 +724,7 @@ mod tests {
                     257,
                     "jd_tt",
                     "must be finite and within 365250 days of J2000.0"
-                )
+                );
             });
             scope.spawn(|| {
                 failed_detail!(
@@ -727,9 +732,16 @@ mod tests {
                     513,
                     "dec1",
                     "must be finite and in [-pi/2, pi/2]"
+                );
+            });
+            scope.spawn(|| {
+                failed_detail!(
+                    rm_sky_delta_t(f64::NAN),
+                    257,
+                    "year",
+                    "must be finite and in [-9999, 9999]"
                 )
             });
-            scope.spawn(|| failed_detail!(rm_sky_delta_t(f64::NAN), 257, "year", "must be finite and in [-9999, 9999]"));
         });
     }
 }
