@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_sun_local.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
 # O: mpmath 40 digits; S: GAST - alpha - mean sidereal angle; X: float64 mirror
-# C9: E 2e-11 rad; Sun 1e-11 + frame conditioning + sidereal rounding; |y-o| <= tol
+# C9: E 2e-11 rad; Sun 1e-11 + conditioning + sidereal rounding; |y-o| <= tol
 # X: |y-x| <= tol + |x-o|; o_dec: 30 digits; errors name first bad argument
 function	variant	a1	a2	a3	a4	a5	a6	a7	error	o	o_dec	tol	period	x
 equation_of_time	value	2086302.5	-	-	-	-	-	-	-	-0.025215569849895633	-0.0252155698498956336946793372991	2e-11	-	-0.025215569850200334

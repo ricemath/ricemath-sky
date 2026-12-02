@@ -55,9 +55,10 @@ def solar(jd: np.float64) -> tuple:
     return rad(l0 - c("0.0057183")), ra, dec, rad(psi / 3600) * n.cos(eps0 + rad(deps / 3600))
 
 
-def row(function: str, variant: str, args: list, oracle: mp.mpf = 0,
-        mirror: float = 0, *, error: str = "-", tol: float = 2e-11) -> str:
+def row(function: str, variant: str, args: list, values: tuple = (0, 0, 2e-11),
+        *, error: str = "-") -> str:
     """Serialize one replay row, preserving exact float64 arguments."""
+    oracle, mirror, tol = values
     period = "tau" if variant in ("azimuth", "hour_angle") else "-"
     return "\t".join([function, variant, *[repr(float(a)) for a in args],
                       *["-"] * (7 - len(args)), error, repr(float(oracle)),
@@ -84,7 +85,7 @@ def main() -> None:
                    - fm.rad(fm.gmst_deg(j) - l0 + mp.mpf("0.0057183")))
         assert abs(signed(e - s)) < mp.mpf("1e-30")
         lon, ra, _, eqx = solar(np.float64(jd))
-        rows.append(row("equation_of_time", "value", [jd], e, signed(lon - ra + eqx)))
+        rows.append(row("equation_of_time", "value", [jd], (e, signed(lon - ra + eqx), 2e-11)))
     for k in range(40):
         jd = dates[k] + (k % 4) / 4
         dt = 0.0 if k < 12 else 69.0
@@ -95,19 +96,19 @@ def main() -> None:
         ha = fm.wrap_tau(fm.gast_rad(mp.mpf(jd), mp.mpf(tt)) + mp.mpf(lon) - sun["right_ascension"])
         _, ra, dec, eqx = solar(np.float64(tt))
         hx = (fm.x_gmst(jd) + eqx + lon - ra) % (2 * np.pi)
-        rows.append(row("sun_hour_angle", "hour_angle", [jd, dt, lon], ha, hx,
-                        tol=1e-11 + 8 * 2**-52 * (1 + abs(0.9856 * (jd - 2451545))) * np.pi / 180))
+        tol = 1e-11 + 8 * 2**-52 * (1 + abs(0.9856 * (jd - 2451545))) * np.pi / 180
+        rows.append(row("sun_hour_angle", "hour_angle", [jd, dt, lon], (ha, hx, tol)))
         o = fm.eq_to_hor_o(ha, sun["declination"], mp.mpf(lat))
         x = fm.x_eq_to_hor(float(hx), float(dec), lat)
         for v, a, b in zip(("azimuth", "altitude"), o, x, strict=True):
-            rows.append(row("sun_horizontal", v, [jd, dt, lat, lon], a, b, tol=1e-11 + 8 * 2**-52 * (1 + abs(0.9856 * (jd - 2451545)))
-                            * np.pi / 180 + 8 * 2**-52 / max(float(mp.cos(o[1])), 1e-16)))
+            bound = tol + 8 * 2**-52 / max(float(mp.cos(o[1])), 1e-16)
+            rows.append(row("sun_horizontal", v, [jd, dt, lat, lon], (a, b, bound)))
     bad = [float("nan"), float("inf"), -float("inf")]
     for function, args, names, limits in [
         ("equation_of_time", [2451545.0], ["jd_tt"], [2086294.0]),
         ("sun_hour_angle", [2451545.0, 0.0, 0.0], ["jd_ut1", "delta_t", "longitude"],
          [2086294.0, 1000001.0, None]),
-        ("sun_horizontal", [2451545.0, 0.0, 0.0, 0.0], 
+        ("sun_horizontal", [2451545.0, 0.0, 0.0, 0.0],
          ["jd_ut1", "delta_t", "latitude", "longitude"], [2086294.0, 1000001.0, 1.6, None]),
     ]:
         for i, (name, limit) in enumerate(zip(names, limits, strict=True)):
@@ -121,7 +122,7 @@ def main() -> None:
     header = (f"# generator: tools/oracle/gen_sun_local.py 1.0; python {sys.version.split()[0]}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"
               "# O: mpmath 40 digits; S: GAST - alpha - mean sidereal angle; X: float64 mirror\n"
-              "# C9: E 2e-11 rad; Sun 1e-11 + frame conditioning + sidereal rounding; |y-o| <= tol\n"
+              "# C9: E 2e-11 rad; Sun 1e-11 + conditioning + sidereal rounding; |y-o| <= tol\n"
               "# X: |y-x| <= tol + |x-o|; o_dec: 30 digits; errors name first bad argument\n"
               "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\to_dec\ttol\tperiod\tx\n")
     (ROOT / "tests/data/sun_local.tsv").write_text(
