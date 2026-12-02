@@ -177,3 +177,48 @@ func TestCalendarDateFloorAndDayNumbers(t *testing.T) {
 		t.Error("day numbers")
 	}
 }
+
+// Given simultaneous invalid arguments, when called, then errors name the first input.
+func TestCalendarDateValidationOrderAndLimits(t *testing.T) {
+	for _, c := range []struct {
+		year  int32
+		month uint32
+		day   float64
+		name  string
+	}{
+		{-10000, 0, math.NaN(), "year"},
+		{2000, 0, math.NaN(), "month"},
+		{2000, math.MaxUint32, 1, "month"},
+		{1900, 2, 29, "day"},
+		{2000, 1, math.Inf(1), "day"},
+	} {
+		_, e := JulianDay(c.year, c.month, c.day)
+		if !errorMatches(e, "InvalidInput:"+c.name) {
+			t.Errorf("%+v: %v", c, e)
+		}
+	}
+	for _, jd := range []float64{math.NaN(), math.Inf(1), math.Nextafter(JDCalendarMin, math.Inf(-1)), JDCalendarEnd} {
+		_, e := NewCalendarDate(jd)
+		if !errorMatches(e, "InvalidInput:jd") {
+			t.Errorf("jd %g: %v", jd, e)
+		}
+	}
+	for _, jd := range []float64{JDCalendarMin, math.Nextafter(JDCalendarEnd, math.Inf(-1))} {
+		if _, e := NewCalendarDate(jd); e != nil {
+			t.Errorf("endpoint %g: %v", jd, e)
+		}
+	}
+	for _, c := range []struct {
+		call func(float64, float64) (float64, error)
+		name string
+	}{{TtFromUt1, "jd_ut1"}, {Ut1FromTt, "jd_tt"}} {
+		_, e := c.call(math.NaN(), math.NaN())
+		if !errorMatches(e, "InvalidInput:"+c.name) {
+			t.Errorf("%s: %v", c.name, e)
+		}
+		_, e = c.call(0, math.Nextafter(1e6, math.Inf(1)))
+		if !errorMatches(e, "InvalidInput:delta_t") {
+			t.Errorf("delta_t: %v", e)
+		}
+	}
+}
