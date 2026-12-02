@@ -248,34 +248,35 @@ mod tests {
         24, twilight, [jd(), delta(), latitude(), 0.0, 2.0], core_sky::twilight(jd(), delta(), latitude(), 0.0, core_sky::Twilight::Astronomical)?, v => [v.rise.unwrap_or(f64::NAN), v.transit.unwrap_or(f64::NAN), v.set.unwrap_or(f64::NAN), f64::from(v.rise.is_some()), f64::from(v.transit.is_some()), f64::from(v.set.is_some())];
         25, julian_day, [2024.0, 6.0, 21.0], core_sky::julian_day(2024, 6, 21.0)?, v => [v];
     }
+    macro_rules! error_tests {
+        ($($name:ident, $n:expr, $args:expr, $code:expr, $field:expr, $reason:expr;)+) => {$(
+            #[test]
+            fn $name() {
+                STATE.with(|s| { let mut s = s.borrow_mut(); s.args = $args; s.out = vec![1.0]; });
+                assert_eq!(run($n), $code);
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.out.len(), 0); assert_eq!(s.detail.code, $code); assert_eq!(text(&s.detail.field), $field); assert_eq!(text(&s.detail.reason), $reason); });
+            }
+        )+};
+    }
+    error_tests! {
+        reserved, 26, vec![], 100, "", "callback not implemented";
+        unknown, 27, vec![], 100, "", "unknown function";
+        wrong_count, 1, vec![2024.0, 0.0], 100, "", "wrong argument count";
+        fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", "invalid integer argument";
+        nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", "invalid integer argument";
+        overflowing_month, 25, vec![2024.0, 4_294_967_296.0, 21.0], 100, "", "invalid integer argument";
+        fractional_twilight, 24, vec![jd(), delta(), latitude(), 0.0, 1.5], 100, "", "invalid integer argument";
+    }
     #[test]
-    fn errors_and_state() {
-        for (n, args, code, reason) in [
-            (26, vec![], 100, "callback not implemented"),
-            (27, vec![], 100, "unknown function"),
-            (1, vec![2024.0, 0.0], 100, "wrong argument count"),
-            (25, vec![2024.5, 6.0, 21.0], 100, "invalid integer argument"),
-            (25, vec![2024.0, 13.0, 1.0], 513, ""),
-        ] {
-            STATE.with(|s| {
-                let mut s = s.borrow_mut();
-                s.args = args;
-                s.out = vec![1.0];
-            });
-            assert_eq!(run(n), code);
-            STATE.with(|s| {
-                let s = s.borrow();
-                assert_eq!(s.out.len(), 0);
-                assert_eq!(s.detail.code, code);
-                assert_eq!(
-                    text(&s.detail.field),
-                    if code == 513 { "month" } else { "" }
-                );
-                if code == 100 {
-                    assert_eq!(text(&s.detail.reason), reason);
-                }
-            });
-        }
+    fn invalid_month_and_reset() {
+        STATE.with(|s| s.borrow_mut().args = vec![2024.0, 13.0, 1.0]);
+        assert_eq!(run(25), 513);
+        STATE.with(|s| {
+            let s = s.borrow();
+            assert_eq!(s.out.len(), 0);
+            assert_eq!(s.detail.code, 513);
+            assert_eq!(text(&s.detail.field), "month");
+        });
         let _ptr = args_ptr(3);
         STATE.with(|s| assert_eq!(s.borrow().args, vec![0.0; 3]));
         assert_eq!(rm_sky_wasm_result_len(), 0);
@@ -300,11 +301,8 @@ mod tests {
             .collect();
         names.swap(25, 26);
         assert_eq!(
-            FUNCTION_NAMES
-                .iter()
-                .map(|n| n.to_str().unwrap_or(""))
-                .collect::<Vec<_>>(),
-            names
+            FUNCTION_NAMES.map(|n| n.to_str().unwrap_or("")),
+            names.as_slice()
         );
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C helpers return static NUL-terminated strings.
