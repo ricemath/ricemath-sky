@@ -379,10 +379,11 @@ mod tests {
     }
 
     fn text_eq(bytes: &[c_char], want: &str) {
-        let text: std::vec::Vec<u8> = bytes.iter().map(|b| b.to_ne_bytes()[0]).collect();
-        let end = text.iter().position(|b| *b == 0).unwrap();
-        assert_eq!(core::str::from_utf8(&text[..end]).unwrap(), want);
-        assert!(text[end..].iter().all(|b| *b == 0));
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        let mut text = [0; 128];
+        for (dst, src) in text.iter_mut().zip(bytes) { *dst = src.to_ne_bytes()[0]; }
+        assert_eq!(core::str::from_utf8(text.get(..end).unwrap()).unwrap(), want);
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
     }
 
     fn detail_eq(d: RmSkyErrorDetail, code: i32, field: &str, reason: &str) {
@@ -432,8 +433,9 @@ mod tests {
         assert_eq!(code, 516);
         detail_eq(d, 516, "out", "the pointer is null");
         assert_eq!(null!(rm_sky_mean_obliquity(f64::NAN)), 516);
+        let mut out = MARK;
         // SAFETY: output and detail are separate aligned, writable locals.
-        let code = unsafe { rm_sky_mean_obliquity(JD0, &raw mut MARK.clone(), &raw mut d) };
+        let code = unsafe { rm_sky_mean_obliquity(JD0, &raw mut out, &raw mut d) };
         assert_eq!(code, 0);
         detail_eq(d, 0, "", "");
     }
@@ -461,10 +463,12 @@ mod tests {
             text_eq(&d.field, want);
             text_eq(&d.reason, text);
         }
-        let long = "a".repeat(126) + "é";
+        let prefix = concat!("123456789012345678901234567890123456789012345678901234567890123",
+            "123456789012345678901234567890123456789012345678901234567890123");
         let mut buffer = [0; 128];
-        copy_text(&mut buffer, &long);
-        text_eq(&buffer, &"a".repeat(126));
+        copy_text(&mut buffer, concat!("123456789012345678901234567890123456789012345678901234567890123",
+            "123456789012345678901234567890123456789012345678901234567890123é"));
+        text_eq(&buffer, prefix);
     }
 
     #[cfg(feature = "std")]
