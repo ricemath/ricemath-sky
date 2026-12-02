@@ -269,6 +269,14 @@ mod tests {
             .collect()
     }
     #[test]
+    fn rise_transit_set_without_host() {
+        let mut out = vec![123.0];
+        let mut detail = ZERO_DETAIL;
+        assert_eq!(call(26, &[jd(), delta(), latitude(), 0.0, 7.0], &mut out, &mut detail), 1281);
+        assert!(out.is_empty());
+        assert_eq!(text(&detail.field), "body");
+    }
+    #[test]
     fn names_and_metadata() {
         let mut names: Vec<_> = include_str!("../../capi/include/ricemath_sky.h")
             .lines()
