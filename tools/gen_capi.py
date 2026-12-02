@@ -1,9 +1,10 @@
 """Generate the C99 interface from the deliberately small Rust boundary grammar."""
 
-import argparse
 import pathlib
 import re
 import sys
+from itertools import chain
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_sky.h"
@@ -29,17 +30,15 @@ extern "C" {
  * Kinds: 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer,
  * 5 panic, 6 unknown_error. Decode with rm_sky_error_kind / rm_sky_error_kind_name.
  * Outputs are written only on code 0. Null output/callback pointers are errors.
- * A null detail is allowed and is never a null pointer error. Nonnull pointers
- * must be aligned and valid; detail must not overlap any other argument.
- * Use a separate caller-owned detail for each call in progress.
+ * Null detail is allowed, never a null pointer error. Other pointers must be valid
+ * and aligned; each call uses its own detail, separate from every other argument.
  * Angles: radians; right ascension, azimuth, sidereal time in [0, 2*pi),
  * latitude-type angles in [-pi/2, pi/2]. Times: Julian days, scale in the name;
- * delta T: seconds. Moon and observer distances: km; Sun distance: au;
- * observer height_m: metres; observer rho values: equatorial radii.
- * Pressure: hPa; temperature: degrees C. Absent events: has_* = 0 and NaN.
- * Callbacks run on the calling thread with ctx unchanged; nonzero returns
- * give code 1281. Calls have no state and may run concurrently on any thread.
- * Returned strings are static and must not be freed.
+ * delta T: seconds; Moon and observer distances: km; Sun: au; height_m: metres;
+ * observer rho: equatorial radii; pressure: hPa; temperature: degrees C.
+ * Absent events: has_* = 0 and NaN. Callbacks run on the calling thread with ctx
+ * unchanged; nonzero returns give code 1281. Calls have no state and may run
+ * concurrently on any thread. Returned strings are static and must not be freed.
  */"""
 
 
@@ -62,16 +61,14 @@ def c_type(ty: str, types: set[str]) -> str:
         return "const char *"
     if ty.startswith("*mut "):
         return c_type(ty[5:], types) + " *"
-    msg = f"unsupported type {ty}"
-    raise ValueError(msg)
+    reject(f"unsupported type {ty}")
 
 
 def declaration(field: str, types: set[str]) -> str:
     """Translate a named argument or field."""
     name, ty = (part.strip() for part in field.split(":", 1))
     if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
-        msg = f"unsupported name {name}"
-        raise ValueError(msg)
+        reject(f"unsupported name {name}")
     if re.fullmatch(r"\[c_char; (32|128)\]", ty):
         return f"char {name}[{ty[9:-1]}]"
     mapped = c_type(ty, types)
@@ -82,8 +79,7 @@ def signature(name: str, args: str, result: str, types: set[str]) -> str:
     """Translate a function, enforcing the trailing error detail contract."""
     fields = [a.strip() for a in args.split(",") if a.strip()]
     if name not in FIXED and (not fields or fields[-1] != "detail: *mut RmSkyErrorDetail"):
-        msg = f"{name}: missing last argument detail: *mut RmSkyErrorDetail"
-        raise ValueError(msg)
+        reject(f"{name}: missing last argument detail: *mut RmSkyErrorDetail")
     params = ", ".join(declaration(f, types) for f in fields) or "void"
     ret = c_type(result, types)
     return ret + ("" if ret.endswith("*") else " ") + f"{name}({params});"
@@ -123,8 +119,7 @@ def translate(item: str, types: set[str]) -> tuple[str, str]:
         )
         name = c_name(explicit or macro)
         return "typedef", f"typedef struct {name} {{ {body} }} {name};"
-    msg = "unsupported boundary item"
-    raise ValueError(msg)
+    reject("unsupported boundary item")
 
 
 def validate(source: str, matches: list[re.Match[str]]) -> None:
@@ -136,18 +131,16 @@ def validate(source: str, matches: list[re.Match[str]]) -> None:
         if item.start() not in starts:
             number = source.count("\n", 0, item.start()) + 1
             line = source[item.start():].splitlines()[0]
-            msg = f"capi/src/lib.rs:{number}: unsupported item: {line}"
-            raise ValueError(msg)
+            reject(f"capi/src/lib.rs:{number}: unsupported item: {line}")
     template = re.search(r'pub unsafe extern "C" fn \$name\((.*?)\) -> i32', source)
     expected = "$(" + "$arg: f64),*, out: *mut $out, detail: *mut RmSkyErrorDetail"
     if template is None or template[1] != expected:
         number = source.count("\n", 0, template.start()) + 1 if template else 1
-        msg = f"capi/src/lib.rs:{number}: unsupported export macro or missing last argument detail"
-        raise ValueError(msg)
+        reject(f"capi/src/lib.rs:{number}: unsupported export macro or missing last argument detail")
 
 
-def reject(message: str) -> None:
-    """Reject an ambiguous boundary name."""
+def reject(message: str) -> NoReturn:
+    """Reject unsupported or ambiguous boundary syntax."""
     raise ValueError(message)
 
 
@@ -165,51 +158,40 @@ def generate(source: str) -> str:
     previous = ""
     matches = list(re.finditer(pattern, source, re.MULTILINE | re.DOTALL))
     validate(source, matches)
-    functions: dict[str, int] = {}
+    names = {c_name(t) for t in types}
     for match in matches:
-        item = match.group()
         try:
-            group, line = translate(item, types)
+            group, line = translate(match.group(), types)
             if group not in {"constant", "typedef"}:
-                name = re.search(r"(rm_sky_\w+)\(", line)[1]
-                if name in functions or name in {c_name(t) for t in types}:
-                    msg = f"duplicate function or typedef collision: {name}"
-                    reject(msg)
-                functions[name] = match.start()
-            if group not in {"constant", "typedef"}:
-                if group in {"sun_events", "moon_events", "riseset"}:
-                    group = "events"
+                name = line.partition("(")[0].split()[-1].lstrip("*")
+                if name in names:
+                    reject(f"duplicate function or typedef collision: {name}")
+                names.add(name)
+                group = "events" if group in {"sun_events", "moon_events", "riseset"} else group
                 if group != previous:
-                    sections["functions"].append(
-                        f"/* {group}: {UNITS[group]}. */"
-                    )
-                previous = group
-                group = "functions"
+                    sections["functions"].append(f"/* {group}: {UNITS[group]}. */")
+                previous, group = group, "functions"
             sections[group].append(line)
         except ValueError as error:
             number = source.count("\n", 0, match.start()) + 1
-            msg = f"capi/src/lib.rs:{number}: {error}: {item.splitlines()[0]}"
+            msg = f"capi/src/lib.rs:{number}: {error}: {match.group().splitlines()[0]}"
             raise ValueError(msg) from error
-    return "\n".join(
-        [
-            PREAMBLE,
-            *(line for section in sections.values() for line in section),
-            "#ifdef __cplusplus\n}\n#endif\n#endif\n",
-        ]
-    )
+    return "\n".join([PREAMBLE, *chain.from_iterable(sections.values()),
+                      '#ifdef __cplusplus\n}\n#endif\n#endif\n'])
+
 
 
 def main() -> int:
     """Write the header or check it without modifying files."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+    if sys.argv[1:] not in ([], ["--check"]):
+        print("usage: python3 -I tools/gen_capi.py [--check]", file=sys.stderr)
+        return 2
     try:
         output = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    if args.check:
+    if sys.argv[1:]:
         if not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != output:
             print("stale: capi/include/ricemath_sky.h")
             return 1
