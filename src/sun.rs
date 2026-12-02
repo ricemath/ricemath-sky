@@ -112,20 +112,15 @@ pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
 /// The equation of time, apparent minus mean solar time, radians in `(-pi, pi]`.
 /// Uses `L0 - 0.0057183 degrees - alpha + delta_psi cos(epsilon)` with the
 /// mean longitude polynomial of [`sun_position`] and true frame obliquity.
-///
 /// # Usage
 /// Convert radians to minutes of time by multiplying by `720 / pi`.
-/// The input is TT; this is the crate's short solar model, not an ephemeris.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for non-finite `jd_tt` or outside 365250 days of J2000.0.
-///
 /// # Examples
 /// ```
 /// let e = ricemath_sky::sun::equation_of_time(2_451_545.0).unwrap();
 /// assert!(e.abs() < 0.0745);
 /// ```
-///
 /// # See also
 /// [`sun_hour_angle`] gives local apparent solar time.
 pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
@@ -140,22 +135,18 @@ pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
 }
 
 /// The Sun's local apparent hour angle, westward in `[0, 2 pi)` radians.
-///
 /// # Usage
 /// Supply UT1, `delta_t = TT - UT1` in seconds, and east-positive longitude
 /// in radians. Zero is upper transit; this is geocentric, without refraction.
-///
 /// # Errors
 /// [`Error::InvalidInput`], in argument order: `jd_ut1` outside the model range,
 /// `delta_t` non-finite or above 1e6 seconds in magnitude, `longitude` non-finite.
 /// A converted TT outside the model range reports `jd_tt`.
-///
 /// # Examples
 /// ```
 /// let h = ricemath_sky::sun::sun_hour_angle(2_451_545.0, 64.0, 0.0).unwrap();
 /// assert!((0.0..core::f64::consts::TAU).contains(&h));
 /// ```
-///
 /// # See also
 /// [`sun_horizontal`] rotates into the observer's horizon frame.
 pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error> {
@@ -170,22 +161,18 @@ pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, 
 }
 
 /// The Sun's geocentric azimuth (north through east) and altitude, radians.
-///
 /// # Usage
 /// Supply UT1, `TT - UT1` in seconds, north-positive latitude and east-positive
 /// longitude in radians. No parallax or atmospheric refraction is applied.
-///
 /// # Errors
 /// [`Error::InvalidInput`], in argument order: invalid model `jd_ut1`, invalid
 /// `delta_t` (non-finite or magnitude above 1e6 seconds), `latitude` non-finite or
 /// outside `[-pi/2, pi/2]`, `longitude` non-finite; then converted TT (`jd_tt`).
-///
 /// # Examples
 /// ```
 /// let q = ricemath_sky::sun::sun_horizontal(2_451_545.0, 64.0, 0.5, 0.0).unwrap();
 /// assert!(q.altitude.abs() <= core::f64::consts::FRAC_PI_2);
 /// ```
-///
 /// # See also
 /// [`sun_hour_angle`] supplies the local hour angle.
 pub fn sun_horizontal(
