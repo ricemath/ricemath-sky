@@ -2,8 +2,6 @@
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 use ricemath_sky::Error;
 use ricemath_sky::sun::{equation_of_time, sun_horizontal, sun_hour_angle};
-const DATA: &str = include_str!("data/sun_local.tsv");
-const J2000: f64 = 2_451_545.0;
 /// The difference `y - o`, reduced to `(-pi, pi]` for the period `tau`.
 fn diff(y: f64, o: f64, period: &str) -> f64 {
     let d = y - o;
@@ -17,7 +15,11 @@ fn diff(y: f64, o: f64, period: &str) -> f64 {
 
 fn replay<F: Fn(&str, &[f64]) -> Result<f64, Error>>(function: &str, f: F) -> usize {
     let mut rows = 0;
-    for line in DATA.lines().filter(|l| !l.starts_with('#')).skip(1) {
+    for line in include_str!("data/sun_local.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+    {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 15, "bad row {line:?}");
         if c[0] != function {
@@ -81,7 +83,12 @@ fn annual_bounds_and_mean() {
 }
 #[test]
 fn meridian_and_longitude_periodicity() {
-    for jd in [J2000, 2_461_041.5, J2000 - 365_250.0, J2000 + 365_250.0] {
+    for jd in [
+        2_451_545.0,
+        2_461_041.5,
+        2_451_545.0 - 365_250.0,
+        2_451_545.0 + 365_250.0,
+    ] {
         let h = sun_hour_angle(jd, 0.0, 0.0).unwrap();
         for latitude in [-FRAC_PI_2, -0.7, 0.0, 0.7, FRAC_PI_2] {
             let q = sun_horizontal(jd, 0.0, latitude, -h).unwrap();
