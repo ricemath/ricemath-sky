@@ -39,8 +39,8 @@ def solar(jd, backend):
     eps0 = rad((c("84381.448") - c("46.8150") * t - c("0.00059") * t**2
                 + c("0.001813") * t**3) / 3600)
     eps = eps0 + rad(c("0.00256") * n.cos(om))
-    ra = n.atan2(n.cos(eps) * n.sin(lon), n.cos(lon)) % (2 * n.pi)
-    dec = n.atan2(n.sin(eps) * n.sin(lon), n.hypot(n.cos(lon), n.cos(eps) * n.sin(lon)))
+    ra = n.arctan2(n.cos(eps) * n.sin(lon), n.cos(lon)) % (2 * n.pi)
+    dec = n.arctan2(n.sin(eps) * n.sin(lon), n.hypot(n.cos(lon), n.cos(eps) * n.sin(lon)))
     om = rad(c("125.04452") - c("1934.136261") * t + c("0.0020708") * t**2
              + t**3 / 450000)
     sl = rad(c("280.4665") + c("36000.7698") * t)
@@ -65,7 +65,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    dates = [float(fm.jdn(y, m, 1)) - 0.5 for y in (1000, 2026, 3000) for m in range(1, 13)]
+    dates = [float(fm.jdn(y, m, 1)) - 0.5 for y in (1000, 2026) for m in range(1, 13)]
+    dates += [float(fm.jdn(3000, 1, 1)) - 0.5 + k / 2 for k in range(12)]
     dates += [2451545.0 + k * 15.5 for k in range(24)]
     rows = []
     for jd in dates:
