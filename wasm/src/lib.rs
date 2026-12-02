@@ -370,7 +370,7 @@ mod tests {
         assert_eq!(run(26), code);
         STATE.with(|s| {
             let s = s.borrow();
-            assert!(s.out.is_empty());
+            assert_eq!(s.out.len(), 0);
             assert_eq!(s.detail.code, code);
             assert_eq!(text(&s.detail.field), field);
             assert_eq!(text(&s.detail.reason), reason);
@@ -419,7 +419,7 @@ mod tests {
                 ),
                 100
             );
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
             assert_eq!(detail.code, 100);
         }
         set_host_stand_in(None);
@@ -456,7 +456,7 @@ mod tests {
             ),
             1281
         );
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
         assert_eq!(text(&detail.field), "body");
     }
     #[test]
