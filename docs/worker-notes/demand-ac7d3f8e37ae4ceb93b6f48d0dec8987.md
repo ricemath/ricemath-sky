@@ -4,3 +4,4 @@ Preserve status codes and output behavior; change only the authorized code and i
 Run focused C API tests, no-default-features check, and the repository gate.
 Added the failing layout and behavior tests; base compilation failed on the missing detail API. Implemented Fault, finish, and all twelve signatures; now checking focused tests.
 Focused tests exposed one incorrect delta_t reason expectation; corrected it. Required host no_std check exposed missing runtime for staticlib/cdylib; added a host-only runtime link and started the gate.
+All 13 focused C API tests pass and the required no-default-features check passes. Gate clippy and lint checks are green; workspace tests are running.
