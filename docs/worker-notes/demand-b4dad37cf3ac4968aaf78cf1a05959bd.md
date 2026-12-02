@@ -2,3 +2,4 @@ Implement solar local time and horizontal coordinates within the assigned file s
 Start with failing Rust replay tests and generate independent reference data.
 Preserve shared modules and fixtures; finish with the declared gate.
 Read the project rules and existing Sun/frame APIs; CodeGraph index has no symbols, so used direct reads.
+Added failing replay/property tests; confirmed missing APIs. Implemented equations, wrapping, and argument-order validation.
