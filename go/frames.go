@@ -53,9 +53,7 @@ func EclipticToEquatorial(longitude float64, latitude float64, obliquity float64
 	if err := firstError(checkFinite("longitude", longitude), checkLatitude("latitude", latitude), checkLatitude("obliquity", obliquity)); err != nil {
 		return Equatorial{}, err
 	}
-	sl, cl := math.Sin(longitude), math.Cos(longitude)
-	sb, cb := math.Sin(latitude), math.Cos(latitude)
-	se, ce := math.Sin(obliquity), math.Cos(obliquity)
+	sl, cl, sb, cb, se, ce := math.Sin(longitude), math.Cos(longitude), math.Sin(latitude), math.Cos(latitude), math.Sin(obliquity), math.Cos(obliquity)
 	x, y, z := cb*cl, float64(cb*sl*ce)-float64(sb*se), float64(sb*ce)+float64(cb*se*sl)
 	return Equatorial{RightAscension: wrapTau(math.Atan2(y, x)), Declination: math.Atan2(z, math.Hypot(x, y))}, nil
 }
@@ -65,9 +63,7 @@ func EquatorialToEcliptic(rightAscension float64, declination float64, obliquity
 	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkLatitude("obliquity", obliquity)); err != nil {
 		return Ecliptic{}, err
 	}
-	sa, ca := math.Sin(rightAscension), math.Cos(rightAscension)
-	sd, cd := math.Sin(declination), math.Cos(declination)
-	se, ce := math.Sin(obliquity), math.Cos(obliquity)
+	sa, ca, sd, cd, se, ce := math.Sin(rightAscension), math.Cos(rightAscension), math.Sin(declination), math.Cos(declination), math.Sin(obliquity), math.Cos(obliquity)
 	x, y, z := cd*ca, float64(cd*sa*ce)+float64(sd*se), float64(sd*ce)-float64(cd*sa*se)
 	return Ecliptic{Longitude: wrapTau(math.Atan2(y, x)), Latitude: math.Atan2(z, math.Hypot(x, y))}, nil
 }
@@ -77,9 +73,7 @@ func EquatorialToHorizontal(hourAngle float64, declination float64, latitude flo
 	if err := firstError(checkFinite("hour_angle", hourAngle), checkLatitude("declination", declination), checkLatitude("latitude", latitude)); err != nil {
 		return Horizontal{}, err
 	}
-	sh, ch := math.Sin(hourAngle), math.Cos(hourAngle)
-	sd, cd := math.Sin(declination), math.Cos(declination)
-	sp, cp := math.Sin(latitude), math.Cos(latitude)
+	sh, ch, sd, cd, sp, cp := math.Sin(hourAngle), math.Cos(hourAngle), math.Sin(declination), math.Cos(declination), math.Sin(latitude), math.Cos(latitude)
 	x, y, z := float64(sd*cp)-float64(cd*sp*ch), -cd*sh, float64(sp*sd)+float64(cp*cd*ch)
 	return Horizontal{Azimuth: wrapTau(math.Atan2(y, x)), Altitude: math.Atan2(z, math.Hypot(x, y))}, nil
 }
@@ -89,9 +83,7 @@ func HorizontalToEquatorial(azimuth float64, altitude float64, latitude float64)
 	if err := firstError(checkFinite("azimuth", azimuth), checkLatitude("altitude", altitude), checkLatitude("latitude", latitude)); err != nil {
 		return HourAngleDeclination{}, err
 	}
-	sa, ca := math.Sin(azimuth), math.Cos(azimuth)
-	sh, spAlt := math.Sin(altitude), math.Cos(altitude)
-	sp, cp := math.Sin(latitude), math.Cos(latitude)
+	sa, ca, sh, spAlt, sp, cp := math.Sin(azimuth), math.Cos(azimuth), math.Sin(altitude), math.Cos(altitude), math.Sin(latitude), math.Cos(latitude)
 	x, y := spAlt*ca, spAlt*sa
 	sd, chDec := float64(cp*x)+float64(sp*sh), float64(-sp*x)+float64(cp*sh)
 	return HourAngleDeclination{HourAngle: wrapTau(math.Atan2(-y, chDec)), Declination: math.Atan2(sd, math.Hypot(y, chDec))}, nil
@@ -102,9 +94,7 @@ func ParallacticAngle(hourAngle float64, declination float64, latitude float64) 
 	if err := firstError(checkFinite("hour_angle", hourAngle), checkLatitude("declination", declination), checkLatitude("latitude", latitude)); err != nil {
 		return 0, err
 	}
-	sh, ch := math.Sin(hourAngle), math.Cos(hourAngle)
-	sd, cd := math.Sin(declination), math.Cos(declination)
-	sp, cp := math.Sin(latitude), math.Cos(latitude)
+	sh, ch, sd, cd, sp, cp := math.Sin(hourAngle), math.Cos(hourAngle), math.Sin(declination), math.Cos(declination), math.Sin(latitude), math.Cos(latitude)
 	return math.Atan2(sh*cp, float64(sp*cd)-float64(cp*sd*ch)), nil
 }
 
@@ -115,8 +105,7 @@ func GreenwichMeanSiderealTime(jdUt1 float64) (float64, error) {
 	}
 	d := jdUt1 - J2000
 	t := d / DaysPerJulianCentury
-	fraction := d - math.Floor(d)
-	theta := (280.460_618_37 + float64(360.0*fraction)) + float64(0.985_647_366_29*d) + float64(t*t*(0.000_387_933-t/38_710_000.0))
+	theta := (280.460_618_37 + float64(360.0*(d-math.Floor(d)))) + float64(0.985_647_366_29*d) + float64(t*t*(0.000_387_933-t/38_710_000.0))
 	return wrapTau(degToRad(theta)), nil
 }
 
@@ -144,10 +133,7 @@ func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (fl
 	if err := firstError(checkFinite("ra1", ra1), checkLatitude("dec1", dec1), checkFinite("ra2", ra2), checkLatitude("dec2", dec2)); err != nil {
 		return 0, err
 	}
-	da := ra2 - ra1
-	s1, c1 := math.Sin(dec1), math.Cos(dec1)
-	s2, c2 := math.Sin(dec2), math.Cos(dec2)
-	sa, ca := math.Sin(da), math.Cos(da)
+	s1, c1, s2, c2, sa, ca := math.Sin(dec1), math.Cos(dec1), math.Sin(dec2), math.Cos(dec2), math.Sin(ra2-ra1), math.Cos(ra2-ra1)
 	num := math.Hypot(c2*sa, float64(c1*s2)-float64(s1*c2*ca))
 	return math.Atan2(num, float64(s1*s2)+float64(c1*c2*ca)), nil
 }
@@ -181,8 +167,7 @@ func EquatorialToGalactic(rightAscension float64, declination float64) (Galactic
 	}
 	ap, dp := degToRad(192.859_48), degToRad(27.128_25)
 	sd, cd := math.Sin(declination), math.Cos(declination)
-	da := rightAscension - ap
-	x1, y1, z1 := cd*math.Cos(da), cd*math.Sin(da), sd
+	x1, y1, z1 := cd*math.Cos(rightAscension-ap), cd*math.Sin(rightAscension-ap), sd
 	sp, cp := math.Sin(dp), math.Cos(dp)
 	x2, z2 := float64(x1*sp)-float64(z1*cp), float64(x1*cp)+float64(z1*sp)
 	return Galactic{Longitude: wrapTau(degToRad(122.931_92) - math.Atan2(y1, -x2)), Latitude: math.Atan2(z2, math.Hypot(x2, y1))}, nil

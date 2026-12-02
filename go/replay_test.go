@@ -30,11 +30,19 @@ func opt(s string) *float64 {
 }
 
 func intArg(v float64) int32 {
-	return int32(must(strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
+	n, err := strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return int32(n)
 }
 
 func uintArg(v float64) uint32 {
-	return uint32(must(strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
+	n, err := strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return uint32(n)
 }
 
 func pick(v string, fields map[string]float64) float64 {
@@ -175,24 +183,22 @@ func replay4[T any](f func(float64, float64, float64, float64) (T, error)) repla
 	return replayFunction(f)
 }
 
-type failureCapture struct {
-	message string
-	calls   int
-}
+type failureCapture func(string, ...any)
 
-func (c *failureCapture) Errorf(format string, a ...any) {
-	c.calls++
-	c.message = fmt.Sprintf(format, a...)
-}
-
+func (f failureCapture) Errorf(format string, a ...any) { f(format, a...) }
 func TestReplayGuard(t *testing.T) {
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		r, failures := replayEvents(table, "mean_obliquity", replay1(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
-		capture := &failureCapture{}
-		finish(capture, failures)
-		if r.rows != rowCounts(table)["mean_obliquity"] || len(failures) != 28 || capture.calls != 1 || !strings.HasPrefix(capture.message, "failed rows") {
-			t.Fatalf("mutation not detected: %+v %s", r, capture.message)
+		calls := 0
+		finish(failureCapture(func(format string, _ ...any) {
+			calls++
+			if !strings.HasPrefix(format, "failed rows") {
+				t.Error(format)
+			}
+		}), failures)
+		if r.rows != rowCounts(table)["mean_obliquity"] || len(failures) != 28 || calls != 1 {
+			t.Fatalf("mutation not detected: %+v %v", r, failures)
 		}
 	}
 	_, failures := replayEvents(table, "missing", nil)
