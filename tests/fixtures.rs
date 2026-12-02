@@ -3,6 +3,8 @@
 
 mod common;
 
+use std::collections::HashMap;
+
 use common::{Table, num};
 
 const PLAN: [&str; 27] = [
@@ -38,10 +40,22 @@ const PLAN: [&str; 27] = [
 #[test]
 fn the_file_holds_the_plan() {
     let counts = common::row_counts();
+    assert_plan_inventory(&counts);
+}
+
+fn assert_plan_inventory(counts: &HashMap<String, usize>) {
     let mut names: Vec<&str> = counts.keys().map(String::as_str).collect();
     names.sort_unstable();
     assert_eq!(names, PLAN.to_vec());
     assert_eq!(counts.values().sum::<usize>(), 3484);
+}
+
+#[test]
+fn the_plan_accepts_the_reported_dense_row_count() {
+    let mut counts = common::row_counts();
+    let extra_rows = 33_058 - counts.values().sum::<usize>();
+    *counts.get_mut("sun_position").unwrap() += extra_rows;
+    assert_plan_inventory(&counts);
 }
 
 #[test]
