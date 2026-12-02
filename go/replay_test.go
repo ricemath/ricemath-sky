@@ -51,8 +51,8 @@ func finish(t interface{ Errorf(string, ...any) }, failures []string) {
 func args(table *fixture.Table, row []string) []float64 {
 	var a []float64
 	for _, c := range strings.Fields("a1 a2 a3 a4 a5 a6 a7") {
-		if field := row[table.Col(c)]; field != "-" {
-			a = append(a, num(field))
+		if i := table.Col(c); i >= 0 && row[i] != "-" {
+			a = append(a, num(row[i]))
 		}
 	}
 	return a
