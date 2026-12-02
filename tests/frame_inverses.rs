@@ -21,6 +21,17 @@ fn replay_frame_inverse_rows() {
         let fields: Vec<_> = line.split('\t').collect();
         let parse = |i: usize| fields[i].parse::<f64>().unwrap();
         let function = fields[0];
+        if fields[9] != "-" {
+            let error_name = fields[9].strip_prefix("InvalidInput:").unwrap();
+            let result = match function {
+                "equatorial_to_ecliptic" => equatorial_to_ecliptic(parse(1), parse(2), parse(3)).map(|_| 0.0),
+                "horizontal_to_equatorial" => horizontal_to_equatorial(parse(1), parse(2), parse(3)).map(|_| 0.0),
+                "parallactic_angle" => parallactic_angle(parse(1), parse(2), parse(3)),
+                _ => panic!("unknown function {function}"),
+            };
+            assert!(matches!(result, Err(ricemath_sky::Error::InvalidInput { name, .. }) if name == error_name));
+            continue;
+        }
         let (got, want, tol, period) = match function {
             "equatorial_to_ecliptic" => {
                 let out = equatorial_to_ecliptic(parse(1), parse(2), parse(3)).unwrap();
@@ -35,6 +46,9 @@ fn replay_frame_inverse_rows() {
         };
         let error = if period { wrapped_error(got, want) } else { (got - want).abs() };
         assert!(error <= tol, "{function} row {line}: error {error} > {tol}");
+        let x = parse(8);
+        let x_error = if period { wrapped_error(got, x) } else { (got - x).abs() };
+        assert!(x_error <= tol + (x - want).abs(), "{function} route X row {line}: error {x_error}");
     }
 }
 
