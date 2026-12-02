@@ -23,17 +23,14 @@ const (
 
 // String returns the phase name, or Unknown for an unrecognised value; it cannot fail.
 func (q Quarter) String() string {
-	switch q {
-	case QuarterNew:
-		return "New"
-	case QuarterFirstQuarter:
-		return "FirstQuarter"
-	case QuarterFull:
-		return "Full"
-	case QuarterLastQuarter:
-		return "LastQuarter"
+	return phaseName(int(q), "New", "FirstQuarter", "Full", "LastQuarter")
+}
+
+func phaseName(index int, names ...string) string {
+	if index < 0 || index >= len(names) {
+		return "Unknown"
 	}
-	return "Unknown"
+	return names[index]
 }
 
 // MoonQuarter holds the principal longitude phase and its TT Julian day; no error state.
@@ -69,17 +66,7 @@ const (
 )
 
 // String returns the shadow kind name, or Unknown; it cannot fail.
-func (k LunarEclipseKind) String() string {
-	switch k {
-	case LunarEclipseKindPenumbral:
-		return "Penumbral"
-	case LunarEclipseKindPartial:
-		return "Partial"
-	case LunarEclipseKindTotal:
-		return "Total"
-	}
-	return "Unknown"
-}
+func (k LunarEclipseKind) String() string { return phaseName(int(k), "Penumbral", "Partial", "Total") }
 
 // LunarEclipse holds greatest eclipse: JdTt is a TT Julian day, Separation is
 // antisolar angular separation in radians, and magnitudes are fractions of a lunar
@@ -102,17 +89,7 @@ const (
 )
 
 // String returns the eclipse kind name, or Unknown; it cannot fail.
-func (k SolarEclipseKind) String() string {
-	switch k {
-	case SolarEclipseKindPartial:
-		return "Partial"
-	case SolarEclipseKindAnnular:
-		return "Annular"
-	case SolarEclipseKindTotal:
-		return "Total"
-	}
-	return "Unknown"
-}
+func (k SolarEclipseKind) String() string { return phaseName(int(k), "Partial", "Annular", "Total") }
 
 // SolarEclipse holds greatest eclipse at a TT Julian day, with AxisDistance in
 // Earth equatorial radii from the geocentre. It carries no error state.
@@ -159,12 +136,17 @@ func NewMoonIllumination(jdTt float64) (MoonIllumination, error) {
 	return MoonIllumination{elongation, angle, fraction}, nil
 }
 
-func longitudeDifference(jdTt float64) (float64, error) {
-	m, err := NewMoonPosition(jdTt)
+func phaseBodies(jd float64) (MoonPosition, SunPosition, error) {
+	m, err := NewMoonPosition(jd)
 	if err != nil {
-		return 0, err
+		return m, SunPosition{}, err
 	}
-	s, err := NewSunPosition(jdTt)
+	s, err := NewSunPosition(jd)
+	return m, s, err
+}
+
+func longitudeDifference(jdTt float64) (float64, error) {
+	m, s, err := phaseBodies(jdTt)
 	if err != nil {
 		return 0, err
 	}
@@ -243,30 +225,35 @@ func NextMoonQuarter(jdTt float64) (MoonQuarter, error) {
 	return MoonQuarter{}, &NoConvergenceError{"no lunar quarter bracketed in ten days"}
 }
 
-func lunarValue(t float64, apsis bool) (float64, error) {
-	if !apsis {
-		m, err := NewMoonPosition(t)
-		return m.Latitude, err
+func phaseDifference(value func(float64) (float64, error)) func(float64) (float64, error) {
+	return func(t float64) (float64, error) {
+		after, err := value(t + phaseOffset)
+		if err != nil {
+			return 0, err
+		}
+		before, err := value(t - phaseOffset)
+		return after - before, err
 	}
-	after, err := NewMoonPosition(t + phaseOffset)
-	if err != nil {
-		return 0, err
-	}
-	before, err := NewMoonPosition(t - phaseOffset)
-	if err != nil {
-		return 0, err
-	}
-	return after.Distance - before.Distance, nil
+}
+
+func lunarDistance(t float64) (float64, error) {
+	m, err := NewMoonPosition(t)
+	return m.Distance, err
+}
+
+func lunarLatitude(t float64) (float64, error) {
+	m, err := NewMoonPosition(t)
+	return m.Latitude, err
 }
 
 func lunarCrossing(jdTt float64, apsis bool) (float64, bool, error) {
 	if err := checkJd("jd_tt", jdTt); err != nil {
 		return 0, false, err
 	}
-	value := func(t float64) (float64, error) { return lunarValue(t, apsis) }
+	value := lunarLatitude
 	step, steps := 1.0, 16
 	if apsis {
-		step, steps = .25, 80
+		step, steps, value = .25, 80, phaseDifference(lunarDistance)
 	}
 	a := jdTt
 	ga, err := value(a)
@@ -324,11 +311,7 @@ func LunarShadowRadii(jdTt float64) (float64, float64, error) {
 	if err := checkJd("jd_tt", jdTt); err != nil {
 		return 0, 0, err
 	}
-	m, err := NewMoonPosition(jdTt)
-	if err != nil {
-		return 0, 0, err
-	}
-	s, err := NewSunPosition(jdTt)
+	m, s, err := phaseBodies(jdTt)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -338,11 +321,7 @@ func LunarShadowRadii(jdTt float64) (float64, float64, error) {
 }
 
 func shadowSeparation(jdTt float64) (float64, error) {
-	m, err := NewMoonPosition(jdTt)
-	if err != nil {
-		return 0, err
-	}
-	s, err := NewSunPosition(jdTt)
+	m, s, err := phaseBodies(jdTt)
 	if err != nil {
 		return 0, err
 	}
@@ -350,17 +329,7 @@ func shadowSeparation(jdTt float64) (float64, error) {
 }
 
 func eclipseMinimum(center float64, value func(float64) (float64, error), reason string) (float64, error) {
-	difference := func(t float64) (float64, error) {
-		after, err := value(t + phaseOffset)
-		if err != nil {
-			return 0, err
-		}
-		before, err := value(t - phaseOffset)
-		if err != nil {
-			return 0, err
-		}
-		return after - before, nil
-	}
+	difference := phaseDifference(value)
 	a, b := center-.25, center+.25
 	ga, err := difference(a)
 	if err != nil {
@@ -379,22 +348,22 @@ func eclipseMinimum(center float64, value func(float64) (float64, error), reason
 	return phaseBisect(a, b, true, difference)
 }
 
-func greatestLunar(full float64) (LunarEclipse, error) {
+func greatestLunar(full float64) (LunarEclipse, float64, bool, error) {
 	jd, err := eclipseMinimum(full, shadowSeparation, "no shadow minimum bracketed near full Moon")
 	if err != nil {
-		return LunarEclipse{}, err
+		return LunarEclipse{}, 0, false, err
 	}
 	separation, err := shadowSeparation(jd)
 	if err != nil {
-		return LunarEclipse{}, err
+		return LunarEclipse{}, 0, false, err
 	}
 	u, p, err := LunarShadowRadii(jd)
 	if err != nil {
-		return LunarEclipse{}, err
+		return LunarEclipse{}, 0, false, err
 	}
 	m, err := NewMoonPosition(jd)
 	if err != nil {
-		return LunarEclipse{}, err
+		return LunarEclipse{}, 0, false, err
 	}
 	radius := math.Asin(moonRadiusKm / m.Distance)
 	kind := LunarEclipseKindPenumbral
@@ -403,7 +372,7 @@ func greatestLunar(full float64) (LunarEclipse, error) {
 	} else if separation < u+radius {
 		kind = LunarEclipseKindPartial
 	}
-	return LunarEclipse{kind, jd, separation, (u + radius - separation) / (2 * radius), (p + radius - separation) / (2 * radius)}, nil
+	return LunarEclipse{kind, jd, separation, (u + radius - separation) / (2 * radius), (p + radius - separation) / (2 * radius)}, jd, (p+radius-separation)/(2*radius) > 0, nil
 }
 
 func phaseAfter(cursor float64, wanted Quarter) (float64, float64, error) {
@@ -425,25 +394,30 @@ func phaseAfter(cursor float64, wanted Quarter) (float64, float64, error) {
 // InvalidInputError names jd_tt for invalid starts or samples. NoConvergenceError
 // means no minimum bracket or no eclipse; position errors propagate unchanged.
 func NextLunarEclipse(jdTt float64) (LunarEclipse, error) {
+	return nextEclipse(jdTt, QuarterFull, greatestLunar)
+}
+
+func nextEclipse[T any](jdTt float64, wanted Quarter, greatest func(float64) (T, float64, bool, error)) (T, error) {
+	var zero T
 	if err := checkJd("jd_tt", jdTt); err != nil {
-		return LunarEclipse{}, err
+		return zero, err
 	}
 	cursor := jdTt
 	for i := 0; i < 8; i++ {
-		full, next, err := phaseAfter(cursor, QuarterFull)
+		phase, next, err := phaseAfter(cursor, wanted)
 		if err != nil {
-			return LunarEclipse{}, err
+			return zero, err
 		}
 		cursor = next
-		e, err := greatestLunar(full)
+		e, jd, touches, err := greatest(phase)
 		if err != nil {
-			return LunarEclipse{}, err
+			return zero, err
 		}
-		if e.JdTt > jdTt && e.PenumbralMagnitude > 0 {
+		if jd > jdTt && touches {
 			return e, nil
 		}
 	}
-	return LunarEclipse{}, &NoConvergenceError{"no lunar eclipse among eight full Moons"}
+	return zero, &NoConvergenceError{"no eclipse among eight lunations"}
 }
 
 func phaseDot(a, b [3]float64) float64 {
@@ -451,11 +425,7 @@ func phaseDot(a, b [3]float64) float64 {
 }
 
 func axisGeometry(jdTt float64) (float64, float64, float64, error) {
-	m, err := NewMoonPosition(jdTt)
-	if err != nil {
-		return 0, 0, 0, err
-	}
-	s, err := NewSunPosition(jdTt)
+	m, s, err := phaseBodies(jdTt)
 	if err != nil {
 		return 0, 0, 0, err
 	}
@@ -478,14 +448,14 @@ func axisDistance(jdTt float64) (float64, error) {
 	return perp / EarthEquatorialRadiusKm, err
 }
 
-func greatestSolar(newMoon float64) (SolarEclipse, bool, error) {
+func greatestSolar(newMoon float64) (SolarEclipse, float64, bool, error) {
 	jd, err := eclipseMinimum(newMoon, axisDistance, "no axis minimum bracketed near new Moon")
 	if err != nil {
-		return SolarEclipse{}, false, err
+		return SolarEclipse{}, 0, false, err
 	}
 	perp, length, behind, err := axisGeometry(jd)
 	if err != nil {
-		return SolarEclipse{}, false, err
+		return SolarEclipse{}, 0, false, err
 	}
 	distance := perp / EarthEquatorialRadiusKm
 	radius := moonRadiusKm + float64(behind*(sunRadiusKm+moonRadiusKm)/length)
@@ -498,7 +468,7 @@ func greatestSolar(newMoon float64) (SolarEclipse, bool, error) {
 			kind = SolarEclipseKindAnnular
 		}
 	}
-	return SolarEclipse{kind, jd, distance}, perp < EarthEquatorialRadiusKm+radius, nil
+	return SolarEclipse{kind, jd, distance}, jd, perp < EarthEquatorialRadiusKm+radius, nil
 }
 
 // NextSolarEclipse searches eight subsequent new Moons after jdTt (TT Julian
@@ -507,23 +477,5 @@ func greatestSolar(newMoon float64) (SolarEclipse, bool, error) {
 // in Earth radii. InvalidInputError names jd_tt for invalid starts or samples.
 // NoConvergenceError means no minimum bracket or eclipse; position errors propagate.
 func NextSolarEclipse(jdTt float64) (SolarEclipse, error) {
-	if err := checkJd("jd_tt", jdTt); err != nil {
-		return SolarEclipse{}, err
-	}
-	cursor := jdTt
-	for i := 0; i < 8; i++ {
-		newMoon, next, err := phaseAfter(cursor, QuarterNew)
-		if err != nil {
-			return SolarEclipse{}, err
-		}
-		cursor = next
-		e, touches, err := greatestSolar(newMoon)
-		if err != nil {
-			return SolarEclipse{}, err
-		}
-		if e.JdTt > jdTt && touches {
-			return e, nil
-		}
-	}
-	return SolarEclipse{}, &NoConvergenceError{"no solar eclipse among eight new Moons"}
+	return nextEclipse(jdTt, QuarterNew, greatestSolar)
 }
