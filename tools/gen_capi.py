@@ -53,14 +53,16 @@ def c_type(ty: str, types: set[str]) -> str:
         return "const char *"
     if ty.startswith("*mut "):
         return c_type(ty[5:], types) + " *"
-    raise ValueError(f"unsupported type {ty}")
+    msg = f"unsupported type {ty}"
+    raise ValueError(msg)
 
 
 def declaration(field: str, types: set[str]) -> str:
     """Translate a named argument or field."""
     name, ty = (part.strip() for part in field.split(":", 1))
     if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
-        raise ValueError(f"unsupported name {name}")
+        msg = f"unsupported name {name}"
+        raise ValueError(msg)
     if re.fullmatch(r"\[c_char; (32|128)\]", ty):
         return f"char {name}[{ty[9:-1]}]"
     mapped = c_type(ty, types)
@@ -71,7 +73,8 @@ def signature(name: str, args: str, result: str, types: set[str]) -> str:
     """Translate a function, enforcing the trailing error detail contract."""
     fields = [a.strip() for a in args.split(",") if a.strip()]
     if name not in FIXED and (not fields or fields[-1] != "detail: *mut RmSkyErrorDetail"):
-        raise ValueError(f"{name}: missing last argument detail: *mut RmSkyErrorDetail")
+        msg = f"{name}: missing last argument detail: *mut RmSkyErrorDetail"
+        raise ValueError(msg)
     params = ", ".join(declaration(f, types) for f in fields) or "void"
     ret = c_type(result, types)
     return ret + ("" if ret.endswith("*") else " ") + f"{name}({params});"
@@ -87,21 +90,32 @@ def translate(item: str, types: set[str]) -> tuple[str, str]:
         fields = ", ".join(f"{a.strip()}: f64" for a in args.split(","))
         fields += f", out: *mut {out}, detail: *mut RmSkyErrorDetail"
         return path.split("::")[1], signature(name, fields, "i32", types)
-    if match := re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> ([\w *]+) \{', item, re.S):
+    if match := re.fullmatch(
+        r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> ([\w *]+) \{', item, re.DOTALL
+    ):
         name, args, result = match.groups()
-        return "events" if name in {"rm_sky_twilight", "rm_sky_rise_transit_set"} else "time", signature(name, args, result, types)
-    if match := re.fullmatch(r'pub type (\w+) =\s*Option<unsafe extern "C" fn\((.*?)\) -> (\w+)>;', item, re.S):
+        group = "events" if name in {"rm_sky_twilight", "rm_sky_rise_transit_set"} else "time"
+        return group, signature(name, args, result, types)
+    if match := re.fullmatch(
+        r'pub type (\w+) =\s*Option<unsafe extern "C" fn\((.*?)\) -> (\w+)>;', item, re.DOTALL
+    ):
         name, args, result = match.groups()
         params = ", ".join(declaration(f, types) for f in args.split(","))
         return "typedef", f"typedef {c_type(result, types)} (*{c_name(name)})({params});"
     clean = re.sub(r'///[^\n]*|=>\s*"[^"\n]*"', "", item)
-    if match := re.fullmatch(r'(?:pub struct (\w+)|c_struct! \{ "[^"\n]*", (\w+)) \{(.*?)\}\s*\}?', clean, re.S):
+    if match := re.fullmatch(
+        r'(?:pub struct (\w+)|c_struct! \{ "[^"\n]*", (\w+)) \{(.*?)\}\s*\}?', clean, re.DOTALL
+    ):
         explicit, macro, fields = match.groups()
-        body = " ".join(declaration(f.strip().removeprefix("pub "), types) + ";"
-                        for f in fields.split(",") if f.strip())
+        body = " ".join(
+            declaration(f.strip().removeprefix("pub "), types) + ";"
+            for f in fields.split(",")
+            if f.strip()
+        )
         name = c_name(explicit or macro)
         return "typedef", f"typedef struct {name} {{ {body} }} {name};"
-    raise ValueError("unsupported boundary item")
+    msg = "unsupported boundary item"
+    raise ValueError(msg)
 
 
 def generate(source: str) -> str:
@@ -109,19 +123,24 @@ def generate(source: str) -> str:
     source = source.split("#[cfg(test)]", 1)[0]
     types = set(re.findall(r"(?:pub struct|pub type|c_struct! \{ \"[^\n]*\",) (RmSky\w+)", source))
     types.discard("Fault")
-    pattern = (r"^pub const RM_SKY_.*|^export!.*|^pub struct RmSky\w+ \{.*?^\}"
-               r"|^c_struct!.*?^\} \}|^pub type .*?;"
-               r'|^pub (?:unsafe )?extern "C" fn .*?\{')
+    pattern = (
+        r"^pub const RM_SKY_[^\n]*|^export![^\n]*|^pub struct RmSky\w+ \{.*?^\}"
+        r"|^c_struct!.*?^\} \}|^pub type .*?;"
+        r'|^pub (?:unsafe )?extern "C" fn .*?\{'
+    )
     sections: dict[str, list[str]] = {"constant": [], "typedef": [], "functions": []}
     previous = ""
-    for match in re.finditer(pattern, source, re.M | re.S):
+    for match in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         item = match.group()
         try:
             group, line = translate(item, types)
             if group not in {"constant", "typedef"}:
-                group = {"sun_events": "events", "moon_events": "events", "riseset": "events"}.get(group, group)
+                if group in {"sun_events", "moon_events", "riseset"}:
+                    group = "events"
                 if group != previous:
-                    sections["functions"].append(f"/* {group}: radians, Julian days; distances and other units as above. */")
+                    sections["functions"].append(
+                        f"/* {group}: units as above (radians, Julian days). */"
+                    )
                 previous = group
                 group = "functions"
             sections[group].append(line)
@@ -129,10 +148,21 @@ def generate(source: str) -> str:
             number = source.count("\n", 0, match.start()) + 1
             msg = f"capi/src/lib.rs:{number}: {error}: {item.splitlines()[0]}"
             raise ValueError(msg) from error
-    functions = {re.search(r"(rm_sky_\w+)\(", line)[1] for line in sections["functions"] if line.endswith(";")}
+    functions = {
+        re.search(r"(rm_sky_\w+)\(", line)[1]
+        for line in sections["functions"]
+        if line.endswith(";")
+    }
     if functions & {c_name(t) for t in types}:
-        raise ValueError("capi/src/lib.rs: typedef name equals function name")
-    return "\n".join([PREAMBLE, *sum(sections.values(), []), '#ifdef __cplusplus\n}\n#endif\n#endif\n'])
+        msg = "capi/src/lib.rs: typedef name equals function name"
+        raise ValueError(msg)
+    return "\n".join(
+        [
+            PREAMBLE,
+            *(line for section in sections.values() for line in section),
+            "#ifdef __cplusplus\n}\n#endif\n#endif\n",
+        ]
+    )
 
 
 def main() -> int:
