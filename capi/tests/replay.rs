@@ -375,30 +375,17 @@ mod tests {
         );
     }
 
-    impl Fields for RmSkyDayEvents {
-        fn fields(&self) -> Vec<(&'static str, u64)> {
-            vec![
-                ("rise", self.rise.word()),
-                ("transit", self.transit.word()),
-                ("set", self.set.word()),
-                ("has_rise", self.has_rise.word()),
-                ("has_transit", self.has_transit.word()),
-                ("has_set", self.has_set.word()),
-            ]
-        }
-    }
-    impl Marker for RmSkyDayEvents {
-        fn marker() -> Self {
-            Self {
-                rise: f64::marker(),
-                transit: f64::marker(),
-                set: f64::marker(),
-                has_rise: -1,
-                has_transit: -2,
-                has_set: -3,
+    macro_rules! event_fields {
+        ($($field:ident),+) => {
+            impl Fields for RmSkyDayEvents {
+                fn fields(&self) -> Vec<(&'static str, u64)> { vec![$((stringify!($field), self.$field.word())),+] }
             }
-        }
+            impl Marker for RmSkyDayEvents {
+                fn marker() -> Self { Self { $($field: Marker::marker()),+ } }
+            }
+        };
     }
+    event_fields! { rise, transit, set, has_rise, has_transit, has_set }
     unsafe extern "C" fn body(
         ctx: *mut core::ffi::c_void,
         _: f64,
@@ -417,7 +404,6 @@ mod tests {
     ) -> i32 {
         1
     }
-
     fn check_event(
         r: &[&str],
         inputs: &[&str],
@@ -470,7 +456,6 @@ mod tests {
         use ricemath_sky::{
             moon_rise_set, rise_transit_set, sun_rise_set, twilight as core_twilight,
         };
-
         let a: Vec<f64> = r[2..9]
             .iter()
             .map(|s| if *s == "-" { 0.0 } else { argument(s) })
@@ -515,12 +500,9 @@ mod tests {
     #[test]
     fn replay_events() {
         let started = Instant::now();
-        let functions = [
-            "rise_transit_set",
-            "sun_rise_set",
-            "twilight",
-            "moon_rise_set",
-        ];
+        let functions: Vec<_> = "rise_transit_set sun_rise_set twilight moon_rise_set"
+            .split(' ')
+            .collect();
         let mut counts = [(0, 0, 0); 4];
         let mut no_value = 0;
         let mut all_rows = 0;
@@ -552,11 +534,13 @@ mod tests {
         assert_eq!(all_rows, 3484);
         assert_eq!(2800 + total.0, all_rows);
         println!(
-            "events: {total:?} rows / errors / absent in {:.6} seconds",
+            "events: {} rows / {} error rows / {} absent rows in {:.6} seconds",
+            total.0,
+            total.1,
+            total.2,
             started.elapsed().as_secs_f64()
         );
     }
-
     fn check_bad<C: Fields + Marker>(
         code: i32,
         field: &str,
