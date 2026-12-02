@@ -364,7 +364,10 @@ pub fn day_of_week(jd: f64) -> Result<u32, Error> {
 pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
     julian_day(year, month, f64::from(day))?;
     let mut total = day;
-    for m in 1..i32::try_from(month).map_err(|_| invalid("month", "must be in 1 ..= 12"))? {
+    for m in 1_i32..12 {
+        if m.unsigned_abs() >= month {
+            break;
+        }
         total += days_in_month(year, m).unsigned_abs();
     }
     Ok(total)
