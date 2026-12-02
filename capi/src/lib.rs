@@ -248,6 +248,11 @@ mod tests {
         }};
     }
 
+    /// A zeroed struct from its type and field names.
+    macro_rules! zero {
+        ($t:ident $($f:ident)*) => { $t { $($f: Default::default()),* } };
+    }
+
     fn same(got: (i32, f64), want: f64) {
         assert_eq!(got.0, 0);
         assert_eq!(got.1.to_bits(), want.to_bits());
@@ -257,52 +262,57 @@ mod tests {
         a.to_bits() == b.to_bits()
     }
 
+    /// Checks one scalar export against the core call by bits.
+    macro_rules! chk {
+        ($f:ident($($a:expr),*) => $core:path) => {
+            same(go!(MARK, $f($($a),*)), $core($($a),*).unwrap())
+        };
+    }
+
     #[test]
     fn scalar_exports_match_core() {
         for jd in [JD0, JD1] {
-            same(go!(MARK, rm_sky_mean_obliquity(jd)), frames::mean_obliquity(jd).unwrap());
-            let g = go!(MARK, rm_sky_greenwich_mean_sidereal_time(jd));
-            same(g, frames::greenwich_mean_sidereal_time(jd).unwrap());
+            chk! { rm_sky_mean_obliquity(jd) => frames::mean_obliquity }
+            chk! { rm_sky_greenwich_mean_sidereal_time(jd) => frames::greenwich_mean_sidereal_time }
         }
         for y in [1990.0, 2024.5] {
-            same(go!(MARK, rm_sky_delta_t(y)), time::delta_t(y).unwrap());
+            chk! { rm_sky_delta_t(y) => time::delta_t }
         }
-        same(go!(MARK, rm_sky_tt_from_ut1(JD0, 63.8)), time::tt_from_ut1(JD0, 63.8).unwrap());
-        same(go!(MARK, rm_sky_ut1_from_tt(JD0, 63.8)), time::ut1_from_tt(JD0, 63.8).unwrap());
-        let tt = 2_460_000.500_8;
-        let g = go!(MARK, rm_sky_greenwich_apparent_sidereal_time(JD1, tt));
-        same(g, frames::greenwich_apparent_sidereal_time(JD1, tt).unwrap());
-        let g = go!(MARK, rm_sky_angular_separation(0.1, 0.2, 2.0, -0.5));
-        same(g, frames::angular_separation(0.1, 0.2, 2.0, -0.5).unwrap());
-        for (y, m, d) in [(2000, 1, 1.5), (1858, 11, 17.0)] {
-            same(go!(MARK, rm_sky_julian_day(y, m, d)), time::julian_day(y, m, d).unwrap());
-        }
+        chk! { rm_sky_tt_from_ut1(JD0, 63.8) => time::tt_from_ut1 }
+        chk! { rm_sky_ut1_from_tt(JD0, 63.8) => time::ut1_from_tt }
+        chk! { rm_sky_greenwich_apparent_sidereal_time(JD1, 2_460_000.500_8) => frames::greenwich_apparent_sidereal_time }
+        chk! { rm_sky_angular_separation(0.1, 0.2, 2.0, -0.5) => frames::angular_separation }
+        chk! { rm_sky_julian_day(2000, 1, 1.5) => time::julian_day }
+        chk! { rm_sky_julian_day(1858, 11, 17.0) => time::julian_day }
     }
 
     #[test]
     fn struct_exports_match_core() {
         for jd in [JD0, JD1] {
             let (c, cd) = go!(
-                RmSkyCalendarDateValues { year: 0, month: 0, day: 0.0 },
+                zero! { RmSkyCalendarDateValues year month day },
                 rm_sky_calendar_date(jd)
             );
             let w = time::calendar_date(jd).unwrap();
             assert_eq!(c, 0);
             assert!(cd.year == w.year && cd.month == w.month && bits(cd.day, w.day));
-            let (c, n) = go!(RmSkyNutationValues { longitude: 0.0, obliquity: 0.0 }, rm_sky_nutation(jd));
+            let (c, n) = go!(
+                zero! { RmSkyNutationValues longitude obliquity },
+                rm_sky_nutation(jd)
+            );
             let w = frames::nutation(jd).unwrap();
             assert_eq!(c, 0);
             assert!(bits(n.longitude, w.longitude) && bits(n.obliquity, w.obliquity));
         }
         let (c, e) = go!(
-            RmSkyEquatorial { right_ascension: 0.0, declination: 0.0 },
+            zero! { RmSkyEquatorial right_ascension declination },
             rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409)
         );
         let w = frames::ecliptic_to_equatorial(1.0, 0.1, 0.409).unwrap();
         assert_eq!(c, 0);
         assert!(bits(e.right_ascension, w.right_ascension) && bits(e.declination, w.declination));
         let (c, h) = go!(
-            RmSkyHorizontal { azimuth: 0.0, altitude: 0.0 },
+            zero! { RmSkyHorizontal azimuth altitude },
             rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9)
         );
         let w = frames::equatorial_to_horizontal(0.5, 0.2, 0.9).unwrap();
@@ -333,7 +343,10 @@ mod tests {
     #[test]
     fn error_code_cases() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["x"]), 2);
-        let e = Error::InvalidInput { name: "q", reason: "r" };
+        let e = Error::InvalidInput {
+            name: "q",
+            reason: "r",
+        };
         assert_eq!(error_code(&e, &["x"]), 1);
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
     }
@@ -364,14 +377,20 @@ mod tests {
 
     #[test]
     fn layouts() {
-        assert_eq!(size_of::<RmSkyEquatorial>(), 16);
-        assert_eq!(offset_of!(RmSkyEquatorial, declination), 8);
-        assert_eq!(size_of::<RmSkyHorizontal>(), 16);
-        assert_eq!(offset_of!(RmSkyHorizontal, altitude), 8);
-        assert_eq!(size_of::<RmSkyNutationValues>(), 16);
-        assert_eq!(offset_of!(RmSkyNutationValues, obliquity), 8);
-        assert_eq!(size_of::<RmSkyCalendarDateValues>(), 16);
-        assert_eq!(offset_of!(RmSkyCalendarDateValues, month), 4);
-        assert_eq!(offset_of!(RmSkyCalendarDateValues, day), 8);
+        let sizes = [
+            size_of::<RmSkyEquatorial>(),
+            size_of::<RmSkyHorizontal>(),
+            size_of::<RmSkyNutationValues>(),
+            size_of::<RmSkyCalendarDateValues>(),
+        ];
+        assert_eq!(sizes, [16; 4]);
+        let at = [
+            offset_of!(RmSkyEquatorial, declination),
+            offset_of!(RmSkyHorizontal, altitude),
+            offset_of!(RmSkyNutationValues, obliquity),
+            offset_of!(RmSkyCalendarDateValues, day),
+            offset_of!(RmSkyCalendarDateValues, month),
+        ];
+        assert_eq!(at, [8, 8, 8, 8, 4]);
     }
 }
