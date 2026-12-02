@@ -97,3 +97,11 @@
 | `tools/lint/` | Lint standard v1 (rows do not edit) |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is caller-owned `detail`; null is allowed.
+`rm_sky_error_kind`, `rm_sky_error_kind_name` and `rm_sky_version` have no detail argument.
+Carry errors as `Fault`; `finish` writes the whole detail once and returns the code.
+The order is null checks, conversions, core call, outputs on success, detail, return.
+The code gives the C argument position; `field` gives the core input name.
+Each call in progress uses its own struct; the library stores no error state.
