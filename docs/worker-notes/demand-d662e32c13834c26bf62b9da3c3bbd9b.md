@@ -12,3 +12,4 @@ The gate has passed C, JavaScript, Python, and shell lint and is building the wo
 The full workspace suite passed, including the final replay test in 0.21 s; the validation report matches. The gate is running the no_std host suite and final documentation/C checks.
 No failures so far; waiting for the no_std build to finish. The required mutation result and exact replay counts are recorded above for the launcher commit summary.
 The no_std host suite and documentation passed. The gate is now building the microcontroller target, followed by generated-header verification and C smoke/static-library checks.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN, including 131 C smoke checks and both microcontroller builds. Replay covers all 23 functions, 2800 rows / 202 error rows in 0.21 s; the deliberate refraction mutation failed on 42 rows and was restored. No fixture or production-code changes remain.
