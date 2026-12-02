@@ -467,6 +467,10 @@ mod tests {
         }
     }
     fn event_row(r: &[&str]) {
+        use ricemath_sky::{
+            moon_rise_set, rise_transit_set, sun_rise_set, twilight as core_twilight,
+        };
+
         let a: Vec<f64> = r[2..9]
             .iter()
             .map(|s| if *s == "-" { 0.0 } else { argument(s) })
@@ -492,9 +496,6 @@ mod tests {
                 });
             }};
         }
-        use ricemath_sky::{
-            moon_rise_set, rise_transit_set, sun_rise_set, twilight as core_twilight,
-        };
         match r[0] {
             "rise_transit_set" => {
                 event! { rise_transit_set(a[0], a[1], a[2], a[3], |_| Ok(state.into())) => rm_sky_rise_transit_set(a[0], a[1], a[2], a[3], Some(body), ctx); "jd_ut1_start", "delta_t", "latitude", "longitude", "body", "ctx" }
@@ -556,28 +557,46 @@ mod tests {
         );
     }
 
+    fn check_bad<C: Fields + Marker>(
+        code: i32,
+        field: &str,
+        reason: &str,
+        call: impl Fn(*mut C, *mut RmSkyErrorDetail) -> i32,
+    ) {
+        for null_detail in [false, true] {
+            let mut out = C::marker();
+            let mut detail = dirty_detail();
+            let d = if null_detail {
+                core::ptr::null_mut()
+            } else {
+                &raw mut detail
+            };
+            assert_eq!(call(&raw mut out, d), code, "{field}");
+            assert_eq!(out.fields(), C::marker().fields(), "{field}");
+            if !null_detail {
+                let mut expected = zero_detail();
+                expected.code = code;
+                for (dst, src) in expected.field.iter_mut().zip(field.bytes()) {
+                    *dst = core::ffi::c_char::try_from(src).unwrap();
+                }
+                for (dst, src) in expected.reason.iter_mut().zip(reason.bytes()) {
+                    *dst = core::ffi::c_char::try_from(src).unwrap();
+                }
+                if reason.is_empty() {
+                    detail.reason = [0; 128];
+                }
+                assert!(same_detail(&detail, &expected), "{detail:?}");
+            }
+        }
+    }
     #[test]
     fn input_checks() {
         macro_rules! bad {
             ($ty:ty => $f:ident($($a:expr),*) => $code:expr, $field:expr, $reason:expr) => {{
-                for null_detail in [false, true] {
-                    let mut out = <$ty>::marker();
-                    let marker = out.fields();
-                    let mut detail = dirty_detail();
-                    let d = if null_detail { core::ptr::null_mut() } else { &raw mut detail };
+                check_bad::<$ty>($code, $field, $reason, |out, detail| {
                     // SAFETY: output and optional detail are separate writable locals; callbacks obey their contracts.
-                    let code = unsafe { $f($($a,)* &raw mut out, d) };
-                    assert_eq!(code, $code, "{}", stringify!($f));
-                    assert_eq!(out.fields(), marker, "{}", stringify!($f));
-                    if !null_detail {
-                        let mut expected = zero_detail();
-                        expected.code = $code;
-                        for (dst, src) in expected.field.iter_mut().zip($field.as_bytes()) { *dst = core::ffi::c_char::try_from(*src).unwrap(); }
-                        for (dst, src) in expected.reason.iter_mut().zip($reason.as_bytes()) { *dst = core::ffi::c_char::try_from(*src).unwrap(); }
-                        if $reason.is_empty() { detail.reason = [0; 128]; }
-                        assert!(same_detail(&detail, &expected), "{}: {detail:?}", stringify!($f));
-                    }
-                }
+                    unsafe { $f($($a,)* out, detail) }
+                });
             }};
         }
         for jd in [

@@ -44,9 +44,14 @@ mod tests {
             standard_altitude: a[6],
         };
         let mark = f64::from_bits(0x7ff8_1234_5678_9abc);
-        let mut scalar = mark;
         let ctx = (&raw mut state).cast();
         macro_rules! invoke {
+            (scalar => $f:ident($($arg:expr),*)) => {{
+                let mut out = mark;
+                // SAFETY: output and detail are separate writable locals.
+                let code = unsafe { $f($($arg,)* &raw mut out, &raw mut detail) };
+                (code, vec![out.to_bits()], detail)
+            }};
             ($ty:ident { $($field:ident),+ } => $f:ident($($arg:expr),*)) => {{
                 let mut out = $ty { $($field: mark),+ };
                 // SAFETY: output and detail are separate writable locals.
@@ -72,27 +77,10 @@ mod tests {
                 invoke! { rm_sky_rise_transit_set(a[0], a[1], a[2], a[3], Some(body), ctx) }
             }
             "angular_separation" => {
-                // SAFETY: output and detail are separate writable locals.
-                let code = unsafe {
-                    rm_sky_angular_separation(
-                        a[0],
-                        a[1],
-                        a[2],
-                        a[3],
-                        &raw mut scalar,
-                        &raw mut detail,
-                    )
-                };
-                (code, vec![scalar.to_bits()], detail)
+                invoke! { scalar => rm_sky_angular_separation(a[0], a[1], a[2], a[3]) }
             }
             "julian_day" => {
-                let year = a[0].to_string().parse::<i32>().unwrap();
-                let month = a[1].to_string().parse::<u32>().unwrap();
-                // SAFETY: output and detail are separate writable locals.
-                let code = unsafe {
-                    rm_sky_julian_day(year, month, a[2], &raw mut scalar, &raw mut detail)
-                };
-                (code, vec![scalar.to_bits()], detail)
+                invoke! { scalar => rm_sky_julian_day(a[0].to_string().parse().unwrap(), a[1].to_string().parse().unwrap(), a[2]) }
             }
             _ => panic!("unexpected function {}", row.function),
         }
@@ -154,14 +142,9 @@ mod tests {
                                 "thread {thread} round {round} row {i}: {:?}",
                                 rows[i]
                             );
-                            assert_eq!(
-                                got.2.expected_value.to_bits(),
-                                expected[i].2.expected_value.to_bits()
-                            );
-                            assert_eq!(
-                                got.2.found_value.to_bits(),
-                                expected[i].2.found_value.to_bits()
-                            );
+                            let (d, e) = (&got.2, &expected[i].2);
+                            assert_eq!(d.expected_value.to_bits(), e.expected_value.to_bits());
+                            assert_eq!(d.found_value.to_bits(), e.found_value.to_bits());
                         }
                     }
                 });
