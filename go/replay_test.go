@@ -86,7 +86,7 @@ func errorMatches(err error, want string) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-// checkValue applies O: |y-o|<=tol and X: |y-x|<=tol+|x-o|, without widening bounds.
+// replayEvents applies O: |y-o|<=tol and X: |y-x|<=tol+|x-o|, without widening bounds.
 func replayEvents(table *fixture.Table, function string, f replayCall) (report, []string) {
 	var r report
 	var failures []string
@@ -134,10 +134,7 @@ func replayEvents(table *fixture.Table, function string, f replayCall) (report, 
 
 func replay(t *testing.T, path, function string, f replayCall) report {
 	t.Helper()
-	table, err := fixture.Read(path)
-	if err != nil {
-		t.Fatal(err)
-	}
+	table := must(fixture.Read(path))
 	r, failures := replayEvents(table, function, f)
 	finish(t, failures)
 	t.Logf("%s %s: %+v", path, function, r)
