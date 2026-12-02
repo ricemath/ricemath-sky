@@ -49,7 +49,7 @@ Adjustments to the plan row and the seed brief (2026-12-01; the owner may want t
 Later, not in 0.1: planets (VSOP87), eclipses, transits, apsides, equinoxes and solstices, constellation
 lookup, a higher-accuracy solar series, the full lunar theory, topocentric events with refraction models of
 the caller, a comparison with Astronomy Engine or another independent package, wasm calculators, the
-Python package, a C ABI and other languages, the platform matrix (owner decision 2026-11-28).
+Python package, other languages, the platform matrix (owner decision 2026-11-28).
 
 ## Design points
 
@@ -119,6 +119,7 @@ the method used. The owner then decides on a new generator run.
 | MOON-PHASES | `phases`: `moon_illumination`, `next_moon_quarter` | Sun, Moon, illumination rows |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 27 functions, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six
 rows without a dependency run in parallel without a shared file.
