@@ -414,22 +414,19 @@ pub unsafe extern "C" fn rm_sky_twilight(
     out: *mut RmSkyDayEvents,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    // SAFETY: the caller supplies a null or aligned, writable output.
-    let result = unsafe {
-        call(
-            out,
-            &["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"],
-            || {
-                ricemath_sky::sun_events::twilight(
-                    jd_ut1_start,
-                    delta_t,
-                    latitude,
-                    longitude,
-                    twilight_kind(kind)?,
-                )
-            },
+    use ricemath_sky::sun_events::twilight;
+    let inputs = ["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"];
+    let search = || {
+        twilight(
+            jd_ut1_start,
+            delta_t,
+            latitude,
+            longitude,
+            twilight_kind(kind)?,
         )
     };
+    // SAFETY: the caller supplies a null or aligned, writable output.
+    let result = unsafe { call(out, &inputs, search) };
     finish(result, detail)
 }
 
@@ -455,6 +452,7 @@ pub unsafe extern "C" fn rm_sky_rise_transit_set(
     out: *mut RmSkyDayEvents,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
+    use ricemath_sky::riseset::rise_transit_set;
     let inputs = [
         "jd_ut1_start",
         "delta_t",
@@ -468,29 +466,23 @@ pub unsafe extern "C" fn rm_sky_rise_transit_set(
             name: "body",
             reason: "the pointer is null",
         })?;
-        ricemath_sky::riseset::rise_transit_set(
-            jd_ut1_start,
-            delta_t,
-            latitude,
-            longitude,
-            |jd_tt| {
-                let mut state = RmSkyBodyState {
-                    right_ascension: 0.0,
-                    declination: 0.0,
-                    standard_altitude: 0.0,
-                };
-                // SAFETY: callback accepts ctx by contract and state is aligned and writable.
-                let code = unsafe { body(ctx, jd_tt, &raw mut state) };
-                if code == 0 {
-                    Ok(ricemath_sky::BodyState::from(state))
-                } else {
-                    Err(Error::InvalidInput {
-                        name: "body",
-                        reason: "the body callback returned a nonzero code",
-                    })
-                }
-            },
-        )
+        rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, |jd_tt| {
+            let mut state = RmSkyBodyState {
+                right_ascension: 0.0,
+                declination: 0.0,
+                standard_altitude: 0.0,
+            };
+            // SAFETY: callback accepts ctx by contract and state is aligned and writable.
+            let code = unsafe { body(ctx, jd_tt, &raw mut state) };
+            if code == 0 {
+                Ok(ricemath_sky::BodyState::from(state))
+            } else {
+                Err(Error::InvalidInput {
+                    name: "body",
+                    reason: "the body callback returned a nonzero code",
+                })
+            }
+        })
     };
     let result = if !out.is_null() && body.is_none() {
         Err(Fault {
@@ -957,7 +949,7 @@ mod tests {
     }
     #[test]
     fn position_and_phase_exports_match_core() {
-        use ricemath_sky::{illumination, moon, parallax, phases, refraction, sun};
+        use ricemath_sky::{moon, phases, sun};
         for jd in [JD0, JD1] {
             chs! { rm_sky_sun_position(jd) => sun::sun_position, RmSkySunPositionValues { true_longitude, apparent_longitude, distance, right_ascension, declination } }
             chs! { rm_sky_moon_position(jd) => moon::moon_position, RmSkyMoonPositionValues { longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination } }
@@ -982,6 +974,10 @@ mod tests {
                 (0, quarter, want.jd_tt.to_bits())
             );
         }
+    }
+    #[test]
+    fn geometry_exports_match_core() {
+        use ricemath_sky::{illumination, parallax, refraction};
         chs! { rm_sky_geocentric_observer(0.9, 100.0) => parallax::geocentric_observer, RmSkyObserverPosition { rho_sin, rho_cos } }
         chs! { rm_sky_topocentric_equatorial(1.0, 0.2, 384_400.0, 0.9, 100.0, 2.0) => parallax::topocentric_equatorial, RmSkyEquatorial { right_ascension, declination } }
         chk! { rm_sky_refraction_from_apparent(0.1, 1010.0, 10.0) => refraction::refraction_from_apparent }
@@ -1148,6 +1144,9 @@ mod tests {
         sizes! { RmSkySunPositionValues => 40, RmSkyMoonPositionValues => 56, RmSkyObserverPosition => 16, RmSkyMoonIlluminationValues => 24, RmSkyMoonQuarter => 16, RmSkyBodyState => 24, RmSkyDayEvents => 40 }
         offsets! { RmSkyMoonQuarter, jd_tt => 8 }
         offsets! { RmSkyDayEvents, rise => 0, transit => 8, set => 16, has_rise => 24, has_transit => 28, has_set => 32 }
+    }
+    #[test]
+    fn quarter_and_twilight_codes() {
         codes! { RM_SKY_QUARTER_NEW => 0, RM_SKY_QUARTER_FIRST_QUARTER => 1, RM_SKY_QUARTER_FULL => 2, RM_SKY_QUARTER_LAST_QUARTER => 3 }
         codes! { RM_SKY_TWILIGHT_CIVIL => 0, RM_SKY_TWILIGHT_NAUTICAL => 1, RM_SKY_TWILIGHT_ASTRONOMICAL => 2 }
     }
