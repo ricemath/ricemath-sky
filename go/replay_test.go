@@ -19,7 +19,13 @@ type (
 	}
 )
 
-func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+func argInt[T ~int32 | ~uint32](v float64) T {
+	n := T(v)
+	return must(n, inputCheck("integer", float64(n) == v, "must be whole and in range"))
+}
+func intArg(v float64) int32   { return argInt[int32](v) }
+func uintArg(v float64) uint32 { return argInt[uint32](v) }
+func num(s string) float64     { return must(strconv.ParseFloat(s, 64)) }
 func opt(s string) *float64 {
 	if s == "-" {
 		return nil
