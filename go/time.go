@@ -16,9 +16,7 @@ func daysInMonth(year int32, month uint32) uint32 {
 	}
 	return [...]uint32{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}[month-1]
 }
-
 func floorDiv(a, b int32) int32 { return (a - (a%b+b)%b) / b }
-
 func dayNumber(year, month, day int32) int32 {
 	a := floorDiv(14-month, 12)
 	y := year + 4800 - a
@@ -38,7 +36,7 @@ func JulianDay(year int32, month uint32, day float64) (float64, error) {
 	}
 	whole := int32(math.Floor(day))
 	fraction := day - float64(whole)
-	return float64(dayNumber(year, int32(month), whole)) - 0.5 + fraction, nil
+	return float64(dayNumber(year, int32(month&math.MaxInt32), whole)) - 0.5 + fraction, nil
 }
 
 // NewCalendarDate inverts Gregorian JDN by floor division; JD and Day are days.
@@ -130,7 +128,7 @@ func DayOfYear(year int32, month, day uint32) (uint32, error) {
 	if _, e := JulianDay(year, month, float64(day)); e != nil {
 		return 0, e
 	}
-	return uint32(dayNumber(year, int32(month), int32(day)) - dayNumber(year, 1, 1) + 1), nil
+	return uint32(dayNumber(year, int32(month&math.MaxInt32), int32(day&math.MaxInt32)) - dayNumber(year, 1, 1) + 1), nil
 }
 
 // GregorianEaster returns month and day of Easter Sunday by integer Gregorian
