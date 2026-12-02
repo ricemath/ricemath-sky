@@ -325,153 +325,156 @@ mod tests {
     use ricemath_sky::{frames, time};
 
     const MARK: f64 = 123.456;
+    const JD0: f64 = 2_451_545.0;
+    const JD1: f64 = 2_460_000.5;
 
-    fn run1(f: unsafe extern "C" fn(f64, *mut f64) -> i32, a: f64) -> (i32, f64) {
-        let mut out = MARK;
-        // SAFETY: `out` is a valid local.
-        let c = unsafe { f(a, &mut out) };
-        (c, out)
+    /// Calls an export with a pointer to a local initialised to `$init`; gives (code, value).
+    macro_rules! go {
+        ($init:expr, $f:ident($($a:expr),*)) => {{
+            let mut o = $init;
+            let p = &raw mut o;
+            // SAFETY: `p` points to a live, aligned local.
+            let c = unsafe { $f($($a,)* p) };
+            (c, o)
+        }};
     }
 
-    fn same(f: unsafe extern "C" fn(f64, *mut f64) -> i32, a: f64, want: f64) {
-        let (c, v) = run1(f, a);
-        assert_eq!(c, 0);
-        assert_eq!(v.to_bits(), want.to_bits());
+    /// Calls an export with a null `out`; gives the code.
+    macro_rules! null {
+        ($f:ident($($a:expr),*)) => {{
+            // SAFETY: a null `out` is allowed and checked by the function.
+            unsafe { $f($($a,)* core::ptr::null_mut()) }
+        }};
+    }
+
+    fn same(got: (i32, f64), want: f64) {
+        assert_eq!(got.0, 0);
+        assert_eq!(got.1.to_bits(), want.to_bits());
     }
 
     #[test]
     fn scalar_exports_match_core() {
-        for jd in [2451545.0, 2460000.5] {
+        for jd in [JD0, JD1] {
             same(
-                rm_sky_mean_obliquity,
-                jd,
+                go!(MARK, rm_sky_mean_obliquity(jd)),
                 frames::mean_obliquity(jd).unwrap(),
             );
             same(
-                rm_sky_greenwich_mean_sidereal_time,
-                jd,
+                go!(MARK, rm_sky_greenwich_mean_sidereal_time(jd)),
                 frames::greenwich_mean_sidereal_time(jd).unwrap(),
             );
         }
         for y in [1990.0, 2024.5] {
-            same(rm_sky_delta_t, y, time::delta_t(y).unwrap());
+            same(go!(MARK, rm_sky_delta_t(y)), time::delta_t(y).unwrap());
         }
-        let mut out = MARK;
-        // SAFETY: valid local pointers in this test.
-        let c = unsafe { rm_sky_tt_from_ut1(2451545.0, 63.8, &mut out) };
-        assert_eq!(c, 0);
-        assert_eq!(
-            out.to_bits(),
-            time::tt_from_ut1(2451545.0, 63.8).unwrap().to_bits()
+        same(
+            go!(MARK, rm_sky_tt_from_ut1(JD0, 63.8)),
+            time::tt_from_ut1(JD0, 63.8).unwrap(),
         );
-        // SAFETY: as above.
-        let c = unsafe { rm_sky_ut1_from_tt(2451545.0, 63.8, &mut out) };
-        assert_eq!(c, 0);
-        assert_eq!(
-            out.to_bits(),
-            time::ut1_from_tt(2451545.0, 63.8).unwrap().to_bits()
+        same(
+            go!(MARK, rm_sky_ut1_from_tt(JD0, 63.8)),
+            time::ut1_from_tt(JD0, 63.8).unwrap(),
         );
-        // SAFETY: as above.
-        let c =
-            unsafe { rm_sky_greenwich_apparent_sidereal_time(2460000.5, 2460000.5008, &mut out) };
-        assert_eq!(c, 0);
-        let w = frames::greenwich_apparent_sidereal_time(2460000.5, 2460000.5008).unwrap();
-        assert_eq!(out.to_bits(), w.to_bits());
-        // SAFETY: as above.
-        let c = unsafe { rm_sky_angular_separation(0.1, 0.2, 2.0, -0.5, &mut out) };
-        assert_eq!(c, 0);
-        assert_eq!(
-            out.to_bits(),
-            frames::angular_separation(0.1, 0.2, 2.0, -0.5)
-                .unwrap()
-                .to_bits()
+        same(
+            go!(
+                MARK,
+                rm_sky_greenwich_apparent_sidereal_time(JD1, 2_460_000.500_8)
+            ),
+            frames::greenwich_apparent_sidereal_time(JD1, 2_460_000.500_8).unwrap(),
         );
-        for (y, m, d) in [(2000, 1, 1.5), (1858, 11, 17.0)] {
-            // SAFETY: as above.
-            let c = unsafe { rm_sky_julian_day(y, m, d, &mut out) };
-            assert_eq!(c, 0);
-            assert_eq!(out.to_bits(), time::julian_day(y, m, d).unwrap().to_bits());
-        }
+        same(
+            go!(MARK, rm_sky_angular_separation(0.1, 0.2, 2.0, -0.5)),
+            frames::angular_separation(0.1, 0.2, 2.0, -0.5).unwrap(),
+        );
+        same(
+            go!(MARK, rm_sky_julian_day(2000, 1, 1.5)),
+            time::julian_day(2000, 1, 1.5).unwrap(),
+        );
+        same(
+            go!(MARK, rm_sky_julian_day(1858, 11, 17.0)),
+            time::julian_day(1858, 11, 17.0).unwrap(),
+        );
     }
 
     #[test]
     fn struct_exports_match_core() {
-        for jd in [2451545.0, 2460000.5] {
-            let mut cd = RmSkyCalendarDateValues {
-                year: 0,
-                month: 0,
-                day: 0.0,
-            };
-            // SAFETY: valid local pointer.
-            assert_eq!(unsafe { rm_sky_calendar_date(jd, &mut cd) }, 0);
+        for jd in [JD0, JD1] {
+            let (c, cd) = go!(
+                RmSkyCalendarDateValues {
+                    year: 0,
+                    month: 0,
+                    day: 0.0
+                },
+                rm_sky_calendar_date(jd)
+            );
             let w = time::calendar_date(jd).unwrap();
+            assert_eq!(c, 0);
             assert_eq!(
                 (cd.year, cd.month, cd.day.to_bits()),
                 (w.year, w.month, w.day.to_bits())
             );
-            let mut n = RmSkyNutationValues {
-                longitude: 0.0,
-                obliquity: 0.0,
-            };
-            // SAFETY: valid local pointer.
-            assert_eq!(unsafe { rm_sky_nutation(jd, &mut n) }, 0);
+            let (c, n) = go!(
+                RmSkyNutationValues {
+                    longitude: 0.0,
+                    obliquity: 0.0
+                },
+                rm_sky_nutation(jd)
+            );
             let w = frames::nutation(jd).unwrap();
+            assert_eq!(c, 0);
             assert_eq!(n.longitude.to_bits(), w.longitude.to_bits());
             assert_eq!(n.obliquity.to_bits(), w.obliquity.to_bits());
         }
-        let mut e = RmSkyEquatorial {
-            right_ascension: 0.0,
-            declination: 0.0,
-        };
-        // SAFETY: valid local pointer.
-        assert_eq!(
-            unsafe { rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409, &mut e) },
-            0
+        let (c, e) = go!(
+            RmSkyEquatorial {
+                right_ascension: 0.0,
+                declination: 0.0
+            },
+            rm_sky_ecliptic_to_equatorial(1.0, 0.1, 0.409)
         );
         let w = frames::ecliptic_to_equatorial(1.0, 0.1, 0.409).unwrap();
+        assert_eq!(c, 0);
         assert_eq!(e.right_ascension.to_bits(), w.right_ascension.to_bits());
         assert_eq!(e.declination.to_bits(), w.declination.to_bits());
-        let mut h = RmSkyHorizontal {
-            azimuth: 0.0,
-            altitude: 0.0,
-        };
-        // SAFETY: valid local pointer.
-        assert_eq!(
-            unsafe { rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9, &mut h) },
-            0
+        let (c, h) = go!(
+            RmSkyHorizontal {
+                azimuth: 0.0,
+                altitude: 0.0
+            },
+            rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9)
         );
         let w = frames::equatorial_to_horizontal(0.5, 0.2, 0.9).unwrap();
+        assert_eq!(c, 0);
         assert_eq!(h.azimuth.to_bits(), w.azimuth.to_bits());
         assert_eq!(h.altitude.to_bits(), w.altitude.to_bits());
     }
 
     #[test]
     fn error_codes_and_marker() {
-        let mut out = MARK;
-        // SAFETY: valid local pointer.
-        assert_eq!(unsafe { rm_sky_julian_day(2000, 13, 1.0, &mut out) }, 513);
-        assert_eq!(out.to_bits(), MARK.to_bits());
-        let (c, v) = run1(rm_sky_mean_obliquity, f64::NAN);
-        assert_eq!((c, v.to_bits()), (257, MARK.to_bits()));
-        // SAFETY: valid local pointer.
-        assert_eq!(
-            unsafe { rm_sky_angular_separation(0.0, 2.0, 0.0, 0.0, &mut out) },
-            513
-        );
-        assert_eq!(out.to_bits(), MARK.to_bits());
+        for (c, v, want) in [
+            {
+                let (c, v) = go!(MARK, rm_sky_julian_day(2000, 13, 1.0));
+                (c, v, 513)
+            },
+            {
+                let (c, v) = go!(MARK, rm_sky_mean_obliquity(f64::NAN));
+                (c, v, 257)
+            },
+            {
+                let (c, v) = go!(MARK, rm_sky_angular_separation(0.0, 2.0, 0.0, 0.0));
+                (c, v, 513)
+            },
+        ] {
+            assert_eq!(c, want);
+            assert_eq!(v.to_bits(), MARK.to_bits());
+        }
     }
 
     #[test]
     fn null_out() {
-        // SAFETY: a null `out` is allowed and checked.
-        unsafe {
-            assert_eq!(rm_sky_mean_obliquity(0.0, core::ptr::null_mut()), 516);
-            assert_eq!(rm_sky_julian_day(2000, 1, 1.0, core::ptr::null_mut()), 1028);
-            assert_eq!(
-                rm_sky_angular_separation(0.0, 0.0, 0.0, 0.0, core::ptr::null_mut()),
-                1284
-            );
-        }
+        assert_eq!(null!(rm_sky_mean_obliquity(0.0)), 516);
+        assert_eq!(null!(rm_sky_julian_day(2000, 1, 1.0)), 1028);
+        assert_eq!(null!(rm_sky_angular_separation(0.0, 0.0, 0.0, 0.0)), 1284);
     }
 
     #[test]
@@ -490,6 +493,13 @@ mod tests {
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
     }
 
+    fn name_of(code: i32) -> &'static str {
+        let p = rm_sky_error_kind_name(code);
+        // SAFETY: the pointer is a static, 0-terminated C string.
+        let s = unsafe { CStr::from_ptr(p) };
+        s.to_str().unwrap()
+    }
+
     #[test]
     fn kinds_names_version() {
         assert_eq!(rm_sky_error_kind(513), 1);
@@ -502,45 +512,25 @@ mod tests {
             "panic",
             "unknown_error",
         ];
-        for (i, n) in names.iter().enumerate() {
-            let code = i32::try_from(i).unwrap();
-            // SAFETY: the pointer is a static C string.
-            let s = unsafe { CStr::from_ptr(rm_sky_error_kind_name(code)) };
-            assert_eq!(s.to_str().unwrap(), *n);
+        for (code, n) in (0..).zip(names) {
+            assert_eq!(name_of(code), n);
         }
-        for code in [99, 7] {
-            // SAFETY: as above.
-            let s = unsafe { CStr::from_ptr(rm_sky_error_kind_name(code)) };
-            assert_eq!(s.to_str().unwrap(), "unknown");
-        }
-        // SAFETY: the pointer is a static C string.
-        let v = unsafe { CStr::from_ptr(rm_sky_version()) };
+        assert_eq!(name_of(99), "unknown");
+        assert_eq!(name_of(7), "unknown");
+        let p = rm_sky_version();
+        // SAFETY: the pointer is a static, 0-terminated C string.
+        let v = unsafe { CStr::from_ptr(p) };
         assert_eq!(v.to_str().unwrap(), ricemath_sky::VERSION);
     }
 
     #[test]
     fn layouts() {
-        assert_eq!(
-            (
-                size_of::<RmSkyEquatorial>(),
-                offset_of!(RmSkyEquatorial, declination)
-            ),
-            (16, 8)
-        );
-        assert_eq!(
-            (
-                size_of::<RmSkyHorizontal>(),
-                offset_of!(RmSkyHorizontal, altitude)
-            ),
-            (16, 8)
-        );
-        assert_eq!(
-            (
-                size_of::<RmSkyNutationValues>(),
-                offset_of!(RmSkyNutationValues, obliquity)
-            ),
-            (16, 8)
-        );
+        assert_eq!(size_of::<RmSkyEquatorial>(), 16);
+        assert_eq!(offset_of!(RmSkyEquatorial, declination), 8);
+        assert_eq!(size_of::<RmSkyHorizontal>(), 16);
+        assert_eq!(offset_of!(RmSkyHorizontal, altitude), 8);
+        assert_eq!(size_of::<RmSkyNutationValues>(), 16);
+        assert_eq!(offset_of!(RmSkyNutationValues, obliquity), 8);
         assert_eq!(size_of::<RmSkyCalendarDateValues>(), 16);
         assert_eq!(offset_of!(RmSkyCalendarDateValues, month), 4);
         assert_eq!(offset_of!(RmSkyCalendarDateValues, day), 8);
