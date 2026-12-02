@@ -5,7 +5,6 @@ use ricemath_sky::{
     Error, angular_separation, equatorial_to_horizontal, greenwich_apparent_sidereal_time,
     moon_position, tt_from_ut1,
 };
-
 fn difference(y: f64, o: f64, cyclic: bool) -> f64 {
     if cyclic {
         (y - o + PI).rem_euclid(TAU) - PI
@@ -13,16 +12,12 @@ fn difference(y: f64, o: f64, cyclic: bool) -> f64 {
         y - o
     }
 }
-
 #[test]
 fn replay_moon_local() {
     let mut count = [0; 2];
     let mut above = 0;
-    for line in include_str!("data/moon_local.tsv")
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-    {
+    let data = include_str!("data/moon_local.tsv");
+    for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 12);
         let a: Vec<f64> = c[2..7].iter().map(|s| s.parse().unwrap()).collect();
@@ -56,7 +51,6 @@ fn replay_moon_local() {
     assert!(above > 100);
     assert_eq!(count, [2172, 2172]);
 }
-
 fn properties(a: &[f64]) -> bool {
     let [jd, dt, lat, lon, height]: [f64; 5] = a.try_into().unwrap();
     let tt = tt_from_ut1(jd, dt).unwrap();
