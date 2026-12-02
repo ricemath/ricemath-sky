@@ -80,9 +80,11 @@ static void bodies(void)
     CHECK(rm_sky_next_moon_quarter(2451545.0, &quarter, NULL) == 0);
     CHECK(quarter.quarter >= 0 && quarter.quarter <= 3 && isfinite(quarter.jd_tt));
 }
+struct body_context { rm_sky_body_state state; unsigned calls; };
 static int32_t fixed_body(void *ctx, double jd_tt, rm_sky_body_state *out)
 {
-    CHECK(isfinite(jd_tt)); *out = *(const rm_sky_body_state *)ctx; return 0;
+    struct body_context *body = ctx;
+    ++body->calls; CHECK(isfinite(jd_tt)); *out = body->state; return 0;
 }
 static int32_t failing_body(void *ctx, double jd_tt, rm_sky_body_state *out)
 {
@@ -94,7 +96,7 @@ static void event_value(double value, int32_t has)
 }
 static void events(void)
 {
-    rm_sky_day_events ev = {0}; rm_sky_body_state body = {0.0, 1.4, 0.0}; int32_t kind;
+    rm_sky_day_events ev = {0}; struct body_context body = {{0.0, 1.4, 0.0}, 0}; int32_t kind;
     CHECK(rm_sky_sun_rise_set(2460000.5, 69.0, 0.8985, 0.0, &ev, NULL) == 0);
     event_value(ev.rise, ev.has_rise); event_value(ev.transit, ev.has_transit); event_value(ev.set, ev.has_set);
     CHECK(rm_sky_moon_rise_set(2460000.5, 69.0, 0.8985, 0.0, &ev, NULL) == 0);
@@ -104,6 +106,7 @@ static void events(void)
         event_value(ev.rise, ev.has_rise); event_value(ev.transit, ev.has_transit); event_value(ev.set, ev.has_set);
     }
     CHECK(rm_sky_rise_transit_set(2460000.5, 69.0, 1.0, 0.0, fixed_body, &body, &ev, NULL) == 0);
+    CHECK(body.calls > 0);
     CHECK(ev.has_rise == 0 && ev.has_set == 0 && isnan(ev.rise) && isnan(ev.set));
     CHECK(ev.has_transit == 1 && isfinite(ev.transit));
     CHECK(rm_sky_rise_transit_set(2460000.5, 69.0, 1.0, 0.0, failing_body, NULL, &ev, NULL) == 1281);
