@@ -3,10 +3,11 @@ package sky
 import "math"
 
 // MoonIllumination holds elongation and phase angle in radians, and cos(PhaseAngle/2)^2; no error state.
-type MoonIllumination struct{ Elongation, PhaseAngle, IlluminatedFraction float64 }
-
-// Quarter is apparent longitude difference in pi/2 units; no error state.
-type Quarter int
+type (
+	MoonIllumination struct{ Elongation, PhaseAngle, IlluminatedFraction float64 }
+	// Quarter is apparent longitude difference in pi/2 units; no error state.
+	Quarter int
+)
 
 const (
 	// QuarterNew denotes equal apparent longitudes (zero radians).
@@ -100,9 +101,6 @@ const (
 // NewMoonIllumination uses atan2(R sin(psi), Delta-R cos(psi)) and cos(i/2)^2 for radians and disk fraction.
 // jdTt is TT; InvalidInputError names jd_tt for nonfinite/out-of-model dates; position/geometry errors propagate.
 func NewMoonIllumination(jdTt float64) (MoonIllumination, error) {
-	if err := checkJd("jd_tt", jdTt); err != nil {
-		return MoonIllumination{}, err
-	}
 	s, err := NewSunPosition(jdTt)
 	if err != nil {
 		return MoonIllumination{}, err
@@ -134,22 +132,16 @@ func phaseBodies(jd float64) (MoonPosition, SunPosition, error) {
 
 func longitudeDifference(jdTt float64) (float64, error) {
 	m, s, err := phaseBodies(jdTt)
-	if err != nil {
-		return 0, err
-	}
-	return wrapTau(m.ApparentLongitude - s.ApparentLongitude), nil
+	return wrapTau(m.ApparentLongitude - s.ApparentLongitude), err
 }
 
 func phaseResidual(jdTt, target float64) (float64, error) {
 	q, err := longitudeDifference(jdTt)
-	if err != nil {
-		return 0, err
-	}
 	r := wrapTau(q - target)
 	if r > math.Pi {
 		r -= 2 * math.Pi
 	}
-	return r, nil
+	return r, err
 }
 
 // phaseRoot reuses the rise/set bisection with the same midpoint arithmetic and 2^-30-day width.
@@ -164,9 +156,6 @@ func phaseRoot(a, b float64, rising bool, value func(float64) (float64, error)) 
 // NextMoonQuarter scans ten daily longitude thresholds pi/2 after TT jdTt, bisecting to 2^-30 day.
 // InvalidInputError names jd_tt for invalid dates/samples; position errors propagate; NoConvergenceError means no bracket.
 func NextMoonQuarter(jdTt float64) (MoonQuarter, error) {
-	if err := checkJd("jd_tt", jdTt); err != nil {
-		return MoonQuarter{}, err
-	}
 	q, err := longitudeDifference(jdTt)
 	if err != nil {
 		return MoonQuarter{}, err
@@ -194,15 +183,9 @@ func phaseDifference(value func(float64) (float64, error)) func(float64) (float6
 	}
 }
 
-func lunarDistance(t float64) (float64, error) {
-	m, err := NewMoonPosition(t)
-	return m.Distance, err
-}
+func lunarDistance(t float64) (float64, error) { m, err := NewMoonPosition(t); return m.Distance, err }
 
-func lunarLatitude(t float64) (float64, error) {
-	m, err := NewMoonPosition(t)
-	return m.Latitude, err
-}
+func lunarLatitude(t float64) (float64, error) { m, err := NewMoonPosition(t); return m.Latitude, err }
 
 func phaseScan(a, step float64, steps int, value func(float64) (float64, error), risingOnly bool) (float64, bool, error) {
 	ga, err := value(a)
@@ -248,9 +231,6 @@ func NextMoonNode(jdTt float64) (MoonNode, error) {
 // LunarShadowRadii returns 1.02*(lunar+solar parallax -/+ solar semidiameter) in radians at TT jdTt.
 // Solar semidiameter is 959.63/r_au arcsec; InvalidInputError names jd_tt for invalid dates; position errors propagate.
 func LunarShadowRadii(jdTt float64) (float64, float64, error) {
-	if err := checkJd("jd_tt", jdTt); err != nil {
-		return 0, 0, err
-	}
 	m, s, err := phaseBodies(jdTt)
 	if err != nil {
 		return 0, 0, err
@@ -315,19 +295,6 @@ func greatestLunar(full float64) (LunarEclipse, float64, bool, error) {
 	return LunarEclipse{kind, jd, separation, (u + radius - separation) / (2 * radius), (p + radius - separation) / (2 * radius)}, jd, (p+radius-separation)/(2*radius) > 0, nil
 }
 
-func phaseAfter(cursor float64, wanted Quarter) (float64, float64, error) {
-	for {
-		q, err := NextMoonQuarter(cursor)
-		if err != nil {
-			return 0, 0, err
-		}
-		cursor = q.JdTt + 1e-7
-		if q.Quarter == wanted {
-			return q.JdTt, cursor, nil
-		}
-	}
-}
-
 // NextLunarEclipse searches eight full Moons after TT jdTt, minimizing antisolar separation within +/-0.25 day.
 // Magnitudes use lunar diameters; InvalidInputError names jd_tt for invalid dates/samples; NoConvergenceError means no bracket/eclipse.
 func NextLunarEclipse(jdTt float64) (LunarEclipse, error) {
@@ -336,17 +303,18 @@ func NextLunarEclipse(jdTt float64) (LunarEclipse, error) {
 
 func nextEclipse[T any](jdTt float64, wanted Quarter, greatest func(float64) (T, float64, bool, error)) (T, error) {
 	var zero T
-	if err := checkJd("jd_tt", jdTt); err != nil {
-		return zero, err
-	}
 	cursor := jdTt
-	for i := 0; i < 8; i++ {
-		phase, next, err := phaseAfter(cursor, wanted)
+	for i := 0; i < 8; {
+		q, err := NextMoonQuarter(cursor)
 		if err != nil {
 			return zero, err
 		}
-		cursor = next
-		e, jd, touches, err := greatest(phase)
+		cursor = q.JdTt + 1e-7
+		if q.Quarter != wanted {
+			continue
+		}
+		i++
+		e, jd, touches, err := greatest(q.JdTt)
 		if err != nil {
 			return zero, err
 		}
