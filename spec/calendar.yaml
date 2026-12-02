@@ -1,0 +1,30 @@
+name: calendar
+module: time
+status: implemented
+row: CALENDAR-WEEKDAY-EASTER-UNIX
+functions: [day_of_week, day_of_year, gregorian_easter, jd_from_unix, unix_from_jd]
+signatures: |
+  pub fn day_of_week(jd: f64) -> Result<u32, Error>
+  pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error>
+  pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error>
+  pub fn jd_from_unix(seconds: f64) -> Result<f64, Error>
+  pub fn unix_from_jd(jd: f64) -> Result<f64, Error>
+summary: "Gregorian weekday, ordinal day, Easter Sunday and Unix seconds conversions"
+fixture: ../data/calendar.tsv day_of_week
+formula: "weekday = floor(jd + 1.5) mod 7; ordinal day = sum of preceding month lengths + day; integer Gregorian computus; JD = 2440587.5 + seconds / 86400 and its inverse"
+range_note: "calendar years -9999 ..= 9999, upper JD endpoint excluded; Easter 1583 ..= 9999; finite seconds in the corresponding half-open interval; no leap seconds or TT conversion; inputs checked in argument order"
+citations:
+  - source: "Meeus, J., Astronomical Algorithms (Gregorian computus); source text not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python exact integers and fractions; epact-based Easter independent of Rust computus; integer outputs exact, JD bound 4 eps |JD|, seconds bound scaled by 86400"
+    test: tests/calendar.rs
+  - route: X
+    what: "datetime weekday, tm_yday and fromtimestamp with UTC for years 1 ..= 9999; dateutil.easter for years 1583 ..= 4099"
+    test: tests/calendar.rs
+  - route: P
+    what: "weekday advances each day; December 31 ordinal is 365 or 366; Easter is Sunday in March 22 through April 25"
+    test: tests/calendar.rs
+types: [f64, i32, u32]
