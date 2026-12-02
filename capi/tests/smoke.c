@@ -50,6 +50,9 @@ static void positions(void) {
     CHECK(isfinite(eq.right_ascension) && isfinite(eq.declination));
     CHECK(rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9, &hz, NULL) == 0);
     CHECK(isfinite(hz.azimuth) && isfinite(hz.altitude));
+}
+static void bodies(void) {
+    rm_sky_equatorial eq = {0};
     rm_sky_sun_position_values sun = {0}; rm_sky_moon_position_values moon = {0};
     rm_sky_observer_position observer = {0}; rm_sky_moon_illumination_values light = {0};
     rm_sky_moon_quarter quarter = {0};
@@ -112,5 +115,5 @@ static void errors(void) {
     CHECK(strcmp(rm_sky_error_kind_name(99), "unknown") == 0); CHECK(rm_sky_version()[0] != '\0');
 }
 int main(void) {
-    layouts(); positions(); events(); errors(); (void)printf("%u checks\n", checks); return failed;
+    layouts(); positions(); bodies(); events(); errors(); (void)printf("%u checks\n", checks); return failed;
 }
