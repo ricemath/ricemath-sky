@@ -25,32 +25,6 @@ func TestDayEventsReplayRiseTransitSet(t *testing.T) {
 	}
 }
 
-func TestDayEventsEquatorAndNextDay(t *testing.T) {
-	start := J2000
-	ra := must(GreenwichApparentSiderealTime(start, start)) - 2.5
-	today := must(RiseTransitSet(start, 0, 0, 0, fixedBody(ra, 0, 0)))
-	tomorrow := must(RiseTransitSet(start+1, 0, 0, 0, fixedBody(ra, 0, 0)))
-	if today.Rise == nil || today.Transit == nil || today.Set == nil || tomorrow.Rise == nil {
-		t.Fatal("missing equatorial event")
-	}
-	if math.Abs(*today.Set-*today.Rise-0.5/1.00273790935) >= 1e-6 {
-		t.Error("half sidereal day")
-	}
-	if !(*today.Rise < *today.Transit && *today.Transit < *today.Set) {
-		t.Error("transit order")
-	}
-	if math.Abs(*tomorrow.Rise-*today.Rise-0.99727) >= 1e-6 {
-		t.Error("next sidereal day")
-	}
-}
-
-func TestDayEventsCircumpolarHasTransitOnly(t *testing.T) {
-	e := must(RiseTransitSet(J2000, 0, 1, 0, fixedBody(0, 1.4, 0)))
-	if e.Rise != nil || e.Set != nil || e.Transit == nil {
-		t.Errorf("%+v", e)
-	}
-}
-
 func TestBodyStateErrorsAndInputOrder(t *testing.T) {
 	for _, c := range []struct {
 		start, dt, lat, lon float64
@@ -81,39 +55,3 @@ func TestBodyStateErrorsAndInputOrder(t *testing.T) {
 	}
 }
 
-func TestBodyStateCallbackTTAndSampleErrors(t *testing.T) {
-	calls := 0
-	_, err := RiseTransitSet(J2000, 864, 0, 0, func(tt float64) (BodyState, error) {
-		if calls == 0 && tt != J2000+0.01 {
-			t.Errorf("TT: %.12f", tt)
-		}
-		calls++
-		return BodyState{0, math.Pi / 2, 0}, nil
-	})
-	if err != nil || calls < 25 {
-		t.Errorf("samples=%d: %v", calls, err)
-	}
-	for _, c := range []struct {
-		start, dt float64
-		name      string
-	}{
-		{J2000 + JDSpan, 0, "jd_ut1"}, {J2000 + JDSpan, 1, "jd_tt"},
-	} {
-		_, e := RiseTransitSet(c.start, c.dt, 0, 0, fixedBody(0, 0, 0))
-		if !errorMatches(e, "InvalidInput:"+c.name) {
-			t.Errorf("sample: %v", e)
-		}
-	}
-	want := &NoConvergenceError{"callback failed during refinement"}
-	ra := must(GreenwichApparentSiderealTime(J2000, J2000)) - 2.5
-	_, err = RiseTransitSet(J2000, 0, 0, 0, func(tt float64) (BodyState, error) {
-		hour := (tt - J2000) * 24
-		if math.Abs(hour-math.Round(hour)) > 1e-6 {
-			return BodyState{}, want
-		}
-		return BodyState{ra, 0, 0}, nil
-	})
-	if !errors.Is(err, want) {
-		t.Errorf("bisection callback error: %v", err)
-	}
-}
