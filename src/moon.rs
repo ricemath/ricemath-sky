@@ -413,7 +413,6 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
         + 127.0 * sin_deg(mean - lunar)
         - 115.0 * sin_deg(mean + lunar)
 }
-
 /// The Moon's apparent topocentric right ascension and declination, radians.
 /// # Usage
 /// Supply UT1, `TT - UT1` in seconds, geodetic latitude (north positive) and longitude
@@ -455,7 +454,6 @@ pub fn moon_topocentric(
         lst,
     )
 }
-
 /// The Moon's topocentric azimuth (north through east) and altitude, radians.
 /// # Usage
 /// Inputs and units follow [`moon_topocentric`].
