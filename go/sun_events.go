@@ -17,16 +17,10 @@ const (
 
 // String returns the depression's name, or "unknown" for an invalid kind; it has no errors.
 func (kind Twilight) String() string {
-	switch kind {
-	case TwilightCivil:
-		return "civil"
-	case TwilightNautical:
-		return "nautical"
-	case TwilightAstronomical:
-		return "astronomical"
-	default:
+	if kind < TwilightCivil || kind > TwilightAstronomical {
 		return "unknown"
 	}
+	return [...]string{"civil", "nautical", "astronomical"}[kind]
 }
 
 func sunBody(jdTt, standardAltitude float64) (BodyState, error) {
