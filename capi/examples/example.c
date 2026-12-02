@@ -7,7 +7,9 @@ static void event(const char *name, int32_t present, double jd) {
 }
 
 int main(void) {
-    double jd = 0.0, delta = 0.0, tt = 0.0;
+    double jd = 0.0;
+    double delta = 0.0;
+    double tt = 0.0;
     const double latitude = 51.48 * (3.141592653589793 / 180.0);
     rm_sky_sun_position_values sun = {0};
     rm_sky_day_events events = {0};
@@ -37,6 +39,6 @@ int main(void) {
     code = rm_sky_julian_day(2024, 13, 1.0, &jd, &detail);
     (void)printf("error %d %d %s %d %s\n", (int)code,
                  (int)rm_sky_error_kind(code), rm_sky_error_kind_name(code),
-                 (int)(code / 256 - 1), detail.field);
+                 (int)code / 256 - 1, detail.field);
     return 0;
 }
