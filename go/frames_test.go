@@ -133,13 +133,6 @@ func TestObliquityRate(t *testing.T) {
 	near(t, (a-b)*206264.806, 46.815, .01, "")
 }
 
-func must[T any](v T, err error) T {
-	if err != nil {
-		panic(err)
-	}
-	return v
-}
-
 func TestPrecessionRoundTripAndIdentity(t *testing.T) {
 	epochs := []float64{2122820, 2415020, J2000, 2488070, 2780270}
 	for _, a := range [][2]float64{{1, .5}, {3, -.3}, {5.5, 1}, {0, 0}} {

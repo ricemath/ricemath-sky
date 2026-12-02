@@ -36,19 +36,11 @@ func opt(s string) *float64 {
 }
 
 func intArg(v float64) int32 {
-	n, err := strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return int32(n)
+	return int32(must(strconv.ParseInt(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
 }
 
 func uintArg(v float64) uint32 {
-	n, err := strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return uint32(n)
+	return uint32(must(strconv.ParseUint(strconv.FormatFloat(v, 'f', -1, 64), 10, 32)))
 }
 
 func pick(v string, fields map[string]float64) float64 {
@@ -85,10 +77,8 @@ func args(table *fixture.Table, row []string) []float64 {
 	var a []float64
 	for i := 1; i <= 7; i++ {
 		c := table.Col(fmt.Sprintf("a%d", i))
-		if c >= 0 {
-			if v := opt(row[c]); v != nil {
-				a = append(a, *v)
-			}
+		if c >= 0 && row[c] != "-" {
+			a = append(a, num(row[c]))
 		}
 	}
 	return a
@@ -244,7 +234,7 @@ func TestReplayGuard(t *testing.T) {
 		r, failures := replayEvents(table, "mean_obliquity", replay1(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
 		capture := &failureCapture{}
 		finish(capture, failures)
-		if r.rows != 32 || len(failures) != 28 || capture.calls != 1 || !strings.HasPrefix(capture.message, "failed rows") {
+		if r.rows != rowCounts(table)["mean_obliquity"] || len(failures) != 28 || capture.calls != 1 || !strings.HasPrefix(capture.message, "failed rows") {
 			t.Fatalf("mutation not detected: %+v %s", r, capture.message)
 		}
 	}
@@ -276,4 +266,19 @@ func TestReplayGuard(t *testing.T) {
 			t.Errorf("guard %+v: %v", c, failures)
 		}
 	}
+}
+
+func rowCounts(table *fixture.Table) map[string]int {
+	counts := make(map[string]int)
+	for _, row := range table.Rows {
+		counts[row[table.Col("function")]]++
+	}
+	return counts
+}
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
 }
