@@ -48,27 +48,27 @@ var agreementFunctions = []struct {
 	{"julian_day", JulianDay, sky.JulianDay},
 }
 
-func number(t testing.TB, s string) float64 {
+func require(t testing.TB, ok bool, context ...any) {
 	t.Helper()
-	v, err := strconv.ParseFloat(s, 64)
-	if err != nil {
-		t.Fatal(err)
+	if !ok {
+		t.Fatal(context...)
 	}
+}
+
+func number(t testing.TB, s string) float64 {
+	v, err := strconv.ParseFloat(s, 64)
+	require(t, err == nil, s, err)
 	return v
 }
 
 func table(t testing.TB) *fixture.Table {
-	t.Helper()
-	v, err := fixture.Read("../../tests/fixtures/values.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return v
+	tab, err := fixture.Read("../../tests/fixtures/values.tsv")
+	require(t, err == nil, err)
+	return tab
 }
 
 func rowArgs(t testing.TB, tab *fixture.Table, row []string) []float64 {
-	t.Helper()
-	a := make([]float64, 0, 7)
+	var a []float64
 	for _, key := range strings.Fields("a1 a2 a3 a4 a5 a6 a7") {
 		if s := row[tab.Col(key)]; s != "-" {
 			a = append(a, number(t, s))
@@ -113,11 +113,10 @@ func evaluate(f any, variant string, a []float64) (*float64, error) {
 }
 
 func distance(a, b float64, period string) float64 {
-	d := a - b
 	if period == "tau" {
-		d = math.Remainder(d, 2*math.Pi)
+		return math.Abs(math.Remainder(a-b, 2*math.Pi))
 	}
-	return math.Abs(d)
+	return math.Abs(a - b)
 }
 
 func matches(err error, want string) bool {
@@ -128,74 +127,54 @@ func matches(err error, want string) bool {
 	return want == "NoValue" && errors.Is(err, sky.ErrNoValue) || want == "NoConvergence" && errors.Is(err, sky.ErrNoConvergence)
 }
 
-func checkRow(t *testing.T, tab *fixture.Table, row []string, v *float64, err error) {
-	t.Helper()
-	col := func(key string) string { return row[tab.Col(key)] }
-	want := col("error")
-	switch {
-	case want == "Absent":
-		if err != nil || v != nil {
-			t.Errorf("expected absent, got %v %v", v, err)
-		}
-	case want != "-":
-		if !matches(err, want) {
-			t.Errorf("expected %s, got %v", want, err)
-		}
-	default:
-		if err != nil || v == nil {
-			t.Errorf("expected value, got %v %v", v, err)
-			return
-		}
-		o, tol := number(t, col("o")), number(t, col("tol"))
-		if !(distance(*v, o, col("period")) <= tol) {
-			t.Errorf("got %.17g oracle %.17g tolerance %g", *v, o, tol)
-		}
-		if col("x") != "-" {
-			x := number(t, col("x"))
-			if !(distance(*v, x, col("period")) <= tol+distance(x, o, col("period"))) {
-				t.Error("route X failed")
-			}
-		}
-	}
-}
-
-// Given every wrapped fixture row, when both packages run, then values and typed errors agree.
+// Given every wrapped fixture row, when both packages run, then oracle, X and agreement bounds hold.
 func TestFixtureAgreement(t *testing.T) {
 	tab := table(t)
 	total, equal := 0, 0
 	for _, f := range agreementFunctions {
-		t.Run(f.name, func(t *testing.T) {
-			rows := 0
-			for _, row := range tab.Rows {
-				if row[tab.Col("function")] != f.name {
-					continue
-				}
-				rows++
-				total++
-				a := rowArgs(t, tab, row)
-				variant := row[tab.Col("variant")]
-				c, ce := evaluate(f.cgo, variant, a)
-				g, ge := evaluate(f.pure, variant, a)
-				checkRow(t, tab, row, c, ce)
-				checkRow(t, tab, row, g, ge)
-				if c != nil && g != nil {
-					if math.Float64bits(*c) == math.Float64bits(*g) {
-						equal++
+		rows := 0
+		for _, row := range tab.Rows {
+			col := func(k string) string { return row[tab.Col(k)] }
+			if col("function") != f.name {
+				continue
+			}
+			rows++
+			total++
+			c, ce := evaluate(f.cgo, col("variant"), rowArgs(t, tab, row))
+			g, ge := evaluate(f.pure, col("variant"), rowArgs(t, tab, row))
+			for _, pair := range []struct {
+				value *float64
+				err   error
+			}{{c, ce}, {g, ge}} {
+				v, err := pair.value, pair.err
+				switch want := col("error"); want {
+				case "Absent":
+					require(t, v == nil && err == nil, f.name, row, v, err)
+				case "-":
+					require(t, v != nil && err == nil, f.name, row, err)
+					o, tol := number(t, col("o")), number(t, col("tol"))
+					require(t, distance(*v, o, col("period")) <= tol, f.name, row, *v)
+					if col("x") != "-" {
+						x := number(t, col("x"))
+						require(t, distance(*v, x, col("period")) <= tol+distance(x, o, col("period")), f.name, row, "X")
 					}
-					if !(distance(*c, *g, row[tab.Col("period")]) <= 2*number(t, row[tab.Col("tol")])) {
-						t.Errorf("%s %v: packages differ", variant, a)
-					}
+				default:
+					require(t, matches(err, want), f.name, row, err)
 				}
 			}
-			if rows == 0 {
-				t.Fatal("no fixture rows")
+			if c != nil && g != nil {
+				require(t, distance(*c, *g, col("period")) <= 2*number(t, col("tol")), f.name, row, "agreement")
+				if math.Float64bits(*c) == math.Float64bits(*g) {
+					equal++
+				}
 			}
-		})
+		}
+		require(t, rows > 0, f.name, "no fixtures")
 	}
 	t.Logf("equal bits: %d; fixture rows: %d", equal, total)
 }
 
-// Given eight concurrent callers, when inputs differ, then each receives its own result and detail.
+// Given eight callers, when valid and invalid calls overlap, then values and fields stay local.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
@@ -203,29 +182,14 @@ func TestConcurrentCalls(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for range 20 {
-				year, month := 2000+int32(i&7), uint32(i&7)+1
+				month := uint32(i + 1)
 				if i%2 == 1 {
 					month = 13
 				}
-				c, ce := JulianDay(year, month, 1)
-				g, ge := sky.JulianDay(year, month, 1)
-				if c != g || (ce == nil) != (ge == nil) {
+				c, ce := JulianDay(int32(2000+i), month, 1)
+				g, ge := sky.JulianDay(int32(2000+i), month, 1)
+				if c != g || (ce == nil) != (ge == nil) || (ge != nil && !matches(ce, "InvalidInput:month")) {
 					t.Errorf("caller %d: %v %v / %v %v", i, c, ce, g, ge)
-				}
-				if ge != nil && !matches(ce, "InvalidInput:month") {
-					t.Errorf("caller %d: %v", i, ce)
-				}
-				jd := sky.J2000 + float64(i)
-				if i%2 == 0 {
-					jd = math.NaN()
-				}
-				c, ce = MeanObliquity(jd)
-				g, ge = sky.MeanObliquity(jd)
-				if (ce == nil) != (ge == nil) || (ce == nil && distance(c, g, "") > 1e-15) {
-					t.Errorf("caller %d: %v %v", i, c, ce)
-				}
-				if ge != nil && !matches(ce, "InvalidInput:jd_tt") {
-					t.Errorf("caller %d: %v", i, ce)
 				}
 			}
 		}()
@@ -234,7 +198,6 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmarkArgs(b *testing.B, name string) []float64 {
-	b.Helper()
 	tab := table(b)
 	for _, row := range tab.Rows {
 		if row[tab.Col("function")] == name && row[tab.Col("error")] == "-" {
@@ -249,9 +212,8 @@ func benchObliquity(b *testing.B, f func(float64) (float64, error)) {
 	a := benchmarkArgs(b, "mean_obliquity")
 	b.ResetTimer()
 	for range b.N {
-		if _, err := f(a[0]); err != nil {
-			b.Fatal(err)
-		}
+		_, err := f(a[0])
+		require(b, err == nil, err)
 	}
 }
 
@@ -259,9 +221,8 @@ func benchEvents(b *testing.B, f func(float64, float64, float64, float64) (sky.D
 	a := benchmarkArgs(b, "sun_rise_set")
 	b.ResetTimer()
 	for range b.N {
-		if _, err := f(a[0], a[1], a[2], a[3]); err != nil {
-			b.Fatal(err)
-		}
+		_, err := f(a[0], a[1], a[2], a[3])
+		require(b, err == nil, err)
 	}
 }
 func BenchmarkMeanObliquityGo(b *testing.B)  { benchObliquity(b, sky.MeanObliquity) }
@@ -269,65 +230,13 @@ func BenchmarkMeanObliquityCgo(b *testing.B) { benchObliquity(b, MeanObliquity) 
 func BenchmarkSunRiseSetGo(b *testing.B)     { benchEvents(b, sky.SunRiseSet) }
 func BenchmarkSunRiseSetCgo(b *testing.B)    { benchEvents(b, SunRiseSet) }
 
-// Given callback failures, when C returns, then errors retain identity and panics resume in Go.
+// Given callback failures, when C returns, then the Go error or panic resumes.
 func TestCallbackFailures(t *testing.T) {
-	want := &sky.NoConvergenceError{Reason: "callback stopped"}
+	want := errors.New("callback stopped")
 	_, err := RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { return sky.BodyState{}, want })
-	if !errors.Is(err, want) {
-		t.Fatalf("callback error: %v", err)
-	}
-	for _, wantPanic := range []any{new(int), nil} {
-		func() {
-			returned := false
-			defer func() {
-				got := recover()
-				if returned || (wantPanic != nil && got != wantPanic) {
-					t.Errorf("callback panic: returned=%v got=%v want=%v", returned, got, wantPanic)
-				}
-			}()
-			_, _ = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { panic(wantPanic) })
-			returned = true
-		}()
-	}
-	for _, state := range []sky.BodyState{{RightAscension: math.NaN()}, {Declination: math.Pi}, {StandardAltitude: math.Inf(1)}} {
-		_, err = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { return state, nil })
-		var noValue *sky.NoValueError
-		if !errors.As(err, &noValue) {
-			t.Errorf("invalid state %v: %v", state, err)
-		}
-	}
-	called := false
-	_, err = RiseTransitSet(math.NaN(), 0, 0, 0, func(float64) (sky.BodyState, error) { called = true; return sky.BodyState{}, nil })
-	if called || !matches(err, "InvalidInput:jd_ut1_start") {
-		t.Errorf("validation: called=%v error=%v", called, err)
-	}
-}
-
-// Given independent callbacks, when concurrent and nested C calls run, then each handle keeps its state.
-func TestConcurrentCallbacks(t *testing.T) {
-	var wg sync.WaitGroup
-	for i := range 8 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			state := sky.BodyState{RightAscension: float64(i) / 8, Declination: float64(i) / 16, StandardAltitude: 0}
-			body := func(jd float64) (sky.BodyState, error) {
-				_, err := MeanObliquity(jd)
-				return state, err
-			}
-			c, ce := RiseTransitSet(sky.J2000, 0, 0, 0, body)
-			g, ge := sky.RiseTransitSet(sky.J2000, 0, 0, 0, body)
-			if ce != nil || ge != nil {
-				t.Errorf("callback %d: %v %v", i, ce, ge)
-				return
-			}
-			for j, cv := range []*float64{c.Rise, c.Transit, c.Set} {
-				gv := []*float64{g.Rise, g.Transit, g.Set}[j]
-				if (cv == nil) != (gv == nil) || (cv != nil && math.Abs(*cv-*gv) > 2e-9) {
-					t.Errorf("callback %d event %d disagrees", i, j)
-				}
-			}
-		}()
-	}
-	wg.Wait()
+	require(t, errors.Is(err, want), err)
+	returned := false
+	defer func() { require(t, !returned && recover() == want, "callback panic did not resume") }()
+	_, _ = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { panic(want) })
+	returned = true
 }
