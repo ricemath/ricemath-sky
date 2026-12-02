@@ -366,14 +366,21 @@ pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error> {
     let sun = sun_position(jd_tt)?;
     let parallax = moon.parallax + libm::asin(6378.14 / (sun.distance * ASTRONOMICAL_UNIT_KM));
     let semidiameter = 959.63 * PI / (180.0 * 3600.0 * sun.distance);
-    Ok((1.02 * (parallax - semidiameter), 1.02 * (parallax + semidiameter)))
+    Ok((
+        1.02 * (parallax - semidiameter),
+        1.02 * (parallax + semidiameter),
+    ))
 }
 
 fn shadow_separation(jd_tt: f64) -> Result<f64, Error> {
     let moon = moon_position(jd_tt)?;
     let sun = sun_position(jd_tt)?;
-    angular_separation(moon.apparent_longitude, moon.latitude,
-        wrap_tau(sun.apparent_longitude + PI), 0.0)
+    angular_separation(
+        moon.apparent_longitude,
+        moon.latitude,
+        wrap_tau(sun.apparent_longitude + PI),
+        0.0,
+    )
 }
 
 fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
@@ -382,22 +389,36 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
     };
     let (mut a, mut b) = (full - 0.25, full + 0.25);
     if difference(a)? >= 0.0 || difference(b)? <= 0.0 {
-        return Err(Error::NoConvergence { reason: "no shadow minimum bracketed near full Moon" });
+        return Err(Error::NoConvergence {
+            reason: "no shadow minimum bracketed near full Moon",
+        });
     }
     while b - a > 1.0 / 1_073_741_824.0 {
         let mid = a.midpoint(b);
-        if difference(mid)? < 0.0 { a = mid; } else { b = mid; }
+        if difference(mid)? < 0.0 {
+            a = mid;
+        } else {
+            b = mid;
+        }
     }
     let jd_tt = a.midpoint(b);
     let separation = shadow_separation(jd_tt)?;
     let (umbra, penumbra) = lunar_shadow_radii(jd_tt)?;
     let radius = libm::asin(1737.4 / moon_position(jd_tt)?.distance);
-    let kind = if separation <= umbra - radius { LunarEclipseKind::Total }
-        else if separation < umbra + radius { LunarEclipseKind::Partial }
-        else { LunarEclipseKind::Penumbral };
-    Ok(LunarEclipse { kind, jd_tt, separation,
+    let kind = if separation <= umbra - radius {
+        LunarEclipseKind::Total
+    } else if separation < umbra + radius {
+        LunarEclipseKind::Partial
+    } else {
+        LunarEclipseKind::Penumbral
+    };
+    Ok(LunarEclipse {
+        kind,
+        jd_tt,
+        separation,
         umbral_magnitude: (umbra + radius - separation) / (2.0 * radius),
-        penumbral_magnitude: (penumbra + radius - separation) / (2.0 * radius) })
+        penumbral_magnitude: (penumbra + radius - separation) / (2.0 * radius),
+    })
 }
 
 /// Finds the next lunar eclipse among at most eight subsequent full Moons.
@@ -426,12 +447,16 @@ pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
         let full = loop {
             let q = next_moon_quarter(cursor)?;
             cursor = q.jd_tt + 1e-7;
-            if q.quarter == Quarter::Full { break q.jd_tt; }
+            if q.quarter == Quarter::Full {
+                break q.jd_tt;
+            }
         };
         let eclipse = greatest_eclipse(full)?;
         if eclipse.jd_tt > jd_tt && eclipse.penumbral_magnitude > 0.0 {
             return Ok(eclipse);
         }
     }
-    Err(Error::NoConvergence { reason: "no lunar eclipse among eight full Moons" })
+    Err(Error::NoConvergence {
+        reason: "no lunar eclipse among eight full Moons",
+    })
 }

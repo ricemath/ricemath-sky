@@ -1,0 +1,22 @@
+name: lunar_eclipse
+module: phases
+status: implemented
+row: LUNAR-ECLIPSES
+functions: [lunar_shadow_radii, next_lunar_eclipse]
+signatures: "pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error>; pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error>"
+summary: "angular shadow radii and greatest lunar eclipse among eight full Moons"
+fixture: ../data/lunar_eclipse.tsv next_lunar_eclipse
+formula: "1.02 (p_m+p_s +/- s_s); minimize antisolar separation within full +/- 0.25 day using differences at h=2^-7, bisection to 2^-30 day; magnitude (shadow+disk-separation)/(2 disk)"
+range_note: "finite TT Julian days within 365250 days of J2000.0, including search samples; InvalidInput jd_tt otherwise; no eclipse gives NoConvergence"
+citations:
+  - source: "Chauvenet shadow enlargement; crate Sun and Moon model"
+    locator: missing
+    read: none
+validation:
+  - route: O # "40 digits; 30 starts, ten radii dates, invalid inputs; replay_lunar_eclipse"
+    test: tests/lunar_eclipse.rs
+  - route: X # "numpy float64 mirror; replay_lunar_eclipse"
+    test: tests/lunar_eclipse.rs
+  - route: P # "latitude, magnitude order, classification and lunation spacing; lunar_eclipse_geometry_and_sequence"
+    test: tests/lunar_eclipse.rs
+types: [f64]
