@@ -416,12 +416,12 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
 
 /// The Moon's apparent topocentric right ascension and declination, radians.
 /// # Usage
-/// Supply UT1, `TT - UT1` in seconds, north-positive geodetic latitude,
-/// east-positive longitude in radians, and height above the ellipsoid in metres.
-/// Right ascension is in `[0, 2 pi)`. No refraction.
+/// Supply UT1, `TT - UT1` in seconds, geodetic latitude (north positive) and longitude
+/// (east positive) in radians, and ellipsoid height in metres. RA is in `[0, 2 pi)`.
+/// No refraction.
 /// # Errors
-/// [`Error::InvalidInput`] in argument order: `jd_ut1` outside 365250 days
-/// of J2000 or non-finite; `delta_t` non-finite or magnitude above 1e6 seconds;
+/// [`Error::InvalidInput`] in order: `jd_ut1` non-finite or outside J2000 +/-365250 days;
+/// `delta_t` non-finite or magnitude above 1e6 seconds;
 /// `latitude` outside `[-pi/2, pi/2]` or non-finite; `longitude` non-finite;
 /// `height_m` non-finite or outside `[-10000, 100000]`; then converted `jd_tt`.
 /// # Examples
