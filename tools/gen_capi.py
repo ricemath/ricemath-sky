@@ -121,11 +121,13 @@ def translate(item: str, types: set[str]) -> tuple[str, str]:
 def validate(source: str, matches: list[re.Match[str]]) -> None:
     """Reject unmapped items and changes to the export macro contract."""
     starts = {m.start() for m in matches}
-    candidate = r'^pub const RM_SKY_|^export!|^pub struct RmSky|^c_struct!|^pub type |^pub .*extern '
+    candidate = (r"^pub const RM_SKY_|^export!|^pub struct RmSky|^c_struct!"
+                 r"|^pub type |^pub .*extern ")
     for item in re.finditer(candidate, source, re.MULTILINE):
         if item.start() not in starts:
             number = source.count("\n", 0, item.start()) + 1
-            msg = f"capi/src/lib.rs:{number}: unsupported item: {source[item.start():].splitlines()[0]}"
+            line = source[item.start():].splitlines()[0]
+            msg = f"capi/src/lib.rs:{number}: unsupported item: {line}"
             raise ValueError(msg)
     template = re.search(r'pub unsafe extern "C" fn \$name\((.*?)\) -> i32', source)
     expected = "$(" + "$arg: f64),*, out: *mut $out, detail: *mut RmSkyErrorDetail"
@@ -133,6 +135,11 @@ def validate(source: str, matches: list[re.Match[str]]) -> None:
         number = source.count("\n", 0, template.start()) + 1 if template else 1
         msg = f"capi/src/lib.rs:{number}: unsupported export macro or missing last argument detail"
         raise ValueError(msg)
+
+
+def reject(message: str) -> None:
+    """Reject an ambiguous boundary name."""
+    raise ValueError(message)
 
 
 def generate(source: str) -> str:
@@ -158,7 +165,7 @@ def generate(source: str) -> str:
                 name = re.search(r"(rm_sky_\w+)\(", line)[1]
                 if name in functions or name in {c_name(t) for t in types}:
                     msg = f"duplicate function or typedef collision: {name}"
-                    raise ValueError(msg)
+                    reject(msg)
                 functions[name] = match.start()
             if group not in {"constant", "typedef"}:
                 if group in {"sun_events", "moon_events", "riseset"}:
