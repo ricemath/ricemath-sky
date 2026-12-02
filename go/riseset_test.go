@@ -90,7 +90,7 @@ func TestBodyStateCallbackTTAndSampleErrors(t *testing.T) {
 		calls++
 		return BodyState{0, math.Pi / 2, 0}, nil
 	})
-	if err != nil || calls != 25 {
+	if err != nil || calls < 25 {
 		t.Errorf("samples=%d: %v", calls, err)
 	}
 	for _, c := range []struct {

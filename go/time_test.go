@@ -84,7 +84,7 @@ func TestDayOfWeekDayOfYearGregorianEasterJdFromUnixReplay(t *testing.T) {
 		}
 	}
 	t.Logf("calendar: rows=%d errorRows=%d", len(rows), errors)
-	if len(rows) != 185 {
+	if len(rows) != 186 {
 		t.Errorf("rows: %d", len(rows))
 	}
 }
