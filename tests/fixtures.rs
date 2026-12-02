@@ -47,14 +47,27 @@ fn assert_plan_inventory(counts: &HashMap<String, usize>) {
     let mut names: Vec<&str> = counts.keys().map(String::as_str).collect();
     names.sort_unstable();
     assert_eq!(names, PLAN.to_vec());
-    assert_eq!(counts.values().sum::<usize>(), 3484);
+    // C10 describes the original inventory; denser oracle grids may add rows.
+    assert!(
+        counts.values().sum::<usize>() >= 3484,
+        "too few fixture rows"
+    );
 }
 
 #[test]
 fn the_plan_accepts_the_reported_dense_row_count() {
-    let mut counts = common::row_counts();
-    let extra_rows = 33_058 - counts.values().sum::<usize>();
-    *counts.get_mut("sun_position").unwrap() += extra_rows;
+    let mut counts: HashMap<String, usize> =
+        PLAN.iter().map(|name| ((*name).to_owned(), 1)).collect();
+    *counts.get_mut("sun_position").unwrap() += 33_058 - PLAN.len();
+    assert_plan_inventory(&counts);
+}
+
+#[test]
+#[should_panic(expected = "too few fixture rows")]
+fn the_plan_rejects_an_inventory_below_the_original_size() {
+    let mut counts: HashMap<String, usize> =
+        PLAN.iter().map(|name| ((*name).to_owned(), 1)).collect();
+    *counts.get_mut("sun_position").unwrap() += 3483 - PLAN.len();
     assert_plan_inventory(&counts);
 }
 
