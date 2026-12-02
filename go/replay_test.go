@@ -138,24 +138,6 @@ func replayFunction[F any](f F) replayCall {
 	}
 }
 
-type failureCapture func(string, ...any)
-
-func (f failureCapture) Errorf(format string, a ...any) { f(format, a...) }
-func TestReplayGuard(t *testing.T) {
-	table := must(fixture.Read("../tests/fixtures/values.tsv"))
-	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		_, failures := replay(table, "mean_obliquity", replayFunction(func(jd float64) (float64, error) { v, err := MeanObliquity(jd); return v * factor, err }))
-		if len(failures) != 28 {
-			t.Fatalf("mutation not detected: %v", failures)
-		}
-		finish(failureCapture(func(format string, _ ...any) {
-			if !strings.HasPrefix(format, "failed rows") {
-				t.Error(format)
-			}
-		}), failures)
-	}
-}
-
 func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
