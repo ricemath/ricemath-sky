@@ -39,7 +39,9 @@ def test_rust_bits(row: str) -> None:
     if name == "julian_day":
         args[:2] = map(int, args[:2])
     result = getattr(sky, name)(*args)
-    values = astuple(result) if is_dataclass(result) and not isinstance(result, type) else (result,)
+    if isinstance(result, type):
+        pytest.fail("Function returned a class")
+    values = astuple(result) if is_dataclass(result) else (result,)
     if ",".join(struct.pack(">d", float(value)).hex() for value in values) != expected:
         pytest.fail(f"Rust bits differ: {row}")
 
