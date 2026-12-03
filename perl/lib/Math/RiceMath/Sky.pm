@@ -3,10 +3,136 @@ package Math::RiceMath::Sky;
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use Exporter 'import';
+use FFI::Platypus::Memory qw(memcpy);
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
+use Math::RiceMath::Sky::Error;
+use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
 
-our $VERSION   = '0.1.0';
-our @EXPORT_OK = ();
+our $VERSION = '0.1.0';
+
+# One line per public function: name, argument names, result ('double' or a record layout).
+my @TABLE = (
+    [ mean_obliquity                   => 'jd_tt',                     'double' ],
+    [ nutation                         => 'jd_tt',                     'Nutation' ],
+    [ ecliptic_to_equatorial           => 'longitude latitude obliquity', 'Equatorial' ],
+    [ equatorial_to_ecliptic           => 'right_ascension declination obliquity', 'Ecliptic' ],
+    [ equatorial_to_horizontal         => 'hour_angle declination latitude', 'Horizontal' ],
+    [ horizontal_to_equatorial         => 'azimuth altitude latitude', 'HourAngleDeclination' ],
+    [ parallactic_angle                => 'hour_angle declination latitude', 'double' ],
+    [ greenwich_mean_sidereal_time     => 'jd_ut1',                    'double' ],
+    [ greenwich_apparent_sidereal_time => 'jd_ut1 jd_tt',              'double' ],
+    [ angular_separation               => 'ra1 dec1 ra2 dec2',         'double' ],
+    [ precess_equatorial => 'right_ascension declination jd_tt_from jd_tt_to', 'Equatorial' ],
+    [ equatorial_to_galactic           => 'right_ascension declination', 'Galactic' ],
+    [ galactic_to_equatorial           => 'longitude latitude',        'Equatorial' ],
+    [ phase_angle                      => 'elongation sun_distance_km moon_distance_km', 'double' ],
+    [ illuminated_fraction             => 'phase_angle',               'double' ],
+    [   bright_limb_angle =>
+            'sun_right_ascension sun_declination moon_right_ascension moon_declination',
+        'double'
+    ],
+    [ geocentric_observer => 'latitude height_m', 'Observer' ],
+    [   topocentric_equatorial =>
+            'right_ascension declination distance_km latitude height_m local_sidereal_time',
+        'Equatorial'
+    ],
+    [ refraction_from_apparent => 'altitude pressure_hpa temperature_c', 'double' ],
+    [ refraction_from_true     => 'altitude pressure_hpa temperature_c', 'double' ],
+    [ rise_transit_set => 'jd_ut1_start delta_t latitude longitude body', 'DayEvents' ],
+);
+
+our @EXPORT_OK = map { $_->[0] } @TABLE;
+
+sub _error_of {
+    my ($detail) = @_;
+    my $code     = $detail->code;
+    my $kind     = $code & 255;
+    my $name     = Math::RiceMath::Sky::Error->kind_name_of($kind);
+    my $class    = 'Math::RiceMath::Sky::Error::' . join q{}, map { ucfirst } split /_/msx, $name;
+    $class = 'Math::RiceMath::Sky::Error::UnknownError' if !$class->isa('Math::RiceMath::Sky::Error');
+    my %f = (
+        status    => $code,
+        kind      => $kind,
+        kind_name => $name,
+        field     => $detail->field,
+        reason    => $detail->reason,
+        position  => $code >= 256 ? ( $code >> 8 ) - 1 : undef,
+    );
+    my $set  = $detail->set;
+    my @bits = ( [ 1, 'expected' ], [ 2, 'found' ], [ 4, 'index' ],
+        [ 8, 'expected_value' ], [ 16, 'found_value' ] );
+    for my $bit (@bits) {
+        my $method = $bit->[1];
+        $f{$method} = $detail->$method if $set & $bit->[0];
+    }
+    return ( $class, %f );
+}
+
+# A Perl code ref as the C callback: returns (ra, dec, standard_altitude). A die is kept,
+# the closure returns non-zero (the library stops with its own code), and the call throws
+# the kept exception again.
+sub _body_closure {
+    my ( $ffi, $body, $saved ) = @_;
+    croak 'body must be a code ref' if ref $body ne 'CODE';
+    return $ffi->closure(
+        sub {
+            my ( undef, $jd_tt, $out ) = @_;
+            my @state = eval { $body->($jd_tt) };
+            if ( !@state || $@ ) {
+                ${$saved} = $@ if $@;
+                return 1;
+            }
+            my $packed = pack 'd3', @state[ 0 .. 2 ];
+            my ( $ptr, $size ) = scalar_to_buffer($packed);
+            memcpy( $out, $ptr, $size );
+            return 0;
+        }
+    );
+}
+
+sub _make {
+    my ( $name, $arg_text, $result ) = @_;
+    my @names  = split /\s+/msx, $arg_text;
+    my $is_cb  = $names[-1] eq 'body';
+    my @in     = map { 'double' } grep { $_ ne 'body' } @names;
+    my @out_ty = $result eq 'double' ? 'double*' : 'rec_' . $result . q{*};
+    my $function;
+    return sub {
+        croak "$name: expected " . scalar(@names) . ' arguments' if @_ != @names;
+        my @args = @_;
+        my $ffi  = ffi();
+        $function //= $ffi->function(
+            "rm_sky_$name" => [ @in, ( $is_cb ? ( 'body_fn', 'opaque' ) : () ), @out_ty,
+                'rec_Detail*' ] => 'int'
+        );
+        my ( $saved, @cb );
+        if ($is_cb) {
+            my $body = pop @args;
+            @cb = ( _body_closure( $ffi, $body, \$saved ), undef );
+        }
+        my $detail = record_class('Detail')->new;
+        my $out    = $result eq 'double' ? 0.0 : record_class($result)->new;
+        my $code   = $function->( @args, @cb, $result eq 'double' ? \$out : $out, $detail );
+        die $saved if defined $saved;
+        Math::RiceMath::Sky::Error->throw( _throw_args($detail) ) if $code != 0;
+        return $out if $result eq 'double';
+        return { map { $_ => $out->$_ } fields_of($result) };
+    };
+}
+
+sub _throw_args {
+    my ($detail) = @_;
+    my ( $class, %f ) = _error_of($detail);
+    die $class->new(%f);
+}
+
+for my $row (@TABLE) {
+    my $code = _make( @{$row} );
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
+    *{ $row->[0] } = $code;
+}
 
 1;
 
@@ -18,13 +144,124 @@ Math::RiceMath::Sky - Perl binding of the ricemath-sky C library
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Sky ();
-    print "version $Math::RiceMath::Sky::VERSION\n";
+    use Math::RiceMath::Sky qw(mean_obliquity nutation);
+    my $eps = mean_obliquity(2451545.0);
+    my $nu  = nutation(2451545.0);    # { longitude => ..., obliquity => ... }
 
 =head1 DESCRIPTION
 
 This module binds the C library built by the C<capi/> crate with
-L<FFI::Platypus>. Later releases add the functions.
+L<FFI::Platypus>. Angles are radians; Julian days are in the scale of the
+argument name (C<jd_tt>, C<jd_ut1>). A function with a struct result returns a
+hash ref with the field names of the C struct.
+
+=head1 FUNCTIONS
+
+=head2 mean_obliquity
+
+C<mean_obliquity($jd_tt)>: mean obliquity of the ecliptic, radians.
+
+=head2 nutation
+
+C<nutation($jd_tt)>: hash ref C<longitude>, C<obliquity>.
+
+=head2 ecliptic_to_equatorial
+
+C<ecliptic_to_equatorial($longitude, $latitude, $obliquity)>: hash ref
+C<right_ascension>, C<declination>.
+
+=head2 equatorial_to_ecliptic
+
+C<equatorial_to_ecliptic($right_ascension, $declination, $obliquity)>: hash ref
+C<longitude>, C<latitude>.
+
+=head2 equatorial_to_horizontal
+
+C<equatorial_to_horizontal($hour_angle, $declination, $latitude)>: hash ref
+C<azimuth>, C<altitude>.
+
+=head2 horizontal_to_equatorial
+
+C<horizontal_to_equatorial($azimuth, $altitude, $latitude)>: hash ref
+C<hour_angle>, C<declination>.
+
+=head2 parallactic_angle
+
+C<parallactic_angle($hour_angle, $declination, $latitude)>: radians.
+
+=head2 greenwich_mean_sidereal_time
+
+C<greenwich_mean_sidereal_time($jd_ut1)>: radians.
+
+=head2 greenwich_apparent_sidereal_time
+
+C<greenwich_apparent_sidereal_time($jd_ut1, $jd_tt)>: radians.
+
+=head2 angular_separation
+
+C<angular_separation($ra1, $dec1, $ra2, $dec2)>: radians.
+
+=head2 precess_equatorial
+
+C<precess_equatorial($right_ascension, $declination, $jd_tt_from, $jd_tt_to)>:
+hash ref C<right_ascension>, C<declination>.
+
+=head2 equatorial_to_galactic
+
+C<equatorial_to_galactic($right_ascension, $declination)>: hash ref
+C<longitude>, C<latitude>.
+
+=head2 galactic_to_equatorial
+
+C<galactic_to_equatorial($longitude, $latitude)>: hash ref C<right_ascension>,
+C<declination>.
+
+=head2 phase_angle
+
+C<phase_angle($elongation, $sun_distance_km, $moon_distance_km)>: radians.
+
+=head2 illuminated_fraction
+
+C<illuminated_fraction($phase_angle)>: fraction.
+
+=head2 bright_limb_angle
+
+C<bright_limb_angle($sun_right_ascension, $sun_declination,
+$moon_right_ascension, $moon_declination)>: radians.
+
+=head2 geocentric_observer
+
+C<geocentric_observer($latitude, $height_m)>: hash ref C<rho_sin>, C<rho_cos>.
+
+=head2 topocentric_equatorial
+
+C<topocentric_equatorial($right_ascension, $declination, $distance_km,
+$latitude, $height_m, $local_sidereal_time)>: hash ref C<right_ascension>,
+C<declination>.
+
+=head2 refraction_from_apparent
+
+C<refraction_from_apparent($altitude, $pressure_hpa, $temperature_c)>: radians.
+
+=head2 refraction_from_true
+
+C<refraction_from_true($altitude, $pressure_hpa, $temperature_c)>: radians.
+
+=head2 rise_transit_set
+
+C<rise_transit_set($jd_ut1_start, $delta_t, $latitude, $longitude, $body)>:
+hash ref C<rise>, C<transit>, C<set>, C<has_rise>, C<has_transit>, C<has_set>.
+C<$body> is a code ref that gets C<$jd_tt> and returns C<(right_ascension,
+declination, standard_altitude)>. A C<die> in it is caught, stops the search and
+is thrown again unchanged after the C call.
+
+=head1 ERRORS
+
+A non-zero C status throws a subclass of L<Math::RiceMath::Sky::Error>
+(C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic>,
+C<UnknownError>) with C<status>, C<kind>, C<kind_name>, C<field>, C<reason>,
+C<position> and the numbers that C<set> marks. A missing library throws
+C<Math::RiceMath::Sky::Error::LibraryNotFound>.
 
 =head1 LICENSE
 
