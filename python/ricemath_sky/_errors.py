@@ -5,8 +5,6 @@ import ctypes as ct
 
 from ._native import LIB
 
-POSITION_UNIT = 256
-
 
 class SkyError(Exception):
     """A C error with its argument position and diagnostic detail."""
@@ -15,7 +13,7 @@ class SkyError(Exception):
         """Copy diagnostics from the caller's detail."""
         self.code, self.kind = code, LIB.rm_sky_error_kind(code)
         self.kind_name = LIB.rm_sky_error_kind_name(code).decode()
-        self.position = (code >> 8) - 1 if code >= POSITION_UNIT else -1
+        self.position = max(-1, (code >> 8) - 1)
         self.field, self.reason = detail.field.decode(), detail.reason.decode()
         super().__init__(f"{self.kind_name}: {self.field}: {self.reason}")
 
