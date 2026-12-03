@@ -1,0 +1,172 @@
+//go:build cgo
+
+package skycgo
+
+import (
+	"errors"
+	"math"
+	"reflect"
+	"strconv"
+	"strings"
+	"testing"
+
+	sky "github.com/ricemath/ricemath-sky-rust/go"
+	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+)
+
+var agreementFunctions = []any{
+	"calendar_date", NewCalendarDate, sky.NewCalendarDate, "delta_t", DeltaT, sky.DeltaT, "tt_from_ut1", TtFromUt1, sky.TtFromUt1,
+	"ut1_from_tt", Ut1FromTt, sky.Ut1FromTt, "mean_obliquity", MeanObliquity, sky.MeanObliquity, "nutation", NewNutation, sky.NewNutation,
+	"ecliptic_to_equatorial", EclipticToEquatorial, sky.EclipticToEquatorial, "equatorial_to_horizontal", EquatorialToHorizontal, sky.EquatorialToHorizontal, "greenwich_mean_sidereal_time", GreenwichMeanSiderealTime, sky.GreenwichMeanSiderealTime,
+	"greenwich_apparent_sidereal_time", GreenwichApparentSiderealTime, sky.GreenwichApparentSiderealTime, "angular_separation", AngularSeparation, sky.AngularSeparation, "sun_position", NewSunPosition, sky.NewSunPosition,
+	"moon_position", NewMoonPosition, sky.NewMoonPosition, "geocentric_observer", GeocentricObserver, sky.GeocentricObserver, "topocentric_equatorial", TopocentricEquatorial, sky.TopocentricEquatorial,
+	"refraction_from_apparent", RefractionFromApparent, sky.RefractionFromApparent, "refraction_from_true", RefractionFromTrue, sky.RefractionFromTrue, "phase_angle", PhaseAngle, sky.PhaseAngle,
+	"illuminated_fraction", IlluminatedFraction, sky.IlluminatedFraction, "bright_limb_angle", BrightLimbAngle, sky.BrightLimbAngle, "moon_illumination", NewMoonIllumination, sky.NewMoonIllumination,
+	"next_moon_quarter", NextMoonQuarter, sky.NextMoonQuarter, "sun_rise_set", SunRiseSet, sky.SunRiseSet, "moon_rise_set", MoonRiseSet, sky.MoonRiseSet,
+	"twilight", NewTwilight, sky.NewTwilight, "rise_transit_set", RiseTransitSet, sky.RiseTransitSet, "julian_day", JulianDay, sky.JulianDay,
+}
+
+func require(t testing.TB, ok bool, context ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(context...)
+	}
+}
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+func rowArgs(tab *fixture.Table, row []string) []float64 {
+	return must(fixture.Floats(strings.TrimRight(strings.Join(row[tab.Col("a1"):tab.Col("a7")+1], ","), ",-"), ","))
+}
+
+func evaluate(f any, variant string, a []float64) (float64, error) {
+	fn := reflect.ValueOf(f)
+	in := make([]reflect.Value, fn.Type().NumIn())
+	for i := range in {
+		typ := fn.Type().In(i)
+		switch {
+		case typ.Kind() == reflect.Func:
+			in[i] = reflect.ValueOf(func(float64) (sky.BodyState, error) {
+				return sky.BodyState{RightAscension: a[4], Declination: a[5], StandardAltitude: a[6]}, nil
+			})
+		case typ == reflect.TypeFor[sky.Twilight]():
+			kind, _, _ := strings.Cut(variant, "/")
+			in[i] = reflect.ValueOf(map[string]sky.Twilight{"civil": sky.TwilightCivil, "nautical": sky.TwilightNautical, "astronomical": sky.TwilightAstronomical}[kind])
+		default:
+			in[i] = reflect.ValueOf(a[i]).Convert(typ)
+		}
+	}
+	out := fn.Call(in)
+	if err, ok := out[1].Interface().(error); ok {
+		return math.NaN(), err
+	}
+	value := out[0]
+	if value.Kind() == reflect.Struct {
+		name := strings.ReplaceAll(variant[strings.LastIndex(variant, "/")+1:], "_", "")
+		value = value.FieldByNameFunc(func(field string) bool { return strings.EqualFold(field, name) })
+	}
+	if value.Kind() == reflect.Pointer {
+		if value.IsNil() {
+			return math.NaN(), nil
+		}
+		value = value.Elem()
+	}
+	return value.Convert(reflect.TypeFor[float64]()).Float(), nil
+}
+
+func distance(a, b float64, period string) float64 {
+	if period == "tau" {
+		return math.Abs(math.Remainder(a-b, 2*math.Pi))
+	}
+	return math.Abs(a - b)
+}
+
+func matches(err error, want string) bool {
+	var invalid *sky.InvalidInputError
+	if strings.HasPrefix(want, "InvalidInput:") {
+		return errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
+	}
+	return want == "NoValue" && errors.Is(err, sky.ErrNoValue) || want == "NoConvergence" && errors.Is(err, sky.ErrNoConvergence)
+}
+
+// Given eight concurrent callers and every wrapped fixture row, then values, errors and agreement bounds hold.
+func TestFixtureAgreement(t *testing.T) {
+	for range 8 {
+		t.Run("caller", func(t *testing.T) {
+			t.Parallel()
+			tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
+			total, equal := 0, 0
+			for i := 0; i < len(agreementFunctions); i += 3 {
+				name := agreementFunctions[i].(string)
+				cgoFn, pureFn := agreementFunctions[i+1], agreementFunctions[i+2]
+				rows := 0
+				for _, row := range tab.Rows {
+					col := func(k string) string { return row[tab.Col(k)] }
+					if col("function") != name {
+						continue
+					}
+					rows++
+					total++
+					c, ce := evaluate(cgoFn, col("variant"), rowArgs(tab, row))
+					g, ge := evaluate(pureFn, col("variant"), rowArgs(tab, row))
+					if want := col("error"); want != "-" {
+						require(t, (want == "Absent" && math.IsNaN(c) && math.IsNaN(g) && ce == nil && ge == nil) || (matches(ce, want) && matches(ge, want)), name, row, ce, ge)
+						continue
+					}
+					require(t, ce == nil && ge == nil, name, row, ce, ge)
+					o, tol := must(strconv.ParseFloat(col("o"), 64)), must(strconv.ParseFloat(col("tol"), 64))
+					for _, v := range []float64{c, g} {
+						require(t, distance(v, o, col("period")) <= tol, name, row, v)
+						if col("x") != "-" {
+							x := must(strconv.ParseFloat(col("x"), 64))
+							require(t, distance(v, x, col("period")) <= tol+distance(x, o, col("period")), name, row, "X")
+						}
+					}
+					require(t, distance(c, g, col("period")) <= 2*tol, name, row, "agreement")
+					if math.Float64bits(c) == math.Float64bits(g) {
+						equal++
+					}
+				}
+				require(t, rows > 0, name, "no fixtures")
+			}
+			t.Logf("equal bits: %d; fixture rows: %d", equal, total)
+		})
+	}
+}
+
+func benchmark(b *testing.B, name string, f func([]float64) error) {
+	tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
+	for _, row := range tab.Rows {
+		if row[tab.Col("function")] == name && row[tab.Col("error")] == "-" {
+			a := rowArgs(tab, row)
+			var err error
+			for b.Loop() {
+				err = f(a)
+			}
+			require(b, err == nil, err)
+			return
+		}
+	}
+	b.Fatal("no good fixture row")
+}
+
+func BenchmarkMeanObliquityGo(b *testing.B) {
+	benchmark(b, "mean_obliquity", func(a []float64) error { _, err := sky.MeanObliquity(a[0]); return err })
+}
+
+func BenchmarkMeanObliquityCgo(b *testing.B) {
+	benchmark(b, "mean_obliquity", func(a []float64) error { _, err := MeanObliquity(a[0]); return err })
+}
+
+func BenchmarkSunRiseSetGo(b *testing.B) {
+	benchmark(b, "sun_rise_set", func(a []float64) error { _, err := sky.SunRiseSet(a[0], a[1], a[2], a[3]); return err })
+}
+
+func BenchmarkSunRiseSetCgo(b *testing.B) {
+	benchmark(b, "sun_rise_set", func(a []float64) error { _, err := SunRiseSet(a[0], a[1], a[2], a[3]); return err })
+}
