@@ -3,3 +3,4 @@ Read the repository plan and provenance rules before inspecting lint configurati
 Check existing lint enforcement, add missing checks, and validate with the project gate.
 Preserve Cargo.lock and generated fixture values; record exceptions in the lint baseline.
 Initial checks pass; existing standard is largely present. Added Rust regression coverage for exact Ruff text, nested cfg_attr exceptions, marker counting, and malformed baselines before fixing the checker.
+Regression test first failed on the extra shared Ruff entries, then passed after fixes. Kept Python API exceptions in python/ruff.toml; fixed nested cfg_attr detection and invalid baseline handling. Running the full gate now.
