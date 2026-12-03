@@ -4,3 +4,4 @@ Start with focused tests, verify Python lint and tests, then run the project gat
 Keep fixtures and Cargo metadata unchanged; the launcher handles commits.
 Existing bindings and Python gate steps are present; ruff passes, initial pytest collection fails because the C library has not been built. Building it before validating behavior and strengthening error tests.
 Built the release C library and verified all 33 Python tests. Strengthened exact error-reason checks, split the C documentation example into its own test, and reduced redundant export and metadata code; running the full gate next.
+The full gate has passed fixture/spec checks, Rust lint, C lint, and JavaScript/Python tool lint so far. Resolving strict ruff export syntax while keeping public signatures and the planned stub layout.
