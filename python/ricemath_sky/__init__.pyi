@@ -4,6 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
 
+from . import _events
+
 __version__: str
 
 class SkyError(Exception):
@@ -102,17 +104,8 @@ class MoonQuarter:
     quarter: Quarter
     jd_tt: float
 
-@dataclass(frozen=True)
-class BodyState:
-    right_ascension: float
-    declination: float
-    standard_altitude: float
-
-@dataclass(frozen=True)
-class DayEvents:
-    rise: float | None
-    transit: float | None
-    set: float | None
+class BodyState(_events.BodyState): ...
+class DayEvents(_events.DayEvents): ...
 
 def sun_position(jd_tt: float) -> SunPosition: ...
 def moon_position(jd_tt: float) -> MoonPosition: ...

@@ -24,10 +24,6 @@ class MoonQuarter:
     quarter: Quarter
     jd_tt: float
 
-    def __post_init__(self) -> None:
-        """Convert the native integer to the public enum."""
-        object.__setattr__(self, "quarter", Quarter(self.quarter))
-
 
 for _output, _class in (
     ("sun_position_values", "SunPosition"),
@@ -42,7 +38,7 @@ for _output, _class in (
         namespace={"__module__": __name__},
     )
     globals()[_class] = _RESULTS[_output]
-_RESULTS["moon_quarter"] = MoonQuarter
+_RESULTS["moon_quarter"] = lambda quarter, jd_tt: MoonQuarter(Quarter(quarter), jd_tt)
 for _line in FUNCTIONS.split(";")[11:22]:
     _name, *_inputs, _, _output = _line.split()
     globals()[_name] = _bind(_name, tuple((n, "d") for n in _inputs), _output)
