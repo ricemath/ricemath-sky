@@ -15,7 +15,7 @@ __all__ = [
     "SkyError",
     "__version__",
 ]
-__all__ += _time_frames.PUBLIC
+__all__ += list(_time_frames.PUBLIC)
 globals().update(
     (name, value)
     for module in (_errors, _native, _time_frames)

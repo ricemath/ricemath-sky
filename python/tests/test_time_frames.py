@@ -56,21 +56,19 @@ def test_c_example() -> None:
         pytest.fail(f"C example differs: {actual}")
 
 
+_INTEGER_REASON = "integer outside C type range"
+_JD_REASON = "must be finite and within 365250 days of J2000.0"
+
+
 @pytest.mark.parametrize(
     ("name", "args", "code", "field", "reason"),
     [
         ("julian_day", (2024, 13, 1.0), 513, "month", "must be in 1 ..= 12"),
-        ("julian_day", (2**31, 1, 1.0), 257, "year", "integer outside C type range"),
-        ("julian_day", (-(2**31) - 1, 1, 1.0), 257, "year", "integer outside C type range"),
-        ("julian_day", (2024, -1, 1.0), 513, "month", "integer outside C type range"),
-        ("julian_day", (2024, 2**32, 1.0), 513, "month", "integer outside C type range"),
-        (
-            "mean_obliquity",
-            (math.nan,),
-            257,
-            "jd_tt",
-            "must be finite and within 365250 days of J2000.0",
-        ),
+        ("julian_day", (2**31, 1, 1.0), 257, "year", _INTEGER_REASON),
+        ("julian_day", (-(2**31) - 1, 1, 1.0), 257, "year", _INTEGER_REASON),
+        ("julian_day", (2024, -1, 1.0), 513, "month", _INTEGER_REASON),
+        ("julian_day", (2024, 2**32, 1.0), 513, "month", _INTEGER_REASON),
+        ("mean_obliquity", (math.nan,), 257, "jd_tt", _JD_REASON),
     ],
 )
 def test_error_detail(
