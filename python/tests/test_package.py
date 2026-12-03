@@ -53,14 +53,19 @@ def test_missing_library(tmp_path: Path) -> None:
 
 def test_native_metadata() -> None:
     """Retain ABI prototypes and generated function metadata for ctypes and inspection."""
-    assert _native.rm_sky_body_fn is _native.TYPES["b"]
+    if _native.rm_sky_body_fn is not _native.TYPES["b"]:
+        pytest.fail("Callback type differs from the ABI table")
     for line in _native.FUNCTIONS.split(";"):
         if line.strip():
             name, *parameters, marker, output = line.split()
             function = getattr(_native.LIB, "rm_sky_" + name)
-            assert len(function.argtypes) == len(parameters) + (2 if marker == ">" else 0)
-            assert function.restype is (_native.TYPES[output] if marker == "=" else ct.c_int32)
+            if len(function.argtypes) != len(parameters) + (2 if marker == ">" else 0):
+                pytest.fail(f"Incorrect prototype: {name}")
+            if function.restype is not (_native.TYPES[output] if marker == "=" else ct.c_int32):
+                pytest.fail(f"Incorrect return type: {name}")
             if name in sky.__all__:
                 bound = getattr(sky, name)
-                assert bound.__doc__
-                assert bound.__annotations__["return"] == bound.__signature__.return_annotation
+                if not bound.__doc__ or (
+                    bound.__annotations__["return"] != bound.__signature__.return_annotation
+                ):
+                    pytest.fail(f"Missing binding metadata: {name}")
