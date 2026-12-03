@@ -3,44 +3,26 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import FUNCTIONS, LIB, TYPES
 
-
-@dataclass(frozen=True)
-class CalendarDate:
-    """Immutable CalendarDate result in C field order."""
-
-    year: int
-    month: int
-    day: float
+CalendarDate = make_dataclass(
+    "CalendarDate", [("year", int), ("month", int), ("day", float)], frozen=True
+)
 
 
-@dataclass(frozen=True)
-class Nutation:
-    """Immutable Nutation result in C field order."""
-
-    longitude: float
-    obliquity: float
+Nutation = make_dataclass("Nutation", [("longitude", float), ("obliquity", float)], frozen=True)
 
 
-@dataclass(frozen=True)
-class Equatorial:
-    """Immutable Equatorial result in C field order."""
-
-    right_ascension: float
-    declination: float
+Equatorial = make_dataclass(
+    "Equatorial", [("right_ascension", float), ("declination", float)], frozen=True
+)
 
 
-@dataclass(frozen=True)
-class Horizontal:
-    """Immutable Horizontal result in C field order."""
-
-    azimuth: float
-    altitude: float
+Horizontal = make_dataclass("Horizontal", [("azimuth", float), ("altitude", float)], frozen=True)
 
 
 _RESULTS = {
@@ -112,7 +94,7 @@ def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Ca
     return call
 
 
-for _line in FUNCTIONS.splitlines():
+for _line in FUNCTIONS.replace(">\n", "> ").splitlines():
     if _line:
         _name, *_inputs, _, _output = _line.split()
         if _name in _PUBLIC:
