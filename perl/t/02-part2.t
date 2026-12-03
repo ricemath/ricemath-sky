@@ -51,36 +51,50 @@ my %inputs = (
 );
 
 my %bits = (
-    angular_separation => [ '3ff0000000000000', '3ff1b713e814b05c' ],
-    bright_limb_angle => [ '4013c8b5eb8e79ea', '40029f75a03b8688' ],
-    ecliptic_to_equatorial => [ '3fedebed91a97330 3fdc103b9719a96f', '400ee11e8b9d8914 bfe2f8229d3a5b80' ],
-    equatorial_to_ecliptic => [ '3fef7a1a281256e1 bfcf344735b4782b', '401026c37366da28 3f90c7c5c3865703' ],
-    equatorial_to_galactic => [ '400973869f4bfbc8 bfe41103cacb66ab', '4017934463f84275 3fdb1556425e3c4b' ],
-    equatorial_to_horizontal => [ '400ec9761ef883f5 3fe86118d63284ab', '400a749f00959240 bfe522e8f5a43e5c' ],
-    galactic_to_equatorial => [ '40142df43d759722 3fdb187d0685bf3c', '3ff7011481838c56 bfdcf52c30aeff35' ],
-    geocentric_observer => [ '3fe8f349d84fceb9 3fe3eeccb65c1a63', 'bfde82cc05824cf2 3fec1cf2b118bcfd' ],
+    angular_separation     => [ '3ff0000000000000', '3ff1b713e814b05c' ],
+    bright_limb_angle      => [ '4013c8b5eb8e79ea', '40029f75a03b8688' ],
+    ecliptic_to_equatorial =>
+        [ '3fedebed91a97330 3fdc103b9719a96f', '400ee11e8b9d8914 bfe2f8229d3a5b80' ],
+    equatorial_to_ecliptic =>
+        [ '3fef7a1a281256e1 bfcf344735b4782b', '401026c37366da28 3f90c7c5c3865703' ],
+    equatorial_to_galactic =>
+        [ '400973869f4bfbc8 bfe41103cacb66ab', '4017934463f84275 3fdb1556425e3c4b' ],
+    equatorial_to_horizontal =>
+        [ '400ec9761ef883f5 3fe86118d63284ab', '400a749f00959240 bfe522e8f5a43e5c' ],
+    galactic_to_equatorial =>
+        [ '40142df43d759722 3fdb187d0685bf3c', '3ff7011481838c56 bfdcf52c30aeff35' ],
+    geocentric_observer =>
+        [ '3fe8f349d84fceb9 3fe3eeccb65c1a63', 'bfde82cc05824cf2 3fec1cf2b118bcfd' ],
     greenwich_apparent_sidereal_time => [ '4013946059d33442', '4013a5fdff70c874' ],
-    greenwich_mean_sidereal_time => [ '40139470b64f8e0f', '3ffc310768577fc7' ],
-    horizontal_to_equatorial => [ '4012740772a1aa39 3fe781d537795250', '3ffbf78a3d988765 bfe6f510524b032f' ],
+    greenwich_mean_sidereal_time     => [ '40139470b64f8e0f', '3ffc310768577fc7' ],
+    horizontal_to_equatorial         =>
+        [ '4012740772a1aa39 3fe781d537795250', '3ffbf78a3d988765 bfe6f510524b032f' ],
     illuminated_fraction => [ '3fe8a51407da8346', '3fb9742041e9d20c' ],
-    mean_obliquity => [ '3fda2e9395ca7c40', '3fda2adba5c7e705' ],
+    mean_obliquity       => [ '3fda2e9395ca7c40', '3fda2adba5c7e705' ],
     nutation => [ 'bf11d524b5277f55 befd49e973eae230', 'bf1525f34b594af6 3ef125b7f4034b12' ],
-    parallactic_angle => [ '3fdb2b2f87177336', '3ff4569d86c9b6f8' ],
-    phase_angle => [ '40011d8c26fde90f', '3fe47b7fbcfd272d' ],
-    precess_equatorial => [ '3ff0097f2ed551f0 3fb9bbf1e535436b', '4007fb7a49b48854 bfc97a14ec7973b7' ],
+    parallactic_angle  => [ '3fdb2b2f87177336', '3ff4569d86c9b6f8' ],
+    phase_angle        => [ '40011d8c26fde90f', '3fe47b7fbcfd272d' ],
+    precess_equatorial =>
+        [ '3ff0097f2ed551f0 3fb9bbf1e535436b', '4007fb7a49b48854 bfc97a14ec7973b7' ],
     refraction_from_apparent => [ '3f4158342af3792f', '3f63d48bf41058ae' ],
-    refraction_from_true => [ '3f41a15c38106e2b', '3f63875bc9331a3f' ],
-    rise_transit_set => [ '4142c4b065592c5e 4142c4b088d4f53f 4142c4b0ac50be19', '4142b42cfcd2e4d1 4142b42c9c34686a 4142b42cbb3c7347' ],
-    topocentric_equatorial => [ '3fefb7fe8e780f3e 3fb66cc80f2f2b19', '40081bd584c6d92a bfc871857063e5b9' ],
+    refraction_from_true     => [ '3f41a15c38106e2b', '3f63875bc9331a3f' ],
+    rise_transit_set         => [
+        '4142c4b065592c5e 4142c4b088d4f53f 4142c4b0ac50be19',
+        '4142b42cfcd2e4d1 4142b42c9c34686a 4142b42cbb3c7347'
+    ],
+    topocentric_equatorial =>
+        [ '3fefb7fe8e780f3e 3fb66cc80f2f2b19', '40081bd584c6d92a bfc871857063e5b9' ],
 );
 
 for my $name ( sort keys %inputs ) {
     my $case = 0;
     for my $args ( @{ $inputs{$name} } ) {
-        my $got = Math::RiceMath::Sky->can($name)->( @{$args} );
+        my $got    = Math::RiceMath::Sky->can($name)->( @{$args} );
         my @values = $result_fields{$name} ? @{$got}{ @{ $result_fields{$name} } } : ($got);
         is( join( q{ }, map { unpack 'H*', pack 'd>', $_ } @values ),
-            $bits{$name}[$case++], "$name: exact Rust bits" );
+            $bits{$name}[ $case++ ],
+            "$name: exact Rust bits"
+        );
         if ( my $fields = $result_fields{$name} ) {
             is( [ sort keys %{$got} ], [ sort @{$fields} ], "$name: result fields" );
             ok( ( !grep { $_ != $_ } values %{$got} ), "$name: no NaN" );
@@ -113,13 +127,15 @@ is( [ map { sprintf '%.9f', $e2->{$_} } qw(right_ascension declination) ],
 my $events = Math::RiceMath::Sky::rise_transit_set( 2460000.5, 69.0, 1.0, 0.0,
     sub { return ( 0.0, 0.1, -0.01 ) } );
 is( [ sort keys %{$events} ], [qw(has_rise has_set has_transit rise set transit)], 'event fields' );
-for my $case (0 .. 1) {
-    my ($day, $lat) = $case ? (2451545.0, -0.5) : (2460000.5, 1.0);
-    my $value = Math::RiceMath::Sky::rise_transit_set($day, 69.0, $lat, 0.0,
-        sub { return (0.0, 0.1, -0.01) });
-    is( join(q{ }, map { unpack 'H*', pack 'd>', $value->{$_} } qw(rise transit set)),
-        $bits{rise_transit_set}[$case], 'rise_transit_set: exact Rust bits' );
-    is( [@{$value}{qw(has_rise has_transit has_set)}], [1,1,1], 'event flags' );
+for my $case ( 0 .. 1 ) {
+    my ( $day, $lat ) = $case ? ( 2451545.0, -0.5 ) : ( 2460000.5, 1.0 );
+    my $value = Math::RiceMath::Sky::rise_transit_set( $day, 69.0, $lat, 0.0,
+        sub { return ( 0.0, 0.1, -0.01 ) } );
+    is( join( q{ }, map { unpack 'H*', pack 'd>', $value->{$_} } qw(rise transit set) ),
+        $bits{rise_transit_set}[$case],
+        'rise_transit_set: exact Rust bits'
+    );
+    is( [ @{$value}{qw(has_rise has_transit has_set)} ], [ 1, 1, 1 ], 'event flags' );
 }
 my $false_exception = bless {}, 'FalseException';
 {
@@ -156,15 +172,65 @@ for my $case (@cases) {
     is( $error->kind_name, 'invalid_input',             "$module: kind_name" );
     is( $error->position,  $position,                   "$module: position" );
     is( $error->status,    1 + 256 * ( $position + 1 ), "$module: status" );
-    my $field = $name eq 'mean_obliquity' ? 'jd_tt'
+    my $field
+        = $name eq 'mean_obliquity'       ? 'jd_tt'
         : $name eq 'illuminated_fraction' ? 'phase_angle'
-        : $name eq 'refraction_from_true' ? 'altitude' : 'latitude';
+        : $name eq 'refraction_from_true' ? 'altitude'
+        :                                   'latitude';
     is( $error->field, $field, "$module: core field without padding" );
-    is( $error->reason, $field eq 'latitude' ? 'must be finite and within [-pi/2, pi/2]'
-        : 'must be finite', "$module: core reason without padding" );
+    is( $error->reason,
+        {   jd_tt       => 'must be finite and within 365250 days of J2000.0',
+            phase_angle => 'must be finite and in [0, pi]',
+            latitude    => 'must be finite and in [-pi/2, pi/2]',
+            altitude    => 'must be finite and in [-2 degrees, pi/2]'
+        }->{$field},
+        "$module: core reason without padding"
+    );
     is( [ map { $error->$_ } qw(expected found index expected_value found_value) ],
-        [(undef) x 5], "$module: unmarked numbers absent" );
+        [ (undef) x 5 ],
+        "$module: unmarked numbers absent"
+    );
     like( "$error", qr/invalid_input/msx, "$module: stringifies" );
+}
+
+# Loader checks do not alter the cached FFI object.
+{
+    local $ENV{RICEMATH_SKY_LIB} = File::Spec->catfile( $FindBin::Bin, 'absent-library' );
+    my $error = dies { Math::RiceMath::Sky::FFI::library_path() };
+    isa_ok( $error, ['Math::RiceMath::Sky::Error::LibraryNotFound'] );
+    like( "$error", qr/absent-library.*target.*release/msx, 'both library search places named' );
+}
+{
+    local $ENV{RICEMATH_SKY_LIB};
+    ok( -f Math::RiceMath::Sky::FFI::library_path(), 'repository fallback locates library' );
+}
+my $detail = Math::RiceMath::Sky::FFI::record_class('Detail')->new(
+    code           => 3,
+    set            => 31,
+    expected       => 4,
+    found          => 5,
+    index          => 6,
+    expected_value => 7.5,
+    found_value    => 8.5,
+    field          => q{},
+    reason         => 'iteration'
+);
+my ( $class, %error_fields ) = Math::RiceMath::Sky::_error_of($detail);
+my $numeric_error = $class->new(%error_fields);
+isa_ok( $numeric_error, ['Math::RiceMath::Sky::Error::NoConvergence'] );
+is( [ map { $numeric_error->$_ } qw(expected found index expected_value found_value) ],
+    [ 4, 5, 6, 7.5, 8.5 ],
+    'presence bits expose optional numbers'
+);
+is( $numeric_error->position, undef, 'unpositioned error' );
+for my $kind ( 1 .. 6 ) {
+    $detail->code($kind);
+    my ($error_class) = Math::RiceMath::Sky::_error_of($detail);
+    is( $error_class,
+        'Math::RiceMath::Sky::Error::'
+            . (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError))[ $kind - 1 ],
+        'each C error kind has its subclass'
+    );
 }
 
 # Every exported name has POD.
