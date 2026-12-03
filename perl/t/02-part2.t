@@ -4,8 +4,9 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use File::Spec ();
-use FindBin    ();
+use File::Spec   ();
+use FindBin      ();
+use Scalar::Util qw(refaddr);
 
 use Math::RiceMath::Sky;
 
@@ -150,11 +151,27 @@ my $callback_ok = eval {
 };
 my $object_error = $@;
 ok( !$callback_ok, 'callback exception is caught' );
-is( $object_error, $false_exception, 'false exception object survives the callback' );
+is( refaddr($object_error), refaddr($false_exception), 'callback preserves exception identity' );
 my $boom = dies {
     Math::RiceMath::Sky::rise_transit_set( 2460000.5, 69.0, 1.0, 0.0, sub { die "boom\n" } )
 };
 is( $boom, "boom\n", 'a die in the body is thrown again unchanged' );
+
+like(
+    dies { Math::RiceMath::Sky::mean_obliquity() },
+    qr/expected\s+1\s+arguments/msx,
+    'wrong arity rejected before FFI'
+);
+like(
+    dies { Math::RiceMath::Sky::rise_transit_set( 2460000.5, 69, 1, 0, 42 ) },
+    qr/body\s+must\s+be\s+a\s+code\s+ref/msx,
+    'invalid callback rejected'
+);
+my $empty_body = dies {
+    Math::RiceMath::Sky::rise_transit_set( 2460000.5, 69, 1, 0, sub { return () } )
+};
+isa_ok( $empty_body, ['Math::RiceMath::Sky::Error::InvalidInput'] );
+is( $empty_body->field, 'body', 'empty callback result stops C search' );
 
 # Errors: one case per module, with the fields of the C detail.
 my @cases = (

@@ -10,3 +10,6 @@ Callback regression now passes, including false exception identity; scoped recor
 Perl formatting and lint nearly clean; generating exact comparisons via a temporary Rust binary under ignored target/. No reference fixtures changed.
 191 assertions pass, including generated exact Rust bits for two inputs of all 21 functions. Callback identity, error padding, loader fallback and numeric presence bits covered. Starting full gate.
 Full gate progressing through Rust/C checks; focused suite has 191 passing assertions. All source changes stay in the authorized Perl files; worker notes are the required exception.
+Both Perl files pass focused tests and lint. Explicit C symbols now live in the dispatch table; added arity, callback-type and empty-result edge cases and reference-identity assertion.
+Corrected extended-regex whitespace in two new edge-case assertions; both Perl suites now pass (199 assertions total). Full gate remains running.
+Full gate found metadata failure: six inherited C exports were inserted before existing declarations. Checking whether appending them as explicitly requested preserves the existing WebAssembly metadata contract.
