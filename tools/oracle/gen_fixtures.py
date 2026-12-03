@@ -30,8 +30,12 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 
+class SeededRandom(random.Random):
+    """The fixed-seed Mersenne Twister of the sample draws (no security use)."""
+
+
 def load_formulas() -> ModuleType:
-    """Loads tools/oracle/formulas.py (the oracle) by its path."""
+    """Load tools/oracle/formulas.py (the oracle) by its path."""
     path = pathlib.Path(__file__).resolve().parent / "formulas.py"
     spec = importlib.util.spec_from_file_location("formulas", path)
     if spec is None or spec.loader is None:
@@ -118,12 +122,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def fail(msg: str) -> NoReturn:
-    """Stops the generator."""
+    """Stop the generator."""
     sys.exit(f"gen_fixtures: {msg}")
 
 
 def text(v: float | None) -> str:
-    """A float64 as the shortest round-trip text, `-` for none."""
+    """Format a float64 as the shortest round-trip text, `-` for none."""
     if v is None:
         return "-"
     if math.isnan(v):
@@ -134,7 +138,7 @@ def text(v: float | None) -> str:
 
 
 def mpf(v: float) -> mp.mpf:
-    """The exact value of a float64 input."""
+    """Return the exact value of a float64 input."""
     return mp.mpf(float(v))
 
 
@@ -814,8 +818,8 @@ def start_of(year: int, month: int, day: int) -> float:
     return float(fm.julian_day_o(year, month, mp.mpf(day)))
 
 
-def gen_events(rng: random.Random) -> None:
-    """rise_transit_set (fixed objects), sun_rise_set, twilight, moon_rise_set."""
+def gen_fixed_events() -> None:
+    """Generate the rise_transit_set rows of fixed objects."""
     half = math.pi / 2
     fixed = [
         (1.0, 0.3, -0.5667 * DEG),
@@ -858,7 +862,11 @@ def gen_events(rng: random.Random) -> None:
             add("rise_transit_set", v, args, error=f"InvalidInput:{name}")
     for v in ("rise", "transit", "set"):
         add("rise_transit_set", v, [*ok[:5], math.nan, 0.0], error="NoValue")
-    dates = [(2000, 1, 1), (2024, 6, 21), (2024, 12, 21), (1900, 7, 1), (1600, 5, 5)]
+
+
+def gen_sun_events() -> None:
+    """Generate the sun_rise_set and twilight rows and the error rows of three functions."""
+    dates =[(2000, 1, 1), (2024, 6, 21), (2024, 12, 21), (1900, 7, 1), (1600, 5, 5)]
     for lat, lon in PLACES[1:8]:
         for start, dt in dense_grid(
             [(start_of(y, m, d), float(fm.delta_t_o(mp.mpf(y)))) for y, m, d in dates]
@@ -882,6 +890,10 @@ def gen_events(rng: random.Random) -> None:
             args[i] = bad
             for v in ("rise", "transit", "set"):
                 add(fn, f"{pre}{v}", args, error=f"InvalidInput:{name}")
+
+
+def gen_moon_events() -> None:
+    """Generate the moon_rise_set rows."""
     mdates = [(2024, 1, d) for d in range(1, 31, 4)] + [(1990, 7, 4), (2150, 2, 2), (1700, 8, 8)]
     for lat, lon in [PLACES[1], PLACES[3], PLACES[5], PLACES[0]]:
         for start, dt in dense_grid(
@@ -890,7 +902,13 @@ def gen_events(rng: random.Random) -> None:
             args = [start, dt, lat * DEG, lon * DEG]
             res = fm.events_o(*[mpf(v) for v in args], fm.moon_body)
             event_rows("moon_rise_set", "", args, res, fm.moon_body)
-    _ = rng
+
+
+def gen_events() -> None:
+    """Generate rise_transit_set (fixed objects), sun_rise_set, twilight, moon_rise_set."""
+    gen_fixed_events()
+    gen_sun_events()
+    gen_moon_events()
 
 
 def gen_phases(rng: random.Random) -> None:
@@ -931,18 +949,33 @@ def gen_phases(rng: random.Random) -> None:
 def header(date: str) -> list[str]:
     """The header lines of the fixture file."""
     py = ".".join(str(v) for v in sys.version_info[:3])
-    return [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {py}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; date {date}",
-        f"# file: f64 values of every function of the plan; {len(ROWS)} rows; route O: mpmath at 40 digits",
-        "# columns: function variant a1 .. a7: variant is '-' or the field of the result (rise, transit, "
-        "set, kind/field); a1 .. a7 are the numeric arguments in the order of the signature ('-': none)",
-        "# error: '-' (a value), NoValue, InvalidInput:<name>, or Absent (the function gives Ok with no "
-        "event: None); o: the oracle value rounded to the nearest float64; o_dec: 30 digits",
-        "# route O check: |y - o| <= tol (absolute); period tau: the difference is first reduced to "
-        "(-pi, pi]; tol is the bound of the spec of the function (PLAN.md design point C9)",
+    lines = [
+        (
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {py}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}"
+        ),
+        (
+            f"# file: f64 values of every function of the plan; {len(ROWS)} rows; "
+            "route O: mpmath at 40 digits"
+        ),
+        (
+            "# columns: function variant a1 .. a7: variant is '-' or the field of the result "
+            "(rise, transit, set, kind/field); a1 .. a7 are the numeric arguments in the order "
+            "of the signature ('-': none)"
+        ),
+        (
+            "# error: '-' (a value), NoValue, InvalidInput:<name>, or Absent (the function gives "
+            "Ok with no event: None); o: the oracle value rounded to the nearest float64; "
+            "o_dec: 30 digits"
+        ),
+        (
+            "# route O check: |y - o| <= tol (absolute); period tau: the difference is first "
+            "reduced to (-pi, pi]; tol is the bound of the spec of the function "
+            "(PLAN.md design point C9)"
+        ),
         "# route X check (rows with an x value): |y - x| <= tol + |x - o|",
-    ] + ([f"# density: {DENSITY[0]}"] if DENSITY[0] > 1 else [])
+    ]
+    return lines + ([f"# density: {DENSITY[0]}"] if DENSITY[0] > 1 else [])
 
 
 def main() -> None:
@@ -952,22 +985,25 @@ def main() -> None:
     date = args.date
     output = args.out or FIX
     t0 = time.time()
-    rng = random.Random(20261201)
+    rng = SeededRandom(20261201)
     gen_time(rng)
     gen_frames(rng)
     gen_sun_moon(rng)
     gen_parallax()
     gen_refraction()
     gen_illumination(rng)
-    gen_events(rng)
+    gen_events()
     gen_phases(rng)
     lines = header(date) + ["\t".join(COLUMNS)] + ["\t".join(r) for r in ROWS]
     output.mkdir(parents=True, exist_ok=True)
     path = output / "values.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     man = [
-        "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source "
-        "file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+        (
+            "# sha256 of each fixture file and of the generator sources; rows = data rows "
+            "(0 for a source file). Written by tools/oracle/gen_fixtures.py; "
+            "checked by tools/check_fixtures.py."
+        )
     ]
     fixture_name = "tests/fixtures/values.tsv" if args.out is None else str(path)
     man.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {len(ROWS)}  {fixture_name}")
