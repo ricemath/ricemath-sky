@@ -7,3 +7,5 @@ Gate passed fixture/spec/doc checks, Rust formatting, clippy, lint checks and C 
 Focused Perl suite passed 195 assertions in 0.23 CPU seconds and critic/tidy passed. Podchecker exposed four empty accessor sections in Error.pm; added individual accessor descriptions to meet the no-warning acceptance criterion.
 Both Perl test files pass together: 199 assertions, 0.41 CPU seconds after the POD edit. Gate passed workspace tests and validation-report comparison; no_std checks now run. Only Error.pm documentation and the required worker notes changed.
 Gate passed no_std tests, rustdoc, microcontroller core build, generated-header check and all 364 C smoke checks. Updated Error.pm passes critic, tidy and podchecker; waiting for remaining language checks.
+WebAssembly fixture replay passed all 3484 rows with equal bits; Go build, vet and formatting passed. Remaining Go linters and cross-builds precede the gate Perl checks; no further source edits needed.
+First gate stopped at Staticcheck: its default home cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/cache.
