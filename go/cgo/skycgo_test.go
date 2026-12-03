@@ -8,7 +8,6 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
 	sky "github.com/ricemath/ricemath-sky-rust/go"
@@ -40,7 +39,7 @@ func must[T any](v T, err error) T {
 	}
 	return v
 }
-func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+
 func rowArgs(tab *fixture.Table, row []string) []float64 {
 	return must(fixture.Floats(strings.TrimRight(strings.Join(row[tab.Col("a1"):tab.Col("a7")+1], ","), ",-"), ","))
 }
@@ -81,11 +80,10 @@ func evaluate(f any, variant string, a []float64) (float64, error) {
 }
 
 func distance(a, b float64, period string) float64 {
-	d := a - b
 	if period == "tau" {
-		d = math.Remainder(d, 2*math.Pi)
+		return math.Abs(math.Remainder(a-b, 2*math.Pi))
 	}
-	return math.Abs(d)
+	return math.Abs(a - b)
 }
 
 func matches(err error, want string) bool {
@@ -96,54 +94,49 @@ func matches(err error, want string) bool {
 	return want == "NoValue" && errors.Is(err, sky.ErrNoValue) || want == "NoConvergence" && errors.Is(err, sky.ErrNoConvergence)
 }
 
-// Given every wrapped fixture row, when both packages run, then oracle, X and agreement bounds hold.
+// Given eight concurrent callers and every wrapped fixture row, then values, errors and agreement bounds hold.
 func TestFixtureAgreement(t *testing.T) {
-	tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
-	total, equal := 0, 0
-	for i := 0; i < len(agreementFunctions); i += 3 {
-		name := agreementFunctions[i].(string)
-		cgoFn, pureFn := agreementFunctions[i+1], agreementFunctions[i+2]
-		rows := 0
-		for _, row := range tab.Rows {
-			col := func(k string) string { return row[tab.Col(k)] }
-			if col("function") != name {
-				continue
-			}
-			rows++
-			total++
-			c, ce := evaluate(cgoFn, col("variant"), rowArgs(tab, row))
-			g, ge := evaluate(pureFn, col("variant"), rowArgs(tab, row))
-			if want := col("error"); want != "-" {
-				require(t, (want == "Absent" && math.IsNaN(c) && math.IsNaN(g) && ce == nil && ge == nil) || (matches(ce, want) && matches(ge, want)), name, row, ce, ge)
-				continue
-			}
-			require(t, ce == nil && ge == nil, name, row, ce, ge)
-			o, tol := number(col("o")), number(col("tol"))
-			for _, v := range []float64{c, g} {
-				require(t, distance(v, o, col("period")) <= tol, name, row, v)
-				if col("x") != "-" {
-					x := number(col("x"))
-					require(t, distance(v, x, col("period")) <= tol+distance(x, o, col("period")), name, row, "X")
-				}
-			}
-			require(t, distance(c, g, col("period")) <= 2*tol, name, row, "agreement")
-			if math.Float64bits(c) == math.Float64bits(g) {
-				equal++
-			}
-		}
-		require(t, rows > 0, name, "no fixtures")
-	}
-	t.Logf("equal bits: %d; fixture rows: %d", equal, total)
-}
-
-// Given eight callers, when valid and invalid calls overlap, then values and fields stay local.
-func TestConcurrentCalls(t *testing.T) {
-	var wg sync.WaitGroup
 	for range 8 {
-		wg.Add(1)
-		go func() { defer wg.Done(); TestFixtureAgreement(t) }()
+		t.Run("caller", func(t *testing.T) {
+			t.Parallel()
+			tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
+			total, equal := 0, 0
+			for i := 0; i < len(agreementFunctions); i += 3 {
+				name := agreementFunctions[i].(string)
+				cgoFn, pureFn := agreementFunctions[i+1], agreementFunctions[i+2]
+				rows := 0
+				for _, row := range tab.Rows {
+					col := func(k string) string { return row[tab.Col(k)] }
+					if col("function") != name {
+						continue
+					}
+					rows++
+					total++
+					c, ce := evaluate(cgoFn, col("variant"), rowArgs(tab, row))
+					g, ge := evaluate(pureFn, col("variant"), rowArgs(tab, row))
+					if want := col("error"); want != "-" {
+						require(t, (want == "Absent" && math.IsNaN(c) && math.IsNaN(g) && ce == nil && ge == nil) || (matches(ce, want) && matches(ge, want)), name, row, ce, ge)
+						continue
+					}
+					require(t, ce == nil && ge == nil, name, row, ce, ge)
+					o, tol := must(strconv.ParseFloat(col("o"), 64)), must(strconv.ParseFloat(col("tol"), 64))
+					for _, v := range []float64{c, g} {
+						require(t, distance(v, o, col("period")) <= tol, name, row, v)
+						if col("x") != "-" {
+							x := must(strconv.ParseFloat(col("x"), 64))
+							require(t, distance(v, x, col("period")) <= tol+distance(x, o, col("period")), name, row, "X")
+						}
+					}
+					require(t, distance(c, g, col("period")) <= 2*tol, name, row, "agreement")
+					if math.Float64bits(c) == math.Float64bits(g) {
+						equal++
+					}
+				}
+				require(t, rows > 0, name, "no fixtures")
+			}
+			t.Logf("equal bits: %d; fixture rows: %d", equal, total)
+		})
 	}
-	wg.Wait()
 }
 
 func benchmark(b *testing.B, name string, f func([]float64) error) {
