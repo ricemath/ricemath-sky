@@ -6,9 +6,10 @@ from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from enum import IntEnum
+from inspect import Parameter, Signature
 
 from ._errors import SkyError, check
-from ._native import LIB, TYPES, rm_sky_body_fn
+from ._native import FUNCTIONS, LIB, TYPES, rm_sky_body_fn
 
 
 @dataclass(frozen=True)
@@ -48,35 +49,34 @@ def _call(name: str, args: tuple[object, ...]) -> DayEvents:
     )
 
 
-def sun_rise_set(
-    jd_ut1_start: float,
-    delta_t: float,
-    latitude: float,
-    longitude: float,
-) -> DayEvents:
-    """Find daily solar events; inputs are UT1 days, seconds and radians."""
-    return _call("sun_rise_set", (jd_ut1_start, delta_t, latitude, longitude))
+def _bind_event(name: str, inputs: list[str]) -> Callable[..., DayEvents]:
+    signature = Signature(
+        [
+            Parameter(
+                n.split(":")[0],
+                Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=Twilight | int if n == "kind:i" else float,
+            )
+            for n in inputs
+        ],
+        return_annotation=DayEvents,
+    )
+
+    def call(*args: float, **kwargs: float) -> DayEvents:
+        return _call(name, signature.bind(*args, **kwargs).args)
+
+    for attr, value in (
+        ("__signature__", signature),
+        ("__name__", name),
+        ("__doc__", f"Call rm_sky_{name}; UT1 days, seconds and radians."),
+    ):
+        setattr(call, attr, value)
+    return call
 
 
-def moon_rise_set(
-    jd_ut1_start: float,
-    delta_t: float,
-    latitude: float,
-    longitude: float,
-) -> DayEvents:
-    """Find daily lunar events; inputs are UT1 days, seconds and radians."""
-    return _call("moon_rise_set", (jd_ut1_start, delta_t, latitude, longitude))
-
-
-def twilight(
-    jd_ut1_start: float,
-    delta_t: float,
-    latitude: float,
-    longitude: float,
-    kind: Twilight | int,
-) -> DayEvents:
-    """Find daily twilight events for a C twilight code."""
-    return _call("twilight", (jd_ut1_start, delta_t, latitude, longitude, kind))
+for _line in FUNCTIONS.split(";")[22:25]:
+    _name, *_inputs, _, _output = _line.split()
+    globals()[_name] = _bind_event(_name, _inputs)
 
 
 def rise_transit_set(
