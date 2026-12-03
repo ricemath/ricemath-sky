@@ -191,6 +191,10 @@ PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+
 step "Perl: perl -c and podchecker (perl/)"
 if have perl; then
   for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+    if [[ "$f" == *.t ]] && ! perl -MTest2::V0 -e1 2>/dev/null; then
+      echo "SKIPPED: Test2::V0 is not installed; Perl test syntax: $f"
+      continue
+    fi
     perl -Iperl/lib -c "$f"
   done
   if have podchecker; then
