@@ -7,3 +7,4 @@ Built the release C library and verified all 33 Python tests. Strengthened exact
 The full gate has passed fixture/spec checks, Rust lint, C lint, and JavaScript/Python tool lint so far. Resolving strict ruff export syntax while keeping public signatures and the planned stub layout.
 Strict ruff checks and formatting now pass after preserving a typed list for exports. The strengthened 33-test suite passes; the full gate has completed workspace tests and validation report comparison and is running no_std checks.
 Workspace and no_std tests, docs, C smoke tests, and documented C examples passed. Optional microcontroller and WebAssembly targets are unavailable and skipped by the gate; Go checks are running before the final Python steps.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable target/cache paths.
