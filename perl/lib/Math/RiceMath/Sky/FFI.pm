@@ -26,7 +26,7 @@ my %LAYOUT = (
         sint32  => 'has_rise', sint32 => 'has_transit', sint32 => 'has_set',
     ],
     Detail => [
-        sint32 => 'code', usint32 => 'set', uint64 => 'expected', uint64 => 'found',
+        sint32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found',
         uint64 => 'index', $DOUBLE => 'expected_value', $DOUBLE => 'found_value',
         'string(32)' => 'field', 'string(128)' => 'reason',
     ],

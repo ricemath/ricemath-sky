@@ -5,3 +5,4 @@ Run focused Perl/C checks and the declared gate; record results here.
 Inherited bindings and six C exports found; initial prove fails because release library is absent. Building it before strengthening bit and error tests.
 Release build completed; focused tests and Perl lint expose inherited failures. Next: exact-bit regression coverage and scoped lint fixes.
 New regression reproduced lost false-valued callback exceptions and NUL-padded error text. Fixed eval success detection and C text trimming; focused tests now pass.
+Record type spelling correction needed after replacing native int aliases; exact-bit generator is next.

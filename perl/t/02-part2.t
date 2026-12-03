@@ -78,11 +78,12 @@ my $events = Math::RiceMath::Sky::rise_transit_set( 2460000.5, 69.0, 1.0, 0.0, s
 is( [ sort keys %{$events} ], [qw(has_rise has_set has_transit rise set transit)], 'event fields' );
 my $false_exception = bless {}, 'FalseException';
 {
-    package FalseException;
+    package FalseException; ## no critic (Modules::ProhibitMultiplePackages) -- false exception regression
     use overload bool => sub { return 0 }, fallback => 1;
 }
-my $object_error = dies { Math::RiceMath::Sky::rise_transit_set(
-    2460000.5, 69.0, 1.0, 0.0, sub { die $false_exception } ) };
+eval { Math::RiceMath::Sky::rise_transit_set(
+    2460000.5, 69.0, 1.0, 0.0, sub { croak $false_exception } ); 1 };
+my $object_error = $@;
 is( $object_error, $false_exception, 'false exception object survives the callback' );
 my $boom = dies { Math::RiceMath::Sky::rise_transit_set( 2460000.5, 69.0, 1.0, 0.0, sub { die "boom\n" } ) };
 is( $boom, "boom\n", 'a die in the body is thrown again unchanged' );
