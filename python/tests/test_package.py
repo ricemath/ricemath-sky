@@ -20,7 +20,7 @@ def test_public_stub() -> None:
     """Match all exports and function parameter names to the public stub."""
     tree = ast.parse(Path(sky.__file__).with_suffix(".pyi").read_text())
     declarations = {getattr(n, "name", "__version__"): n for n in tree.body}
-    for name in sky.__all__:
+    for name in vars(sky)["__all__"]:
         node = declarations[name]
         if isinstance(node, ast.FunctionDef) and list(
             inspect.signature(getattr(sky, name)).parameters,
@@ -63,7 +63,7 @@ def test_native_metadata() -> None:
                 pytest.fail(f"Incorrect prototype: {name}")
             if function.restype is not (_native.TYPES[output] if marker == "=" else ct.c_int32):
                 pytest.fail(f"Incorrect return type: {name}")
-            if name in sky.__all__:
+            if name in vars(sky)["__all__"]:
                 bound = getattr(sky, name)
                 if not bound.__doc__ or (
                     bound.__annotations__["return"] != bound.__signature__.return_annotation

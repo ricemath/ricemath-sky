@@ -9,24 +9,8 @@ if TYPE_CHECKING:
     from types import SimpleNamespace
 
     _stub = SimpleNamespace()
-    _ = (
-        _stub.year,
-        _stub.month,
-        _stub.day,
-        _stub.longitude,
-        _stub.latitude,
-        _stub.obliquity,
-        _stub.right_ascension,
-        _stub.declination,
-        _stub.azimuth,
-        _stub.altitude,
-        _stub.jd_ut1,
-        _stub.jd_tt,
-        _stub.jd,
-        _stub.delta_t,
-        _stub.hour_angle,
-        _stub.ra1,
-        _stub.dec1,
-        _stub.ra2,
-        _stub.dec2,
-    )
+    _ = (_stub.year, _stub.month, _stub.day, _stub.longitude)
+    _ = (_stub.latitude, _stub.obliquity, _stub.right_ascension, _stub.declination)
+    _ = (_stub.azimuth, _stub.altitude, _stub.jd_ut1, _stub.jd_tt)
+    _ = (_stub.jd, _stub.delta_t, _stub.hour_angle, _stub.ra1)
+    _ = (_stub.dec1, _stub.ra2, _stub.dec2)
