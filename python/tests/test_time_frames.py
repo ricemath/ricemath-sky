@@ -60,29 +60,21 @@ def test_c_example() -> None:
 
 
 @pytest.mark.parametrize(
-    ("args", "code", "field"),
+    ("name", "args", "code", "field"),
     [
-        ((2024, 13, 1.0), 513, "month"),
-        ((2**31, 1, 1.0), 257, "year"),
-        ((-(2**31) - 1, 1, 1.0), 257, "year"),
-        ((2024, -1, 1.0), 513, "month"),
-        ((2024, 2**32, 1.0), 513, "month"),
+        ("julian_day", (2024, 13, 1.0), 513, "month"),
+        ("julian_day", (2**31, 1, 1.0), 257, "year"),
+        ("julian_day", (-(2**31) - 1, 1, 1.0), 257, "year"),
+        ("julian_day", (2024, -1, 1.0), 513, "month"),
+        ("julian_day", (2024, 2**32, 1.0), 513, "month"),
+        ("mean_obliquity", (math.nan,), 257, "jd_tt"),
     ],
 )
-def test_invalid_integer(args: tuple[int, int, float], code: int, field: str) -> None:
-    """Reject invalid months and integers before C narrowing."""
+def test_error_detail(name: str, args: tuple[float, ...], code: int, field: str) -> None:
+    """Reject invalid inputs with the detail belonging to the current call."""
     with pytest.raises(sky.InvalidInputError) as caught:
-        sky.julian_day(*args)
+        getattr(sky, name)(*args)
     error = caught.value
     actual = (error.code, error.kind, error.kind_name, error.position, error.field)
     if actual != (code, 1, "invalid_input", (code >> 8) - 1, field) or not error.reason:
         pytest.fail(f"Incorrect detail: {actual}")
-
-
-def test_nan_detail() -> None:
-    """Report the field and reason belonging to the current call."""
-    with pytest.raises(sky.InvalidInputError) as caught:
-        sky.mean_obliquity(math.nan)
-    error = caught.value
-    if (error.code, error.position, error.field) != (257, 0, "jd_tt") or not error.reason:
-        pytest.fail(f"Incorrect NaN detail: {error}")
