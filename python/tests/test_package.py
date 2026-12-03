@@ -20,14 +20,14 @@ def test_public_stub() -> None:
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
     declarations.update(
-        {node.target.id: node for node in tree.body if isinstance(node, ast.AnnAssign)}
+        {node.target.id: node for node in tree.body if isinstance(node, ast.AnnAssign)},
     )
     for name in sky.__all__:
         if name not in declarations:
             pytest.fail(f"Missing stub: {name}")
         node = declarations[name]
         if isinstance(node, ast.FunctionDef) and list(
-            inspect.signature(getattr(sky, name)).parameters
+            inspect.signature(getattr(sky, name)).parameters,
         ) != [arg.arg for arg in node.args.args]:
             pytest.fail(f"Signature differs: {name}")
 

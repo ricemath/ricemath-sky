@@ -63,8 +63,8 @@ angular_separation ra1 dec1 ra2 dec2 > d
 sun_position jd_tt > sun_position_values
 moon_position jd_tt > moon_position_values
 geocentric_observer latitude height_m > observer_position
-topocentric_equatorial right_ascension declination distance_km latitude height_m local_sidereal_time >
-equatorial
+topocentric_equatorial right_ascension declination distance_km latitude height_m local_sidereal_time
+> equatorial
 refraction_from_apparent altitude pressure_hpa temperature_c > d
 refraction_from_true altitude pressure_hpa temperature_c > d
 phase_angle elongation sun_distance_km moon_distance_km > d
@@ -93,7 +93,7 @@ def load() -> ct.CDLL:
     except OSError as error:
         message = f"Cannot load RICEMATH_SKY_LIB={chosen!r}; repository library: {default}"
         raise LibraryNotFoundError(message) from error
-    for line in FUNCTIONS.replace(">\n", "> ").splitlines():
+    for line in FUNCTIONS.replace("\n>", " >").splitlines():
         if line:
             name, *parameters, _, output = line.split()
             function = getattr(library, "rm_sky_" + name)
