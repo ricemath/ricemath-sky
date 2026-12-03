@@ -26,6 +26,7 @@ for _output, (_class, _fields) in _RESULT_FIELDS.items():
     globals()[_class] = _RESULTS[_output]
 PUBLIC = (*(line.split()[0] for line in FUNCTIONS.split(";")[:11]), "julian_day")
 _PYTHON = {"i": int, "u": int, "d": float}
+_LIMITS = {"i": (-(2**31), 2**31), "u": (0, 2**32)}
 
 
 def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Callable[..., object]:
@@ -42,11 +43,9 @@ def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Ca
         detail, result = TYPES["error_detail"](), TYPES[output]()
         for position, (field, kind) in enumerate(parameters):
             value = bound.arguments[field]
-            if kind in {"i", "u"}:
-                lower, upper = (-(2**31), 2**31) if kind == "i" else (0, 2**32)
-                if not lower <= value < upper:
-                    detail.field, detail.reason = field.encode(), b"integer outside C type range"
-                    check(1 + 256 * (position + 1), detail)
+            if kind in _LIMITS and not _LIMITS[kind][0] <= value < _LIMITS[kind][1]:
+                detail.field, detail.reason = field.encode(), b"integer outside C type range"
+                check(1 + 256 * (position + 1), detail)
         check(
             getattr(LIB, "rm_sky_" + name)(*bound.args, ct.byref(result), ct.byref(detail)),
             detail,
