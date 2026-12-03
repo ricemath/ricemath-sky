@@ -165,12 +165,15 @@ func benchmark(b *testing.B, name string, f func([]float64) error) {
 func BenchmarkMeanObliquityGo(b *testing.B) {
 	benchmark(b, "mean_obliquity", func(a []float64) error { _, err := sky.MeanObliquity(a[0]); return err })
 }
+
 func BenchmarkMeanObliquityCgo(b *testing.B) {
 	benchmark(b, "mean_obliquity", func(a []float64) error { _, err := MeanObliquity(a[0]); return err })
 }
+
 func BenchmarkSunRiseSetGo(b *testing.B) {
 	benchmark(b, "sun_rise_set", func(a []float64) error { _, err := sky.SunRiseSet(a[0], a[1], a[2], a[3]); return err })
 }
+
 func BenchmarkSunRiseSetCgo(b *testing.B) {
 	benchmark(b, "sun_rise_set", func(a []float64) error { _, err := SunRiseSet(a[0], a[1], a[2], a[3]); return err })
 }

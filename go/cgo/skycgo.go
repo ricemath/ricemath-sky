@@ -17,17 +17,11 @@ WRAP(refraction_from_apparent, (double altitude, double pressureHpa, double temp
 WRAP(illuminated_fraction, (double phaseAngle), (phaseAngle, &r.scalar, &r.detail)) WRAP(bright_limb_angle, (double sunRightAscension, double sunDeclination, double moonRightAscension, double moonDeclination), (sunRightAscension, sunDeclination, moonRightAscension, moonDeclination, &r.scalar, &r.detail)) WRAP(moon_illumination, (double jdTt), (jdTt, &r.moon_illumination_values, &r.detail))
 WRAP(next_moon_quarter, (double jdTt), (jdTt, &r.moon_quarter, &r.detail)) WRAP(sun_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail)) WRAP(moon_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
 WRAP(twilight, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.day_events, &r.detail)) WRAP(julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.scalar, &r.detail))
-typedef call_result (*fn1)(double a0); static inline call_result invoke1(fn1 fn, double a0) { return fn(a0); }
-typedef call_result (*fn2)(double a0, double a1); static inline call_result invoke2(fn2 fn, double a0, double a1) { return fn(a0, a1); }
-typedef call_result (*fn3)(double a0, double a1, double a2); static inline call_result invoke3(fn3 fn, double a0, double a1, double a2) { return fn(a0, a1, a2); }
-typedef call_result (*fn4)(double a0, double a1, double a2, double a3); static inline call_result invoke4(fn4 fn, double a0, double a1, double a2, double a3) { return fn(a0, a1, a2, a3); }
-typedef call_result (*fn6)(double a0, double a1, double a2, double a3, double a4, double a5); static inline call_result invoke6(fn6 fn, double a0, double a1, double a2, double a3, double a4, double a5) { return fn(a0, a1, a2, a3, a4, a5); }
+#define INVOKE(n, params, tail, args) typedef call_result (*fn##n) params; static inline call_result invoke##n tail { return fn args; }
+INVOKE(1, (double a), (fn1 fn, double a), (a)) INVOKE(2, (double a, double b), (fn2 fn, double a, double b), (a,b)) INVOKE(3, (double a, double b, double c), (fn3 fn, double a, double b, double c), (a,b,c))
+INVOKE(4, (double a, double b, double c, double d), (fn4 fn, double a, double b, double c, double d), (a,b,c,d)) INVOKE(6, (double a, double b, double c, double d, double e, double f), (fn6 fn, double a, double b, double c, double d, double e, double f), (a,b,c,d,e,f))
 extern int32_t goSkyBody(void *, double, rm_sky_body_state *);
-static inline call_result call_events(double start, double dt, double lat, double lon, uintptr_t handle) {
-    call_result r = {0};
-    r.code = rm_sky_rise_transit_set(start, dt, lat, lon, goSkyBody, &handle, &r.day_events, &r.detail);
-    return r;
-}
+WRAP(rise_transit_set, (double start, double dt, double lat, double lon, uintptr_t handle), (start, dt, lat, lon, goSkyBody, &handle, &r.day_events, &r.detail))
 */
 import "C"
 
@@ -164,7 +158,7 @@ func RiseTransitSet(jdUt1Start, deltaT, latitude, longitude float64, body func(f
 	state := &callbackState{body: body}
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()
-	r := C.call_events(C.double(jdUt1Start), C.double(deltaT), C.double(latitude), C.double(longitude), C.uintptr_t(handle))
+	r := C.skycgo_rise_transit_set(C.double(jdUt1Start), C.double(deltaT), C.double(latitude), C.double(longitude), C.uintptr_t(handle))
 	if state.panicked {
 		panic(state.panicValue)
 	}
