@@ -22,6 +22,31 @@ nutation = vars(_time_frames)["nutation"]
 tt_from_ut1 = vars(_time_frames)["tt_from_ut1"]
 ut1_from_tt = vars(_time_frames)["ut1_from_tt"]
 
+SunPosition = vars(_positions)["SunPosition"]
+MoonPosition = vars(_positions)["MoonPosition"]
+ObserverPosition = vars(_positions)["ObserverPosition"]
+MoonIllumination = vars(_positions)["MoonIllumination"]
+MoonQuarter = vars(_positions)["MoonQuarter"]
+Quarter = vars(_positions)["Quarter"]
+sun_position = vars(_positions)["sun_position"]
+moon_position = vars(_positions)["moon_position"]
+geocentric_observer = vars(_positions)["geocentric_observer"]
+topocentric_equatorial = vars(_positions)["topocentric_equatorial"]
+refraction_from_apparent = vars(_positions)["refraction_from_apparent"]
+refraction_from_true = vars(_positions)["refraction_from_true"]
+phase_angle = vars(_positions)["phase_angle"]
+illuminated_fraction = vars(_positions)["illuminated_fraction"]
+bright_limb_angle = vars(_positions)["bright_limb_angle"]
+moon_illumination = vars(_positions)["moon_illumination"]
+next_moon_quarter = vars(_positions)["next_moon_quarter"]
+DayEvents = vars(_events)["DayEvents"]
+BodyState = vars(_events)["BodyState"]
+Twilight = vars(_events)["Twilight"]
+sun_rise_set = vars(_events)["sun_rise_set"]
+moon_rise_set = vars(_events)["moon_rise_set"]
+twilight = vars(_events)["twilight"]
+rise_transit_set = vars(_events)["rise_transit_set"]
+
 __all__ = [
     "BodyState",
     "CalendarDate",
@@ -71,6 +96,3 @@ __all__ = [
     "ut1_from_tt",
 ]
 __version__ = _native.LIB.rm_sky_version().decode()
-
-for _module in (_positions, _events):
-    globals().update({name: vars(_module)[name] for name in __all__ if name in vars(_module)})

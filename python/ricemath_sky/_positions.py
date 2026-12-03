@@ -43,7 +43,6 @@ for _output, _class in (
     )
     globals()[_class] = _RESULTS[_output]
 _RESULTS["moon_quarter"] = MoonQuarter
-PUBLIC = tuple(line.split()[0] for line in FUNCTIONS.split(";")[11:22])
 for _line in FUNCTIONS.split(";")[11:22]:
     _name, *_inputs, _, _output = _line.split()
     globals()[_name] = _bind(_name, tuple((n, "d") for n in _inputs), _output)

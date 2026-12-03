@@ -4,7 +4,8 @@
 
 import math
 import struct
-from dataclasses import astuple, is_dataclass
+from dataclasses import astuple
+from typing import cast
 from pathlib import Path
 
 import pytest
@@ -47,7 +48,7 @@ def test_callback_failure(failure: BaseException | None) -> None:
     def body(_jd_tt: float) -> sky.BodyState:
         if failure is not None:
             raise failure
-        return None
+        return cast("sky.BodyState", None)
 
     with pytest.raises(TypeError if failure is None else type(failure)) as caught:
         sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, body)
@@ -129,7 +130,7 @@ def test_rust_bits(row: str) -> None:
     result = getattr(sky, name)(*args)
     if name == "next_moon_quarter" and not isinstance(result.quarter, sky.Quarter):
         pytest.fail("Quarter is not the public enum")
-    values = astuple(result) if is_dataclass(result) else (result,)
+    values = astuple(result) if not isinstance(result, float) else (result,)
     actual = ",".join("none" if v is None else struct.pack(">d", float(v)).hex() for v in values)
     if actual != expected:
         pytest.fail(f"Rust bits differ: {row}: {actual}")
