@@ -9,7 +9,6 @@ from dataclasses import astuple, is_dataclass
 import pytest
 import ricemath_sky as sky
 
-
 _CALLBACK_CODE = 1281
 
 
