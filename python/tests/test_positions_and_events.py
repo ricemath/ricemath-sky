@@ -5,8 +5,8 @@
 import math
 import struct
 from dataclasses import astuple
-from typing import cast
 from pathlib import Path
+from typing import cast
 
 import pytest
 import ricemath_sky as sky

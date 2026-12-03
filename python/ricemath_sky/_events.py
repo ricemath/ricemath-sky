@@ -4,7 +4,7 @@
 import ctypes as ct
 from collections.abc import Callable
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 from enum import IntEnum
 
 from ._errors import SkyError, check
@@ -41,12 +41,7 @@ class Twilight(IntEnum):
 def _call(name: str, args: tuple[object, ...]) -> DayEvents:
     result, detail = TYPES["day_events"](), TYPES["error_detail"]()
     check(getattr(LIB, "rm_sky_" + name)(*args, ct.byref(result), ct.byref(detail)), detail)
-    return DayEvents(
-        *(
-            getattr(result, n) if getattr(result, "has_" + n) else None
-            for n in ("rise", "transit", "set")
-        ),
-    )
+    return _day_events(*(getattr(result, n) for n, _ in result._fields_))
 
 
 def _day_events(*values: float) -> DayEvents:
@@ -71,19 +66,18 @@ def rise_transit_set(
     """Find events for a callable receiving TT days; preserve callback exceptions."""
     kept: list[BaseException] = []
 
+    def state_at(jd_tt: float) -> ct.Structure:
+        state = body(jd_tt)
+        if not isinstance(state, BodyState):
+            message = "body must return BodyState"
+            raise TypeError(message)
+        return TYPES["body_state"](*astuple(state))
+
     @rm_sky_body_fn
     def callback(_ctx: object, jd_tt: float, out: ct._Pointer) -> int:
         with suppress(BaseException):
             try:
-                state = body(jd_tt)
-                if not isinstance(state, BodyState):
-                    message = "body must return BodyState"
-                    raise TypeError(message)
-                out[0] = TYPES["body_state"](
-                    state.right_ascension,
-                    state.declination,
-                    state.standard_altitude,
-                )
+                out[0] = state_at(jd_tt)
             except BaseException as error:
                 kept.append(error)
                 raise
