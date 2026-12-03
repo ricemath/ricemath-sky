@@ -9,3 +9,4 @@ Added the missing-Test2 syntax skip so optional test dependencies cannot abort t
 Full gate has passed Rust tests (default and no_std), documentation, C smoke checks and WebAssembly fixture replay; Go checks are running.
 Full gate stopped at Go staticcheck because its default cache is outside writable roots; rerun with XDG_CACHE_HOME under /tmp.
 Rerun with writable XDG cache is progressing through the full gate; no additional source changes were needed.
+Writable cache resolved Go staticcheck: zero issues. Full gate is running Go race tests and benchmarks.
