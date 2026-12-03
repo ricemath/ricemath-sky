@@ -20,3 +20,4 @@ Full gate rerun uses writable checkout caches; continuing checks without changin
 Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
 Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
 Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
+COMPLETE: full tools/gate.sh exited 0 with final line GATE GREEN using writable target/ caches. Perl: 2 files, 199 assertions, all pass; lint, formatting and POD pass. Six C declarations now append after existing exports. No fixture, dependency or gate edits.
