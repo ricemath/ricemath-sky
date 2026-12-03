@@ -58,15 +58,18 @@ def rise_transit_set(
     """Find events for a callable receiving TT days; preserve callback exceptions."""
     kept: list[BaseException] = []
 
+    def state_at(jd_tt: float) -> ct.Structure:
+        state = body(jd_tt)
+        if not isinstance(state, BodyState):
+            message = "body must return BodyState"
+            raise TypeError(message)
+        return TYPES["body_state"](*astuple(state))
+
     @rm_sky_body_fn
     def callback(_ctx: object, jd_tt: float, out: ct._Pointer) -> int:
         with suppress(BaseException):
             try:
-                state = body(jd_tt)
-                if not isinstance(state, BodyState):
-                    message = "body must return BodyState"
-                    raise TypeError(message)
-                out[0] = TYPES["body_state"](*astuple(state))
+                out[0] = state_at(jd_tt)
             except BaseException as error:
                 kept.append(error)
                 raise
