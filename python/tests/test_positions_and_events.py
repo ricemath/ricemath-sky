@@ -53,12 +53,11 @@ def test_callback_failure(failure: BaseException | None) -> None:
     with pytest.raises(TypeError if failure is None else type(failure)) as caught:
         sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, body)
     cause = caught.value.__cause__
-    if (failure is not None and caught.value is not failure) or not isinstance(
-        cause,
-        sky.InvalidInputError,
+    if (
+        (failure is not None and caught.value is not failure)
+        or not isinstance(cause, sky.InvalidInputError)
+        or (cause.code, cause.field) != (_CALLBACK_CODE, "body")
     ):
-        pytest.fail("Callback exception or cause was lost")
-    if (cause.code, cause.field) != (_CALLBACK_CODE, "body"):
         pytest.fail("Callback cause has incorrect detail")
 
 
