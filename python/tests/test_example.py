@@ -55,7 +55,11 @@ def test_document_covers_sections_and_public_api() -> None:
     for section in sections:
         assert f"## {section}\n" in document
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
-    table_cells = {cell.strip() for line in api.splitlines() if line.startswith("|")
-                   for cell in line.split("|")}
+    table_cells = {
+        cell.strip()
+        for line in api.splitlines()
+        if line.startswith("|")
+        for cell in line.split("|")
+    }
     for name in sky.__all__:
         assert f"`{name}`" in table_cells, f"Missing API table entry: {name}"

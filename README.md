@@ -126,6 +126,12 @@ The module `wasm/` and the JavaScript wrapper `wasm/js/` give the functions to N
 The wrapper is not published.
 See [docs/wasm.md](docs/wasm.md) for building the module and calling it.
 
+## Python
+
+The package `ricemath_sky` in `python/` binds the C library with ctypes (standard library only).
+It exposes all 27 functions, replayed bit for bit against the fixtures. It is not published.
+See [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Citations and licence
 
 The [specifications](spec/) record all citations below as `read: none`.
