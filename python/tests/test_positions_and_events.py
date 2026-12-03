@@ -3,10 +3,8 @@
 """Check positions and events against direct Rust results and C examples."""
 
 import math
-import struct
-from dataclasses import astuple, is_dataclass
+from dataclasses import astuple
 
-import pytest
 import ricemath_sky as sky
 
 
@@ -26,8 +24,11 @@ def test_c_example() -> None:
     actual.append(f"next_moon_quarter {quarter.quarter.value} {quarter.jd_tt:.9f}")
     assert actual == [
         "sun_position 1.5732137487582 0.409079942063666 1.01624172756435",
-        "sun_rise 2460482.654742879", "sun_transit 2460483.001340760",
-        "sun_set 2460483.347923171", "twilight_rise none",
-        "twilight_transit 2460483.001340760", "twilight_set none",
+        "sun_rise 2460482.654742879",
+        "sun_transit 2460483.001340760",
+        "sun_set 2460483.347923171",
+        "twilight_rise none",
+        "twilight_transit 2460483.001340760",
+        "twilight_set none",
         "next_moon_quarter 2 2460483.548077075",
     ]
