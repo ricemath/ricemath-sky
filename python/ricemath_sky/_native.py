@@ -16,20 +16,14 @@ TYPES: dict[str, type] = dict(
 )
 _LAYOUTS = """
 error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d field:char32
-reason:char128;
-equatorial right_ascension:d declination:d;
-horizontal azimuth:d altitude:d;
-nutation_values longitude:d obliquity:d;
-calendar_date_values year:i month:u day:d;
+reason:char128; equatorial right_ascension:d declination:d; horizontal azimuth:d altitude:d;
+nutation_values longitude:d obliquity:d; calendar_date_values year:i month:u day:d;
 sun_position_values true_longitude:d apparent_longitude:d distance:d right_ascension:d
-declination:d;
-moon_position_values longitude:d latitude:d distance:d parallax:d apparent_longitude:d
-right_ascension:d declination:d;
-observer_position rho_sin:d rho_cos:d;
-moon_illumination_values elongation:d phase_angle:d illuminated_fraction:d;
-moon_quarter quarter:i jd_tt:d;
-body_state right_ascension:d declination:d standard_altitude:d;
-day_events rise:d transit:d set:d has_rise:i has_transit:i has_set:i
+declination:d; moon_position_values longitude:d latitude:d distance:d parallax:d
+apparent_longitude:d right_ascension:d declination:d; observer_position rho_sin:d rho_cos:d;
+moon_illumination_values elongation:d phase_angle:d illuminated_fraction:d; moon_quarter quarter:i
+jd_tt:d; body_state right_ascension:d declination:d standard_altitude:d; day_events rise:d transit:d
+set:d has_rise:i has_transit:i has_set:i
 """
 TYPES.update({"s": ct.c_char_p, "char32": ct.c_char * 32, "char128": ct.c_char * 128})
 for _line in _LAYOUTS.split(";"):
@@ -42,10 +36,9 @@ globals().update({"rm_sky_" + name: value for name, value in TYPES.items() if le
 rm_sky_body_fn = TYPES["b"]
 # One table of all fallible functions, their named inputs, and outputs.
 FUNCTIONS = """
-calendar_date jd > calendar_date_values;delta_t year > d;tt_from_ut1 jd_ut1 delta_t >
-d;ut1_from_tt jd_tt delta_t > d;mean_obliquity jd_tt > d;nutation jd_tt >
-nutation_values;ecliptic_to_equatorial longitude latitude obliquity >
-equatorial;equatorial_to_horizontal hour_angle declination latitude >
+calendar_date jd > calendar_date_values;delta_t year > d;tt_from_ut1 jd_ut1 delta_t > d;ut1_from_tt
+jd_tt delta_t > d;mean_obliquity jd_tt > d;nutation jd_tt > nutation_values;ecliptic_to_equatorial
+longitude latitude obliquity > equatorial;equatorial_to_horizontal hour_angle declination latitude >
 horizontal;greenwich_mean_sidereal_time jd_ut1 > d;greenwich_apparent_sidereal_time jd_ut1 jd_tt >
 d;angular_separation ra1 dec1 ra2 dec2 > d;sun_position jd_tt > sun_position_values;moon_position
 jd_tt > moon_position_values;geocentric_observer latitude height_m >
@@ -57,8 +50,7 @@ sun_right_ascension sun_declination moon_right_ascension moon_declination > d;mo
 jd_tt > moon_illumination_values;next_moon_quarter jd_tt > moon_quarter;sun_rise_set jd_ut1_start
 delta_t latitude longitude > day_events;moon_rise_set jd_ut1_start delta_t latitude longitude >
 day_events;twilight jd_ut1_start delta_t latitude longitude kind:i > day_events;rise_transit_set
-jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events;julian_day year:i month:u day >
-d;
+jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events;julian_day year:i month:u day > d;
 error_kind code:i = i;error_kind_name code:i = s;version = s
 """
 

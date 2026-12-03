@@ -27,10 +27,9 @@ __all__ = [
     "tt_from_ut1",
     "ut1_from_tt",
 ]
-CalendarDate = _time_frames.__dict__["CalendarDate"]
-Equatorial = _time_frames.__dict__["Equatorial"]
-Horizontal = _time_frames.__dict__["Horizontal"]
-Nutation = _time_frames.__dict__["Nutation"]
+CalendarDate, Equatorial, Horizontal, Nutation = (
+    _time_frames.__dict__[name] for name in ("CalendarDate", "Equatorial", "Horizontal", "Nutation")
+)
 calendar_date = _time_frames.__dict__["calendar_date"]
 delta_t = _time_frames.__dict__["delta_t"]
 julian_day = _time_frames.__dict__["julian_day"]
@@ -43,9 +42,9 @@ ecliptic_to_equatorial = _time_frames.__dict__["ecliptic_to_equatorial"]
 equatorial_to_horizontal = _time_frames.__dict__["equatorial_to_horizontal"]
 greenwich_apparent_sidereal_time = _time_frames.__dict__["greenwich_apparent_sidereal_time"]
 greenwich_mean_sidereal_time = _time_frames.__dict__["greenwich_mean_sidereal_time"]
-InvalidInputError = _errors.__dict__["InvalidInputError"]
-NoConvergenceError = _errors.__dict__["NoConvergenceError"]
-NoValueError = _errors.__dict__["NoValueError"]
-SkyError = _errors.__dict__["SkyError"]
-LibraryNotFoundError = _native.__dict__["LibraryNotFoundError"]
+InvalidInputError = _errors.InvalidInputError
+NoConvergenceError = _errors.NoConvergenceError
+NoValueError = _errors.NoValueError
+SkyError = _errors.SkyError
+LibraryNotFoundError = _native.LibraryNotFoundError
 __version__ = _native.LIB.rm_sky_version().decode()
