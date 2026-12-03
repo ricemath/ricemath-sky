@@ -11,3 +11,4 @@ WebAssembly fixture replay passed all 3484 rows with equal bits; Go build, vet a
 First gate stopped at Staticcheck: its default home cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/cache.
 Gate rerun continues with writable local caches; prior checks remain green. Waiting for completion before handing off.
 Writable-cache rerun passed Go linters with zero issues; Go race tests and benchmarks are running. Perl regressions and all changed-file lint checks already pass.
+Gate remains in Go race-test build with no reported failures. Keeping the unchanged gate running; no additional source or dependency changes.
