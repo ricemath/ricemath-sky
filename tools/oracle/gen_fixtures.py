@@ -52,8 +52,23 @@ EPS = 2.0**-52
 DEG = math.pi / 180
 J2000 = 2451545.0
 JD_SPAN = 365250.0
-COLUMNS = ["function", "variant", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "error", "o", "o_dec",
-           "tol", "period", "x"]
+COLUMNS = [
+    "function",
+    "variant",
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "a6",
+    "a7",
+    "error",
+    "o",
+    "o_dec",
+    "tol",
+    "period",
+    "x",
+]
 ROWS: list[list[str]] = []
 STATS: dict[str, float] = {}
 DENSITY = [1]
@@ -81,7 +96,6 @@ def dense_grid(points: list) -> list:
                 point = left + (right - left) * fraction
             result.append(point)
     return result
-
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -124,8 +138,17 @@ def mpf(v: float) -> mp.mpf:
     return mp.mpf(float(v))
 
 
-def add(fn: str, variant: str, args: list[float], *, o: mp.mpf | None = None, error: str = "-",
-        tol: float = 0.0, period: str = "-", x: float | None = None) -> None:
+def add(
+    fn: str,
+    variant: str,
+    args: list[float],
+    *,
+    o: mp.mpf | None = None,
+    error: str = "-",
+    tol: float = 0.0,
+    period: str = "-",
+    x: float | None = None,
+) -> None:
     """Appends one row."""
     a = [text(v) for v in args] + ["-"] * (7 - len(args))
     if error != "-":
@@ -169,10 +192,26 @@ def check_x(fn: str, x: float, o: mp.mpf, tol: float, *, period: bool = False) -
 
 def gen_time(rng: random.Random) -> None:
     """julian_day, calendar_date, delta_t, tt_from_ut1, ut1_from_tt."""
-    dates = [(2000, 1, 1.5), (1858, 11, 17.0), (1582, 10, 15.0), (1582, 10, 4.75), (-4713, 11, 24.5),
-             (-4713, 11, 24.0), (-9999, 1, 1.0), (9999, 12, 31.999), (2000, 2, 29.25),
-             (1900, 2, 28.75), (2024, 2, 29.0), (1600, 3, 1.0), (-1, 12, 31.5), (0, 2, 29.5),
-             (1, 1, 1.0), (2100, 3, 1.0), (1957, 10, 4.81), (2026, 12, 1.0000001)]
+    dates = [
+        (2000, 1, 1.5),
+        (1858, 11, 17.0),
+        (1582, 10, 15.0),
+        (1582, 10, 4.75),
+        (-4713, 11, 24.5),
+        (-4713, 11, 24.0),
+        (-9999, 1, 1.0),
+        (9999, 12, 31.999),
+        (2000, 2, 29.25),
+        (1900, 2, 28.75),
+        (2024, 2, 29.0),
+        (1600, 3, 1.0),
+        (-1, 12, 31.5),
+        (0, 2, 29.5),
+        (1, 1, 1.0),
+        (2100, 3, 1.0),
+        (1957, 10, 4.81),
+        (2026, 12, 1.0000001),
+    ]
     for _ in range(40):
         y = rng.randint(-9999, 9999)
         m = rng.randint(1, 12)
@@ -181,23 +220,32 @@ def gen_time(rng: random.Random) -> None:
     jds = []
     if DENSITY[0] > 1:
         days = [float(fm.julian_day_o(y, m, mpf(d))) for y, m, d in dates]
-        dates += [fm.calendar_date_o(mpf(jd)) for jd in dense_grid(days)[len(days):]]
+        dates += [fm.calendar_date_o(mpf(jd)) for jd in dense_grid(days)[len(days) :]]
     for y, m, d in dates:
         o = fm.julian_day_o(y, m, mpf(d))
         fm_s = fm.julian_day_s(y, m, mpf(d))
         agree("julian_day", o, fm_s, 1e-30)
         add("julian_day", "-", [y, m, d], o=o, tol=4 * EPS * abs(float(o)))
         jds.append(float(o))
-    for args, name in [((10000, 1, 1.0), "year"), ((-10000, 1, 1.0), "year"), ((2000, 0, 1.0), "month"),
-                       ((2000, 13, 1.0), "month"), ((2000, 1, 0.5), "day"), ((2001, 2, 29.0), "day"),
-                       ((2000, 4, 31.0), "day"), ((2000, 1, math.nan), "day"),
-                       ((2000, 1, math.inf), "day"), ((10000, 13, math.nan), "year")]:
+    for args, name in [
+        ((10000, 1, 1.0), "year"),
+        ((-10000, 1, 1.0), "year"),
+        ((2000, 0, 1.0), "month"),
+        ((2000, 13, 1.0), "month"),
+        ((2000, 1, 0.5), "day"),
+        ((2001, 2, 29.0), "day"),
+        ((2000, 4, 31.0), "day"),
+        ((2000, 1, math.nan), "day"),
+        ((2000, 1, math.inf), "day"),
+        ((10000, 13, math.nan), "year"),
+    ]:
         add("julian_day", "-", list(args), error=f"InvalidInput:{name}")
     lo = float(fm.julian_day_o(-9999, 1, mp.mpf(1)))
     hi = float(fm.julian_day_o(9999, 12, mp.mpf(31))) + 1
-    jds += dense_grid([lo, hi - 2**-20, -0.5, 0.0, 1e-9, 2451544.5, 2451545.0,
-                       2299160.5, 2299160.4999999]
-                      + [rng.uniform(lo, hi) for _ in range(30)])
+    jds += dense_grid(
+        [lo, hi - 2**-20, -0.5, 0.0, 1e-9, 2451544.5, 2451545.0, 2299160.5, 2299160.4999999]
+        + [rng.uniform(lo, hi) for _ in range(30)]
+    )
     for jd in jds:
         oy, om, od = fm.calendar_date_o(mpf(jd))
         sy, sm, sd = fm.calendar_date_s(mpf(jd))
@@ -210,23 +258,62 @@ def gen_time(rng: random.Random) -> None:
     for bad in [math.nan, math.inf, lo - 1e-6, hi]:
         for v in ("year", "month", "day"):
             add("calendar_date", v, [bad], error="InvalidInput:jd")
-    years = [1800.0, 1850.0, 1899.9, 1900.0, 1910.0, 1919.999, 1920.0, 1930.5, 1941.0, 1950.0, 1961.0,
-             1975.0, 1986.0, 1995.0, 2000.0, 2005.0, 2010.25, 2025.0, 2049.9, 2050.0, 2100.0, 2149.99,
-             2150.0, 2200.0, -500.0, -9999.0, 9999.0, 1000.0]
+    years = [
+        1800.0,
+        1850.0,
+        1899.9,
+        1900.0,
+        1910.0,
+        1919.999,
+        1920.0,
+        1930.5,
+        1941.0,
+        1950.0,
+        1961.0,
+        1975.0,
+        1986.0,
+        1995.0,
+        2000.0,
+        2005.0,
+        2010.25,
+        2025.0,
+        2049.9,
+        2050.0,
+        2100.0,
+        2149.99,
+        2150.0,
+        2200.0,
+        -500.0,
+        -9999.0,
+        9999.0,
+        1000.0,
+    ]
     for y in dense_grid(years):
         o = fm.delta_t_o(mpf(y))
         agree("delta_t", o, fm.delta_t_s(mpf(y)), 1e-25)
         add("delta_t", "-", [y], o=o, tol=1e-12 * max(abs(float(o)), 100.0))
     for bad in [math.nan, math.inf, 10000.0, -10000.0]:
         add("delta_t", "-", [bad], error="InvalidInput:year")
-    for jd, dt in dense_grid([(2451545.0, 63.8), (2460000.5, 69.2), (0.0, 0.0), (-1e6, 1e5), (5e6, -1e3),
-                   (2415020.31352, 0.0)]):
+    for jd, dt in dense_grid(
+        [
+            (2451545.0, 63.8),
+            (2460000.5, 69.2),
+            (0.0, 0.0),
+            (-1e6, 1e5),
+            (5e6, -1e3),
+            (2415020.31352, 0.0),
+        ]
+    ):
         o = mpf(jd) + mpf(dt) / 86400
         add("tt_from_ut1", "-", [jd, dt], o=o, tol=2 * EPS * max(abs(float(o)), 1.0))
         o = mpf(jd) - mpf(dt) / 86400
         add("ut1_from_tt", "-", [jd, dt], o=o, tol=2 * EPS * max(abs(float(o)), 1.0))
-    for args, name in [((math.nan, 0.0), "jd"), ((math.inf, 0.0), "jd"), ((0.0, math.nan), "delta_t"),
-                       ((0.0, 1.5e6), "delta_t")]:
+    for args, name in [
+        ((math.nan, 0.0), "jd"),
+        ((math.inf, 0.0), "jd"),
+        ((0.0, math.nan), "delta_t"),
+        ((0.0, 1.5e6), "delta_t"),
+    ]:
         add("tt_from_ut1", "-", list(args), error=f"InvalidInput:{name.replace('jd', 'jd_ut1')}")
         add("ut1_from_tt", "-", list(args), error=f"InvalidInput:{name.replace('jd', 'jd_tt')}")
 
@@ -236,10 +323,19 @@ def gen_time(rng: random.Random) -> None:
 
 def jd_grid(rng: random.Random, n: int) -> list[float]:
     """Dates over the accepted range: the ends, J2000.0, and random dates."""
-    g = [J2000, J2000 - JD_SPAN, J2000 + JD_SPAN, 2460000.5, 2451623.8159, 2415020.0, 2488069.5,
-         J2000 + 0.5]
-    return dense_grid(g + [round(rng.uniform(J2000 - JD_SPAN, J2000 + JD_SPAN), 6)
-                          for _ in range(n)])
+    g = [
+        J2000,
+        J2000 - JD_SPAN,
+        J2000 + JD_SPAN,
+        2460000.5,
+        2451623.8159,
+        2415020.0,
+        2488069.5,
+        J2000 + 0.5,
+    ]
+    return dense_grid(
+        g + [round(rng.uniform(J2000 - JD_SPAN, J2000 + JD_SPAN), 6) for _ in range(n)]
+    )
 
 
 def jd_errors(fn: str, name: str, variants: list[str], extra: list[float] | None = None) -> None:
@@ -263,16 +359,31 @@ def gen_coordinates() -> None:
         if cd > 1e-12:
             agree("ecliptic_to_equatorial", ra, sra, 1e-25, period=True)
             tol = 1e-14 + 8 * EPS / cd
-            add("ecliptic_to_equatorial", "right_ascension", [lon, lat, obl], o=ra, tol=tol,
-                period="tau", x=xr)
+            add(
+                "ecliptic_to_equatorial",
+                "right_ascension",
+                [lon, lat, obl],
+                o=ra,
+                tol=tol,
+                period="tau",
+                x=xr,
+            )
         add("ecliptic_to_equatorial", "declination", [lon, lat, obl], o=dec, tol=1e-14, x=xd)
-    for args, name in [((math.nan, 0.0, 0.4), "longitude"), ((math.inf, 0.0, 0.4), "longitude"),
-                       ((0.0, 1.6, 0.4), "latitude"), ((0.0, math.nan, 0.4), "latitude"),
-                       ((0.0, 0.0, math.nan), "obliquity"), ((0.0, 0.0, 1.6), "obliquity")]:
+    for args, name in [
+        ((math.nan, 0.0, 0.4), "longitude"),
+        ((math.inf, 0.0, 0.4), "longitude"),
+        ((0.0, 1.6, 0.4), "latitude"),
+        ((0.0, math.nan, 0.4), "latitude"),
+        ((0.0, 0.0, math.nan), "obliquity"),
+        ((0.0, 0.0, 1.6), "obliquity"),
+    ]:
         for v in ("right_ascension", "declination"):
             add("ecliptic_to_equatorial", v, list(args), error=f"InvalidInput:{name}")
-    grid = product([-math.pi, -2.0, -0.5, 0.0, 1e-9, 0.7, 2.5, 3.1, 6.0, 40.0],
-                   [-1.2, -0.3, 0.0, 0.4, half - 1e-9, half], [-1.1, 0.0, 0.6, 1.2, half])
+    grid = product(
+        [-math.pi, -2.0, -0.5, 0.0, 1e-9, 0.7, 2.5, 3.1, 6.0, 40.0],
+        [-1.2, -0.3, 0.0, 0.4, half - 1e-9, half],
+        [-1.1, 0.0, 0.6, 1.2, half],
+    )
     for ha, dec, lat in dense_grid(list(grid)):
         az, alt = fm.eq_to_hor_o(mpf(ha), mpf(dec), mpf(lat))
         saz, salt = fm.eq_to_hor_s(mpf(ha), mpf(dec), mpf(lat))
@@ -282,12 +393,24 @@ def gen_coordinates() -> None:
         if ca < 1e-6:
             continue
         agree("equatorial_to_horizontal", az, saz, 1e-25, period=True)
-        add("equatorial_to_horizontal", "azimuth", [ha, dec, lat], o=az,
-            tol=1e-14 + 8 * EPS / ca, period="tau", x=xa)
+        add(
+            "equatorial_to_horizontal",
+            "azimuth",
+            [ha, dec, lat],
+            o=az,
+            tol=1e-14 + 8 * EPS / ca,
+            period="tau",
+            x=xa,
+        )
         add("equatorial_to_horizontal", "altitude", [ha, dec, lat], o=alt, tol=1e-14, x=xh)
-    for args, name in [((math.nan, 0.0, 0.4), "hour_angle"), ((math.inf, 0.0, 0.4), "hour_angle"),
-                       ((0.0, 1.6, 0.4), "declination"), ((0.0, math.nan, 0.4), "declination"),
-                       ((0.0, 0.0, math.nan), "latitude"), ((0.0, 0.0, -1.6), "latitude")]:
+    for args, name in [
+        ((math.nan, 0.0, 0.4), "hour_angle"),
+        ((math.inf, 0.0, 0.4), "hour_angle"),
+        ((0.0, 1.6, 0.4), "declination"),
+        ((0.0, math.nan, 0.4), "declination"),
+        ((0.0, 0.0, math.nan), "latitude"),
+        ((0.0, 0.0, -1.6), "latitude"),
+    ]:
         for v in ("azimuth", "altitude"):
             add("equatorial_to_horizontal", v, list(args), error=f"InvalidInput:{name}")
 
@@ -307,40 +430,83 @@ def gen_frames(rng: random.Random) -> None:
     half = math.pi / 2
     for jd in jd_grid(rng, 30):
         o = fm.gmst_s(mpf(jd))
-        agree("greenwich_mean_sidereal_time", o, fm.wrap_tau(fm.rad(fm.gmst_deg(mpf(jd)))), 1e-30,
-              period=True)
+        agree(
+            "greenwich_mean_sidereal_time",
+            o,
+            fm.wrap_tau(fm.rad(fm.gmst_deg(mpf(jd)))),
+            1e-30,
+            period=True,
+        )
         tol = 1e-13 + 4 * EPS * (abs(0.98564736629 * (jd - J2000)) + 1000) * DEG
         add("greenwich_mean_sidereal_time", "-", [jd], o=o, tol=tol, period="tau", x=fm.x_gmst(jd))
         jd_tt = jd + 69.0 / 86400 if jd + 69.0 / 86400 <= J2000 + JD_SPAN else jd - 69.0 / 86400
         o = fm.gast_rad(mpf(jd), mpf(jd_tt))
-        add("greenwich_apparent_sidereal_time", "-", [jd, jd_tt], o=o, tol=tol + 1e-14, period="tau")
+        add(
+            "greenwich_apparent_sidereal_time", "-", [jd, jd_tt], o=o, tol=tol + 1e-14, period="tau"
+        )
     jd_errors("greenwich_mean_sidereal_time", "jd_ut1", ["-"])
     jd_errors("greenwich_apparent_sidereal_time", "jd_ut1", ["-"], [J2000])
     for bad in [math.nan, J2000 + JD_SPAN + 1]:
         add("greenwich_apparent_sidereal_time", "-", [J2000, bad], error="InvalidInput:jd_tt")
-    pairs = [(0.0, 0.0, 1e-10, 0.0), (1.0, 0.5, 1.0, 0.5 + 1e-12), (0.3, -0.2, 0.3 + math.pi, 0.2 - 1e-9),
-             (0.0, half, 3.0, half - 1e-8), (2.0, 0.1, 2.5, -0.4), (6.2, 1.0, 0.1, -1.0),
-             (1.0, 0.0, 1.0 + math.pi, 0.0), (0.5, 0.3, 4.0, 0.7), (5.0, -half, 1.0, half)]
+    pairs = [
+        (0.0, 0.0, 1e-10, 0.0),
+        (1.0, 0.5, 1.0, 0.5 + 1e-12),
+        (0.3, -0.2, 0.3 + math.pi, 0.2 - 1e-9),
+        (0.0, half, 3.0, half - 1e-8),
+        (2.0, 0.1, 2.5, -0.4),
+        (6.2, 1.0, 0.1, -1.0),
+        (1.0, 0.0, 1.0 + math.pi, 0.0),
+        (0.5, 0.3, 4.0, 0.7),
+        (5.0, -half, 1.0, half),
+    ]
     for _ in range(20):
-        pairs.append((rng.uniform(0, 2 * math.pi), rng.uniform(-half, half),
-                      rng.uniform(0, 2 * math.pi), rng.uniform(-half, half)))
+        pairs.append(
+            (
+                rng.uniform(0, 2 * math.pi),
+                rng.uniform(-half, half),
+                rng.uniform(0, 2 * math.pi),
+                rng.uniform(-half, half),
+            )
+        )
     for a in dense_grid(pairs):
         o = fm.separation_o(*[mpf(v) for v in a])
         agree("angular_separation", o, fm.separation_s(*[mpf(v) for v in a]), 1e-18)
-        add("angular_separation", "-", list(a), o=o, tol=1e-15 + 4 * EPS * float(o),
-            x=fm.x_separation(*a))
-    for args, name in [((math.nan, 0, 0, 0), "ra1"), ((0, 2.0, 0, 0), "dec1"), ((0, 0, math.inf, 0), "ra2"),
-                       ((0, 0, 0, math.nan), "dec2")]:
+        add(
+            "angular_separation",
+            "-",
+            list(a),
+            o=o,
+            tol=1e-15 + 4 * EPS * float(o),
+            x=fm.x_separation(*a),
+        )
+    for args, name in [
+        ((math.nan, 0, 0, 0), "ra1"),
+        ((0, 2.0, 0, 0), "dec1"),
+        ((0, 0, math.inf, 0), "ra2"),
+        ((0, 0, 0, math.nan), "dec2"),
+    ]:
         add("angular_separation", "-", [float(v) for v in args], error=f"InvalidInput:{name}")
 
 
 # ---------------------------------------------------------------- Sun and Moon
 
 
-SUN_TOL = {"true_longitude": 1e-11, "apparent_longitude": 1e-11, "distance": 2e-13,
-           "right_ascension": 1e-11, "declination": 1e-11}
-MOON_TOL = {"longitude": 2e-10, "latitude": 1e-10, "distance": 1e-6, "parallax": 1e-14,
-            "apparent_longitude": 2e-10, "right_ascension": 2e-10, "declination": 1e-10}
+SUN_TOL = {
+    "true_longitude": 1e-11,
+    "apparent_longitude": 1e-11,
+    "distance": 2e-13,
+    "right_ascension": 1e-11,
+    "declination": 1e-11,
+}
+MOON_TOL = {
+    "longitude": 2e-10,
+    "latitude": 1e-10,
+    "distance": 1e-6,
+    "parallax": 1e-14,
+    "apparent_longitude": 2e-10,
+    "right_ascension": 2e-10,
+    "declination": 1e-10,
+}
 ANGLE = {"true_longitude", "apparent_longitude", "longitude", "right_ascension"}
 
 
@@ -357,8 +523,11 @@ def mirror_sun(jd: float) -> dict[str, float]:
     r = 1.000001018 * (1 - e * e) / (1 + e * math.cos(mr + c * DEG))
     om = math.fmod(125.04 - 1934.136 * t, 360.0) * DEG
     app = tl - 0.00569 - 0.00478 * math.sin(om)
-    return {"true_longitude": tl * DEG % (2 * math.pi), "apparent_longitude": app * DEG % (2 * math.pi),
-            "distance": r}
+    return {
+        "true_longitude": tl * DEG % (2 * math.pi),
+        "apparent_longitude": app * DEG % (2 * math.pi),
+        "distance": r,
+    }
 
 
 def gen_sun_moon(rng: random.Random) -> list[float]:
@@ -373,8 +542,15 @@ def gen_sun_moon(rng: random.Random) -> list[float]:
         for v in ("true_longitude", "apparent_longitude", "distance"):
             check_x("sun_position", mir[v], o[v], SUN_TOL[v], period=v in ANGLE)
         for v, tol in SUN_TOL.items():
-            add("sun_position", v, [jd], o=o[v], tol=tol, period="tau" if v in ANGLE else "-",
-                x=mir.get(v))
+            add(
+                "sun_position",
+                v,
+                [jd],
+                o=o[v],
+                tol=tol,
+                period="tau" if v in ANGLE else "-",
+                x=mir.get(v),
+            )
         m = fm.moon_o(mpf(jd))
         r = fm.moon_o(mpf(jd), reverse=True)
         s = fm.moon_s(mpf(jd))
@@ -396,8 +572,10 @@ def gen_sun_moon(rng: random.Random) -> list[float]:
 def gen_parallax() -> None:
     """geocentric_observer and topocentric_equatorial."""
     half = math.pi / 2
-    grid = product([-half, -1.0, -0.3, 0.0, 0.5, 51.4769 * DEG, 1.4, half],
-                   [-400.0, 0.0, 2000.0, 8848.0, 100000.0])
+    grid = product(
+        [-half, -1.0, -0.3, 0.0, 0.5, 51.4769 * DEG, 1.4, half],
+        [-400.0, 0.0, 2000.0, 8848.0, 100000.0],
+    )
     for lat, h in dense_grid(list(grid)):
         rs, rc = fm.observer_o(mpf(lat), mpf(h))
         ss, sc = fm.observer_s(mpf(lat), mpf(h))
@@ -405,14 +583,24 @@ def gen_parallax() -> None:
         agree("geocentric_observer", rc, sc, 1e-30)
         add("geocentric_observer", "rho_sin", [lat, h], o=rs, tol=1e-15)
         add("geocentric_observer", "rho_cos", [lat, h], o=rc, tol=1e-15)
-    for args, name in [((math.nan, 0.0), "latitude"), ((1.6, 0.0), "latitude"), ((0.0, math.nan), "height_m"),
-                       ((0.0, -20000.0), "height_m"), ((0.0, 2e5), "height_m")]:
+    for args, name in [
+        ((math.nan, 0.0), "latitude"),
+        ((1.6, 0.0), "latitude"),
+        ((0.0, math.nan), "height_m"),
+        ((0.0, -20000.0), "height_m"),
+        ((0.0, 2e5), "height_m"),
+    ]:
         for v in ("rho_sin", "rho_cos"):
             add("geocentric_observer", v, list(args), error=f"InvalidInput:{name}")
     cases = []
     for dist in [356500.0, 384400.0, 406700.0, 42164.0, 10000.0, 1.496e8]:
         for ra, dec in [(0.3, 0.2), (2.0, -0.45), (4.5, 1.55), (6.0, -1.5), (1.0, 0.0)]:
-            for lat, h, lst in [(0.9, 50.0, 0.1), (-0.6, 3000.0, 2.2), (0.0, 0.0, 4.4), (1.5, 0.0, 1.0)]:
+            for lat, h, lst in [
+                (0.9, 50.0, 0.1),
+                (-0.6, 3000.0, 2.2),
+                (0.0, 0.0, 4.4),
+                (1.5, 0.0, 1.0),
+            ]:
                 cases.append((ra, dec, dist, lat, h, lst))
     for c in dense_grid(cases):
         ra, dec = fm.topocentric_o(*[mpf(v) for v in c])
@@ -420,13 +608,25 @@ def gen_parallax() -> None:
         agree("topocentric_equatorial", ra, sra, 1e-28, period=True)
         agree("topocentric_equatorial", dec, sdec, 1e-28)
         cd = float(mp.cos(dec).real)
-        add("topocentric_equatorial", "right_ascension", list(c), o=ra, tol=1e-14 + 8 * EPS / cd,
-            period="tau")
+        add(
+            "topocentric_equatorial",
+            "right_ascension",
+            list(c),
+            o=ra,
+            tol=1e-14 + 8 * EPS / cd,
+            period="tau",
+        )
         add("topocentric_equatorial", "declination", list(c), o=dec, tol=1e-14)
     ok = [0.3, 0.2, 384400.0, 0.9, 50.0, 0.1]
-    for i, name, bad in [(0, "right_ascension", math.nan), (1, "declination", 1.6), (2, "distance_km", 9000.0),
-                         (2, "distance_km", math.inf), (3, "latitude", math.nan), (4, "height_m", -2e4),
-                         (5, "local_sidereal_time", math.inf)]:
+    for i, name, bad in [
+        (0, "right_ascension", math.nan),
+        (1, "declination", 1.6),
+        (2, "distance_km", 9000.0),
+        (2, "distance_km", math.inf),
+        (3, "latitude", math.nan),
+        (4, "height_m", -2e4),
+        (5, "local_sidereal_time", math.inf),
+    ]:
         args = list(ok)
         args[i] = bad
         for v in ("right_ascension", "declination"):
@@ -441,63 +641,145 @@ def gen_refraction() -> None:
     for hd, p, t in dense_grid(cases):
         h = hd * DEG
         o = fm.refraction_apparent_o(mpf(h), mpf(p), mpf(t))
-        add("refraction_from_apparent", "-", [h, p, t], o=o, tol=1e-17 + 64 * EPS * float(o),
-            x=fm.x_refraction_apparent(h, p, t))
+        add(
+            "refraction_from_apparent",
+            "-",
+            [h, p, t],
+            o=o,
+            tol=1e-17 + 64 * EPS * float(o),
+            x=fm.x_refraction_apparent(h, p, t),
+        )
         ot = fm.refraction_true_o(mpf(h), mpf(p), mpf(t))
-        add("refraction_from_true", "-", [h, p, t], o=ot, tol=1e-17 + 64 * EPS * float(ot),
-            x=fm.x_refraction_true(h, p, t))
+        add(
+            "refraction_from_true",
+            "-",
+            [h, p, t],
+            o=ot,
+            tol=1e-17 + 64 * EPS * float(ot),
+            x=fm.x_refraction_true(h, p, t),
+        )
         if hd >= 0 and (p, t) == (1010.0, 10.0):
             back = fm.refraction_true_o(mpf(h) - o, mpf(p), mpf(t))
             agree("refraction/consistency", o, back, 0.1 / 60 * DEG)
     for fn in ("refraction_from_apparent", "refraction_from_true"):
-        for args, name in [((math.nan, 1010.0, 10.0), "altitude"), ((-2.1 * DEG, 1010.0, 10.0), "altitude"),
-                           ((1.6, 1010.0, 10.0), "altitude"), ((0.1, -1.0, 10.0), "pressure_hpa"),
-                           ((0.1, math.nan, 10.0), "pressure_hpa"), ((0.1, 1010.0, -273.0), "temperature_c"),
-                           ((0.1, 1010.0, math.inf), "temperature_c")]:
+        for args, name in [
+            ((math.nan, 1010.0, 10.0), "altitude"),
+            ((-2.1 * DEG, 1010.0, 10.0), "altitude"),
+            ((1.6, 1010.0, 10.0), "altitude"),
+            ((0.1, -1.0, 10.0), "pressure_hpa"),
+            ((0.1, math.nan, 10.0), "pressure_hpa"),
+            ((0.1, 1010.0, -273.0), "temperature_c"),
+            ((0.1, 1010.0, math.inf), "temperature_c"),
+        ]:
             add(fn, "-", list(args), error=f"InvalidInput:{name}")
 
 
 def gen_illumination(rng: random.Random) -> None:
     """phase_angle, illuminated_fraction, bright_limb_angle."""
-    grid = product([1e-8, 1e-4, 0.1, 0.5, 1.0, math.pi / 2, 2.0, 3.0,
-                    math.pi - 1e-4, math.pi - 1e-8],
-                   [(1.471e8, 356500.0), (1.496e8, 384400.0), (1.521e8, 406700.0)])
+    grid = product(
+        [1e-8, 1e-4, 0.1, 0.5, 1.0, math.pi / 2, 2.0, 3.0, math.pi - 1e-4, math.pi - 1e-8],
+        [(1.471e8, 356500.0), (1.496e8, 384400.0), (1.521e8, 406700.0)],
+    )
     for elong, r, d in dense_grid([(e, r, d) for e, (r, d) in grid]):
         o = fm.phase_angle_o(mpf(elong), mpf(r), mpf(d))
         agree("phase_angle", o, fm.phase_angle_s(mpf(elong), mpf(r), mpf(d)), 1e-28)
         add("phase_angle", "-", [elong, r, d], o=o, tol=1e-12)
-    for args, name in [((math.nan, 1.5e8, 4e5), "elongation"), ((-0.1, 1.5e8, 4e5), "elongation"),
-                       ((3.2, 1.5e8, 4e5), "elongation"), ((1.0, 0.0, 4e5), "sun_distance_km"),
-                       ((1.0, 1.5e8, math.inf), "moon_distance_km")]:
+    for args, name in [
+        ((math.nan, 1.5e8, 4e5), "elongation"),
+        ((-0.1, 1.5e8, 4e5), "elongation"),
+        ((3.2, 1.5e8, 4e5), "elongation"),
+        ((1.0, 0.0, 4e5), "sun_distance_km"),
+        ((1.0, 1.5e8, math.inf), "moon_distance_km"),
+    ]:
         add("phase_angle", "-", list(args), error=f"InvalidInput:{name}")
-    for i in dense_grid([0.0, 1e-8, 0.3, 1.0, math.pi / 2, 2.5, 3.0, math.pi - 1e-3, math.pi - 1e-6, math.pi - 1e-9,
-              math.pi]):
+    for i in dense_grid(
+        [
+            0.0,
+            1e-8,
+            0.3,
+            1.0,
+            math.pi / 2,
+            2.5,
+            3.0,
+            math.pi - 1e-3,
+            math.pi - 1e-6,
+            math.pi - 1e-9,
+            math.pi,
+        ]
+    ):
         o = mp.cos(mpf(i) / 2) ** 2
-        add("illuminated_fraction", "-", [i], o=o, tol=1e-300 + 16 * EPS * float(o), x=fm.x_fraction(i))
-    for args, name in [((math.nan,), "phase_angle"), ((-0.1,), "phase_angle"), ((3.2,), "phase_angle")]:
+        add(
+            "illuminated_fraction",
+            "-",
+            [i],
+            o=o,
+            tol=1e-300 + 16 * EPS * float(o),
+            x=fm.x_fraction(i),
+        )
+    for args, name in [
+        ((math.nan,), "phase_angle"),
+        ((-0.1,), "phase_angle"),
+        ((3.2,), "phase_angle"),
+    ]:
         add("illuminated_fraction", "-", list(args), error=f"InvalidInput:{name}")
-    cases = [(0.0, 0.0, 1.0, 0.1), (1.0, 0.3, 4.0, -0.2), (3.0, -0.4, 3.2, -0.3), (5.0, 0.2, 2.0, 0.4)]
+    cases = [
+        (0.0, 0.0, 1.0, 0.1),
+        (1.0, 0.3, 4.0, -0.2),
+        (3.0, -0.4, 3.2, -0.3),
+        (5.0, 0.2, 2.0, 0.4),
+    ]
     for _ in range(16):
-        cases.append((rng.uniform(0, 6.28), rng.uniform(-0.45, 0.45), rng.uniform(0, 6.28),
-                      rng.uniform(-0.5, 0.5)))
+        cases.append(
+            (
+                rng.uniform(0, 6.28),
+                rng.uniform(-0.45, 0.45),
+                rng.uniform(0, 6.28),
+                rng.uniform(-0.5, 0.5),
+            )
+        )
     for c in dense_grid(cases):
         o = fm.limb_o(*[mpf(v) for v in c])
         agree("bright_limb_angle", o, fm.limb_s(*[mpf(v) for v in c]), 1e-28, period=True)
         sep = float(fm.separation_o(*[mpf(v) for v in c]))
-        add("bright_limb_angle", "-", list(c), o=o, tol=1e-14 + 8 * EPS / math.sin(sep), period="tau")
-    for args, name in [((math.nan, 0, 1, 0), "sun_right_ascension"), ((0, 2.0, 1, 0), "sun_declination"),
-                       ((0, 0, math.inf, 0), "moon_right_ascension"), ((0, 0, 1, -2.0), "moon_declination")]:
+        add(
+            "bright_limb_angle",
+            "-",
+            list(c),
+            o=o,
+            tol=1e-14 + 8 * EPS / math.sin(sep),
+            period="tau",
+        )
+    for args, name in [
+        ((math.nan, 0, 1, 0), "sun_right_ascension"),
+        ((0, 2.0, 1, 0), "sun_declination"),
+        ((0, 0, math.inf, 0), "moon_right_ascension"),
+        ((0, 0, 1, -2.0), "moon_declination"),
+    ]:
         add("bright_limb_angle", "-", [float(v) for v in args], error=f"InvalidInput:{name}")
 
 
 # ---------------------------------------------------------------- events
 
-PLACES = [(0.0, 0.0), (51.4769, 0.0), (40.7, -74.0), (-33.9, 151.2), (64.1, -21.9), (69.6, 18.9),
-          (78.2, 15.6), (-77.8, 166.7), (35.0, 139.7)]
+PLACES = [
+    (0.0, 0.0),
+    (51.4769, 0.0),
+    (40.7, -74.0),
+    (-33.9, 151.2),
+    (64.1, -21.9),
+    (69.6, 18.9),
+    (78.2, 15.6),
+    (-77.8, 166.7),
+    (35.0, 139.7),
+]
 
 
-def event_rows(fn: str, prefix: str, args: list[float], res: dict,
-               body: Callable[[mp.mpf], tuple[mp.mpf, mp.mpf, mp.mpf]]) -> bool:
+def event_rows(
+    fn: str,
+    prefix: str,
+    args: list[float],
+    res: dict,
+    body: Callable[[mp.mpf], tuple[mp.mpf, mp.mpf, mp.mpf]],
+) -> bool:
     """Adds the rise, transit and set rows of one search (False when the samples are near a tie)."""
     if res["min_g"] < 1e-7 or res["min_h"] < 1e-7:
         return False
@@ -512,8 +794,10 @@ def event_rows(fn: str, prefix: str, args: list[float], res: dict,
         agree(fn, t, s, 1e-15)
         idx = 1 if kind == "transit" else 0
         h = mp.mpf("1e-6")
-        slope = (fm.altitude_rad(t + h, dt, lat, lon, body)[idx]
-                 - fm.altitude_rad(t - h, dt, lat, lon, body)[idx]) / (2 * h)
+        slope = (
+            fm.altitude_rad(t + h, dt, lat, lon, body)[idx]
+            - fm.altitude_rad(t - h, dt, lat, lon, body)[idx]
+        ) / (2 * h)
         rows.append((kind, t, 1e-8 + 1e-11 / float(abs(slope))))
     for kind, t, tol in rows:
         v = f"{prefix}{kind}"
@@ -533,10 +817,17 @@ def start_of(year: int, month: int, day: int) -> float:
 def gen_events(rng: random.Random) -> None:
     """rise_transit_set (fixed objects), sun_rise_set, twilight, moon_rise_set."""
     half = math.pi / 2
-    fixed = [(1.0, 0.3, -0.5667 * DEG), (4.0, -1.2, 0.0), (2.5, 1.45, -0.5667 * DEG), (5.5, 0.0, 0.1)]
-    for (lat, lon), (y, m, d) in zip(PLACES[:6], [(2000, 1, 1), (2024, 3, 20), (1950, 6, 1),
-                                                  (2100, 9, 23), (1800, 12, 31), (2024, 6, 21)],
-                                     strict=True):
+    fixed = [
+        (1.0, 0.3, -0.5667 * DEG),
+        (4.0, -1.2, 0.0),
+        (2.5, 1.45, -0.5667 * DEG),
+        (5.5, 0.0, 0.1),
+    ]
+    for (lat, lon), (y, m, d) in zip(
+        PLACES[:6],
+        [(2000, 1, 1), (2024, 3, 20), (1950, 6, 1), (2100, 9, 23), (1800, 12, 31), (2024, 6, 21)],
+        strict=True,
+    ):
         for ra, dec, h0 in dense_grid(fixed):
             start = start_of(y, m, d)
             dt = float(fm.delta_t_o(mp.mpf(y)))
@@ -549,11 +840,18 @@ def gen_events(rng: random.Random) -> None:
             for kind in ("rise", "transit", "set"):
                 if res[kind] is not None and xs[kind] is not None:
                     ROWS[-3 + ("rise", "transit", "set").index(kind)][-1] = text(
-                        xs[kind] if abs(xs[kind] - float(res[kind])) < 1e-6 else None)
+                        xs[kind] if abs(xs[kind] - float(res[kind])) < 1e-6 else None
+                    )
     ok = [start_of(2024, 3, 20), 69.0, 0.9, 0.1, 1.0, 0.3, 0.0]
-    for i, name, bad in [(0, "jd_ut1_start", math.nan), (0, "jd_ut1_start", J2000 + JD_SPAN + 1),
-                         (1, "delta_t", math.nan), (1, "delta_t", 2e6), (2, "latitude", half + 0.01),
-                         (3, "longitude", math.inf), (3, "longitude", 7.0)]:
+    for i, name, bad in [
+        (0, "jd_ut1_start", math.nan),
+        (0, "jd_ut1_start", J2000 + JD_SPAN + 1),
+        (1, "delta_t", math.nan),
+        (1, "delta_t", 2e6),
+        (2, "latitude", half + 0.01),
+        (3, "longitude", math.inf),
+        (3, "longitude", 7.0),
+    ]:
         args = list(ok)
         args[i] = bad
         for v in ("rise", "transit", "set"):
@@ -562,8 +860,9 @@ def gen_events(rng: random.Random) -> None:
         add("rise_transit_set", v, [*ok[:5], math.nan, 0.0], error="NoValue")
     dates = [(2000, 1, 1), (2024, 6, 21), (2024, 12, 21), (1900, 7, 1), (1600, 5, 5)]
     for lat, lon in PLACES[1:8]:
-        for start, dt in dense_grid([(start_of(y, m, d), float(fm.delta_t_o(mp.mpf(y))))
-                                     for y, m, d in dates]):
+        for start, dt in dense_grid(
+            [(start_of(y, m, d), float(fm.delta_t_o(mp.mpf(y)))) for y, m, d in dates]
+        ):
             args = [start, dt, lat * DEG, lon * DEG]
             for kind in ("rise_set", "civil", "nautical", "astronomical"):
                 body = fm.sun_body(kind)
@@ -573,16 +872,21 @@ def gen_events(rng: random.Random) -> None:
                 else:
                     event_rows("twilight", f"{kind}/", args, res, body)
     for fn, pre in (("sun_rise_set", ""), ("twilight", "civil/"), ("moon_rise_set", "")):
-        for i, name, bad in [(0, "jd_ut1_start", math.nan), (1, "delta_t", math.inf),
-                             (2, "latitude", math.nan), (3, "longitude", -7.0)]:
+        for i, name, bad in [
+            (0, "jd_ut1_start", math.nan),
+            (1, "delta_t", math.inf),
+            (2, "latitude", math.nan),
+            (3, "longitude", -7.0),
+        ]:
             args = [start_of(2024, 3, 20), 69.0, 0.9, 0.1]
             args[i] = bad
             for v in ("rise", "transit", "set"):
                 add(fn, f"{pre}{v}", args, error=f"InvalidInput:{name}")
     mdates = [(2024, 1, d) for d in range(1, 31, 4)] + [(1990, 7, 4), (2150, 2, 2), (1700, 8, 8)]
     for lat, lon in [PLACES[1], PLACES[3], PLACES[5], PLACES[0]]:
-        for start, dt in dense_grid([(start_of(y, m, d), float(fm.delta_t_o(mp.mpf(y))))
-                                     for y, m, d in mdates]):
+        for start, dt in dense_grid(
+            [(start_of(y, m, d), float(fm.delta_t_o(mp.mpf(y)))) for y, m, d in mdates]
+        ):
             args = [start, dt, lat * DEG, lon * DEG]
             res = fm.events_o(*[mpf(v) for v in args], fm.moon_body)
             event_rows("moon_rise_set", "", args, res, fm.moon_body)
@@ -597,8 +901,9 @@ def gen_phases(rng: random.Random) -> None:
     news = []
     for jd in grid:
         q, t, g = fm.next_quarter_o(mpf(jd))
-        s = mp.findroot(g, (t - mp.mpf("0.01"), t + mp.mpf("0.01")), solver="secant",
-                        tol=mp.mpf("1e-50"))
+        s = mp.findroot(
+            g, (t - mp.mpf("0.01"), t + mp.mpf("0.01")), solver="secant", tol=mp.mpf("1e-50")
+        )
         agree("next_moon_quarter", t, s, 1e-15)
         add("next_moon_quarter", "quarter", [jd], o=mp.mpf(q), tol=0.0)
         add("next_moon_quarter", "jd_tt", [jd], o=t, tol=1e-8)
@@ -610,7 +915,13 @@ def gen_phases(rng: random.Random) -> None:
         o = fm.illumination_o(mpf(jd))
         add("moon_illumination", "elongation", [jd], o=o["elongation"], tol=3e-10)
         add("moon_illumination", "phase_angle", [jd], o=o["phase_angle"], tol=3e-10)
-        add("moon_illumination", "illuminated_fraction", [jd], o=o["illuminated_fraction"], tol=2e-10)
+        add(
+            "moon_illumination",
+            "illuminated_fraction",
+            [jd],
+            o=o["illuminated_fraction"],
+            tol=2e-10,
+        )
     jd_errors("moon_illumination", "jd_tt", ["elongation", "phase_angle", "illuminated_fraction"])
 
 
@@ -654,8 +965,10 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     path = output / "values.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    man = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source "
-           "file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
+    man = [
+        "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source "
+        "file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+    ]
     fixture_name = "tests/fixtures/values.tsv" if args.out is None else str(path)
     man.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {len(ROWS)}  {fixture_name}")
     man += [f"{hashlib.sha256((ROOT / s).read_bytes()).hexdigest()}  0  {s}" for s in SOURCES]
