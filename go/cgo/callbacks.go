@@ -2,9 +2,7 @@
 
 package skycgo
 
-/*
-#include "ricemath_sky.h"
-*/
+/* #include "ricemath_sky.h" */
 import "C"
 
 import (
@@ -22,8 +20,6 @@ type callbackState struct {
 	panicked   bool
 }
 
-// goSkyBody never unwinds into C; NaN makes the Rust search stop.
-//
 //export goSkyBody
 func goSkyBody(ctx unsafe.Pointer, jd C.double, out *C.rm_sky_body_state) (code C.int32_t) {
 	state := cgo.Handle(*(*C.uintptr_t)(ctx)).Value().(*callbackState)

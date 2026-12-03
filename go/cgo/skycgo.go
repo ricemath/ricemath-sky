@@ -7,33 +7,16 @@ package skycgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_sky_capi.a -ldl -lpthread -lm
 #include "ricemath_sky.h"
 typedef struct { double scalar; rm_sky_calendar_date_values calendar_date_values; rm_sky_nutation_values nutation_values; rm_sky_equatorial equatorial; rm_sky_horizontal horizontal; rm_sky_sun_position_values sun_position_values; rm_sky_moon_position_values moon_position_values; rm_sky_observer_position observer_position; rm_sky_moon_illumination_values moon_illumination_values; rm_sky_moon_quarter moon_quarter; rm_sky_day_events day_events; int32_t code; rm_sky_error_detail detail; } call_result;
-#define WRAP(name, params, args) static inline call_result b_##name params { call_result r = {0}; r.code = rm_sky_##name args; return r; }
-WRAP(calendar_date, (double jd), (jd, &r.calendar_date_values, &r.detail))
-WRAP(delta_t, (double year), (year, &r.scalar, &r.detail))
-WRAP(tt_from_ut1, (double jdUt1, double deltaT), (jdUt1, deltaT, &r.scalar, &r.detail))
-WRAP(ut1_from_tt, (double jdTt, double deltaT), (jdTt, deltaT, &r.scalar, &r.detail))
-WRAP(mean_obliquity, (double jdTt), (jdTt, &r.scalar, &r.detail))
-WRAP(nutation, (double jdTt), (jdTt, &r.nutation_values, &r.detail))
-WRAP(ecliptic_to_equatorial, (double longitude, double latitude, double obliquity), (longitude, latitude, obliquity, &r.equatorial, &r.detail))
-WRAP(equatorial_to_horizontal, (double hourAngle, double declination, double latitude), (hourAngle, declination, latitude, &r.horizontal, &r.detail))
-WRAP(greenwich_mean_sidereal_time, (double jdUt1), (jdUt1, &r.scalar, &r.detail))
-WRAP(greenwich_apparent_sidereal_time, (double jdUt1, double jdTt), (jdUt1, jdTt, &r.scalar, &r.detail))
-WRAP(angular_separation, (double ra1, double dec1, double ra2, double dec2), (ra1, dec1, ra2, dec2, &r.scalar, &r.detail))
-WRAP(sun_position, (double jdTt), (jdTt, &r.sun_position_values, &r.detail))
-WRAP(moon_position, (double jdTt), (jdTt, &r.moon_position_values, &r.detail))
-WRAP(geocentric_observer, (double latitude, double heightM), (latitude, heightM, &r.observer_position, &r.detail))
-WRAP(topocentric_equatorial, (double rightAscension, double declination, double distanceKm, double latitude, double heightM, double localSiderealTime), (rightAscension, declination, distanceKm, latitude, heightM, localSiderealTime, &r.equatorial, &r.detail))
-WRAP(refraction_from_apparent, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.scalar, &r.detail))
-WRAP(refraction_from_true, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.scalar, &r.detail))
-WRAP(phase_angle, (double elongation, double sunDistanceKm, double moonDistanceKm), (elongation, sunDistanceKm, moonDistanceKm, &r.scalar, &r.detail))
-WRAP(illuminated_fraction, (double phaseAngle), (phaseAngle, &r.scalar, &r.detail))
-WRAP(bright_limb_angle, (double sunRightAscension, double sunDeclination, double moonRightAscension, double moonDeclination), (sunRightAscension, sunDeclination, moonRightAscension, moonDeclination, &r.scalar, &r.detail))
-WRAP(moon_illumination, (double jdTt), (jdTt, &r.moon_illumination_values, &r.detail))
-WRAP(next_moon_quarter, (double jdTt), (jdTt, &r.moon_quarter, &r.detail))
-WRAP(sun_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
-WRAP(moon_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
-WRAP(twilight, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.day_events, &r.detail))
-WRAP(julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.scalar, &r.detail))
+#define WRAP(name, params, args) call_result b_##name params { call_result r = {0}; r.code = rm_sky_##name args; return r; }
+WRAP(calendar_date, (double jd), (jd, &r.calendar_date_values, &r.detail)) WRAP(delta_t, (double year), (year, &r.scalar, &r.detail)) WRAP(tt_from_ut1, (double jdUt1, double deltaT), (jdUt1, deltaT, &r.scalar, &r.detail))
+WRAP(ut1_from_tt, (double jdTt, double deltaT), (jdTt, deltaT, &r.scalar, &r.detail)) WRAP(mean_obliquity, (double jdTt), (jdTt, &r.scalar, &r.detail)) WRAP(nutation, (double jdTt), (jdTt, &r.nutation_values, &r.detail))
+WRAP(ecliptic_to_equatorial, (double longitude, double latitude, double obliquity), (longitude, latitude, obliquity, &r.equatorial, &r.detail)) WRAP(equatorial_to_horizontal, (double hourAngle, double declination, double latitude), (hourAngle, declination, latitude, &r.horizontal, &r.detail)) WRAP(greenwich_mean_sidereal_time, (double jdUt1), (jdUt1, &r.scalar, &r.detail))
+WRAP(greenwich_apparent_sidereal_time, (double jdUt1, double jdTt), (jdUt1, jdTt, &r.scalar, &r.detail)) WRAP(angular_separation, (double ra1, double dec1, double ra2, double dec2), (ra1, dec1, ra2, dec2, &r.scalar, &r.detail)) WRAP(sun_position, (double jdTt), (jdTt, &r.sun_position_values, &r.detail))
+WRAP(moon_position, (double jdTt), (jdTt, &r.moon_position_values, &r.detail)) WRAP(geocentric_observer, (double latitude, double heightM), (latitude, heightM, &r.observer_position, &r.detail)) WRAP(topocentric_equatorial, (double rightAscension, double declination, double distanceKm, double latitude, double heightM, double localSiderealTime), (rightAscension, declination, distanceKm, latitude, heightM, localSiderealTime, &r.equatorial, &r.detail))
+WRAP(refraction_from_apparent, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.scalar, &r.detail)) WRAP(refraction_from_true, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.scalar, &r.detail)) WRAP(phase_angle, (double elongation, double sunDistanceKm, double moonDistanceKm), (elongation, sunDistanceKm, moonDistanceKm, &r.scalar, &r.detail))
+WRAP(illuminated_fraction, (double phaseAngle), (phaseAngle, &r.scalar, &r.detail)) WRAP(bright_limb_angle, (double sunRightAscension, double sunDeclination, double moonRightAscension, double moonDeclination), (sunRightAscension, sunDeclination, moonRightAscension, moonDeclination, &r.scalar, &r.detail)) WRAP(moon_illumination, (double jdTt), (jdTt, &r.moon_illumination_values, &r.detail))
+WRAP(next_moon_quarter, (double jdTt), (jdTt, &r.moon_quarter, &r.detail)) WRAP(sun_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail)) WRAP(moon_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
+WRAP(twilight, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.day_events, &r.detail)) WRAP(julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.scalar, &r.detail))
 typedef call_result (*fn1)(double a0); static inline call_result invoke1(fn1 fn, double a0) { return fn(a0); }
 typedef call_result (*fn2)(double a0, double a1); static inline call_result invoke2(fn2 fn, double a0, double a1) { return fn(a0, a1); }
 typedef call_result (*fn3)(double a0, double a1, double a2); static inline call_result invoke3(fn3 fn, double a0, double a1, double a2) { return fn(a0, a1, a2); }

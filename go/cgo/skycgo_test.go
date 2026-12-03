@@ -34,22 +34,16 @@ func require(t testing.TB, ok bool, context ...any) {
 	}
 }
 
-func number(t testing.TB, s string) float64 {
-	v, err := strconv.ParseFloat(s, 64)
-	require(t, err == nil, s, err)
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
 	return v
 }
-
-func table(t testing.TB) *fixture.Table {
-	tab, err := fixture.Read("../../tests/fixtures/values.tsv")
-	require(t, err == nil, err)
-	return tab
-}
-
-func rowArgs(t testing.TB, tab *fixture.Table, row []string) []float64 {
-	a, err := fixture.Floats(strings.TrimRight(strings.Join(row[tab.Col("a1"):tab.Col("a7")+1], ","), ",-"), ",")
-	require(t, err == nil, err)
-	return a
+func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+func table() *fixture.Table   { return must(fixture.Read("../../tests/fixtures/values.tsv")) }
+func rowArgs(tab *fixture.Table, row []string) []float64 {
+	return must(fixture.Floats(strings.TrimRight(strings.Join(row[tab.Col("a1"):tab.Col("a7")+1], ","), ",-"), ","))
 }
 
 func evaluate(f any, variant string, a []float64) (float64, error) {
@@ -105,7 +99,7 @@ func matches(err error, want string) bool {
 
 // Given every wrapped fixture row, when both packages run, then oracle, X and agreement bounds hold.
 func TestFixtureAgreement(t *testing.T) {
-	tab := table(t)
+	tab := table()
 	total, equal := 0, 0
 	for i := 0; i < len(agreementFunctions); i += 3 {
 		name := agreementFunctions[i].(string)
@@ -118,18 +112,18 @@ func TestFixtureAgreement(t *testing.T) {
 			}
 			rows++
 			total++
-			c, ce := evaluate(cgoFn, col("variant"), rowArgs(t, tab, row))
-			g, ge := evaluate(pureFn, col("variant"), rowArgs(t, tab, row))
+			c, ce := evaluate(cgoFn, col("variant"), rowArgs(tab, row))
+			g, ge := evaluate(pureFn, col("variant"), rowArgs(tab, row))
 			if want := col("error"); want != "-" {
 				require(t, (want == "Absent" && math.IsNaN(c) && math.IsNaN(g) && ce == nil && ge == nil) || (matches(ce, want) && matches(ge, want)), name, row, ce, ge)
 				continue
 			}
 			require(t, ce == nil && ge == nil, name, row, ce, ge)
-			o, tol := number(t, col("o")), number(t, col("tol"))
+			o, tol := number(col("o")), number(col("tol"))
 			for _, v := range []float64{c, g} {
 				require(t, distance(v, o, col("period")) <= tol, name, row, v)
 				if col("x") != "-" {
-					x := number(t, col("x"))
+					x := number(col("x"))
 					require(t, distance(v, x, col("period")) <= tol+distance(x, o, col("period")), name, row, "X")
 				}
 			}
@@ -154,10 +148,10 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmarkArgs(b *testing.B, name string) []float64 {
-	tab := table(b)
+	tab := table()
 	for _, row := range tab.Rows {
 		if row[tab.Col("function")] == name && row[tab.Col("error")] == "-" {
-			return rowArgs(b, tab, row)
+			return rowArgs(tab, row)
 		}
 	}
 	b.Fatal("no good fixture row")
