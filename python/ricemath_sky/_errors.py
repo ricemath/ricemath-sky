@@ -13,8 +13,7 @@ class SkyError(Exception):
 
     def __init__(self, code: int, detail: ct.Structure) -> None:
         """Copy diagnostics from the caller's detail."""
-        self.code = code
-        self.kind = LIB.rm_sky_error_kind(code)
+        self.code, self.kind = code, LIB.rm_sky_error_kind(code)
         self.kind_name = LIB.rm_sky_error_kind_name(code).decode()
         self.position = (code >> 8) - 1 if code >= POSITION_UNIT else -1
         self.field, self.reason = detail.field.decode(), detail.reason.decode()
@@ -25,12 +24,10 @@ InvalidInputError = type("InvalidInputError", (SkyError, ValueError), {})
 NoValueError = type("NoValueError", (SkyError, ArithmeticError), {})
 NoConvergenceError = type("NoConvergenceError", (SkyError, ArithmeticError), {})
 
+_KINDS = {1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError}
+
 
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the corresponding exception on failure."""
     if code:
-        error = {1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError}.get(
-            LIB.rm_sky_error_kind(code),
-            SkyError,
-        )
-        raise error(code, detail)
+        raise _KINDS.get(LIB.rm_sky_error_kind(code), SkyError)(code, detail)
