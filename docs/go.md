@@ -240,10 +240,10 @@ on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
 
 | Benchmark | ns/op |
 |---|---:|
-| BenchmarkMeanObliquityGo | 783.0 |
-| BenchmarkMeanObliquityCgo | 9459 |
-| BenchmarkSunRiseSetGo | 71858 |
-| BenchmarkSunRiseSetCgo | 73953 |
+| BenchmarkMeanObliquityGo | 1042 |
+| BenchmarkMeanObliquityCgo | 5736 |
+| BenchmarkSunRiseSetGo | 115850 |
+| BenchmarkSunRiseSetCgo | 108589 |
 
 Each benchmark uses the first successful fixture row for its function. A single
 iteration includes startup noise and does not establish steady-state performance.
