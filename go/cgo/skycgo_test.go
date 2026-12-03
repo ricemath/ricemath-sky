@@ -160,20 +160,20 @@ func benchmarkArgs(b *testing.B, name string) []float64 {
 
 func benchObliquity(b *testing.B, f func(float64) (float64, error)) {
 	a := benchmarkArgs(b, "mean_obliquity")
-	b.ResetTimer()
-	for range b.N {
-		_, err := f(a[0])
-		require(b, err == nil, err)
+	var err error
+	for b.Loop() {
+		_, err = f(a[0])
 	}
+	require(b, err == nil, err)
 }
 
 func benchEvents(b *testing.B, f func(float64, float64, float64, float64) (sky.DayEvents, error)) {
 	a := benchmarkArgs(b, "sun_rise_set")
-	b.ResetTimer()
-	for range b.N {
-		_, err := f(a[0], a[1], a[2], a[3])
-		require(b, err == nil, err)
+	var err error
+	for b.Loop() {
+		_, err = f(a[0], a[1], a[2], a[3])
 	}
+	require(b, err == nil, err)
 }
 func BenchmarkMeanObliquityGo(b *testing.B)  { benchObliquity(b, sky.MeanObliquity) }
 func BenchmarkMeanObliquityCgo(b *testing.B) { benchObliquity(b, MeanObliquity) }
