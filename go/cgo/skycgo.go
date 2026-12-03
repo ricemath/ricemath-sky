@@ -19,8 +19,7 @@ WRAP(next_moon_quarter, (double jdTt), (jdTt, &r.moon_quarter, &r.detail)) WRAP(
 WRAP(twilight, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.day_events, &r.detail)) WRAP(julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.scalar, &r.detail))
 #define INVOKE(n, params, tail, args) typedef call_result (*fn##n) params; static inline call_result invoke##n tail { return fn args; }
 INVOKE(1, (double a), (fn1 fn, double a), (a)) INVOKE(2, (double a, double b), (fn2 fn, double a, double b), (a,b)) INVOKE(3, (double a, double b, double c), (fn3 fn, double a, double b, double c), (a,b,c)) INVOKE(4, (double a, double b, double c, double d), (fn4 fn, double a, double b, double c, double d), (a,b,c,d)) INVOKE(6, (double a, double b, double c, double d, double e, double f), (fn6 fn, double a, double b, double c, double d, double e, double f), (a,b,c,d,e,f))
-extern int32_t goSkyBody(void *, double, rm_sky_body_state *);
-WRAP(rise_transit_set, (double start, double dt, double lat, double lon, uintptr_t handle), (start, dt, lat, lon, goSkyBody, &handle, &r.day_events, &r.detail))
+extern int32_t goSkyBody(void *, double, rm_sky_body_state *); WRAP(rise_transit_set, (double start, double dt, double lat, double lon, uintptr_t handle), (start, dt, lat, lon, goSkyBody, &handle, &r.day_events, &r.detail))
 */
 import "C"
 
