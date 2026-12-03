@@ -4,3 +4,5 @@ Run focused Perl checks and the declared full gate; preserve all existing gate s
 Reproduced the retained critic failures and fixed explicit package, Carp errors, manifest parsing, and module return value.
 Focused testing also exposed unsupported require_ok in Test2::V0; replaced it with a lives assertion.
 Focused critic, tidy, syntax, POD and distribution tests now pass; running the full gate next.
+Verified missing FFI::Platypus and missing Test2::V0 paths with shell-injected dependency failures; both end GATE GREEN and skip missing perlcritic.
+Added the missing-Test2 syntax skip so optional test dependencies cannot abort the gate before its prove skip.
