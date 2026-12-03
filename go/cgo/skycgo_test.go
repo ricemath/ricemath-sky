@@ -47,24 +47,21 @@ func table(t testing.TB) *fixture.Table {
 }
 
 func rowArgs(t testing.TB, tab *fixture.Table, row []string) []float64 {
-	var a []float64
-	for _, key := range strings.Fields("a1 a2 a3 a4 a5 a6 a7") {
-		if s := row[tab.Col(key)]; s != "-" {
-			a = append(a, number(t, s))
-		}
-	}
+	a, err := fixture.Floats(strings.TrimRight(strings.Join(row[tab.Col("a1"):tab.Col("a7")+1], ","), ",-"), ",")
+	require(t, err == nil, err)
 	return a
 }
 
-func evaluate(f any, variant string, a []float64) (*float64, error) {
+func evaluate(f any, variant string, a []float64) (float64, error) {
 	fn := reflect.ValueOf(f)
 	in := make([]reflect.Value, fn.Type().NumIn())
 	for i := range in {
 		typ := fn.Type().In(i)
 		switch {
 		case typ.Kind() == reflect.Func:
-			state := sky.BodyState{RightAscension: a[4], Declination: a[5], StandardAltitude: a[6]}
-			in[i] = reflect.ValueOf(func(float64) (sky.BodyState, error) { return state, nil })
+			in[i] = reflect.ValueOf(func(float64) (sky.BodyState, error) {
+				return sky.BodyState{RightAscension: a[4], Declination: a[5], StandardAltitude: a[6]}, nil
+			})
 		case typ == reflect.TypeFor[sky.Twilight]():
 			kind, _, _ := strings.Cut(variant, "/")
 			in[i] = reflect.ValueOf(map[string]sky.Twilight{"civil": sky.TwilightCivil, "nautical": sky.TwilightNautical, "astronomical": sky.TwilightAstronomical}[kind])
@@ -74,7 +71,7 @@ func evaluate(f any, variant string, a []float64) (*float64, error) {
 	}
 	out := fn.Call(in)
 	if err, ok := out[1].Interface().(error); ok {
-		return nil, err
+		return math.NaN(), err
 	}
 	value := out[0]
 	if value.Kind() == reflect.Struct {
@@ -83,12 +80,12 @@ func evaluate(f any, variant string, a []float64) (*float64, error) {
 	}
 	if value.Kind() == reflect.Pointer {
 		if value.IsNil() {
-			return nil, nil
+			return math.NaN(), nil
 		}
 		value = value.Elem()
 	}
 	v := value.Convert(reflect.TypeFor[float64]()).Float()
-	return &v, nil
+	return v, nil
 }
 
 func distance(a, b float64, period string) float64 {
@@ -123,31 +120,22 @@ func TestFixtureAgreement(t *testing.T) {
 			total++
 			c, ce := evaluate(cgoFn, col("variant"), rowArgs(t, tab, row))
 			g, ge := evaluate(pureFn, col("variant"), rowArgs(t, tab, row))
-			for _, pair := range []struct {
-				value *float64
-				err   error
-			}{{c, ce}, {g, ge}} {
-				v, err := pair.value, pair.err
-				switch want := col("error"); want {
-				case "Absent":
-					require(t, v == nil && err == nil, name, row, v, err)
-				case "-":
-					require(t, v != nil && err == nil, name, row, err)
-					o, tol := number(t, col("o")), number(t, col("tol"))
-					require(t, distance(*v, o, col("period")) <= tol, name, row, *v)
-					if col("x") != "-" {
-						x := number(t, col("x"))
-						require(t, distance(*v, x, col("period")) <= tol+distance(x, o, col("period")), name, row, "X")
-					}
-				default:
-					require(t, matches(err, want), name, row, err)
+			if want := col("error"); want != "-" {
+				require(t, (want == "Absent" && math.IsNaN(c) && math.IsNaN(g) && ce == nil && ge == nil) || (matches(ce, want) && matches(ge, want)), name, row, ce, ge)
+				continue
+			}
+			require(t, ce == nil && ge == nil, name, row, ce, ge)
+			o, tol := number(t, col("o")), number(t, col("tol"))
+			for _, v := range []float64{c, g} {
+				require(t, distance(v, o, col("period")) <= tol, name, row, v)
+				if col("x") != "-" {
+					x := number(t, col("x"))
+					require(t, distance(v, x, col("period")) <= tol+distance(x, o, col("period")), name, row, "X")
 				}
 			}
-			if c != nil && g != nil {
-				require(t, distance(*c, *g, col("period")) <= 2*number(t, col("tol")), name, row, "agreement")
-				if math.Float64bits(*c) == math.Float64bits(*g) {
-					equal++
-				}
+			require(t, distance(c, g, col("period")) <= 2*tol, name, row, "agreement")
+			if math.Float64bits(c) == math.Float64bits(g) {
+				equal++
 			}
 		}
 		require(t, rows > 0, name, "no fixtures")

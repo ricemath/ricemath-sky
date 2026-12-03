@@ -34,16 +34,11 @@ WRAP(sun_rise_set, (double jdUt1Start, double deltaT, double latitude, double lo
 WRAP(moon_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
 WRAP(twilight, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.day_events, &r.detail))
 WRAP(julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.scalar, &r.detail))
-typedef call_result (*fn1)(double a0);
-static inline call_result invoke1(fn1 fn, double a0) { return fn(a0); }
-typedef call_result (*fn2)(double a0, double a1);
-static inline call_result invoke2(fn2 fn, double a0, double a1) { return fn(a0, a1); }
-typedef call_result (*fn3)(double a0, double a1, double a2);
-static inline call_result invoke3(fn3 fn, double a0, double a1, double a2) { return fn(a0, a1, a2); }
-typedef call_result (*fn4)(double a0, double a1, double a2, double a3);
-static inline call_result invoke4(fn4 fn, double a0, double a1, double a2, double a3) { return fn(a0, a1, a2, a3); }
-typedef call_result (*fn6)(double a0, double a1, double a2, double a3, double a4, double a5);
-static inline call_result invoke6(fn6 fn, double a0, double a1, double a2, double a3, double a4, double a5) { return fn(a0, a1, a2, a3, a4, a5); }
+typedef call_result (*fn1)(double a0); static inline call_result invoke1(fn1 fn, double a0) { return fn(a0); }
+typedef call_result (*fn2)(double a0, double a1); static inline call_result invoke2(fn2 fn, double a0, double a1) { return fn(a0, a1); }
+typedef call_result (*fn3)(double a0, double a1, double a2); static inline call_result invoke3(fn3 fn, double a0, double a1, double a2) { return fn(a0, a1, a2); }
+typedef call_result (*fn4)(double a0, double a1, double a2, double a3); static inline call_result invoke4(fn4 fn, double a0, double a1, double a2, double a3) { return fn(a0, a1, a2, a3); }
+typedef call_result (*fn6)(double a0, double a1, double a2, double a3, double a4, double a5); static inline call_result invoke6(fn6 fn, double a0, double a1, double a2, double a3, double a4, double a5) { return fn(a0, a1, a2, a3, a4, a5); }
 extern int32_t goSkyBody(void *, double, rm_sky_body_state *);
 static inline call_result call_events(double start, double dt, double lat, double lon, uintptr_t handle) {
     call_result r = {0};

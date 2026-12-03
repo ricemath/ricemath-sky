@@ -26,20 +26,15 @@ type callbackState struct {
 //
 //export goSkyBody
 func goSkyBody(ctx unsafe.Pointer, jd C.double, out *C.rm_sky_body_state) (code C.int32_t) {
-	// The C bridge owns this uintptr_t for the duration of the synchronous call.
-	handle := *(*C.uintptr_t)(ctx)
-	state := cgo.Handle(handle).Value().(*callbackState)
+	state := cgo.Handle(*(*C.uintptr_t)(ctx)).Value().(*callbackState)
 	out.right_ascension = C.double(math.NaN())
 	state.panicked = true
-	defer func() {
-		state.panicValue = recover()
-	}()
+	defer func() { state.panicValue = recover() }()
 	value, err := state.body(float64(jd))
 	state.panicked = false
-	if err != nil {
-		state.err = err
-		return 0
+	state.err = err
+	if err == nil {
+		*out = C.rm_sky_body_state{right_ascension: C.double(value.RightAscension), declination: C.double(value.Declination), standard_altitude: C.double(value.StandardAltitude)}
 	}
-	*out = C.rm_sky_body_state{right_ascension: C.double(value.RightAscension), declination: C.double(value.Declination), standard_altitude: C.double(value.StandardAltitude)}
 	return 0
 }
