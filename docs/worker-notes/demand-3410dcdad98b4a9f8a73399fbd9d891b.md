@@ -3,3 +3,4 @@ Inspect inherited work and its tests before changing implementation.
 Add the six authorized C exports if absent; keep changes within named paths.
 Run focused Perl/C checks and the declared gate; record results here.
 Inherited bindings and six C exports found; initial prove fails because release library is absent. Building it before strengthening bit and error tests.
+Release build completed; focused tests and Perl lint expose inherited failures. Next: exact-bit regression coverage and scoped lint fixes.
