@@ -3,6 +3,7 @@
 """Verify public typing, native version, and loader failures."""
 
 import ast
+import ctypes as ct
 import inspect
 import os
 import re
@@ -12,6 +13,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_sky as sky
+from ricemath_sky import _native
 
 
 def test_public_stub() -> None:
@@ -47,3 +49,18 @@ def test_missing_library(tmp_path: Path) -> None:
         pytest.fail("Import did not report LibraryNotFoundError")
     if str(missing) not in result.stderr or "target" not in result.stderr:
         pytest.fail("Loader diagnostic omitted a candidate")
+
+
+def test_native_metadata() -> None:
+    """Retain ABI prototypes and generated function metadata for ctypes and inspection."""
+    assert _native.rm_sky_body_fn is _native.TYPES["b"]
+    for line in _native.FUNCTIONS.split(";"):
+        if line.strip():
+            name, *parameters, marker, output = line.split()
+            function = getattr(_native.LIB, "rm_sky_" + name)
+            assert len(function.argtypes) == len(parameters) + (2 if marker == ">" else 0)
+            assert function.restype is (_native.TYPES[output] if marker == "=" else ct.c_int32)
+            if name in sky.__all__:
+                bound = getattr(sky, name)
+                assert bound.__doc__
+                assert bound.__annotations__["return"] == bound.__signature__.return_annotation

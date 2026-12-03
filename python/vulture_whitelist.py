@@ -1,0 +1,30 @@
+# vulture whitelist: public stub parameters (owner 2026-12-02)
+# Copyright (c) 2026 Kevin J. Rice
+"""Name stub-only parameters for static unused-name analysis."""
+
+from types import SimpleNamespace
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    _stub = SimpleNamespace()
+    _ = (
+        _stub.year,
+        _stub.month,
+        _stub.day,
+        _stub.longitude,
+        _stub.latitude,
+        _stub.obliquity,
+        _stub.right_ascension,
+        _stub.declination,
+        _stub.azimuth,
+        _stub.altitude,
+        _stub.jd_ut1,
+        _stub.jd_tt,
+        _stub.jd,
+        _stub.delta_t,
+        _stub.hour_angle,
+        _stub.ra1,
+        _stub.dec1,
+        _stub.ra2,
+        _stub.dec2,
+    )

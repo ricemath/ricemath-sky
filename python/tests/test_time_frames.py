@@ -4,7 +4,7 @@
 
 import math
 import struct
-from dataclasses import astuple, is_dataclass
+from dataclasses import astuple
 
 import pytest
 import ricemath_sky as sky
@@ -39,9 +39,11 @@ def test_rust_bits(row: str) -> None:
     if name == "julian_day":
         args[:2] = map(int, args[:2])
     result = getattr(sky, name)(*args)
-    if isinstance(result, type):
-        pytest.fail("Function returned a class")
-    values = astuple(result) if is_dataclass(result) else (result,)
+    values = (
+        astuple(result)
+        if isinstance(result, (sky.CalendarDate, sky.Nutation, sky.Equatorial, sky.Horizontal))
+        else (result,)
+    )
     if ",".join(struct.pack(">d", float(value)).hex() for value in values) != expected:
         pytest.fail(f"Rust bits differ: {row}")
 
