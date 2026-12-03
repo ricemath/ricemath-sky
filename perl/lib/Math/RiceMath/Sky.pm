@@ -14,21 +14,21 @@ our $VERSION = '0.1.0';
 
 # One line per public function: name, argument names, result ('double' or a record layout).
 my @TABLE = (
-    [ mean_obliquity                   => 'jd_tt',                     'double' ],
-    [ nutation                         => 'jd_tt',                     'Nutation' ],
-    [ ecliptic_to_equatorial           => 'longitude latitude obliquity', 'Equatorial' ],
-    [ equatorial_to_ecliptic           => 'right_ascension declination obliquity', 'Ecliptic' ],
-    [ equatorial_to_horizontal         => 'hour_angle declination latitude', 'Horizontal' ],
-    [ horizontal_to_equatorial         => 'azimuth altitude latitude', 'HourAngleDeclination' ],
-    [ parallactic_angle                => 'hour_angle declination latitude', 'double' ],
-    [ greenwich_mean_sidereal_time     => 'jd_ut1',                    'double' ],
-    [ greenwich_apparent_sidereal_time => 'jd_ut1 jd_tt',              'double' ],
-    [ angular_separation               => 'ra1 dec1 ra2 dec2',         'double' ],
-    [ precess_equatorial => 'right_ascension declination jd_tt_from jd_tt_to', 'Equatorial' ],
-    [ equatorial_to_galactic           => 'right_ascension declination', 'Galactic' ],
-    [ galactic_to_equatorial           => 'longitude latitude',        'Equatorial' ],
-    [ phase_angle                      => 'elongation sun_distance_km moon_distance_km', 'double' ],
-    [ illuminated_fraction             => 'phase_angle',               'double' ],
+    [ mean_obliquity           => 'jd_tt',                                 'double' ],
+    [ nutation                 => 'jd_tt',                                 'Nutation' ],
+    [ ecliptic_to_equatorial   => 'longitude latitude obliquity',          'Equatorial' ],
+    [ equatorial_to_ecliptic   => 'right_ascension declination obliquity', 'Ecliptic' ],
+    [ equatorial_to_horizontal => 'hour_angle declination latitude',       'Horizontal' ],
+    [ horizontal_to_equatorial => 'azimuth altitude latitude',             'HourAngleDeclination' ],
+    [ parallactic_angle        => 'hour_angle declination latitude',       'double' ],
+    [ greenwich_mean_sidereal_time     => 'jd_ut1',                        'double' ],
+    [ greenwich_apparent_sidereal_time => 'jd_ut1 jd_tt',                  'double' ],
+    [ angular_separation               => 'ra1 dec1 ra2 dec2',             'double' ],
+    [ precess_equatorial     => 'right_ascension declination jd_tt_from jd_tt_to', 'Equatorial' ],
+    [ equatorial_to_galactic => 'right_ascension declination',                     'Galactic' ],
+    [ galactic_to_equatorial => 'longitude latitude',                              'Equatorial' ],
+    [ phase_angle            => 'elongation sun_distance_km moon_distance_km',     'double' ],
+    [ illuminated_fraction   => 'phase_angle',                                     'double' ],
     [   bright_limb_angle =>
             'sun_right_ascension sun_declination moon_right_ascension moon_declination',
         'double'
@@ -38,9 +38,9 @@ my @TABLE = (
             'right_ascension declination distance_km latitude height_m local_sidereal_time',
         'Equatorial'
     ],
-    [ refraction_from_apparent => 'altitude pressure_hpa temperature_c', 'double' ],
-    [ refraction_from_true     => 'altitude pressure_hpa temperature_c', 'double' ],
-    [ rise_transit_set => 'jd_ut1_start delta_t latitude longitude body', 'DayEvents' ],
+    [ refraction_from_apparent => 'altitude pressure_hpa temperature_c',          'double' ],
+    [ refraction_from_true     => 'altitude pressure_hpa temperature_c',          'double' ],
+    [ rise_transit_set         => 'jd_ut1_start delta_t latitude longitude body', 'DayEvents' ],
 );
 
 our @EXPORT_OK = map { $_->[0] } @TABLE;
@@ -50,19 +50,26 @@ sub _error_of {
     my $code     = $detail->code;
     my $kind     = $code & 255;
     my $name     = Math::RiceMath::Sky::Error->kind_name_of($kind);
-    my $class    = 'Math::RiceMath::Sky::Error::' . join q{}, map { ucfirst } split /_/msx, $name;
-    $class = 'Math::RiceMath::Sky::Error::UnknownError' if !$class->isa('Math::RiceMath::Sky::Error');
+    my $class    = 'Math::RiceMath::Sky::Error::' . join q{}, map {ucfirst} split /_/msx, $name;
+    $class = 'Math::RiceMath::Sky::Error::UnknownError'
+        if !$class->isa('Math::RiceMath::Sky::Error');
     my %f = (
         status    => $code,
         kind      => $kind,
         kind_name => $name,
-        field     => ( split /\0/msx, $detail->field, 2 )[0],
+        field     => ( split /\0/msx, $detail->field,  2 )[0],
         reason    => ( split /\0/msx, $detail->reason, 2 )[0],
         position  => $code >= 256 ? ( $code >> 8 ) - 1 : undef,
     );
     my $present = $detail->set;
-    my @bits = ( [ 1, 'expected' ], [ 2, 'found' ], [ 4, 'index' ],
-        [ 8, 'expected_value' ], [ 16, 'found_value' ] );
+    my @bits    = (
+        [ 1,  'expected' ],
+        [ 2,  'found' ],
+        [ 4,  'index' ],
+        [ 8,  'expected_value' ],
+        [ 16, 'found_value' ]
+    );
+
     for my $bit (@bits) {
         my $method = $bit->[1];
         $f{$method} = $detail->$method if $present & $bit->[0];
@@ -80,7 +87,7 @@ sub _body_closure {
             my ( undef, $jd_tt, $out ) = @_;
             my @state;
             my $ok = eval { @state = $body->($jd_tt); 1 };
-            if (!$ok) {
+            if ( !$ok ) {
                 ${$saved} = $@;
                 @state = ( ( 'NaN' + 0 ) x 3 );
             }
@@ -97,17 +104,17 @@ sub _make {
     my ( $name, $arg_text, $result ) = @_;
     my @names  = split /\s+/msx, $arg_text;
     my $is_cb  = $names[-1] eq 'body';
-    my @in     = map { 'double' } grep { $_ ne 'body' } @names;
+    my @in     = map {'double'} grep { $_ ne 'body' } @names;
     my @out_ty = $result eq 'double' ? 'double*' : 'rec_' . $result . q{*};
     my $function;
     return sub {
         croak "$name: expected " . scalar(@names) . ' arguments' if @_ != @names;
         my @args = @_;
         my $ffi  = ffi();
-        $function //= $ffi->function(
-            "rm_sky_$name" => [ @in, ( $is_cb ? ( 'body_fn', 'opaque' ) : () ), @out_ty,
-                'rec_Detail*' ] => 'int'
-        );
+        $function
+            //= $ffi->function( "rm_sky_$name" =>
+                [ @in, ( $is_cb ? ( 'body_fn', 'opaque' ) : () ), @out_ty, 'rec_Detail*' ] =>
+                'int' );
         my ( $saved, @cb );
         if ($is_cb) {
             my $body = pop @args;
@@ -116,9 +123,9 @@ sub _make {
         my $detail = record_class('Detail')->new;
         my $out    = $result eq 'double' ? 0.0 : record_class($result)->new;
         my $code   = $function->( @args, @cb, $result eq 'double' ? \$out : $out, $detail );
-        die $saved if defined $saved; ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
+        die $saved           if defined $saved;        ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
         _throw_args($detail) if $code != 0;
-        return $out if $result eq 'double';
+        return $out          if $result eq 'double';
         return { map { $_ => $out->$_ } fields_of($result) };
     };
 }
@@ -126,12 +133,12 @@ sub _make {
 sub _throw_args {
     my ($detail) = @_;
     my ( $class, %f ) = _error_of($detail);
-    die $class->new(%f); ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
+    die $class->new(%f);    ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
 }
 
 for my $row (@TABLE) {
     my $code = _make( @{$row} );
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
+    no strict 'refs';       ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
     *{ $row->[0] } = $code;
 }
 
