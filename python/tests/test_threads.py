@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Compare concurrent public calls with serial results and retained errors."""
 
@@ -9,6 +10,8 @@ from time import monotonic
 import pytest
 import ricemath_sky as sky
 from test_replay import FUNCTIONS, ReplayRow, from_bits, load_rows
+
+_MAX_SECONDS = 20.0
 
 
 def snapshot(row: ReplayRow) -> tuple:
@@ -25,8 +28,8 @@ def test_concurrent_calls_equal_serial_bits() -> None:
     """Given every R row, eight workers replay it four times within 20 seconds."""
     started = monotonic()
     rows, count = load_rows()
-    assert len(rows) == count
-    assert {row.name for row in rows} == set(FUNCTIONS)
+    if len(rows) != count or {row.name for row in rows} != set(FUNCTIONS):
+        pytest.fail("Expected every function and the exact native row count")
     serial = [snapshot(row) for row in rows]
     # The C library keeps no state; each call has its own detail struct.
     # A body callback runs on the calling thread. ctypes releases the Python
@@ -34,8 +37,10 @@ def test_concurrent_calls_equal_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         for index, actual in enumerate(pool.map(snapshot, rows * 4)):
             row = rows[index % count]
-            assert actual == serial[index % count], (row.name, row.row_id)
-    assert monotonic() - started < 20.0
+            if actual != serial[index % count]:
+                pytest.fail(f"Concurrent result differs: {row.name} {row.row_id}")
+    if monotonic() - started >= _MAX_SECONDS:
+        pytest.fail("Concurrent replay exceeded 20 seconds")
 
 
 def test_thread_errors_remain_per_call() -> None:
@@ -55,5 +60,7 @@ def test_thread_errors_remain_per_call() -> None:
         first = pool.submit(fail_call, 13)
         second = pool.submit(fail_call, 6)
         month_error, day_error = first.result(), second.result()
-    assert (month_error.code, month_error.field) == (513, "month")
-    assert (day_error.code, day_error.field) == (769, "day")
+    if (month_error.code, month_error.field) != (513, "month"):
+        pytest.fail("First thread lost its month error")
+    if (day_error.code, day_error.field) != (769, "day"):
+        pytest.fail("Second thread lost its day error")

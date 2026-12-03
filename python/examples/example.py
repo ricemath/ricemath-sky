@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Compute midsummer events at Greenwich and show an invalid month's detail."""
 
