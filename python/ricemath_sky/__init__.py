@@ -14,6 +14,5 @@ _EXPORTS = {
     for name in names
 }
 globals().update(_EXPORTS)
-__all__ = list(_EXPORTS)
-__all__ += ["__version__"]
+__all__ = list(_EXPORTS) + ["__version__"]
 __version__ = _native.LIB.rm_sky_version().decode()

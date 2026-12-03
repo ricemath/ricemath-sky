@@ -26,8 +26,7 @@ def test_public_stub() -> None:
                 pytest.fail(f"Signature differs: {name}")
     root = Path(sky.__file__).resolve().parents[2]
     match = re.search(r'^version = "(.*?)"', (root / "Cargo.toml").read_text(), re.MULTILINE)
-    version = match[1]
-    if sky.__version__ != version:
+    if sky.__version__ != match[1]:
         pytest.fail("Python version differs from Cargo.toml")
 
 
