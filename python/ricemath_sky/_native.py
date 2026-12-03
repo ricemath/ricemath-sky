@@ -27,10 +27,9 @@ set:d has_rise:i has_transit:i has_set:i
 """
 TYPES.update({"s": ct.c_char_p, "char32": ct.c_char * 32, "char128": ct.c_char * 128})
 for _line in _LAYOUTS.split(";"):
-    if _line.strip():
-        _name, *_fields = _line.split()
-        _layout = [(n, TYPES[t]) for n, t in (entry.split(":") for entry in _fields)]
-        TYPES[_name] = type("rm_sky_" + _name, (ct.Structure,), {"_fields_": _layout})
+    _name, *_fields = _line.split()
+    _layout = [(n, TYPES[t]) for n, t in (entry.split(":") for entry in _fields)]
+    TYPES[_name] = type("rm_sky_" + _name, (ct.Structure,), {"_fields_": _layout})
 TYPES["b"] = ct.CFUNCTYPE(ct.c_int32, ct.c_void_p, ct.c_double, ct.POINTER(TYPES["body_state"]))
 globals().update({"rm_sky_" + name: value for name, value in TYPES.items() if len(name) > 1})
 rm_sky_body_fn = TYPES["b"]
@@ -57,10 +56,9 @@ error_kind code:i = i;error_kind_name code:i = s;version = s
 
 def load() -> ct.CDLL:
     """Load the explicit environment path, otherwise the repository library."""
-    filename = {"darwin": "libricemath_sky_capi.dylib", "win32": "ricemath_sky_capi.dll"}.get(
-        sys.platform,
-        "libricemath_sky_capi.so",
-    )
+    filename = "libricemath_sky_capi" + (".dylib" if sys.platform == "darwin" else ".so")
+    if sys.platform == "win32":
+        filename = "ricemath_sky_capi.dll"
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     chosen = os.environ.get("RICEMATH_SKY_LIB", str(default))
     try:
@@ -69,13 +67,12 @@ def load() -> ct.CDLL:
         message = f"Cannot load RICEMATH_SKY_LIB={chosen!r}; repository library: {default}"
         raise LibraryNotFoundError(message) from error
     for line in FUNCTIONS.split(";"):
-        if line.strip():
-            name, *parameters, marker, output = line.split()
-            function = getattr(library, "rm_sky_" + name)
-            function.argtypes = [TYPES[t.split(":")[-1] if ":" in t else "d"] for t in parameters]
-            if marker == ">":
-                function.argtypes += [ct.POINTER(TYPES[output]), ct.POINTER(TYPES["error_detail"])]
-            function.restype = TYPES[output] if marker == "=" else ct.c_int32
+        name, *parameters, marker, output = line.split()
+        function = getattr(library, "rm_sky_" + name)
+        function.argtypes = [TYPES[t.split(":")[-1] if ":" in t else "d"] for t in parameters]
+        if marker == ">":
+            function.argtypes += [ct.POINTER(TYPES[output]), ct.POINTER(TYPES["error_detail"])]
+        function.restype = TYPES[output] if marker == "=" else ct.c_int32
     return library
 
 
