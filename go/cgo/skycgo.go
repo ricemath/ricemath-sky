@@ -55,7 +55,6 @@ func statusError(code C.int32_t, d *C.rm_sky_error_detail) error {
 	}
 }
 
-func cd(v float64) C.double { return C.double(v) }
 func call[T any](r C.call_result) (v T, err error) {
 	if err = statusError(r.code, &r.detail); err != nil {
 		return v, err
@@ -96,26 +95,28 @@ func optional(v C.double, present C.int32_t) *float64 {
 }
 
 func bind1[T any](fn C.fn1) func(float64) (T, error) {
-	return func(a0 float64) (T, error) { return call[T](C.invoke1(fn, cd(a0))) }
+	return func(a0 float64) (T, error) { return call[T](C.invoke1(fn, C.double(a0))) }
 }
 
 func bind2[T any](fn C.fn2) func(float64, float64) (T, error) {
-	return func(a0, a1 float64) (T, error) { return call[T](C.invoke2(fn, cd(a0), cd(a1))) }
+	return func(a0, a1 float64) (T, error) { return call[T](C.invoke2(fn, C.double(a0), C.double(a1))) }
 }
 
 func bind3[T any](fn C.fn3) func(float64, float64, float64) (T, error) {
-	return func(a0, a1, a2 float64) (T, error) { return call[T](C.invoke3(fn, cd(a0), cd(a1), cd(a2))) }
+	return func(a0, a1, a2 float64) (T, error) {
+		return call[T](C.invoke3(fn, C.double(a0), C.double(a1), C.double(a2)))
+	}
 }
 
 func bind4[T any](fn C.fn4) func(float64, float64, float64, float64) (T, error) {
 	return func(a0, a1, a2, a3 float64) (T, error) {
-		return call[T](C.invoke4(fn, cd(a0), cd(a1), cd(a2), cd(a3)))
+		return call[T](C.invoke4(fn, C.double(a0), C.double(a1), C.double(a2), C.double(a3)))
 	}
 }
 
 func bind6[T any](fn C.fn6) func(float64, float64, float64, float64, float64, float64) (T, error) {
 	return func(a0, a1, a2, a3, a4, a5 float64) (T, error) {
-		return call[T](C.invoke6(fn, cd(a0), cd(a1), cd(a2), cd(a3), cd(a4), cd(a5)))
+		return call[T](C.invoke6(fn, C.double(a0), C.double(a1), C.double(a2), C.double(a3), C.double(a4), C.double(a5)))
 	}
 }
 
@@ -149,12 +150,12 @@ var (
 
 // NewTwilight calls Rust; see sky.NewTwilight.
 func NewTwilight(a, b, c, d float64, e sky.Twilight) (sky.DayEvents, error) {
-	return call[sky.DayEvents](C.skycgo_twilight(cd(a), cd(b), cd(c), cd(d), C.int32_t(e)))
+	return call[sky.DayEvents](C.skycgo_twilight(C.double(a), C.double(b), C.double(c), C.double(d), C.int32_t(e)))
 }
 
 // JulianDay calls Rust; see sky.JulianDay.
 func JulianDay(a int32, b uint32, c float64) (float64, error) {
-	return call[float64](C.skycgo_julian_day(C.int32_t(a), C.uint32_t(b), cd(c)))
+	return call[float64](C.skycgo_julian_day(C.int32_t(a), C.uint32_t(b), C.double(c)))
 }
 
 // RiseTransitSet searches a UT1 day using a Go body callback receiving TT days.

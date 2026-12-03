@@ -41,7 +41,6 @@ func must[T any](v T, err error) T {
 	return v
 }
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func table() *fixture.Table   { return must(fixture.Read("../../tests/fixtures/values.tsv")) }
 func rowArgs(tab *fixture.Table, row []string) []float64 {
 	return must(fixture.Floats(strings.TrimRight(strings.Join(row[tab.Col("a1"):tab.Col("a7")+1], ","), ",-"), ","))
 }
@@ -78,15 +77,15 @@ func evaluate(f any, variant string, a []float64) (float64, error) {
 		}
 		value = value.Elem()
 	}
-	v := value.Convert(reflect.TypeFor[float64]()).Float()
-	return v, nil
+	return value.Convert(reflect.TypeFor[float64]()).Float(), nil
 }
 
 func distance(a, b float64, period string) float64 {
+	d := a - b
 	if period == "tau" {
-		return math.Abs(math.Remainder(a-b, 2*math.Pi))
+		d = math.Remainder(d, 2*math.Pi)
 	}
-	return math.Abs(a - b)
+	return math.Abs(d)
 }
 
 func matches(err error, want string) bool {
@@ -99,7 +98,7 @@ func matches(err error, want string) bool {
 
 // Given every wrapped fixture row, when both packages run, then oracle, X and agreement bounds hold.
 func TestFixtureAgreement(t *testing.T) {
-	tab := table()
+	tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
 	total, equal := 0, 0
 	for i := 0; i < len(agreementFunctions); i += 3 {
 		name := agreementFunctions[i].(string)
@@ -148,13 +147,15 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, f func([]float64) error) {
-	tab := table()
+	tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
 	for _, row := range tab.Rows {
 		if row[tab.Col("function")] == name && row[tab.Col("error")] == "-" {
 			a := rowArgs(tab, row)
+			var err error
 			for b.Loop() {
-				require(b, f(a) == nil, name)
+				err = f(a)
 			}
+			require(b, err == nil, err)
 			return
 		}
 	}

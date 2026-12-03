@@ -216,7 +216,7 @@ The optional package `skycgo` (`github.com/ricemath/ricemath-sky-rust/go/cgo`) r
 
 Its 27 numerical functions share `sky` names, signatures, result structs, enums and error types. The package comment lists the 23 pure Go functions without a C ABI. Each call owns its error detail record; use `errors.As` as with `sky`. Event callbacks run synchronously; errors propagate unchanged and panics resume after returning from C. Callback handles are released even on panic paths. With `CGO_ENABLED=0`, only package documentation builds.
 
-One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
+Agreement tests check all 3,484 shared fixture rows against oracle and route X bounds and twice each row's tolerance between packages; 2,553 value rows had identical bits. Choose `sky` by default for portability, or `skycgo` for exact Rust results. Benchmarks use the first successful fixture arguments; a single iteration includes startup noise. One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
 
 | Benchmark | ns/op |
 |---|---:|
@@ -225,4 +225,3 @@ One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Inte
 | BenchmarkSunRiseSetGo | 115850 |
 | BenchmarkSunRiseSetCgo | 108589 |
 
-Each benchmark uses the first successful fixture arguments. A single iteration includes startup noise and does not establish steady-state performance. Choose pure Go `sky` by default for portability and a build with only Go tools; choose `skycgo` when exact Rust results justify native builds and call overhead. Agreement tests check all 3,484 shared fixture rows against oracle and route X bounds and twice each row's tolerance between packages; 2,553 value rows had identical bits in this run.
