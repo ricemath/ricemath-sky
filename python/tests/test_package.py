@@ -5,6 +5,7 @@
 import ast
 import inspect
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -35,11 +36,7 @@ def test_public_stub() -> None:
 def test_version() -> None:
     """Match the native version to the root Cargo package version."""
     root = Path(sky.__file__).resolve().parents[2]
-    version = next(
-        line.split('"')[1]
-        for line in (root / "Cargo.toml").read_text().splitlines()
-        if line.startswith("version = ")
-    )
+    version = re.search(r'^version = "(.*?)"', (root / "Cargo.toml").read_text(), re.MULTILINE)[1]
     if sky.__version__ != version:
         pytest.fail("Python version differs from Cargo.toml")
 
