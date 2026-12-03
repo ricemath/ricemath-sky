@@ -153,7 +153,7 @@ def add(
     period: str = "-",
     x: float | None = None,
 ) -> None:
-    """Appends one row."""
+    """Append one row."""
     a = [text(v) for v in args] + ["-"] * (7 - len(args))
     if error != "-":
         ROWS.append([fn, variant, *a, error, "-", "-", "-", "-", "-"])
@@ -173,7 +173,7 @@ def add(
 
 
 def agree(fn: str, o: mp.mpf, s: mp.mpf, bound: float, *, period: bool = False) -> None:
-    """Stops when route O and route S differ by more than bound."""
+    """Stop when route O and route S differ by more than bound."""
     d = abs(o - s)
     if period:
         d = min(d, abs(2 * mp.pi - d))
@@ -183,7 +183,7 @@ def agree(fn: str, o: mp.mpf, s: mp.mpf, bound: float, *, period: bool = False) 
 
 
 def check_x(fn: str, x: float, o: mp.mpf, tol: float, *, period: bool = False) -> None:
-    """Stops when a float64 mirror of the stated method misses a quarter of the tolerance."""
+    """Stop when a float64 mirror of the stated method misses a quarter of the tolerance."""
     d = abs(x - float(o))
     if period:
         d = min(d, abs(2 * math.pi - d))
@@ -343,7 +343,7 @@ def jd_grid(rng: random.Random, n: int) -> list[float]:
 
 
 def jd_errors(fn: str, name: str, variants: list[str], extra: list[float] | None = None) -> None:
-    """The input error rows of a function of one date."""
+    """Add the input error rows of a function of one date."""
     for bad in [math.nan, math.inf, J2000 - JD_SPAN - 1, J2000 + JD_SPAN + 1]:
         for v in variants:
             add(fn, v, [bad, *(extra or [])], error=f"InvalidInput:{name}")
@@ -420,7 +420,7 @@ def gen_coordinates() -> None:
 
 
 def gen_frames(rng: random.Random) -> None:
-    """The frame functions of the seed, in fixture and random-sample order."""
+    """Generate the frame functions of the seed, in fixture and random-sample order."""
     for jd in jd_grid(rng, 20):
         o = fm.rad(fm.mean_obliquity_deg(mpf(jd)))
         add("mean_obliquity", "-", [jd], o=o, tol=1e-14)
@@ -515,7 +515,7 @@ ANGLE = {"true_longitude", "apparent_longitude", "longitude", "right_ascension"}
 
 
 def mirror_sun(jd: float) -> dict[str, float]:
-    """A float64 mirror of the stated Sun method (degrees reduced with fmod before radians)."""
+    """Mirror in float64 the stated Sun method (degrees reduced with fmod before radians)."""
     t = (jd - J2000) / 36525.0
     l0 = 280.46646 + 36000.76983 * t + 0.0003032 * t * t
     m = 357.52911 + 35999.05029 * t - 0.0001537 * t * t
@@ -784,7 +784,7 @@ def event_rows(
     res: dict,
     body: Callable[[mp.mpf], tuple[mp.mpf, mp.mpf, mp.mpf]],
 ) -> bool:
-    """Adds the rise, transit and set rows of one search (False when the samples are near a tie)."""
+    """Add the rise, transit and set rows of one search (False when samples are near a tie)."""
     if res["min_g"] < 1e-7 or res["min_h"] < 1e-7:
         return False
     start, dt, lat, lon = (mpf(v) for v in args[:4])
@@ -814,7 +814,7 @@ def event_rows(
 
 
 def start_of(year: int, month: int, day: int) -> float:
-    """The UT1 Julian day of 0 h of a date."""
+    """Return the UT1 Julian day of 0 h of a date."""
     return float(fm.julian_day_o(year, month, mp.mpf(day)))
 
 
@@ -947,7 +947,7 @@ def gen_phases(rng: random.Random) -> None:
 
 
 def header(date: str) -> list[str]:
-    """The header lines of the fixture file."""
+    """Return the header lines of the fixture file."""
     py = ".".join(str(v) for v in sys.version_info[:3])
     lines = [
         (
@@ -979,7 +979,7 @@ def header(date: str) -> list[str]:
 
 
 def main() -> None:
-    """Runs every generator part and writes the files."""
+    """Run every generator part and writes the files."""
     args = parse_args()
     DENSITY[0] = args.density
     date = args.date
