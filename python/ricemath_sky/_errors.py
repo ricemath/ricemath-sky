@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Translate each call's C detail into a Python exception."""
+
+import ctypes as ct
+
+from ._native import LIB
+
+
+class SkyError(Exception):
+    """A C error with its argument position and diagnostic detail."""
+
+    def __init__(self, code: int, detail: ct.Structure) -> None:
+        """Copy diagnostics from the caller's detail."""
+        self.code, self.kind = code, LIB.rm_sky_error_kind(code)
+        self.kind_name = LIB.rm_sky_error_kind_name(code).decode()
+        self.position = max(-1, (code >> 8) - 1)
+        self.field, self.reason = detail.field.decode(), detail.reason.decode()
+        super().__init__(f"{self.kind_name}: {self.field}: {self.reason}")
+
+
+InvalidInputError = type("InvalidInputError", (SkyError, ValueError), {})
+NoValueError = type("NoValueError", (SkyError, ArithmeticError), {})
+NoConvergenceError = type("NoConvergenceError", (SkyError, ArithmeticError), {})
+
+_KINDS = {1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError}
+
+
+def check(code: int, detail: ct.Structure) -> None:
+    """Raise the corresponding exception on failure."""
+    if code:
+        raise _KINDS.get(LIB.rm_sky_error_kind(code), SkyError)(code, detail)
