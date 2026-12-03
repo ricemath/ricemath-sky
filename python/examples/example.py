@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Compute midsummer events at Greenwich and show an invalid month's detail."""
 
+import math
 import sys
 
 import ricemath_sky as sky
@@ -24,7 +25,7 @@ def main() -> None:
     sys.stdout.write(
         f"sun_position {sun.right_ascension:.15g} {sun.declination:.15g} {sun.distance:.15g}\n",
     )
-    latitude = 51.48 * (3.141592653589793 / 180.0)
+    latitude = 51.48 * (math.pi / 180.0)
     events = sky.sun_rise_set(jd, delta, latitude, 0.0)
     event("sun_rise", events.rise)
     event("sun_transit", events.transit)
