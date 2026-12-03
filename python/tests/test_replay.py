@@ -5,7 +5,7 @@
 import math
 import os
 import struct
-from dataclasses import astuple, dataclass
+from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
 import pytest
@@ -24,9 +24,9 @@ def from_bits(text: str) -> list[float]:
     )
 
 
-def float_arguments(values: list[float]) -> list[object]:
+def float_arguments(values: list[float]) -> list[float]:
     """Pass ordinary floating-point inputs unchanged."""
-    return list(values)
+    return values.copy()
 
 
 def calendar_arguments(values: list[float]) -> list[object]:
@@ -50,13 +50,15 @@ def body_arguments(values: list[float]) -> list[object]:
     return [*values[:4], body]
 
 
-def scalar_result(result: object) -> list[float]:
+def scalar_result(result: float) -> list[float]:
     """Encode a scalar result in native call order."""
-    return [float(result)]
+    return [result]
 
 
 def struct_result(result: object) -> list[float]:
     """Encode public dataclass fields, including integers and Quarter, in order."""
+    if not is_dataclass(result) or isinstance(result, type):
+        pytest.fail("Expected a dataclass instance from the public API")
     return [float(value) for value in astuple(result)]
 
 
