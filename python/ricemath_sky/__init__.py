@@ -3,9 +3,9 @@
 
 from . import _errors, _native, _time_frames
 
-__all__ = sorted(
-    (
-        *_time_frames.PUBLIC,
+__all__ = [
+    *_time_frames.PUBLIC,
+    *[
         "CalendarDate",
         "Nutation",
         "Equatorial",
@@ -16,8 +16,8 @@ __all__ = sorted(
         "NoConvergenceError",
         "LibraryNotFoundError",
         "__version__",
-    )
-)
+    ],
+]
 for _module in (_errors, _native, _time_frames):
     globals().update({name: getattr(_module, name) for name in __all__ if hasattr(_module, name)})
 __version__ = _native.LIB.rm_sky_version().decode()
