@@ -1,5 +1,5 @@
-// Package skycgo calls the Rust astronomy library through its C ABI; It requires cgo, a C compiler, and target/release/libricemath_sky_capi.a,
-// built with cargo build --release -p ricemath-sky-capi before building Go; Signatures use sky's calendar, coordinate, position, event, phase and error types; The pure Go sky package is the default: it needs neither cgo nor a Rust build; Use skycgo when the exact Rust numerical results are required.
+// Package skycgo calls the Rust astronomy library through its C ABI. It needs cgo, a C compiler and target/release/libricemath_sky_capi.a.
+// Build the library with cargo build --release -p ricemath-sky-capi. Calendar, coordinate, position, event and phase results and errors use sky types. Pure Go sky is the default; skycgo provides exact Rust results. Without cgo, only documentation builds.
 //
-// Only sky has: // DayOfWeek, DayOfYear, EquationOfTime; EquatorialToEcliptic, EquatorialToGalactic, EquinoxSolstice; GalacticToEquatorial, GregorianEaster, HorizontalToEquatorial; JdFromUnix, LunarShadowRadii, MoonHorizontal; MoonTopocentric, NextLunarEclipse, NextMoonApsis; NextMoonNode, NextSolarEclipse, NextSolarLongitude; ParallacticAngle, PrecessEquatorial, SunHorizontal; SunHourAngle, UnixFromJd; With cgo disabled, this package contains documentation only.
+// Only sky provides: DayOfWeek, DayOfYear, EquationOfTime, EquatorialToEcliptic, EquatorialToGalactic, EquinoxSolstice, GalacticToEquatorial, GregorianEaster, HorizontalToEquatorial, JdFromUnix, LunarShadowRadii, MoonHorizontal, MoonTopocentric, NextLunarEclipse, NextMoonApsis, NextMoonNode, NextSolarEclipse, NextSolarLongitude, ParallacticAngle, PrecessEquatorial, SunHorizontal, SunHourAngle, UnixFromJd.
 package skycgo
