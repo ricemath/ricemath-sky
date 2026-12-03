@@ -68,5 +68,5 @@ for _line in FUNCTIONS.split(";"):
     if _line.strip():
         _name, *_inputs, _, _output = _line.split()
         if _name in PUBLIC:
-            _parameters = tuple(tuple(x.split(":")) if ":" in x else (x, "d") for x in _inputs)
+            _parameters = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
             globals()[_name] = _bind(_name, _parameters, _output)
