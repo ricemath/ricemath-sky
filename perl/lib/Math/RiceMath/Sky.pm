@@ -12,35 +12,61 @@ use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
 
 our $VERSION = '0.1.0';
 
-# One line per public function: name, argument names, result ('double' or a record layout).
+# Public function table: name, C symbol, argument names, result ('double' or a record layout).
 my @TABLE = (
-    [ mean_obliquity           => 'jd_tt',                                 'double' ],
-    [ nutation                 => 'jd_tt',                                 'Nutation' ],
-    [ ecliptic_to_equatorial   => 'longitude latitude obliquity',          'Equatorial' ],
-    [ equatorial_to_ecliptic   => 'right_ascension declination obliquity', 'Ecliptic' ],
-    [ equatorial_to_horizontal => 'hour_angle declination latitude',       'Horizontal' ],
-    [ horizontal_to_equatorial => 'azimuth altitude latitude',             'HourAngleDeclination' ],
-    [ parallactic_angle        => 'hour_angle declination latitude',       'double' ],
-    [ greenwich_mean_sidereal_time     => 'jd_ut1',                        'double' ],
-    [ greenwich_apparent_sidereal_time => 'jd_ut1 jd_tt',                  'double' ],
-    [ angular_separation               => 'ra1 dec1 ra2 dec2',             'double' ],
-    [ precess_equatorial     => 'right_ascension declination jd_tt_from jd_tt_to', 'Equatorial' ],
-    [ equatorial_to_galactic => 'right_ascension declination',                     'Galactic' ],
-    [ galactic_to_equatorial => 'longitude latitude',                              'Equatorial' ],
-    [ phase_angle            => 'elongation sun_distance_km moon_distance_km',     'double' ],
-    [ illuminated_fraction   => 'phase_angle',                                     'double' ],
-    [   bright_limb_angle =>
-            'sun_right_ascension sun_declination moon_right_ascension moon_declination',
+    [ mean_obliquity => 'rm_sky_mean_obliquity', 'jd_tt', 'double' ],
+    [ nutation       => 'rm_sky_nutation',       'jd_tt', 'Nutation' ],
+    [   ecliptic_to_equatorial => 'rm_sky_ecliptic_to_equatorial',
+        'longitude latitude obliquity', 'Equatorial'
+    ],
+    [   equatorial_to_ecliptic => 'rm_sky_equatorial_to_ecliptic',
+        'right_ascension declination obliquity', 'Ecliptic'
+    ],
+    [   equatorial_to_horizontal => 'rm_sky_equatorial_to_horizontal',
+        'hour_angle declination latitude', 'Horizontal'
+    ],
+    [   horizontal_to_equatorial => 'rm_sky_horizontal_to_equatorial',
+        'azimuth altitude latitude', 'HourAngleDeclination'
+    ],
+    [   parallactic_angle => 'rm_sky_parallactic_angle',
+        'hour_angle declination latitude', 'double'
+    ],
+    [ greenwich_mean_sidereal_time => 'rm_sky_greenwich_mean_sidereal_time', 'jd_ut1', 'double' ],
+    [   greenwich_apparent_sidereal_time => 'rm_sky_greenwich_apparent_sidereal_time',
+        'jd_ut1 jd_tt', 'double'
+    ],
+    [ angular_separation => 'rm_sky_angular_separation', 'ra1 dec1 ra2 dec2', 'double' ],
+    [   precess_equatorial => 'rm_sky_precess_equatorial',
+        'right_ascension declination jd_tt_from jd_tt_to', 'Equatorial'
+    ],
+    [   equatorial_to_galactic => 'rm_sky_equatorial_to_galactic',
+        'right_ascension declination', 'Galactic'
+    ],
+    [   galactic_to_equatorial => 'rm_sky_galactic_to_equatorial',
+        'longitude latitude', 'Equatorial'
+    ],
+    [   phase_angle => 'rm_sky_phase_angle',
+        'elongation sun_distance_km moon_distance_km', 'double'
+    ],
+    [ illuminated_fraction => 'rm_sky_illuminated_fraction', 'phase_angle', 'double' ],
+    [   bright_limb_angle => 'rm_sky_bright_limb_angle',
+        'sun_right_ascension sun_declination moon_right_ascension moon_declination',
         'double'
     ],
-    [ geocentric_observer => 'latitude height_m', 'Observer' ],
-    [   topocentric_equatorial =>
-            'right_ascension declination distance_km latitude height_m local_sidereal_time',
+    [ geocentric_observer => 'rm_sky_geocentric_observer', 'latitude height_m', 'Observer' ],
+    [   topocentric_equatorial => 'rm_sky_topocentric_equatorial',
+        'right_ascension declination distance_km latitude height_m local_sidereal_time',
         'Equatorial'
     ],
-    [ refraction_from_apparent => 'altitude pressure_hpa temperature_c',          'double' ],
-    [ refraction_from_true     => 'altitude pressure_hpa temperature_c',          'double' ],
-    [ rise_transit_set         => 'jd_ut1_start delta_t latitude longitude body', 'DayEvents' ],
+    [   refraction_from_apparent => 'rm_sky_refraction_from_apparent',
+        'altitude pressure_hpa temperature_c', 'double'
+    ],
+    [   refraction_from_true => 'rm_sky_refraction_from_true',
+        'altitude pressure_hpa temperature_c', 'double'
+    ],
+    [   rise_transit_set => 'rm_sky_rise_transit_set',
+        'jd_ut1_start delta_t latitude longitude body', 'DayEvents'
+    ],
 );
 
 our @EXPORT_OK = map { $_->[0] } @TABLE;
@@ -101,7 +127,7 @@ sub _body_closure {
 }
 
 sub _make {
-    my ( $name, $arg_text, $result ) = @_;
+    my ( $name, $c_name, $arg_text, $result ) = @_;
     my @names  = split /\s+/msx, $arg_text;
     my $is_cb  = $names[-1] eq 'body';
     my @in     = map {'double'} grep { $_ ne 'body' } @names;
@@ -112,7 +138,7 @@ sub _make {
         my @args = @_;
         my $ffi  = ffi();
         $function
-            //= $ffi->function( "rm_sky_$name" =>
+            //= $ffi->function( $c_name =>
                 [ @in, ( $is_cb ? ( 'body_fn', 'opaque' ) : () ), @out_ty, 'rec_Detail*' ] =>
                 'int' );
         my ( $saved, @cb );
