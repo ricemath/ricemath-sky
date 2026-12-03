@@ -84,6 +84,10 @@ allow-print-in-tests = true
 [lint]
 select = ["ALL"]
 ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
+
+[lint.per-file-ignores]
+"python/ricemath_sky/_positions.py" = ["PLR0913", "PLR0917"]
+"python/ricemath_sky/__init__.pyi" = ["PLR0913", "PLR0917"]
 """,
     "tools/lint/clang-tidy.yaml": """Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
 WarningsAsErrors: '*'
