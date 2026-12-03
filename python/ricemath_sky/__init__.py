@@ -3,23 +3,17 @@
 
 from . import _errors, _native, _time_frames
 
-__all__ = [
-    "CalendarDate",
-    "Equatorial",
-    "Horizontal",
-    "InvalidInputError",
-    "LibraryNotFoundError",
-    "NoConvergenceError",
-    "NoValueError",
-    "Nutation",
-    "SkyError",
-    "__version__",
-]
-__all__ += list(_time_frames.PUBLIC)
-globals().update(
-    (name, value)
-    for module in (_errors, _native, _time_frames)
-    for name, value in vars(module).items()
-    if name in __all__
-)
+_EXPORTS = {
+    name: getattr(module, name)
+    for module, names in (
+        (_time_frames, ("CalendarDate", "Equatorial", "Horizontal", "Nutation")),
+        (_time_frames, _time_frames.PUBLIC),
+        (_errors, ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError")),
+        (_native, ("LibraryNotFoundError",)),
+    )
+    for name in names
+}
+globals().update(_EXPORTS)
+__all__ = list(_EXPORTS)
+__all__ += ["__version__"]
 __version__ = _native.LIB.rm_sky_version().decode()

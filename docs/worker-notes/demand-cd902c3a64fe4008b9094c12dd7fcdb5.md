@@ -8,3 +8,4 @@ The full gate has passed fixture/spec checks, Rust lint, C lint, and JavaScript/
 Strict ruff checks and formatting now pass after preserving a typed list for exports. The strengthened 33-test suite passes; the full gate has completed workspace tests and validation report comparison and is running no_std checks.
 Workspace and no_std tests, docs, C smoke tests, and documented C examples passed. Optional microcontroller and WebAssembly targets are unavailable and skipped by the gate; Go checks are running before the final Python steps.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable target/cache paths.
+The Python package and strengthened tests pass all ruff rules and pytest; reduced the inherited package to 400 lines before final compacting of the captured-bit table. Cache-local gate rerun is underway without modifying any existing gate step.

@@ -61,7 +61,7 @@ _JD_REASON = "must be finite and within 365250 days of J2000.0"
 
 
 @pytest.mark.parametrize(
-    ("name", "args", "code", "field", "reason"),
+    "row",
     [
         ("julian_day", (2024, 13, 1.0), 513, "month", "must be in 1 ..= 12"),
         ("julian_day", (2**31, 1, 1.0), 257, "year", _INTEGER_REASON),
@@ -71,14 +71,9 @@ _JD_REASON = "must be finite and within 365250 days of J2000.0"
         ("mean_obliquity", (math.nan,), 257, "jd_tt", _JD_REASON),
     ],
 )
-def test_error_detail(
-    name: str,
-    args: tuple[float, ...],
-    code: int,
-    field: str,
-    reason: str,
-) -> None:
+def test_error_detail(row: tuple[str, tuple[float, ...], int, str, str]) -> None:
     """Reject invalid inputs with the detail belonging to the current call."""
+    name, args, code, field, reason = row
     with pytest.raises(sky.InvalidInputError) as caught:
         getattr(sky, name)(*args)
     error = caught.value
