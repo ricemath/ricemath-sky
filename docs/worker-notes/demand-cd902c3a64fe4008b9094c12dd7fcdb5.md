@@ -3,3 +3,4 @@ Read the plan and provenance first; preserve the package API and the existing ga
 Run focused Python lint, type and package checks, then the repository gate and record the outcome.
 Reproduced all eight original findings; fixed nullable version matching and ABI metadata writes. Focused package tests passed (33); making exports explicit so pyright can verify the public list without dynamic-export warnings.
 Explicit public bindings remove pyright's export warnings; ctypes and wrapper metadata remain table-driven with dynamic attribute configuration. Running final focused checks and the full gate next.
+All reported findings are clear: ruff, formatting, pyright and vulture pass; 33 Python tests pass. Full gate reached Go staticcheck but its default cache is read-only; rerun with writable cache environment paths under target/.
