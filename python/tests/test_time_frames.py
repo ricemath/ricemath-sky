@@ -44,6 +44,7 @@ def test_nan_detail() -> None:
     with pytest.raises(sky.InvalidInputError) as caught:
         sky.mean_obliquity(math.nan)
     CHECK.assertEqual(
-        (caught.value.code, caught.value.position, caught.value.field), (257, 0, "jd_tt")
+        (caught.value.code, caught.value.position, caught.value.field),
+        (257, 0, "jd_tt"),
     )
     CHECK.assertTrue(caught.value.reason)
