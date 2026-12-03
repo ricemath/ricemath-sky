@@ -47,11 +47,13 @@ def test_rust_bits(row: str) -> None:
     if ",".join(struct.pack(">d", float(value)).hex() for value in values) != expected:
         pytest.fail(f"Rust bits differ: {row}")
 
-    if name == "julian_day":
-        jd, dt = sky.julian_day(2024, 6, 21.0), sky.delta_t(2024.5)
-        actual = tuple(f"{value:.9f}" for value in (jd, dt, sky.tt_from_ut1(jd, dt)))
-        if actual != ("2460482.500000000", "74.167962250", "2460482.500858426"):
-            pytest.fail(f"C example differs: {actual}")
+
+def test_c_example() -> None:
+    """Match the three time values printed in docs/c-api.md."""
+    jd, dt = sky.julian_day(2024, 6, 21.0), sky.delta_t(2024.5)
+    actual = tuple(f"{value:.9f}" for value in (jd, dt, sky.tt_from_ut1(jd, dt)))
+    if actual != ("2460482.500000000", "74.167962250", "2460482.500858426"):
+        pytest.fail(f"C example differs: {actual}")
 
 
 @pytest.mark.parametrize(
@@ -71,5 +73,12 @@ def test_error_detail(name: str, args: tuple[float, ...], code: int, field: str)
         getattr(sky, name)(*args)
     error = caught.value
     actual = (error.code, error.kind, error.kind_name, error.position, error.field)
-    if actual != (code, 1, "invalid_input", (code >> 8) - 1, field) or not error.reason:
+    reason = {
+        "month": "must be in 1 ..= 12"
+        if len(args) > 1 and args[1] == 13
+        else "integer outside C type range",
+        "year": "integer outside C type range",
+        "jd_tt": "must be finite and within 365250 days of J2000.0",
+    }[field]
+    if actual != (code, 1, "invalid_input", (code >> 8) - 1, field) or error.reason != reason:
         pytest.fail(f"Incorrect detail: {actual}")

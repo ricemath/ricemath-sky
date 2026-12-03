@@ -18,10 +18,7 @@ _RESULT_FIELDS = {
 _RESULTS = {}
 for _output, (_class, _fields) in _RESULT_FIELDS.items():
     _RESULTS[_output] = make_dataclass(
-        _class,
-        _fields,
-        frozen=True,
-        namespace={"__module__": __name__},
+        _class, _fields, frozen=True, namespace={"__module__": __name__}
     )
     globals()[_class] = _RESULTS[_output]
 PUBLIC = (*(line.split()[0] for line in FUNCTIONS.split(";")[:11]), "julian_day")

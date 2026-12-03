@@ -3,10 +3,19 @@
 
 from . import _errors, _native, _time_frames
 
-__all__ = (
-    "CalendarDate Equatorial Horizontal Nutation InvalidInputError LibraryNotFoundError "
-    "NoConvergenceError NoValueError SkyError __version__"
-).split() + list(_time_frames.PUBLIC)
+__all__ = [
+    "CalendarDate",
+    "Equatorial",
+    "Horizontal",
+    "InvalidInputError",
+    "LibraryNotFoundError",
+    "NoConvergenceError",
+    "NoValueError",
+    "Nutation",
+    "SkyError",
+    "__version__",
+    *_time_frames.PUBLIC,
+]
 globals().update(
     (name, value)
     for module in (_errors, _native, _time_frames)
