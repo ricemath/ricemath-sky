@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
 
-from . import _events
+from ._events import BodyState as BodyState, DayEvents as DayEvents
 
 __version__: str
 
@@ -104,9 +104,6 @@ class MoonQuarter:
     quarter: Quarter
     jd_tt: float
 
-class BodyState(_events.BodyState): ...
-class DayEvents(_events.DayEvents): ...
-
 def sun_position(jd_tt: float) -> SunPosition: ...
 def moon_position(jd_tt: float) -> MoonPosition: ...
 def geocentric_observer(latitude: float, height_m: float) -> ObserverPosition: ...
@@ -119,9 +116,7 @@ def topocentric_equatorial(
     local_sidereal_time: float,
 ) -> Equatorial: ...
 def refraction_from_apparent(
-    altitude: float,
-    pressure_hpa: float,
-    temperature_c: float,
+    altitude: float, pressure_hpa: float, temperature_c: float
 ) -> float: ...
 def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...
 def phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float: ...
@@ -135,23 +130,13 @@ def bright_limb_angle(
 def moon_illumination(jd_tt: float) -> MoonIllumination: ...
 def next_moon_quarter(jd_tt: float) -> MoonQuarter: ...
 def sun_rise_set(
-    jd_ut1_start: float,
-    delta_t: float,
-    latitude: float,
-    longitude: float,
+    jd_ut1_start: float, delta_t: float, latitude: float, longitude: float
 ) -> DayEvents: ...
 def moon_rise_set(
-    jd_ut1_start: float,
-    delta_t: float,
-    latitude: float,
-    longitude: float,
+    jd_ut1_start: float, delta_t: float, latitude: float, longitude: float
 ) -> DayEvents: ...
 def twilight(
-    jd_ut1_start: float,
-    delta_t: float,
-    latitude: float,
-    longitude: float,
-    kind: Twilight | int,
+    jd_ut1_start: float, delta_t: float, latitude: float, longitude: float, kind: Twilight | int
 ) -> DayEvents: ...
 def rise_transit_set(
     jd_ut1_start: float,
