@@ -71,6 +71,21 @@ static void positions(void) {
     CHECK(isfinite(eq.right_ascension) && isfinite(eq.declination));
     CHECK(rm_sky_equatorial_to_horizontal(0.5, 0.2, 0.9, &hz, NULL) == 0);
     CHECK(isfinite(hz.azimuth) && isfinite(hz.altitude));
+    {
+        rm_sky_ecliptic ec = {0}; rm_sky_hour_angle_declination hd = {0}; rm_sky_galactic ga = {0};
+        double angle = NAN;
+        CHECK(rm_sky_equatorial_to_ecliptic(1.0, 0.1, 0.409, &ec, NULL) == 0);
+        CHECK(isfinite(ec.longitude) && isfinite(ec.latitude));
+        CHECK(rm_sky_horizontal_to_equatorial(1.0, 0.5, 0.9, &hd, NULL) == 0);
+        CHECK(isfinite(hd.hour_angle) && isfinite(hd.declination));
+        CHECK(rm_sky_parallactic_angle(0.5, 0.2, 0.9, &angle, NULL) == 0 && isfinite(angle));
+        CHECK(rm_sky_precess_equatorial(1.0, 0.1, 2451545.0, 2460000.5, &eq, NULL) == 0);
+        CHECK(isfinite(eq.right_ascension) && isfinite(eq.declination));
+        CHECK(rm_sky_equatorial_to_galactic(1.0, 0.1, &ga, NULL) == 0);
+        CHECK(isfinite(ga.longitude) && isfinite(ga.latitude));
+        CHECK(rm_sky_galactic_to_equatorial(1.0, 0.1, &eq, NULL) == 0);
+        CHECK(isfinite(eq.right_ascension) && isfinite(eq.declination));
+    }
 }
 static void bodies(void) {
     rm_sky_equatorial eq = {0};
