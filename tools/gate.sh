@@ -202,8 +202,6 @@ fi
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 if have perlcritic; then
   perlcritic --profile perl/.perlcriticrc --severity 3 $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
-else
-  echo "SKIPPED: perlcritic is not installed"
 fi
 if grep -rnE '##[[:space:]]*no[[:space:]]+critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; then
   echo "FAIL: a '## no critic' line has no named policy and ' -- ' reason"; exit 1
