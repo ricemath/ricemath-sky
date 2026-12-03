@@ -21,16 +21,9 @@ class SkyError(Exception):
         super().__init__(f"{self.kind_name}: {self.field}: {self.reason}")
 
 
-class InvalidInputError(SkyError, ValueError):
-    """An input is invalid or outside its supported range."""
-
-
-class NoValueError(SkyError, ArithmeticError):
-    """The requested value does not exist."""
-
-
-class NoConvergenceError(SkyError, ArithmeticError):
-    """The numerical search did not converge."""
+InvalidInputError = type("InvalidInputError", (SkyError, ValueError), {})
+NoValueError = type("NoValueError", (SkyError, ArithmeticError), {})
+NoConvergenceError = type("NoConvergenceError", (SkyError, ArithmeticError), {})
 
 
 def check(code: int, detail: ct.Structure) -> None:
