@@ -6,3 +6,4 @@ Focused testing also exposed unsupported require_ok in Test2::V0; replaced it wi
 Focused critic, tidy, syntax, POD and distribution tests now pass; running the full gate next.
 Verified missing FFI::Platypus and missing Test2::V0 paths with shell-injected dependency failures; both end GATE GREEN and skip missing perlcritic.
 Added the missing-Test2 syntax skip so optional test dependencies cannot abort the gate before its prove skip.
+Full gate has passed Rust tests (default and no_std), documentation, C smoke checks and WebAssembly fixture replay; Go checks are running.
