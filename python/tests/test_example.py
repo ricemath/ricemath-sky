@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check the Python example output and public API documentation."""
 
@@ -5,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import ricemath_sky as sky
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +29,8 @@ def expected_output(document: str, example: str) -> str:
             break
         if block:
             lines.append(line)
-    assert lines, f"Missing or empty output block for {example}"
+    if not lines:
+        pytest.fail(f"Missing or empty output block for {example}")
     return "\n".join(lines) + "\n"
 
 
@@ -43,9 +46,11 @@ def test_example_matches_python_and_c_documents() -> None:
         text=True,
         timeout=10,
     )
-    assert actual.stdout == expected
+    if actual.stdout != expected:
+        pytest.fail("Example output differs from docs/python.md")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
-    assert expected == expected_output(c_document, "capi/examples/example.c")
+    if expected != expected_output(c_document, "capi/examples/example.c"):
+        pytest.fail("Python and C documented output differ")
 
 
 def test_document_covers_sections_and_public_api() -> None:
@@ -53,7 +58,8 @@ def test_document_covers_sections_and_public_api() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     sections = ("Status", "Why ctypes", "Setup", "API", "Units", "Threads", "Equal bits", "Example")
     for section in sections:
-        assert f"## {section}\n" in document
+        if f"## {section}\n" not in document:
+            pytest.fail(f"Missing document section: {section}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table_cells = {
         cell.strip()
@@ -62,4 +68,5 @@ def test_document_covers_sections_and_public_api() -> None:
         for cell in line.split("|")
     }
     for name in sky.__all__:
-        assert f"`{name}`" in table_cells, f"Missing API table entry: {name}"
+        if f"`{name}`" not in table_cells:
+            pytest.fail(f"Missing API table entry: {name}")
