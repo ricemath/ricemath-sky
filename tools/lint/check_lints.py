@@ -85,9 +85,6 @@ allow-print-in-tests = true
 select = ["ALL"]
 ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
 
-[lint.per-file-ignores]
-"python/ricemath_sky/_positions.py" = ["PLR0913", "PLR0917"]
-"python/ricemath_sky/__init__.pyi" = ["PLR0913", "PLR0917"]
 """,
     "tools/lint/clang-tidy.yaml": """Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
 WarningsAsErrors: '*'
@@ -106,8 +103,9 @@ TSCONFIG = {
 }
 
 NOQA = "# no" + "qa"
-ALLOW_RE = re.compile(r"#!?\[\s*(?:cfg_attr\s*\(.*?,\s*)?allow\s*\(")
-EXPECT_RE = re.compile(r"#!?\[\s*(?:cfg_attr\s*\(.*?,\s*)?expect\s*\((.*?)\)\s*\]", re.DOTALL)
+ATTRIBUTE_RE = re.compile(r"#!?\[(.*?)\]", re.DOTALL)
+ALLOW_RE = re.compile(r"\ballow\s*\(")
+EXPECT_RE = re.compile(r"\bexpect\s*\((.*?)\)", re.DOTALL)
 MARKER_RE = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 
 
@@ -180,10 +178,11 @@ def count_exceptions(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     for path in files(root, ".rs"):
         rel = str(path.relative_to(root))
         text = path.read_text(encoding="utf-8")
-        if ALLOW_RE.search(text):
+        attributes = "\n".join(ATTRIBUTE_RE.findall(text))
+        if ALLOW_RE.search(attributes):
             faults.append(f"{rel}: an allow attribute (use expect with a reason)")
         n = 0
-        for m in EXPECT_RE.finditer(text):
+        for m in EXPECT_RE.finditer(attributes):
             body = m.group(1)
             if 'reason = "' not in body:
                 faults.append(f"{rel}: an expect attribute without reason")
@@ -192,7 +191,7 @@ def count_exceptions(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
         n += len(MARKER_RE.findall(text))
         if n:
             counts[rel] = n
-    for ext in (".c", ".h", ".go"):
+    for ext in (".c", ".h", ".go", ".js", ".mjs", ".ts"):
         for path in files(root, ext):
             n = len(MARKER_RE.findall(path.read_text(encoding="utf-8")))
             if n:
@@ -207,8 +206,15 @@ def check_r4(root: pathlib.Path, counts: dict[str, int], faults: list[str]) -> N
     """R4: the counts equal tools/lint/baseline.txt."""
     base: dict[str, int] = {}
     for ln in significant((root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8")):
-        path, n = ln.rsplit(None, 1)
-        base[path] = int(n)
+        try:
+            path, n = ln.rsplit(None, 1)
+            count = int(n)
+        except ValueError:
+            faults.append(f"tools/lint/baseline.txt: invalid entry {ln}")
+            continue
+        if path in base or count <= 0:
+            faults.append(f"tools/lint/baseline.txt: duplicate or nonpositive entry {ln}")
+        base[path] = count
     if base != counts:
         faults.append(f"tools/lint/baseline.txt: lists {base}, the code has {counts}")
 
@@ -238,6 +244,9 @@ def check_r5(root: pathlib.Path, faults: list[str]) -> None:
         [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py],
         cwd=root, capture_output=True, text=True, check=False,
     )
+    if res.returncode not in (0, 1):
+        faults.append("ruff: check failed: " + res.stderr.strip())
+        return
     try:
         found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
                  for f in json.loads(res.stdout or "[]")}
