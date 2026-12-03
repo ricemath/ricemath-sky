@@ -147,25 +147,20 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func benchmarkArgs(b *testing.B, name string) []float64 {
+func benchmark(b *testing.B, name string, f func([]float64) error) {
 	tab := table()
 	for _, row := range tab.Rows {
 		if row[tab.Col("function")] == name && row[tab.Col("error")] == "-" {
-			return rowArgs(tab, row)
+			a := rowArgs(tab, row)
+			for b.Loop() {
+				require(b, f(a) == nil, name)
+			}
+			return
 		}
 	}
 	b.Fatal("no good fixture row")
-	return nil
 }
 
-func benchmark(b *testing.B, name string, f func([]float64) error) {
-	a := benchmarkArgs(b, name)
-	var err error
-	for b.Loop() {
-		err = f(a)
-	}
-	require(b, err == nil, err)
-}
 func BenchmarkMeanObliquityGo(b *testing.B) {
 	benchmark(b, "mean_obliquity", func(a []float64) error { _, err := sky.MeanObliquity(a[0]); return err })
 }
