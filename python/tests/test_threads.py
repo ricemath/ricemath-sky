@@ -57,4 +57,3 @@ def test_thread_errors_remain_per_call() -> None:
         month_error, day_error = first.result(), second.result()
     assert (month_error.code, month_error.field) == (513, "month")
     assert (day_error.code, day_error.field) == (769, "day")
-
