@@ -11,7 +11,7 @@ class LibraryNotFoundError(OSError):
     """The configured or repository shared library cannot be loaded."""
 
 
-TYPES = dict(
+TYPES: dict[str, type] = dict(
     zip("iuqdp", (ct.c_int32, ct.c_uint32, ct.c_uint64, ct.c_double, ct.c_void_p), strict=True),
 )
 _LAYOUTS = """
