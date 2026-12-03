@@ -1,3 +1,4 @@
-# Worker notes: demand-7f85ec0ebd6942b1a4d415b8eab8b50c
-
-- 2026-12-03T06:16:58Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: none.
+Implement lint standard v1 from the assigned packet without changing formulas or public behavior.
+Read the repository plan and provenance rules before inspecting lint configuration.
+Check existing lint enforcement, add missing checks, and validate with the project gate.
+Preserve Cargo.lock and generated fixture values; record exceptions in the lint baseline.
