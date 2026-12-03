@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Standard-library ctypes bindings for ricemath-sky."""
 
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
