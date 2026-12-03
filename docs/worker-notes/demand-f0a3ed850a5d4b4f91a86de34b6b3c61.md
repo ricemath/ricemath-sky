@@ -3,3 +3,5 @@ Check dependency failure and available local Perl tooling before changing code.
 Run focused Perl tests, then the declared gate; keep edits within authorized scope.
 No publishing, git writes, service changes, or network access.
 Reproduced missing dependency without PERL5LIB; the gate's existing /home/kevin/perl5 path loads FFI::Platypus 2.12 and Test2::V0 successfully. No dependency installation or gate change needed. Running the declared gate and focused Perl suite.
+Gate passed fixture/spec/doc checks, Rust formatting, clippy, lint checks and C compilation; it is running Rust tests. Existing dependency path resolves the reported failure. Focused Perl regression and critic checks started with that path.
+Focused Perl suite passed 195 assertions in 0.23 CPU seconds and critic/tidy passed. Podchecker exposed four empty accessor sections in Error.pm; added individual accessor descriptions to meet the no-warning acceptance criterion.

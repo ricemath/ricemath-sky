@@ -94,15 +94,23 @@ The zero-based C argument position, or undef.
 
 =head2 expected
 
+The expected integer, or undef when its presence bit is not set.
+
 =head2 found
+
+The found integer, or undef when its presence bit is not set.
 
 =head2 index
 
+The index, or undef when its presence bit is not set.
+
 =head2 expected_value
+
+The expected floating-point value, or undef when its presence bit is not set.
 
 =head2 found_value
 
-The optional numbers that the C detail marks in C<set>; undef when not marked.
+The found floating-point value, or undef when its presence bit is not set.
 
 =head2 message
 
