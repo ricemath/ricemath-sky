@@ -7,7 +7,7 @@ package skycgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_sky_capi.a -ldl -lpthread -lm
 #include "ricemath_sky.h"
 typedef struct { double scalar; rm_sky_calendar_date_values calendar_date_values; rm_sky_nutation_values nutation_values; rm_sky_equatorial equatorial; rm_sky_horizontal horizontal; rm_sky_sun_position_values sun_position_values; rm_sky_moon_position_values moon_position_values; rm_sky_observer_position observer_position; rm_sky_moon_illumination_values moon_illumination_values; rm_sky_moon_quarter moon_quarter; rm_sky_day_events day_events; int32_t code; rm_sky_error_detail detail; } call_result;
-#define WRAP(name, params, args) call_result b_##name params { call_result r = {0}; r.code = rm_sky_##name args; return r; }
+#define WRAP(name, params, args) call_result skycgo_##name params { call_result r = {0}; r.code = rm_sky_##name args; return r; }
 WRAP(calendar_date, (double jd), (jd, &r.calendar_date_values, &r.detail)) WRAP(delta_t, (double year), (year, &r.scalar, &r.detail)) WRAP(tt_from_ut1, (double jdUt1, double deltaT), (jdUt1, deltaT, &r.scalar, &r.detail))
 WRAP(ut1_from_tt, (double jdTt, double deltaT), (jdTt, deltaT, &r.scalar, &r.detail)) WRAP(mean_obliquity, (double jdTt), (jdTt, &r.scalar, &r.detail)) WRAP(nutation, (double jdTt), (jdTt, &r.nutation_values, &r.detail))
 WRAP(ecliptic_to_equatorial, (double longitude, double latitude, double obliquity), (longitude, latitude, obliquity, &r.equatorial, &r.detail)) WRAP(equatorial_to_horizontal, (double hourAngle, double declination, double latitude), (hourAngle, declination, latitude, &r.horizontal, &r.detail)) WRAP(greenwich_mean_sidereal_time, (double jdUt1), (jdUt1, &r.scalar, &r.detail))
@@ -125,40 +125,40 @@ func bind6[T any](fn C.fn6) func(float64, float64, float64, float64, float64, fl
 
 // NewCalendarDate and the functions below call Rust with the signatures and units of sky.
 var (
-	NewCalendarDate               = bind1[sky.CalendarDate](C.fn1(C.b_calendar_date))
-	DeltaT                        = bind1[float64](C.fn1(C.b_delta_t))
-	TtFromUt1                     = bind2[float64](C.fn2(C.b_tt_from_ut1))
-	Ut1FromTt                     = bind2[float64](C.fn2(C.b_ut1_from_tt))
-	MeanObliquity                 = bind1[float64](C.fn1(C.b_mean_obliquity))
-	NewNutation                   = bind1[sky.Nutation](C.fn1(C.b_nutation))
-	EclipticToEquatorial          = bind3[sky.Equatorial](C.fn3(C.b_ecliptic_to_equatorial))
-	EquatorialToHorizontal        = bind3[sky.Horizontal](C.fn3(C.b_equatorial_to_horizontal))
-	GreenwichMeanSiderealTime     = bind1[float64](C.fn1(C.b_greenwich_mean_sidereal_time))
-	GreenwichApparentSiderealTime = bind2[float64](C.fn2(C.b_greenwich_apparent_sidereal_time))
-	AngularSeparation             = bind4[float64](C.fn4(C.b_angular_separation))
-	NewSunPosition                = bind1[sky.SunPosition](C.fn1(C.b_sun_position))
-	NewMoonPosition               = bind1[sky.MoonPosition](C.fn1(C.b_moon_position))
-	GeocentricObserver            = bind2[sky.ObserverPosition](C.fn2(C.b_geocentric_observer))
-	TopocentricEquatorial         = bind6[sky.Equatorial](C.fn6(C.b_topocentric_equatorial))
-	RefractionFromApparent        = bind3[float64](C.fn3(C.b_refraction_from_apparent))
-	RefractionFromTrue            = bind3[float64](C.fn3(C.b_refraction_from_true))
-	PhaseAngle                    = bind3[float64](C.fn3(C.b_phase_angle))
-	IlluminatedFraction           = bind1[float64](C.fn1(C.b_illuminated_fraction))
-	BrightLimbAngle               = bind4[float64](C.fn4(C.b_bright_limb_angle))
-	NewMoonIllumination           = bind1[sky.MoonIllumination](C.fn1(C.b_moon_illumination))
-	NextMoonQuarter               = bind1[sky.MoonQuarter](C.fn1(C.b_next_moon_quarter))
-	SunRiseSet                    = bind4[sky.DayEvents](C.fn4(C.b_sun_rise_set))
-	MoonRiseSet                   = bind4[sky.DayEvents](C.fn4(C.b_moon_rise_set))
+	NewCalendarDate               = bind1[sky.CalendarDate](C.fn1(C.skycgo_calendar_date))
+	DeltaT                        = bind1[float64](C.fn1(C.skycgo_delta_t))
+	TtFromUt1                     = bind2[float64](C.fn2(C.skycgo_tt_from_ut1))
+	Ut1FromTt                     = bind2[float64](C.fn2(C.skycgo_ut1_from_tt))
+	MeanObliquity                 = bind1[float64](C.fn1(C.skycgo_mean_obliquity))
+	NewNutation                   = bind1[sky.Nutation](C.fn1(C.skycgo_nutation))
+	EclipticToEquatorial          = bind3[sky.Equatorial](C.fn3(C.skycgo_ecliptic_to_equatorial))
+	EquatorialToHorizontal        = bind3[sky.Horizontal](C.fn3(C.skycgo_equatorial_to_horizontal))
+	GreenwichMeanSiderealTime     = bind1[float64](C.fn1(C.skycgo_greenwich_mean_sidereal_time))
+	GreenwichApparentSiderealTime = bind2[float64](C.fn2(C.skycgo_greenwich_apparent_sidereal_time))
+	AngularSeparation             = bind4[float64](C.fn4(C.skycgo_angular_separation))
+	NewSunPosition                = bind1[sky.SunPosition](C.fn1(C.skycgo_sun_position))
+	NewMoonPosition               = bind1[sky.MoonPosition](C.fn1(C.skycgo_moon_position))
+	GeocentricObserver            = bind2[sky.ObserverPosition](C.fn2(C.skycgo_geocentric_observer))
+	TopocentricEquatorial         = bind6[sky.Equatorial](C.fn6(C.skycgo_topocentric_equatorial))
+	RefractionFromApparent        = bind3[float64](C.fn3(C.skycgo_refraction_from_apparent))
+	RefractionFromTrue            = bind3[float64](C.fn3(C.skycgo_refraction_from_true))
+	PhaseAngle                    = bind3[float64](C.fn3(C.skycgo_phase_angle))
+	IlluminatedFraction           = bind1[float64](C.fn1(C.skycgo_illuminated_fraction))
+	BrightLimbAngle               = bind4[float64](C.fn4(C.skycgo_bright_limb_angle))
+	NewMoonIllumination           = bind1[sky.MoonIllumination](C.fn1(C.skycgo_moon_illumination))
+	NextMoonQuarter               = bind1[sky.MoonQuarter](C.fn1(C.skycgo_next_moon_quarter))
+	SunRiseSet                    = bind4[sky.DayEvents](C.fn4(C.skycgo_sun_rise_set))
+	MoonRiseSet                   = bind4[sky.DayEvents](C.fn4(C.skycgo_moon_rise_set))
 )
 
 // NewTwilight calls Rust; see sky.NewTwilight.
 func NewTwilight(a, b, c, d float64, e sky.Twilight) (sky.DayEvents, error) {
-	return call[sky.DayEvents](C.b_twilight(cd(a), cd(b), cd(c), cd(d), C.int32_t(e)))
+	return call[sky.DayEvents](C.skycgo_twilight(cd(a), cd(b), cd(c), cd(d), C.int32_t(e)))
 }
 
 // JulianDay calls Rust; see sky.JulianDay.
 func JulianDay(a int32, b uint32, c float64) (float64, error) {
-	return call[float64](C.b_julian_day(C.int32_t(a), C.uint32_t(b), cd(c)))
+	return call[float64](C.skycgo_julian_day(C.int32_t(a), C.uint32_t(b), cd(c)))
 }
 
 // RiseTransitSet searches a UT1 day using a Go body callback receiving TT days.
