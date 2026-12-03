@@ -7,7 +7,8 @@ _EXPORTS = """
 CalendarDate Nutation Equatorial Horizontal SkyError InvalidInputError NoValueError
 NoConvergenceError LibraryNotFoundError __version__
 """
-__all__ = [*_time_frames.PUBLIC, *_EXPORTS.split()]
+_EXTRA = _EXPORTS.split()
+__all__ = [*_time_frames.PUBLIC, *_EXTRA]
 for _module in (_errors, _native, _time_frames):
     globals().update({name: getattr(_module, name) for name in __all__ if hasattr(_module, name)})
 __version__ = _native.LIB.rm_sky_version().decode()

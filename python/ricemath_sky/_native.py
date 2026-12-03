@@ -42,34 +42,23 @@ globals().update({"rm_sky_" + name: value for name, value in TYPES.items() if le
 rm_sky_body_fn = TYPES["b"]
 # One table of all fallible functions, their named inputs, and outputs.
 FUNCTIONS = """
-calendar_date jd > calendar_date_values
-delta_t year > d
-tt_from_ut1 jd_ut1 delta_t > d
-ut1_from_tt jd_tt delta_t > d
-mean_obliquity jd_tt > d
-nutation jd_tt > nutation_values
-ecliptic_to_equatorial longitude latitude obliquity > equatorial
-equatorial_to_horizontal hour_angle declination latitude > horizontal
-greenwich_mean_sidereal_time jd_ut1 > d
-greenwich_apparent_sidereal_time jd_ut1 jd_tt > d
-angular_separation ra1 dec1 ra2 dec2 > d
-sun_position jd_tt > sun_position_values
-moon_position jd_tt > moon_position_values
-geocentric_observer latitude height_m > observer_position
-topocentric_equatorial right_ascension declination distance_km latitude height_m local_sidereal_time
-> equatorial
-refraction_from_apparent altitude pressure_hpa temperature_c > d
-refraction_from_true altitude pressure_hpa temperature_c > d
-phase_angle elongation sun_distance_km moon_distance_km > d
-illuminated_fraction phase_angle > d
-bright_limb_angle sun_right_ascension sun_declination moon_right_ascension moon_declination > d
-moon_illumination jd_tt > moon_illumination_values
-next_moon_quarter jd_tt > moon_quarter
-sun_rise_set jd_ut1_start delta_t latitude longitude > day_events
-moon_rise_set jd_ut1_start delta_t latitude longitude > day_events
-twilight jd_ut1_start delta_t latitude longitude kind:i > day_events
-rise_transit_set jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events
-julian_day year:i month:u day > d
+calendar_date jd > calendar_date_values;delta_t year > d;tt_from_ut1 jd_ut1 delta_t >
+d;ut1_from_tt jd_tt delta_t > d;mean_obliquity jd_tt > d;nutation jd_tt >
+nutation_values;ecliptic_to_equatorial longitude latitude obliquity >
+equatorial;equatorial_to_horizontal hour_angle declination latitude >
+horizontal;greenwich_mean_sidereal_time jd_ut1 > d;greenwich_apparent_sidereal_time jd_ut1 jd_tt >
+d;angular_separation ra1 dec1 ra2 dec2 > d;sun_position jd_tt > sun_position_values;moon_position
+jd_tt > moon_position_values;geocentric_observer latitude height_m >
+observer_position;topocentric_equatorial right_ascension declination distance_km latitude height_m
+local_sidereal_time > equatorial;refraction_from_apparent altitude pressure_hpa temperature_c >
+d;refraction_from_true altitude pressure_hpa temperature_c > d;phase_angle elongation
+sun_distance_km moon_distance_km > d;illuminated_fraction phase_angle > d;bright_limb_angle
+sun_right_ascension sun_declination moon_right_ascension moon_declination > d;moon_illumination
+jd_tt > moon_illumination_values;next_moon_quarter jd_tt > moon_quarter;sun_rise_set jd_ut1_start
+delta_t latitude longitude > day_events;moon_rise_set jd_ut1_start delta_t latitude longitude >
+day_events;twilight jd_ut1_start delta_t latitude longitude kind:i > day_events;rise_transit_set
+jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events;julian_day year:i month:u day >
+d
 """
 
 
@@ -86,8 +75,8 @@ def load() -> ct.CDLL:
     except OSError as error:
         message = f"Cannot load RICEMATH_SKY_LIB={chosen!r}; repository library: {default}"
         raise LibraryNotFoundError(message) from error
-    for line in FUNCTIONS.replace("\n>", " >").splitlines():
-        if line:
+    for line in FUNCTIONS.split(";"):
+        if line.strip():
             name, *parameters, _, output = line.split()
             function = getattr(library, "rm_sky_" + name)
             function.argtypes = [TYPES[t.split(":")[-1] if ":" in t else "d"] for t in parameters]

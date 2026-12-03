@@ -24,7 +24,7 @@ for _output, (_class, _fields) in _RESULT_FIELDS.items():
         namespace={"__module__": __name__},
     )
     globals()[_class] = _RESULTS[_output]
-PUBLIC = (*(line.split()[0] for line in FUNCTIONS.strip().splitlines()[:11]), "julian_day")
+PUBLIC = (*(line.split()[0] for line in FUNCTIONS.split(";")[:11]), "julian_day")
 _PYTHON = {"i": int, "u": int, "d": float}
 
 
@@ -43,9 +43,6 @@ def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Ca
         for position, (field, kind) in enumerate(parameters):
             value = bound.arguments[field]
             if kind in {"i", "u"}:
-                if not isinstance(value, int):
-                    message = f"{field} must be an int"
-                    raise TypeError(message)
                 lower, upper = (-(2**31), 2**31) if kind == "i" else (0, 2**32)
                 if not lower <= value < upper:
                     detail.field, detail.reason = field.encode(), b"integer outside C type range"
@@ -68,8 +65,8 @@ def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Ca
     return call
 
 
-for _line in FUNCTIONS.replace("\n>", " >").splitlines():
-    if _line:
+for _line in FUNCTIONS.split(";"):
+    if _line.strip():
         _name, *_inputs, _, _output = _line.split()
         if _name in PUBLIC:
             _parameters = tuple(tuple(x.split(":")) if ":" in x else (x, "d") for x in _inputs)
