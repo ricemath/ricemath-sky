@@ -31,7 +31,7 @@ moon_quarter quarter:i jd_tt:d;
 body_state right_ascension:d declination:d standard_altitude:d;
 day_events rise:d transit:d set:d has_rise:i has_transit:i has_set:i
 """
-TYPES.update({"char32": ct.c_char * 32, "char128": ct.c_char * 128})
+TYPES.update({"s": ct.c_char_p, "char32": ct.c_char * 32, "char128": ct.c_char * 128})
 for _line in _LAYOUTS.split(";"):
     if _line.strip():
         _name, *_fields = _line.split()
@@ -58,7 +58,8 @@ jd_tt > moon_illumination_values;next_moon_quarter jd_tt > moon_quarter;sun_rise
 delta_t latitude longitude > day_events;moon_rise_set jd_ut1_start delta_t latitude longitude >
 day_events;twilight jd_ut1_start delta_t latitude longitude kind:i > day_events;rise_transit_set
 jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events;julian_day year:i month:u day >
-d
+d;
+error_kind code:i = i;error_kind_name code:i = s;version = s
 """
 
 
@@ -77,18 +78,12 @@ def load() -> ct.CDLL:
         raise LibraryNotFoundError(message) from error
     for line in FUNCTIONS.split(";"):
         if line.strip():
-            name, *parameters, _, output = line.split()
+            name, *parameters, marker, output = line.split()
             function = getattr(library, "rm_sky_" + name)
             function.argtypes = [TYPES[t.split(":")[-1] if ":" in t else "d"] for t in parameters]
-            function.argtypes += [ct.POINTER(TYPES[output]), ct.POINTER(TYPES["error_detail"])]
-            function.restype = ct.c_int32
-    for name, parameters, result in (
-        ("error_kind", [ct.c_int32], ct.c_int32),
-        ("error_kind_name", [ct.c_int32], ct.c_char_p),
-        ("version", [], ct.c_char_p),
-    ):
-        function = getattr(library, "rm_sky_" + name)
-        function.argtypes, function.restype = parameters, result
+            if marker == ">":
+                function.argtypes += [ct.POINTER(TYPES[output]), ct.POINTER(TYPES["error_detail"])]
+            function.restype = TYPES[output] if marker == "=" else ct.c_int32
     return library
 
 
