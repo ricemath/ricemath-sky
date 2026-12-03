@@ -7,14 +7,7 @@ from enum import IntEnum
 from ._native import FUNCTIONS, TYPES
 from ._time_frames import _RESULTS, _bind
 
-
-class Quarter(IntEnum):
-    """C lunar quarter codes."""
-
-    NEW = 0
-    FIRST_QUARTER = 1
-    FULL = 2
-    LAST_QUARTER = 3
+Quarter = IntEnum("Quarter", "NEW FIRST_QUARTER FULL LAST_QUARTER", start=0)
 
 
 @dataclass(frozen=True)

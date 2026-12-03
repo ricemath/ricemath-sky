@@ -30,12 +30,7 @@ class BodyState:
     standard_altitude: float
 
 
-class Twilight(IntEnum):
-    """C twilight codes."""
-
-    CIVIL = 0
-    NAUTICAL = 1
-    ASTRONOMICAL = 2
+Twilight = IntEnum("Twilight", "CIVIL NAUTICAL ASTRONOMICAL", start=0)
 
 
 def _call(name: str, args: tuple[object, ...]) -> DayEvents:
