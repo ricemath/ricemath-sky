@@ -6,10 +6,10 @@ from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from enum import IntEnum
-from inspect import Parameter, Signature
 
 from ._errors import SkyError, check
 from ._native import FUNCTIONS, LIB, TYPES, rm_sky_body_fn
+from ._time_frames import _RESULTS, _bind
 
 
 @dataclass(frozen=True)
@@ -49,34 +49,16 @@ def _call(name: str, args: tuple[object, ...]) -> DayEvents:
     )
 
 
-def _bind_event(name: str, inputs: list[str]) -> Callable[..., DayEvents]:
-    signature = Signature(
-        [
-            Parameter(
-                n.split(":")[0],
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=Twilight | int if n == "kind:i" else float,
-            )
-            for n in inputs
-        ],
-        return_annotation=DayEvents,
-    )
-
-    def call(*args: float, **kwargs: float) -> DayEvents:
-        return _call(name, signature.bind(*args, **kwargs).args)
-
-    for attr, value in (
-        ("__signature__", signature),
-        ("__name__", name),
-        ("__doc__", f"Call rm_sky_{name}; UT1 days, seconds and radians."),
-    ):
-        setattr(call, attr, value)
-    return call
+def _day_events(*values: float) -> DayEvents:
+    """Convert the native values and presence flags to optional times."""
+    return DayEvents(*(v if flag else None for v, flag in zip(values[:3], values[3:], strict=True)))
 
 
+_RESULTS["day_events"] = _day_events
 for _line in FUNCTIONS.split(";")[22:25]:
     _name, *_inputs, _, _output = _line.split()
-    globals()[_name] = _bind_event(_name, _inputs)
+    _params = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
+    globals()[_name] = _bind(_name, _params, _output)
 
 
 def rise_transit_set(
@@ -89,22 +71,19 @@ def rise_transit_set(
     """Find events for a callable receiving TT days; preserve callback exceptions."""
     kept: list[BaseException] = []
 
-    def state_at(jd_tt: float) -> ct.Structure:
-        state = body(jd_tt)
-        if not isinstance(state, BodyState):
-            message = "body must return BodyState"
-            raise TypeError(message)
-        return TYPES["body_state"](
-            state.right_ascension,
-            state.declination,
-            state.standard_altitude,
-        )
-
     @rm_sky_body_fn
     def callback(_ctx: object, jd_tt: float, out: ct._Pointer) -> int:
         with suppress(BaseException):
             try:
-                out[0] = state_at(jd_tt)
+                state = body(jd_tt)
+                if not isinstance(state, BodyState):
+                    message = "body must return BodyState"
+                    raise TypeError(message)
+                out[0] = TYPES["body_state"](
+                    state.right_ascension,
+                    state.declination,
+                    state.standard_altitude,
+                )
             except BaseException as error:
                 kept.append(error)
                 raise
