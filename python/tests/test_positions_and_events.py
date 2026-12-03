@@ -5,6 +5,7 @@
 import math
 import struct
 from dataclasses import astuple, is_dataclass
+from pathlib import Path
 
 import pytest
 import ricemath_sky as sky
@@ -26,15 +27,11 @@ def test_c_example() -> None:
             actual.append(f"{prefix}_{name} " + ("none" if value is None else f"{value:.9f}"))
     quarter = sky.next_moon_quarter(tt)
     actual.append(f"next_moon_quarter {quarter.quarter.value} {quarter.jd_tt:.9f}")
+    doc = (Path(__file__).resolve().parents[2] / "docs/c-api.md").read_text()
     expected = [
-        "sun_position 1.5732137487582 0.409079942063666 1.01624172756435",
-        "sun_rise 2460482.654742879",
-        "sun_transit 2460483.001340760",
-        "sun_set 2460483.347923171",
-        "twilight_rise none",
-        "twilight_transit 2460483.001340760",
-        "twilight_set none",
-        "next_moon_quarter 2 2460483.548077075",
+        line
+        for line in doc.split("```text\n")[1].splitlines()
+        if line.startswith(("sun_", "twilight_", "next_moon_quarter "))
     ]
     if actual != expected:
         pytest.fail(f"C example differs: {actual}")
@@ -42,30 +39,26 @@ def test_c_example() -> None:
 
 @pytest.mark.parametrize(
     "failure",
-    [KeyError("body failed"), TypeError("wrong type"), SystemExit(4)],
+    [KeyError("body failed"), TypeError("wrong type"), SystemExit(4), None],
 )
-def test_callback_failure(failure: BaseException) -> None:
+def test_callback_failure(failure: BaseException | None) -> None:
     """Keep callback exceptions and the positioned native error in their cause."""
 
     def body(_jd_tt: float) -> sky.BodyState:
-        raise failure
+        if failure is not None:
+            raise failure
+        return None
 
-    with pytest.raises(type(failure)) as caught:
+    with pytest.raises(TypeError if failure is None else type(failure)) as caught:
         sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, body)
     cause = caught.value.__cause__
-    if caught.value is not failure or not isinstance(cause, sky.InvalidInputError):
+    if (failure is not None and caught.value is not failure) or not isinstance(
+        cause,
+        sky.InvalidInputError,
+    ):
         pytest.fail("Callback exception or cause was lost")
     if (cause.code, cause.field) != (_CALLBACK_CODE, "body"):
         pytest.fail("Callback cause has incorrect detail")
-
-
-def test_wrong_body_type() -> None:
-    """Reject another return type before ctypes writes the body state."""
-    with pytest.raises(TypeError, match="body must return BodyState") as caught:
-        sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, lambda _: None)
-    cause = caught.value.__cause__
-    if not isinstance(cause, sky.InvalidInputError) or cause.code != _CALLBACK_CODE:
-        pytest.fail("Wrong return type lost its native cause")
 
 
 @pytest.mark.parametrize(
