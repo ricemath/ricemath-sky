@@ -13,7 +13,6 @@ _EXPORTS = {
     )
     for name in names
 }
-globals().update(_EXPORTS)
 __all__ = [
     "CalendarDate",
     "Equatorial",
@@ -39,3 +38,11 @@ __all__ = [
     "ut1_from_tt",
 ]
 __version__ = _native.LIB.rm_sky_version().decode()
+
+
+def __getattr__(name: str) -> object:
+    """Resolve the public bindings generated from the C signature table."""
+    try:
+        return _EXPORTS[name]
+    except KeyError as error:
+        raise AttributeError(name) from error
