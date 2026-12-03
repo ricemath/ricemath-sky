@@ -19,9 +19,7 @@ def test_public_stub() -> None:
     tree = ast.parse(Path(sky.__file__).with_suffix(".pyi").read_text())
     declarations = {getattr(n, "name", "__version__"): n for n in tree.body}
     for name in sky.__all__:
-        node = declarations.get(name)
-        if node is None:
-            pytest.fail(f"Missing stub: {name}")
+        node = declarations[name]
         if isinstance(node, ast.FunctionDef) and list(
             inspect.signature(getattr(sky, name)).parameters,
         ) != [arg.arg for arg in node.args.args]:
