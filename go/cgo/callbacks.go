@@ -30,15 +30,12 @@ func goSkyBody(ctx unsafe.Pointer, jd C.double, out *C.rm_sky_body_state) (code 
 	handle := *(*C.uintptr_t)(ctx)
 	state := cgo.Handle(handle).Value().(*callbackState)
 	out.right_ascension = C.double(math.NaN())
-	completed := false
+	state.panicked = true
 	defer func() {
-		if !completed {
-			state.panicked = true
-			state.panicValue = recover()
-		}
+		state.panicValue = recover()
 	}()
 	value, err := state.body(float64(jd))
-	completed = true
+	state.panicked = false
 	if err != nil {
 		state.err = err
 		return 0
