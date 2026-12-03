@@ -9,3 +9,4 @@ Strict ruff checks and formatting now pass after preserving a typed list for exp
 Workspace and no_std tests, docs, C smoke tests, and documented C examples passed. Optional microcontroller and WebAssembly targets are unavailable and skipped by the gate; Go checks are running before the final Python steps.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable target/cache paths.
 The Python package and strengthened tests pass all ruff rules and pytest; reduced the inherited package to 400 lines before final compacting of the captured-bit table. Cache-local gate rerun is underway without modifying any existing gate step.
+The writable-cache rerun passes Go staticcheck and golangci-lint (zero issues) and is running race tests. Python exports now come from one explicit mapping; annotations and stub signatures remain intact.
