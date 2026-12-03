@@ -16,3 +16,4 @@ Full gate found metadata failure: six inherited C exports were inserted before e
 Moved all six C exports after existing exports and regenerated the header, preserving first-27 metadata order. No WebAssembly source edit needed. Rerunning complete gate.
 Full gate continues after correcting C export order; waiting for remaining checks.
 Gate cleared Rust, C, no_std and WebAssembly; staticcheck failed writing its read-only home cache. Rerunning with XDG_CACHE_HOME and Go lint caches inside ignored target/.
+Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
