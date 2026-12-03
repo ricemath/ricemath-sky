@@ -15,3 +15,4 @@ Corrected extended-regex whitespace in two new edge-case assertions; both Perl s
 Full gate found metadata failure: six inherited C exports were inserted before existing declarations. Checking whether appending them as explicitly requested preserves the existing WebAssembly metadata contract.
 Moved all six C exports after existing exports and regenerated the header, preserving first-27 metadata order. No WebAssembly source edit needed. Rerunning complete gate.
 Full gate continues after correcting C export order; waiting for remaining checks.
+Gate cleared Rust, C, no_std and WebAssembly; staticcheck failed writing its read-only home cache. Rerunning with XDG_CACHE_HOME and Go lint caches inside ignored target/.
