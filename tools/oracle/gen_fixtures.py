@@ -21,7 +21,7 @@ import random
 import sys
 import time
 from itertools import pairwise, product
-from typing import TYPE_CHECKING, Any, NoReturn
+from typing import TYPE_CHECKING, NoReturn
 
 import numpy as np
 
@@ -142,7 +142,7 @@ def mpf(v: float) -> mp.mpf:
     return mp.mpf(float(v))
 
 
-def add(fn: str, variant: str, args: list[float], **fields: Any) -> None:  # noqa-free
+def add(fn: str, variant: str, args: list[float], **fields: object) -> None:
     """Append one row.
 
     Keyword fields: `o` (oracle value), `error`, `tol`, `period` and `x` (route X value).
@@ -587,7 +587,7 @@ def gen_sun_moon(rng: random.Random) -> list[float]:
     return grid
 
 
-# ---------------------------------------------------------------- parallax, refraction, illumination
+# ------------------------------------------------------- parallax, refraction, illumination
 
 
 def gen_parallax() -> None:
@@ -749,15 +749,15 @@ def gen_illumination(rng: random.Random) -> None:
         (3.0, -0.4, 3.2, -0.3),
         (5.0, 0.2, 2.0, 0.4),
     ]
-    for _ in range(16):
-        cases.append(
-            (
-                rng.uniform(0, 6.28),
-                rng.uniform(-0.45, 0.45),
-                rng.uniform(0, 6.28),
-                rng.uniform(-0.5, 0.5),
-            )
+    cases.extend(
+        (
+            rng.uniform(0, 6.28),
+            rng.uniform(-0.45, 0.45),
+            rng.uniform(0, 6.28),
+            rng.uniform(-0.5, 0.5),
         )
+        for _ in range(16)
+    )
     for c in dense_grid(cases):
         o = fm.limb_o(*[mpf(v) for v in c])
         agree("bright_limb_angle", o, fm.limb_s(*[mpf(v) for v in c]), 1e-28, period=True)
