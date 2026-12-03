@@ -9,52 +9,26 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import FUNCTIONS, LIB, TYPES
 
-CalendarDate = make_dataclass(
-    "CalendarDate", [("year", int), ("month", int), ("day", float)], frozen=True
-)
-
-
-Nutation = make_dataclass("Nutation", [("longitude", float), ("obliquity", float)], frozen=True)
-
-
-Equatorial = make_dataclass(
-    "Equatorial", [("right_ascension", float), ("declination", float)], frozen=True
-)
-
-
-Horizontal = make_dataclass("Horizontal", [("azimuth", float), ("altitude", float)], frozen=True)
-
-
-_RESULTS = {
-    "calendar_date_values": CalendarDate,
-    "nutation_values": Nutation,
-    "equatorial": Equatorial,
-    "horizontal": Horizontal,
+_RESULT_FIELDS = {
+    "calendar_date_values": ("CalendarDate", (("year", int), ("month", int), ("day", float))),
+    "nutation_values": ("Nutation", (("longitude", float), ("obliquity", float))),
+    "equatorial": ("Equatorial", (("right_ascension", float), ("declination", float))),
+    "horizontal": ("Horizontal", (("azimuth", float), ("altitude", float))),
 }
-_PUBLIC = (
-    "calendar_date",
-    "delta_t",
-    "tt_from_ut1",
-    "ut1_from_tt",
-    "mean_obliquity",
-    "nutation",
-    "ecliptic_to_equatorial",
-    "equatorial_to_horizontal",
-    "greenwich_mean_sidereal_time",
-    "greenwich_apparent_sidereal_time",
-    "angular_separation",
-    "julian_day",
-)
+_RESULTS = {}
+for _output, (_class, _fields) in _RESULT_FIELDS.items():
+    _RESULTS[_output] = make_dataclass(
+        _class, _fields, frozen=True, namespace={"__module__": __name__}
+    )
+    globals()[_class] = _RESULTS[_output]
+PUBLIC = tuple(line.split()[0] for line in FUNCTIONS.strip().splitlines()[:11]) + ("julian_day",)
+_PYTHON = {"i": int, "u": int, "d": float}
 
 
 def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Callable[..., object]:
     signature = Signature(
         [
-            Parameter(
-                n,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=int if t in {"i", "u"} else float,
-            )
+            Parameter(n, Parameter.POSITIONAL_OR_KEYWORD, annotation=_PYTHON[t])
             for n, t in parameters
         ],
         return_annotation=_RESULTS.get(output, float),
@@ -83,10 +57,7 @@ def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Ca
             else result.value
         )
 
-    call.__name__, call.__doc__ = (
-        name,
-        f"Call rm_sky_{name}; angles in radians, times in Julian days.",
-    )
+    call.__name__, call.__doc__ = name, f"Call rm_sky_{name}; radians and Julian days."
     call.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()} | {
         "return": signature.return_annotation,
     }
@@ -94,9 +65,9 @@ def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Ca
     return call
 
 
-for _line in FUNCTIONS.replace(">\n", "> ").splitlines():
+for _line in FUNCTIONS.replace("\n>", " >").splitlines():
     if _line:
         _name, *_inputs, _, _output = _line.split()
-        if _name in _PUBLIC:
+        if _name in PUBLIC:
             _parameters = tuple(tuple(x.split(":")) if ":" in x else (x, "d") for x in _inputs)
             globals()[_name] = _bind(_name, _parameters, _output)
