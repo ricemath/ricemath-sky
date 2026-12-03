@@ -9,3 +9,4 @@ Both Perl test files pass together: 199 assertions, 0.41 CPU seconds after the P
 Gate passed no_std tests, rustdoc, microcontroller core build, generated-header check and all 364 C smoke checks. Updated Error.pm passes critic, tidy and podchecker; waiting for remaining language checks.
 WebAssembly fixture replay passed all 3484 rows with equal bits; Go build, vet and formatting passed. Remaining Go linters and cross-builds precede the gate Perl checks; no further source edits needed.
 First gate stopped at Staticcheck: its default home cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/cache.
+Gate rerun continues with writable local caches; prior checks remain green. Waiting for completion before handing off.
