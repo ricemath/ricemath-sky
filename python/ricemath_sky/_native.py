@@ -12,7 +12,7 @@ class LibraryNotFoundError(OSError):
 
 
 TYPES = dict(
-    zip("iuqdp", (ct.c_int32, ct.c_uint32, ct.c_uint64, ct.c_double, ct.c_void_p), strict=True)
+    zip("iuqdp", (ct.c_int32, ct.c_uint32, ct.c_uint64, ct.c_double, ct.c_void_p), strict=True),
 )
 _LAYOUTS = """
 error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d field[32]:char
