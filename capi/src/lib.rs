@@ -393,12 +393,6 @@ c_struct! { "A galactic direction.", RmSkyGalactic {
 from_core! { ricemath_sky::frames::Ecliptic, RmSkyEcliptic { longitude, latitude } }
 from_core! { ricemath_sky::frames::HourAngleDeclination, RmSkyHourAngleDeclination { hour_angle, declination } }
 from_core! { ricemath_sky::frames::Galactic, RmSkyGalactic { longitude, latitude } }
-export! { "Equatorial to ecliptic coordinates, in radians.", rm_sky_equatorial_to_ecliptic, ricemath_sky::frames::equatorial_to_ecliptic, RmSkyEcliptic, right_ascension, declination, obliquity }
-export! { "Horizontal to hour angle and declination, in radians.", rm_sky_horizontal_to_equatorial, ricemath_sky::frames::horizontal_to_equatorial, RmSkyHourAngleDeclination, azimuth, altitude, latitude }
-export! { "Parallactic angle in radians.", rm_sky_parallactic_angle, ricemath_sky::frames::parallactic_angle, f64, hour_angle, declination, latitude }
-export! { "Equatorial coordinates precessed between two TT Julian days, in radians.", rm_sky_precess_equatorial, ricemath_sky::frames::precess_equatorial, RmSkyEquatorial, right_ascension, declination, jd_tt_from, jd_tt_to }
-export! { "Equatorial to galactic coordinates, in radians.", rm_sky_equatorial_to_galactic, ricemath_sky::frames::equatorial_to_galactic, RmSkyGalactic, right_ascension, declination }
-export! { "Galactic to equatorial coordinates, in radians.", rm_sky_galactic_to_equatorial, ricemath_sky::frames::galactic_to_equatorial, RmSkyEquatorial, longitude, latitude }
 fn twilight_kind(kind: i32) -> Result<ricemath_sky::Twilight, Error> {
     use ricemath_sky::Twilight;
     match kind {
@@ -571,6 +565,13 @@ static VERSION_BYTES: [u8; VERSION_LEN] = {
 pub extern "C" fn rm_sky_version() -> *const c_char {
     VERSION_BYTES.as_ptr().cast()
 }
+
+export! { "Equatorial to ecliptic coordinates, in radians.", rm_sky_equatorial_to_ecliptic, ricemath_sky::frames::equatorial_to_ecliptic, RmSkyEcliptic, right_ascension, declination, obliquity }
+export! { "Horizontal to hour angle and declination, in radians.", rm_sky_horizontal_to_equatorial, ricemath_sky::frames::horizontal_to_equatorial, RmSkyHourAngleDeclination, azimuth, altitude, latitude }
+export! { "Parallactic angle in radians.", rm_sky_parallactic_angle, ricemath_sky::frames::parallactic_angle, f64, hour_angle, declination, latitude }
+export! { "Equatorial coordinates precessed between two TT Julian days, in radians.", rm_sky_precess_equatorial, ricemath_sky::frames::precess_equatorial, RmSkyEquatorial, right_ascension, declination, jd_tt_from, jd_tt_to }
+export! { "Equatorial to galactic coordinates, in radians.", rm_sky_equatorial_to_galactic, ricemath_sky::frames::equatorial_to_galactic, RmSkyGalactic, right_ascension, declination }
+export! { "Galactic to equatorial coordinates, in radians.", rm_sky_galactic_to_equatorial, ricemath_sky::frames::galactic_to_equatorial, RmSkyEquatorial, longitude, latitude }
 
 #[cfg(test)]
 mod tests {
