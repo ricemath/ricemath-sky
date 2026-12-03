@@ -85,14 +85,6 @@ int32_t rm_sky_next_moon_quarter(double jd_tt, rm_sky_moon_quarter *out, rm_sky_
 /* events: radians, delta T seconds; UT1 days. */
 int32_t rm_sky_sun_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
-/* frames: radians; TT/UT1 Julian days. */
-int32_t rm_sky_equatorial_to_ecliptic(double right_ascension, double declination, double obliquity, rm_sky_ecliptic *out, rm_sky_error_detail *detail);
-int32_t rm_sky_horizontal_to_equatorial(double azimuth, double altitude, double latitude, rm_sky_hour_angle_declination *out, rm_sky_error_detail *detail);
-int32_t rm_sky_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_sky_error_detail *detail);
-int32_t rm_sky_precess_equatorial(double right_ascension, double declination, double jd_tt_from, double jd_tt_to, rm_sky_equatorial *out, rm_sky_error_detail *detail);
-int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination, rm_sky_galactic *out, rm_sky_error_detail *detail);
-int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);
-/* events: radians, delta T seconds; UT1 days. */
 int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
 /* time: Julian days, delta T seconds, calendar. */
@@ -100,6 +92,13 @@ int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out,
 int32_t rm_sky_error_kind(int32_t code);
 const char *rm_sky_error_kind_name(int32_t code);
 const char *rm_sky_version(void);
+/* frames: radians; TT/UT1 Julian days. */
+int32_t rm_sky_equatorial_to_ecliptic(double right_ascension, double declination, double obliquity, rm_sky_ecliptic *out, rm_sky_error_detail *detail);
+int32_t rm_sky_horizontal_to_equatorial(double azimuth, double altitude, double latitude, rm_sky_hour_angle_declination *out, rm_sky_error_detail *detail);
+int32_t rm_sky_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_precess_equatorial(double right_ascension, double declination, double jd_tt_from, double jd_tt_to, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination, rm_sky_galactic *out, rm_sky_error_detail *detail);
+int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
