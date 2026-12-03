@@ -17,3 +17,4 @@ Moved all six C exports after existing exports and regenerated the header, prese
 Full gate continues after correcting C export order; waiting for remaining checks.
 Gate cleared Rust, C, no_std and WebAssembly; staticcheck failed writing its read-only home cache. Rerunning with XDG_CACHE_HOME and Go lint caches inside ignored target/.
 Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
+Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
