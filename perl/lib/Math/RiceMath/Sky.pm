@@ -5,8 +5,6 @@ use warnings;
 
 use Carp qw(croak);
 use Exporter 'import';
-use FFI::Platypus::Memory qw(memcpy);
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Sky::Error;
 use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
 
@@ -119,8 +117,10 @@ sub _body_closure {
             }
             return 1 if @state != 3;
             my $packed = pack 'd3', @state[ 0 .. 2 ];
-            my ( $ptr, $size ) = scalar_to_buffer($packed);
-            memcpy( $out, $ptr, $size );
+            require FFI::Platypus::Memory;
+            require FFI::Platypus::Buffer;
+            my ( $ptr, $size ) = FFI::Platypus::Buffer::scalar_to_buffer($packed);
+            FFI::Platypus::Memory::memcpy( $out, $ptr, $size );
             return 0;
         }
     );

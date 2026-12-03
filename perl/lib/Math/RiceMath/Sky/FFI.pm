@@ -6,7 +6,6 @@ use warnings;
 use Exporter 'import';
 use File::Basename ();
 use File::Spec     ();
-use FFI::Platypus 2.00;
 use Math::RiceMath::Sky::Error;
 
 our $VERSION   = '0.1.0';
@@ -42,59 +41,53 @@ my %LAYOUT = (
     ],
 );
 
+# The record classes are made on first use, so that this file compiles
+# without FFI::Platypus. Each class has its own `define`, because
+# record_layout_1 reads the package of its caller.
 {
 
     package Math::RiceMath::Sky::Rec::Equatorial;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Equatorial} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Equatorial} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Horizontal;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Horizontal} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Horizontal} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Nutation;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Nutation} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Nutation} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Observer;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Observer} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Observer} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Ecliptic;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Ecliptic} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Ecliptic} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::HourAngleDeclination;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{HourAngleDeclination} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{HourAngleDeclination} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Galactic;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Galactic} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Galactic} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::DayEvents;               ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{DayEvents} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{DayEvents} } ) }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Detail;                  ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Detail} } );
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Detail} } ) }
 }
 
 sub record_class { return "Math::RiceMath::Sky::Rec::$_[0]" }
@@ -124,8 +117,11 @@ my $FFI;
 
 sub ffi {
     return $FFI if $FFI;
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
     my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
-    for my $name ( keys %LAYOUT ) {
+    for my $name ( sort keys %LAYOUT ) {
+        record_class($name)->can('define')->();
         $ffi->type( 'record(' . record_class($name) . ')' => "rec_$name" );
     }
     $ffi->type( '(opaque,double,opaque)->int' => 'body_fn' );
@@ -145,6 +141,7 @@ Math::RiceMath::Sky::FFI - internal FFI::Platypus plumbing
 
 Internal. It finds the C library, defines the record classes of the result
 structs and of the error detail, and gives the shared FFI::Platypus object.
+FFI::Platypus loads on the first call of C<ffi>.
 
 =head1 FUNCTIONS
 
