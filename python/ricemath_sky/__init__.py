@@ -1,19 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Standard-library ctypes bindings for ricemath-sky."""
 
-from . import _native, _positions, _time_frames
+from . import _events, _native, _positions, _time_frames
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
-from ._events import (
-    BodyState,
-    DayEvents,
-    Twilight,
-    moon_rise_set,
-    rise_transit_set,
-    sun_rise_set,
-    twilight,
-)
 from ._native import LibraryNotFoundError
-from ._positions import MoonQuarter, Quarter
 
 CalendarDate = vars(_time_frames)["CalendarDate"]
 Equatorial = vars(_time_frames)["Equatorial"]
@@ -32,21 +22,33 @@ nutation = vars(_time_frames)["nutation"]
 tt_from_ut1 = vars(_time_frames)["tt_from_ut1"]
 ut1_from_tt = vars(_time_frames)["ut1_from_tt"]
 
-SunPosition = vars(_positions)["SunPosition"]
-MoonPosition = vars(_positions)["MoonPosition"]
-ObserverPosition = vars(_positions)["ObserverPosition"]
-MoonIllumination = vars(_positions)["MoonIllumination"]
-sun_position = vars(_positions)["sun_position"]
-moon_position = vars(_positions)["moon_position"]
-geocentric_observer = vars(_positions)["geocentric_observer"]
-topocentric_equatorial = vars(_positions)["topocentric_equatorial"]
-refraction_from_apparent = vars(_positions)["refraction_from_apparent"]
-refraction_from_true = vars(_positions)["refraction_from_true"]
-phase_angle = vars(_positions)["phase_angle"]
-illuminated_fraction = vars(_positions)["illuminated_fraction"]
-bright_limb_angle = vars(_positions)["bright_limb_angle"]
-moon_illumination = vars(_positions)["moon_illumination"]
-next_moon_quarter = vars(_positions)["next_moon_quarter"]
+for _module, _names in (
+    (
+        _positions,
+        (
+            *_positions.PUBLIC,
+            "SunPosition",
+            "MoonPosition",
+            "ObserverPosition",
+            "MoonIllumination",
+            "MoonQuarter",
+            "Quarter",
+        ),
+    ),
+    (
+        _events,
+        (
+            "BodyState",
+            "DayEvents",
+            "Twilight",
+            "sun_rise_set",
+            "moon_rise_set",
+            "twilight",
+            "rise_transit_set",
+        ),
+    ),
+):
+    globals().update({name: vars(_module)[name] for name in _names})
 
 __all__ = [
     "BodyState",
