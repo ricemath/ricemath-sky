@@ -18,7 +18,7 @@ sub new {
 
 sub throw {
     my ( $class, %args ) = @_;
-    die $class->new(%args);
+    die $class->new(%args); ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
 }
 
 for my $name (@FIELDS) {
@@ -40,26 +40,10 @@ sub kind_name_of {
     return $KIND_NAMES[$kind] // 'unknown';
 }
 
-package Math::RiceMath::Sky::Error::InvalidInput;
-use parent -norequire, 'Math::RiceMath::Sky::Error';
-
-package Math::RiceMath::Sky::Error::NoValue;
-use parent -norequire, 'Math::RiceMath::Sky::Error';
-
-package Math::RiceMath::Sky::Error::NoConvergence;
-use parent -norequire, 'Math::RiceMath::Sky::Error';
-
-package Math::RiceMath::Sky::Error::NullPointer;
-use parent -norequire, 'Math::RiceMath::Sky::Error';
-
-package Math::RiceMath::Sky::Error::Panic;
-use parent -norequire, 'Math::RiceMath::Sky::Error';
-
-package Math::RiceMath::Sky::Error::UnknownError;
-use parent -norequire, 'Math::RiceMath::Sky::Error';
-
-package Math::RiceMath::Sky::Error::LibraryNotFound;
-use parent -norequire, 'Math::RiceMath::Sky::Error';
+for my $suffix (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)) {
+    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subclass inheritance
+    @{ __PACKAGE__ . "::${suffix}::ISA" } = (__PACKAGE__);
+}
 
 1;
 
