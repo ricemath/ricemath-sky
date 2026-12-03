@@ -21,7 +21,7 @@ import random
 import sys
 import time
 from itertools import pairwise, product
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, Any, NoReturn
 
 import numpy as np
 
@@ -142,18 +142,19 @@ def mpf(v: float) -> mp.mpf:
     return mp.mpf(float(v))
 
 
-def add(
-    fn: str,
-    variant: str,
-    args: list[float],
-    *,
-    o: mp.mpf | None = None,
-    error: str = "-",
-    tol: float = 0.0,
-    period: str = "-",
-    x: float | None = None,
-) -> None:
-    """Append one row."""
+def add(fn: str, variant: str, args: list[float], **fields: Any) -> None:  # noqa-free
+    """Append one row.
+
+    Keyword fields: `o` (oracle value), `error`, `tol`, `period` and `x` (route X value).
+    """
+    unknown = set(fields) - {"o", "error", "tol", "period", "x"}
+    if unknown:
+        fail(f"{fn} {variant}: unknown field {sorted(unknown)}")
+    o: mp.mpf | None = fields.get("o")
+    error: str = fields.get("error", "-")
+    tol: float = fields.get("tol", 0.0)
+    period: str = fields.get("period", "-")
+    x: float | None = fields.get("x")
     a = [text(v) for v in args] + ["-"] * (7 - len(args))
     if error != "-":
         ROWS.append([fn, variant, *a, error, "-", "-", "-", "-", "-"])
@@ -194,8 +195,8 @@ def check_x(fn: str, x: float, o: mp.mpf, tol: float, *, period: bool = False) -
 # ---------------------------------------------------------------- time
 
 
-def gen_time(rng: random.Random) -> None:
-    """julian_day, calendar_date, delta_t, tt_from_ut1, ut1_from_tt."""
+def gen_julian_day(rng: random.Random) -> list[float]:
+    """Generate the julian_day rows and return their Julian days."""
     dates = [
         (2000, 1, 1.5),
         (1858, 11, 17.0),
@@ -244,6 +245,11 @@ def gen_time(rng: random.Random) -> None:
         ((10000, 13, math.nan), "year"),
     ]:
         add("julian_day", "-", list(args), error=f"InvalidInput:{name}")
+    return jds
+
+
+def gen_calendar_date(rng: random.Random, jds: list[float]) -> None:
+    """Generate the calendar_date rows."""
     lo = float(fm.julian_day_o(-9999, 1, mp.mpf(1)))
     hi = float(fm.julian_day_o(9999, 12, mp.mpf(31))) + 1
     jds += dense_grid(
@@ -262,6 +268,10 @@ def gen_time(rng: random.Random) -> None:
     for bad in [math.nan, math.inf, lo - 1e-6, hi]:
         for v in ("year", "month", "day"):
             add("calendar_date", v, [bad], error="InvalidInput:jd")
+
+
+def gen_delta_t() -> None:
+    """Generate the delta_t, tt_from_ut1 and ut1_from_tt rows."""
     years = [
         1800.0,
         1850.0,
@@ -320,6 +330,13 @@ def gen_time(rng: random.Random) -> None:
     ]:
         add("tt_from_ut1", "-", list(args), error=f"InvalidInput:{name.replace('jd', 'jd_ut1')}")
         add("ut1_from_tt", "-", list(args), error=f"InvalidInput:{name.replace('jd', 'jd_tt')}")
+
+
+def gen_time(rng: random.Random) -> None:
+    """Generate julian_day, calendar_date, delta_t, tt_from_ut1, ut1_from_tt."""
+    jds = gen_julian_day(rng)
+    gen_calendar_date(rng, jds)
+    gen_delta_t()
 
 
 # ---------------------------------------------------------------- frames
@@ -463,15 +480,15 @@ def gen_frames(rng: random.Random) -> None:
         (0.5, 0.3, 4.0, 0.7),
         (5.0, -half, 1.0, half),
     ]
-    for _ in range(20):
-        pairs.append(
-            (
-                rng.uniform(0, 2 * math.pi),
-                rng.uniform(-half, half),
-                rng.uniform(0, 2 * math.pi),
-                rng.uniform(-half, half),
-            )
+    pairs.extend(
+        (
+            rng.uniform(0, 2 * math.pi),
+            rng.uniform(-half, half),
+            rng.uniform(0, 2 * math.pi),
+            rng.uniform(-half, half),
         )
+        for _ in range(20)
+    )
     for a in dense_grid(pairs):
         o = fm.separation_o(*[mpf(v) for v in a])
         agree("angular_separation", o, fm.separation_s(*[mpf(v) for v in a]), 1e-18)
