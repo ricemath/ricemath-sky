@@ -20,14 +20,12 @@ def test_public_stub() -> None:
     declarations = {getattr(n, "name", "__version__"): n for n in tree.body}
     for name in vars(sky)["__all__"]:
         node = declarations[name]
-        if isinstance(node, ast.FunctionDef) and list(
-            inspect.signature(getattr(sky, name)).parameters,
-        ) != [arg.arg for arg in node.args.args]:
-            pytest.fail(f"Signature differs: {name}")
+        if isinstance(node, ast.FunctionDef):
+            parameters = list(inspect.signature(getattr(sky, name)).parameters)
+            if parameters != [arg.arg for arg in node.args.args]:
+                pytest.fail(f"Signature differs: {name}")
     root = Path(sky.__file__).resolve().parents[2]
     match = re.search(r'^version = "(.*?)"', (root / "Cargo.toml").read_text(), re.MULTILINE)
-    if match is None:
-        pytest.fail("Cargo.toml has no version")
     version = match[1]
     if sky.__version__ != version:
         pytest.fail("Python version differs from Cargo.toml")

@@ -25,19 +25,16 @@ _PYTHON = {"i": int, "u": int, "d": float}
 _LIMITS = {"i": (-(2**31), 2**31), "u": (0, 2**32)}
 
 
-def _bind(name: str, parameters: tuple[tuple[str, str], ...], output: str) -> Callable[..., object]:
+def _bind(name: str, params: tuple[tuple[str, str], ...], output: str) -> Callable[..., object]:
     signature = Signature(
-        [
-            Parameter(n, Parameter.POSITIONAL_OR_KEYWORD, annotation=_PYTHON[t])
-            for n, t in parameters
-        ],
+        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD, annotation=_PYTHON[t]) for n, t in params],
         return_annotation=_RESULTS.get(output, float),
     )
 
     def call(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
         detail, result = TYPES["error_detail"](), TYPES[output]()
-        for position, (field, kind) in enumerate(parameters):
+        for position, (field, kind) in enumerate(params):
             value = bound.arguments[field]
             if kind in _LIMITS and not _LIMITS[kind][0] <= value < _LIMITS[kind][1]:
                 detail.field, detail.reason = field.encode(), b"integer outside C type range"
