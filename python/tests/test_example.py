@@ -67,6 +67,6 @@ def test_document_covers_sections_and_public_api() -> None:
         if line.startswith("|")
         for cell in line.split("|")
     }
-    for name in sky.__all__:
+    for name in vars(sky)["__all__"]:
         if f"`{name}`" not in table_cells:
             pytest.fail(f"Missing API table entry: {name}")
