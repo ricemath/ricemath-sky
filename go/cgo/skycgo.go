@@ -34,6 +34,16 @@ WRAP(sun_rise_set, (double jdUt1Start, double deltaT, double latitude, double lo
 WRAP(moon_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
 WRAP(twilight, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.day_events, &r.detail))
 WRAP(julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.scalar, &r.detail))
+typedef call_result (*fn1)(double a0);
+static inline call_result invoke1(fn1 fn, double a0) { return fn(a0); }
+typedef call_result (*fn2)(double a0, double a1);
+static inline call_result invoke2(fn2 fn, double a0, double a1) { return fn(a0, a1); }
+typedef call_result (*fn3)(double a0, double a1, double a2);
+static inline call_result invoke3(fn3 fn, double a0, double a1, double a2) { return fn(a0, a1, a2); }
+typedef call_result (*fn4)(double a0, double a1, double a2, double a3);
+static inline call_result invoke4(fn4 fn, double a0, double a1, double a2, double a3) { return fn(a0, a1, a2, a3); }
+typedef call_result (*fn6)(double a0, double a1, double a2, double a3, double a4, double a5);
+static inline call_result invoke6(fn6 fn, double a0, double a1, double a2, double a3, double a4, double a5) { return fn(a0, a1, a2, a3, a4, a5); }
 extern int32_t goSkyBody(void *, double, rm_sky_body_state *);
 static inline call_result call_events(double start, double dt, double lat, double lon, uintptr_t handle) {
     call_result r = {0};
@@ -111,134 +121,89 @@ func events(v C.rm_sky_day_events) sky.DayEvents {
 	return sky.DayEvents{Rise: optional(v.rise, v.has_rise), Transit: optional(v.transit, v.has_transit), Set: optional(v.set, v.has_set)}
 }
 
+func bind1[T any](fn C.fn1) func(float64) (T, error) {
+	return func(a0 float64) (T, error) { return call[T](C.invoke1(fn, real(a0))) }
+}
+
+func bind2[T any](fn C.fn2) func(float64, float64) (T, error) {
+	return func(a0, a1 float64) (T, error) { return call[T](C.invoke2(fn, real(a0), real(a1))) }
+}
+
+func bind3[T any](fn C.fn3) func(float64, float64, float64) (T, error) {
+	return func(a0, a1, a2 float64) (T, error) { return call[T](C.invoke3(fn, real(a0), real(a1), real(a2))) }
+}
+
+func bind4[T any](fn C.fn4) func(float64, float64, float64, float64) (T, error) {
+	return func(a0, a1, a2, a3 float64) (T, error) {
+		return call[T](C.invoke4(fn, real(a0), real(a1), real(a2), real(a3)))
+	}
+}
+
+func bind6[T any](fn C.fn6) func(float64, float64, float64, float64, float64, float64) (T, error) {
+	return func(a0, a1, a2, a3, a4, a5 float64) (T, error) {
+		return call[T](C.invoke6(fn, real(a0), real(a1), real(a2), real(a3), real(a4), real(a5)))
+	}
+}
+
 var (
-	scalar       = call[float64]
-	calendar     = call[sky.CalendarDate]
-	nutation     = call[sky.Nutation]
-	equatorial   = call[sky.Equatorial]
-	horizontal   = call[sky.Horizontal]
-	sun          = call[sky.SunPosition]
-	moon         = call[sky.MoonPosition]
-	observer     = call[sky.ObserverPosition]
-	illumination = call[sky.MoonIllumination]
-	quarter      = call[sky.MoonQuarter]
-	dayEvents    = call[sky.DayEvents]
+	// NewCalendarDate calls Rust; see sky.NewCalendarDate.
+	NewCalendarDate = bind1[sky.CalendarDate](C.fn1(C.b_calendar_date))
+	// DeltaT calls Rust; see sky.DeltaT.
+	DeltaT = bind1[float64](C.fn1(C.b_delta_t))
+	// TtFromUt1 calls Rust; see sky.TtFromUt1.
+	TtFromUt1 = bind2[float64](C.fn2(C.b_tt_from_ut1))
+	// Ut1FromTt calls Rust; see sky.Ut1FromTt.
+	Ut1FromTt = bind2[float64](C.fn2(C.b_ut1_from_tt))
+	// MeanObliquity calls Rust; see sky.MeanObliquity.
+	MeanObliquity = bind1[float64](C.fn1(C.b_mean_obliquity))
+	// NewNutation calls Rust; see sky.NewNutation.
+	NewNutation = bind1[sky.Nutation](C.fn1(C.b_nutation))
+	// EclipticToEquatorial calls Rust; see sky.EclipticToEquatorial.
+	EclipticToEquatorial = bind3[sky.Equatorial](C.fn3(C.b_ecliptic_to_equatorial))
+	// EquatorialToHorizontal calls Rust; see sky.EquatorialToHorizontal.
+	EquatorialToHorizontal = bind3[sky.Horizontal](C.fn3(C.b_equatorial_to_horizontal))
+	// GreenwichMeanSiderealTime calls Rust; see sky.GreenwichMeanSiderealTime.
+	GreenwichMeanSiderealTime = bind1[float64](C.fn1(C.b_greenwich_mean_sidereal_time))
+	// GreenwichApparentSiderealTime calls Rust; see sky.GreenwichApparentSiderealTime.
+	GreenwichApparentSiderealTime = bind2[float64](C.fn2(C.b_greenwich_apparent_sidereal_time))
+	// AngularSeparation calls Rust; see sky.AngularSeparation.
+	AngularSeparation = bind4[float64](C.fn4(C.b_angular_separation))
+	// NewSunPosition calls Rust; see sky.NewSunPosition.
+	NewSunPosition = bind1[sky.SunPosition](C.fn1(C.b_sun_position))
+	// NewMoonPosition calls Rust; see sky.NewMoonPosition.
+	NewMoonPosition = bind1[sky.MoonPosition](C.fn1(C.b_moon_position))
+	// GeocentricObserver calls Rust; see sky.GeocentricObserver.
+	GeocentricObserver = bind2[sky.ObserverPosition](C.fn2(C.b_geocentric_observer))
+	// TopocentricEquatorial calls Rust; see sky.TopocentricEquatorial.
+	TopocentricEquatorial = bind6[sky.Equatorial](C.fn6(C.b_topocentric_equatorial))
+	// RefractionFromApparent calls Rust; see sky.RefractionFromApparent.
+	RefractionFromApparent = bind3[float64](C.fn3(C.b_refraction_from_apparent))
+	// RefractionFromTrue calls Rust; see sky.RefractionFromTrue.
+	RefractionFromTrue = bind3[float64](C.fn3(C.b_refraction_from_true))
+	// PhaseAngle calls Rust; see sky.PhaseAngle.
+	PhaseAngle = bind3[float64](C.fn3(C.b_phase_angle))
+	// IlluminatedFraction calls Rust; see sky.IlluminatedFraction.
+	IlluminatedFraction = bind1[float64](C.fn1(C.b_illuminated_fraction))
+	// BrightLimbAngle calls Rust; see sky.BrightLimbAngle.
+	BrightLimbAngle = bind4[float64](C.fn4(C.b_bright_limb_angle))
+	// NewMoonIllumination calls Rust; see sky.NewMoonIllumination.
+	NewMoonIllumination = bind1[sky.MoonIllumination](C.fn1(C.b_moon_illumination))
+	// NextMoonQuarter calls Rust; see sky.NextMoonQuarter.
+	NextMoonQuarter = bind1[sky.MoonQuarter](C.fn1(C.b_next_moon_quarter))
+	// SunRiseSet calls Rust; see sky.SunRiseSet.
+	SunRiseSet = bind4[sky.DayEvents](C.fn4(C.b_sun_rise_set))
+	// MoonRiseSet calls Rust; see sky.MoonRiseSet.
+	MoonRiseSet = bind4[sky.DayEvents](C.fn4(C.b_moon_rise_set))
 )
-
-// NewCalendarDate calls Rust; see sky.NewCalendarDate.
-func NewCalendarDate(a float64) (sky.CalendarDate, error) {
-	return calendar(C.b_calendar_date(real(a)))
-}
-
-// DeltaT calls Rust; see sky.DeltaT.
-func DeltaT(a float64) (float64, error) { return scalar(C.b_delta_t(real(a))) }
-
-// TtFromUt1 calls Rust; see sky.TtFromUt1.
-func TtFromUt1(a, b float64) (float64, error) { return scalar(C.b_tt_from_ut1(real(a), real(b))) }
-
-// Ut1FromTt calls Rust; see sky.Ut1FromTt.
-func Ut1FromTt(a, b float64) (float64, error) { return scalar(C.b_ut1_from_tt(real(a), real(b))) }
-
-// MeanObliquity calls Rust; see sky.MeanObliquity.
-func MeanObliquity(a float64) (float64, error) { return scalar(C.b_mean_obliquity(real(a))) }
-
-// NewNutation calls Rust; see sky.NewNutation.
-func NewNutation(a float64) (sky.Nutation, error) { return nutation(C.b_nutation(real(a))) }
-
-// EclipticToEquatorial calls Rust; see sky.EclipticToEquatorial.
-func EclipticToEquatorial(a, b, c float64) (sky.Equatorial, error) {
-	return equatorial(C.b_ecliptic_to_equatorial(real(a), real(b), real(c)))
-}
-
-// EquatorialToHorizontal calls Rust; see sky.EquatorialToHorizontal.
-func EquatorialToHorizontal(a, b, c float64) (sky.Horizontal, error) {
-	return horizontal(C.b_equatorial_to_horizontal(real(a), real(b), real(c)))
-}
-
-// GreenwichMeanSiderealTime calls Rust; see sky.GreenwichMeanSiderealTime.
-func GreenwichMeanSiderealTime(a float64) (float64, error) {
-	return scalar(C.b_greenwich_mean_sidereal_time(real(a)))
-}
-
-// GreenwichApparentSiderealTime calls Rust; see sky.GreenwichApparentSiderealTime.
-func GreenwichApparentSiderealTime(a, b float64) (float64, error) {
-	return scalar(C.b_greenwich_apparent_sidereal_time(real(a), real(b)))
-}
-
-// AngularSeparation calls Rust; see sky.AngularSeparation.
-func AngularSeparation(a, b, c, d float64) (float64, error) {
-	return scalar(C.b_angular_separation(real(a), real(b), real(c), real(d)))
-}
-
-// NewSunPosition calls Rust; see sky.NewSunPosition.
-func NewSunPosition(a float64) (sky.SunPosition, error) { return sun(C.b_sun_position(real(a))) }
-
-// NewMoonPosition calls Rust; see sky.NewMoonPosition.
-func NewMoonPosition(a float64) (sky.MoonPosition, error) { return moon(C.b_moon_position(real(a))) }
-
-// GeocentricObserver calls Rust; see sky.GeocentricObserver.
-func GeocentricObserver(a, b float64) (sky.ObserverPosition, error) {
-	return observer(C.b_geocentric_observer(real(a), real(b)))
-}
-
-// TopocentricEquatorial calls Rust; see sky.TopocentricEquatorial.
-func TopocentricEquatorial(a, b, c, d, e, f float64) (sky.Equatorial, error) {
-	return equatorial(C.b_topocentric_equatorial(real(a), real(b), real(c), real(d), real(e), real(f)))
-}
-
-// RefractionFromApparent calls Rust; see sky.RefractionFromApparent.
-func RefractionFromApparent(a, b, c float64) (float64, error) {
-	return scalar(C.b_refraction_from_apparent(real(a), real(b), real(c)))
-}
-
-// RefractionFromTrue calls Rust; see sky.RefractionFromTrue.
-func RefractionFromTrue(a, b, c float64) (float64, error) {
-	return scalar(C.b_refraction_from_true(real(a), real(b), real(c)))
-}
-
-// PhaseAngle calls Rust; see sky.PhaseAngle.
-func PhaseAngle(a, b, c float64) (float64, error) {
-	return scalar(C.b_phase_angle(real(a), real(b), real(c)))
-}
-
-// IlluminatedFraction calls Rust; see sky.IlluminatedFraction.
-func IlluminatedFraction(a float64) (float64, error) {
-	return scalar(C.b_illuminated_fraction(real(a)))
-}
-
-// BrightLimbAngle calls Rust; see sky.BrightLimbAngle.
-func BrightLimbAngle(a, b, c, d float64) (float64, error) {
-	return scalar(C.b_bright_limb_angle(real(a), real(b), real(c), real(d)))
-}
-
-// NewMoonIllumination calls Rust; see sky.NewMoonIllumination.
-func NewMoonIllumination(a float64) (sky.MoonIllumination, error) {
-	return illumination(C.b_moon_illumination(real(a)))
-}
-
-// NextMoonQuarter calls Rust; see sky.NextMoonQuarter.
-func NextMoonQuarter(a float64) (sky.MoonQuarter, error) {
-	return quarter(C.b_next_moon_quarter(real(a)))
-}
-
-// SunRiseSet calls Rust; see sky.SunRiseSet.
-func SunRiseSet(a, b, c, d float64) (sky.DayEvents, error) {
-	return dayEvents(C.b_sun_rise_set(real(a), real(b), real(c), real(d)))
-}
-
-// MoonRiseSet calls Rust; see sky.MoonRiseSet.
-func MoonRiseSet(a, b, c, d float64) (sky.DayEvents, error) {
-	return dayEvents(C.b_moon_rise_set(real(a), real(b), real(c), real(d)))
-}
 
 // NewTwilight calls Rust; see sky.NewTwilight.
 func NewTwilight(a, b, c, d float64, e sky.Twilight) (sky.DayEvents, error) {
-	return dayEvents(C.b_twilight(real(a), real(b), real(c), real(d), C.int32_t(e)))
+	return call[sky.DayEvents](C.b_twilight(real(a), real(b), real(c), real(d), C.int32_t(e)))
 }
 
 // JulianDay calls Rust; see sky.JulianDay.
 func JulianDay(a int32, b uint32, c float64) (float64, error) {
-	return scalar(C.b_julian_day(C.int32_t(a), C.uint32_t(b), real(c)))
+	return call[float64](C.b_julian_day(C.int32_t(a), C.uint32_t(b), real(c)))
 }
 
 // RiseTransitSet searches a UT1 day using a Go body callback receiving TT days.
