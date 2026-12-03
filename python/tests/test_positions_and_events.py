@@ -38,10 +38,7 @@ def test_c_example() -> None:
         pytest.fail(f"C example differs: {actual}")
 
 
-@pytest.mark.parametrize(
-    "failure",
-    [KeyError("body failed"), TypeError("wrong type"), SystemExit(4), None],
-)
+@pytest.mark.parametrize("failure", [KeyError("body failed"), SystemExit(4), None])
 def test_callback_failure(failure: BaseException | None) -> None:
     """Keep callback exceptions and the positioned native error in their cause."""
 

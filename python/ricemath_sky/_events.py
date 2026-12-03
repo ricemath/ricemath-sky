@@ -7,9 +7,9 @@ from contextlib import suppress
 from dataclasses import astuple, dataclass
 from enum import IntEnum
 
-from ._errors import SkyError, check
-from ._native import FUNCTIONS, LIB, TYPES, rm_sky_body_fn
-from ._time_frames import _RESULTS, _bind
+from ._errors import SkyError
+from ._native import FUNCTIONS, TYPES, rm_sky_body_fn
+from ._time_frames import _PYTHON, _RESULTS, _bind
 
 
 @dataclass(frozen=True)
@@ -33,22 +33,19 @@ class BodyState:
 Twilight = IntEnum("Twilight", "CIVIL NAUTICAL ASTRONOMICAL", start=0)
 
 
-def _call(name: str, args: tuple[object, ...]) -> DayEvents:
-    result, detail = TYPES["day_events"](), TYPES["error_detail"]()
-    check(getattr(LIB, "rm_sky_" + name)(*args, ct.byref(result), ct.byref(detail)), detail)
-    return _day_events(*(getattr(result, n) for n, _ in result._fields_))
-
-
 def _day_events(*values: float) -> DayEvents:
     """Convert the native values and presence flags to optional times."""
     return DayEvents(*(v if flag else None for v, flag in zip(values[:3], values[3:], strict=True)))
 
 
 _RESULTS["day_events"] = _day_events
-for _line in FUNCTIONS.split(";")[22:25]:
+_PYTHON.update({"b": Callable, "p": object})
+for _line in FUNCTIONS.split(";")[22:26]:
     _name, *_inputs, _, _output = _line.split()
     _params = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
     globals()[_name] = _bind(_name, _params, _output)
+
+_native_events = globals().pop("rise_transit_set")
 
 
 def rise_transit_set(
@@ -80,10 +77,7 @@ def rise_transit_set(
         return 1
 
     try:
-        return _call(
-            "rise_transit_set",
-            (jd_ut1_start, delta_t, latitude, longitude, callback, None),
-        )
+        return _native_events(jd_ut1_start, delta_t, latitude, longitude, callback, None)
     except SkyError as error:
         if kept:
             raise kept[0] from error
