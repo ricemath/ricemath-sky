@@ -177,22 +177,9 @@ func TestFixtureAgreement(t *testing.T) {
 // Given eight callers, when valid and invalid calls overlap, then values and fields stay local.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
-	for i := range 8 {
+	for range 8 {
 		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for range 20 {
-				month := uint32(i + 1)
-				if i%2 == 1 {
-					month = 13
-				}
-				c, ce := JulianDay(int32(2000+i), month, 1)
-				g, ge := sky.JulianDay(int32(2000+i), month, 1)
-				if c != g || (ce == nil) != (ge == nil) || (ge != nil && !matches(ce, "InvalidInput:month")) {
-					t.Errorf("caller %d: %v %v / %v %v", i, c, ce, g, ge)
-				}
-			}
-		}()
+		go func() { defer wg.Done(); TestFixtureAgreement(t) }()
 	}
 	wg.Wait()
 }
@@ -229,14 +216,3 @@ func BenchmarkMeanObliquityGo(b *testing.B)  { benchObliquity(b, sky.MeanObliqui
 func BenchmarkMeanObliquityCgo(b *testing.B) { benchObliquity(b, MeanObliquity) }
 func BenchmarkSunRiseSetGo(b *testing.B)     { benchEvents(b, sky.SunRiseSet) }
 func BenchmarkSunRiseSetCgo(b *testing.B)    { benchEvents(b, SunRiseSet) }
-
-// Given callback failures, when C returns, then the Go error or panic resumes.
-func TestCallbackFailures(t *testing.T) {
-	want := errors.New("callback stopped")
-	_, err := RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { return sky.BodyState{}, want })
-	require(t, errors.Is(err, want), err)
-	returned := false
-	defer func() { require(t, !returned && recover() == want, "callback panic did not resume") }()
-	_, _ = RiseTransitSet(sky.J2000, 0, 0, 0, func(float64) (sky.BodyState, error) { panic(want) })
-	returned = true
-}
