@@ -14,3 +14,4 @@ Writable-cache rerun passed Go linters with zero issues; Go race tests and bench
 Gate remains in Go race-test build with no reported failures. Keeping the unchanged gate running; no additional source or dependency changes.
 - 2026-12-03T10:26:46Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-f0a3ed850a5d4b4f91a86de34b6b3c61.md, perl/lib/Math/RiceMath/Sky/Error.pm.
 Go race tests and benchmarks passed, including cgo. Gate now cross-builds its declared Go targets before Python and Perl checks; no further failures.
+Complete: unchanged tools/gate.sh exited 0 with final line GATE GREEN using writable target/cache environment overrides. Perl syntax, POD, critic and tidy passed; prove passed 199 assertions in 0.34 CPU seconds. Only Error.pm accessor documentation and these required notes changed; no runtime, fixture, gate, service or dependency changes.
