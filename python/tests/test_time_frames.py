@@ -57,28 +57,33 @@ def test_c_example() -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "args", "code", "field"),
+    ("name", "args", "code", "field", "reason"),
     [
-        ("julian_day", (2024, 13, 1.0), 513, "month"),
-        ("julian_day", (2**31, 1, 1.0), 257, "year"),
-        ("julian_day", (-(2**31) - 1, 1, 1.0), 257, "year"),
-        ("julian_day", (2024, -1, 1.0), 513, "month"),
-        ("julian_day", (2024, 2**32, 1.0), 513, "month"),
-        ("mean_obliquity", (math.nan,), 257, "jd_tt"),
+        ("julian_day", (2024, 13, 1.0), 513, "month", "must be in 1 ..= 12"),
+        ("julian_day", (2**31, 1, 1.0), 257, "year", "integer outside C type range"),
+        ("julian_day", (-(2**31) - 1, 1, 1.0), 257, "year", "integer outside C type range"),
+        ("julian_day", (2024, -1, 1.0), 513, "month", "integer outside C type range"),
+        ("julian_day", (2024, 2**32, 1.0), 513, "month", "integer outside C type range"),
+        (
+            "mean_obliquity",
+            (math.nan,),
+            257,
+            "jd_tt",
+            "must be finite and within 365250 days of J2000.0",
+        ),
     ],
 )
-def test_error_detail(name: str, args: tuple[float, ...], code: int, field: str) -> None:
+def test_error_detail(
+    name: str,
+    args: tuple[float, ...],
+    code: int,
+    field: str,
+    reason: str,
+) -> None:
     """Reject invalid inputs with the detail belonging to the current call."""
     with pytest.raises(sky.InvalidInputError) as caught:
         getattr(sky, name)(*args)
     error = caught.value
     actual = (error.code, error.kind, error.kind_name, error.position, error.field)
-    reason = {
-        "month": "must be in 1 ..= 12"
-        if len(args) > 1 and args[1] == 13
-        else "integer outside C type range",
-        "year": "integer outside C type range",
-        "jd_tt": "must be finite and within 365250 days of J2000.0",
-    }[field]
     if actual != (code, 1, "invalid_input", (code >> 8) - 1, field) or error.reason != reason:
         pytest.fail(f"Incorrect detail: {actual}")

@@ -14,8 +14,8 @@ __all__ = [
     "Nutation",
     "SkyError",
     "__version__",
-    *_time_frames.PUBLIC,
 ]
+__all__ += _time_frames.PUBLIC
 globals().update(
     (name, value)
     for module in (_errors, _native, _time_frames)

@@ -16,10 +16,9 @@ _RESULT_FIELDS = {
     "horizontal": ("Horizontal", (("azimuth", float), ("altitude", float))),
 }
 _RESULTS = {}
+_NAMESPACE = {"__module__": __name__}
 for _output, (_class, _fields) in _RESULT_FIELDS.items():
-    _RESULTS[_output] = make_dataclass(
-        _class, _fields, frozen=True, namespace={"__module__": __name__}
-    )
+    _RESULTS[_output] = make_dataclass(_class, _fields, frozen=True, namespace=_NAMESPACE)
     globals()[_class] = _RESULTS[_output]
 PUBLIC = (*(line.split()[0] for line in FUNCTIONS.split(";")[:11]), "julian_day")
 _PYTHON = {"i": int, "u": int, "d": float}
