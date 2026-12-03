@@ -1,9 +1,12 @@
+package main;
+
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use File::Find ();
 use File::Spec ();
-use FindBin ();
+use FindBin    ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -20,25 +23,31 @@ File::Find::find(
     $root,
 );
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or die "MANIFEST: $!";
-my %listed = map { s/\s+\z//msx; $_ => 1 } grep { /\S/msx } <$fh>;
+open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
+my %listed;
+while ( my $line = <$fh> ) {
+    $line =~ s/\s+\z//msx;
+    next if $line !~ /\S/msx;
+    $listed{$line} = 1;
+}
 close $fh;
 
-# Build artefacts of a local "perl Makefile.PL" are not dist files.
 my @missing_in_manifest = grep { !$listed{$_} } sort keys %on_disk;
 my @missing_on_disk     = grep { !$on_disk{$_} } sort keys %listed;
 is( \@missing_in_manifest, [], 'every file of perl/ is in MANIFEST' );
 is( \@missing_on_disk,     [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or die "Cargo.toml: $!";
+open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
 my $cargo_version;
 while ( my $line = <$cfh> ) {
     if ( $line =~ /^version\s*=\s*"([^"]+)"/msx ) { $cargo_version = $1; last; }
 }
 close $cfh;
 
-require_ok('Math::RiceMath::Sky');
+ok( lives { require Math::RiceMath::Sky; }, 'module loads' );
 is( $Math::RiceMath::Sky::VERSION, $cargo_version, '$VERSION equals the Cargo.toml version' );
 
 done_testing;
+
+1;
