@@ -19,3 +19,4 @@ Gate cleared Rust, C, no_std and WebAssembly; staticcheck failed writing its rea
 Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
 Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
 Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
+Full gate rerun uses writable checkout caches; continuing checks without changing gate configuration.
