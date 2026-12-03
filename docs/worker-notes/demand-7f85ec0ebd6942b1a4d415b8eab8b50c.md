@@ -7,3 +7,4 @@ Regression test first failed on the extra shared Ruff entries, then passed after
 Full gate has passed Rust formatting, Clippy, exact-config lint checks and self-test. Python package lint still passes with its local config; Cargo.lock, fixture files and oracle sources remain untouched. C checks are in progress.
 C, JavaScript, Python tool lint and shell lint stages passed. Full workspace tests are compiling; regression runs in approximately 0.2 seconds. Baseline remains three Rust exceptions, with no new exceptions.
 - 2026-12-03T06:21:32Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: docs/worker-notes/demand-7f85ec0ebd6942b1a4d415b8eab8b50c.md, python/ruff.toml, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py, tools/lint/ruff.toml.
+Workspace tests, no_std tests, validation report comparison and rustdoc checks passed. Gate continues through target builds and language bindings; no numerical source or fixture change was needed.
