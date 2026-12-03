@@ -71,16 +71,5 @@ __all__ = [
     "tt_from_ut1",
     "ut1_from_tt",
 ]
-__all__ += [
-    "BodyState",
-    "DayEvents",
-    "MoonIllumination",
-    "MoonPosition",
-    "MoonQuarter",
-    "ObserverPosition",
-    "Quarter",
-    "SunPosition",
-    "Twilight",
-]
-__all__ += [line.split()[0] for line in _native.FUNCTIONS.split(";")[11:26]]
+__all__ += [name for name in globals() if not name.startswith("_") and name not in __all__]
 __version__ = _native.LIB.rm_sky_version().decode()
