@@ -56,34 +56,35 @@ sub _error_of {
         status    => $code,
         kind      => $kind,
         kind_name => $name,
-        field     => $detail->field,
-        reason    => $detail->reason,
+        field     => ( split /\0/msx, $detail->field, 2 )[0],
+        reason    => ( split /\0/msx, $detail->reason, 2 )[0],
         position  => $code >= 256 ? ( $code >> 8 ) - 1 : undef,
     );
-    my $set  = $detail->set;
+    my $present = $detail->set;
     my @bits = ( [ 1, 'expected' ], [ 2, 'found' ], [ 4, 'index' ],
         [ 8, 'expected_value' ], [ 16, 'found_value' ] );
     for my $bit (@bits) {
         my $method = $bit->[1];
-        $f{$method} = $detail->$method if $set & $bit->[0];
+        $f{$method} = $detail->$method if $present & $bit->[0];
     }
     return ( $class, %f );
 }
 
 # A Perl code ref as the C callback: returns (ra, dec, standard_altitude). A die is kept,
-# the closure returns non-zero (the library stops with its own code), and the call throws
-# the kept exception again.
+# the closure writes NaN, and the call throws the kept exception again.
 sub _body_closure {
     my ( $ffi, $body, $saved ) = @_;
     croak 'body must be a code ref' if ref $body ne 'CODE';
     return $ffi->closure(
         sub {
             my ( undef, $jd_tt, $out ) = @_;
-            my @state = eval { $body->($jd_tt) };
-            if ( !@state || $@ ) {
-                ${$saved} = $@ if $@;
-                return 1;
+            my @state;
+            my $ok = eval { @state = $body->($jd_tt); 1 };
+            if (!$ok) {
+                ${$saved} = $@;
+                @state = ( ( 'NaN' + 0 ) x 3 );
             }
+            return 1 if @state != 3;
             my $packed = pack 'd3', @state[ 0 .. 2 ];
             my ( $ptr, $size ) = scalar_to_buffer($packed);
             memcpy( $out, $ptr, $size );
@@ -115,8 +116,8 @@ sub _make {
         my $detail = record_class('Detail')->new;
         my $out    = $result eq 'double' ? 0.0 : record_class($result)->new;
         my $code   = $function->( @args, @cb, $result eq 'double' ? \$out : $out, $detail );
-        die $saved if defined $saved;
-        Math::RiceMath::Sky::Error->throw( _throw_args($detail) ) if $code != 0;
+        die $saved if defined $saved; ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
+        _throw_args($detail) if $code != 0;
         return $out if $result eq 'double';
         return { map { $_ => $out->$_ } fields_of($result) };
     };
@@ -125,7 +126,7 @@ sub _make {
 sub _throw_args {
     my ($detail) = @_;
     my ( $class, %f ) = _error_of($detail);
-    die $class->new(%f);
+    die $class->new(%f); ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
 }
 
 for my $row (@TABLE) {
