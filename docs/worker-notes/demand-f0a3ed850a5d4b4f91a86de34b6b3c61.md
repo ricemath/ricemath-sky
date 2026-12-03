@@ -12,3 +12,4 @@ First gate stopped at Staticcheck: its default home cache is read-only in this s
 Gate rerun continues with writable local caches; prior checks remain green. Waiting for completion before handing off.
 Writable-cache rerun passed Go linters with zero issues; Go race tests and benchmarks are running. Perl regressions and all changed-file lint checks already pass.
 Gate remains in Go race-test build with no reported failures. Keeping the unchanged gate running; no additional source or dependency changes.
+- 2026-12-03T10:26:46Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-f0a3ed850a5d4b4f91a86de34b6b3c61.md, perl/lib/Math/RiceMath/Sky/Error.pm.
