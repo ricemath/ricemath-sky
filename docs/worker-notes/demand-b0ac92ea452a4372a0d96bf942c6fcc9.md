@@ -11,3 +11,5 @@ Full gate stopped at Go staticcheck because its default cache is outside writabl
 Rerun with writable XDG cache is progressing through the full gate; no additional source changes were needed.
 Writable cache resolved Go staticcheck: zero issues. Full gate is running Go race tests and benchmarks.
 Go race tests and benchmarks passed; full gate now checks cross-platform builds before Python and Perl.
+Complete: XDG_CACHE_HOME=/tmp/sky-perl-1-cache nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN; all four Perl tests passed.
+Final checks: preserved existing gate steps; changes remain within the named task files plus this required worker note. No publish or git write performed.
