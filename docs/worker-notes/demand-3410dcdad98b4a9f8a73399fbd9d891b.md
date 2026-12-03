@@ -14,3 +14,4 @@ Both Perl files pass focused tests and lint. Explicit C symbols now live in the 
 Corrected extended-regex whitespace in two new edge-case assertions; both Perl suites now pass (199 assertions total). Full gate remains running.
 Full gate found metadata failure: six inherited C exports were inserted before existing declarations. Checking whether appending them as explicitly requested preserves the existing WebAssembly metadata contract.
 Moved all six C exports after existing exports and regenerated the header, preserving first-27 metadata order. No WebAssembly source edit needed. Rerunning complete gate.
+Full gate continues after correcting C export order; waiting for remaining checks.
