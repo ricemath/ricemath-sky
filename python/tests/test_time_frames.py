@@ -3,7 +3,6 @@
 import math
 
 import pytest
-
 import ricemath_sky as sky
 
 
@@ -16,7 +15,15 @@ def test_c_example() -> None:
     assert f"{sky.tt_from_ut1(jd, dt):.9f}" == "2460409.250854992"
 
 
-@pytest.mark.parametrize(("args", "code", "field"), [((2024, 13, 1.0), 513, "month"), ((2**31, 1, 1.0), 257, "year"), ((2024, -1, 1.0), 513, "month"), ((2024, 2**32, 1.0), 513, "month")])
+@pytest.mark.parametrize(
+    ("args", "code", "field"),
+    [
+        ((2024, 13, 1.0), 513, "month"),
+        ((2**31, 1, 1.0), 257, "year"),
+        ((2024, -1, 1.0), 513, "month"),
+        ((2024, 2**32, 1.0), 513, "month"),
+    ],
+)
 def test_invalid_integer(args: tuple[int, int, float], code: int, field: str) -> None:
     """Reject invalid months and integers before C narrowing."""
     with pytest.raises(sky.InvalidInputError) as caught:
