@@ -15,37 +15,16 @@ import (
 	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
 )
 
-var agreementFunctions = []struct {
-	name      string
-	cgo, pure any
-}{
-	{"calendar_date", NewCalendarDate, sky.NewCalendarDate},
-	{"delta_t", DeltaT, sky.DeltaT},
-	{"tt_from_ut1", TtFromUt1, sky.TtFromUt1},
-	{"ut1_from_tt", Ut1FromTt, sky.Ut1FromTt},
-	{"mean_obliquity", MeanObliquity, sky.MeanObliquity},
-	{"nutation", NewNutation, sky.NewNutation},
-	{"ecliptic_to_equatorial", EclipticToEquatorial, sky.EclipticToEquatorial},
-	{"equatorial_to_horizontal", EquatorialToHorizontal, sky.EquatorialToHorizontal},
-	{"greenwich_mean_sidereal_time", GreenwichMeanSiderealTime, sky.GreenwichMeanSiderealTime},
-	{"greenwich_apparent_sidereal_time", GreenwichApparentSiderealTime, sky.GreenwichApparentSiderealTime},
-	{"angular_separation", AngularSeparation, sky.AngularSeparation},
-	{"sun_position", NewSunPosition, sky.NewSunPosition},
-	{"moon_position", NewMoonPosition, sky.NewMoonPosition},
-	{"geocentric_observer", GeocentricObserver, sky.GeocentricObserver},
-	{"topocentric_equatorial", TopocentricEquatorial, sky.TopocentricEquatorial},
-	{"refraction_from_apparent", RefractionFromApparent, sky.RefractionFromApparent},
-	{"refraction_from_true", RefractionFromTrue, sky.RefractionFromTrue},
-	{"phase_angle", PhaseAngle, sky.PhaseAngle},
-	{"illuminated_fraction", IlluminatedFraction, sky.IlluminatedFraction},
-	{"bright_limb_angle", BrightLimbAngle, sky.BrightLimbAngle},
-	{"moon_illumination", NewMoonIllumination, sky.NewMoonIllumination},
-	{"next_moon_quarter", NextMoonQuarter, sky.NextMoonQuarter},
-	{"sun_rise_set", SunRiseSet, sky.SunRiseSet},
-	{"moon_rise_set", MoonRiseSet, sky.MoonRiseSet},
-	{"twilight", NewTwilight, sky.NewTwilight},
-	{"rise_transit_set", RiseTransitSet, sky.RiseTransitSet},
-	{"julian_day", JulianDay, sky.JulianDay},
+var agreementFunctions = []any{
+	"calendar_date", NewCalendarDate, sky.NewCalendarDate, "delta_t", DeltaT, sky.DeltaT, "tt_from_ut1", TtFromUt1, sky.TtFromUt1,
+	"ut1_from_tt", Ut1FromTt, sky.Ut1FromTt, "mean_obliquity", MeanObliquity, sky.MeanObliquity, "nutation", NewNutation, sky.NewNutation,
+	"ecliptic_to_equatorial", EclipticToEquatorial, sky.EclipticToEquatorial, "equatorial_to_horizontal", EquatorialToHorizontal, sky.EquatorialToHorizontal, "greenwich_mean_sidereal_time", GreenwichMeanSiderealTime, sky.GreenwichMeanSiderealTime,
+	"greenwich_apparent_sidereal_time", GreenwichApparentSiderealTime, sky.GreenwichApparentSiderealTime, "angular_separation", AngularSeparation, sky.AngularSeparation, "sun_position", NewSunPosition, sky.NewSunPosition,
+	"moon_position", NewMoonPosition, sky.NewMoonPosition, "geocentric_observer", GeocentricObserver, sky.GeocentricObserver, "topocentric_equatorial", TopocentricEquatorial, sky.TopocentricEquatorial,
+	"refraction_from_apparent", RefractionFromApparent, sky.RefractionFromApparent, "refraction_from_true", RefractionFromTrue, sky.RefractionFromTrue, "phase_angle", PhaseAngle, sky.PhaseAngle,
+	"illuminated_fraction", IlluminatedFraction, sky.IlluminatedFraction, "bright_limb_angle", BrightLimbAngle, sky.BrightLimbAngle, "moon_illumination", NewMoonIllumination, sky.NewMoonIllumination,
+	"next_moon_quarter", NextMoonQuarter, sky.NextMoonQuarter, "sun_rise_set", SunRiseSet, sky.SunRiseSet, "moon_rise_set", MoonRiseSet, sky.MoonRiseSet,
+	"twilight", NewTwilight, sky.NewTwilight, "rise_transit_set", RiseTransitSet, sky.RiseTransitSet, "julian_day", JulianDay, sky.JulianDay,
 }
 
 func require(t testing.TB, ok bool, context ...any) {
@@ -131,17 +110,19 @@ func matches(err error, want string) bool {
 func TestFixtureAgreement(t *testing.T) {
 	tab := table(t)
 	total, equal := 0, 0
-	for _, f := range agreementFunctions {
+	for i := 0; i < len(agreementFunctions); i += 3 {
+		name := agreementFunctions[i].(string)
+		cgoFn, pureFn := agreementFunctions[i+1], agreementFunctions[i+2]
 		rows := 0
 		for _, row := range tab.Rows {
 			col := func(k string) string { return row[tab.Col(k)] }
-			if col("function") != f.name {
+			if col("function") != name {
 				continue
 			}
 			rows++
 			total++
-			c, ce := evaluate(f.cgo, col("variant"), rowArgs(t, tab, row))
-			g, ge := evaluate(f.pure, col("variant"), rowArgs(t, tab, row))
+			c, ce := evaluate(cgoFn, col("variant"), rowArgs(t, tab, row))
+			g, ge := evaluate(pureFn, col("variant"), rowArgs(t, tab, row))
 			for _, pair := range []struct {
 				value *float64
 				err   error
@@ -149,27 +130,27 @@ func TestFixtureAgreement(t *testing.T) {
 				v, err := pair.value, pair.err
 				switch want := col("error"); want {
 				case "Absent":
-					require(t, v == nil && err == nil, f.name, row, v, err)
+					require(t, v == nil && err == nil, name, row, v, err)
 				case "-":
-					require(t, v != nil && err == nil, f.name, row, err)
+					require(t, v != nil && err == nil, name, row, err)
 					o, tol := number(t, col("o")), number(t, col("tol"))
-					require(t, distance(*v, o, col("period")) <= tol, f.name, row, *v)
+					require(t, distance(*v, o, col("period")) <= tol, name, row, *v)
 					if col("x") != "-" {
 						x := number(t, col("x"))
-						require(t, distance(*v, x, col("period")) <= tol+distance(x, o, col("period")), f.name, row, "X")
+						require(t, distance(*v, x, col("period")) <= tol+distance(x, o, col("period")), name, row, "X")
 					}
 				default:
-					require(t, matches(err, want), f.name, row, err)
+					require(t, matches(err, want), name, row, err)
 				}
 			}
 			if c != nil && g != nil {
-				require(t, distance(*c, *g, col("period")) <= 2*number(t, col("tol")), f.name, row, "agreement")
+				require(t, distance(*c, *g, col("period")) <= 2*number(t, col("tol")), name, row, "agreement")
 				if math.Float64bits(*c) == math.Float64bits(*g) {
 					equal++
 				}
 			}
 		}
-		require(t, rows > 0, f.name, "no fixtures")
+		require(t, rows > 0, name, "no fixtures")
 	}
 	t.Logf("equal bits: %d; fixture rows: %d", equal, total)
 }
