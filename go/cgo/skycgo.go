@@ -6,39 +6,39 @@ package skycgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_sky_capi.a -ldl -lpthread -lm
 #include "ricemath_sky.h"
-typedef struct { double value; int32_t code; rm_sky_error_detail detail; } scalar_result;
-#define WRAP_SCALAR(name, params, args) static inline scalar_result b_##name params { scalar_result r = {0}; r.code = name args; return r; }
-#define WRAP(name, type, params, args) typedef struct { type value; int32_t code; rm_sky_error_detail detail; } result_##name; static inline result_##name b_##name params { result_##name r = {0}; r.code = name args; return r; }
-WRAP(rm_sky_calendar_date, rm_sky_calendar_date_values, (double jd), (jd, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_delta_t, (double year), (year, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_tt_from_ut1, (double jdUt1, double deltaT), (jdUt1, deltaT, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_ut1_from_tt, (double jdTt, double deltaT), (jdTt, deltaT, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_mean_obliquity, (double jdTt), (jdTt, &r.value, &r.detail))
-WRAP(rm_sky_nutation, rm_sky_nutation_values, (double jdTt), (jdTt, &r.value, &r.detail))
-WRAP(rm_sky_ecliptic_to_equatorial, rm_sky_equatorial, (double longitude, double latitude, double obliquity), (longitude, latitude, obliquity, &r.value, &r.detail))
-WRAP(rm_sky_equatorial_to_horizontal, rm_sky_horizontal, (double hourAngle, double declination, double latitude), (hourAngle, declination, latitude, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_greenwich_mean_sidereal_time, (double jdUt1), (jdUt1, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_greenwich_apparent_sidereal_time, (double jdUt1, double jdTt), (jdUt1, jdTt, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_angular_separation, (double ra1, double dec1, double ra2, double dec2), (ra1, dec1, ra2, dec2, &r.value, &r.detail))
-WRAP(rm_sky_sun_position, rm_sky_sun_position_values, (double jdTt), (jdTt, &r.value, &r.detail))
-WRAP(rm_sky_moon_position, rm_sky_moon_position_values, (double jdTt), (jdTt, &r.value, &r.detail))
-WRAP(rm_sky_geocentric_observer, rm_sky_observer_position, (double latitude, double heightM), (latitude, heightM, &r.value, &r.detail))
-WRAP(rm_sky_topocentric_equatorial, rm_sky_equatorial, (double rightAscension, double declination, double distanceKm, double latitude, double heightM, double localSiderealTime), (rightAscension, declination, distanceKm, latitude, heightM, localSiderealTime, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_refraction_from_apparent, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_refraction_from_true, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_phase_angle, (double elongation, double sunDistanceKm, double moonDistanceKm), (elongation, sunDistanceKm, moonDistanceKm, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_illuminated_fraction, (double phaseAngle), (phaseAngle, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_bright_limb_angle, (double sunRightAscension, double sunDeclination, double moonRightAscension, double moonDeclination), (sunRightAscension, sunDeclination, moonRightAscension, moonDeclination, &r.value, &r.detail))
-WRAP(rm_sky_moon_illumination, rm_sky_moon_illumination_values, (double jdTt), (jdTt, &r.value, &r.detail))
-WRAP(rm_sky_next_moon_quarter, rm_sky_moon_quarter, (double jdTt), (jdTt, &r.value, &r.detail))
-WRAP(rm_sky_sun_rise_set, rm_sky_day_events, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.value, &r.detail))
-WRAP(rm_sky_moon_rise_set, rm_sky_day_events, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.value, &r.detail))
-WRAP(rm_sky_twilight, rm_sky_day_events, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.value, &r.detail))
-WRAP_SCALAR(rm_sky_julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.value, &r.detail))
+typedef struct { double scalar; rm_sky_calendar_date_values calendar_date_values; rm_sky_nutation_values nutation_values; rm_sky_equatorial equatorial; rm_sky_horizontal horizontal; rm_sky_sun_position_values sun_position_values; rm_sky_moon_position_values moon_position_values; rm_sky_observer_position observer_position; rm_sky_moon_illumination_values moon_illumination_values; rm_sky_moon_quarter moon_quarter; rm_sky_day_events day_events; int32_t code; rm_sky_error_detail detail; } call_result;
+#define WRAP(name, params, args) static inline call_result b_##name params { call_result r = {0}; r.code = rm_sky_##name args; return r; }
+WRAP(calendar_date, (double jd), (jd, &r.calendar_date_values, &r.detail))
+WRAP(delta_t, (double year), (year, &r.scalar, &r.detail))
+WRAP(tt_from_ut1, (double jdUt1, double deltaT), (jdUt1, deltaT, &r.scalar, &r.detail))
+WRAP(ut1_from_tt, (double jdTt, double deltaT), (jdTt, deltaT, &r.scalar, &r.detail))
+WRAP(mean_obliquity, (double jdTt), (jdTt, &r.scalar, &r.detail))
+WRAP(nutation, (double jdTt), (jdTt, &r.nutation_values, &r.detail))
+WRAP(ecliptic_to_equatorial, (double longitude, double latitude, double obliquity), (longitude, latitude, obliquity, &r.equatorial, &r.detail))
+WRAP(equatorial_to_horizontal, (double hourAngle, double declination, double latitude), (hourAngle, declination, latitude, &r.horizontal, &r.detail))
+WRAP(greenwich_mean_sidereal_time, (double jdUt1), (jdUt1, &r.scalar, &r.detail))
+WRAP(greenwich_apparent_sidereal_time, (double jdUt1, double jdTt), (jdUt1, jdTt, &r.scalar, &r.detail))
+WRAP(angular_separation, (double ra1, double dec1, double ra2, double dec2), (ra1, dec1, ra2, dec2, &r.scalar, &r.detail))
+WRAP(sun_position, (double jdTt), (jdTt, &r.sun_position_values, &r.detail))
+WRAP(moon_position, (double jdTt), (jdTt, &r.moon_position_values, &r.detail))
+WRAP(geocentric_observer, (double latitude, double heightM), (latitude, heightM, &r.observer_position, &r.detail))
+WRAP(topocentric_equatorial, (double rightAscension, double declination, double distanceKm, double latitude, double heightM, double localSiderealTime), (rightAscension, declination, distanceKm, latitude, heightM, localSiderealTime, &r.equatorial, &r.detail))
+WRAP(refraction_from_apparent, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.scalar, &r.detail))
+WRAP(refraction_from_true, (double altitude, double pressureHpa, double temperatureC), (altitude, pressureHpa, temperatureC, &r.scalar, &r.detail))
+WRAP(phase_angle, (double elongation, double sunDistanceKm, double moonDistanceKm), (elongation, sunDistanceKm, moonDistanceKm, &r.scalar, &r.detail))
+WRAP(illuminated_fraction, (double phaseAngle), (phaseAngle, &r.scalar, &r.detail))
+WRAP(bright_limb_angle, (double sunRightAscension, double sunDeclination, double moonRightAscension, double moonDeclination), (sunRightAscension, sunDeclination, moonRightAscension, moonDeclination, &r.scalar, &r.detail))
+WRAP(moon_illumination, (double jdTt), (jdTt, &r.moon_illumination_values, &r.detail))
+WRAP(next_moon_quarter, (double jdTt), (jdTt, &r.moon_quarter, &r.detail))
+WRAP(sun_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
+WRAP(moon_rise_set, (double jdUt1Start, double deltaT, double latitude, double longitude), (jdUt1Start, deltaT, latitude, longitude, &r.day_events, &r.detail))
+WRAP(twilight, (double jdUt1Start, double deltaT, double latitude, double longitude, int32_t kind), (jdUt1Start, deltaT, latitude, longitude, kind, &r.day_events, &r.detail))
+WRAP(julian_day, (int32_t year, uint32_t month, double day), (year, month, day, &r.scalar, &r.detail))
 extern int32_t goSkyBody(void *, double, rm_sky_body_state *);
-static inline int32_t call_events(double start, double dt, double lat, double lon,
-    uintptr_t handle, rm_sky_day_events *out, rm_sky_error_detail *detail) {
-    return rm_sky_rise_transit_set(start, dt, lat, lon, goSkyBody, &handle, out, detail);
+static inline call_result call_events(double start, double dt, double lat, double lon, uintptr_t handle) {
+    call_result r = {0};
+    r.code = rm_sky_rise_transit_set(start, dt, lat, lon, goSkyBody, &handle, &r.day_events, &r.detail);
+    return r;
 }
 */
 import "C"
@@ -67,16 +67,36 @@ func statusError(code C.int32_t, d *C.rm_sky_error_detail) error {
 	}
 }
 
-func result[T any](value T, code C.int32_t, d *C.rm_sky_error_detail) (T, error) {
-	if err := statusError(code, d); err != nil {
-		var zero T
-		return zero, err
+func real(v float64) C.double { return C.double(v) }
+func call[T any](r C.call_result) (v T, err error) {
+	if err = statusError(r.code, &r.detail); err != nil {
+		return v, err
 	}
-	return value, nil
-}
-
-func scalar(r C.scalar_result) (float64, error) {
-	return result(float64(r.value), r.code, &r.detail)
+	switch out := any(&v).(type) {
+	case *float64:
+		*out = float64(r.scalar)
+	case *sky.CalendarDate:
+		*out = sky.CalendarDate{Year: int32(r.calendar_date_values.year), Month: uint32(r.calendar_date_values.month), Day: float64(r.calendar_date_values.day)}
+	case *sky.Nutation:
+		*out = sky.Nutation{Longitude: float64(r.nutation_values.longitude), Obliquity: float64(r.nutation_values.obliquity)}
+	case *sky.Equatorial:
+		*out = sky.Equatorial{RightAscension: float64(r.equatorial.right_ascension), Declination: float64(r.equatorial.declination)}
+	case *sky.Horizontal:
+		*out = sky.Horizontal{Azimuth: float64(r.horizontal.azimuth), Altitude: float64(r.horizontal.altitude)}
+	case *sky.SunPosition:
+		*out = sky.SunPosition{TrueLongitude: float64(r.sun_position_values.true_longitude), ApparentLongitude: float64(r.sun_position_values.apparent_longitude), Distance: float64(r.sun_position_values.distance), RightAscension: float64(r.sun_position_values.right_ascension), Declination: float64(r.sun_position_values.declination)}
+	case *sky.MoonPosition:
+		*out = sky.MoonPosition{Longitude: float64(r.moon_position_values.longitude), Latitude: float64(r.moon_position_values.latitude), Distance: float64(r.moon_position_values.distance), Parallax: float64(r.moon_position_values.parallax), ApparentLongitude: float64(r.moon_position_values.apparent_longitude), RightAscension: float64(r.moon_position_values.right_ascension), Declination: float64(r.moon_position_values.declination)}
+	case *sky.ObserverPosition:
+		*out = sky.ObserverPosition{RhoSin: float64(r.observer_position.rho_sin), RhoCos: float64(r.observer_position.rho_cos)}
+	case *sky.MoonIllumination:
+		*out = sky.MoonIllumination{Elongation: float64(r.moon_illumination_values.elongation), PhaseAngle: float64(r.moon_illumination_values.phase_angle), IlluminatedFraction: float64(r.moon_illumination_values.illuminated_fraction)}
+	case *sky.MoonQuarter:
+		*out = sky.MoonQuarter{Quarter: sky.Quarter(r.moon_quarter.quarter), JdTt: float64(r.moon_quarter.jd_tt)}
+	case *sky.DayEvents:
+		*out = events(r.day_events)
+	}
+	return v, nil
 }
 
 func optional(v C.double, present C.int32_t) *float64 {
@@ -91,119 +111,128 @@ func events(v C.rm_sky_day_events) sky.DayEvents {
 	return sky.DayEvents{Rise: optional(v.rise, v.has_rise), Transit: optional(v.transit, v.has_transit), Set: optional(v.set, v.has_set)}
 }
 
-func NewCalendarDate(jd float64) (sky.CalendarDate, error) {
-	r := C.b_rm_sky_calendar_date(C.double(jd))
-	return result(sky.CalendarDate{Year: int32(r.value.year), Month: uint32(r.value.month), Day: float64(r.value.day)}, r.code, &r.detail)
+// NewCalendarDate calls Rust; see sky.NewCalendarDate.
+func NewCalendarDate(a float64) (sky.CalendarDate, error) {
+	return call[sky.CalendarDate](C.b_calendar_date(real(a)))
 }
 
-func DeltaT(year float64) (float64, error) { return scalar(C.b_rm_sky_delta_t(C.double(year))) }
+// DeltaT calls Rust; see sky.DeltaT.
+func DeltaT(a float64) (float64, error) { return call[float64](C.b_delta_t(real(a))) }
 
-func TtFromUt1(jdUt1 float64, deltaT float64) (float64, error) {
-	return scalar(C.b_rm_sky_tt_from_ut1(C.double(jdUt1), C.double(deltaT)))
+// TtFromUt1 calls Rust; see sky.TtFromUt1.
+func TtFromUt1(a float64, b float64) (float64, error) {
+	return call[float64](C.b_tt_from_ut1(real(a), real(b)))
 }
 
-func Ut1FromTt(jdTt float64, deltaT float64) (float64, error) {
-	return scalar(C.b_rm_sky_ut1_from_tt(C.double(jdTt), C.double(deltaT)))
+// Ut1FromTt calls Rust; see sky.Ut1FromTt.
+func Ut1FromTt(a float64, b float64) (float64, error) {
+	return call[float64](C.b_ut1_from_tt(real(a), real(b)))
 }
 
-func MeanObliquity(jdTt float64) (float64, error) {
-	return scalar(C.b_rm_sky_mean_obliquity(C.double(jdTt)))
+// MeanObliquity calls Rust; see sky.MeanObliquity.
+func MeanObliquity(a float64) (float64, error) { return call[float64](C.b_mean_obliquity(real(a))) }
+
+// NewNutation calls Rust; see sky.NewNutation.
+func NewNutation(a float64) (sky.Nutation, error) { return call[sky.Nutation](C.b_nutation(real(a))) }
+
+// EclipticToEquatorial calls Rust; see sky.EclipticToEquatorial.
+func EclipticToEquatorial(a float64, b float64, c float64) (sky.Equatorial, error) {
+	return call[sky.Equatorial](C.b_ecliptic_to_equatorial(real(a), real(b), real(c)))
 }
 
-func NewNutation(jdTt float64) (sky.Nutation, error) {
-	r := C.b_rm_sky_nutation(C.double(jdTt))
-	return result(sky.Nutation{Longitude: float64(r.value.longitude), Obliquity: float64(r.value.obliquity)}, r.code, &r.detail)
+// EquatorialToHorizontal calls Rust; see sky.EquatorialToHorizontal.
+func EquatorialToHorizontal(a float64, b float64, c float64) (sky.Horizontal, error) {
+	return call[sky.Horizontal](C.b_equatorial_to_horizontal(real(a), real(b), real(c)))
 }
 
-func EclipticToEquatorial(longitude float64, latitude float64, obliquity float64) (sky.Equatorial, error) {
-	r := C.b_rm_sky_ecliptic_to_equatorial(C.double(longitude), C.double(latitude), C.double(obliquity))
-	return result(sky.Equatorial{RightAscension: float64(r.value.right_ascension), Declination: float64(r.value.declination)}, r.code, &r.detail)
+// GreenwichMeanSiderealTime calls Rust; see sky.GreenwichMeanSiderealTime.
+func GreenwichMeanSiderealTime(a float64) (float64, error) {
+	return call[float64](C.b_greenwich_mean_sidereal_time(real(a)))
 }
 
-func EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64) (sky.Horizontal, error) {
-	r := C.b_rm_sky_equatorial_to_horizontal(C.double(hourAngle), C.double(declination), C.double(latitude))
-	return result(sky.Horizontal{Azimuth: float64(r.value.azimuth), Altitude: float64(r.value.altitude)}, r.code, &r.detail)
+// GreenwichApparentSiderealTime calls Rust; see sky.GreenwichApparentSiderealTime.
+func GreenwichApparentSiderealTime(a float64, b float64) (float64, error) {
+	return call[float64](C.b_greenwich_apparent_sidereal_time(real(a), real(b)))
 }
 
-func GreenwichMeanSiderealTime(jdUt1 float64) (float64, error) {
-	return scalar(C.b_rm_sky_greenwich_mean_sidereal_time(C.double(jdUt1)))
+// AngularSeparation calls Rust; see sky.AngularSeparation.
+func AngularSeparation(a float64, b float64, c float64, d float64) (float64, error) {
+	return call[float64](C.b_angular_separation(real(a), real(b), real(c), real(d)))
 }
 
-func GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error) {
-	return scalar(C.b_rm_sky_greenwich_apparent_sidereal_time(C.double(jdUt1), C.double(jdTt)))
+// NewSunPosition calls Rust; see sky.NewSunPosition.
+func NewSunPosition(a float64) (sky.SunPosition, error) {
+	return call[sky.SunPosition](C.b_sun_position(real(a)))
 }
 
-func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (float64, error) {
-	return scalar(C.b_rm_sky_angular_separation(C.double(ra1), C.double(dec1), C.double(ra2), C.double(dec2)))
+// NewMoonPosition calls Rust; see sky.NewMoonPosition.
+func NewMoonPosition(a float64) (sky.MoonPosition, error) {
+	return call[sky.MoonPosition](C.b_moon_position(real(a)))
 }
 
-func NewSunPosition(jdTt float64) (sky.SunPosition, error) {
-	r := C.b_rm_sky_sun_position(C.double(jdTt))
-	return result(sky.SunPosition{TrueLongitude: float64(r.value.true_longitude), ApparentLongitude: float64(r.value.apparent_longitude), Distance: float64(r.value.distance), RightAscension: float64(r.value.right_ascension), Declination: float64(r.value.declination)}, r.code, &r.detail)
+// GeocentricObserver calls Rust; see sky.GeocentricObserver.
+func GeocentricObserver(a float64, b float64) (sky.ObserverPosition, error) {
+	return call[sky.ObserverPosition](C.b_geocentric_observer(real(a), real(b)))
 }
 
-func NewMoonPosition(jdTt float64) (sky.MoonPosition, error) {
-	r := C.b_rm_sky_moon_position(C.double(jdTt))
-	return result(sky.MoonPosition{Longitude: float64(r.value.longitude), Latitude: float64(r.value.latitude), Distance: float64(r.value.distance), Parallax: float64(r.value.parallax), ApparentLongitude: float64(r.value.apparent_longitude), RightAscension: float64(r.value.right_ascension), Declination: float64(r.value.declination)}, r.code, &r.detail)
+// TopocentricEquatorial calls Rust; see sky.TopocentricEquatorial.
+func TopocentricEquatorial(a float64, b float64, c float64, d float64, e float64, f float64) (sky.Equatorial, error) {
+	return call[sky.Equatorial](C.b_topocentric_equatorial(real(a), real(b), real(c), real(d), real(e), real(f)))
 }
 
-func GeocentricObserver(latitude float64, heightM float64) (sky.ObserverPosition, error) {
-	r := C.b_rm_sky_geocentric_observer(C.double(latitude), C.double(heightM))
-	return result(sky.ObserverPosition{RhoSin: float64(r.value.rho_sin), RhoCos: float64(r.value.rho_cos)}, r.code, &r.detail)
+// RefractionFromApparent calls Rust; see sky.RefractionFromApparent.
+func RefractionFromApparent(a float64, b float64, c float64) (float64, error) {
+	return call[float64](C.b_refraction_from_apparent(real(a), real(b), real(c)))
 }
 
-func TopocentricEquatorial(rightAscension float64, declination float64, distanceKm float64, latitude float64, heightM float64, localSiderealTime float64) (sky.Equatorial, error) {
-	r := C.b_rm_sky_topocentric_equatorial(C.double(rightAscension), C.double(declination), C.double(distanceKm), C.double(latitude), C.double(heightM), C.double(localSiderealTime))
-	return result(sky.Equatorial{RightAscension: float64(r.value.right_ascension), Declination: float64(r.value.declination)}, r.code, &r.detail)
+// RefractionFromTrue calls Rust; see sky.RefractionFromTrue.
+func RefractionFromTrue(a float64, b float64, c float64) (float64, error) {
+	return call[float64](C.b_refraction_from_true(real(a), real(b), real(c)))
 }
 
-func RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
-	return scalar(C.b_rm_sky_refraction_from_apparent(C.double(altitude), C.double(pressureHpa), C.double(temperatureC)))
+// PhaseAngle calls Rust; see sky.PhaseAngle.
+func PhaseAngle(a float64, b float64, c float64) (float64, error) {
+	return call[float64](C.b_phase_angle(real(a), real(b), real(c)))
 }
 
-func RefractionFromTrue(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
-	return scalar(C.b_rm_sky_refraction_from_true(C.double(altitude), C.double(pressureHpa), C.double(temperatureC)))
+// IlluminatedFraction calls Rust; see sky.IlluminatedFraction.
+func IlluminatedFraction(a float64) (float64, error) {
+	return call[float64](C.b_illuminated_fraction(real(a)))
 }
 
-func PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64) (float64, error) {
-	return scalar(C.b_rm_sky_phase_angle(C.double(elongation), C.double(sunDistanceKm), C.double(moonDistanceKm)))
+// BrightLimbAngle calls Rust; see sky.BrightLimbAngle.
+func BrightLimbAngle(a float64, b float64, c float64, d float64) (float64, error) {
+	return call[float64](C.b_bright_limb_angle(real(a), real(b), real(c), real(d)))
 }
 
-func IlluminatedFraction(phaseAngle float64) (float64, error) {
-	return scalar(C.b_rm_sky_illuminated_fraction(C.double(phaseAngle)))
+// NewMoonIllumination calls Rust; see sky.NewMoonIllumination.
+func NewMoonIllumination(a float64) (sky.MoonIllumination, error) {
+	return call[sky.MoonIllumination](C.b_moon_illumination(real(a)))
 }
 
-func BrightLimbAngle(sunRightAscension float64, sunDeclination float64, moonRightAscension float64, moonDeclination float64) (float64, error) {
-	return scalar(C.b_rm_sky_bright_limb_angle(C.double(sunRightAscension), C.double(sunDeclination), C.double(moonRightAscension), C.double(moonDeclination)))
+// NextMoonQuarter calls Rust; see sky.NextMoonQuarter.
+func NextMoonQuarter(a float64) (sky.MoonQuarter, error) {
+	return call[sky.MoonQuarter](C.b_next_moon_quarter(real(a)))
 }
 
-func NewMoonIllumination(jdTt float64) (sky.MoonIllumination, error) {
-	r := C.b_rm_sky_moon_illumination(C.double(jdTt))
-	return result(sky.MoonIllumination{Elongation: float64(r.value.elongation), PhaseAngle: float64(r.value.phase_angle), IlluminatedFraction: float64(r.value.illuminated_fraction)}, r.code, &r.detail)
+// SunRiseSet calls Rust; see sky.SunRiseSet.
+func SunRiseSet(a float64, b float64, c float64, d float64) (sky.DayEvents, error) {
+	return call[sky.DayEvents](C.b_sun_rise_set(real(a), real(b), real(c), real(d)))
 }
 
-func NextMoonQuarter(jdTt float64) (sky.MoonQuarter, error) {
-	r := C.b_rm_sky_next_moon_quarter(C.double(jdTt))
-	return result(sky.MoonQuarter{Quarter: sky.Quarter(r.value.quarter), JdTt: float64(r.value.jd_tt)}, r.code, &r.detail)
+// MoonRiseSet calls Rust; see sky.MoonRiseSet.
+func MoonRiseSet(a float64, b float64, c float64, d float64) (sky.DayEvents, error) {
+	return call[sky.DayEvents](C.b_moon_rise_set(real(a), real(b), real(c), real(d)))
 }
 
-func SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (sky.DayEvents, error) {
-	r := C.b_rm_sky_sun_rise_set(C.double(jdUt1Start), C.double(deltaT), C.double(latitude), C.double(longitude))
-	return result(events(r.value), r.code, &r.detail)
+// NewTwilight calls Rust; see sky.NewTwilight.
+func NewTwilight(a float64, b float64, c float64, d float64, e sky.Twilight) (sky.DayEvents, error) {
+	return call[sky.DayEvents](C.b_twilight(real(a), real(b), real(c), real(d), C.int32_t(e)))
 }
 
-func MoonRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (sky.DayEvents, error) {
-	r := C.b_rm_sky_moon_rise_set(C.double(jdUt1Start), C.double(deltaT), C.double(latitude), C.double(longitude))
-	return result(events(r.value), r.code, &r.detail)
-}
-
-func NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, kind sky.Twilight) (sky.DayEvents, error) {
-	r := C.b_rm_sky_twilight(C.double(jdUt1Start), C.double(deltaT), C.double(latitude), C.double(longitude), C.int32_t(kind))
-	return result(events(r.value), r.code, &r.detail)
-}
-
-func JulianDay(year int32, month uint32, day float64) (float64, error) {
-	return scalar(C.b_rm_sky_julian_day(C.int32_t(year), C.uint32_t(month), C.double(day)))
+// JulianDay calls Rust; see sky.JulianDay.
+func JulianDay(a int32, b uint32, c float64) (float64, error) {
+	return call[float64](C.b_julian_day(C.int32_t(a), C.uint32_t(b), real(c)))
 }
 
 // RiseTransitSet searches a UT1 day using a Go body callback receiving TT days.
@@ -212,14 +241,12 @@ func RiseTransitSet(jdUt1Start, deltaT, latitude, longitude float64, body func(f
 	state := &callbackState{body: body}
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()
-	var out C.rm_sky_day_events
-	var detail C.rm_sky_error_detail
-	code := C.call_events(C.double(jdUt1Start), C.double(deltaT), C.double(latitude), C.double(longitude), C.uintptr_t(handle), &out, &detail)
+	r := C.call_events(C.double(jdUt1Start), C.double(deltaT), C.double(latitude), C.double(longitude), C.uintptr_t(handle))
 	if state.panicked {
 		panic(state.panicValue)
 	}
 	if state.err != nil {
 		return sky.DayEvents{}, state.err
 	}
-	return result(events(out), code, &detail)
+	return call[sky.DayEvents](r)
 }
