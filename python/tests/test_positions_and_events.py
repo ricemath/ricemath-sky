@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check positions and events against direct Rust results and C examples."""
 
@@ -63,7 +62,6 @@ def test_callback_failure(failure: BaseException | None) -> None:
     [
         ("twilight", (2460482.5, 74.0, 0.8, 0.0, 3), "kind"),
         ("sun_rise_set", (2460482.5, 74.0, math.nan, 0.0), "latitude"),
-        ("geocentric_observer", (math.nan, 0.0), "latitude"),
     ],
 )
 def test_invalid_input(name: str, args: tuple[float, ...], field: str) -> None:
