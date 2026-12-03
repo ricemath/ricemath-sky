@@ -1,11 +1,13 @@
+#!/usr/bin/env python3
 # vulture whitelist: public stub parameters (owner 2026-12-02)
 # Copyright (c) 2026 Kevin J. Rice
 """Name stub-only parameters for static unused-name analysis."""
 
-from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from types import SimpleNamespace
+
     _stub = SimpleNamespace()
     _ = (
         _stub.year,
