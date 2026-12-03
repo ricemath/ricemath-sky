@@ -6,3 +6,4 @@ Focused oracle_density and lint_standard Rust tests passed; fixture integrity pa
 Gate passed Clippy, lint self-tests, and Python lint; Rust workspace tests are running. An additional arithmetic AST comparison needs an unfiltered base-source read because the git wrapper truncates show output.
 Compared numerical arithmetic ASTs against the authorized base: all 25 original functions match after combining split helpers. The generator was not run. Workspace tests passed; no_std tests are in progress.
 no_std tests, documentation, microcontroller builds, C smoke checks, and WebAssembly replay passed (3,484 fixture rows with equal bits). Verified only the generator digest differs in MANIFEST; fixture data and Rust baseline are unchanged.
+First gate stopped because staticcheck could not write its home-directory cache in the sandbox. Rerunning with XDG and golangci-lint cache locations under target/, without repository configuration changes.
