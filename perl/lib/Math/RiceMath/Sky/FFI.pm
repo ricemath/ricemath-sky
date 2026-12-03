@@ -14,51 +14,88 @@ our @EXPORT_OK = qw(ffi library_path record_class fields_of);
 
 my $DOUBLE = 'double';
 my %LAYOUT = (
-    Equatorial          => [ $DOUBLE => 'right_ascension', $DOUBLE => 'declination' ],
-    Horizontal          => [ $DOUBLE => 'azimuth',         $DOUBLE => 'altitude' ],
-    Nutation            => [ $DOUBLE => 'longitude',       $DOUBLE => 'obliquity' ],
-    Observer            => [ $DOUBLE => 'rho_sin',         $DOUBLE => 'rho_cos' ],
-    Ecliptic            => [ $DOUBLE => 'longitude',       $DOUBLE => 'latitude' ],
-    HourAngleDeclination => [ $DOUBLE => 'hour_angle',     $DOUBLE => 'declination' ],
-    Galactic            => [ $DOUBLE => 'longitude',       $DOUBLE => 'latitude' ],
-    DayEvents           => [
-        $DOUBLE => 'rise', $DOUBLE => 'transit', $DOUBLE => 'set',
-        sint32  => 'has_rise', sint32 => 'has_transit', sint32 => 'has_set',
+    Equatorial           => [ $DOUBLE => 'right_ascension', $DOUBLE => 'declination' ],
+    Horizontal           => [ $DOUBLE => 'azimuth',         $DOUBLE => 'altitude' ],
+    Nutation             => [ $DOUBLE => 'longitude',       $DOUBLE => 'obliquity' ],
+    Observer             => [ $DOUBLE => 'rho_sin',         $DOUBLE => 'rho_cos' ],
+    Ecliptic             => [ $DOUBLE => 'longitude',       $DOUBLE => 'latitude' ],
+    HourAngleDeclination => [ $DOUBLE => 'hour_angle',      $DOUBLE => 'declination' ],
+    Galactic             => [ $DOUBLE => 'longitude',       $DOUBLE => 'latitude' ],
+    DayEvents            => [
+        $DOUBLE => 'rise',
+        $DOUBLE => 'transit',
+        $DOUBLE => 'set',
+        sint32  => 'has_rise',
+        sint32  => 'has_transit',
+        sint32  => 'has_set',
     ],
     Detail => [
-        sint32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found',
-        uint64 => 'index', $DOUBLE => 'expected_value', $DOUBLE => 'found_value',
-        'string(32)' => 'field', 'string(128)' => 'reason',
+        sint32        => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        $DOUBLE       => 'expected_value',
+        $DOUBLE       => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
     ],
 );
 
-{ package Math::RiceMath::Sky::Rec::Equatorial; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+{
+
+    package Math::RiceMath::Sky::Rec::Equatorial;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Equatorial} } ); }
-{ package Math::RiceMath::Sky::Rec::Horizontal; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{Equatorial} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::Horizontal;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Horizontal} } ); }
-{ package Math::RiceMath::Sky::Rec::Nutation; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{Horizontal} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::Nutation;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Nutation} } ); }
-{ package Math::RiceMath::Sky::Rec::Observer; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{Nutation} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::Observer;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Observer} } ); }
-{ package Math::RiceMath::Sky::Rec::Ecliptic; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{Observer} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::Ecliptic;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Ecliptic} } ); }
-{ package Math::RiceMath::Sky::Rec::HourAngleDeclination; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{Ecliptic} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::HourAngleDeclination;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{HourAngleDeclination} } ); }
-{ package Math::RiceMath::Sky::Rec::Galactic; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{HourAngleDeclination} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::Galactic;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Galactic} } ); }
-{ package Math::RiceMath::Sky::Rec::DayEvents; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{Galactic} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::DayEvents;               ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{DayEvents} } ); }
-{ package Math::RiceMath::Sky::Rec::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    record_layout_1( @{ $LAYOUT{DayEvents} } );
+}
+{
+
+    package Math::RiceMath::Sky::Rec::Detail;                  ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     use FFI::Platypus::Record;
-    record_layout_1( @{ $LAYOUT{Detail} } ); }
+    record_layout_1( @{ $LAYOUT{Detail} } );
+}
 
 sub record_class { return "Math::RiceMath::Sky::Rec::$_[0]" }
 

@@ -8,7 +8,7 @@ use overload '""' => 'message', fallback => 1;
 our $VERSION = '0.1.0';
 
 my @KIND_NAMES = qw(ok invalid_input no_value no_convergence null_pointer panic unknown_error);
-my @FIELDS = qw(status kind kind_name field reason position
+my @FIELDS     = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
 
 sub new {
@@ -18,19 +18,19 @@ sub new {
 
 sub throw {
     my ( $class, %args ) = @_;
-    die $class->new(%args); ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
+    die $class->new(%args);    ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
 }
 
 for my $name (@FIELDS) {
     my $code = sub { return $_[0]{$name} };
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors
+    no strict 'refs';          ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors
     *{$name} = $code;
 }
 
 sub message {
     my ($self) = @_;
     my $text = $self->{kind_name} // 'error';
-    $text .= ": $self->{field}"  if defined $self->{field} && length $self->{field};
+    $text .= ": $self->{field}"   if defined $self->{field}  && length $self->{field};
     $text .= " ($self->{reason})" if defined $self->{reason} && length $self->{reason};
     return $text;
 }
@@ -40,8 +40,10 @@ sub kind_name_of {
     return $KIND_NAMES[$kind] // 'unknown';
 }
 
-for my $suffix (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)) {
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subclass inheritance
+for my $suffix (
+    qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound))
+{
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subclass inheritance
     @{ __PACKAGE__ . "::${suffix}::ISA" } = (__PACKAGE__);
 }
 
