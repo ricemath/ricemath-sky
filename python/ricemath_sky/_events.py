@@ -44,7 +44,7 @@ def _call(name: str, args: tuple[object, ...]) -> DayEvents:
         *(
             getattr(result, n) if getattr(result, "has_" + n) else None
             for n in ("rise", "transit", "set")
-        )
+        ),
     )
 
 

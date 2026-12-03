@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check positions and events against direct Rust results and C examples."""
 
@@ -5,7 +6,11 @@ import math
 import struct
 from dataclasses import astuple, is_dataclass
 
+import pytest
 import ricemath_sky as sky
+
+
+_CALLBACK_CODE = 1281
 
 
 def test_c_example() -> None:
@@ -22,7 +27,7 @@ def test_c_example() -> None:
             actual.append(f"{prefix}_{name} " + ("none" if value is None else f"{value:.9f}"))
     quarter = sky.next_moon_quarter(tt)
     actual.append(f"next_moon_quarter {quarter.quarter.value} {quarter.jd_tt:.9f}")
-    assert actual == [
+    expected = [
         "sun_position 1.5732137487582 0.409079942063666 1.01624172756435",
         "sun_rise 2460482.654742879",
         "sun_transit 2460483.001340760",
@@ -32,10 +37,13 @@ def test_c_example() -> None:
         "twilight_set none",
         "next_moon_quarter 2 2460483.548077075",
     ]
+    if actual != expected:
+        pytest.fail(f"C example differs: {actual}")
 
 
 @pytest.mark.parametrize(
-    "failure", [KeyError("body failed"), TypeError("wrong type"), SystemExit(4)]
+    "failure",
+    [KeyError("body failed"), TypeError("wrong type"), SystemExit(4)],
 )
 def test_callback_failure(failure: BaseException) -> None:
     """Keep callback exceptions and the positioned native error in their cause."""
@@ -45,18 +53,20 @@ def test_callback_failure(failure: BaseException) -> None:
 
     with pytest.raises(type(failure)) as caught:
         sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, body)
-    assert caught.value is failure
     cause = caught.value.__cause__
-    assert isinstance(cause, sky.InvalidInputError)
-    assert (cause.code, cause.field) == (1281, "body")
+    if caught.value is not failure or not isinstance(cause, sky.InvalidInputError):
+        pytest.fail("Callback exception or cause was lost")
+    if (cause.code, cause.field) != (_CALLBACK_CODE, "body"):
+        pytest.fail("Callback cause has incorrect detail")
 
 
 def test_wrong_body_type() -> None:
     """Reject another return type before ctypes writes the body state."""
     with pytest.raises(TypeError, match="body must return BodyState") as caught:
         sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, lambda _: None)
-    assert isinstance(caught.value.__cause__, sky.InvalidInputError)
-    assert caught.value.__cause__.code == 1281
+    cause = caught.value.__cause__
+    if not isinstance(cause, sky.InvalidInputError) or cause.code != _CALLBACK_CODE:
+        pytest.fail("Wrong return type lost its native cause")
 
 
 @pytest.mark.parametrize(
@@ -71,7 +81,8 @@ def test_invalid_input(name: str, args: tuple[float, ...], field: str) -> None:
     """Report the invalid C argument field for enum and nonfinite inputs."""
     with pytest.raises(sky.InvalidInputError) as caught:
         getattr(sky, name)(*args)
-    assert caught.value.field == field
+    if caught.value.field != field:
+        pytest.fail(f"Incorrect field: {caught.value.field}")
 
 
 # Hex patterns captured from one direct Rust core run, not Python or ctypes.
@@ -124,8 +135,9 @@ def test_rust_bits(row: str) -> None:
         state = sky.BodyState(*args[4:])
         args = [*args[:4], lambda _: state]
     result = getattr(sky, name)(*args)
-    if name == "next_moon_quarter":
-        assert isinstance(result.quarter, sky.Quarter)
+    if name == "next_moon_quarter" and not isinstance(result.quarter, sky.Quarter):
+        pytest.fail("Quarter is not the public enum")
     values = astuple(result) if is_dataclass(result) else (result,)
     actual = ",".join("none" if v is None else struct.pack(">d", float(v)).hex() for v in values)
-    assert actual == expected
+    if actual != expected:
+        pytest.fail(f"Rust bits differ: {row}: {actual}")
