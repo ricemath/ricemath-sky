@@ -15,8 +15,8 @@ TYPES = dict(
     zip("iuqdp", (ct.c_int32, ct.c_uint32, ct.c_uint64, ct.c_double, ct.c_void_p), strict=True),
 )
 _LAYOUTS = """
-error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d field[32]:char
-reason[128]:char;
+error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d field:char32
+reason:char128;
 equatorial right_ascension:d declination:d;
 horizontal azimuth:d altitude:d;
 nutation_values longitude:d obliquity:d;
@@ -31,18 +31,11 @@ moon_quarter quarter:i jd_tt:d;
 body_state right_ascension:d declination:d standard_altitude:d;
 day_events rise:d transit:d set:d has_rise:i has_transit:i has_set:i
 """
+TYPES.update({"char32": ct.c_char * 32, "char128": ct.c_char * 128})
 for _line in _LAYOUTS.split(";"):
-    if _line:
+    if _line.strip():
         _name, *_fields = _line.split()
-        _layout = []
-        for _field in _fields:
-            _key, _kind = _field.split(":")
-            if "[" in _key:
-                _key, _length = _key[:-1].split("[")
-                _type = ct.c_char * int(_length)
-            else:
-                _type = TYPES[_kind]
-            _layout.append((_key, _type))
+        _layout = [(n, TYPES[t]) for n, t in (entry.split(":") for entry in _fields)]
         TYPES[_name] = type("rm_sky_" + _name, (ct.Structure,), {"_fields_": _layout})
 TYPES["b"] = ct.CFUNCTYPE(ct.c_int32, ct.c_void_p, ct.c_double, ct.POINTER(TYPES["body_state"]))
 globals().update({"rm_sky_" + name: value for name, value in TYPES.items() if len(name) > 1})
