@@ -187,4 +187,43 @@ else
   echo "SKIPPED: pytest is not installed; Python package tests"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+step "Perl: perl -c and podchecker (perl/)"
+if have perl; then
+  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+    perl -Iperl/lib -c "$f"
+  done
+  if have podchecker; then
+    for f in $(find perl -type f -name '*.pm' | sort); do
+      podchecker -warnings -warnings "$f"
+    done
+  fi
+fi
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc --severity 3 $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+else
+  echo "SKIPPED: perlcritic is not installed"
+fi
+if grep -rnE '##[[:space:]]*no[[:space:]]+critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; then
+  echo "FAIL: a '## no critic' line has no named policy and ' -- ' reason"; exit 1
+fi
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-sky-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
