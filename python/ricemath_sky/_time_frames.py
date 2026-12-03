@@ -49,10 +49,12 @@ def _bind(name: str, params: tuple[tuple[str, str], ...], output: str) -> Callab
             else result.value
         )
 
-    call.__name__, call.__doc__ = name, f"Call rm_sky_{name}; radians and Julian days."
+    call.__name__ = name
+    vars(call).update(
+        __doc__=f"Call rm_sky_{name}; radians and Julian days.", __signature__=signature
+    )
     call.__annotations__ = {n: _PYTHON[t] for n, t in params}
     call.__annotations__["return"] = signature.return_annotation
-    call.__signature__ = signature
     return call
 
 

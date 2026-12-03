@@ -30,9 +30,9 @@ for _line in _LAYOUTS.split(";"):
     _name, *_fields = _line.split()
     _layout = [(n, TYPES[t]) for n, t in (entry.split(":") for entry in _fields)]
     TYPES[_name] = type("rm_sky_" + _name, (ct.Structure,), {"_fields_": _layout})
-TYPES["b"] = ct.CFUNCTYPE(ct.c_int32, ct.c_void_p, ct.c_double, ct.POINTER(TYPES["body_state"]))
+rm_sky_body_fn = ct.CFUNCTYPE(ct.c_int32, ct.c_void_p, ct.c_double, ct.POINTER(TYPES["body_state"]))
 globals().update({"rm_sky_" + name: value for name, value in TYPES.items() if len(name) > 1})
-rm_sky_body_fn = TYPES["b"]
+TYPES["b"] = rm_sky_body_fn
 # One table of all fallible functions, their named inputs, and outputs.
 FUNCTIONS = """
 calendar_date jd > calendar_date_values;delta_t year > d;tt_from_ut1 jd_ut1 delta_t > d;ut1_from_tt
@@ -69,10 +69,14 @@ def load() -> ct.CDLL:
     for line in FUNCTIONS.split(";"):
         name, *parameters, marker, output = line.split()
         function = getattr(library, "rm_sky_" + name)
-        function.argtypes = [TYPES[t.split(":")[-1] if ":" in t else "d"] for t in parameters]
+        arguments = [TYPES[t.split(":")[-1] if ":" in t else "d"] for t in parameters]
         if marker == ">":
-            function.argtypes += [ct.POINTER(TYPES[output]), ct.POINTER(TYPES["error_detail"])]
-        function.restype = TYPES[output] if marker == "=" else ct.c_int32
+            arguments += [ct.POINTER(TYPES[output]), ct.POINTER(TYPES["error_detail"])]
+        for attribute, value in (
+            ("argtypes", arguments),
+            ("restype", TYPES[output] if marker == "=" else ct.c_int32),
+        ):
+            setattr(function, attribute, value)
     return library
 
 
