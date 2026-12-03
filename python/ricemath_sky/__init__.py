@@ -22,34 +22,6 @@ nutation = vars(_time_frames)["nutation"]
 tt_from_ut1 = vars(_time_frames)["tt_from_ut1"]
 ut1_from_tt = vars(_time_frames)["ut1_from_tt"]
 
-for _module, _names in (
-    (
-        _positions,
-        (
-            *_positions.PUBLIC,
-            "SunPosition",
-            "MoonPosition",
-            "ObserverPosition",
-            "MoonIllumination",
-            "MoonQuarter",
-            "Quarter",
-        ),
-    ),
-    (
-        _events,
-        (
-            "BodyState",
-            "DayEvents",
-            "Twilight",
-            "sun_rise_set",
-            "moon_rise_set",
-            "twilight",
-            "rise_transit_set",
-        ),
-    ),
-):
-    globals().update({name: vars(_module)[name] for name in _names})
-
 __all__ = [
     "BodyState",
     "CalendarDate",
@@ -99,3 +71,6 @@ __all__ = [
     "ut1_from_tt",
 ]
 __version__ = _native.LIB.rm_sky_version().decode()
+
+for _module in (_positions, _events):
+    globals().update({name: vars(_module)[name] for name in __all__ if name in vars(_module)})
