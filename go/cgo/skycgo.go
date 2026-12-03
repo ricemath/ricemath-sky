@@ -82,7 +82,7 @@ func call[T any](r C.call_result) (v T, err error) {
 	case *sky.MoonQuarter:
 		*out = sky.MoonQuarter{Quarter: sky.Quarter(r.moon_quarter.quarter), JdTt: float64(r.moon_quarter.jd_tt)}
 	case *sky.DayEvents:
-		*out = events(r.day_events)
+		*out = sky.DayEvents{Rise: optional(r.day_events.rise, r.day_events.has_rise), Transit: optional(r.day_events.transit, r.day_events.has_transit), Set: optional(r.day_events.set, r.day_events.has_set)}
 	}
 	return v, nil
 }
@@ -93,10 +93,6 @@ func optional(v C.double, present C.int32_t) *float64 {
 	}
 	n := float64(v)
 	return &n
-}
-
-func events(v C.rm_sky_day_events) sky.DayEvents {
-	return sky.DayEvents{Rise: optional(v.rise, v.has_rise), Transit: optional(v.transit, v.has_transit), Set: optional(v.set, v.has_set)}
 }
 
 func bind1[T any](fn C.fn1) func(float64) (T, error) {

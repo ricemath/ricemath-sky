@@ -158,24 +158,23 @@ func benchmarkArgs(b *testing.B, name string) []float64 {
 	return nil
 }
 
-func benchObliquity(b *testing.B, f func(float64) (float64, error)) {
-	a := benchmarkArgs(b, "mean_obliquity")
+func benchmark(b *testing.B, name string, f func([]float64) error) {
+	a := benchmarkArgs(b, name)
 	var err error
 	for b.Loop() {
-		_, err = f(a[0])
+		err = f(a)
 	}
 	require(b, err == nil, err)
 }
-
-func benchEvents(b *testing.B, f func(float64, float64, float64, float64) (sky.DayEvents, error)) {
-	a := benchmarkArgs(b, "sun_rise_set")
-	var err error
-	for b.Loop() {
-		_, err = f(a[0], a[1], a[2], a[3])
-	}
-	require(b, err == nil, err)
+func BenchmarkMeanObliquityGo(b *testing.B) {
+	benchmark(b, "mean_obliquity", func(a []float64) error { _, err := sky.MeanObliquity(a[0]); return err })
 }
-func BenchmarkMeanObliquityGo(b *testing.B)  { benchObliquity(b, sky.MeanObliquity) }
-func BenchmarkMeanObliquityCgo(b *testing.B) { benchObliquity(b, MeanObliquity) }
-func BenchmarkSunRiseSetGo(b *testing.B)     { benchEvents(b, sky.SunRiseSet) }
-func BenchmarkSunRiseSetCgo(b *testing.B)    { benchEvents(b, SunRiseSet) }
+func BenchmarkMeanObliquityCgo(b *testing.B) {
+	benchmark(b, "mean_obliquity", func(a []float64) error { _, err := MeanObliquity(a[0]); return err })
+}
+func BenchmarkSunRiseSetGo(b *testing.B) {
+	benchmark(b, "sun_rise_set", func(a []float64) error { _, err := sky.SunRiseSet(a[0], a[1], a[2], a[3]); return err })
+}
+func BenchmarkSunRiseSetCgo(b *testing.B) {
+	benchmark(b, "sun_rise_set", func(a []float64) error { _, err := SunRiseSet(a[0], a[1], a[2], a[3]); return err })
+}
