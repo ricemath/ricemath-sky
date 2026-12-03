@@ -201,7 +201,7 @@ for my $case (@cases) {
     like( "$error", qr/absent-library.*target.*release/msx, 'both library search places named' );
 }
 {
-    local $ENV{RICEMATH_SKY_LIB};
+    local $ENV{RICEMATH_SKY_LIB} = undef;
     ok( -f Math::RiceMath::Sky::FFI::library_path(), 'repository fallback locates library' );
 }
 my $detail = Math::RiceMath::Sky::FFI::record_class('Detail')->new(
@@ -215,7 +215,7 @@ my $detail = Math::RiceMath::Sky::FFI::record_class('Detail')->new(
     field          => q{},
     reason         => 'iteration'
 );
-my ( $class, %error_fields ) = Math::RiceMath::Sky::_error_of($detail);
+my ( $class, %error_fields ) = Math::RiceMath::Sky::_error_of($detail);    ## no critic (Subroutines::ProtectPrivateSubs) -- exercise future C detail presence bits
 my $numeric_error = $class->new(%error_fields);
 isa_ok( $numeric_error, ['Math::RiceMath::Sky::Error::NoConvergence'] );
 is( [ map { $numeric_error->$_ } qw(expected found index expected_value found_value) ],
@@ -225,7 +225,7 @@ is( [ map { $numeric_error->$_ } qw(expected found index expected_value found_va
 is( $numeric_error->position, undef, 'unpositioned error' );
 for my $kind ( 1 .. 6 ) {
     $detail->code($kind);
-    my ($error_class) = Math::RiceMath::Sky::_error_of($detail);
+    my ($error_class) = Math::RiceMath::Sky::_error_of($detail);    ## no critic (Subroutines::ProtectPrivateSubs) -- exercise future C detail presence bits
     is( $error_class,
         'Math::RiceMath::Sky::Error::'
             . (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError))[ $kind - 1 ],
