@@ -57,8 +57,7 @@ def _bind(name: str, params: tuple[tuple[str, str], ...], output: str) -> Callab
 
 
 for _line in FUNCTIONS.split(";"):
-    if _line.strip():
-        _name, *_inputs, _, _output = _line.split()
-        if _name in PUBLIC:
-            _parameters = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
-            globals()[_name] = _bind(_name, _parameters, _output)
+    _name, *_inputs, _, _output = _line.split()
+    if _name in PUBLIC:
+        _parameters = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
+        globals()[_name] = _bind(_name, _parameters, _output)

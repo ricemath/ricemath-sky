@@ -10,3 +10,4 @@ Workspace and no_std tests, docs, C smoke tests, and documented C examples passe
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable target/cache paths.
 The Python package and strengthened tests pass all ruff rules and pytest; reduced the inherited package to 400 lines before final compacting of the captured-bit table. Cache-local gate rerun is underway without modifying any existing gate step.
 The writable-cache rerun passes Go staticcheck and golangci-lint (zero issues) and is running race tests. Python exports now come from one explicit mapping; annotations and stub signatures remain intact.
+Go race tests and benchmarks passed; cross builds are running. Removed redundant ABI-table blank checks and kept the Python package plus gate additions within the 400-line task limit, excluding this required work record.
