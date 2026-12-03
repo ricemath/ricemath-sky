@@ -212,31 +212,11 @@ field year: must be in -9999 ..= 9999
 
 ## cgo package
 
-The optional package `skycgo`, imported from
-`github.com/ricemath/ricemath-sky-rust/go/cgo`, returns the Rust results through
-its C library. Build the static library from the repository root first:
+The optional package `skycgo` (`github.com/ricemath/ricemath-sky-rust/go/cgo`) returns exact Rust results through the C library. First build the static library from the repository root with `cargo build --release -p ricemath-sky-capi`, then build your application with cgo enabled and a C compiler. The package links `target/release/libricemath_sky_capi.a` with `dl`, `pthread` and `m` on Linux.
 
-```sh
-cargo build --release -p ricemath-sky-capi
-```
+Its 27 numerical functions share `sky` names, signatures, result structs, enums and error types. The package comment lists the 23 pure Go functions without a C ABI. Each call owns its error detail record; use `errors.As` as with `sky`. Event callbacks run synchronously; errors propagate unchanged and panics resume after returning from C. Callback handles are released even on panic paths. With `CGO_ENABLED=0`, only package documentation builds.
 
-Then build your Go application with cgo enabled and a C compiler available.
-The package links `target/release/libricemath_sky_capi.a`; its supplied link flags
-use `dl`, `pthread` and `m` on Linux. Its 27 numerical functions have the names
-and signatures of their `sky` counterparts, including `NewTwilight` and the
-`New` constructors. They use `sky` result structs, enum selectors and error types.
-The package comment lists the 23 functions without a C ABI, which remain in `sky`.
-With `CGO_ENABLED=0`, only the package documentation builds; use `sky` for
-applications and cross builds that need numerical functions without cgo.
-
-Every C call owns its error detail record. Use `errors.As` with
-`*sky.InvalidInputError`, `*sky.NoValueError` or `*sky.NoConvergenceError` as in
-pure Go. Generic event callbacks run synchronously; their errors propagate and
-their panics resume in Go after the C call returns. Callback handles are released
-when the call finishes, including panic paths.
-
-One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`
-on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
 
 | Benchmark | ns/op |
 |---|---:|
@@ -245,10 +225,4 @@ on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
 | BenchmarkSunRiseSetGo | 115850 |
 | BenchmarkSunRiseSetCgo | 108589 |
 
-Each benchmark uses the first successful fixture row for its function. A single
-iteration includes startup noise and does not establish steady-state performance.
-Choose pure Go `sky` by default for portability and a build with only Go tools.
-Choose `skycgo` when exact Rust results justify the native build and call overhead.
-The agreement test checks all 3,484 shared fixture rows against their oracle and
-route X bounds, as well as twice each row's tolerance between packages; 2,553
-value rows had identical bits in this run.
+Each benchmark uses the first successful fixture arguments. A single iteration includes startup noise and does not establish steady-state performance. Choose pure Go `sky` by default for portability and a build with only Go tools; choose `skycgo` when exact Rust results justify native builds and call overhead. Agreement tests check all 3,484 shared fixture rows against oracle and route X bounds and twice each row's tolerance between packages; 2,553 value rows had identical bits in this run.
