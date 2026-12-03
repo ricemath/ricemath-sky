@@ -9,3 +9,4 @@ Record type spelling correction needed after replacing native int aliases; exact
 Callback regression now passes, including false exception identity; scoped record/subclass declarations pass lint. Formatting changed Perl files and generating independent core bits.
 Perl formatting and lint nearly clean; generating exact comparisons via a temporary Rust binary under ignored target/. No reference fixtures changed.
 191 assertions pass, including generated exact Rust bits for two inputs of all 21 functions. Callback identity, error padding, loader fallback and numeric presence bits covered. Starting full gate.
+Full gate progressing through Rust/C checks; focused suite has 191 passing assertions. All source changes stay in the authorized Perl files; worker notes are the required exception.
