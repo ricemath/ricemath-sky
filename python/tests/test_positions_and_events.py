@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check positions and events against direct Rust results and C examples."""
 
 import math
-from dataclasses import astuple
+import struct
+from dataclasses import astuple, is_dataclass
 
 import ricemath_sky as sky
 
@@ -32,3 +32,40 @@ def test_c_example() -> None:
         "twilight_set none",
         "next_moon_quarter 2 2460483.548077075",
     ]
+
+
+@pytest.mark.parametrize("failure", [KeyError("body failed"), TypeError("wrong type"), SystemExit(4)])
+def test_callback_failure(failure: BaseException) -> None:
+    """Keep callback exceptions and the positioned native error in their cause."""
+    def body(_jd_tt: float) -> sky.BodyState:
+        raise failure
+
+    with pytest.raises(type(failure)) as caught:
+        sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, body)
+    assert caught.value is failure
+    cause = caught.value.__cause__
+    assert isinstance(cause, sky.InvalidInputError)
+    assert (cause.code, cause.field) == (1281, "body")
+
+
+def test_wrong_body_type() -> None:
+    """Reject another return type before ctypes writes the body state."""
+    with pytest.raises(TypeError, match="body must return BodyState") as caught:
+        sky.rise_transit_set(2460482.5, 74.0, 0.8, 0.0, lambda _: None)
+    assert isinstance(caught.value.__cause__, sky.InvalidInputError)
+    assert caught.value.__cause__.code == 1281
+
+
+@pytest.mark.parametrize(
+    ("name", "args", "field"),
+    [
+        ("twilight", (2460482.5, 74.0, 0.8, 0.0, 3), "kind"),
+        ("sun_rise_set", (2460482.5, 74.0, math.nan, 0.0), "latitude"),
+        ("geocentric_observer", (math.nan, 0.0), "latitude"),
+    ],
+)
+def test_invalid_input(name: str, args: tuple[float, ...], field: str) -> None:
+    """Report the invalid C argument field for enum and nonfinite inputs."""
+    with pytest.raises(sky.InvalidInputError) as caught:
+        getattr(sky, name)(*args)
+    assert caught.value.field == field
