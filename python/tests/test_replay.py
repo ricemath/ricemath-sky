@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay native fixture rows through the public Python API with equal bits."""
 
@@ -9,6 +10,9 @@ from pathlib import Path
 
 import pytest
 import ricemath_sky as sky
+
+_FIELD_COUNT = 7
+_FUNCTION_COUNT = 27
 
 
 def from_bits(text: str) -> list[float]:
@@ -128,7 +132,7 @@ def load_rows() -> tuple[list[ReplayRow], int]:
             end_counts.append(int(line[4:]))
             continue
         fields = line.split("\t")
-        if len(fields) != 7 or fields[0] != "R" or end_counts:
+        if len(fields) != _FIELD_COUNT or fields[0] != "R" or end_counts:
             pytest.fail(f"Invalid native fixture line: {line}")
         _, name, row_id, arguments, code, results, field = fields
         rows.append(ReplayRow(name, row_id, arguments, int(code), results, field))
@@ -188,7 +192,7 @@ def test_every_function_covered() -> None:
     """Given native output, require all 27 adapters and an exact END row count."""
     rows, count = load_rows()
     seen = {row.name for row in rows}
-    if seen != set(FUNCTIONS) or len(seen) != len(FUNCTIONS) or len(FUNCTIONS) != 27:
+    if seen != set(FUNCTIONS) or len(seen) != len(FUNCTIONS) or len(FUNCTIONS) != _FUNCTION_COUNT:
         pytest.fail(f"Expected all 27 functions; seen={sorted(seen)}, table={sorted(FUNCTIONS)}")
     if len(rows) != count:
         pytest.fail(f"R lines {len(rows)} != END {count}")
