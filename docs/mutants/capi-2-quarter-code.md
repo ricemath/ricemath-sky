@@ -22,3 +22,9 @@ unchanged output bits.
 The existing `detail_text_truncates_at_utf8_boundaries` unit test exercises this
 case; a timeout is the expected mutation result, rather than an equivalent
 mutant. Production code is unchanged.
+
+## Validation
+
+Cargo-mutants 27.1.0 was run before and after the test additions, offline with
+`-p ricemath-sky-capi -f capi/src/lib.rs --no-shuffle -j 2 -o target/mutants-capi-2`;
+two workers honor the repository's CPU limit.
