@@ -1,0 +1,4 @@
+Implement the nine time, Moon and Sun C exports within the named binding files.
+Write failing unit tests first, then preserve core result bits and error details.
+Extend generated header, C smoke tests, fixture replay and API table.
+Run focused C API checks and the declared project gate; leave git writes to the launcher.
