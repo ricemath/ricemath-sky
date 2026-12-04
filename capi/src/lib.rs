@@ -921,36 +921,22 @@ mod tests {
     fn shadow_radii_boundary() {
         let (mut umbra, mut penumbra) = (MARK, MARK);
         let mut detail = dirty_detail();
-        // SAFETY: both outputs and detail are separate writable locals.
+        let invoke = |jd, u, p, d| {
+            // SAFETY: tests pass null or separate aligned writable locals.
+            unsafe { rm_sky_lunar_shadow_radii(jd, u, p, d) }
+        };
         assert_eq!(
-            unsafe {
-                rm_sky_lunar_shadow_radii(JD0, &raw mut umbra, &raw mut penumbra, &raw mut detail)
-            },
+            invoke(JD0, &raw mut umbra, &raw mut penumbra, &raw mut detail),
             0
         );
         let expected = ricemath_sky::phases::lunar_shadow_radii(JD0).unwrap();
-        assert_eq!(
-            (umbra.to_bits(), penumbra.to_bits()),
-            (expected.0.to_bits(), expected.1.to_bits())
-        );
+        let bits = |u: f64, p: f64| (u.to_bits(), p.to_bits());
+        assert_eq!(bits(umbra, penumbra), bits(expected.0, expected.1));
         detail_eq(detail, 0, "", "");
         (umbra, penumbra) = (MARK, MARK);
-        // SAFETY: both outputs and detail are separate writable locals.
-        assert_eq!(
-            unsafe {
-                rm_sky_lunar_shadow_radii(
-                    f64::NAN,
-                    &raw mut umbra,
-                    &raw mut penumbra,
-                    &raw mut detail,
-                )
-            },
-            257
-        );
-        assert_eq!(
-            (umbra.to_bits(), penumbra.to_bits()),
-            (MARK.to_bits(), MARK.to_bits())
-        );
+        let bad = invoke(f64::NAN, &raw mut umbra, &raw mut penumbra, &raw mut detail);
+        assert_eq!(bad, 257);
+        assert_eq!(bits(umbra, penumbra), bits(MARK, MARK));
         assert_eq!(detail.code, 257);
         text_eq(&detail.field, "jd_tt");
         for (u, p, code, field) in [
@@ -958,16 +944,9 @@ mod tests {
             (&raw mut umbra, core::ptr::null_mut(), 772, "penumbra"),
             (core::ptr::null_mut(), core::ptr::null_mut(), 516, "umbra"),
         ] {
-            // SAFETY: null pointers are checked; other pointers are separate writable locals.
-            assert_eq!(
-                unsafe { rm_sky_lunar_shadow_radii(f64::NAN, u, p, &raw mut detail) },
-                code
-            );
+            assert_eq!(invoke(f64::NAN, u, p, &raw mut detail), code);
             detail_eq(detail, code, field, "the pointer is null");
-            assert_eq!(
-                (umbra.to_bits(), penumbra.to_bits()),
-                (MARK.to_bits(), MARK.to_bits())
-            );
+            assert_eq!(bits(umbra, penumbra), bits(MARK, MARK));
         }
     }
     new_case!(
