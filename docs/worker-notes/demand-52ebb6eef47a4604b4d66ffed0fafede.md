@@ -8,3 +8,4 @@ The gate passed formatting, clippy, repository lint, C lint, JavaScript/Python/s
 Workspace test compilation is still running without a reported failure; waiting for the gate rather than changing any additional files.
 Workspace tests and doctests passed, and the validation report matches. The gate is now in the no_std host test stage; no review finding remains in the code.
 No_std test compilation continues without a test failure. Retained source and mutation documentation remain unchanged; only the authorized Perl formatting fix and these required notes differ.
+No_std host tests and doctests passed, as did documentation warnings-as-errors. The gate now checks microcontroller builds and the language bindings before reaching the repaired Perl formatter step.
