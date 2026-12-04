@@ -70,11 +70,11 @@ my @TABLE = (
     [   julian_day => 'rm_sky_julian_day',
         'year:sint32 month:uint32 day', 'double'
     ],
-    [ calendar_date => 'rm_sky_calendar_date', 'jd',                 'CalendarDate' ],
-    [ delta_t       => 'rm_sky_delta_t',       'year',               'double' ],
-    [ tt_from_ut1   => 'rm_sky_tt_from_ut1',   'jd_ut1 delta_t',     'double' ],
-    [ ut1_from_tt   => 'rm_sky_ut1_from_tt',   'jd_tt delta_t',      'double' ],
-    [ day_of_week   => 'rm_sky_day_of_week',   'jd',                 'uint32' ],
+    [ calendar_date => 'rm_sky_calendar_date', 'jd',             'CalendarDate' ],
+    [ delta_t       => 'rm_sky_delta_t',       'year',           'double' ],
+    [ tt_from_ut1   => 'rm_sky_tt_from_ut1',   'jd_ut1 delta_t', 'double' ],
+    [ ut1_from_tt   => 'rm_sky_ut1_from_tt',   'jd_tt delta_t',  'double' ],
+    [ day_of_week   => 'rm_sky_day_of_week',   'jd',             'uint32' ],
     [   day_of_year => 'rm_sky_day_of_year',
         'year:sint32 month:uint32 day:uint32', 'uint32'
     ],
@@ -91,8 +91,8 @@ my @TABLE = (
     [   moon_rise_set => 'rm_sky_moon_rise_set',
         'jd_ut1_start delta_t latitude longitude', 'DayEvents'
     ],
-    [ sun_position     => 'rm_sky_sun_position',     'jd_tt', 'SunPosition' ],
-    [ equation_of_time => 'rm_sky_equation_of_time', 'jd_tt', 'double' ],
+    [ sun_position     => 'rm_sky_sun_position',     'jd_tt',                    'SunPosition' ],
+    [ equation_of_time => 'rm_sky_equation_of_time', 'jd_tt',                    'double' ],
     [ sun_hour_angle   => 'rm_sky_sun_hour_angle',   'jd_ut1 delta_t longitude', 'double' ],
     [   sun_horizontal => 'rm_sky_sun_horizontal',
         'jd_ut1 delta_t latitude longitude', 'Horizontal'
@@ -110,7 +110,7 @@ my @TABLE = (
     [   twilight => 'rm_sky_twilight',
         'jd_ut1_start delta_t latitude longitude kind:sint32', 'DayEvents'
     ],
-    [ next_solar_longitude => 'rm_sky_next_solar_longitude', 'jd_tt longitude', 'double' ],
+    [ next_solar_longitude => 'rm_sky_next_solar_longitude', 'jd_tt longitude',      'double' ],
     [ equinox_solstice     => 'rm_sky_equinox_solstice',     'year:sint32 k:uint32', 'double' ],
 );
 
@@ -183,7 +183,8 @@ sub _make {
     my @in     = map { $_->[1] // 'double' } grep { $_->[0] ne 'body' } @spec;
     my $scalar = exists $SCALAR{$result};
     my $easter = $name eq 'gregorian_easter';
-    my @out_ty = $easter ? ( 'uint32*', 'uint32*' ) : $scalar ? $result . q{*} : 'rec_' . $result . q{*};
+    my @out_ty
+        = $easter ? ( 'uint32*', 'uint32*' ) : $scalar ? $result . q{*} : 'rec_' . $result . q{*};
     my $function;
     return sub {
         croak "$name: expected " . scalar(@names) . ' arguments' if @_ != @names;
@@ -202,11 +203,11 @@ sub _make {
         my $out    = $scalar ? 0 : record_class($result)->new;
         my ( $month, $day ) = ( 0, 0 );
         my @outputs = $easter ? ( \$month, \$day ) : ( $scalar ? \$out : $out );
-        my $code = $function->( @args, @cb, @outputs, $detail );
-        die $saved           if defined $saved;        ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
-        _throw_args($detail) if $code != 0;
+        my $code    = $function->( @args, @cb, @outputs, $detail );
+        die $saved                              if defined $saved;    ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
+        _throw_args($detail)                    if $code != 0;
         return { month => $month, day => $day } if $easter;
-        return $out          if $scalar;
+        return $out                             if $scalar;
         return { map { $_ => $out->$_ } fields_of($result) };
     };
 }

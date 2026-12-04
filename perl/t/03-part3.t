@@ -18,12 +18,13 @@ my $ut  = 2460000.5;
 my %fields = (
     calendar_date    => [qw(year month day)],
     gregorian_easter => [qw(month day)],
-    moon_position    => [qw(longitude latitude distance parallax apparent_longitude right_ascension declination)],
+    moon_position    =>
+        [qw(longitude latitude distance parallax apparent_longitude right_ascension declination)],
     moon_topocentric => [qw(right_ascension declination)],
     moon_horizontal  => [qw(azimuth altitude)],
     moon_rise_set    => [qw(rise transit set has_rise has_transit has_set)],
-    sun_position     => [qw(true_longitude apparent_longitude distance right_ascension declination)],
-    sun_horizontal   => [qw(azimuth altitude)],
+    sun_position   => [qw(true_longitude apparent_longitude distance right_ascension declination)],
+    sun_horizontal => [qw(azimuth altitude)],
     moon_illumination  => [qw(elongation phase_angle illuminated_fraction)],
     next_moon_quarter  => [qw(quarter jd_tt)],
     next_moon_apsis    => [qw(perigee jd_tt distance)],
@@ -36,35 +37,35 @@ my %fields = (
 );
 
 my %inputs = (
-    julian_day           => [ [ 2000, 1, 1.5 ], [ 1858, 11, 17.0 ] ],
-    calendar_date        => [ [$jd], [$ut] ],
-    delta_t              => [ [1990.0], [2024.5] ],
-    tt_from_ut1          => [ [ $jd, 63.8 ], [ $ut, 69.0 ] ],
-    ut1_from_tt          => [ [ $jd, 63.8 ], [ $ut, 69.0 ] ],
-    day_of_week          => [ [$jd], [2440587.5] ],
-    day_of_year          => [ [ 2024, 3, 1 ], [ 2023, 12, 31 ] ],
-    gregorian_easter     => [ [2024], [2025] ],
-    jd_from_unix         => [ [0.0], [86400.0] ],
-    unix_from_jd         => [ [2440587.5], [2440588.5] ],
-    moon_position        => [ [$jd], [$ut] ],
+    julian_day           => [ [ 2000, 1, 1.5 ],                  [ 1858, 11, 17.0 ] ],
+    calendar_date        => [ [$jd],                             [$ut] ],
+    delta_t              => [ [1990.0],                          [2024.5] ],
+    tt_from_ut1          => [ [ $jd, 63.8 ],                     [ $ut, 69.0 ] ],
+    ut1_from_tt          => [ [ $jd, 63.8 ],                     [ $ut, 69.0 ] ],
+    day_of_week          => [ [$jd],                             [2440587.5] ],
+    day_of_year          => [ [ 2024, 3, 1 ],                    [ 2023, 12, 31 ] ],
+    gregorian_easter     => [ [2024],                            [2025] ],
+    jd_from_unix         => [ [0.0],                             [86400.0] ],
+    unix_from_jd         => [ [2440587.5],                       [2440588.5] ],
+    moon_position        => [ [$jd],                             [$ut] ],
     moon_topocentric     => [ [ $ut, 69.0, 0.8985, 0.0, 100.0 ], [ $jd, 64.0, -0.5, 1.0, 0.0 ] ],
     moon_horizontal      => [ [ $ut, 69.0, 0.8985, 0.0, 100.0 ], [ $jd, 64.0, -0.5, 1.0, 0.0 ] ],
-    moon_rise_set        => [ [ $ut, 69.0, 0.8985, 0.0 ], [ $jd, 64.0, -0.5, 1.0 ] ],
-    sun_position         => [ [$jd], [$ut] ],
-    equation_of_time     => [ [$jd], [$ut] ],
-    sun_hour_angle       => [ [ $ut, 69.0, 0.0 ], [ $jd, 64.0, 1.0 ] ],
-    sun_horizontal       => [ [ $ut, 69.0, 0.8985, 0.0 ], [ $jd, 64.0, -0.5, 1.0 ] ],
-    moon_illumination    => [ [$jd], [$ut] ],
-    next_moon_quarter    => [ [$jd], [$ut] ],
-    next_moon_apsis      => [ [$jd], [$ut] ],
-    next_moon_node       => [ [$jd], [$ut] ],
-    lunar_shadow_radii   => [ [$jd], [$ut] ],
-    next_lunar_eclipse   => [ [$jd], [$ut] ],
-    next_solar_eclipse   => [ [$jd], [$ut] ],
-    sun_rise_set         => [ [ $ut, 69.0, 0.8985, 0.0 ], [ $jd, 64.0, -0.5, 1.0 ] ],
-    twilight             => [ [ $ut, 69.0, 0.8985, 0.0, 0 ], [ $jd, 64.0, -0.5, 1.0, 2 ] ],
-    next_solar_longitude => [ [ $jd, 1.0 ], [ $ut, 4.0 ] ],
-    equinox_solstice     => [ [ 2024, 0 ], [ 2025, 3 ] ],
+    moon_rise_set        => [ [ $ut, 69.0, 0.8985, 0.0 ],        [ $jd, 64.0, -0.5, 1.0 ] ],
+    sun_position         => [ [$jd],                             [$ut] ],
+    equation_of_time     => [ [$jd],                             [$ut] ],
+    sun_hour_angle       => [ [ $ut, 69.0, 0.0 ],                [ $jd, 64.0, 1.0 ] ],
+    sun_horizontal       => [ [ $ut, 69.0, 0.8985, 0.0 ],        [ $jd, 64.0, -0.5, 1.0 ] ],
+    moon_illumination    => [ [$jd],                             [$ut] ],
+    next_moon_quarter    => [ [$jd],                             [$ut] ],
+    next_moon_apsis      => [ [$jd],                             [$ut] ],
+    next_moon_node       => [ [$jd],                             [$ut] ],
+    lunar_shadow_radii   => [ [$jd],                             [$ut] ],
+    next_lunar_eclipse   => [ [$jd],                             [$ut] ],
+    next_solar_eclipse   => [ [$jd],                             [$ut] ],
+    sun_rise_set         => [ [ $ut, 69.0, 0.8985, 0.0 ],        [ $jd, 64.0, -0.5, 1.0 ] ],
+    twilight             => [ [ $ut, 69.0, 0.8985, 0.0, 0 ],     [ $jd, 64.0, -0.5, 1.0, 2 ] ],
+    next_solar_longitude => [ [ $jd, 1.0 ],                      [ $ut, 4.0 ] ],
+    equinox_solstice     => [ [ 2024, 0 ],                       [ 2025, 3 ] ],
 );
 
 my @part3 = @Math::RiceMath::Sky::EXPORT_OK[ 21 .. $#Math::RiceMath::Sky::EXPORT_OK ];
@@ -86,26 +87,31 @@ for my $name ( sort keys %inputs ) {
 }
 
 is( Math::RiceMath::Sky::julian_day( 2000, 1, 1.5 ), $jd, 'julian_day of J2000' );
-is( Math::RiceMath::Sky::calendar_date($jd), { year => 2000, month => 1, day => 1.5 }, 'calendar_date of J2000' );
-is( Math::RiceMath::Sky::day_of_week($jd),            6,  'J2000 is a Saturday' );
-is( Math::RiceMath::Sky::day_of_year( 2024, 3, 1 ),   61, 'day of year in a leap year' );
-is( Math::RiceMath::Sky::gregorian_easter(2024), { month => 3, day => 31 }, 'Easter 2024' );
-is( Math::RiceMath::Sky::gregorian_easter(2025), { month => 4, day => 20 }, 'Easter 2025' );
-is( Math::RiceMath::Sky::jd_from_unix(0.0),            2440587.5, 'Unix epoch as a Julian day' );
-is( Math::RiceMath::Sky::unix_from_jd(2440588.5),      86400.0,   'one day after the Unix epoch' );
+is( Math::RiceMath::Sky::calendar_date($jd),
+    { year => 2000, month => 1, day => 1.5 },
+    'calendar_date of J2000'
+);
+is( Math::RiceMath::Sky::day_of_week($jd),          6,  'J2000 is a Saturday' );
+is( Math::RiceMath::Sky::day_of_year( 2024, 3, 1 ), 61, 'day of year in a leap year' );
+is( Math::RiceMath::Sky::gregorian_easter(2024),    { month => 3, day => 31 }, 'Easter 2024' );
+is( Math::RiceMath::Sky::gregorian_easter(2025),    { month => 4, day => 20 }, 'Easter 2025' );
+is( Math::RiceMath::Sky::jd_from_unix(0.0),         2440587.5, 'Unix epoch as a Julian day' );
+is( Math::RiceMath::Sky::unix_from_jd(2440588.5),   86400.0,   'one day after the Unix epoch' );
 is( Math::RiceMath::Sky::ut1_from_tt( Math::RiceMath::Sky::tt_from_ut1( $jd, 64.0 ), 64.0 ),
-    float( $jd, tolerance => 1e-9 ), 'UT1 and TT round trip' );
+    float( $jd, tolerance => 1e-9 ),
+    'UT1 and TT round trip'
+);
 my $moon = Math::RiceMath::Sky::next_moon_quarter($jd);
 ok( $moon->{quarter} >= 0 && $moon->{quarter} <= 3 && $moon->{jd_tt} > $jd, 'quarter after J2000' );
 
 # One error case per module: the class and the fields of the C detail.
 my @errors = (
-    [ time       => 'julian_day',           [ 2000, 13, 1.0 ],               'month', 1 ],
-    [ moon       => 'moon_position',        [$nan],                          'jd_tt', 0 ],
-    [ moon_events => 'moon_rise_set',       [ $nan, 69.0, 0.8985, 0.0 ],     'jd_ut1_start', 0 ],
-    [ sun        => 'sun_position',         [$nan],                          'jd_tt', 0 ],
-    [ phases     => 'next_moon_quarter',    [$nan],                          'jd_tt', 0 ],
-    [ sun_events => 'equinox_solstice',     [ 2024, 4 ],                     'k', 1 ],
+    [ time        => 'julian_day',        [ 2000, 13, 1.0 ],           'month',        1 ],
+    [ moon        => 'moon_position',     [$nan],                      'jd_tt',        0 ],
+    [ moon_events => 'moon_rise_set',     [ $nan, 69.0, 0.8985, 0.0 ], 'jd_ut1_start', 0 ],
+    [ sun         => 'sun_position',      [$nan],                      'jd_tt',        0 ],
+    [ phases      => 'next_moon_quarter', [$nan],                      'jd_tt',        0 ],
+    [ sun_events  => 'equinox_solstice',  [ 2024, 4 ],                 'k',            1 ],
 );
 for my $case (@errors) {
     my ( $module, $name, $args, $field, $position ) = @{$case};

@@ -729,6 +729,13 @@ export! { "Earth shadow radii at the Moon in radians.", rm_sky_lunar_shadow_radi
 export! { "Next lunar eclipse after a TT Julian day.", rm_sky_next_lunar_eclipse, ricemath_sky::phases::next_lunar_eclipse, RmSkyLunarEclipse, jd_tt }
 export! { "Next solar eclipse after a TT Julian day.", rm_sky_next_solar_eclipse, ricemath_sky::phases::next_solar_eclipse, RmSkySolarEclipse, jd_tt }
 export! { "Next TT Julian day at a solar longitude in radians.", rm_sky_next_solar_longitude, ricemath_sky::sun_events::next_solar_longitude, f64, jd_tt, longitude }
+export! { "Julian day UT1 from Julian day TT and delta T (seconds), in days.", rm_sky_ut1_from_tt, ricemath_sky::time::ut1_from_tt, f64, jd_tt, delta_t }
+export! { "Nutation at a Julian day TT, in radians.", rm_sky_nutation, ricemath_sky::frames::nutation, RmSkyNutationValues, jd_tt }
+export! { "Ecliptic to equatorial coordinates, in radians.", rm_sky_ecliptic_to_equatorial, ricemath_sky::frames::ecliptic_to_equatorial, RmSkyEquatorial, longitude, latitude, obliquity }
+export! { "Equatorial to horizontal coordinates, in radians.", rm_sky_equatorial_to_horizontal, ricemath_sky::frames::equatorial_to_horizontal, RmSkyHorizontal, hour_angle, declination, latitude }
+export! { "Greenwich mean sidereal time at a Julian day UT1, in radians.", rm_sky_greenwich_mean_sidereal_time, ricemath_sky::frames::greenwich_mean_sidereal_time, f64, jd_ut1 }
+export! { "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", rm_sky_greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, f64, jd_ut1, jd_tt }
+export! { "Angular separation of two equatorial positions, in radians.", rm_sky_angular_separation, ricemath_sky::frames::angular_separation, f64, ra1, dec1, ra2, dec2 }
 /// Julian day TT of an equinox or solstice (`k` 0 to 3) of a year.
 ///
 /// # Safety
