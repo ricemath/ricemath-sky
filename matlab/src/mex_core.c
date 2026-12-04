@@ -74,7 +74,6 @@ static void validate(const struct binding *binding, int nrhs, const mxArray *prh
         }
     }
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
