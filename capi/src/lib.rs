@@ -851,80 +851,45 @@ mod tests {
         "latitude",
         1284
     );
-    new_case!(
+    macro_rules! phase_case {
+        ($test:ident, $c:ident, $core:ident, $ty:ident, $($field:ident),+) => {
+            new_case!($test, $c, ricemath_sky::phases::$core, (JD0), (f64::NAN),
+                $ty { $($field: MARK),+, ..$ty::from(ricemath_sky::phases::$core(JD0).unwrap()) },
+                $ty::from, |v: $ty| (v, $(v.$field.to_bits()),+), 257, "jd_tt", 516);
+        };
+    }
+    phase_case!(
         next_moon_apsis_boundary,
         rm_sky_next_moon_apsis,
-        ricemath_sky::phases::next_moon_apsis,
-        (JD0),
-        (f64::NAN),
-        RmSkyMoonApsis {
-            perigee: -1,
-            jd_tt: MARK,
-            distance: MARK
-        },
-        RmSkyMoonApsis::from,
-        |v: RmSkyMoonApsis| (v.perigee, v.jd_tt.to_bits(), v.distance.to_bits()),
-        257,
-        "jd_tt",
-        516
+        next_moon_apsis,
+        RmSkyMoonApsis,
+        jd_tt,
+        distance
     );
-    new_case!(
+    phase_case!(
         next_moon_node_boundary,
         rm_sky_next_moon_node,
-        ricemath_sky::phases::next_moon_node,
-        (JD0),
-        (f64::NAN),
-        RmSkyMoonNode {
-            ascending: -1,
-            jd_tt: MARK
-        },
-        RmSkyMoonNode::from,
-        |v: RmSkyMoonNode| (v.ascending, v.jd_tt.to_bits()),
-        257,
-        "jd_tt",
-        516
+        next_moon_node,
+        RmSkyMoonNode,
+        jd_tt
     );
-    new_case!(
+    phase_case!(
         next_lunar_eclipse_boundary,
         rm_sky_next_lunar_eclipse,
-        ricemath_sky::phases::next_lunar_eclipse,
-        (JD0),
-        (f64::NAN),
-        RmSkyLunarEclipse {
-            kind: -1,
-            jd_tt: MARK,
-            separation: MARK,
-            umbral_magnitude: MARK,
-            penumbral_magnitude: MARK
-        },
-        RmSkyLunarEclipse::from,
-        |v: RmSkyLunarEclipse| (
-            v.kind,
-            v.jd_tt.to_bits(),
-            v.separation.to_bits(),
-            v.umbral_magnitude.to_bits(),
-            v.penumbral_magnitude.to_bits()
-        ),
-        257,
-        "jd_tt",
-        516
+        next_lunar_eclipse,
+        RmSkyLunarEclipse,
+        jd_tt,
+        separation,
+        umbral_magnitude,
+        penumbral_magnitude
     );
-    new_case!(
+    phase_case!(
         next_solar_eclipse_boundary,
         rm_sky_next_solar_eclipse,
-        ricemath_sky::phases::next_solar_eclipse,
-        (JD0),
-        (f64::NAN),
-        RmSkySolarEclipse {
-            kind: -1,
-            jd_tt: MARK,
-            axis_distance: MARK
-        },
-        RmSkySolarEclipse::from,
-        |v: RmSkySolarEclipse| (v.kind, v.jd_tt.to_bits(), v.axis_distance.to_bits()),
-        257,
-        "jd_tt",
-        516
+        next_solar_eclipse,
+        RmSkySolarEclipse,
+        jd_tt,
+        axis_distance
     );
     new_case!(
         next_solar_longitude_boundary,
