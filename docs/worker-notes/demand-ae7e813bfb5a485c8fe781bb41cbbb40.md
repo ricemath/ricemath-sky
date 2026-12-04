@@ -12,3 +12,4 @@ Workspace tests and validation report passed; gate is compiling no_std host test
 Host no_std tests, documentation, microcontroller core build, generated header and C99 smoke (391 checks) passed. Gate is building the microcontroller C archive and remaining bindings.
 Microcontroller C archive and static/shared examples passed; WebAssembly replay passed 3,484 rows. Go build/vet and formatter checks passed; remaining gate stages continue.
 Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning with XDG_CACHE_HOME in /tmp; all code checks reached so far passed.
+- 2026-12-04T05:50:02Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: capi/include/ricemath_sky.h, capi/src/lib.rs, capi/tests/replay.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-ae7e813bfb5a485c8fe781bb41cbbb40.md.
