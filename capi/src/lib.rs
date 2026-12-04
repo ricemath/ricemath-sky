@@ -525,6 +525,73 @@ pub unsafe extern "C" fn rm_sky_julian_day(
     finish(result, detail)
 }
 
+/// Ordinal day of a Gregorian date, 1 through 366.
+///
+/// # Safety
+/// `out` is null or aligned and writable. `detail` is null or a separate writable struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_day_of_year(
+    year: i32,
+    month: u32,
+    day: u32,
+    out: *mut u32,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies a null or aligned, writable output.
+    let result = unsafe {
+        call(out, &["year", "month", "day"], || {
+            ricemath_sky::time::day_of_year(year, month, day)
+        })
+    };
+    finish(result, detail)
+}
+
+/// Gregorian Easter month and day for years 1583 through 9999.
+///
+/// # Safety
+/// Outputs are null or aligned and writable, and do not overlap each other or `detail`.
+/// `detail` is null or a separate writable struct for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_gregorian_easter(
+    year: i32,
+    month: *mut u32,
+    day: *mut u32,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    let missing = if month.is_null() {
+        Some((516, "month"))
+    } else if day.is_null() {
+        Some((772, "day"))
+    } else {
+        None
+    };
+    let result = if let Some((code, field)) = missing {
+        Err(Fault {
+            code,
+            field,
+            reason: "the pointer is null",
+        })
+    } else {
+        let compute = || {
+            let (m, d) = ricemath_sky::time::gregorian_easter(year)?;
+            // SAFETY: day is separate, aligned, writable and has been checked for null.
+            unsafe { day.write(d) };
+            Ok(m)
+        };
+        // SAFETY: month is aligned and writable by contract and has been checked for null.
+        unsafe { call(month, &["year"], compute) }
+    };
+    finish(result, detail)
+}
+
+export! { "Weekday of a Julian day, Sunday = 0 through Saturday = 6.", rm_sky_day_of_week, ricemath_sky::time::day_of_week, u32, jd }
+export! { "Julian day from Unix seconds, excluding leap seconds.", rm_sky_jd_from_unix, ricemath_sky::time::jd_from_unix, f64, seconds }
+export! { "Unix seconds from a Julian day, excluding leap seconds.", rm_sky_unix_from_jd, ricemath_sky::time::unix_from_jd, f64, jd }
+export! { "Topocentric Moon equatorial coordinates, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_topocentric, ricemath_sky::moon::moon_topocentric, RmSkyEquatorial, jd_ut1, delta_t, latitude, longitude, height_m }
+export! { "Topocentric Moon azimuth and altitude without refraction, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_horizontal, ricemath_sky::moon::moon_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude, height_m }
+export! { "Equation of time at a TT Julian day, radians (apparent minus mean solar time).", rm_sky_equation_of_time, ricemath_sky::sun::equation_of_time, f64, jd_tt }
+export! { "Sun hour angle westward in [0, 2 pi), radians; UT1 days, delta T seconds, east longitude radians.", rm_sky_sun_hour_angle, ricemath_sky::sun::sun_hour_angle, f64, jd_ut1, delta_t, longitude }
+
 /// The error kind of a code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sky_error_kind(code: i32) -> i32 {
@@ -612,6 +679,173 @@ mod tests {
         ($f:ident($($a:expr),*) => $core:path) => {
             same(go!(MARK, $f($($a),*)), $core($($a),*).unwrap())
         };
+    }
+
+    // Given valid/invalid inputs, when exported, then bits, details and pointers agree.
+    macro_rules! new_case {
+        ($test:ident, $f:ident, $core:path, ($($a:expr),*), ($($bad:expr),*),
+         $marker:expr, $convert:expr, $bits:expr, $code:expr, $field:literal, $null:expr) => {
+            #[test]
+            fn $test() {
+                let mut out = $marker;
+                let mut detail = dirty_detail();
+                // SAFETY: output and detail are separate writable locals.
+                assert_eq!(unsafe { $f($($a,)* &raw mut out, &raw mut detail) }, 0);
+                let expected = ($convert)($core($($a),*).unwrap());
+                assert_eq!(($bits)(out), ($bits)(expected));
+                detail_eq(detail, 0, "", "");
+                out = $marker;
+                // SAFETY: output and detail are separate writable locals.
+                let code = unsafe { $f($($bad,)* &raw mut out, &raw mut detail) };
+                assert_eq!(code, $code);
+                assert_eq!(($bits)(out), ($bits)($marker));
+                assert_eq!(detail.code, code);
+                text_eq(&detail.field, $field);
+                // SAFETY: null output is accepted and checked before invalid inputs.
+                let code = unsafe { $f($($bad,)* core::ptr::null_mut(), &raw mut detail) };
+                assert_eq!(code, $null);
+                detail_eq(detail, $null, "out", "the pointer is null");
+            }
+        };
+    }
+    new_case!(
+        weekday_boundary,
+        rm_sky_day_of_week,
+        time::day_of_week,
+        (2_440_587.5),
+        (f64::NAN),
+        123_u32,
+        core::convert::identity,
+        core::convert::identity::<u32>,
+        257,
+        "jd",
+        516
+    );
+    new_case!(
+        ordinal_boundary,
+        rm_sky_day_of_year,
+        time::day_of_year,
+        (2000, 12, 31),
+        (2000, 13, 31),
+        123_u32,
+        core::convert::identity,
+        core::convert::identity::<u32>,
+        513,
+        "month",
+        1028
+    );
+    new_case!(
+        unix_to_jd_boundary,
+        rm_sky_jd_from_unix,
+        time::jd_from_unix,
+        (0.0),
+        (f64::INFINITY),
+        MARK,
+        core::convert::identity,
+        f64::to_bits,
+        257,
+        "seconds",
+        516
+    );
+    new_case!(
+        jd_to_unix_boundary,
+        rm_sky_unix_from_jd,
+        time::unix_from_jd,
+        (2_440_587.5),
+        (f64::NAN),
+        MARK,
+        core::convert::identity,
+        f64::to_bits,
+        257,
+        "jd",
+        516
+    );
+    new_case!(
+        equation_boundary,
+        rm_sky_equation_of_time,
+        ricemath_sky::sun::equation_of_time,
+        (JD0),
+        (f64::NAN),
+        MARK,
+        core::convert::identity,
+        f64::to_bits,
+        257,
+        "jd_tt",
+        516
+    );
+    new_case!(
+        hour_angle_boundary,
+        rm_sky_sun_hour_angle,
+        ricemath_sky::sun::sun_hour_angle,
+        (JD0, 64.0, 0.0),
+        (JD0, 64.0, f64::NAN),
+        MARK,
+        core::convert::identity,
+        f64::to_bits,
+        769,
+        "longitude",
+        1028
+    );
+    new_case!(
+        moon_topocentric_boundary,
+        rm_sky_moon_topocentric,
+        ricemath_sky::moon::moon_topocentric,
+        (JD0, 64.0, 0.5, 0.0, 0.0),
+        (JD0, 64.0, 0.5, 0.0, f64::NAN),
+        RmSkyEquatorial {
+            right_ascension: MARK,
+            declination: MARK
+        },
+        RmSkyEquatorial::from,
+        |v: RmSkyEquatorial| (v.right_ascension.to_bits(), v.declination.to_bits()),
+        1281,
+        "height_m",
+        1540
+    );
+    new_case!(
+        moon_horizontal_boundary,
+        rm_sky_moon_horizontal,
+        ricemath_sky::moon::moon_horizontal,
+        (JD0, 64.0, 0.5, 0.0, 0.0),
+        (JD0, 64.0, 0.5, f64::NAN, 0.0),
+        RmSkyHorizontal {
+            azimuth: MARK,
+            altitude: MARK
+        },
+        RmSkyHorizontal::from,
+        |v: RmSkyHorizontal| (v.azimuth.to_bits(), v.altitude.to_bits()),
+        1025,
+        "longitude",
+        1540
+    );
+
+    #[test]
+    fn easter_boundary() {
+        let (mut month, mut day) = (123, 456);
+        let mut detail = dirty_detail();
+        // SAFETY: all pointers refer to separate writable locals.
+        let code =
+            unsafe { rm_sky_gregorian_easter(2024, &raw mut month, &raw mut day, &raw mut detail) };
+        assert_eq!(code, 0);
+        assert_eq!((month, day), time::gregorian_easter(2024).unwrap());
+        detail_eq(detail, 0, "", "");
+        // SAFETY: all pointers refer to separate writable locals.
+        let code =
+            unsafe { rm_sky_gregorian_easter(1582, &raw mut month, &raw mut day, &raw mut detail) };
+        assert_eq!(code, 257);
+        assert_eq!((month, day), (3, 31));
+        detail_eq(detail, 257, "year", "must be in 1583 ..= 9999");
+        for (m, d, code, field) in [
+            (core::ptr::null_mut(), &raw mut day, 516, "month"),
+            (&raw mut month, core::ptr::null_mut(), 772, "day"),
+            (core::ptr::null_mut(), core::ptr::null_mut(), 516, "month"),
+        ] {
+            // SAFETY: pointers are null or refer to separate writable locals.
+            let got = unsafe { rm_sky_gregorian_easter(1582, m, d, &raw mut detail) };
+            assert_eq!(got, code);
+            detail_eq(detail, code, field, "the pointer is null");
+            assert_eq!((month, day), (3, 31));
+        }
     }
 
     #[test]

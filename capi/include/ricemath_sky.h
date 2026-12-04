@@ -89,6 +89,18 @@ int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, do
 int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
 /* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_day_of_year(int32_t year, uint32_t month, uint32_t day, uint32_t *out, rm_sky_error_detail *detail);
+int32_t rm_sky_gregorian_easter(int32_t year, uint32_t *month, uint32_t *day, rm_sky_error_detail *detail);
+int32_t rm_sky_day_of_week(double jd, uint32_t *out, rm_sky_error_detail *detail);
+int32_t rm_sky_jd_from_unix(double seconds, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_unix_from_jd(double jd, double *out, rm_sky_error_detail *detail);
+/* moon: radians, km; TT Julian days. */
+int32_t rm_sky_moon_topocentric(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+int32_t rm_sky_moon_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_horizontal *out, rm_sky_error_detail *detail);
+/* sun: radians, au; TT Julian days. */
+int32_t rm_sky_equation_of_time(double jd_tt, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_sun_hour_angle(double jd_ut1, double delta_t, double longitude, double *out, rm_sky_error_detail *detail);
+/* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_error_kind(int32_t code);
 const char *rm_sky_error_kind_name(int32_t code);
 const char *rm_sky_version(void);
