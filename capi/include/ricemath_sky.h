@@ -121,6 +121,15 @@ int32_t rm_sky_next_solar_eclipse(double jd_tt, rm_sky_solar_eclipse *out, rm_sk
 /* events: radians, delta T seconds; UT1 days. */
 int32_t rm_sky_next_solar_longitude(double jd_tt, double longitude, double *out, rm_sky_error_detail *detail);
 /* time: Julian days, delta T seconds, calendar. */
+int32_t rm_sky_ut1_from_tt(double jd_tt, double delta_t, double *out, rm_sky_error_detail *detail);
+/* frames: radians; TT/UT1 Julian days. */
+int32_t rm_sky_nutation(double jd_tt, rm_sky_nutation_values *out, rm_sky_error_detail *detail);
+int32_t rm_sky_ecliptic_to_equatorial(double longitude, double latitude, double obliquity, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+int32_t rm_sky_equatorial_to_horizontal(double hour_angle, double declination, double latitude, rm_sky_horizontal *out, rm_sky_error_detail *detail);
+int32_t rm_sky_greenwich_mean_sidereal_time(double jd_ut1, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_greenwich_apparent_sidereal_time(double jd_ut1, double jd_tt, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_angular_separation(double ra1, double dec1, double ra2, double dec2, double *out, rm_sky_error_detail *detail);
+/* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_equinox_solstice(int32_t year, uint32_t k, double *out, rm_sky_error_detail *detail);
 #ifdef __cplusplus
 }
