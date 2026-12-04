@@ -47,6 +47,21 @@ mod tests {
             vec![("-", self.to_bits())]
         }
     }
+    impl Fields for u32 {
+        fn fields(&self) -> Vec<(&'static str, u64)> {
+            vec![("-", u64::from(*self))]
+        }
+    }
+    impl Fields for (u32, u32) {
+        fn fields(&self) -> Vec<(&'static str, u64)> {
+            vec![("-", (u64::from(self.0) << 32) | u64::from(self.1))]
+        }
+    }
+    impl Marker for (u32, u32) {
+        fn marker() -> Self {
+            (1234, 5678)
+        }
+    }
     impl Marker for f64 {
         fn marker() -> Self {
             f64::from_bits(0x7ff8_1234_5678_9abc)
@@ -246,7 +261,7 @@ mod tests {
                     .position(|input| *input == name)
                     .and_then(|k| i32::try_from(k).ok())
                     .map(|k| 1 + 256 * (k + 1));
-                if expected != Some(code) {
+                if expected.unwrap_or(RM_SKY_INVALID_INPUT) != code {
                     differences.push("fixture input position");
                 }
             }
@@ -255,6 +270,18 @@ mod tests {
     }
 
     fn replay_row(row: &Row<'_>) -> (Vec<&'static str>, (usize, usize)) {
+        if row.function == "gregorian_easter" {
+            let year = argument(row.args.first().unwrap());
+            let differences = row.check::<(u32, u32), _>(
+                &["year"],
+                time::gregorian_easter(year),
+                |out, detail| {
+                    // SAFETY: tuple fields and detail are separate aligned writable locals.
+                    unsafe { rm_sky_gregorian_easter(year, &raw mut out.0, &raw mut out.1, detail) }
+                },
+            );
+            return (differences, (0, 0));
+        }
         // The table binds argument names once for core, C, and error positions.
         macro_rules! replay {
             ($($module:ident :: $function:ident, $c:ident, $out:ty, ($($arg:ident: $ty:ty),*), $rows:literal, $errors:literal;)+) => {{
@@ -275,6 +302,14 @@ mod tests {
             }};
         }
         replay! {
+            time::day_of_week, rm_sky_day_of_week, u32, (jd: f64), 0, 0;
+            time::day_of_year, rm_sky_day_of_year, u32, (year: i32, month: u32, day: u32), 0, 0;
+            time::jd_from_unix, rm_sky_jd_from_unix, f64, (seconds: f64), 0, 0;
+            time::unix_from_jd, rm_sky_unix_from_jd, f64, (jd: f64), 0, 0;
+            moon::moon_topocentric, rm_sky_moon_topocentric, RmSkyEquatorial, (jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64), 0, 0;
+            moon::moon_horizontal, rm_sky_moon_horizontal, RmSkyHorizontal, (jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64), 0, 0;
+            sun::equation_of_time, rm_sky_equation_of_time, f64, (jd_tt: f64), 0, 0;
+            sun::sun_hour_angle, rm_sky_sun_hour_angle, f64, (jd_ut1: f64, delta_t: f64, longitude: f64), 0, 0;
             time::julian_day, rm_sky_julian_day, f64, (year: i32, month: u32, day: f64), 68, 10;
             time::calendar_date, rm_sky_calendar_date, RmSkyCalendarDateValues, (jd: f64), 303, 12;
             time::delta_t, rm_sky_delta_t, f64, (year: f64), 32, 4;
@@ -373,6 +408,61 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
+    }
+
+    #[test]
+    fn replay_calendar_moon_and_sun_exports() {
+        let mut counts = std::collections::BTreeMap::new();
+        let mut skipped = 0;
+        for (data, kind) in [
+            (include_str!("../../tests/data/calendar.tsv"), 0),
+            (include_str!("../../tests/data/moon_local.tsv"), 1),
+            (include_str!("../../tests/data/sun_local.tsv"), 2),
+        ] {
+            for line in data
+                .lines()
+                .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+            {
+                let c: Vec<_> = line.split('\t').collect();
+                let function = *c.first().unwrap();
+                if !matches!(
+                    function,
+                    "day_of_week"
+                        | "day_of_year"
+                        | "gregorian_easter"
+                        | "jd_from_unix"
+                        | "unix_from_jd"
+                        | "moon_topocentric"
+                        | "moon_horizontal"
+                        | "equation_of_time"
+                        | "sun_hour_angle"
+                ) {
+                    skipped += 1;
+                    continue;
+                }
+                let (variant, args, error) = match kind {
+                    0 => ("-", c.get(1..4).unwrap(), *c.get(4).unwrap()),
+                    1 => (*c.get(1).unwrap(), c.get(2..7).unwrap(), *c.get(7).unwrap()),
+                    _ => ("-", c.get(2..9).unwrap(), *c.get(9).unwrap()),
+                };
+                let error = if error != "-" && !error.starts_with("InvalidInput:") {
+                    format!("InvalidInput:{error}")
+                } else {
+                    error.to_owned()
+                };
+                let row = Row {
+                    function,
+                    variant,
+                    args: args.iter().copied().filter(|v| *v != "-").collect(),
+                    error: &error,
+                };
+                let (differences, _) = replay_row(&row);
+                assert!(differences.is_empty(), "{line}: {differences:?}");
+                *counts.entry(function).or_insert(0_usize) += 1;
+            }
+        }
+        assert_eq!(counts.len(), 9);
+        println!("new exports: {counts:?}; {skipped} rows without these exports skipped");
     }
 
     macro_rules! event_fields {

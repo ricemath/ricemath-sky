@@ -82,7 +82,7 @@ crossings within an hour can be missed.
 | Twilight | `RM_SKY_TWILIGHT_NAUTICAL` | 1 | Sun at -12 degrees |
 | Twilight | `RM_SKY_TWILIGHT_ASTRONOMICAL` | 2 | Sun at -18 degrees |
 
-## The 27 functions
+## The 42 functions
 
 All names in this table have prefix `rm_sky_`. Arguments list inputs only;
 append a pointer to the result as `out` and an optional error detail pointer.
@@ -97,6 +97,15 @@ Result struct fields use the units in the preceding table.
 | time | `delta_t` | `year` (decimal years) | double, seconds |
 | time | `tt_from_ut1` | `jd_ut1`, `delta_t` | double, TT days |
 | time | `ut1_from_tt` | `jd_tt`, `delta_t` | double, UT1 days |
+| time | `day_of_week` | `jd` (Julian days) | uint32, Sunday = 0 through Saturday = 6 |
+| time | `day_of_year` | `year` (int32), `month`, `day` (uint32) | uint32, ordinal day 1 through 366 |
+| time | `gregorian_easter` | `year` (int32, 1583 through 9999) | separate uint32 `month` and `day` pointers |
+| time | `jd_from_unix` | `seconds` (Unix, excluding leap seconds) | double, Julian days |
+| time | `unix_from_jd` | `jd` (Unix calendar scale) | double, Unix seconds |
+| moon | `moon_topocentric` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` (m) | `rm_sky_equatorial`, rad |
+| moon | `moon_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` (m) | `rm_sky_horizontal`, rad, no refraction |
+| sun | `equation_of_time` | `jd_tt` | double, rad, apparent minus mean solar time |
+| sun | `sun_hour_angle` | `jd_ut1`, `delta_t`, `longitude` | double, rad westward in [0, 2 pi) |
 | frames | `mean_obliquity` | `jd_tt` | double, rad |
 | frames | `nutation` | `jd_tt` | `rm_sky_nutation_values` |
 | frames | `ecliptic_to_equatorial` | `longitude`, `latitude`, `obliquity` | `rm_sky_equatorial` |
