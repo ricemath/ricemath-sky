@@ -15,7 +15,7 @@ function out = ricemath_sky_call(name, varargin)
         end
     end
     for index = 1:numel(varargin)
-        varargin{index} = bsxfun(@(value, ~) value, varargin{index}, shape);
+        varargin{index} = bsxfun(@times, varargin{index}, ones(size(shape)));
     end
     out = ricemath_sky_mex(name, varargin{:});
 end
