@@ -137,7 +137,6 @@ static void events(void) {
     CHECK(rm_sky_rise_transit_set(2460000.5, 69.0, 1.0, 0.0, failing_body, NULL, &ev, NULL) == 1281);
     CHECK(rm_sky_twilight(2460000.5, 69.0, 0.8985, 0.0, 3, &ev, NULL) == 1281);
 }
-<<<<<<< HEAD
 static void part3(void) {
     uint32_t u = 99; double d = 0.0; rm_sky_month_day md = {0, 0}; rm_sky_equatorial eq = {0.0, 0.0};
     rm_sky_horizontal hz = {0.0, 0.0}; rm_sky_shadow_radii sh = {0.0, 0.0}; rm_sky_moon_apsis ap = {0, 0.0, 0.0};
@@ -145,7 +144,7 @@ static void part3(void) {
     rm_sky_solar_eclipse se = {0, 0.0, 0.0};
     CHECK(rm_sky_day_of_week(2451545.0, &u, NULL) == 0 && u == 6);
     CHECK(rm_sky_day_of_year(2024, 3, 1, &u, NULL) == 0 && u == 61);
-    CHECK(rm_sky_gregorian_easter(2024, &md, NULL) == 0 && md.month == 3 && md.day == 31);
+    CHECK(rm_sky_gregorian_easter(2024, &md.month, &md.day, NULL) == 0 && md.month == 3 && md.day == 31);
     CHECK(rm_sky_jd_from_unix(0.0, &d, NULL) == 0 && d == 2440587.5);
     CHECK(rm_sky_unix_from_jd(2440587.5, &d, NULL) == 0 && d == 0.0);
     CHECK(rm_sky_moon_topocentric(2460000.5, 69.0, 0.8985, 0.0, 100.0, &eq, NULL) == 0 && isfinite(eq.declination));
@@ -161,7 +160,7 @@ static void part3(void) {
     CHECK(rm_sky_next_solar_longitude(2451545.0, 1.0, &d, NULL) == 0 && d > 2451545.0);
     CHECK(rm_sky_equinox_solstice(2024, 0, &d, NULL) == 0 && isfinite(d));
     CHECK(rm_sky_equinox_solstice(2024, 4, &d, NULL) == 513);
-=======
+}
 static void added_time_moon_sun(void) {
     uint32_t n = 0; uint32_t month = 0; uint32_t day = 0;
     double v = NAN; rm_sky_equatorial eq = {0}; rm_sky_horizontal hz = {0};
@@ -185,7 +184,6 @@ static void added_time_moon_sun(void) {
     CHECK(rm_sky_moon_horizontal(2451545.0, 64.0, 0.5, 0.0, 0.0, &hz, NULL) == 0);
     CHECK(hz.azimuth == 0x1.0ffbe8e4d1adap+2 && hz.altitude == 0x1.7075b93b38664p-2);
     CHECK(rm_sky_moon_horizontal(2451545.0, 64.0, 0.5, 0.0, NAN, &hz, NULL) == 1281);
->>>>>>> 17d282fdbf101968e6522bb246e1970fca8e399d
 }
 int main(void) {
     added_time_moon_sun();
