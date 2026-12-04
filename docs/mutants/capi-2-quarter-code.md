@@ -28,3 +28,6 @@ mutant. Production code is unchanged.
 Cargo-mutants 27.1.0 was run before and after the test additions, offline with
 `-p ricemath-sky-capi -f capi/src/lib.rs --no-shuffle -j 2 -o target/mutants-capi-2`;
 two workers honor the repository's CPU limit.
+Both runs tested 57 mutants: 50 caught, 5 unviable, the single equivalent
+`quarter_code` survivor above, and the single `copy_text` timeout above.
+Both new integration tests pass together in 0.02 seconds.
