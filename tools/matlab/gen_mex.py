@@ -114,8 +114,10 @@ def main() -> int:
             continue
         changed = True
         if args.check:
-            print("".join(difflib.unified_diff(actual.splitlines(True), expected.splitlines(True),
-                                             fromfile=str(path), tofile=f"generated/{path}")), end="")
+            diff = difflib.unified_diff(actual.splitlines(keepends=True),
+                                        expected.splitlines(keepends=True),
+                                        fromfile=str(path), tofile=f"generated/{path}")
+            print("".join(diff), end="")
         elif path in files:
             (DEST / path).parent.mkdir(parents=True, exist_ok=True)
             (DEST / path).write_text(expected)
