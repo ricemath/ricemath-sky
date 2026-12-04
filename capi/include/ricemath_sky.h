@@ -36,12 +36,6 @@ extern "C" {
 #define RM_SKY_TWILIGHT_CIVIL 0
 #define RM_SKY_TWILIGHT_NAUTICAL 1
 #define RM_SKY_TWILIGHT_ASTRONOMICAL 2
-#define RM_SKY_LUNAR_ECLIPSE_PENUMBRAL 0
-#define RM_SKY_LUNAR_ECLIPSE_PARTIAL 1
-#define RM_SKY_LUNAR_ECLIPSE_TOTAL 2
-#define RM_SKY_SOLAR_ECLIPSE_PARTIAL 0
-#define RM_SKY_SOLAR_ECLIPSE_ANNULAR 1
-#define RM_SKY_SOLAR_ECLIPSE_TOTAL 2
 typedef struct rm_sky_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_sky_error_detail;
 typedef struct rm_sky_equatorial { double right_ascension; double declination; } rm_sky_equatorial;
 typedef struct rm_sky_horizontal { double azimuth; double altitude; } rm_sky_horizontal;
@@ -58,7 +52,6 @@ typedef struct rm_sky_ecliptic { double longitude; double latitude; } rm_sky_ecl
 typedef struct rm_sky_hour_angle_declination { double hour_angle; double declination; } rm_sky_hour_angle_declination;
 typedef struct rm_sky_galactic { double longitude; double latitude; } rm_sky_galactic;
 typedef int32_t (*rm_sky_body_fn)(void *ctx, double jd_tt, rm_sky_body_state *out);
-typedef struct rm_sky_month_day { uint32_t month; uint32_t day; } rm_sky_month_day;
 typedef struct rm_sky_shadow_radii { double umbra; double penumbra; } rm_sky_shadow_radii;
 typedef struct rm_sky_moon_apsis { int32_t perigee; double jd_tt; double distance; } rm_sky_moon_apsis;
 typedef struct rm_sky_moon_node { int32_t ascending; double jd_tt; } rm_sky_moon_node;
@@ -68,8 +61,15 @@ typedef struct rm_sky_solar_eclipse { int32_t kind; double jd_tt; double axis_di
 int32_t rm_sky_calendar_date(double jd, rm_sky_calendar_date_values *out, rm_sky_error_detail *detail);
 int32_t rm_sky_delta_t(double year, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_tt_from_ut1(double jd_ut1, double delta_t, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_ut1_from_tt(double jd_tt, double delta_t, double *out, rm_sky_error_detail *detail);
 /* frames: radians; TT/UT1 Julian days. */
 int32_t rm_sky_mean_obliquity(double jd_tt, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_nutation(double jd_tt, rm_sky_nutation_values *out, rm_sky_error_detail *detail);
+int32_t rm_sky_ecliptic_to_equatorial(double longitude, double latitude, double obliquity, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+int32_t rm_sky_equatorial_to_horizontal(double hour_angle, double declination, double latitude, rm_sky_horizontal *out, rm_sky_error_detail *detail);
+int32_t rm_sky_greenwich_mean_sidereal_time(double jd_ut1, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_greenwich_apparent_sidereal_time(double jd_ut1, double jd_tt, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_angular_separation(double ra1, double dec1, double ra2, double dec2, double *out, rm_sky_error_detail *detail);
 /* sun: radians, au; TT Julian days. */
 int32_t rm_sky_sun_position(double jd_tt, rm_sky_sun_position_values *out, rm_sky_error_detail *detail);
 /* moon: radians, km; TT Julian days. */
@@ -120,15 +120,6 @@ int32_t rm_sky_next_lunar_eclipse(double jd_tt, rm_sky_lunar_eclipse *out, rm_sk
 int32_t rm_sky_next_solar_eclipse(double jd_tt, rm_sky_solar_eclipse *out, rm_sky_error_detail *detail);
 /* events: radians, delta T seconds; UT1 days. */
 int32_t rm_sky_next_solar_longitude(double jd_tt, double longitude, double *out, rm_sky_error_detail *detail);
-/* time: Julian days, delta T seconds, calendar. */
-int32_t rm_sky_ut1_from_tt(double jd_tt, double delta_t, double *out, rm_sky_error_detail *detail);
-/* frames: radians; TT/UT1 Julian days. */
-int32_t rm_sky_nutation(double jd_tt, rm_sky_nutation_values *out, rm_sky_error_detail *detail);
-int32_t rm_sky_ecliptic_to_equatorial(double longitude, double latitude, double obliquity, rm_sky_equatorial *out, rm_sky_error_detail *detail);
-int32_t rm_sky_equatorial_to_horizontal(double hour_angle, double declination, double latitude, rm_sky_horizontal *out, rm_sky_error_detail *detail);
-int32_t rm_sky_greenwich_mean_sidereal_time(double jd_ut1, double *out, rm_sky_error_detail *detail);
-int32_t rm_sky_greenwich_apparent_sidereal_time(double jd_ut1, double jd_tt, double *out, rm_sky_error_detail *detail);
-int32_t rm_sky_angular_separation(double ra1, double dec1, double ra2, double dec2, double *out, rm_sky_error_detail *detail);
 /* moon: radians, km; TT Julian days. */
 int32_t rm_sky_moon_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_horizontal *out, rm_sky_error_detail *detail);
 /* refraction: radians, hPa, degrees C. */
