@@ -137,17 +137,8 @@ Result struct fields use the units in the preceding table.
 | sun_events | `next_solar_longitude` | `jd_tt`, `longitude` | double, TT days |
 | sun_events | `equinox_solstice` | `year` (int32), `k` (uint32: 0 March, 1 June, 2 September, 3 December) | double, TT days |
 
-| sun | `sun_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude` | `rm_sky_horizontal` |
-| phases | `next_moon_apsis` | `jd_tt` | `rm_sky_moon_apsis`: `perigee` int32 1 or 0, `jd_tt`, `distance` km |
-| phases | `next_moon_node` | `jd_tt` | `rm_sky_moon_node`: `ascending` int32 1 or 0, `jd_tt` |
-| phases | `lunar_shadow_radii` | `jd_tt` | `rm_sky_shadow_radii`: `umbra`, `penumbra` rad |
-| phases | `next_lunar_eclipse` | `jd_tt` | `rm_sky_lunar_eclipse`: `kind` (`RM_SKY_LUNAR_ECLIPSE_*`, -1 unknown), `jd_tt`, `separation`, `umbral_magnitude`, `penumbral_magnitude` |
-| phases | `next_solar_eclipse` | `jd_tt` | `rm_sky_solar_eclipse`: `kind` (`RM_SKY_SOLAR_ECLIPSE_*`, -1 unknown), `jd_tt`, `axis_distance` |
-| sun_events | `next_solar_longitude` | `jd_tt`, `longitude` | double, TT days |
-| sun_events | `equinox_solstice` | `year`, `k` (0 to 3) | double, TT days |
-
-`rm_sky_month_day` has `month` and `day`, both uint32. Lunar kinds: 0 penumbral,
-1 partial, 2 total. Solar kinds: 0 partial, 1 annular, 2 total.
+Lunar eclipse kinds use `RM_SKY_LUNAR_ECLIPSE_*`; solar eclipse kinds use
+`RM_SKY_SOLAR_ECLIPSE_*`.
 
 For `rm_sky_rise_transit_set`, supply a callback of type:
 

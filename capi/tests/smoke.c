@@ -139,13 +139,13 @@ static void events(void) {
 }
 static void part3(void) {
     double d = 0.0;
-    rm_sky_horizontal hz = {0.0, 0.0}; rm_sky_shadow_radii sh = {0.0, 0.0}; rm_sky_moon_apsis ap = {0, 0.0, 0.0};
+    rm_sky_horizontal hz = {0.0, 0.0}; double umbra = 0.0, penumbra = 0.0; rm_sky_moon_apsis ap = {0, 0.0, 0.0};
     rm_sky_moon_node nd = {0, 0.0}; rm_sky_lunar_eclipse le = {0, 0.0, 0.0, 0.0, 0.0};
     rm_sky_solar_eclipse se = {0, 0.0, 0.0};
     CHECK(rm_sky_sun_horizontal(2460000.5, 69.0, 0.8985, 0.0, &hz, NULL) == 0 && isfinite(hz.azimuth));
     CHECK(rm_sky_next_moon_apsis(2451545.0, &ap, NULL) == 0 && (ap.perigee == 0 || ap.perigee == 1) && isfinite(ap.distance));
     CHECK(rm_sky_next_moon_node(2451545.0, &nd, NULL) == 0 && (nd.ascending == 0 || nd.ascending == 1) && isfinite(nd.jd_tt));
-    CHECK(rm_sky_lunar_shadow_radii(2451545.0, &sh, NULL) == 0 && sh.umbra > 0.0 && sh.penumbra > sh.umbra);
+    CHECK(rm_sky_lunar_shadow_radii(2451545.0, &umbra, &penumbra, NULL) == 0 && umbra > 0.0 && penumbra > umbra);
     CHECK(rm_sky_next_lunar_eclipse(2451545.0, &le, NULL) == 0 && le.kind >= 0 && le.kind <= 2 && isfinite(le.jd_tt));
     CHECK(rm_sky_next_solar_eclipse(2451545.0, &se, NULL) == 0 && se.kind >= 0 && se.kind <= 2 && isfinite(se.jd_tt));
     CHECK(rm_sky_next_solar_longitude(2451545.0, 1.0, &d, NULL) == 0 && d > 2451545.0);
