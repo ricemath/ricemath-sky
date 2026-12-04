@@ -29,36 +29,16 @@ my %LAYOUT = (
         sint32  => 'has_set',
     ],
     CalendarDate => [ sint32 => 'year', uint32 => 'month', $DOUBLE => 'day' ],
-    SunPosition  => [
-        $DOUBLE => 'true_longitude',
-        $DOUBLE => 'apparent_longitude',
-        $DOUBLE => 'distance',
-        $DOUBLE => 'right_ascension',
-        $DOUBLE => 'declination',
-    ],
-    MoonPosition => [
-        $DOUBLE => 'longitude',
-        $DOUBLE => 'latitude',
-        $DOUBLE => 'distance',
-        $DOUBLE => 'parallax',
-        $DOUBLE => 'apparent_longitude',
-        $DOUBLE => 'right_ascension',
-        $DOUBLE => 'declination',
-    ],
+    SunPosition  => [ map { ( $DOUBLE => $_ ) } qw(true_longitude apparent_longitude distance right_ascension declination) ],
+    MoonPosition => [ map { ( $DOUBLE => $_ ) } qw(longitude latitude distance parallax apparent_longitude right_ascension declination) ],
     MoonIllumination =>
-        [ $DOUBLE => 'elongation', $DOUBLE => 'phase_angle', $DOUBLE => 'illuminated_fraction' ],
+        [ map { ( $DOUBLE => $_ ) } qw(elongation phase_angle illuminated_fraction) ],
     MoonQuarter  => [ sint32  => 'quarter',   $DOUBLE => 'jd_tt' ],
     MonthDay     => [ uint32  => 'month',     uint32  => 'day' ],
     ShadowRadii  => [ $DOUBLE => 'umbra',     $DOUBLE => 'penumbra' ],
     MoonApsis    => [ sint32  => 'perigee',   $DOUBLE => 'jd_tt', $DOUBLE => 'distance' ],
     MoonNode     => [ sint32  => 'ascending', $DOUBLE => 'jd_tt' ],
-    LunarEclipse => [
-        sint32  => 'kind',
-        $DOUBLE => 'jd_tt',
-        $DOUBLE => 'separation',
-        $DOUBLE => 'umbral_magnitude',
-        $DOUBLE => 'penumbral_magnitude',
-    ],
+    LunarEclipse => [ sint32 => 'kind', map { ( $DOUBLE => $_ ) } qw(jd_tt separation umbral_magnitude penumbral_magnitude) ],
     SolarEclipse => [ sint32 => 'kind', $DOUBLE => 'jd_tt', $DOUBLE => 'axis_distance' ],
     Detail       => [
         sint32        => 'code',
@@ -197,10 +177,9 @@ sub ffi {
             require FFI::Platypus::Record;
 
             # Package names and layouts come only from the fixed internal table.
-            ## no critic (BuiltinFunctions::ProhibitStringyEval) -- record_layout_1 uses its caller package
-            eval
-                "package $class; FFI::Platypus::Record::record_layout_1(\@{\$LAYOUT{'$name'}}); 1;" ## no critic (BuiltinFunctions::ProhibitStringyEval) -- record_layout_1 uses its caller package
-                or die $@;    ## no critic (ErrorHandling::RequireCarping) -- preserve record definition error
+            my $definition = "package $class; FFI::Platypus::Record::record_layout_1(\@{\$LAYOUT{'$name'}}); 1;";
+            my $ok = eval $definition; ## no critic (BuiltinFunctions::ProhibitStringyEval) -- fixed internal record layout
+            die $@ if !$ok; ## no critic (ErrorHandling::RequireCarping) -- preserve definition error
         }
         $ffi->type( 'record(' . record_class($name) . ')' => "rec_$name" );
     }
