@@ -259,7 +259,7 @@ close $fh;
 for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
     like( $text, qr/^=head2\s+\Q$name\E\s*$/msx, "POD for $name" );
 }
-is( scalar @Math::RiceMath::Sky::EXPORT_OK, 21, 'the 21 functions of this row' );
+is( scalar @Math::RiceMath::Sky::EXPORT_OK, 50, 'the 21 functions of part 2 and the 29 of part 3' );
 
 done_testing;
 
