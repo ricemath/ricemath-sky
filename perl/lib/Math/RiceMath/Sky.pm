@@ -67,8 +67,8 @@ my @TABLE = (
     ],
 
     # Part 3: name | ordered arguments (default double) | result.
-    (   map { my @row = split /[|]/msx; [ $row[0], 'rm_sky_' . $row[0], @row[ 1 .. 2 ] ] }
-            split /\n/msx, <<'FUNCTIONS'
+    (   map { [ $_->[0], 'rm_sky_' . $_->[0], @{$_}[ 1 .. 2 ] ] }
+            map { [ split /[|]/msx ] } split /\n/msx, <<'FUNCTIONS'
 julian_day|year:sint32 month:uint32 day|double
 calendar_date|jd|CalendarDate
 delta_t|year|double
