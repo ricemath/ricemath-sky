@@ -36,6 +36,12 @@ extern "C" {
 #define RM_SKY_TWILIGHT_CIVIL 0
 #define RM_SKY_TWILIGHT_NAUTICAL 1
 #define RM_SKY_TWILIGHT_ASTRONOMICAL 2
+#define RM_SKY_LUNAR_ECLIPSE_PENUMBRAL 0
+#define RM_SKY_LUNAR_ECLIPSE_PARTIAL 1
+#define RM_SKY_LUNAR_ECLIPSE_TOTAL 2
+#define RM_SKY_SOLAR_ECLIPSE_PARTIAL 0
+#define RM_SKY_SOLAR_ECLIPSE_ANNULAR 1
+#define RM_SKY_SOLAR_ECLIPSE_TOTAL 2
 typedef struct rm_sky_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_sky_error_detail;
 typedef struct rm_sky_equatorial { double right_ascension; double declination; } rm_sky_equatorial;
 typedef struct rm_sky_horizontal { double azimuth; double altitude; } rm_sky_horizontal;
