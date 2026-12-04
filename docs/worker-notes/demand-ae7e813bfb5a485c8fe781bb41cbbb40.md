@@ -9,3 +9,4 @@ Gate passed Rust clippy and lint-standard checks; C lint requested separate inte
 Second gate passed C lint and sanitizer smoke; workspace tests are running. Header generation check passes; checking replay counts and diff whitespace while gate proceeds.
 New replay passed 4,646 rows across all nine exports in 0.37 s; 96 unrelated rows counted as skipped. Confirmed 42 numerical C functions and clean diff whitespace. Gate workspace tests continue.
 Workspace tests and validation report passed; gate is compiling no_std host tests. Change totals remain within the 400-line limit, including worker notes.
+Host no_std tests, documentation, microcontroller core build, generated header and C99 smoke (391 checks) passed. Gate is building the microcontroller C archive and remaining bindings.
