@@ -424,7 +424,7 @@ mod tests {
                 .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
             {
                 let c: Vec<_> = line.split('\t').collect();
-                let function = c[0];
+                let function = *c.first().unwrap();
                 if !matches!(
                     function,
                     "day_of_week"
@@ -441,9 +441,9 @@ mod tests {
                     continue;
                 }
                 let (variant, args, error) = match kind {
-                    0 => ("-", &c[1..4], c[4]),
-                    1 => (c[1], &c[2..7], c[7]),
-                    _ => ("-", &c[2..9], c[9]),
+                    0 => ("-", c.get(1..4).unwrap(), *c.get(4).unwrap()),
+                    1 => (*c.get(1).unwrap(), c.get(2..7).unwrap(), *c.get(7).unwrap()),
+                    _ => ("-", c.get(2..9).unwrap(), *c.get(9).unwrap()),
                 };
                 let error = if error != "-" && !error.starts_with("InvalidInput:") {
                     format!("InvalidInput:{error}")
