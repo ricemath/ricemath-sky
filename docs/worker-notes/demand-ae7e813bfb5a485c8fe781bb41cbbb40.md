@@ -3,3 +3,4 @@ Write failing unit tests first, then preserve core result bits and error details
 Extend generated header, C smoke tests, fixture replay and API table.
 Run focused C API checks and the declared project gate; leave git writes to the launcher.
 Verified nine core signatures; graph index has no symbols, so used direct repository reads. Writing boundary tests before exports.
+Nine new boundary tests passed after their missing-symbol failure. Header generation supports all argument forms without changes. Added generated-data replay; correcting a tab escape before running it.
