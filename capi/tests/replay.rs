@@ -48,7 +48,9 @@ mod tests {
         }
     }
     impl Fields for u32 {
-        fn fields(&self) -> Vec<(&'static str, u64)> { vec![("-", u64::from(*self))] }
+        fn fields(&self) -> Vec<(&'static str, u64)> {
+            vec![("-", u64::from(*self))]
+        }
     }
     impl Fields for (u32, u32) {
         fn fields(&self) -> Vec<(&'static str, u64)> {
@@ -56,7 +58,9 @@ mod tests {
         }
     }
     impl Marker for (u32, u32) {
-        fn marker() -> Self { (1234, 5678) }
+        fn marker() -> Self {
+            (1234, 5678)
+        }
     }
     impl Marker for f64 {
         fn marker() -> Self {
@@ -268,10 +272,14 @@ mod tests {
     fn replay_row(row: &Row<'_>) -> (Vec<&'static str>, (usize, usize)) {
         if row.function == "gregorian_easter" {
             let year = argument(row.args.first().unwrap());
-            let differences = row.check::<(u32, u32), _>(&["year"], time::gregorian_easter(year), |out, detail| {
-                // SAFETY: tuple fields and detail are separate aligned writable locals.
-                unsafe { rm_sky_gregorian_easter(year, &raw mut out.0, &raw mut out.1, detail) }
-            });
+            let differences = row.check::<(u32, u32), _>(
+                &["year"],
+                time::gregorian_easter(year),
+                |out, detail| {
+                    // SAFETY: tuple fields and detail are separate aligned writable locals.
+                    unsafe { rm_sky_gregorian_easter(year, &raw mut out.0, &raw mut out.1, detail) }
+                },
+            );
             return (differences, (0, 0));
         }
         // The table binds argument names once for core, C, and error positions.
@@ -411,12 +419,24 @@ mod tests {
             (include_str!("../../tests/data/moon_local.tsv"), 1),
             (include_str!("../../tests/data/sun_local.tsv"), 2),
         ] {
-            for line in data.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
-                let c: Vec<_> = line.split('	').collect();
+            for line in data
+                .lines()
+                .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+            {
+                let c: Vec<_> = line.split('\t').collect();
                 let function = c[0];
-                if !matches!(function, "day_of_week" | "day_of_year" | "gregorian_easter" |
-                    "jd_from_unix" | "unix_from_jd" | "moon_topocentric" | "moon_horizontal" |
-                    "equation_of_time" | "sun_hour_angle") {
+                if !matches!(
+                    function,
+                    "day_of_week"
+                        | "day_of_year"
+                        | "gregorian_easter"
+                        | "jd_from_unix"
+                        | "unix_from_jd"
+                        | "moon_topocentric"
+                        | "moon_horizontal"
+                        | "equation_of_time"
+                        | "sun_hour_angle"
+                ) {
                     skipped += 1;
                     continue;
                 }
@@ -427,8 +447,15 @@ mod tests {
                 };
                 let error = if error != "-" && !error.starts_with("InvalidInput:") {
                     format!("InvalidInput:{error}")
-                } else { error.to_owned() };
-                let row = Row { function, variant, args: args.iter().copied().filter(|v| *v != "-").collect(), error: &error };
+                } else {
+                    error.to_owned()
+                };
+                let row = Row {
+                    function,
+                    variant,
+                    args: args.iter().copied().filter(|v| *v != "-").collect(),
+                    error: &error,
+                };
                 let (differences, _) = replay_row(&row);
                 assert!(differences.is_empty(), "{line}: {differences:?}");
                 *counts.entry(function).or_insert(0_usize) += 1;
