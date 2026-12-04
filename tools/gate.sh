@@ -228,4 +228,41 @@ else
   RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+MATLAB_START=$SECONDS
+python3 -I tools/matlab/gen_mex.py --check
+printf 'MATLAB generation: %ss\n' "$((SECONDS - MATLAB_START))"
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+MATLAB_START=$SECONDS
+if grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^[:space:]]'; then
+  echo "FAIL: mh:ignore_style requires a reason"; exit 1
+fi
+if grep -rn 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[^"]+", "[^"[:space:]][^"]*"\);'; then
+  echo "FAIL: pragma Justify requires a metric and reason"; exit 1
+fi
+if have mh_style; then mh_style matlab; fi
+if have mh_lint; then mh_lint matlab; fi
+if have mh_metric; then mh_metric --ci matlab; fi
+printf 'MATLAB miss_hit: %ss\n' "$((SECONDS - MATLAB_START))"
+step "MATLAB: MEX gateway C lint"
+MATLAB_START=$SECONDS
+if have mkoctfile; then
+  MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  MATLAB_OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCT_INC"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC -I "$MATLAB_OCT_INC" matlab/src/mex_core.c; fi
+fi
+printf 'MATLAB C lint: %ss\n' "$((SECONDS - MATLAB_START))"
+step "MATLAB: mkoctfile --mex build and Octave tests"
+MATLAB_START=$SECONDS
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-sky-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sky_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_SKY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+printf 'MATLAB build/tests: %ss\n' "$((SECONDS - MATLAB_START))"
+
 printf '\nGATE GREEN\n'
