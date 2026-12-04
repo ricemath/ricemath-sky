@@ -120,6 +120,33 @@ Result struct fields use the units in the preceding table.
 | phases | `moon_illumination` | `jd_tt` | `rm_sky_moon_illumination_values` |
 | phases | `next_moon_quarter` | `jd_tt` | `rm_sky_moon_quarter` |
 
+### Further functions
+
+Same conventions as above. `year` is int32; `month`, `day` of `day_of_year` and `k` are uint32.
+
+| Module | Function | Inputs in order | Result through `out` |
+|---|---|---|---|
+| time | `day_of_week` | `jd` | uint32, 0 for Sunday to 6 |
+| time | `day_of_year` | `year`, `month`, `day` (uint32) | uint32, 1 to 366 |
+| time | `gregorian_easter` | `year` | `rm_sky_month_day` |
+| time | `jd_from_unix` | `seconds` | double, Julian days |
+| time | `unix_from_jd` | `jd` | double, seconds |
+| moon | `moon_topocentric` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` | `rm_sky_equatorial` |
+| moon | `moon_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` | `rm_sky_horizontal` |
+| sun | `equation_of_time` | `jd_tt` | double, rad |
+| sun | `sun_hour_angle` | `jd_ut1`, `delta_t`, `longitude` | double, rad |
+| sun | `sun_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude` | `rm_sky_horizontal` |
+| phases | `next_moon_apsis` | `jd_tt` | `rm_sky_moon_apsis`: `perigee` int32 1 or 0, `jd_tt`, `distance` km |
+| phases | `next_moon_node` | `jd_tt` | `rm_sky_moon_node`: `ascending` int32 1 or 0, `jd_tt` |
+| phases | `lunar_shadow_radii` | `jd_tt` | `rm_sky_shadow_radii`: `umbra`, `penumbra` rad |
+| phases | `next_lunar_eclipse` | `jd_tt` | `rm_sky_lunar_eclipse`: `kind` (`RM_SKY_LUNAR_ECLIPSE_*`, -1 unknown), `jd_tt`, `separation`, `umbral_magnitude`, `penumbral_magnitude` |
+| phases | `next_solar_eclipse` | `jd_tt` | `rm_sky_solar_eclipse`: `kind` (`RM_SKY_SOLAR_ECLIPSE_*`, -1 unknown), `jd_tt`, `axis_distance` |
+| sun_events | `next_solar_longitude` | `jd_tt`, `longitude` | double, TT days |
+| sun_events | `equinox_solstice` | `year`, `k` (0 to 3) | double, TT days |
+
+`rm_sky_month_day` has `month` and `day`, both uint32. Lunar kinds: 0 penumbral,
+1 partial, 2 total. Solar kinds: 0 partial, 1 annular, 2 total.
+
 For `rm_sky_rise_transit_set`, supply a callback of type:
 
 ```c

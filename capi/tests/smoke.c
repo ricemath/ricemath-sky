@@ -159,7 +159,7 @@ static void part3(void) {
     CHECK(rm_sky_next_solar_eclipse(2451545.0, &se, NULL) == 0 && se.kind >= 0 && se.kind <= 2 && isfinite(se.jd_tt));
     CHECK(rm_sky_next_solar_longitude(2451545.0, 1.0, &d, NULL) == 0 && d > 2451545.0);
     CHECK(rm_sky_equinox_solstice(2024, 0, &d, NULL) == 0 && isfinite(d));
-    CHECK(rm_sky_equinox_solstice(2024, 4, &d, NULL) == 513 + 256);
+    CHECK(rm_sky_equinox_solstice(2024, 4, &d, NULL) == 513);
 }
 int main(void) {
     error_details();
