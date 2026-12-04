@@ -2,11 +2,11 @@
 static int32_t call_calendar_date(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_calendar_date_values out = {0};
-    const int32_t code = rm_sky_calendar_date((double)a[0], &out, d);
+    const int32_t code = rm_sky_calendar_date(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out.year;
-        v[1] = (double)out.month;
-        v[2] = (double)out.day;
+        v[0] = out.year;
+        v[1] = out.month;
+        v[2] = out.day;
     }
     return code;
 }
@@ -14,9 +14,9 @@ static int32_t call_calendar_date(const double *a, double *v, rm_sky_error_detai
 static int32_t call_delta_t(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_delta_t((double)a[0], &out, d);
+    const int32_t code = rm_sky_delta_t(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -24,9 +24,9 @@ static int32_t call_delta_t(const double *a, double *v, rm_sky_error_detail *d)
 static int32_t call_tt_from_ut1(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_tt_from_ut1((double)a[0], (double)a[1], &out, d);
+    const int32_t code = rm_sky_tt_from_ut1(a[0], a[1], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -34,9 +34,9 @@ static int32_t call_tt_from_ut1(const double *a, double *v, rm_sky_error_detail 
 static int32_t call_ut1_from_tt(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_ut1_from_tt((double)a[0], (double)a[1], &out, d);
+    const int32_t code = rm_sky_ut1_from_tt(a[0], a[1], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -44,9 +44,9 @@ static int32_t call_ut1_from_tt(const double *a, double *v, rm_sky_error_detail 
 static int32_t call_mean_obliquity(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_mean_obliquity((double)a[0], &out, d);
+    const int32_t code = rm_sky_mean_obliquity(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -54,10 +54,10 @@ static int32_t call_mean_obliquity(const double *a, double *v, rm_sky_error_deta
 static int32_t call_nutation(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_nutation_values out = {0};
-    const int32_t code = rm_sky_nutation((double)a[0], &out, d);
+    const int32_t code = rm_sky_nutation(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out.longitude;
-        v[1] = (double)out.obliquity;
+        v[0] = out.longitude;
+        v[1] = out.obliquity;
     }
     return code;
 }
@@ -65,10 +65,10 @@ static int32_t call_nutation(const double *a, double *v, rm_sky_error_detail *d)
 static int32_t call_ecliptic_to_equatorial(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_equatorial out = {0};
-    const int32_t code = rm_sky_ecliptic_to_equatorial((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_ecliptic_to_equatorial(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out.right_ascension;
-        v[1] = (double)out.declination;
+        v[0] = out.right_ascension;
+        v[1] = out.declination;
     }
     return code;
 }
@@ -76,10 +76,10 @@ static int32_t call_ecliptic_to_equatorial(const double *a, double *v, rm_sky_er
 static int32_t call_equatorial_to_horizontal(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_horizontal out = {0};
-    const int32_t code = rm_sky_equatorial_to_horizontal((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_equatorial_to_horizontal(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out.azimuth;
-        v[1] = (double)out.altitude;
+        v[0] = out.azimuth;
+        v[1] = out.altitude;
     }
     return code;
 }
@@ -87,9 +87,9 @@ static int32_t call_equatorial_to_horizontal(const double *a, double *v, rm_sky_
 static int32_t call_greenwich_mean_sidereal_time(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_greenwich_mean_sidereal_time((double)a[0], &out, d);
+    const int32_t code = rm_sky_greenwich_mean_sidereal_time(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -97,9 +97,9 @@ static int32_t call_greenwich_mean_sidereal_time(const double *a, double *v, rm_
 static int32_t call_greenwich_apparent_sidereal_time(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_greenwich_apparent_sidereal_time((double)a[0], (double)a[1], &out, d);
+    const int32_t code = rm_sky_greenwich_apparent_sidereal_time(a[0], a[1], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -107,9 +107,9 @@ static int32_t call_greenwich_apparent_sidereal_time(const double *a, double *v,
 static int32_t call_angular_separation(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_angular_separation((double)a[0], (double)a[1], (double)a[2], (double)a[3], &out, d);
+    const int32_t code = rm_sky_angular_separation(a[0], a[1], a[2], a[3], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -117,13 +117,13 @@ static int32_t call_angular_separation(const double *a, double *v, rm_sky_error_
 static int32_t call_sun_position(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_sun_position_values out = {0};
-    const int32_t code = rm_sky_sun_position((double)a[0], &out, d);
+    const int32_t code = rm_sky_sun_position(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out.true_longitude;
-        v[1] = (double)out.apparent_longitude;
-        v[2] = (double)out.distance;
-        v[3] = (double)out.right_ascension;
-        v[4] = (double)out.declination;
+        v[0] = out.true_longitude;
+        v[1] = out.apparent_longitude;
+        v[2] = out.distance;
+        v[3] = out.right_ascension;
+        v[4] = out.declination;
     }
     return code;
 }
@@ -131,15 +131,15 @@ static int32_t call_sun_position(const double *a, double *v, rm_sky_error_detail
 static int32_t call_moon_position(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_moon_position_values out = {0};
-    const int32_t code = rm_sky_moon_position((double)a[0], &out, d);
+    const int32_t code = rm_sky_moon_position(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out.longitude;
-        v[1] = (double)out.latitude;
-        v[2] = (double)out.distance;
-        v[3] = (double)out.parallax;
-        v[4] = (double)out.apparent_longitude;
-        v[5] = (double)out.right_ascension;
-        v[6] = (double)out.declination;
+        v[0] = out.longitude;
+        v[1] = out.latitude;
+        v[2] = out.distance;
+        v[3] = out.parallax;
+        v[4] = out.apparent_longitude;
+        v[5] = out.right_ascension;
+        v[6] = out.declination;
     }
     return code;
 }
@@ -147,10 +147,10 @@ static int32_t call_moon_position(const double *a, double *v, rm_sky_error_detai
 static int32_t call_geocentric_observer(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_observer_position out = {0};
-    const int32_t code = rm_sky_geocentric_observer((double)a[0], (double)a[1], &out, d);
+    const int32_t code = rm_sky_geocentric_observer(a[0], a[1], &out, d);
     if (code == 0) {
-        v[0] = (double)out.rho_sin;
-        v[1] = (double)out.rho_cos;
+        v[0] = out.rho_sin;
+        v[1] = out.rho_cos;
     }
     return code;
 }
@@ -158,10 +158,10 @@ static int32_t call_geocentric_observer(const double *a, double *v, rm_sky_error
 static int32_t call_topocentric_equatorial(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_equatorial out = {0};
-    const int32_t code = rm_sky_topocentric_equatorial((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &out, d);
+    const int32_t code = rm_sky_topocentric_equatorial(a[0], a[1], a[2], a[3], a[4], a[5], &out, d);
     if (code == 0) {
-        v[0] = (double)out.right_ascension;
-        v[1] = (double)out.declination;
+        v[0] = out.right_ascension;
+        v[1] = out.declination;
     }
     return code;
 }
@@ -169,9 +169,9 @@ static int32_t call_topocentric_equatorial(const double *a, double *v, rm_sky_er
 static int32_t call_refraction_from_apparent(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_refraction_from_apparent((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_refraction_from_apparent(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -179,9 +179,9 @@ static int32_t call_refraction_from_apparent(const double *a, double *v, rm_sky_
 static int32_t call_refraction_from_true(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_refraction_from_true((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_refraction_from_true(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -189,9 +189,9 @@ static int32_t call_refraction_from_true(const double *a, double *v, rm_sky_erro
 static int32_t call_phase_angle(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_phase_angle((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_phase_angle(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -199,9 +199,9 @@ static int32_t call_phase_angle(const double *a, double *v, rm_sky_error_detail 
 static int32_t call_illuminated_fraction(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_illuminated_fraction((double)a[0], &out, d);
+    const int32_t code = rm_sky_illuminated_fraction(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -209,9 +209,9 @@ static int32_t call_illuminated_fraction(const double *a, double *v, rm_sky_erro
 static int32_t call_bright_limb_angle(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_bright_limb_angle((double)a[0], (double)a[1], (double)a[2], (double)a[3], &out, d);
+    const int32_t code = rm_sky_bright_limb_angle(a[0], a[1], a[2], a[3], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -219,11 +219,11 @@ static int32_t call_bright_limb_angle(const double *a, double *v, rm_sky_error_d
 static int32_t call_moon_illumination(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_moon_illumination_values out = {0};
-    const int32_t code = rm_sky_moon_illumination((double)a[0], &out, d);
+    const int32_t code = rm_sky_moon_illumination(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out.elongation;
-        v[1] = (double)out.phase_angle;
-        v[2] = (double)out.illuminated_fraction;
+        v[0] = out.elongation;
+        v[1] = out.phase_angle;
+        v[2] = out.illuminated_fraction;
     }
     return code;
 }
@@ -231,10 +231,10 @@ static int32_t call_moon_illumination(const double *a, double *v, rm_sky_error_d
 static int32_t call_next_moon_quarter(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_moon_quarter out = {0};
-    const int32_t code = rm_sky_next_moon_quarter((double)a[0], &out, d);
+    const int32_t code = rm_sky_next_moon_quarter(a[0], &out, d);
     if (code == 0) {
-        v[0] = (double)out.quarter;
-        v[1] = (double)out.jd_tt;
+        v[0] = out.quarter;
+        v[1] = out.jd_tt;
     }
     return code;
 }
@@ -242,14 +242,14 @@ static int32_t call_next_moon_quarter(const double *a, double *v, rm_sky_error_d
 static int32_t call_sun_rise_set(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_day_events out = {0};
-    const int32_t code = rm_sky_sun_rise_set((double)a[0], (double)a[1], (double)a[2], (double)a[3], &out, d);
+    const int32_t code = rm_sky_sun_rise_set(a[0], a[1], a[2], a[3], &out, d);
     if (code == 0) {
-        v[0] = (double)out.rise;
-        v[1] = (double)out.transit;
-        v[2] = (double)out.set;
-        v[3] = (double)out.has_rise;
-        v[4] = (double)out.has_transit;
-        v[5] = (double)out.has_set;
+        v[0] = out.rise;
+        v[1] = out.transit;
+        v[2] = out.set;
+        v[3] = out.has_rise;
+        v[4] = out.has_transit;
+        v[5] = out.has_set;
     }
     return code;
 }
@@ -257,14 +257,14 @@ static int32_t call_sun_rise_set(const double *a, double *v, rm_sky_error_detail
 static int32_t call_moon_rise_set(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_day_events out = {0};
-    const int32_t code = rm_sky_moon_rise_set((double)a[0], (double)a[1], (double)a[2], (double)a[3], &out, d);
+    const int32_t code = rm_sky_moon_rise_set(a[0], a[1], a[2], a[3], &out, d);
     if (code == 0) {
-        v[0] = (double)out.rise;
-        v[1] = (double)out.transit;
-        v[2] = (double)out.set;
-        v[3] = (double)out.has_rise;
-        v[4] = (double)out.has_transit;
-        v[5] = (double)out.has_set;
+        v[0] = out.rise;
+        v[1] = out.transit;
+        v[2] = out.set;
+        v[3] = out.has_rise;
+        v[4] = out.has_transit;
+        v[5] = out.has_set;
     }
     return code;
 }
@@ -274,14 +274,14 @@ static int32_t call_twilight(const double *a, double *v, rm_sky_error_detail *d)
     rm_sky_day_events out = {0};
     if (!integer_input(a[4], INT32_MIN, INT32_MAX, "kind", 4, d))
         return d->code;
-    const int32_t code = rm_sky_twilight((double)a[0], (double)a[1], (double)a[2], (double)a[3], (int32_t)a[4], &out, d);
+    const int32_t code = rm_sky_twilight(a[0], a[1], a[2], a[3], (int32_t)a[4], &out, d);
     if (code == 0) {
-        v[0] = (double)out.rise;
-        v[1] = (double)out.transit;
-        v[2] = (double)out.set;
-        v[3] = (double)out.has_rise;
-        v[4] = (double)out.has_transit;
-        v[5] = (double)out.has_set;
+        v[0] = out.rise;
+        v[1] = out.transit;
+        v[2] = out.set;
+        v[3] = out.has_rise;
+        v[4] = out.has_transit;
+        v[5] = out.has_set;
     }
     return code;
 }
@@ -293,9 +293,9 @@ static int32_t call_julian_day(const double *a, double *v, rm_sky_error_detail *
         return d->code;
     if (!integer_input(a[1], 0, UINT32_MAX, "month", 1, d))
         return d->code;
-    const int32_t code = rm_sky_julian_day((int32_t)a[0], (uint32_t)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_julian_day((int32_t)a[0], (uint32_t)a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -303,10 +303,10 @@ static int32_t call_julian_day(const double *a, double *v, rm_sky_error_detail *
 static int32_t call_equatorial_to_ecliptic(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_ecliptic out = {0};
-    const int32_t code = rm_sky_equatorial_to_ecliptic((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_equatorial_to_ecliptic(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out.longitude;
-        v[1] = (double)out.latitude;
+        v[0] = out.longitude;
+        v[1] = out.latitude;
     }
     return code;
 }
@@ -314,10 +314,10 @@ static int32_t call_equatorial_to_ecliptic(const double *a, double *v, rm_sky_er
 static int32_t call_horizontal_to_equatorial(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_hour_angle_declination out = {0};
-    const int32_t code = rm_sky_horizontal_to_equatorial((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_horizontal_to_equatorial(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out.hour_angle;
-        v[1] = (double)out.declination;
+        v[0] = out.hour_angle;
+        v[1] = out.declination;
     }
     return code;
 }
@@ -325,9 +325,9 @@ static int32_t call_horizontal_to_equatorial(const double *a, double *v, rm_sky_
 static int32_t call_parallactic_angle(const double *a, double *v, rm_sky_error_detail *d)
 {
     double out = {0};
-    const int32_t code = rm_sky_parallactic_angle((double)a[0], (double)a[1], (double)a[2], &out, d);
+    const int32_t code = rm_sky_parallactic_angle(a[0], a[1], a[2], &out, d);
     if (code == 0) {
-        v[0] = (double)out;
+        v[0] = out;
     }
     return code;
 }
@@ -335,10 +335,10 @@ static int32_t call_parallactic_angle(const double *a, double *v, rm_sky_error_d
 static int32_t call_precess_equatorial(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_equatorial out = {0};
-    const int32_t code = rm_sky_precess_equatorial((double)a[0], (double)a[1], (double)a[2], (double)a[3], &out, d);
+    const int32_t code = rm_sky_precess_equatorial(a[0], a[1], a[2], a[3], &out, d);
     if (code == 0) {
-        v[0] = (double)out.right_ascension;
-        v[1] = (double)out.declination;
+        v[0] = out.right_ascension;
+        v[1] = out.declination;
     }
     return code;
 }
@@ -346,10 +346,10 @@ static int32_t call_precess_equatorial(const double *a, double *v, rm_sky_error_
 static int32_t call_equatorial_to_galactic(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_galactic out = {0};
-    const int32_t code = rm_sky_equatorial_to_galactic((double)a[0], (double)a[1], &out, d);
+    const int32_t code = rm_sky_equatorial_to_galactic(a[0], a[1], &out, d);
     if (code == 0) {
-        v[0] = (double)out.longitude;
-        v[1] = (double)out.latitude;
+        v[0] = out.longitude;
+        v[1] = out.latitude;
     }
     return code;
 }
@@ -357,10 +357,10 @@ static int32_t call_equatorial_to_galactic(const double *a, double *v, rm_sky_er
 static int32_t call_galactic_to_equatorial(const double *a, double *v, rm_sky_error_detail *d)
 {
     rm_sky_equatorial out = {0};
-    const int32_t code = rm_sky_galactic_to_equatorial((double)a[0], (double)a[1], &out, d);
+    const int32_t code = rm_sky_galactic_to_equatorial(a[0], a[1], &out, d);
     if (code == 0) {
-        v[0] = (double)out.right_ascension;
-        v[1] = (double)out.declination;
+        v[0] = out.right_ascension;
+        v[1] = out.declination;
     }
     return code;
 }

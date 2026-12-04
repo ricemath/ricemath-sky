@@ -52,9 +52,10 @@ def dispatch(binding: Binding) -> str:
             low, high = ("INT32_MIN", "INT32_MAX") if kind == "int32_t" else ("0", "UINT32_MAX")
             lines += [f'    if (!integer_input(a[{index}], {low}, {high}, "{field}", {index}, d))',
                       "        return d->code;"]
-    args = ", ".join(f"({kind})a[{i}]" for i, (kind, _) in enumerate(inputs))
+    args = ", ".join((f"a[{i}]" if kind == "double" else f"({kind})a[{i}]")
+                     for i, (kind, _) in enumerate(inputs))
     lines += [f"    const int32_t code = rm_sky_{name}({args}, &out, d);", "    if (code == 0) {"]
-    lines += [f"        v[{i}] = (double)out{'.' + f if f else ''};"
+    lines += [f"        v[{i}] = out{'.' + f if f else ''};"
               for i, f in enumerate(fields or [""])]
     return "\n".join([*lines, "    }", "    return code;", "}\n"])
 
