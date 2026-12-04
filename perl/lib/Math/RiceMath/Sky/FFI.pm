@@ -158,106 +158,6 @@ my %LAYOUT = (
     }
 }
 
-{
-
-    package Math::RiceMath::Sky::Rec::CalendarDate;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{CalendarDate} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::SunPosition;             ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{SunPosition} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::MoonPosition;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonPosition} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::MoonIllumination;        ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonIllumination} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::MoonQuarter;             ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonQuarter} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::MonthDay;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MonthDay} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::ShadowRadii;             ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{ShadowRadii} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::MoonApsis;               ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonApsis} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::MoonNode;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonNode} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::LunarEclipse;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{LunarEclipse} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::SolarEclipse;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{SolarEclipse} } );
-    }
-}
-
 sub record_class { return "Math::RiceMath::Sky::Rec::$_[0]" }
 
 sub fields_of {
@@ -289,7 +189,18 @@ sub ffi {
     FFI::Platypus->VERSION('2.00');
     my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
     for my $name ( sort keys %LAYOUT ) {
-        record_class($name)->can('define')->();
+        my $class = record_class($name);
+        if ( my $define = $class->can('define') ) {
+            $define->();
+        }
+        else {
+            require FFI::Platypus::Record;
+
+            # Package names and layouts come only from the fixed internal table.
+            eval
+                "package $class; FFI::Platypus::Record::record_layout_1(\@{\$LAYOUT{'$name'}}); 1;" ## no critic (BuiltinFunctions::ProhibitStringyEval) -- record_layout_1 uses its caller package
+                or die $@;    ## no critic (ErrorHandling::RequireCarping) -- preserve record definition error
+        }
         $ffi->type( 'record(' . record_class($name) . ')' => "rec_$name" );
     }
     $ffi->type( '(opaque,double,opaque)->int' => 'body_fn' );

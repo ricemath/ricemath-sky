@@ -66,52 +66,55 @@ my @TABLE = (
         'jd_ut1_start delta_t latitude longitude body', 'DayEvents'
     ],
 
-    # Part 3: time, moon, moon_events, sun, phases, sun_events.
-    [   julian_day => 'rm_sky_julian_day',
-        'year:sint32 month:uint32 day', 'double'
-    ],
-    [ calendar_date => 'rm_sky_calendar_date', 'jd',             'CalendarDate' ],
-    [ delta_t       => 'rm_sky_delta_t',       'year',           'double' ],
-    [ tt_from_ut1   => 'rm_sky_tt_from_ut1',   'jd_ut1 delta_t', 'double' ],
-    [ ut1_from_tt   => 'rm_sky_ut1_from_tt',   'jd_tt delta_t',  'double' ],
-    [ day_of_week   => 'rm_sky_day_of_week',   'jd',             'uint32' ],
-    [   day_of_year => 'rm_sky_day_of_year',
-        'year:sint32 month:uint32 day:uint32', 'uint32'
-    ],
-    [ gregorian_easter => 'rm_sky_gregorian_easter', 'year:sint32', 'MonthDay' ],
-    [ jd_from_unix     => 'rm_sky_jd_from_unix',     'seconds',     'double' ],
-    [ unix_from_jd     => 'rm_sky_unix_from_jd',     'jd',          'double' ],
-    [ moon_position    => 'rm_sky_moon_position',    'jd_tt',       'MoonPosition' ],
-    [   moon_topocentric => 'rm_sky_moon_topocentric',
-        'jd_ut1 delta_t latitude longitude height_m', 'Equatorial'
-    ],
-    [   moon_horizontal => 'rm_sky_moon_horizontal',
-        'jd_ut1 delta_t latitude longitude height_m', 'Horizontal'
-    ],
-    [   moon_rise_set => 'rm_sky_moon_rise_set',
-        'jd_ut1_start delta_t latitude longitude', 'DayEvents'
-    ],
-    [ sun_position     => 'rm_sky_sun_position',     'jd_tt',                    'SunPosition' ],
-    [ equation_of_time => 'rm_sky_equation_of_time', 'jd_tt',                    'double' ],
-    [ sun_hour_angle   => 'rm_sky_sun_hour_angle',   'jd_ut1 delta_t longitude', 'double' ],
-    [   sun_horizontal => 'rm_sky_sun_horizontal',
-        'jd_ut1 delta_t latitude longitude', 'Horizontal'
-    ],
-    [ moon_illumination  => 'rm_sky_moon_illumination',  'jd_tt', 'MoonIllumination' ],
-    [ next_moon_quarter  => 'rm_sky_next_moon_quarter',  'jd_tt', 'MoonQuarter' ],
-    [ next_moon_apsis    => 'rm_sky_next_moon_apsis',    'jd_tt', 'MoonApsis' ],
-    [ next_moon_node     => 'rm_sky_next_moon_node',     'jd_tt', 'MoonNode' ],
-    [ lunar_shadow_radii => 'rm_sky_lunar_shadow_radii', 'jd_tt', 'ShadowRadii' ],
-    [ next_lunar_eclipse => 'rm_sky_next_lunar_eclipse', 'jd_tt', 'LunarEclipse' ],
-    [ next_solar_eclipse => 'rm_sky_next_solar_eclipse', 'jd_tt', 'SolarEclipse' ],
-    [   sun_rise_set => 'rm_sky_sun_rise_set',
-        'jd_ut1_start delta_t latitude longitude', 'DayEvents'
-    ],
-    [   twilight => 'rm_sky_twilight',
-        'jd_ut1_start delta_t latitude longitude kind:sint32', 'DayEvents'
-    ],
-    [ next_solar_longitude => 'rm_sky_next_solar_longitude', 'jd_tt longitude',      'double' ],
-    [ equinox_solstice     => 'rm_sky_equinox_solstice',     'year:sint32 k:uint32', 'double' ],
+    # Part 3 uses the same C symbol prefix for every function.
+    (   map { [ $_->[0], 'rm_sky_' . $_->[0], @{$_}[ 1 .. 2 ] ] } (
+            [   julian_day => 'year:sint32 month:uint32 day',
+                'double'
+            ],
+            [ calendar_date => 'jd',             'CalendarDate' ],
+            [ delta_t       => 'year',           'double' ],
+            [ tt_from_ut1   => 'jd_ut1 delta_t', 'double' ],
+            [ ut1_from_tt   => 'jd_tt delta_t',  'double' ],
+            [ day_of_week   => 'jd',             'uint32' ],
+            [   day_of_year => 'year:sint32 month:uint32 day:uint32',
+                'uint32'
+            ],
+            [ gregorian_easter => 'year:sint32', 'MonthDay' ],
+            [ jd_from_unix     => 'seconds',     'double' ],
+            [ unix_from_jd     => 'jd',          'double' ],
+            [ moon_position    => 'jd_tt',       'MoonPosition' ],
+            [   moon_topocentric => 'jd_ut1 delta_t latitude longitude height_m',
+                'Equatorial'
+            ],
+            [   moon_horizontal => 'jd_ut1 delta_t latitude longitude height_m',
+                'Horizontal'
+            ],
+            [   moon_rise_set => 'jd_ut1_start delta_t latitude longitude',
+                'DayEvents'
+            ],
+            [ sun_position     => 'jd_tt',                    'SunPosition' ],
+            [ equation_of_time => 'jd_tt',                    'double' ],
+            [ sun_hour_angle   => 'jd_ut1 delta_t longitude', 'double' ],
+            [   sun_horizontal => 'jd_ut1 delta_t latitude longitude',
+                'Horizontal'
+            ],
+            [ moon_illumination  => 'jd_tt', 'MoonIllumination' ],
+            [ next_moon_quarter  => 'jd_tt', 'MoonQuarter' ],
+            [ next_moon_apsis    => 'jd_tt', 'MoonApsis' ],
+            [ next_moon_node     => 'jd_tt', 'MoonNode' ],
+            [ lunar_shadow_radii => 'jd_tt', 'ShadowRadii' ],
+            [ next_lunar_eclipse => 'jd_tt', 'LunarEclipse' ],
+            [ next_solar_eclipse => 'jd_tt', 'SolarEclipse' ],
+            [   sun_rise_set => 'jd_ut1_start delta_t latitude longitude',
+                'DayEvents'
+            ],
+            [   twilight => 'jd_ut1_start delta_t latitude longitude kind:sint32',
+                'DayEvents'
+            ],
+            [ next_solar_longitude => 'jd_tt longitude',      'double' ],
+            [ equinox_solstice     => 'year:sint32 k:uint32', 'double' ],
+        )
+    ),
 );
 
 my %SCALAR = ( double => 1, uint32 => 1 );
@@ -345,135 +348,125 @@ C<$body> is a code ref that gets C<$jd_tt> and returns C<(right_ascension,
 declination, standard_altitude)>. A C<die> in it is caught, stops the search and
 is thrown again unchanged after the C call.
 
-=head2 julian_day
+=over 4
 
-C<julian_day($year, $month, $day)>: Julian day of a Gregorian calendar date; the
-day may have a fraction.
+=item julian_day
 
-=head2 calendar_date
+C<julian_day($year, $month, $day)>: Julian day of a Gregorian calendar date; the day may have a fraction.
+
+=item calendar_date
 
 C<calendar_date($jd)>: hash ref C<year>, C<month>, C<day>.
 
-=head2 delta_t
+=item delta_t
 
 C<delta_t($year)>: delta T in seconds for a decimal year.
 
-=head2 tt_from_ut1
+=item tt_from_ut1
 
 C<tt_from_ut1($jd_ut1, $delta_t)>: Julian day TT.
 
-=head2 ut1_from_tt
+=item ut1_from_tt
 
 C<ut1_from_tt($jd_tt, $delta_t)>: Julian day UT1.
 
-=head2 day_of_week
+=item day_of_week
 
 C<day_of_week($jd)>: 0 for Sunday to 6 for Saturday.
 
-=head2 day_of_year
+=item day_of_year
 
 C<day_of_year($year, $month, $day)>: ordinal day, 1 to 366.
 
-=head2 gregorian_easter
+=item gregorian_easter
 
 C<gregorian_easter($year)>: hash ref C<month>, C<day>.
 
-=head2 jd_from_unix
+=item jd_from_unix
 
 C<jd_from_unix($seconds)>: Julian day of Unix seconds.
 
-=head2 unix_from_jd
+=item unix_from_jd
 
 C<unix_from_jd($jd)>: Unix seconds of a Julian day.
 
-=head2 moon_position
+=item moon_position
 
-C<moon_position($jd_tt)>: hash ref C<longitude>, C<latitude>, C<distance> (km),
-C<parallax>, C<apparent_longitude>, C<right_ascension>, C<declination>.
+C<moon_position($jd_tt)>: hash ref C<longitude>, C<latitude>, C<distance> (km), C<parallax>, C<apparent_longitude>, C<right_ascension>, C<declination>.
 
-=head2 moon_topocentric
+=item moon_topocentric
 
-C<moon_topocentric($jd_ut1, $delta_t, $latitude, $longitude, $height_m)>: hash
-ref C<right_ascension>, C<declination>.
+C<moon_topocentric($jd_ut1, $delta_t, $latitude, $longitude, $height_m)>: hash ref C<right_ascension>, C<declination>.
 
-=head2 moon_horizontal
+=item moon_horizontal
 
-C<moon_horizontal($jd_ut1, $delta_t, $latitude, $longitude, $height_m)>: hash
-ref C<azimuth>, C<altitude>.
+C<moon_horizontal($jd_ut1, $delta_t, $latitude, $longitude, $height_m)>: hash ref C<azimuth>, C<altitude>.
 
-=head2 moon_rise_set
+=item moon_rise_set
 
-C<moon_rise_set($jd_ut1_start, $delta_t, $latitude, $longitude)>: hash ref as
-for L</rise_transit_set>.
+C<moon_rise_set($jd_ut1_start, $delta_t, $latitude, $longitude)>: hash ref as for L</rise_transit_set>.
 
-=head2 sun_position
+=item sun_position
 
-C<sun_position($jd_tt)>: hash ref C<true_longitude>, C<apparent_longitude>,
-C<distance> (au), C<right_ascension>, C<declination>.
+C<sun_position($jd_tt)>: hash ref C<true_longitude>, C<apparent_longitude>, C<distance> (au), C<right_ascension>, C<declination>.
 
-=head2 equation_of_time
+=item equation_of_time
 
 C<equation_of_time($jd_tt)>: radians.
 
-=head2 sun_hour_angle
+=item sun_hour_angle
 
 C<sun_hour_angle($jd_ut1, $delta_t, $longitude)>: radians.
 
-=head2 sun_horizontal
+=item sun_horizontal
 
-C<sun_horizontal($jd_ut1, $delta_t, $latitude, $longitude)>: hash ref
-C<azimuth>, C<altitude>.
+C<sun_horizontal($jd_ut1, $delta_t, $latitude, $longitude)>: hash ref C<azimuth>, C<altitude>.
 
-=head2 moon_illumination
+=item moon_illumination
 
-C<moon_illumination($jd_tt)>: hash ref C<elongation>, C<phase_angle>,
-C<illuminated_fraction>.
+C<moon_illumination($jd_tt)>: hash ref C<elongation>, C<phase_angle>, C<illuminated_fraction>.
 
-=head2 next_moon_quarter
+=item next_moon_quarter
 
-C<next_moon_quarter($jd_tt)>: hash ref C<quarter> (0 new, 1 first quarter, 2
-full, 3 last quarter), C<jd_tt>.
+C<next_moon_quarter($jd_tt)>: hash ref C<quarter> (0 new, 1 first quarter, 2 full, 3 last quarter), C<jd_tt>.
 
-=head2 next_moon_apsis
+=item next_moon_apsis
 
 C<next_moon_apsis($jd_tt)>: hash ref C<perigee> (1 or 0), C<jd_tt>, C<distance>.
 
-=head2 next_moon_node
+=item next_moon_node
 
 C<next_moon_node($jd_tt)>: hash ref C<ascending> (1 or 0), C<jd_tt>.
 
-=head2 lunar_shadow_radii
+=item lunar_shadow_radii
 
 C<lunar_shadow_radii($jd_tt)>: hash ref C<umbra>, C<penumbra>, radians.
 
-=head2 next_lunar_eclipse
+=item next_lunar_eclipse
 
-C<next_lunar_eclipse($jd_tt)>: hash ref C<kind> (0 penumbral, 1 partial, 2
-total), C<jd_tt>, C<separation>, C<umbral_magnitude>, C<penumbral_magnitude>.
+C<next_lunar_eclipse($jd_tt)>: hash ref C<kind> (0 penumbral, 1 partial, 2 total), C<jd_tt>, C<separation>, C<umbral_magnitude>, C<penumbral_magnitude>.
 
-=head2 next_solar_eclipse
+=item next_solar_eclipse
 
-C<next_solar_eclipse($jd_tt)>: hash ref C<kind> (0 partial, 1 annular, 2
-total), C<jd_tt>, C<axis_distance>.
+C<next_solar_eclipse($jd_tt)>: hash ref C<kind> (0 partial, 1 annular, 2 total), C<jd_tt>, C<axis_distance>.
 
-=head2 sun_rise_set
+=item sun_rise_set
 
-C<sun_rise_set($jd_ut1_start, $delta_t, $latitude, $longitude)>: hash ref as
-for L</rise_transit_set>.
+C<sun_rise_set($jd_ut1_start, $delta_t, $latitude, $longitude)>: hash ref as for L</rise_transit_set>.
 
-=head2 twilight
+=item twilight
 
-C<twilight($jd_ut1_start, $delta_t, $latitude, $longitude, $kind)>: C<$kind> is
-0 civil, 1 nautical or 2 astronomical; hash ref as for L</rise_transit_set>.
+C<twilight($jd_ut1_start, $delta_t, $latitude, $longitude, $kind)>: C<$kind> is 0 civil, 1 nautical or 2 astronomical; hash ref as for L</rise_transit_set>.
 
-=head2 next_solar_longitude
+=item next_solar_longitude
 
 C<next_solar_longitude($jd_tt, $longitude)>: Julian day TT.
 
-=head2 equinox_solstice
+=item equinox_solstice
 
-C<equinox_solstice($year, $k)>: Julian day TT; C<$k> is 0 March equinox, 1 June
-solstice, 2 September equinox, 3 December solstice.
+C<equinox_solstice($year, $k)>: Julian day TT; C<$k> is 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice.
+
+=back
 
 =head1 ERRORS
 
