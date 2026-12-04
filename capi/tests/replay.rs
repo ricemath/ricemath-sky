@@ -184,24 +184,10 @@ mod tests {
     );
     fields!(ricemath_sky::MoonQuarter, RmSkyMoonQuarter, quarter, jd_tt);
 
-    fields!(phases::MoonApsis, RmSkyMoonApsis, perigee, jd_tt, distance);
-    fields!(phases::MoonNode, RmSkyMoonNode, ascending, jd_tt);
-    fields!(
-        phases::LunarEclipse,
-        RmSkyLunarEclipse,
-        kind,
-        jd_tt,
-        separation,
-        umbral_magnitude,
-        penumbral_magnitude
-    );
-    fields!(
-        phases::SolarEclipse,
-        RmSkySolarEclipse,
-        kind,
-        jd_tt,
-        axis_distance
-    );
+    fields! { phases::MoonApsis, RmSkyMoonApsis, perigee, jd_tt, distance }
+    fields! { phases::MoonNode, RmSkyMoonNode, ascending, jd_tt }
+    fields! { phases::LunarEclipse, RmSkyLunarEclipse, kind, jd_tt, separation, umbral_magnitude, penumbral_magnitude }
+    fields! { phases::SolarEclipse, RmSkySolarEclipse, kind, jd_tt, axis_distance }
 
     fn dirty_detail() -> RmSkyErrorDetail {
         RmSkyErrorDetail {
@@ -323,6 +309,18 @@ mod tests {
         }
     }
 
+    fn replay_shadow(row: &Row<'_>) -> Vec<&'static str> {
+        let jd_tt = argument(row.args.first().unwrap());
+        row.check::<(f64, f64), _>(
+            &["jd_tt"],
+            phases::lunar_shadow_radii(jd_tt),
+            |out, detail| {
+                // SAFETY: tuple fields and detail are separate aligned writable locals.
+                unsafe { rm_sky_lunar_shadow_radii(jd_tt, &raw mut out.0, &raw mut out.1, detail) }
+            },
+        )
+    }
+
     fn replay_row(row: &Row<'_>) -> (Vec<&'static str>, (usize, usize)) {
         if row.function == "gregorian_easter" {
             let year = argument(row.args.first().unwrap());
@@ -337,18 +335,7 @@ mod tests {
             return (differences, (0, 0));
         }
         if row.function == "lunar_shadow_radii" {
-            let jd_tt = argument(row.args.first().unwrap());
-            let differences = row.check::<(f64, f64), _>(
-                &["jd_tt"],
-                phases::lunar_shadow_radii(jd_tt),
-                |out, detail| {
-                    // SAFETY: tuple fields and detail are separate aligned writable locals.
-                    unsafe {
-                        rm_sky_lunar_shadow_radii(jd_tt, &raw mut out.0, &raw mut out.1, detail)
-                    }
-                },
-            );
-            return (differences, (0, 0));
+            return (replay_shadow(row), (0, 0));
         }
         // The table binds argument names once for core, C, and error positions.
         macro_rules! replay {
