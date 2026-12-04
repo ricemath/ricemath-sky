@@ -721,9 +721,7 @@ impl From<ricemath_sky::phases::SolarEclipse> for RmSkySolarEclipse {
         }
     }
 }
-export! { "Day of the week of a Julian day, 0 for Sunday.", rm_sky_day_of_week, ricemath_sky::time::day_of_week, u32, jd }
 export! { "Unix seconds from a Julian day.", rm_sky_unix_from_jd, ricemath_sky::time::unix_from_jd, f64, jd }
-export! { "Local apparent solar hour angle in radians; delta T in seconds.", rm_sky_sun_hour_angle, ricemath_sky::sun::sun_hour_angle, f64, jd_ut1, delta_t, longitude }
 export! { "Sun azimuth and altitude in radians; delta T in seconds.", rm_sky_sun_horizontal, ricemath_sky::sun::sun_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude }
 export! { "Next lunar apsis after a TT Julian day.", rm_sky_next_moon_apsis, ricemath_sky::phases::next_moon_apsis, RmSkyMoonApsis, jd_tt }
 export! { "Next lunar node after a TT Julian day.", rm_sky_next_moon_node, ricemath_sky::phases::next_moon_node, RmSkyMoonNode, jd_tt }
@@ -731,50 +729,6 @@ export! { "Earth shadow radii at the Moon in radians.", rm_sky_lunar_shadow_radi
 export! { "Next lunar eclipse after a TT Julian day.", rm_sky_next_lunar_eclipse, ricemath_sky::phases::next_lunar_eclipse, RmSkyLunarEclipse, jd_tt }
 export! { "Next solar eclipse after a TT Julian day.", rm_sky_next_solar_eclipse, ricemath_sky::phases::next_solar_eclipse, RmSkySolarEclipse, jd_tt }
 export! { "Next TT Julian day at a solar longitude in radians.", rm_sky_next_solar_longitude, ricemath_sky::sun_events::next_solar_longitude, f64, jd_tt, longitude }
-/// Day of the year of a calendar date.
-///
-/// # Safety
-/// `out` must be null or aligned and writable for one value.
-/// `detail` is null, or aligned and valid for a write of one struct, and it does
-/// not overlap another argument. The library does not check overlap.
-/// A thread or task uses its own struct for each call in progress.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sky_day_of_year(
-    year: i32,
-    month: u32,
-    day: u32,
-    out: *mut u32,
-    detail: *mut RmSkyErrorDetail,
-) -> i32 {
-    // SAFETY: the contract of `out` is the one in the `# Safety` section.
-    let result = unsafe {
-        call(out, &["year", "month", "day"], || {
-            ricemath_sky::time::day_of_year(year, month, day)
-        })
-    };
-    finish(result, detail)
-}
-/// Month and day of Gregorian Easter.
-///
-/// # Safety
-/// `out` must be null or aligned and writable for one value.
-/// `detail` is null, or aligned and valid for a write of one struct, and it does
-/// not overlap another argument. The library does not check overlap.
-/// A thread or task uses its own struct for each call in progress.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sky_gregorian_easter(
-    year: i32,
-    out: *mut RmSkyMonthDay,
-    detail: *mut RmSkyErrorDetail,
-) -> i32 {
-    // SAFETY: the contract of `out` is the one in the `# Safety` section.
-    let result = unsafe {
-        call(out, &["year"], || {
-            ricemath_sky::time::gregorian_easter(year)
-        })
-    };
-    finish(result, detail)
-}
 /// Julian day TT of an equinox or solstice (`k` 0 to 3) of a year.
 ///
 /// # Safety
