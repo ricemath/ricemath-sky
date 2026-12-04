@@ -7,3 +7,4 @@ Nine new boundary tests passed after their missing-symbol failure. Header genera
 Replay exposed converted-TT errors whose core field has no C input position; fixed replay expectation to retain unpositioned kind 1. Focused tests now pass. Resolving test lint comments and float marker comparison before gate.
 Gate passed Rust clippy and lint-standard checks; C lint requested separate integer declarations. Corrected it and removed new replay indexing to follow the boundary row guardrail.
 Second gate passed C lint and sanitizer smoke; workspace tests are running. Header generation check passes; checking replay counts and diff whitespace while gate proceeds.
+New replay passed 4,646 rows across all nine exports in 0.37 s; 96 unrelated rows counted as skipped. Confirmed 42 numerical C functions and clean diff whitespace. Gate workspace tests continue.
