@@ -632,23 +632,21 @@ pub extern "C" fn rm_sky_version() -> *const c_char {
 
 export! { "Parallactic angle in radians.", rm_sky_parallactic_angle, ricemath_sky::frames::parallactic_angle, f64, hour_angle, declination, latitude }
 
-/// Lunar eclipse kind: penumbral only.
-pub const RM_SKY_LUNAR_ECLIPSE_PENUMBRAL: i32 = 0;
-/// Lunar eclipse kind: partial.
-pub const RM_SKY_LUNAR_ECLIPSE_PARTIAL: i32 = 1;
-/// Lunar eclipse kind: total.
-pub const RM_SKY_LUNAR_ECLIPSE_TOTAL: i32 = 2;
-/// Solar eclipse kind: partial.
-pub const RM_SKY_SOLAR_ECLIPSE_PARTIAL: i32 = 0;
-/// Solar eclipse kind: annular.
-pub const RM_SKY_SOLAR_ECLIPSE_ANNULAR: i32 = 1;
-/// Solar eclipse kind: total.
-pub const RM_SKY_SOLAR_ECLIPSE_TOTAL: i32 = 2;
-c_struct! { "Umbral and penumbral radii of the Earth shadow at the Moon.", RmSkyShadowRadii { umbra: f64 => "Umbral radius, radians.", penumbra: f64 => "Penumbral radius, radians." } }
-c_struct! { "Next lunar distance extremum.", RmSkyMoonApsis { perigee: i32 => "1 for perigee, 0 for apogee.", jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance, kilometres." } }
-c_struct! { "Next lunar node crossing.", RmSkyMoonNode { ascending: i32 => "1 for an ascending node, 0 for a descending node.", jd_tt: f64 => "Time, TT Julian days." } }
-c_struct! { "Next lunar eclipse.", RmSkyLunarEclipse { kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", separation: f64 => "Separation, radians.", umbral_magnitude: f64 => "Umbral magnitude, dimensionless.", penumbral_magnitude: f64 => "Penumbral magnitude, dimensionless." } }
-c_struct! { "Next solar eclipse.", RmSkySolarEclipse { kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", axis_distance: f64 => "Axis distance, equatorial radii." } }
+c_struct! { "Umbral and penumbral radii of the Earth shadow at the Moon.", RmSkyShadowRadii {
+    umbra: f64 => "Umbral radius, radians.", penumbra: f64 => "Penumbral radius, radians."
+} }
+c_struct! { "Next lunar distance extremum.", RmSkyMoonApsis {
+    perigee: i32 => "1 for perigee, 0 for apogee.", jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance, kilometres."
+} }
+c_struct! { "Next lunar node crossing.", RmSkyMoonNode {
+    ascending: i32 => "1 for an ascending node, 0 for a descending node.", jd_tt: f64 => "Time, TT Julian days."
+} }
+c_struct! { "Next lunar eclipse.", RmSkyLunarEclipse {
+    kind: i32 => "Kind code, 0 to 2.", jd_tt: f64 => "Time, TT Julian days.", separation: f64 => "Separation, radians.", umbral_magnitude: f64 => "Umbral magnitude, dimensionless.", penumbral_magnitude: f64 => "Penumbral magnitude, dimensionless."
+} }
+c_struct! { "Next solar eclipse.", RmSkySolarEclipse {
+    kind: i32 => "Kind code, 0 to 2.", jd_tt: f64 => "Time, TT Julian days.", axis_distance: f64 => "Axis distance, equatorial radii."
+} }
 macro_rules! convert_record {
     ($core:ty, $out:ty, |$v:ident| { $($field:ident: $value:expr),* }) => {
         impl From<$core> for $out {
@@ -661,16 +659,16 @@ convert_record! { (f64, f64), RmSkyShadowRadii, |v| { umbra: v.0, penumbra: v.1 
 convert_record! { ricemath_sky::phases::MoonApsis, RmSkyMoonApsis, |v| { perigee: i32::from(v.perigee), jd_tt: v.jd_tt, distance: v.distance } }
 convert_record! { ricemath_sky::phases::LunarEclipse, RmSkyLunarEclipse, |v| {
     kind: match v.kind {
-        ricemath_sky::phases::LunarEclipseKind::Penumbral => RM_SKY_LUNAR_ECLIPSE_PENUMBRAL,
-        ricemath_sky::phases::LunarEclipseKind::Partial => RM_SKY_LUNAR_ECLIPSE_PARTIAL,
-        ricemath_sky::phases::LunarEclipseKind::Total => RM_SKY_LUNAR_ECLIPSE_TOTAL
+        ricemath_sky::phases::LunarEclipseKind::Penumbral => 0,
+        ricemath_sky::phases::LunarEclipseKind::Partial => 1,
+        ricemath_sky::phases::LunarEclipseKind::Total => 2
     }, jd_tt: v.jd_tt, separation: v.separation, umbral_magnitude: v.umbral_magnitude, penumbral_magnitude: v.penumbral_magnitude
 } }
 convert_record! { ricemath_sky::phases::SolarEclipse, RmSkySolarEclipse, |v| {
     kind: match v.kind {
-        ricemath_sky::phases::SolarEclipseKind::Partial => RM_SKY_SOLAR_ECLIPSE_PARTIAL,
-        ricemath_sky::phases::SolarEclipseKind::Annular => RM_SKY_SOLAR_ECLIPSE_ANNULAR,
-        ricemath_sky::phases::SolarEclipseKind::Total => RM_SKY_SOLAR_ECLIPSE_TOTAL
+        ricemath_sky::phases::SolarEclipseKind::Partial => 0,
+        ricemath_sky::phases::SolarEclipseKind::Annular => 1,
+        ricemath_sky::phases::SolarEclipseKind::Total => 2
     }, jd_tt: v.jd_tt, axis_distance: v.axis_distance
 } }
 export! { "Unix seconds from a Julian day.", rm_sky_unix_from_jd, ricemath_sky::time::unix_from_jd, f64, jd }

@@ -12,36 +12,27 @@ use Math::RiceMath::Sky;
 my $nan = 'nan' + 0;
 
 # Each row has fields, then two input/bit pairs from one direct Rust core run.
-my %fields;
-my %inputs;
-my %bits;
+my @names;
 while ( my $line = <DATA> ) {
     chomp $line;
     my ( $name, $fields, @pairs ) = split /[|]/msx, $line;
-    $fields{$name} = [ split /\s+/msx, $fields ] if length $fields;
+    push @names, $name;
+    my @fields = split /\s+/msx, $fields;
     for my $index ( 0 .. 1 ) {
-        push @{ $inputs{$name} }, [ split /,/msx, $pairs[ 2 * $index ] ];
-        $bits{"$name:$index"} = $pairs[ 2 * $index + 1 ];
+        my @args   = split /,/msx, $pairs[ 2 * $index ];
+        my $got    = Math::RiceMath::Sky->can($name)->(@args);
+        my @values = @fields ? @{$got}{@fields} : ($got);
+        is( join( q{,}, map { unpack 'H*', pack 'd>', $_ } @values ),
+            $pairs[ 2 * $index + 1 ],
+            "$name input $index: Rust core bits"
+        );
+        is( [ sort keys %{$got} ], [ sort @fields ], "$name: result fields" ) if @fields;
     }
 }
-
-my @part3 = @Math::RiceMath::Sky::EXPORT_OK[ 21 .. $#Math::RiceMath::Sky::EXPORT_OK ];
-is( [ sort keys %inputs ], [ sort @part3 ], 'the 29 functions of part 3 have inputs' );
-
-for my $name ( sort keys %inputs ) {
-    my $code  = Math::RiceMath::Sky->can($name) or croak "no $name";
-    my $index = 0;
-    for my $args ( @{ $inputs{$name} } ) {
-        my $got    = $code->( @{$args} );
-        my @values = $fields{$name} ? @{$got}{ @{ $fields{$name} } } : ($got);
-        my $actual = join q{,}, map { unpack 'H*', pack 'd>', $_ } @values;
-        is( $actual, $bits{"$name:$index"}, "$name input $index: Rust core bits" );
-        ++$index;
-        if ( my $want = $fields{$name} ) {
-            is( [ sort keys %{$got} ], [ sort @{$want} ], "$name: result fields" );
-        }
-    }
-}
+is( [ sort @names ],
+    [ sort @Math::RiceMath::Sky::EXPORT_OK[ 21 .. $#Math::RiceMath::Sky::EXPORT_OK ] ],
+    'all 29 part 3 functions have two cases'
+);
 
 # One error case per module: the class and the fields of the C detail.
 my @errors = (
