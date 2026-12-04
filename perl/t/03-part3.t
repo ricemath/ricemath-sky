@@ -36,12 +36,13 @@ is( [ sort @names ],
 
 # One error case per module: the class and the fields of the C detail.
 my @errors = (
-    [ time        => 'julian_day',        [ 2000, 13, 1.0 ],           'month',        1 ],
-    [ moon        => 'moon_position',     [$nan],                      'jd_tt',        0 ],
-    [ moon_events => 'moon_rise_set',     [ $nan, 69.0, 0.8985, 0.0 ], 'jd_ut1_start', 0 ],
-    [ sun         => 'sun_position',      [$nan],                      'jd_tt',        0 ],
-    [ phases      => 'next_moon_quarter', [$nan],                      'jd_tt',        0 ],
-    [ sun_events  => 'equinox_solstice',  [ 2024, 4 ],                 'k',            1 ],
+    [ time        => 'julian_day',         [ 2000, 13, 1.0 ],           'month',        1 ],
+    [ moon        => 'moon_position',      [$nan],                      'jd_tt',        0 ],
+    [ moon_events => 'moon_rise_set',      [ $nan, 69.0, 0.8985, 0.0 ], 'jd_ut1_start', 0 ],
+    [ sun         => 'sun_position',       [$nan],                      'jd_tt',        0 ],
+    [ phases      => 'next_moon_quarter',  [$nan],                      'jd_tt',        0 ],
+    [ shadow      => 'lunar_shadow_radii', [$nan],                      'jd_tt',        0 ],
+    [ sun_events  => 'equinox_solstice',   [ 2024, 4 ],                 'k',            1 ],
 );
 for my $case (@errors) {
     my ( $module, $name, $args, $field, $position ) = @{$case};
