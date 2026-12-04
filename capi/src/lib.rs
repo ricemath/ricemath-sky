@@ -573,6 +573,185 @@ export! { "Equatorial coordinates precessed between two TT Julian days, in radia
 export! { "Equatorial to galactic coordinates, in radians.", rm_sky_equatorial_to_galactic, ricemath_sky::frames::equatorial_to_galactic, RmSkyGalactic, right_ascension, declination }
 export! { "Galactic to equatorial coordinates, in radians.", rm_sky_galactic_to_equatorial, ricemath_sky::frames::galactic_to_equatorial, RmSkyEquatorial, longitude, latitude }
 
+/// Lunar eclipse kind: penumbral only.
+pub const RM_SKY_LUNAR_ECLIPSE_PENUMBRAL: i32 = 0;
+/// Lunar eclipse kind: partial.
+pub const RM_SKY_LUNAR_ECLIPSE_PARTIAL: i32 = 1;
+/// Lunar eclipse kind: total.
+pub const RM_SKY_LUNAR_ECLIPSE_TOTAL: i32 = 2;
+/// Solar eclipse kind: partial.
+pub const RM_SKY_SOLAR_ECLIPSE_PARTIAL: i32 = 0;
+/// Solar eclipse kind: annular.
+pub const RM_SKY_SOLAR_ECLIPSE_ANNULAR: i32 = 1;
+/// Solar eclipse kind: total.
+pub const RM_SKY_SOLAR_ECLIPSE_TOTAL: i32 = 2;
+c_struct! { "Month and day of a date.", RmSkyMonthDay {
+    month: u32 => "Month, 1 to 12.", day: u32 => "Day of month."
+} }
+c_struct! { "Umbral and penumbral radii of the Earth shadow at the Moon.", RmSkyShadowRadii {
+    umbra: f64 => "Umbral radius, radians.", penumbra: f64 => "Penumbral radius, radians."
+} }
+c_struct! { "Next lunar distance extremum.", RmSkyMoonApsis {
+    perigee: i32 => "1 for perigee, 0 for apogee.", jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance, kilometres."
+} }
+c_struct! { "Next lunar node crossing.", RmSkyMoonNode {
+    ascending: i32 => "1 for an ascending node, 0 for a descending node.", jd_tt: f64 => "Time, TT Julian days."
+} }
+c_struct! { "Next lunar eclipse.", RmSkyLunarEclipse {
+    kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", separation: f64 => "Separation, radians.",
+    umbral_magnitude: f64 => "Umbral magnitude, dimensionless.", penumbral_magnitude: f64 => "Penumbral magnitude, dimensionless."
+} }
+c_struct! { "Next solar eclipse.", RmSkySolarEclipse {
+    kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", axis_distance: f64 => "Axis distance, equatorial radii."
+} }
+impl From<ricemath_sky::phases::MoonNode> for RmSkyMoonNode {
+    fn from(v: ricemath_sky::phases::MoonNode) -> Self {
+        Self {
+            ascending: i32::from(v.ascending),
+            jd_tt: v.jd_tt,
+        }
+    }
+}
+impl From<(u32, u32)> for RmSkyMonthDay {
+    fn from(v: (u32, u32)) -> Self {
+        Self {
+            month: v.0,
+            day: v.1,
+        }
+    }
+}
+impl From<(f64, f64)> for RmSkyShadowRadii {
+    fn from(v: (f64, f64)) -> Self {
+        Self {
+            umbra: v.0,
+            penumbra: v.1,
+        }
+    }
+}
+impl From<ricemath_sky::phases::MoonApsis> for RmSkyMoonApsis {
+    fn from(v: ricemath_sky::phases::MoonApsis) -> Self {
+        Self {
+            perigee: i32::from(v.perigee),
+            jd_tt: v.jd_tt,
+            distance: v.distance,
+        }
+    }
+}
+impl From<ricemath_sky::phases::LunarEclipse> for RmSkyLunarEclipse {
+    fn from(v: ricemath_sky::phases::LunarEclipse) -> Self {
+        use ricemath_sky::phases::LunarEclipseKind as K;
+        let kind = match v.kind {
+            K::Penumbral => RM_SKY_LUNAR_ECLIPSE_PENUMBRAL,
+            K::Partial => RM_SKY_LUNAR_ECLIPSE_PARTIAL,
+            K::Total => RM_SKY_LUNAR_ECLIPSE_TOTAL,
+            _ => -1,
+        };
+        Self {
+            kind,
+            jd_tt: v.jd_tt,
+            separation: v.separation,
+            umbral_magnitude: v.umbral_magnitude,
+            penumbral_magnitude: v.penumbral_magnitude,
+        }
+    }
+}
+impl From<ricemath_sky::phases::SolarEclipse> for RmSkySolarEclipse {
+    fn from(v: ricemath_sky::phases::SolarEclipse) -> Self {
+        use ricemath_sky::phases::SolarEclipseKind as K;
+        let kind = match v.kind {
+            K::Partial => RM_SKY_SOLAR_ECLIPSE_PARTIAL,
+            K::Annular => RM_SKY_SOLAR_ECLIPSE_ANNULAR,
+            K::Total => RM_SKY_SOLAR_ECLIPSE_TOTAL,
+            _ => -1,
+        };
+        Self {
+            kind,
+            jd_tt: v.jd_tt,
+            axis_distance: v.axis_distance,
+        }
+    }
+}
+export! { "Day of the week of a Julian day, 0 for Sunday.", rm_sky_day_of_week, ricemath_sky::time::day_of_week, u32, jd }
+export! { "Julian day from Unix seconds, in days.", rm_sky_jd_from_unix, ricemath_sky::time::jd_from_unix, f64, seconds }
+export! { "Unix seconds from a Julian day.", rm_sky_unix_from_jd, ricemath_sky::time::unix_from_jd, f64, jd }
+export! { "Topocentric Moon coordinates in radians; delta T in seconds, height in metres.", rm_sky_moon_topocentric, ricemath_sky::moon::moon_topocentric, RmSkyEquatorial, jd_ut1, delta_t, latitude, longitude, height_m }
+export! { "Topocentric Moon azimuth and altitude in radians; delta T in seconds, height in metres.", rm_sky_moon_horizontal, ricemath_sky::moon::moon_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude, height_m }
+export! { "Equation of time at a TT Julian day, in radians.", rm_sky_equation_of_time, ricemath_sky::sun::equation_of_time, f64, jd_tt }
+export! { "Local apparent solar hour angle in radians; delta T in seconds.", rm_sky_sun_hour_angle, ricemath_sky::sun::sun_hour_angle, f64, jd_ut1, delta_t, longitude }
+export! { "Sun azimuth and altitude in radians; delta T in seconds.", rm_sky_sun_horizontal, ricemath_sky::sun::sun_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude }
+export! { "Next lunar apsis after a TT Julian day.", rm_sky_next_moon_apsis, ricemath_sky::phases::next_moon_apsis, RmSkyMoonApsis, jd_tt }
+export! { "Next lunar node after a TT Julian day.", rm_sky_next_moon_node, ricemath_sky::phases::next_moon_node, RmSkyMoonNode, jd_tt }
+export! { "Earth shadow radii at the Moon in radians.", rm_sky_lunar_shadow_radii, ricemath_sky::phases::lunar_shadow_radii, RmSkyShadowRadii, jd_tt }
+export! { "Next lunar eclipse after a TT Julian day.", rm_sky_next_lunar_eclipse, ricemath_sky::phases::next_lunar_eclipse, RmSkyLunarEclipse, jd_tt }
+export! { "Next solar eclipse after a TT Julian day.", rm_sky_next_solar_eclipse, ricemath_sky::phases::next_solar_eclipse, RmSkySolarEclipse, jd_tt }
+export! { "Next TT Julian day at a solar longitude in radians.", rm_sky_next_solar_longitude, ricemath_sky::sun_events::next_solar_longitude, f64, jd_tt, longitude }
+/// Day of the year of a calendar date.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_day_of_year(
+    year: i32,
+    month: u32,
+    day: u32,
+    out: *mut u32,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    // SAFETY: the contract of `out` is the one in the `# Safety` section.
+    let result = unsafe {
+        call(out, &["year", "month", "day"], || {
+            ricemath_sky::time::day_of_year(year, month, day)
+        })
+    };
+    finish(result, detail)
+}
+/// Month and day of Gregorian Easter.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_gregorian_easter(
+    year: i32,
+    out: *mut RmSkyMonthDay,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    // SAFETY: the contract of `out` is the one in the `# Safety` section.
+    let result = unsafe {
+        call(out, &["year"], || {
+            ricemath_sky::time::gregorian_easter(year)
+        })
+    };
+    finish(result, detail)
+}
+/// Julian day TT of an equinox or solstice (`k` 0 to 3) of a year.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_equinox_solstice(
+    year: i32,
+    k: u32,
+    out: *mut f64,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    // SAFETY: the contract of `out` is the one in the `# Safety` section.
+    let result = unsafe {
+        call(out, &["year", "k"], || {
+            ricemath_sky::sun_events::equinox_solstice(year, k)
+        })
+    };
+    finish(result, detail)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
