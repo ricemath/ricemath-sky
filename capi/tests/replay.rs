@@ -3,7 +3,9 @@
 #[cfg(test)]
 mod tests {
     use core::str::FromStr;
-    use ricemath_sky::{frames, illumination, moon, parallax, phases, refraction, sun, time};
+    use ricemath_sky::{
+        frames, illumination, moon, parallax, phases, refraction, sun, sun_events, time,
+    };
     use ricemath_sky_capi::*;
     use std::time::Instant;
 
@@ -34,6 +36,39 @@ mod tests {
                 Self::LastQuarter => 3,
                 _ => u64::MAX,
             }
+        }
+    }
+    impl Word for bool {
+        fn word(self) -> u64 {
+            u64::from(self)
+        }
+    }
+    impl Word for phases::LunarEclipseKind {
+        fn word(self) -> u64 {
+            match self {
+                Self::Penumbral => 0,
+                Self::Partial => 1,
+                Self::Total => 2,
+            }
+        }
+    }
+    impl Word for phases::SolarEclipseKind {
+        fn word(self) -> u64 {
+            match self {
+                Self::Partial => 0,
+                Self::Annular => 1,
+                Self::Total => 2,
+            }
+        }
+    }
+    impl Fields for (f64, f64) {
+        fn fields(&self) -> Vec<(&'static str, u64)> {
+            vec![("umbra", self.0.to_bits()), ("penumbra", self.1.to_bits())]
+        }
+    }
+    impl Marker for (f64, f64) {
+        fn marker() -> Self {
+            (f64::marker(), f64::marker())
         }
     }
     trait Fields {
@@ -148,6 +183,11 @@ mod tests {
         illuminated_fraction
     );
     fields!(ricemath_sky::MoonQuarter, RmSkyMoonQuarter, quarter, jd_tt);
+
+    fields! { phases::MoonApsis, RmSkyMoonApsis, perigee, jd_tt, distance }
+    fields! { phases::MoonNode, RmSkyMoonNode, ascending, jd_tt }
+    fields! { phases::LunarEclipse, RmSkyLunarEclipse, kind, jd_tt, separation, umbral_magnitude, penumbral_magnitude }
+    fields! { phases::SolarEclipse, RmSkySolarEclipse, kind, jd_tt, axis_distance }
 
     fn dirty_detail() -> RmSkyErrorDetail {
         RmSkyErrorDetail {
@@ -269,6 +309,18 @@ mod tests {
         }
     }
 
+    fn replay_shadow(row: &Row<'_>) -> Vec<&'static str> {
+        let jd_tt = argument(row.args.first().unwrap());
+        row.check::<(f64, f64), _>(
+            &["jd_tt"],
+            phases::lunar_shadow_radii(jd_tt),
+            |out, detail| {
+                // SAFETY: tuple fields and detail are separate aligned writable locals.
+                unsafe { rm_sky_lunar_shadow_radii(jd_tt, &raw mut out.0, &raw mut out.1, detail) }
+            },
+        )
+    }
+
     fn replay_row(row: &Row<'_>) -> (Vec<&'static str>, (usize, usize)) {
         if row.function == "gregorian_easter" {
             let year = argument(row.args.first().unwrap());
@@ -281,6 +333,9 @@ mod tests {
                 },
             );
             return (differences, (0, 0));
+        }
+        if row.function == "lunar_shadow_radii" {
+            return (replay_shadow(row), (0, 0));
         }
         // The table binds argument names once for core, C, and error positions.
         macro_rules! replay {
@@ -302,6 +357,13 @@ mod tests {
             }};
         }
         replay! {
+            sun::sun_horizontal, rm_sky_sun_horizontal, RmSkyHorizontal, (jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64), 0, 0;
+            phases::next_moon_apsis, rm_sky_next_moon_apsis, RmSkyMoonApsis, (jd_tt: f64), 0, 0;
+            phases::next_moon_node, rm_sky_next_moon_node, RmSkyMoonNode, (jd_tt: f64), 0, 0;
+            phases::next_lunar_eclipse, rm_sky_next_lunar_eclipse, RmSkyLunarEclipse, (jd_tt: f64), 0, 0;
+            phases::next_solar_eclipse, rm_sky_next_solar_eclipse, RmSkySolarEclipse, (jd_tt: f64), 0, 0;
+            sun_events::next_solar_longitude, rm_sky_next_solar_longitude, f64, (jd_tt: f64, longitude: f64), 0, 0;
+            sun_events::equinox_solstice, rm_sky_equinox_solstice, f64, (year: i32, k: u32), 0, 0;
             time::day_of_week, rm_sky_day_of_week, u32, (jd: f64), 0, 0;
             time::day_of_year, rm_sky_day_of_year, u32, (year: i32, month: u32, day: u32), 0, 0;
             time::jd_from_unix, rm_sky_jd_from_unix, f64, (seconds: f64), 0, 0;
@@ -418,6 +480,10 @@ mod tests {
             (include_str!("../../tests/data/calendar.tsv"), 0),
             (include_str!("../../tests/data/moon_local.tsv"), 1),
             (include_str!("../../tests/data/sun_local.tsv"), 2),
+            (include_str!("../../tests/data/moon_apsides.tsv"), 2),
+            (include_str!("../../tests/data/lunar_eclipse.tsv"), 2),
+            (include_str!("../../tests/data/solar_eclipse.tsv"), 2),
+            (include_str!("../../tests/data/seasons.tsv"), 2),
         ] {
             for line in data
                 .lines()
@@ -436,6 +502,14 @@ mod tests {
                         | "moon_horizontal"
                         | "equation_of_time"
                         | "sun_hour_angle"
+                        | "sun_horizontal"
+                        | "next_moon_apsis"
+                        | "next_moon_node"
+                        | "lunar_shadow_radii"
+                        | "next_lunar_eclipse"
+                        | "next_solar_eclipse"
+                        | "next_solar_longitude"
+                        | "equinox_solstice"
                 ) {
                     skipped += 1;
                     continue;
@@ -443,7 +517,7 @@ mod tests {
                 let (variant, args, error) = match kind {
                     0 => ("-", c.get(1..4).unwrap(), *c.get(4).unwrap()),
                     1 => (*c.get(1).unwrap(), c.get(2..7).unwrap(), *c.get(7).unwrap()),
-                    _ => ("-", c.get(2..9).unwrap(), *c.get(9).unwrap()),
+                    _ => (*c.get(1).unwrap(), c.get(2..9).unwrap(), *c.get(9).unwrap()),
                 };
                 let error = if error != "-" && !error.starts_with("InvalidInput:") {
                     format!("InvalidInput:{error}")
@@ -452,7 +526,11 @@ mod tests {
                 };
                 let row = Row {
                     function,
-                    variant,
+                    variant: if matches!(function, "equation_of_time" | "sun_hour_angle") {
+                        "-"
+                    } else {
+                        variant
+                    },
                     args: args.iter().copied().filter(|v| *v != "-").collect(),
                     error: &error,
                 };
@@ -461,7 +539,7 @@ mod tests {
                 *counts.entry(function).or_insert(0_usize) += 1;
             }
         }
-        assert_eq!(counts.len(), 9);
+        assert_eq!(counts.len(), 17);
         println!("new exports: {counts:?}; {skipped} rows without these exports skipped");
     }
 

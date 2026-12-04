@@ -176,7 +176,30 @@ static void added_time_moon_sun(void) {
     CHECK(hz.azimuth == 0x1.0ffbe8e4d1adap+2 && hz.altitude == 0x1.7075b93b38664p-2);
     CHECK(rm_sky_moon_horizontal(2451545.0, 64.0, 0.5, 0.0, NAN, &hz, NULL) == 1281);
 }
+static void added_sun_phases_seasons(void) {
+    rm_sky_horizontal hz = {0}; rm_sky_moon_apsis apsis = {0}; rm_sky_moon_node node = {0};
+    rm_sky_lunar_eclipse lunar = {0}; rm_sky_solar_eclipse solar = {0};
+    double v = NAN; double u = NAN; double p = NAN;
+    CHECK(rm_sky_sun_horizontal(2451545.0, 64.0, 0.5, 0.0, &hz, NULL) == 0); CHECK(hz.azimuth == 0x1.8ff58b1ec0e40p+1);
+    CHECK(rm_sky_sun_horizontal(NAN, 64.0, 0.5, 0.0, &hz, NULL) == 257);
+    CHECK(rm_sky_next_moon_apsis(2451545.0, &apsis, NULL) == 0); CHECK(apsis.jd_tt == 0x1.2b42e022b7959p+21);
+    CHECK(rm_sky_next_moon_apsis(NAN, &apsis, NULL) == 257);
+    CHECK(rm_sky_next_moon_node(2451545.0, &node, NULL) == 0); CHECK(node.jd_tt == 0x1.2b42fe1011ccfp+21);
+    CHECK(rm_sky_next_moon_node(NAN, &node, NULL) == 257);
+    CHECK(rm_sky_next_lunar_eclipse(2451545.0, &lunar, NULL) == 0); CHECK(lunar.jd_tt == 0x1.2b4365953e488p+21);
+    CHECK(rm_sky_next_lunar_eclipse(NAN, &lunar, NULL) == 257);
+    CHECK(rm_sky_next_solar_eclipse(2451545.0, &solar, NULL) == 0); CHECK(solar.jd_tt == 0x1.2b43e04842c60p+21);
+    CHECK(rm_sky_next_solar_eclipse(NAN, &solar, NULL) == 257);
+    CHECK(rm_sky_next_solar_longitude(2451545.0, 0.0, &v, NULL) == 0); CHECK(v == 0x1.2b453e827ca97p+21);
+    CHECK(rm_sky_next_solar_longitude(NAN, 0.0, &v, NULL) == 257);
+    CHECK(rm_sky_equinox_solstice(2000, 0, &v, NULL) == 0); CHECK(v == 0x1.2b453e827ca97p+21);
+    CHECK(rm_sky_equinox_solstice(2000, 4, &v, NULL) == 513);
+    CHECK(rm_sky_lunar_shadow_radii(2451545.0, &u, &p, NULL) == 0);
+    CHECK(u == 0x1.750abc725dc85p-7 && p == 0x1.58a8f4a012644p-6);
+    CHECK(rm_sky_lunar_shadow_radii(NAN, &u, &p, NULL) == 257);
+}
 int main(void) {
+    added_sun_phases_seasons();
     added_time_moon_sun();
     error_details();
     layouts(); positions(); bodies(); events(); part3();
