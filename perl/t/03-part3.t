@@ -18,7 +18,7 @@ my %bits;
 while ( my $line = <DATA> ) {
     chomp $line;
     my ( $name, $fields, @pairs ) = split /[|]/msx, $line;
-    $fields{$name} = [ split / /msx, $fields ] if length $fields;
+    $fields{$name} = [ split /\s+/msx, $fields ] if length $fields;
     for my $index ( 0 .. 1 ) {
         push @{ $inputs{$name} }, [ split /,/msx, $pairs[ 2 * $index ] ];
         $bits{"$name:$index"} = $pairs[ 2 * $index + 1 ];
@@ -69,7 +69,7 @@ open my $fh, '<', $file or croak "Sky.pm: $!";
 my $text = do { local $/ = undef; <$fh> };
 close $fh;
 for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
-    like( $text, qr/^=(?:head2|item)\s+\Q$name\E(?:\s+-|\s*$)/msx, "POD for $name" );
+    like( $text, qr/^(?:=head2\s+\Q$name\E\s*$|[ ]{4}\Q$name\E\()/msx, "POD for $name" );
 }
 
 done_testing;
