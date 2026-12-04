@@ -708,6 +708,42 @@ mod tests {
             }
         };
     }
+    new_case!(sun_horizontal_boundary, rm_sky_sun_horizontal, ricemath_sky::sun::sun_horizontal, (JD0, 64.0, 0.5, 0.0), (JD0, 64.0, f64::NAN, 0.0),
+        RmSkyHorizontal { azimuth: MARK, altitude: MARK }, RmSkyHorizontal::from, |v: RmSkyHorizontal| (v.azimuth.to_bits(), v.altitude.to_bits()), 769, "latitude", 1284);
+    new_case!(next_moon_apsis_boundary, rm_sky_next_moon_apsis, ricemath_sky::phases::next_moon_apsis, (JD0), (f64::NAN),
+        RmSkyMoonApsis { perigee: -1, jd_tt: MARK, distance: MARK }, RmSkyMoonApsis::from, |v: RmSkyMoonApsis| (v.perigee, v.jd_tt.to_bits(), v.distance.to_bits()), 257, "jd_tt", 516);
+    new_case!(next_moon_node_boundary, rm_sky_next_moon_node, ricemath_sky::phases::next_moon_node, (JD0), (f64::NAN),
+        RmSkyMoonNode { ascending: -1, jd_tt: MARK }, RmSkyMoonNode::from, |v: RmSkyMoonNode| (v.ascending, v.jd_tt.to_bits()), 257, "jd_tt", 516);
+    new_case!(next_lunar_eclipse_boundary, rm_sky_next_lunar_eclipse, ricemath_sky::phases::next_lunar_eclipse, (JD0), (f64::NAN),
+        RmSkyLunarEclipse { kind: -1, jd_tt: MARK, separation: MARK, umbral_magnitude: MARK, penumbral_magnitude: MARK }, RmSkyLunarEclipse::from, |v: RmSkyLunarEclipse| (v.kind, v.jd_tt.to_bits(), v.separation.to_bits(), v.umbral_magnitude.to_bits(), v.penumbral_magnitude.to_bits()), 257, "jd_tt", 516);
+    new_case!(next_solar_eclipse_boundary, rm_sky_next_solar_eclipse, ricemath_sky::phases::next_solar_eclipse, (JD0), (f64::NAN),
+        RmSkySolarEclipse { kind: -1, jd_tt: MARK, axis_distance: MARK }, RmSkySolarEclipse::from, |v: RmSkySolarEclipse| (v.kind, v.jd_tt.to_bits(), v.axis_distance.to_bits()), 257, "jd_tt", 516);
+    new_case!(next_solar_longitude_boundary, rm_sky_next_solar_longitude, ricemath_sky::sun_events::next_solar_longitude, (JD0, 0.0), (JD0, f64::NAN),
+        MARK, core::convert::identity, f64::to_bits, 513, "longitude", 772);
+    new_case!(equinox_solstice_boundary, rm_sky_equinox_solstice, ricemath_sky::sun_events::equinox_solstice, (2000, 0), (2000, 4),
+        MARK, core::convert::identity, f64::to_bits, 513, "k", 772);
+    #[test]
+    fn shadow_radii_boundary() {
+        let (mut umbra, mut penumbra) = (MARK, MARK);
+        let mut detail = dirty_detail();
+        // SAFETY: both outputs and detail are separate writable locals.
+        assert_eq!(unsafe { rm_sky_lunar_shadow_radii(JD0, &raw mut umbra, &raw mut penumbra, &raw mut detail) }, 0);
+        let expected = ricemath_sky::phases::lunar_shadow_radii(JD0).unwrap();
+        assert_eq!((umbra.to_bits(), penumbra.to_bits()), (expected.0.to_bits(), expected.1.to_bits()));
+        detail_eq(detail, 0, "", "");
+        (umbra, penumbra) = (MARK, MARK);
+        // SAFETY: both outputs and detail are separate writable locals.
+        assert_eq!(unsafe { rm_sky_lunar_shadow_radii(f64::NAN, &raw mut umbra, &raw mut penumbra, &raw mut detail) }, 257);
+        assert_eq!((umbra.to_bits(), penumbra.to_bits()), (MARK.to_bits(), MARK.to_bits()));
+        assert_eq!(detail.code, 257);
+        text_eq(&detail.field, "jd_tt");
+        for (u, p, code, field) in [(core::ptr::null_mut(), &raw mut penumbra, 516, "umbra"), (&raw mut umbra, core::ptr::null_mut(), 772, "penumbra"), (core::ptr::null_mut(), core::ptr::null_mut(), 516, "umbra")] {
+            // SAFETY: null pointers are checked; other pointers are separate writable locals.
+            assert_eq!(unsafe { rm_sky_lunar_shadow_radii(f64::NAN, u, p, &raw mut detail) }, code);
+            detail_eq(detail, code, field, "the pointer is null");
+            assert_eq!((umbra.to_bits(), penumbra.to_bits()), (MARK.to_bits(), MARK.to_bits()));
+        }
+    }
     new_case!(
         weekday_boundary,
         rm_sky_day_of_week,
