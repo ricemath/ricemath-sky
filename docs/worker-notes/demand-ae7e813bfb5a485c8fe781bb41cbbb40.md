@@ -10,3 +10,5 @@ Second gate passed C lint and sanitizer smoke; workspace tests are running. Head
 New replay passed 4,646 rows across all nine exports in 0.37 s; 96 unrelated rows counted as skipped. Confirmed 42 numerical C functions and clean diff whitespace. Gate workspace tests continue.
 Workspace tests and validation report passed; gate is compiling no_std host tests. Change totals remain within the 400-line limit, including worker notes.
 Host no_std tests, documentation, microcontroller core build, generated header and C99 smoke (391 checks) passed. Gate is building the microcontroller C archive and remaining bindings.
+Microcontroller C archive and static/shared examples passed; WebAssembly replay passed 3,484 rows. Go build/vet and formatter checks passed; remaining gate stages continue.
+Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning with XDG_CACHE_HOME in /tmp; all code checks reached so far passed.
