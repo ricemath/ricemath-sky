@@ -63,14 +63,19 @@ def dispatch(binding: Binding) -> str:
 def wrapper(binding: Binding) -> str:
     """Emit help and a namespace function forwarding to the shared broadcaster."""
     args = ", ".join(field for _, field in binding.inputs)
-    units = "radians; jd*: Julian days TT/UT1; delta_t: seconds; height_m: metres"
+    units = "angles: radians; jd*: Julian days TT/UT1; delta_t: seconds; height_m: metres"
+    output = {"delta_t": "seconds", "illuminated_fraction": "fraction",
+              "julian_day": "Julian days", "tt_from_ut1": "TT Julian days",
+              "ut1_from_tt": "UT1 Julian days"}.get(binding.name, "radians")
     return (f"function out = {binding.name}({args})\n"
             f"% {binding.name.upper()} Call the C library's {binding.name} function.\n"
             f"% Usage: out = ricemath.sky.{binding.name}({args})\n"
             f"% Inputs: {args}.\n% Units: {units}.\n"
             "% Distances: Moon/observer km, Sun au; pressure hPa; temperature degrees C.\n"
-            "% Calendar: year/month integers, day fractional; kind: twilight code 0..2.\n"
-            f"% Output: {', '.join(binding.fields) or 'double'}, C field names and units.\n"
+            "% year: decimal years (julian_day: integer); month integer; day fractional days.\n"
+            "% rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.\n"
+            "% kind: twilight code 0..2; real arrays broadcast; results keep input shape.\n"
+            f"% Output: {', '.join(binding.fields) or 'double in ' + output}.\n"
             "% Errors: ricemath:sky:<C kind name>, with C field and reason.\n"
             + COPYRIGHT + f"out = ricemath_sky_call('{binding.name}', {args});\nend\n")
 
@@ -118,7 +123,7 @@ def main() -> int:
             diff = difflib.unified_diff(actual.splitlines(keepends=True),
                                         expected.splitlines(keepends=True),
                                         fromfile=str(path), tofile=f"generated/{path}")
-            print("".join(diff), end="")
+            print("".join(diff) or f"--- {path}\n+++ generated/{path} (absent)\n", end="")
         elif path in files:
             (DEST / path).parent.mkdir(parents=True, exist_ok=True)
             (DEST / path).write_text(expected)

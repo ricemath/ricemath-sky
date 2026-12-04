@@ -4,7 +4,6 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_sky.h"
-
 struct binding {
     const char *name;
     int inputs;
@@ -12,7 +11,6 @@ struct binding {
     const char *names[7];
     int32_t (*call)(const double *, double *, rm_sky_error_detail *);
 };
-
 static int integer_input(double value, double low, double high, const char *field,
                          int argument, rm_sky_error_detail *detail)
 {
@@ -25,7 +23,6 @@ static int integer_input(double value, double low, double high, const char *fiel
     return 0;
 }
 #include "ricemath_sky_mex_table.h"
-
 static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
 {
     const mxArray *shape = inputs[0];
@@ -63,7 +60,6 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
     }
     return out;
 }
-
 static void validate(const struct binding *binding, int nrhs, const mxArray *prhs[])
 {
     if (nrhs != binding->inputs + 1) {
@@ -78,7 +74,6 @@ static void validate(const struct binding *binding, int nrhs, const mxArray *prh
         }
     }
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {

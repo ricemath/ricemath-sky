@@ -41,13 +41,11 @@ function test_part1()
         assert(exist(fullfile('matlab/generated/+ricemath/+sky', [names{index} '.m']), 'file'), 2);
     end
 end
-
 function bits = hex_bits(value)
     % HEX_BITS Decode exact hexadecimal uint64 bits without double rounding.
     % Copyright (c) 2026 Kevin J. Rice
     bits = bitor(bitshift(uint64(hex2dec(value(1:8))), 32), uint64(hex2dec(value(9:16))));
 end
-
 function assert_error(action, identifier)
     % ASSERT_ERROR Require the specified MATLAB error identifier.
     % Copyright (c) 2026 Kevin J. Rice
@@ -60,6 +58,5 @@ function assert_error(action, identifier)
     end
     assert(caught);
 end
-
 %!test
 %! test_part1();
