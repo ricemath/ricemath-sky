@@ -739,6 +739,11 @@ export! { "Angular separation of two equatorial positions, in radians.", rm_sky_
 export! { "Topocentric Moon azimuth and altitude without refraction, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_horizontal, ricemath_sky::moon::moon_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude, height_m }
 export! { "Refraction in radians from true altitude (radians), pressure (hPa), temperature (C).", rm_sky_refraction_from_true, ricemath_sky::refraction::refraction_from_true, f64, altitude, pressure_hpa, temperature_c }
 
+export! { "Equatorial to ecliptic coordinates, in radians.", rm_sky_equatorial_to_ecliptic, ricemath_sky::frames::equatorial_to_ecliptic, RmSkyEcliptic, right_ascension, declination, obliquity }
+export! { "Horizontal to hour angle and declination, in radians.", rm_sky_horizontal_to_equatorial, ricemath_sky::frames::horizontal_to_equatorial, RmSkyHourAngleDeclination, azimuth, altitude, latitude }
+export! { "Equatorial coordinates precessed between two TT Julian days, in radians.", rm_sky_precess_equatorial, ricemath_sky::frames::precess_equatorial, RmSkyEquatorial, right_ascension, declination, jd_tt_from, jd_tt_to }
+export! { "Equatorial to galactic coordinates, in radians.", rm_sky_equatorial_to_galactic, ricemath_sky::frames::equatorial_to_galactic, RmSkyGalactic, right_ascension, declination }
+export! { "Galactic to equatorial coordinates, in radians.", rm_sky_galactic_to_equatorial, ricemath_sky::frames::galactic_to_equatorial, RmSkyEquatorial, longitude, latitude }
 /// Julian day TT of an equinox or solstice (`k` 0 to 3) of a year.
 ///
 /// # Safety
