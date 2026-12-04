@@ -276,7 +276,14 @@ macro_rules! export {
 export! { "Calendar date of a Julian day number (day in days).", rm_sky_calendar_date, ricemath_sky::time::calendar_date, RmSkyCalendarDateValues, jd }
 export! { "Delta T for a decimal year, in seconds.", rm_sky_delta_t, ricemath_sky::time::delta_t, f64, year }
 export! { "Julian day TT from Julian day UT1 and delta T (seconds), in days.", rm_sky_tt_from_ut1, ricemath_sky::time::tt_from_ut1, f64, jd_ut1, delta_t }
+export! { "Julian day UT1 from Julian day TT and delta T (seconds), in days.", rm_sky_ut1_from_tt, ricemath_sky::time::ut1_from_tt, f64, jd_tt, delta_t }
 export! { "Mean obliquity of the ecliptic at a Julian day TT, in radians.", rm_sky_mean_obliquity, ricemath_sky::frames::mean_obliquity, f64, jd_tt }
+export! { "Nutation at a Julian day TT, in radians.", rm_sky_nutation, ricemath_sky::frames::nutation, RmSkyNutationValues, jd_tt }
+export! { "Ecliptic to equatorial coordinates, in radians.", rm_sky_ecliptic_to_equatorial, ricemath_sky::frames::ecliptic_to_equatorial, RmSkyEquatorial, longitude, latitude, obliquity }
+export! { "Equatorial to horizontal coordinates, in radians.", rm_sky_equatorial_to_horizontal, ricemath_sky::frames::equatorial_to_horizontal, RmSkyHorizontal, hour_angle, declination, latitude }
+export! { "Greenwich mean sidereal time at a Julian day UT1, in radians.", rm_sky_greenwich_mean_sidereal_time, ricemath_sky::frames::greenwich_mean_sidereal_time, f64, jd_ut1 }
+export! { "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", rm_sky_greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, f64, jd_ut1, jd_tt }
+export! { "Angular separation of two equatorial positions, in radians.", rm_sky_angular_separation, ricemath_sky::frames::angular_separation, f64, ra1, dec1, ra2, dec2 }
 
 /// New Moon quarter code.
 pub const RM_SKY_QUARTER_NEW: i32 = 0;
@@ -637,25 +644,11 @@ pub const RM_SKY_SOLAR_ECLIPSE_PARTIAL: i32 = 0;
 pub const RM_SKY_SOLAR_ECLIPSE_ANNULAR: i32 = 1;
 /// Solar eclipse kind: total.
 pub const RM_SKY_SOLAR_ECLIPSE_TOTAL: i32 = 2;
-c_struct! { "Month and day of a date.", RmSkyMonthDay {
-    month: u32 => "Month, 1 to 12.", day: u32 => "Day of month."
-} }
-c_struct! { "Umbral and penumbral radii of the Earth shadow at the Moon.", RmSkyShadowRadii {
-    umbra: f64 => "Umbral radius, radians.", penumbra: f64 => "Penumbral radius, radians."
-} }
-c_struct! { "Next lunar distance extremum.", RmSkyMoonApsis {
-    perigee: i32 => "1 for perigee, 0 for apogee.", jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance, kilometres."
-} }
-c_struct! { "Next lunar node crossing.", RmSkyMoonNode {
-    ascending: i32 => "1 for an ascending node, 0 for a descending node.", jd_tt: f64 => "Time, TT Julian days."
-} }
-c_struct! { "Next lunar eclipse.", RmSkyLunarEclipse {
-    kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", separation: f64 => "Separation, radians.",
-    umbral_magnitude: f64 => "Umbral magnitude, dimensionless.", penumbral_magnitude: f64 => "Penumbral magnitude, dimensionless."
-} }
-c_struct! { "Next solar eclipse.", RmSkySolarEclipse {
-    kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", axis_distance: f64 => "Axis distance, equatorial radii."
-} }
+c_struct! { "Umbral and penumbral radii of the Earth shadow at the Moon.", RmSkyShadowRadii { umbra: f64 => "Umbral radius, radians.", penumbra: f64 => "Penumbral radius, radians." } }
+c_struct! { "Next lunar distance extremum.", RmSkyMoonApsis { perigee: i32 => "1 for perigee, 0 for apogee.", jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance, kilometres." } }
+c_struct! { "Next lunar node crossing.", RmSkyMoonNode { ascending: i32 => "1 for an ascending node, 0 for a descending node.", jd_tt: f64 => "Time, TT Julian days." } }
+c_struct! { "Next lunar eclipse.", RmSkyLunarEclipse { kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", separation: f64 => "Separation, radians.", umbral_magnitude: f64 => "Umbral magnitude, dimensionless.", penumbral_magnitude: f64 => "Penumbral magnitude, dimensionless." } }
+c_struct! { "Next solar eclipse.", RmSkySolarEclipse { kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", axis_distance: f64 => "Axis distance, equatorial radii." } }
 macro_rules! convert_record {
     ($core:ty, $out:ty, |$v:ident| { $($field:ident: $value:expr),* }) => {
         impl From<$core> for $out {
@@ -664,7 +657,6 @@ macro_rules! convert_record {
     };
 }
 convert_record! { ricemath_sky::phases::MoonNode, RmSkyMoonNode, |v| { ascending: i32::from(v.ascending), jd_tt: v.jd_tt } }
-convert_record! { (u32, u32), RmSkyMonthDay, |v| { month: v.0, day: v.1 } }
 convert_record! { (f64, f64), RmSkyShadowRadii, |v| { umbra: v.0, penumbra: v.1 } }
 convert_record! { ricemath_sky::phases::MoonApsis, RmSkyMoonApsis, |v| { perigee: i32::from(v.perigee), jd_tt: v.jd_tt, distance: v.distance } }
 convert_record! { ricemath_sky::phases::LunarEclipse, RmSkyLunarEclipse, |v| {
@@ -689,13 +681,6 @@ export! { "Earth shadow radii at the Moon in radians.", rm_sky_lunar_shadow_radi
 export! { "Next lunar eclipse after a TT Julian day.", rm_sky_next_lunar_eclipse, ricemath_sky::phases::next_lunar_eclipse, RmSkyLunarEclipse, jd_tt }
 export! { "Next solar eclipse after a TT Julian day.", rm_sky_next_solar_eclipse, ricemath_sky::phases::next_solar_eclipse, RmSkySolarEclipse, jd_tt }
 export! { "Next TT Julian day at a solar longitude in radians.", rm_sky_next_solar_longitude, ricemath_sky::sun_events::next_solar_longitude, f64, jd_tt, longitude }
-export! { "Julian day UT1 from Julian day TT and delta T (seconds), in days.", rm_sky_ut1_from_tt, ricemath_sky::time::ut1_from_tt, f64, jd_tt, delta_t }
-export! { "Nutation at a Julian day TT, in radians.", rm_sky_nutation, ricemath_sky::frames::nutation, RmSkyNutationValues, jd_tt }
-export! { "Ecliptic to equatorial coordinates, in radians.", rm_sky_ecliptic_to_equatorial, ricemath_sky::frames::ecliptic_to_equatorial, RmSkyEquatorial, longitude, latitude, obliquity }
-export! { "Equatorial to horizontal coordinates, in radians.", rm_sky_equatorial_to_horizontal, ricemath_sky::frames::equatorial_to_horizontal, RmSkyHorizontal, hour_angle, declination, latitude }
-export! { "Greenwich mean sidereal time at a Julian day UT1, in radians.", rm_sky_greenwich_mean_sidereal_time, ricemath_sky::frames::greenwich_mean_sidereal_time, f64, jd_ut1 }
-export! { "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", rm_sky_greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, f64, jd_ut1, jd_tt }
-export! { "Angular separation of two equatorial positions, in radians.", rm_sky_angular_separation, ricemath_sky::frames::angular_separation, f64, ra1, dec1, ra2, dec2 }
 export! { "Topocentric Moon azimuth and altitude without refraction, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_horizontal, ricemath_sky::moon::moon_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude, height_m }
 export! { "Refraction in radians from true altitude (radians), pressure (hPa), temperature (C).", rm_sky_refraction_from_true, ricemath_sky::refraction::refraction_from_true, f64, altitude, pressure_hpa, temperature_c }
 
