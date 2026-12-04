@@ -30,11 +30,13 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
 {
     const mxArray *shape = inputs[0];
     const mwSize count = mxGetNumberOfElements(shape);
+    const char *names[7] = {NULL};
+    for (int f = 0; f < binding->fields; ++f) { names[f] = binding->names[f]; }
     mxArray *out = binding->fields == 0
         ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                mxDOUBLE_CLASS, mxREAL)
         : mxCreateStructArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
-                              binding->fields, binding->names);
+                              binding->fields, names);
     for (mwIndex index = 0; index < count; ++index) {
         double args[6] = {0};
         double values[7] = {0};
