@@ -736,6 +736,8 @@ export! { "Equatorial to horizontal coordinates, in radians.", rm_sky_equatorial
 export! { "Greenwich mean sidereal time at a Julian day UT1, in radians.", rm_sky_greenwich_mean_sidereal_time, ricemath_sky::frames::greenwich_mean_sidereal_time, f64, jd_ut1 }
 export! { "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", rm_sky_greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, f64, jd_ut1, jd_tt }
 export! { "Angular separation of two equatorial positions, in radians.", rm_sky_angular_separation, ricemath_sky::frames::angular_separation, f64, ra1, dec1, ra2, dec2 }
+export! { "Topocentric Moon azimuth and altitude without refraction, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_horizontal, ricemath_sky::moon::moon_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude, height_m }
+export! { "Refraction in radians from true altitude (radians), pressure (hPa), temperature (C).", rm_sky_refraction_from_true, ricemath_sky::refraction::refraction_from_true, f64, altitude, pressure_hpa, temperature_c }
 /// Julian day TT of an equinox or solstice (`k` 0 to 3) of a year.
 ///
 /// # Safety
