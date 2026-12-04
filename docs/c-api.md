@@ -129,21 +129,6 @@ Result struct fields use the units in the preceding table.
 | phases | `moon_illumination` | `jd_tt` | `rm_sky_moon_illumination_values` |
 | phases | `next_moon_quarter` | `jd_tt` | `rm_sky_moon_quarter` |
 
-### Further functions
-
-Same conventions as above. `year` is int32; `month`, `day` of `day_of_year` and `k` are uint32.
-
-| Module | Function | Inputs in order | Result through `out` |
-|---|---|---|---|
-| time | `day_of_week` | `jd` | uint32, 0 for Sunday to 6 |
-| time | `day_of_year` | `year`, `month`, `day` (uint32) | uint32, 1 to 366 |
-| time | `gregorian_easter` | `year` | separate uint32 `month` and `day` pointers |
-| time | `jd_from_unix` | `seconds` | double, Julian days |
-| time | `unix_from_jd` | `jd` | double, seconds |
-| moon | `moon_topocentric` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` | `rm_sky_equatorial` |
-| moon | `moon_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` | `rm_sky_horizontal` |
-| sun | `equation_of_time` | `jd_tt` | double, rad |
-| sun | `sun_hour_angle` | `jd_ut1`, `delta_t`, `longitude` | double, rad |
 | sun | `sun_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude` | `rm_sky_horizontal` |
 | phases | `next_moon_apsis` | `jd_tt` | `rm_sky_moon_apsis`: `perigee` int32 1 or 0, `jd_tt`, `distance` km |
 | phases | `next_moon_node` | `jd_tt` | `rm_sky_moon_node`: `ascending` int32 1 or 0, `jd_tt` |

@@ -197,6 +197,7 @@ sub ffi {
             require FFI::Platypus::Record;
 
             # Package names and layouts come only from the fixed internal table.
+            ## no critic (BuiltinFunctions::ProhibitStringyEval) -- record_layout_1 uses its caller package
             eval
                 "package $class; FFI::Platypus::Record::record_layout_1(\@{\$LAYOUT{'$name'}}); 1;" ## no critic (BuiltinFunctions::ProhibitStringyEval) -- record_layout_1 uses its caller package
                 or die $@;    ## no critic (ErrorHandling::RequireCarping) -- preserve record definition error

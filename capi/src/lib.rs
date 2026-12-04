@@ -656,71 +656,31 @@ c_struct! { "Next lunar eclipse.", RmSkyLunarEclipse {
 c_struct! { "Next solar eclipse.", RmSkySolarEclipse {
     kind: i32 => "Kind code, or -1 for an unknown kind.", jd_tt: f64 => "Time, TT Julian days.", axis_distance: f64 => "Axis distance, equatorial radii."
 } }
-impl From<ricemath_sky::phases::MoonNode> for RmSkyMoonNode {
-    fn from(v: ricemath_sky::phases::MoonNode) -> Self {
-        Self {
-            ascending: i32::from(v.ascending),
-            jd_tt: v.jd_tt,
+macro_rules! convert_record {
+    ($core:ty, $out:ty, |$v:ident| { $($field:ident: $value:expr),* }) => {
+        impl From<$core> for $out {
+            fn from($v: $core) -> Self { Self { $($field: $value),* } }
         }
-    }
+    };
 }
-impl From<(u32, u32)> for RmSkyMonthDay {
-    fn from(v: (u32, u32)) -> Self {
-        Self {
-            month: v.0,
-            day: v.1,
-        }
-    }
-}
-impl From<(f64, f64)> for RmSkyShadowRadii {
-    fn from(v: (f64, f64)) -> Self {
-        Self {
-            umbra: v.0,
-            penumbra: v.1,
-        }
-    }
-}
-impl From<ricemath_sky::phases::MoonApsis> for RmSkyMoonApsis {
-    fn from(v: ricemath_sky::phases::MoonApsis) -> Self {
-        Self {
-            perigee: i32::from(v.perigee),
-            jd_tt: v.jd_tt,
-            distance: v.distance,
-        }
-    }
-}
-impl From<ricemath_sky::phases::LunarEclipse> for RmSkyLunarEclipse {
-    fn from(v: ricemath_sky::phases::LunarEclipse) -> Self {
-        use ricemath_sky::phases::LunarEclipseKind as K;
-        let kind = match v.kind {
-            K::Penumbral => RM_SKY_LUNAR_ECLIPSE_PENUMBRAL,
-            K::Partial => RM_SKY_LUNAR_ECLIPSE_PARTIAL,
-            K::Total => RM_SKY_LUNAR_ECLIPSE_TOTAL,
-        };
-        Self {
-            kind,
-            jd_tt: v.jd_tt,
-            separation: v.separation,
-            umbral_magnitude: v.umbral_magnitude,
-            penumbral_magnitude: v.penumbral_magnitude,
-        }
-    }
-}
-impl From<ricemath_sky::phases::SolarEclipse> for RmSkySolarEclipse {
-    fn from(v: ricemath_sky::phases::SolarEclipse) -> Self {
-        use ricemath_sky::phases::SolarEclipseKind as K;
-        let kind = match v.kind {
-            K::Partial => RM_SKY_SOLAR_ECLIPSE_PARTIAL,
-            K::Annular => RM_SKY_SOLAR_ECLIPSE_ANNULAR,
-            K::Total => RM_SKY_SOLAR_ECLIPSE_TOTAL,
-        };
-        Self {
-            kind,
-            jd_tt: v.jd_tt,
-            axis_distance: v.axis_distance,
-        }
-    }
-}
+convert_record! { ricemath_sky::phases::MoonNode, RmSkyMoonNode, |v| { ascending: i32::from(v.ascending), jd_tt: v.jd_tt } }
+convert_record! { (u32, u32), RmSkyMonthDay, |v| { month: v.0, day: v.1 } }
+convert_record! { (f64, f64), RmSkyShadowRadii, |v| { umbra: v.0, penumbra: v.1 } }
+convert_record! { ricemath_sky::phases::MoonApsis, RmSkyMoonApsis, |v| { perigee: i32::from(v.perigee), jd_tt: v.jd_tt, distance: v.distance } }
+convert_record! { ricemath_sky::phases::LunarEclipse, RmSkyLunarEclipse, |v| {
+    kind: match v.kind {
+        ricemath_sky::phases::LunarEclipseKind::Penumbral => RM_SKY_LUNAR_ECLIPSE_PENUMBRAL,
+        ricemath_sky::phases::LunarEclipseKind::Partial => RM_SKY_LUNAR_ECLIPSE_PARTIAL,
+        ricemath_sky::phases::LunarEclipseKind::Total => RM_SKY_LUNAR_ECLIPSE_TOTAL
+    }, jd_tt: v.jd_tt, separation: v.separation, umbral_magnitude: v.umbral_magnitude, penumbral_magnitude: v.penumbral_magnitude
+} }
+convert_record! { ricemath_sky::phases::SolarEclipse, RmSkySolarEclipse, |v| {
+    kind: match v.kind {
+        ricemath_sky::phases::SolarEclipseKind::Partial => RM_SKY_SOLAR_ECLIPSE_PARTIAL,
+        ricemath_sky::phases::SolarEclipseKind::Annular => RM_SKY_SOLAR_ECLIPSE_ANNULAR,
+        ricemath_sky::phases::SolarEclipseKind::Total => RM_SKY_SOLAR_ECLIPSE_TOTAL
+    }, jd_tt: v.jd_tt, axis_distance: v.axis_distance
+} }
 export! { "Unix seconds from a Julian day.", rm_sky_unix_from_jd, ricemath_sky::time::unix_from_jd, f64, jd }
 export! { "Sun azimuth and altitude in radians; delta T in seconds.", rm_sky_sun_horizontal, ricemath_sky::sun::sun_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude }
 export! { "Next lunar apsis after a TT Julian day.", rm_sky_next_moon_apsis, ricemath_sky::phases::next_moon_apsis, RmSkyMoonApsis, jd_tt }
