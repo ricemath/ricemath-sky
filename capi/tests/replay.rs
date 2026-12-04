@@ -539,7 +539,11 @@ mod tests {
                 };
                 let row = Row {
                     function,
-                    variant: if matches!(function, "equation_of_time" | "sun_hour_angle") { "-" } else { variant },
+                    variant: if matches!(function, "equation_of_time" | "sun_hour_angle") {
+                        "-"
+                    } else {
+                        variant
+                    },
                     args: args.iter().copied().filter(|v| *v != "-").collect(),
                     error: &error,
                 };
