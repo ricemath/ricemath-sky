@@ -14,3 +14,5 @@ Microcontroller C archive and static/shared examples passed; WebAssembly replay 
 Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning with XDG_CACHE_HOME in /tmp; all code checks reached so far passed.
 - 2026-12-04T05:50:02Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: capi/include/ricemath_sky.h, capi/src/lib.rs, capi/tests/replay.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-ae7e813bfb5a485c8fe781bb41cbbb40.md.
 Temporary cache resolved the sandbox issue; Go staticcheck and golangci-lint report zero issues. Gate continues through Go tests and cross builds.
+Go race tests and benchmarks passed. Cross-platform builds are running with the temporary writable cache; no further source changes needed.
+Finished: full project gate exited 0 with GATE GREEN using XDG_CACHE_HOME=/tmp/sky-c-export-1-cache. All nine functions exported; none skipped; header, bit/error/null tests, 4,646-row replay, C smoke and docs complete. Launcher owns commits.
