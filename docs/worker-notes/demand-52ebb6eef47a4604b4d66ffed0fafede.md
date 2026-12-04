@@ -2,3 +2,4 @@ Continue the retained C API mutation-test implementation and resolve the reporte
 Read the repository plan, provenance rules, C API documentation, and retained tests first.
 Apply only the authorized formatting fix to the named Perl FFI file if still needed.
 Validate the focused C API tests and tools/gate.sh; preserve the task scope and product logic.
+The retained tests cover the reported error-kind survivor and document the equivalent quarter fallback and unbounded copy_text mutant. Perltidy initially lacked its module search path; using the gate's PERL5LIB fixed invocation and formatted only FFI.pm. Focused tests started; next run the unchanged gate.
