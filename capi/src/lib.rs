@@ -572,15 +572,14 @@ pub unsafe extern "C" fn rm_sky_gregorian_easter(
             reason: "the pointer is null",
         })
     } else {
+        let compute = || {
+            let (m, d) = ricemath_sky::time::gregorian_easter(year)?;
+            // SAFETY: day is separate, aligned, writable and has been checked for null.
+            unsafe { day.write(d) };
+            Ok(m)
+        };
         // SAFETY: month is aligned and writable by contract and has been checked for null.
-        unsafe {
-            call(month, &["year"], || {
-                let (m, d) = ricemath_sky::time::gregorian_easter(year)?;
-                // SAFETY: day is separate, aligned, writable and has been checked for null.
-                unsafe { day.write(d) };
-                Ok(m)
-            })
-        }
+        unsafe { call(month, &["year"], compute) }
     };
     finish(result, detail)
 }
