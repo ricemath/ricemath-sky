@@ -6,3 +6,4 @@ The retained tests cover the reported error-kind survivor and document the equiv
 Focused mutants_1_error_kind tests: 3 passed in 0.00 seconds. The FFI.pm diff contains only perltidy layout and statement terminators; formatter idempotence and git diff --check pass. The full gate has reached clippy.
 The gate passed formatting, clippy, repository lint, C lint, JavaScript/Python/shell checks and is now building workspace tests. No further source edits are needed so far.
 Workspace test compilation is still running without a reported failure; waiting for the gate rather than changing any additional files.
+Workspace tests and doctests passed, and the validation report matches. The gate is now in the no_std host test stage; no review finding remains in the code.
