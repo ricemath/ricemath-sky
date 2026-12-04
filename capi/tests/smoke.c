@@ -137,7 +137,32 @@ static void events(void) {
     CHECK(rm_sky_rise_transit_set(2460000.5, 69.0, 1.0, 0.0, failing_body, NULL, &ev, NULL) == 1281);
     CHECK(rm_sky_twilight(2460000.5, 69.0, 0.8985, 0.0, 3, &ev, NULL) == 1281);
 }
+static void added_time_moon_sun(void) {
+    uint32_t n = 0, month = 0, day = 0;
+    double v = NAN; rm_sky_equatorial eq = {0}; rm_sky_horizontal hz = {0};
+    CHECK(rm_sky_day_of_week(2440587.5, &n, NULL) == 0); CHECK(n == 4);
+    CHECK(rm_sky_day_of_week(NAN, &n, NULL) == 257);
+    CHECK(rm_sky_day_of_year(2000, 12, 31, &n, NULL) == 0); CHECK(n == 366);
+    CHECK(rm_sky_day_of_year(2000, 13, 31, &n, NULL) == 513);
+    CHECK(rm_sky_gregorian_easter(2024, &month, &day, NULL) == 0); CHECK(month == 3 && day == 31);
+    CHECK(rm_sky_gregorian_easter(1582, &month, &day, NULL) == 257);
+    CHECK(rm_sky_jd_from_unix(0.0, &v, NULL) == 0); CHECK(v == 0x1.29ec5c0000000p+21);
+    CHECK(rm_sky_jd_from_unix(NAN, &v, NULL) == 257);
+    CHECK(rm_sky_unix_from_jd(2440587.5, &v, NULL) == 0); CHECK(v == 0x0.0p+0);
+    CHECK(rm_sky_unix_from_jd(NAN, &v, NULL) == 257);
+    CHECK(rm_sky_equation_of_time(2451545.0, &v, NULL) == 0); CHECK(v == -0x1.d7ef273ca6a00p-7);
+    CHECK(rm_sky_equation_of_time(NAN, &v, NULL) == 257);
+    CHECK(rm_sky_sun_hour_angle(2451545.0, 64.0, 0.0, &v, NULL) == 0); CHECK(v == 0x1.913378c98036bp+2);
+    CHECK(rm_sky_sun_hour_angle(2451545.0, 64.0, NAN, &v, NULL) == 769);
+    CHECK(rm_sky_moon_topocentric(2451545.0, 64.0, 0.5, 0.0, 0.0, &eq, NULL) == 0);
+    CHECK(eq.right_ascension == 0x1.ef69acb5daceap+1 && eq.declination == -0x1.97be70e65ee64p-3);
+    CHECK(rm_sky_moon_topocentric(2451545.0, 64.0, 0.5, 0.0, NAN, &eq, NULL) == 1281);
+    CHECK(rm_sky_moon_horizontal(2451545.0, 64.0, 0.5, 0.0, 0.0, &hz, NULL) == 0);
+    CHECK(hz.azimuth == 0x1.0ffbe8e4d1adap+2 && hz.altitude == 0x1.7075b93b38664p-2);
+    CHECK(rm_sky_moon_horizontal(2451545.0, 64.0, 0.5, 0.0, NAN, &hz, NULL) == 1281);
+}
 int main(void) {
+    added_time_moon_sun();
     error_details();
     layouts(); positions(); bodies(); events();
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
