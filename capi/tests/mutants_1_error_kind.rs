@@ -1,12 +1,12 @@
 //! Error kind and kind name checks through the exported C functions.
 
-use core::ffi::{c_char, CStr};
+use core::ffi::{CStr, c_char};
 use ricemath_sky_capi::*;
 
 fn name(code: i32) -> String {
     let p: *const c_char = rm_sky_error_kind_name(code);
     // SAFETY: the function returns a static text with a 0 byte at the end.
-    unsafe { CStr::from_ptr(p) }.to_str().unwrap().to_owned()
+    unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
 }
 
 #[test]
