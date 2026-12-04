@@ -48,6 +48,9 @@ typedef struct rm_sky_moon_illumination_values { double elongation; double phase
 typedef struct rm_sky_moon_quarter { int32_t quarter; double jd_tt; } rm_sky_moon_quarter;
 typedef struct rm_sky_body_state { double right_ascension; double declination; double standard_altitude; } rm_sky_body_state;
 typedef struct rm_sky_day_events { double rise; double transit; double set; int32_t has_rise; int32_t has_transit; int32_t has_set; } rm_sky_day_events;
+typedef struct rm_sky_ecliptic { double longitude; double latitude; } rm_sky_ecliptic;
+typedef struct rm_sky_hour_angle_declination { double hour_angle; double declination; } rm_sky_hour_angle_declination;
+typedef struct rm_sky_galactic { double longitude; double latitude; } rm_sky_galactic;
 typedef int32_t (*rm_sky_body_fn)(void *ctx, double jd_tt, rm_sky_body_state *out);
 /* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_calendar_date(double jd, rm_sky_calendar_date_values *out, rm_sky_error_detail *detail);
@@ -89,6 +92,13 @@ int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out,
 int32_t rm_sky_error_kind(int32_t code);
 const char *rm_sky_error_kind_name(int32_t code);
 const char *rm_sky_version(void);
+/* frames: radians; TT/UT1 Julian days. */
+int32_t rm_sky_equatorial_to_ecliptic(double right_ascension, double declination, double obliquity, rm_sky_ecliptic *out, rm_sky_error_detail *detail);
+int32_t rm_sky_horizontal_to_equatorial(double azimuth, double altitude, double latitude, rm_sky_hour_angle_declination *out, rm_sky_error_detail *detail);
+int32_t rm_sky_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_precess_equatorial(double right_ascension, double declination, double jd_tt_from, double jd_tt_to, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination, rm_sky_galactic *out, rm_sky_error_detail *detail);
+int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
