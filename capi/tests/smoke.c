@@ -138,7 +138,7 @@ static void events(void) {
     CHECK(rm_sky_twilight(2460000.5, 69.0, 0.8985, 0.0, 3, &ev, NULL) == 1281);
 }
 static void added_time_moon_sun(void) {
-    uint32_t n = 0, month = 0, day = 0;
+    uint32_t n = 0; uint32_t month = 0; uint32_t day = 0;
     double v = NAN; rm_sky_equatorial eq = {0}; rm_sky_horizontal hz = {0};
     CHECK(rm_sky_day_of_week(2440587.5, &n, NULL) == 0); CHECK(n == 4);
     CHECK(rm_sky_day_of_week(NAN, &n, NULL) == 257);
