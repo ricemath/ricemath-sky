@@ -4,3 +4,4 @@ Apply only the authorized formatting fix to the named Perl FFI file if still nee
 Validate the focused C API tests and tools/gate.sh; preserve the task scope and product logic.
 The retained tests cover the reported error-kind survivor and document the equivalent quarter fallback and unbounded copy_text mutant. Perltidy initially lacked its module search path; using the gate's PERL5LIB fixed invocation and formatted only FFI.pm. Focused tests started; next run the unchanged gate.
 Focused mutants_1_error_kind tests: 3 passed in 0.00 seconds. The FFI.pm diff contains only perltidy layout and statement terminators; formatter idempotence and git diff --check pass. The full gate has reached clippy.
+The gate passed formatting, clippy, repository lint, C lint, JavaScript/Python/shell checks and is now building workspace tests. No further source edits are needed so far.
