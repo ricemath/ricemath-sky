@@ -261,7 +261,7 @@ mod tests {
                     .position(|input| *input == name)
                     .and_then(|k| i32::try_from(k).ok())
                     .map(|k| 1 + 256 * (k + 1));
-                if expected != Some(code) {
+                if expected.unwrap_or(RM_SKY_INVALID_INPUT) != code {
                     differences.push("fixture input position");
                 }
             }

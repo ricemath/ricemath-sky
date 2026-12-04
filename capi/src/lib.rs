@@ -698,7 +698,7 @@ mod tests {
                 // SAFETY: output and detail are separate writable locals.
                 let code = unsafe { $f($($bad,)* &raw mut out, &raw mut detail) };
                 assert_eq!(code, $code);
-                assert_eq!(out, $marker);
+                assert_eq!(($bits)(out), ($bits)($marker));
                 assert_eq!(detail.code, code);
                 text_eq(&detail.field, $field);
                 // SAFETY: null output is accepted and checked before invalid inputs.
@@ -824,17 +824,15 @@ mod tests {
         let (mut month, mut day) = (123, 456);
         let mut detail = dirty_detail();
         // SAFETY: all pointers refer to separate writable locals.
-        assert_eq!(
-            unsafe { rm_sky_gregorian_easter(2024, &raw mut month, &raw mut day, &raw mut detail) },
-            0
-        );
+        let code =
+            unsafe { rm_sky_gregorian_easter(2024, &raw mut month, &raw mut day, &raw mut detail) };
+        assert_eq!(code, 0);
         assert_eq!((month, day), time::gregorian_easter(2024).unwrap());
         detail_eq(detail, 0, "", "");
         // SAFETY: all pointers refer to separate writable locals.
-        assert_eq!(
-            unsafe { rm_sky_gregorian_easter(1582, &raw mut month, &raw mut day, &raw mut detail) },
-            257
-        );
+        let code =
+            unsafe { rm_sky_gregorian_easter(1582, &raw mut month, &raw mut day, &raw mut detail) };
+        assert_eq!(code, 257);
         assert_eq!((month, day), (3, 31));
         detail_eq(detail, 257, "year", "must be in 1583 ..= 9999");
         for (m, d, code, field) in [
@@ -843,10 +841,8 @@ mod tests {
             (core::ptr::null_mut(), core::ptr::null_mut(), 516, "month"),
         ] {
             // SAFETY: pointers are null or refer to separate writable locals.
-            assert_eq!(
-                unsafe { rm_sky_gregorian_easter(1582, m, d, &raw mut detail) },
-                code
-            );
+            let got = unsafe { rm_sky_gregorian_easter(1582, m, d, &raw mut detail) };
+            assert_eq!(got, code);
             detail_eq(detail, code, field, "the pointer is null");
             assert_eq!((month, day), (3, 31));
         }
