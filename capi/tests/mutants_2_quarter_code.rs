@@ -89,6 +89,16 @@ fn quarter_failures_preserve_output_and_identify_argument() {
         // SAFETY: the call wrote a complete detail with nul-terminated field text.
         let got_field = unsafe { CStr::from_ptr(detail.field.as_ptr()) };
         assert_eq!(got_field, field);
+        if null_out {
+            // SAFETY: the call wrote a complete detail with nul-terminated reason text.
+            let reason = unsafe { CStr::from_ptr(detail.reason.as_ptr()) };
+            assert_eq!(reason, c"the pointer is null");
+        } else {
+            let core_detail = ricemath_sky::next_moon_quarter(f64::NAN)
+                .err()
+                .map(|error| ricemath_sky_capi::fault_of(&error, &["jd_tt"]).detail());
+            assert_eq!(Some(detail), core_detail);
+        }
         assert_eq!(detail.set, 0);
         assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
         assert_eq!(detail.expected_value.to_bits(), 0.0_f64.to_bits());
