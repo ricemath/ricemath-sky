@@ -139,7 +139,7 @@ static void events(void) {
 }
 static void part3(void) {
     double d = 0.0;
-    rm_sky_horizontal hz = {0.0, 0.0}; double umbra = 0.0, penumbra = 0.0; rm_sky_moon_apsis ap = {0, 0.0, 0.0};
+    rm_sky_horizontal hz = {0.0, 0.0}; double umbra = 0.0; double penumbra = 0.0; rm_sky_moon_apsis ap = {0, 0.0, 0.0};
     rm_sky_moon_node nd = {0, 0.0}; rm_sky_lunar_eclipse le = {0, 0.0, 0.0, 0.0, 0.0};
     rm_sky_solar_eclipse se = {0, 0.0, 0.0};
     CHECK(rm_sky_sun_horizontal(2460000.5, 69.0, 0.8985, 0.0, &hz, NULL) == 0 && isfinite(hz.azimuth));
