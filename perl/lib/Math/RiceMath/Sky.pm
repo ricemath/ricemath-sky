@@ -182,7 +182,8 @@ sub _make {
     my $is_cb  = $names[-1] eq 'body';
     my @in     = map { $_->[1] // 'double' } grep { $_->[0] ne 'body' } @spec;
     my $scalar = exists $SCALAR{$result};
-    my @out_ty = $scalar ? $result . q{*} : 'rec_' . $result . q{*};
+    my $easter = $name eq 'gregorian_easter';
+    my @out_ty = $easter ? ( 'uint32*', 'uint32*' ) : $scalar ? $result . q{*} : 'rec_' . $result . q{*};
     my $function;
     return sub {
         croak "$name: expected " . scalar(@names) . ' arguments' if @_ != @names;
@@ -199,9 +200,12 @@ sub _make {
         }
         my $detail = record_class('Detail')->new;
         my $out    = $scalar ? 0 : record_class($result)->new;
-        my $code   = $function->( @args, @cb, $scalar ? \$out : $out, $detail );
+        my ( $month, $day ) = ( 0, 0 );
+        my @outputs = $easter ? ( \$month, \$day ) : ( $scalar ? \$out : $out );
+        my $code = $function->( @args, @cb, @outputs, $detail );
         die $saved           if defined $saved;        ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
         _throw_args($detail) if $code != 0;
+        return { month => $month, day => $day } if $easter;
         return $out          if $scalar;
         return { map { $_ => $out->$_ } fields_of($result) };
     };

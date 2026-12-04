@@ -137,7 +137,7 @@ Same conventions as above. `year` is int32; `month`, `day` of `day_of_year` and 
 |---|---|---|---|
 | time | `day_of_week` | `jd` | uint32, 0 for Sunday to 6 |
 | time | `day_of_year` | `year`, `month`, `day` (uint32) | uint32, 1 to 366 |
-| time | `gregorian_easter` | `year` | `rm_sky_month_day` |
+| time | `gregorian_easter` | `year` | separate uint32 `month` and `day` pointers |
 | time | `jd_from_unix` | `seconds` | double, Julian days |
 | time | `unix_from_jd` | `jd` | double, seconds |
 | moon | `moon_topocentric` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` | `rm_sky_equatorial` |
