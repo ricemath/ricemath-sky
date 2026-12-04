@@ -58,10 +58,6 @@ typedef struct rm_sky_ecliptic { double longitude; double latitude; } rm_sky_ecl
 typedef struct rm_sky_hour_angle_declination { double hour_angle; double declination; } rm_sky_hour_angle_declination;
 typedef struct rm_sky_galactic { double longitude; double latitude; } rm_sky_galactic;
 typedef int32_t (*rm_sky_body_fn)(void *ctx, double jd_tt, rm_sky_body_state *out);
-<<<<<<< HEAD
-typedef struct rm_sky_shadow_radii { double umbra; double penumbra; } rm_sky_shadow_radii;
-=======
->>>>>>> origin/dev-001
 typedef struct rm_sky_moon_apsis { int32_t perigee; double jd_tt; double distance; } rm_sky_moon_apsis;
 typedef struct rm_sky_moon_node { int32_t ascending; double jd_tt; } rm_sky_moon_node;
 typedef struct rm_sky_lunar_eclipse { int32_t kind; double jd_tt; double separation; double umbral_magnitude; double penumbral_magnitude; } rm_sky_lunar_eclipse;
@@ -129,16 +125,6 @@ const char *rm_sky_version(void);
 int32_t rm_sky_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_sky_error_detail *detail);
 /* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_unix_from_jd(double jd, double *out, rm_sky_error_detail *detail);
-/* sun: radians, au; TT Julian days. */
-int32_t rm_sky_sun_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, rm_sky_horizontal *out, rm_sky_error_detail *detail);
-/* phases: fraction, quarter; TT Julian days. */
-int32_t rm_sky_next_moon_apsis(double jd_tt, rm_sky_moon_apsis *out, rm_sky_error_detail *detail);
-int32_t rm_sky_next_moon_node(double jd_tt, rm_sky_moon_node *out, rm_sky_error_detail *detail);
-int32_t rm_sky_lunar_shadow_radii(double jd_tt, rm_sky_shadow_radii *out, rm_sky_error_detail *detail);
-int32_t rm_sky_next_lunar_eclipse(double jd_tt, rm_sky_lunar_eclipse *out, rm_sky_error_detail *detail);
-int32_t rm_sky_next_solar_eclipse(double jd_tt, rm_sky_solar_eclipse *out, rm_sky_error_detail *detail);
-/* events: radians, delta T seconds; UT1 days. */
-int32_t rm_sky_next_solar_longitude(double jd_tt, double longitude, double *out, rm_sky_error_detail *detail);
 /* moon: radians, km; TT Julian days. */
 int32_t rm_sky_moon_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_horizontal *out, rm_sky_error_detail *detail);
 /* refraction: radians, hPa, degrees C. */
@@ -149,8 +135,6 @@ int32_t rm_sky_horizontal_to_equatorial(double azimuth, double altitude, double 
 int32_t rm_sky_precess_equatorial(double right_ascension, double declination, double jd_tt_from, double jd_tt_to, rm_sky_equatorial *out, rm_sky_error_detail *detail);
 int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination, rm_sky_galactic *out, rm_sky_error_detail *detail);
 int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);
-/* time: Julian days, delta T seconds, calendar. */
-int32_t rm_sky_equinox_solstice(int32_t year, uint32_t k, double *out, rm_sky_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
