@@ -79,47 +79,83 @@ my %LAYOUT = (
 {
 
     package Math::RiceMath::Sky::Rec::Equatorial;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Equatorial} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Equatorial} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Horizontal;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Horizontal} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Horizontal} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Nutation;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Nutation} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Nutation} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Observer;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Observer} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Observer} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Ecliptic;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Ecliptic} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Ecliptic} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::HourAngleDeclination;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{HourAngleDeclination} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{HourAngleDeclination} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Galactic;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Galactic} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Galactic} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::DayEvents;               ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{DayEvents} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{DayEvents} } );
+    }
 }
 {
 
     package Math::RiceMath::Sky::Rec::Detail;                  ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Detail} } ) }
+
+    sub define {
+        require FFI::Platypus::Record;
+        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Detail} } );
+    }
 }
 
 {
