@@ -28,7 +28,39 @@ my %LAYOUT = (
         sint32  => 'has_transit',
         sint32  => 'has_set',
     ],
-    Detail => [
+    CalendarDate => [ sint32 => 'year', uint32 => 'month', $DOUBLE => 'day' ],
+    SunPosition  => [
+        $DOUBLE => 'true_longitude',
+        $DOUBLE => 'apparent_longitude',
+        $DOUBLE => 'distance',
+        $DOUBLE => 'right_ascension',
+        $DOUBLE => 'declination',
+    ],
+    MoonPosition => [
+        $DOUBLE => 'longitude',
+        $DOUBLE => 'latitude',
+        $DOUBLE => 'distance',
+        $DOUBLE => 'parallax',
+        $DOUBLE => 'apparent_longitude',
+        $DOUBLE => 'right_ascension',
+        $DOUBLE => 'declination',
+    ],
+    MoonIllumination =>
+        [ $DOUBLE => 'elongation', $DOUBLE => 'phase_angle', $DOUBLE => 'illuminated_fraction' ],
+    MoonQuarter => [ sint32  => 'quarter', $DOUBLE => 'jd_tt' ],
+    MonthDay    => [ uint32  => 'month',   uint32  => 'day' ],
+    ShadowRadii => [ $DOUBLE => 'umbra',   $DOUBLE => 'penumbra' ],
+    MoonApsis   => [ sint32  => 'perigee', $DOUBLE => 'jd_tt', $DOUBLE => 'distance' ],
+    MoonNode    => [ sint32  => 'ascending', $DOUBLE => 'jd_tt' ],
+    LunarEclipse => [
+        sint32  => 'kind',
+        $DOUBLE => 'jd_tt',
+        $DOUBLE => 'separation',
+        $DOUBLE => 'umbral_magnitude',
+        $DOUBLE => 'penumbral_magnitude',
+    ],
+    SolarEclipse => [ sint32 => 'kind', $DOUBLE => 'jd_tt', $DOUBLE => 'axis_distance' ],
+    Detail       => [
         sint32        => 'code',
         uint32        => 'set',
         uint64        => 'expected',
@@ -88,6 +120,62 @@ my %LAYOUT = (
 
     package Math::RiceMath::Sky::Rec::Detail;                  ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
     sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Detail} } ) }
+}
+
+{
+
+    package Math::RiceMath::Sky::Rec::CalendarDate;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{CalendarDate} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::SunPosition;             ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{SunPosition} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::MoonPosition;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonPosition} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::MoonIllumination;        ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonIllumination} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::MoonQuarter;             ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonQuarter} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::MonthDay;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MonthDay} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::ShadowRadii;             ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{ShadowRadii} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::MoonApsis;               ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonApsis} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::MoonNode;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{MoonNode} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::LunarEclipse;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{LunarEclipse} } ) }
+}
+{
+
+    package Math::RiceMath::Sky::Rec::SolarEclipse;            ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
+    sub define { require FFI::Platypus::Record; return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{SolarEclipse} } ) }
 }
 
 sub record_class { return "Math::RiceMath::Sky::Rec::$_[0]" }

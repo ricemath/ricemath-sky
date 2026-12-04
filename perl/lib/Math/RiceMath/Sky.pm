@@ -128,10 +128,12 @@ sub _body_closure {
 
 sub _make {
     my ( $name, $c_name, $arg_text, $result ) = @_;
-    my @names  = split /\s+/msx, $arg_text;
+    my @spec   = map { [ split /:/msx ] } split /\s+/msx, $arg_text;
+    my @names  = map { $_->[0] } @spec;
     my $is_cb  = $names[-1] eq 'body';
-    my @in     = map {'double'} grep { $_ ne 'body' } @names;
-    my @out_ty = $result eq 'double' ? 'double*' : 'rec_' . $result . q{*};
+    my @in     = map { $_->[1] // 'double' } grep { $_->[0] ne 'body' } @spec;
+    my $scalar = exists $SCALAR{$result};
+    my @out_ty = $scalar ? $result . q{*} : 'rec_' . $result . q{*};
     my $function;
     return sub {
         croak "$name: expected " . scalar(@names) . ' arguments' if @_ != @names;
@@ -147,11 +149,11 @@ sub _make {
             @cb = ( _body_closure( $ffi, $body, \$saved ), undef );
         }
         my $detail = record_class('Detail')->new;
-        my $out    = $result eq 'double' ? 0.0 : record_class($result)->new;
-        my $code   = $function->( @args, @cb, $result eq 'double' ? \$out : $out, $detail );
+        my $out    = $scalar ? 0 : record_class($result)->new;
+        my $code   = $function->( @args, @cb, $scalar ? \$out : $out, $detail );
         die $saved           if defined $saved;        ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
         _throw_args($detail) if $code != 0;
-        return $out          if $result eq 'double';
+        return $out          if $scalar;
         return { map { $_ => $out->$_ } fields_of($result) };
     };
 }
