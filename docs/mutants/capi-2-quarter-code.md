@@ -1,0 +1,24 @@
+Mutants not caught before this row: 1; killed by this row: 0; listed as equivalent: 1.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:348`, `quarter_code`, col 14 | Delete `-` in `_ => -1` | The core `Quarter` enum has exactly four variants, all matched explicitly before the wildcard, so no valid value reaches the changed arm despite the enum's `non_exhaustive` annotation. |
+
+Creating an invalid enum discriminant would be undefined behavior, not a valid
+C API test; a future core variant would require reassessing this classification.
+`every_reachable_quarter_matches_core_and_c_code` in
+`capi/tests/mutants_2_quarter_code.rs` checks all four reachable codes via the
+exported phase search, exact core time bits, and cleared success details.
+`quarter_failures_preserve_output_and_identify_argument` checks invalid-input and
+null-output precedence, exact numeric status, kind, name, detail fields, and
+unchanged output bits.
+
+## Timeout
+
+| Location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:87`, `copy_text`, col 13 | Replace `end -= 1` with `end /= 1` | The mutated loop has no terminating limit when truncation lands inside a UTF-8 character because division by one leaves `end` unchanged; the real loop decreases `end` to a character boundary in at most its initial value steps, with zero always a boundary. |
+
+The existing `detail_text_truncates_at_utf8_boundaries` unit test exercises this
+case; a timeout is the expected mutation result, rather than an equivalent
+mutant. Production code is unchanged.
