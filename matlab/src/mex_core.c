@@ -26,7 +26,7 @@ static int integer_input(double value, double low, double high, const char *fiel
 static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
 {
     const mxArray *shape = inputs[0];
-    const mwSize count = mxGetNumberOfElements(shape);
+    const size_t count = mxGetNumberOfElements(shape);
     const char *names[7] = {NULL};
     for (int f = 0; f < binding->fields; ++f) { names[f] = binding->names[f]; }
     mxArray *out = binding->fields == 0
@@ -34,7 +34,7 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
                                mxDOUBLE_CLASS, mxREAL)
         : mxCreateStructArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                               binding->fields, names);
-    for (mwIndex index = 0; index < count; ++index) {
+    for (size_t index = 0; index < count; ++index) {
         double args[6] = {0};
         double values[7] = {0};
         rm_sky_error_detail detail = {0};
@@ -54,7 +54,7 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
             mxGetPr(out)[index] = values[0];
         } else {
             for (int f = 0; f < binding->fields; ++f) {
-                mxSetFieldByNumber(out, index, f, mxCreateDoubleScalar(values[f]));
+                mxSetFieldByNumber(out, (mwIndex)index, f, mxCreateDoubleScalar(values[f]));
             }
         }
     }
@@ -69,7 +69,7 @@ static void validate(const struct binding *binding, int nrhs, const mxArray *prh
         if (!mxIsDouble(prhs[a]) || mxIsComplex(prhs[a]) || mxIsSparse(prhs[a]) ||
             mxGetNumberOfDimensions(prhs[a]) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(prhs[a]), mxGetDimensions(prhs[1]),
-                   mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
+                   (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected matching full real doubles");
         }
     }
@@ -89,11 +89,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     if (nrhs == 1 && strcmp(name, "functions") == 0) {
-        plhs[0] = mxCreateCellMatrix(1, count + 1);
+        plhs[0] = mxCreateCellMatrix(1, (mwSize)(count + 1));
         for (size_t i = 0; i < count; ++i) {
-            mxSetCell(plhs[0], i, mxCreateString(bindings[i].name));
+            mxSetCell(plhs[0], (mwIndex)i, mxCreateString(bindings[i].name));
         }
-        mxSetCell(plhs[0], count, mxCreateString("version"));
+        mxSetCell(plhs[0], (mwIndex)count, mxCreateString("version"));
         return;
     }
     for (size_t i = 0; i < count; ++i) {
