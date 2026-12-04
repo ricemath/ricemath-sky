@@ -1,0 +1,7 @@
+SKY-PERL-3: Perl part 3 (29 functions) and 17 new C exports
+
+Adds the C exports that had none, the header, docs/c-api.md and C smoke checks.
+Adds the 29 functions to the Perl table with POD, a new test file, and updates the
+export count assertion of 02-part2.t. Not built or run in this session.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
