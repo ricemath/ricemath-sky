@@ -133,6 +133,12 @@ int32_t rm_sky_angular_separation(double ra1, double dec1, double ra2, double de
 int32_t rm_sky_moon_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_horizontal *out, rm_sky_error_detail *detail);
 /* refraction: radians, hPa, degrees C. */
 int32_t rm_sky_refraction_from_true(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);
+/* frames: radians; TT/UT1 Julian days. */
+int32_t rm_sky_equatorial_to_ecliptic(double right_ascension, double declination, double obliquity, rm_sky_ecliptic *out, rm_sky_error_detail *detail);
+int32_t rm_sky_horizontal_to_equatorial(double azimuth, double altitude, double latitude, rm_sky_hour_angle_declination *out, rm_sky_error_detail *detail);
+int32_t rm_sky_precess_equatorial(double right_ascension, double declination, double jd_tt_from, double jd_tt_to, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination, rm_sky_galactic *out, rm_sky_error_detail *detail);
+int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);
 /* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_equinox_solstice(int32_t year, uint32_t k, double *out, rm_sky_error_detail *detail);
 #ifdef __cplusplus
