@@ -31,3 +31,7 @@ two workers honor the repository's CPU limit.
 Both runs tested 57 mutants: 50 caught, 5 unviable, the single equivalent
 `quarter_code` survivor above, and the single `copy_text` timeout above.
 Both new integration tests pass together in 0.02 seconds.
+The full `tools/gate.sh` exited 0 with final line `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/capi-2-cache"` and
+`GOLANGCI_LINT_CACHE="$PWD/target/capi-2-cache/golangci-lint"` because the default
+staticcheck cache directory is read-only in the test environment.
