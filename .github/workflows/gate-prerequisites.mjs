@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+
+function listed(kind) {
+  const match = gate.match(new RegExp(`for ${kind} in ([^;]+); do`));
+  assert.ok(match, `gate lists ${kind}s`);
+  return match[1].trim().split(/\s+/);
+}
+
+function pinScript() {
+  const marker = 'step "workflow actions are pinned by full commit hash"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1);
+  const end = gate.indexOf('\nstep "', start + marker.length);
+  assert.ok(end > start);
+  return gate.slice(start + marker.length, end);
+}
+
+function runPin(cwd) {
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${pinScript()}`], {
+    cwd,
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+}
+
+function runGate(bin, options) {
+  const stub = (name, body) => {
+    const path = join(bin, name);
+    writeFileSync(path, `#!/bin/bash\n${body}\n`);
+    chmodSync(path, 0o755);
+  };
+  for (const tool of tools) {
+    if (tool !== options.missingTool) stub(tool, 'exit 0');
+  }
+  if (options.missingTool !== 'cargo') {
+    stub('cargo', options.component
+      ? `if [[ "$1" == "${options.component}" ]]; then exit 1; fi\nexit 0`
+      : 'echo "unexpected cargo invocation" >&2\nexit 73');
+  }
+  if (options.missingTool !== 'rustup') {
+    const names = targets.filter((target) => target !== options.missingTarget).join(' ');
+    stub('rustup', options.rustupFails ? 'exit 9' : `printf '%s\\n' ${names}`);
+  }
+  if (options.module === 'pytest') stub('python3', 'exit 1');
+  else if (options.module) stub('perl', `[[ "$1" != "-M${options.module}" ]]`);
+  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+  return spawnSync('/bin/bash', ['tools/gate.sh'], {
+    cwd: root,
+    env: { HOME: bin, PATH: bin },
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+}
+
+function expectFailure(options, message) {
+  const bin = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  try {
+    const result = runGate(bin, options);
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}${result.error ?? ''}`;
+    assert.equal(result.status, 1, output);
+    assert.ok(output.includes(`gate: ERROR: ${message}`), output);
+    assert.doesNotMatch(output, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  } finally {
+    rmSync(bin, { recursive: true, force: true });
+  }
+}
+
+test('gate prerequisite names match the block', () => {
+  assert.deepEqual(listed('tool'), tools);
+  assert.deepEqual(listed('target'), targets);
+  const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.deepEqual(skipped, ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
+  assert.doesNotMatch(gate, /\bhave(_go)?\s*\(\)/);
+});
+
+for (const tool of tools) {
+  test(`Given a PATH without ${tool}, when tools/gate.sh runs, then it exits 1 before cargo`, () => {
+    expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
+  });
+}
+
+for (const target of targets) {
+  test(`Given rustup without ${target}, when tools/gate.sh runs, then it exits 1`, () => {
+    expectFailure(
+      { missingTarget: target },
+      `required Rust target ${target} is not installed (rustup target add ${target})`,
+    );
+  });
+}
+
+test('Given rustup target list fails, when tools/gate.sh runs, then it reports the failure', () => {
+  expectFailure({ rustupFails: true }, 'cannot list installed Rust targets');
+});
+
+for (const module of ['FFI::Platypus', 'Test2::V0']) {
+  test(`Given perl without ${module}, when tools/gate.sh runs, then it exits 1`, () => {
+    expectFailure({ module }, `required Perl module ${module} is missing`);
+  });
+}
+
+test('Given python3 without pytest, when tools/gate.sh runs, then it exits 1', () => {
+  expectFailure({ module: 'pytest' }, 'required Python module pytest is missing');
+});
+
+for (const component of ['fmt', 'clippy']) {
+  test(`Given cargo ${component} --version fails, when tools/gate.sh runs, then it exits 1`, () => {
+    const name = component === 'fmt' ? 'rustfmt' : 'clippy';
+    expectFailure({ component }, `required Rust component ${name} is not installed`);
+  });
+}
+
+test('Given .github/workflows with no workflow, when the pin step runs, then it passes', () => {
+  const result = runPin(root);
+  assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+  const empty = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
+  try {
+    const missing = runPin(empty);
+    assert.equal(missing.status, 0, `${missing.stdout ?? ''}${missing.stderr ?? ''}`);
+  } finally {
+    rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+test('Given an unpinned uses line, when the pin step runs, then it fails', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
+  try {
+    mkdirSync(join(folder, '.github/workflows'), { recursive: true });
+    const file = join(folder, '.github/workflows/ci.yml');
+    writeFileSync(file, 'steps:\n  - uses: actions/checkout@v4\n');
+    const unpinned = runPin(folder);
+    assert.equal(unpinned.status, 1, `${unpinned.stdout ?? ''}${unpinned.stderr ?? ''}`);
+    assert.match(`${unpinned.stderr ?? ''}`, /full commit hash/);
+    writeFileSync(file, `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`);
+    const pinned = runPin(folder);
+    assert.equal(pinned.status, 0, `${pinned.stdout ?? ''}${pinned.stderr ?? ''}`);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
