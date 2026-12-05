@@ -36,3 +36,9 @@ The first sweep's quarter timeout changes no loop: `quarter_code` contains
 only a match and returns immediately for every valid variant; the repeat sweep
 completed that mutant as MISSED, consistent with equivalence.
 The new test passes in 0.00 seconds with and without default features.
+
+`tools/gate.sh` exited 0 with final line `GATE GREEN` after redirecting
+`XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` to writable task caches under `/tmp`.
+The initial gate attempt stopped at a read-only staticcheck cache; no gate file
+was changed. The successful run's existing MATLAB section printed
+`have: command not found` and skipped its guarded lint/build/test commands.
