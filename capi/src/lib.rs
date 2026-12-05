@@ -1363,6 +1363,26 @@ mod tests {
     }
 
     #[test]
+    fn copy_text_handles_empty_and_short_utf8_buffers() {
+        // Given zero-filled buffers ending inside a four-byte character, when
+        // copied, then only a complete character fits and the final nul remains.
+        let mut empty = [];
+        copy_text(&mut empty, "🌑x");
+        assert_eq!(empty, []);
+        for capacity in 1..=5 {
+            let mut storage = [0; 5];
+            let (buffer, _) = storage.split_at_mut(capacity);
+            copy_text(buffer, "🌑x");
+            let expected = if capacity == 5 {
+                [0xf0, 0x9f, 0x8c, 0x91, 0]
+            } else {
+                [0; 5]
+            };
+            assert_eq!(storage.map(|value| value.to_ne_bytes()[0]), expected);
+        }
+    }
+
+    #[test]
     fn detail_text_truncates_at_utf8_boundaries() {
         let thirty = "123456789012345678901234567890";
         let thirty_one = "1234567890123456789012345678901";
