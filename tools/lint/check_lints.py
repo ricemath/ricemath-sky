@@ -314,7 +314,8 @@ def check_r5(root: pathlib.Path, faults: list[str]) -> None:
         return
     if found != want:
         faults.append(
-            f"tools/lint/ruff-baseline.toml: pairs differ: ruff {sorted(found)}, file {sorted(want)}"
+            "tools/lint/ruff-baseline.toml: pairs differ: "
+            f"ruff {sorted(found)}, file {sorted(want)}"
         )
 
 
@@ -351,7 +352,8 @@ def self_test(root: pathlib.Path) -> list[str]:
             (
                 "src/lib.rs",
                 "#![forbid(unsafe_code)]",
-                '#![forbid(unsafe_code)]\n#[expect(clippy::unwrap_used, reason = "x")]\nconst Y: u8 = 0;',
+                '#![forbid(unsafe_code)]\n'
+                '#[expect(clippy::unwrap_used, reason = "x")]\nconst Y: u8 = 0;',
             ),
         ]
         for rel, old, new in faults:
