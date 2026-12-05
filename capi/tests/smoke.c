@@ -137,6 +137,21 @@ static void events(void) {
     CHECK(rm_sky_rise_transit_set(2460000.5, 69.0, 1.0, 0.0, failing_body, NULL, &ev, NULL) == 1281);
     CHECK(rm_sky_twilight(2460000.5, 69.0, 0.8985, 0.0, 3, &ev, NULL) == 1281);
 }
+static void part3(void) {
+    double d = 0.0;
+    rm_sky_horizontal hz = {0.0, 0.0}; double umbra = 0.0; double penumbra = 0.0; rm_sky_moon_apsis ap = {0, 0.0, 0.0};
+    rm_sky_moon_node nd = {0, 0.0}; rm_sky_lunar_eclipse le = {0, 0.0, 0.0, 0.0, 0.0};
+    rm_sky_solar_eclipse se = {0, 0.0, 0.0};
+    CHECK(rm_sky_sun_horizontal(2460000.5, 69.0, 0.8985, 0.0, &hz, NULL) == 0 && isfinite(hz.azimuth));
+    CHECK(rm_sky_next_moon_apsis(2451545.0, &ap, NULL) == 0 && (ap.perigee == 0 || ap.perigee == 1) && isfinite(ap.distance));
+    CHECK(rm_sky_next_moon_node(2451545.0, &nd, NULL) == 0 && (nd.ascending == 0 || nd.ascending == 1) && isfinite(nd.jd_tt));
+    CHECK(rm_sky_lunar_shadow_radii(2451545.0, &umbra, &penumbra, NULL) == 0 && umbra > 0.0 && penumbra > umbra);
+    CHECK(rm_sky_next_lunar_eclipse(2451545.0, &le, NULL) == 0 && le.kind >= 0 && le.kind <= 2 && isfinite(le.jd_tt));
+    CHECK(rm_sky_next_solar_eclipse(2451545.0, &se, NULL) == 0 && se.kind >= 0 && se.kind <= 2 && isfinite(se.jd_tt));
+    CHECK(rm_sky_next_solar_longitude(2451545.0, 1.0, &d, NULL) == 0 && d > 2451545.0);
+    CHECK(rm_sky_equinox_solstice(2024, 0, &d, NULL) == 0 && isfinite(d));
+    CHECK(rm_sky_equinox_solstice(2024, 4, &d, NULL) == 513);
+}
 static void added_time_moon_sun(void) {
     uint32_t n = 0; uint32_t month = 0; uint32_t day = 0;
     double v = NAN; rm_sky_equatorial eq = {0}; rm_sky_horizontal hz = {0};
@@ -187,7 +202,7 @@ int main(void) {
     added_sun_phases_seasons();
     added_time_moon_sun();
     error_details();
-    layouts(); positions(); bodies(); events();
+    layouts(); positions(); bodies(); events(); part3();
     const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     double marker = 123.456; int32_t code;
     CHECK(rm_sky_julian_day(2000, 13, 1.0, &marker, NULL) == 513); CHECK(marker == 123.456);
