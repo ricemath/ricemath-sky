@@ -31,3 +31,5 @@ The bisection loops `while b - a > 2^-30` in `next_moon_quarter`, `lunar_crossin
 ## Status note
 
 The full re-run of `cargo mutants` needs more than the session time (352 mutants). Only a part was run: no MISSED line appeared in the part that was run (shadow_separation and greatest_eclipse). The split between killed and equivalent above comes from reading the code, not from a complete run.
+
+In the partial re-run (timeout 30 s), the mutants at `greatest_eclipse` lines 376, 385 and 390 ended in TIMEOUT, not MISSED. So the rows for lines 385 and 390 in the equivalent table are not confirmed as equivalent: they are slow or hang under the test run, and need a run with the 120 s limit to be sorted.
