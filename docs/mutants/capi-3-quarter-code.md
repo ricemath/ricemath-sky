@@ -23,7 +23,7 @@ test reaches the nonterminating mutant using a truncated multibyte character.
 Production code is unchanged, as required by this row.
 
 Validation uses cargo-mutants 27.1.0, offline, with `--no-shuffle` and
-`-j 2` to follow the repository's CPU limit. The initial full run tested 61
+`-j 2` to follow the repository's CPU limit. Both full runs tested 61
 mutants: 50 caught, 9 unviable, 1 missed (the equivalent fallback above), and
 1 timeout (the nonterminating mutation above). Exit status 3 reflects the
 reported survivor and timeout.
