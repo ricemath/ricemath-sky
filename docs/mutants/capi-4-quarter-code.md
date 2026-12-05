@@ -22,4 +22,12 @@ check four-byte character truncation and exact-capacity preservation through
 status, kind and exported kind name. They use core errors directly; no astronomy
 formula or fixture is copied. Production code is unchanged.
 
-Validation results will be recorded after the mutation runs and gate finish.
+Validation uses cargo-mutants 27.1.0 offline with `--no-shuffle` and `-j 2`
+to honor the repository CPU limit. The first full run tested 61 mutants:
+50 caught, 9 unviable, 1 missed (the equivalent fallback above), and 1 timeout
+(the nonterminating copy above). Exit status 3 reflects the survivor and timeout.
+
+An isolated `copy_text` mutation run using only the new integration test file
+caught all three terminating mutations and reproduced the division-by-one
+timeout with a five-second mutation timeout. Both new tests pass together in
+0.00 seconds, including without default features; focused clippy and rustfmt pass.
