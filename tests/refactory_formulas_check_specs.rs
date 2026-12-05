@@ -103,3 +103,32 @@ assert not faults, faults
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn gate_python_lint_does_not_require_a_writable_ruff_cache() {
+    // Given a cache path that is a regular file, when the gate's Python tool lint runs,
+    // then it checks the sources successfully without creating a cache directory.
+    let gate = fs::read_to_string("tools/gate.sh").unwrap();
+    let command = gate
+        .lines()
+        .find(|line| line.starts_with("ruff check "))
+        .unwrap();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = Command::new("bash")
+        .args(["-c", command])
+        .current_dir(root)
+        .env("RUFF_CACHE_DIR", root.join("Cargo.toml"))
+        .output()
+        .unwrap();
+    if output.status.code() == Some(127) {
+        assert!(String::from_utf8_lossy(&output.stderr).contains("ruff: command not found"));
+        eprintln!("SKIPPED: ruff is not on PATH; tools/gate.sh requires it");
+        return;
+    }
+    assert!(
+        output.status.success(),
+        "gate Python lint failed:\n{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
