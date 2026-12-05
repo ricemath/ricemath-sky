@@ -104,8 +104,7 @@ ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004",
         "-readability-uppercase-literal-suffix,"
         "-cert-err33-c,"
         "-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
-        """
-WarningsAsErrors: '*'
+        """WarningsAsErrors: '*'
 HeaderFilterRegex: 'capi/'
 CheckOptions:
   readability-function-cognitive-complexity.Threshold: 20
