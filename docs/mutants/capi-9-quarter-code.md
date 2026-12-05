@@ -35,3 +35,9 @@ Validation with cargo-mutants 27.1.0:
   (the same unbounded `copy_text` mutation, 102-second test limit); exit 3.
 
 Both sweeps exit 3 because they report the equivalent mutant as MISSED.
+
+`tools/gate.sh` exited 0 with final line `GATE GREEN` after setting temporary
+writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` directories; the first run
+stopped at staticcheck's read-only default cache. No gate code changed.
+The MATLAB section printed `have: command not found` and skipped guarded
+lint/build/test commands, so this run does not validate MATLAB execution.
