@@ -64,6 +64,8 @@ default cache directory is read-only.
 
 The full four-file sweep tested 293 mutants: 280 caught, four missed, six
 unviable and three timeouts. Every missed mutation appears in the equivalent
-table above. A repeat with `--iterate` rechecks the seven missed or timed-out
+table above. A repeat with `--iterate` rechecked the seven missed or timed-out
 mutations after the callback-budget assertion was strengthened, reusing the
-previous caught and unviable outcomes.
+previous caught and unviable outcomes: one caught, the same four equivalents
+missed, and two solar bisection timeouts. The previously timed-out `bisect`
+subtraction-to-addition mutation now fails the callback-budget assertion.
