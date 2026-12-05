@@ -36,6 +36,12 @@ extern "C" {
 #define RM_SKY_TWILIGHT_CIVIL 0
 #define RM_SKY_TWILIGHT_NAUTICAL 1
 #define RM_SKY_TWILIGHT_ASTRONOMICAL 2
+#define RM_SKY_LUNAR_ECLIPSE_PENUMBRAL 0
+#define RM_SKY_LUNAR_ECLIPSE_PARTIAL 1
+#define RM_SKY_LUNAR_ECLIPSE_TOTAL 2
+#define RM_SKY_SOLAR_ECLIPSE_PARTIAL 0
+#define RM_SKY_SOLAR_ECLIPSE_ANNULAR 1
+#define RM_SKY_SOLAR_ECLIPSE_TOTAL 2
 typedef struct rm_sky_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_sky_error_detail;
 typedef struct rm_sky_equatorial { double right_ascension; double declination; } rm_sky_equatorial;
 typedef struct rm_sky_horizontal { double azimuth; double altitude; } rm_sky_horizontal;
@@ -78,7 +84,6 @@ int32_t rm_sky_geocentric_observer(double latitude, double height_m, rm_sky_obse
 int32_t rm_sky_topocentric_equatorial(double right_ascension, double declination, double distance_km, double latitude, double height_m, double local_sidereal_time, rm_sky_equatorial *out, rm_sky_error_detail *detail);
 /* refraction: radians, hPa, degrees C. */
 int32_t rm_sky_refraction_from_apparent(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);
-int32_t rm_sky_refraction_from_true(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);
 /* illumination: radians, km, fraction. */
 int32_t rm_sky_phase_angle(double elongation, double sun_distance_km, double moon_distance_km, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_illuminated_fraction(double phase_angle, double *out, rm_sky_error_detail *detail);
@@ -97,10 +102,8 @@ int32_t rm_sky_day_of_year(int32_t year, uint32_t month, uint32_t day, uint32_t 
 int32_t rm_sky_gregorian_easter(int32_t year, uint32_t *month, uint32_t *day, rm_sky_error_detail *detail);
 int32_t rm_sky_day_of_week(double jd, uint32_t *out, rm_sky_error_detail *detail);
 int32_t rm_sky_jd_from_unix(double seconds, double *out, rm_sky_error_detail *detail);
-int32_t rm_sky_unix_from_jd(double jd, double *out, rm_sky_error_detail *detail);
 /* moon: radians, km; TT Julian days. */
 int32_t rm_sky_moon_topocentric(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_equatorial *out, rm_sky_error_detail *detail);
-int32_t rm_sky_moon_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_horizontal *out, rm_sky_error_detail *detail);
 /* sun: radians, au; TT Julian days. */
 int32_t rm_sky_equation_of_time(double jd_tt, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_sun_hour_angle(double jd_ut1, double delta_t, double longitude, double *out, rm_sky_error_detail *detail);
@@ -119,9 +122,16 @@ int32_t rm_sky_error_kind(int32_t code);
 const char *rm_sky_error_kind_name(int32_t code);
 const char *rm_sky_version(void);
 /* frames: radians; TT/UT1 Julian days. */
+int32_t rm_sky_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_sky_error_detail *detail);
+/* time: Julian days, delta T seconds, calendar. */
+int32_t rm_sky_unix_from_jd(double jd, double *out, rm_sky_error_detail *detail);
+/* moon: radians, km; TT Julian days. */
+int32_t rm_sky_moon_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_horizontal *out, rm_sky_error_detail *detail);
+/* refraction: radians, hPa, degrees C. */
+int32_t rm_sky_refraction_from_true(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);
+/* frames: radians; TT/UT1 Julian days. */
 int32_t rm_sky_equatorial_to_ecliptic(double right_ascension, double declination, double obliquity, rm_sky_ecliptic *out, rm_sky_error_detail *detail);
 int32_t rm_sky_horizontal_to_equatorial(double azimuth, double altitude, double latitude, rm_sky_hour_angle_declination *out, rm_sky_error_detail *detail);
-int32_t rm_sky_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_precess_equatorial(double right_ascension, double declination, double jd_tt_from, double jd_tt_to, rm_sky_equatorial *out, rm_sky_error_detail *detail);
 int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination, rm_sky_galactic *out, rm_sky_error_detail *detail);
 int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);

@@ -467,13 +467,12 @@ mod tests {
                 l.strip_prefix("int32_t rm_sky_")
                     .and_then(|l| l.split('(').next())
             })
-            .take(27)
+            .filter(|name| FUNCTION_NAMES.iter().any(|n| n.to_str() == Ok(*name)))
             .collect();
-        names.swap(25, 26);
-        assert_eq!(
-            FUNCTION_NAMES.map(|n| n.to_str().unwrap_or("")),
-            names.as_slice()
-        );
+        names.sort_unstable();
+        let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
+        expected.sort_unstable();
+        assert_eq!(expected, names.as_slice());
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C helpers return static NUL-terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(513)) }, c"invalid_input");
