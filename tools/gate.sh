@@ -137,7 +137,7 @@ step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
-ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+ruff check --no-cache --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -221,7 +221,7 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config python/ruff.toml --select ALL python && ruff format --config python/ruff.toml --check python
+ruff check --no-cache --config python/ruff.toml --select ALL python && ruff format --no-cache --config python/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/python/fixture_results.tsv
