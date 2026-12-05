@@ -18,3 +18,8 @@ search and compares the returned time bits with the core result.
 The original loop decreases `end` until a character boundary; zero is always a
 boundary. This timeout indicates a fault in the mutated code, not the original.
 Production code is unchanged.
+
+Validation used cargo-mutants 27.1.0 with two jobs to follow the repository CPU
+limit. The first complete scan tested 61 mutants: 50 caught, 9 unviable, 1 missed
+(the equivalent fallback above), and 1 timeout (the unbounded mutation above).
+The offline workspace tests passed; the new test took 0.02 seconds.
