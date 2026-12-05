@@ -4,3 +4,4 @@ I will run the focused regression tests and the configured project gate.
 The retained fix only changed tests; the failure comes from restarting a foreign executable without its runner. I am adding a production Ruff launcher and testing it through the host Python interpreter; cross Rust targets and static QEMU runners are unavailable.
 The new regression failed with KeyError before run_ruff existed, then all five focused tests passed in 0.22 seconds. Ruff passed; the full project gate is running.
 The requested s390x reproduction cannot compile because the Rust core target is not installed (E0463). The gate has passed fixture integrity, specs, formatting, clippy, and lint-standard self-tests; C checks are in progress.
+Reviewed the complete diff against the supplied base: only the lint launcher, its regression tests, and worker notes change. Core formulas, fixtures, tolerances, dependencies, lint settings, and the task plan are untouched.
