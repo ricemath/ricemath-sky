@@ -24,3 +24,7 @@ limit. The first complete scan tested 61 mutants: 50 caught, 9 unviable, 1 misse
 (the equivalent fallback above), and 1 timeout (the unbounded mutation above).
 The offline workspace tests passed; the new test took 0.02 seconds.
 The repeated complete scan produced the same counts and locations.
+The gate exited 0 and ended with `GATE GREEN` when run with
+`XDG_CACHE_HOME="$PWD/target/gate-cache"`; its default staticcheck cache was
+read-only. The existing gate reported `have: command not found` for its MATLAB
+checks, which it skipped. No gate or production source was changed.
