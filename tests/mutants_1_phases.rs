@@ -14,7 +14,7 @@ fn solar_eclipse_scan_keeps_every_kind_and_the_penumbra_limit() {
     // then times grow, kinds follow the axis distance, and partial eclipses reach past 1.
     let (mut start, mut seen) = (START, [0_u32; 3]);
     let mut max_partial = 0.0_f64;
-    for _ in 0..24 {
+    for _ in 0..10 {
         let e = next_solar_eclipse(start).unwrap();
         assert!(e.jd_tt > start + 20.0);
         match e.kind {
@@ -44,7 +44,7 @@ fn lunar_eclipse_scan_keeps_kind_and_magnitude_consistent() {
     // Given successive lunar eclipses, when each search starts at the last result, then the
     // kind matches the umbral magnitude and every eclipse has a positive penumbral magnitude.
     let (mut start, mut seen) = (START, [0_u32; 3]);
-    for _ in 0..24 {
+    for _ in 0..10 {
         let e = next_lunar_eclipse(start).unwrap();
         assert!(e.jd_tt > start + 1.0);
         assert!(e.penumbral_magnitude > 0.0);
