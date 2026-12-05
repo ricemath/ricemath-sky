@@ -21,3 +21,4 @@ Gate validation-report comparison, no_std host tests, and warning-free docs pass
 Gate reached Go lint after Rust/C/Wasm checks passed, then staticcheck failed writing its read-only default cache. Rerunning the unchanged gate with writable temporary XDG and golangci-lint cache directories.
 Gate rerun with temporary caches is progressing through the repeated Rust checks without failures; mutation documentation now records both identical sweep summaries and their expected exit 3.
 Gate rerun has reached Go lint with writable caches after Rust, C smoke, cross-target builds, and Wasm fixture replay passed. Waiting for language-binding checks to finish.
+Go staticcheck and golangci-lint pass with zero issues using the temporary caches. Gate now runs Go race tests and one benchmark iteration before the remaining bindings.
