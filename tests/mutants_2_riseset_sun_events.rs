@@ -58,3 +58,15 @@ fn exactly_half_turn_jump_is_not_upper_transit() -> Result<(), Error> {
     assert_eq!(events.transit, None);
     Ok(())
 }
+
+#[test]
+fn solar_exact_midpoint_root_uses_strict_sign_and_width() -> Result<(), Error> {
+    // Given a crossing exactly at the first midpoint, the final bracket ends at that root.
+    // Its specified width is 2^-30 day, so its returned midpoint is 2^-31 day earlier.
+    let root = START + 0.5;
+    let target = ricemath_sky::sun::sun_position(root)?.apparent_longitude;
+    let result = ricemath_sky::sun_events::next_solar_longitude(START, target)?;
+    let expected = root - 1.0 / 2_147_483_648.0;
+    assert_eq!(result.to_bits(), expected.to_bits());
+    Ok(())
+}
