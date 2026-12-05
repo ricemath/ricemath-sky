@@ -1,4 +1,4 @@
-"""Generate scalar MEX dispatch and namespace wrappers from the C header."""
+"""Generate MEX dispatch and namespace wrappers from the C header."""
 
 import argparse
 import difflib
@@ -19,10 +19,12 @@ class Binding:
     inputs: list[tuple[str, str]]
     result: str
     fields: list[str]
+    outs: list[tuple[str, str]]
+    callback: bool
 
 
 def bindings() -> tuple[list[Binding], list[str]]:
-    """Parse numeric declarations, listing unsupported pointer/callback forms."""
+    """Parse declarations; list any form that has no binding (none today)."""
     header = (ROOT / "capi/include/ricemath_sky.h").read_text()
     structs = {name: re.findall(r"\w+ (\w+);", body)
                for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\}", header)}
@@ -31,54 +33,83 @@ def bindings() -> tuple[list[Binding], list[str]]:
         if name == "error_kind":
             continue
         args = [tuple(p.strip().rsplit(" ", 1)) for p in params.split(",")]
-        if any(t not in {"double", "int32_t", "uint32_t"} or field.startswith("*")
-               for t, field in args[:-2]):
-            skipped.append(name)
-            continue
-        if args[-1] != ("rm_sky_error_detail", "*detail") or args[-2][1] != "*out":
+        if args.pop() != ("rm_sky_error_detail", "*detail"):
             message = f"unsupported output contract: {name}"
             raise ValueError(message)
-        result = args[-2][0]
-        bound.append(Binding(name, args[:-2], result, structs.get(result, [])))
+        outs = []
+        while args and args[-1][1].startswith("*") and args[-1][0] != "void":
+            outs.insert(0, args.pop())
+        callback = args[-2:] == [("rm_sky_body_fn", "body"), ("void", "*ctx")]
+        if callback:
+            del args[-2:]
+        if not outs or any(t not in {"double", "int32_t", "uint32_t"} for t, _ in args):
+            skipped.append(name)
+            continue
+        single = len(outs) == 1 and outs[0][1] == "*out"
+        fields = structs.get(outs[0][0], []) if single else [f[1:] for _, f in outs]
+        bound.append(Binding(name, args, outs[0][0] if single else "", fields, outs, callback))
     return bound, skipped
 
 
 def dispatch(binding: Binding) -> str:
     """Emit a typed adapter, validating integer conversion before casting."""
     name, inputs, result, fields = (binding.name, binding.inputs, binding.result, binding.fields)
-    lines = [f"static int32_t call_{name}(const double *a, double *v, rm_sky_error_detail *d)",
-             "{", f"    {result} out = {{0}};"]
+    lines = [f"static int32_t call_{name}(const double *a, double *v, rm_sky_error_detail *d,",
+             "                         void *ctx)", "{"]
+    if not binding.callback:
+        lines.append("    (void)ctx;")
+    if result:
+        lines.append(f"    {result} out = {{0}};")
+    else:
+        lines += [f"    {kind} {field[1:]} = 0;" for kind, field in binding.outs]
     for index, (kind, field) in enumerate(inputs):
         if kind != "double":
             low, high = ("INT32_MIN", "INT32_MAX") if kind == "int32_t" else ("0", "UINT32_MAX")
             lines += [f'    if (!integer_input(a[{index}], {low}, {high}, "{field}", {index}, d))',
                       "        return d->code;"]
-    args = ", ".join((f"a[{i}]" if kind == "double" else f"({kind})a[{i}]")
-                     for i, (kind, _) in enumerate(inputs))
-    lines += [f"    const int32_t code = rm_sky_{name}({args}, &out, d);", "    if (code == 0) {"]
-    lines += [f"        v[{i}] = out{'.' + f if f else ''};"
-              for i, f in enumerate(fields or [""])]
+    args = [(f"a[{i}]" if kind == "double" else f"({kind})a[{i}]")
+            for i, (kind, _) in enumerate(inputs)]
+    args += ["body_adapter", "ctx"] if binding.callback else []
+    args += ["&out"] if result else [f"&{field[1:]}" for _, field in binding.outs]
+    call = f"rm_sky_{name}({', '.join(args)}, d)"
+    lines += [f"    const int32_t code = {call};", "    if (code == 0) {"]
+    if result:
+        lines += [f"        v[{i}] = out{'.' + f if f else ''};"
+                  for i, f in enumerate(fields or [""])]
+    else:
+        lines += [f"        v[{i}] = {f};" for i, f in enumerate(fields)]
     return "\n".join([*lines, "    }", "    return code;", "}\n"])
 
 
 def wrapper(binding: Binding) -> str:
     """Emit help and a namespace function forwarding to the shared broadcaster."""
     args = ", ".join(field for _, field in binding.inputs)
+    shown = args + ", body" if binding.callback else args
     units = "angles: radians; jd*: Julian days TT/UT1; delta_t: seconds; height_m: metres"
     output = {"delta_t": "seconds", "illuminated_fraction": "fraction",
               "julian_day": "Julian days", "tt_from_ut1": "TT Julian days",
               "ut1_from_tt": "UT1 Julian days"}.get(binding.name, "radians")
-    return (f"function out = {binding.name}({args})\n"
+    head = (f"function out = {binding.name}({shown})\n"
             f"% {binding.name.upper()} Call the C library's {binding.name} function.\n"
-            f"% Usage: out = ricemath.sky.{binding.name}({args})\n"
-            f"% Inputs: {args}.\n% Units: {units}.\n"
+            f"% Usage: out = ricemath.sky.{binding.name}({shown})\n"
+            f"% Inputs: {shown}.\n% Units: {units}.\n"
             "% Distances: Moon/observer km, Sun au; pressure hPa; temperature degrees C.\n"
             "% year: decimal years (julian_day: integer); month integer; day fractional days.\n"
             "% rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.\n"
-            "% kind: twilight code 0..2; real arrays broadcast; results keep input shape.\n"
-            f"% Output: {', '.join(binding.fields) or 'double in ' + output}.\n"
-            "% Errors: ricemath:sky:<C kind name>, with C field and reason.\n"
-            + COPYRIGHT + f"out = ricemath_sky_call('{binding.name}', {args});\nend\n")
+            "% kind: twilight code 0..2; real arrays broadcast; results keep input shape.\n")
+    if binding.callback:
+        head += ("% body: function handle; [right_ascension, declination, standard_altitude] =\n"
+                 "% body(jd_tt), three real scalars; an error in body reaches the caller.\n")
+    head += (f"% Output: {', '.join(binding.fields) or 'double in ' + output}.\n"
+             "% Errors: ricemath:sky:<C kind name>, with C field and reason.\n" + COPYRIGHT)
+    if not binding.callback:
+        return head + f"out = ricemath_sky_call('{binding.name}', {args});\nend\n"
+    return (head + "if ~isa(body, 'function_handle')\n"
+            "    error('ricemath:sky:invalid_input', 'body: expected a function handle');\n"
+            "end\n[guarded, state] = ricemath_sky_guard(body);\ntry\n"
+            f"    out = ricemath_sky_call('{binding.name}', {args}, guarded);\n"
+            "catch caught\n    if isKey(state, 'error')\n        rethrow(state('error'));\n"
+            "    end\n    rethrow(caught);\nend\nend\n")
 
 
 def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
@@ -89,7 +120,7 @@ def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
     for b in bound:
         fields = ", ".join(f'"{f}"' for f in b.fields) or "NULL"
         table += (f'    {{"{b.name}", {len(b.inputs)}, {len(b.fields)}, '
-                  f"{{{fields}}}, call_{b.name}}},\n")
+                  f"{{{fields}}}, call_{b.name}, {int(b.callback)}}},\n")
     table += "};\n"
     files = {pathlib.Path("ricemath_sky_mex_table.h"): table,
              pathlib.Path("miss_hit.cfg"): "enable: false\n"}
@@ -109,7 +140,9 @@ def main() -> int:
     args = parser.parse_args()
     bound, skipped = bindings()
     if args.list or args.list_skipped:
-        print("\n".join(skipped if args.list_skipped else [b.name for b in bound] + ["version"]))
+        names = skipped if args.list_skipped else [b.name for b in bound] + ["version"]
+        if names:
+            print("\n".join(names))
         return 0
     files = generated(bound)
     existing = {p.relative_to(DEST) for p in DEST.rglob("*") if p.is_file()}
