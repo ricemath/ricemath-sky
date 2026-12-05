@@ -21,3 +21,9 @@ The original loop terminates: each iteration decreases `end`, and zero is always
 a character boundary. The existing `detail_text_truncates_at_utf8_boundaries`
 test reaches the nonterminating mutant using a truncated multibyte character.
 Production code is unchanged, as required by this row.
+
+Validation uses cargo-mutants 27.1.0, offline, with `--no-shuffle` and
+`-j 2` to follow the repository's CPU limit. The initial full run tested 61
+mutants: 50 caught, 9 unviable, 1 missed (the equivalent fallback above), and
+1 timeout (the nonterminating mutation above). Exit status 3 reflects the
+reported survivor and timeout.
