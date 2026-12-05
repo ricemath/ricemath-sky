@@ -22,3 +22,5 @@ Gate reached Go lint after Rust/C/Wasm checks passed, then staticcheck failed wr
 Gate rerun with temporary caches is progressing through the repeated Rust checks without failures; mutation documentation now records both identical sweep summaries and their expected exit 3.
 Gate rerun has reached Go lint with writable caches after Rust, C smoke, cross-target builds, and Wasm fixture replay passed. Waiting for language-binding checks to finish.
 Go staticcheck and golangci-lint pass with zero issues using the temporary caches. Gate now runs Go race tests and one benchmark iteration before the remaining bindings.
+Go race tests and benchmarks passed. Gate is checking Go cross builds; no further changes have been required.
+Go cross builds continue without reported errors. Test and report content is complete; waiting for the mandatory gate result.
