@@ -18,3 +18,9 @@ Existing unit tests `copy_text_handles_empty_and_short_utf8_buffers` and
 No production code is changed. The new integration tests cover exact C status,
 kind, kind name, detail, preserved output bits, terminal model dates, and null
 output precedence against an invalid date. Core errors supply expected detail.
+
+Validation with cargo-mutants 27.1.0:
+
+- Initial requested offline sweep: 61 tested, 50 caught, 9 unviable,
+  1 missed (`quarter_code`, equivalent above), 1 timeout (`copy_text`, above).
+  The automatically selected test timeout was 53 seconds.
