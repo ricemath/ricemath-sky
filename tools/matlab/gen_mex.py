@@ -31,7 +31,8 @@ def bindings() -> tuple[list[Binding], list[str]]:
         if name == "error_kind":
             continue
         args = [tuple(p.strip().rsplit(" ", 1)) for p in params.split(",")]
-        if any(t not in {"double", "int32_t", "uint32_t"} for t, _ in args[:-2]):
+        if any(t not in {"double", "int32_t", "uint32_t"} or field.startswith("*")
+               for t, field in args[:-2]):
             skipped.append(name)
             continue
         if args[-1] != ("rm_sky_error_detail", "*detail") or args[-2][1] != "*out":
