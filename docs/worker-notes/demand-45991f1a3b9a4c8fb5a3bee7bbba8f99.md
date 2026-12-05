@@ -2,3 +2,5 @@ I will inspect the retained implementation and the cross-target subprocess failu
 I will preserve fixtures, tolerances, and the authorized branch while fixing the underlying execution path.
 I will run the focused regression tests and the configured project gate.
 The retained fix only changed tests; the failure comes from restarting a foreign executable without its runner. I am adding a production Ruff launcher and testing it through the host Python interpreter; cross Rust targets and static QEMU runners are unavailable.
+The new regression failed with KeyError before run_ruff existed, then all five focused tests passed in 0.22 seconds. Ruff passed; the full project gate is running.
+The requested s390x reproduction cannot compile because the Rust core target is not installed (E0463). The gate has passed fixture integrity, specs, formatting, clippy, and lint-standard self-tests; C checks are in progress.
