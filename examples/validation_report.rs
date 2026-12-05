@@ -1,14 +1,5 @@
 //! Replays all fixture routes and writes a deterministic validation report.
 
-#[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
-mod common;
-
 #[path = "validation/fixture_inventory.rs"]
 mod fixture_inventory;
 
@@ -24,7 +15,7 @@ use ricemath_sky::{
 
 macro_rules! record {
     ($entries:expr, $route:ident, $name:literal, $adapter:expr) => {
-        $entries.push(($name, common::$route($name, $adapter)));
+        $entries.push(($name, common::$route($name, $adapter)?));
     };
 }
 
@@ -37,18 +28,18 @@ fn arguments<const N: usize>(a: &[f64]) -> Result<&[f64; N], Error> {
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os().nth(1).ok_or("expected output path")?;
     let mut entries = Vec::new();
-    report_frames(&mut entries);
-    report_illumination(&mut entries);
-    report_moon(&mut entries);
-    report_moon_events(&mut entries);
-    report_parallax(&mut entries);
-    report_phases(&mut entries);
-    report_refraction(&mut entries);
-    report_riseset(&mut entries);
-    report_sun(&mut entries);
-    report_sun_events(&mut entries);
-    report_time(&mut entries);
-    let counts = common::row_counts();
+    report_frames(&mut entries)?;
+    report_illumination(&mut entries)?;
+    report_moon(&mut entries)?;
+    report_moon_events(&mut entries)?;
+    report_parallax(&mut entries)?;
+    report_phases(&mut entries)?;
+    report_refraction(&mut entries)?;
+    report_riseset(&mut entries)?;
+    report_sun(&mut entries)?;
+    report_sun_events(&mut entries)?;
+    report_time(&mut entries)?;
+    let counts = common::row_counts()?;
     if !fixture_inventory::covers_plan(&counts)
         || entries.len() != fixture_inventory::PLAN.len()
         || counts.len() != entries.len()
@@ -73,9 +64,10 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     json.push_str("]\n");
     std::fs::write(path, json)?;
     Ok(())
+    Ok(())
 }
 
-fn report_frames(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_frames(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "mean_obliquity", |_, a| {
         let &[a0] = arguments(a)?;
         mean_obliquity(a0)
@@ -83,11 +75,11 @@ fn report_frames(entries: &mut Vec<(&'static str, common::Report)>) {
     record!(entries, replay, "nutation", |v, a| {
         let &[a0] = arguments(a)?;
         nutation(a0)
-            .map(|n| common::pick(v, &[("longitude", n.longitude), ("obliquity", n.obliquity)]))
+            .and_then(|n| common::pick(v, &[("longitude", n.longitude), ("obliquity", n.obliquity)]))
     });
     record!(entries, replay, "ecliptic_to_equatorial", |v, a| {
         let &[a0, a1, a2] = arguments(a)?;
-        ecliptic_to_equatorial(a0, a1, a2).map(|q| {
+        ecliptic_to_equatorial(a0, a1, a2).and_then(|q| {
             common::pick(
                 v,
                 &[
@@ -100,7 +92,7 @@ fn report_frames(entries: &mut Vec<(&'static str, common::Report)>) {
     record!(entries, replay, "equatorial_to_horizontal", |v, a| {
         let &[a0, a1, a2] = arguments(a)?;
         equatorial_to_horizontal(a0, a1, a2)
-            .map(|h| common::pick(v, &[("azimuth", h.azimuth), ("altitude", h.altitude)]))
+            .and_then(|h| common::pick(v, &[("azimuth", h.azimuth), ("altitude", h.altitude)]))
     });
     record!(entries, replay, "greenwich_mean_sidereal_time", |_, a| {
         let &[a0] = arguments(a)?;
@@ -119,9 +111,10 @@ fn report_frames(entries: &mut Vec<(&'static str, common::Report)>) {
         let &[a0, a1, a2, a3] = arguments(a)?;
         angular_separation(a0, a1, a2, a3)
     });
+    Ok(())
 }
 
-fn report_illumination(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_illumination(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "phase_angle", |_, a| {
         let &[a0, a1, a2] = arguments(a)?;
         phase_angle(a0, a1, a2)
@@ -134,12 +127,13 @@ fn report_illumination(entries: &mut Vec<(&'static str, common::Report)>) {
         let &[a0, a1, a2, a3] = arguments(a)?;
         bright_limb_angle(a0, a1, a2, a3)
     });
+    Ok(())
 }
 
-fn report_moon(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_moon(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "moon_position", |v, a| {
         let &[a0] = arguments(a)?;
-        moon_position(a0).map(|m| {
+        moon_position(a0).and_then(|m| {
             common::pick(
                 v,
                 &[
@@ -154,9 +148,10 @@ fn report_moon(entries: &mut Vec<(&'static str, common::Report)>) {
             )
         })
     });
+    Ok(())
 }
 
-fn report_moon_events(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_moon_events(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay_events, "moon_rise_set", |v, a| {
         let &[a0, a1, a2, a3] = arguments(a)?;
         moon_rise_set(a0, a1, a2, a3).map(|e| match v {
@@ -165,17 +160,18 @@ fn report_moon_events(entries: &mut Vec<(&'static str, common::Report)>) {
             _ => e.set,
         })
     });
+    Ok(())
 }
 
-fn report_parallax(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_parallax(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "geocentric_observer", |v, a| {
         let &[a0, a1] = arguments(a)?;
         geocentric_observer(a0, a1)
-            .map(|o| common::pick(v, &[("rho_sin", o.rho_sin), ("rho_cos", o.rho_cos)]))
+            .and_then(|o| common::pick(v, &[("rho_sin", o.rho_sin), ("rho_cos", o.rho_cos)]))
     });
     record!(entries, replay, "topocentric_equatorial", |v, a| {
         let &[a0, a1, a2, a3, a4, a5] = arguments(a)?;
-        topocentric_equatorial(a0, a1, a2, a3, a4, a5).map(|q| {
+        topocentric_equatorial(a0, a1, a2, a3, a4, a5).and_then(|q| {
             common::pick(
                 v,
                 &[
@@ -185,12 +181,13 @@ fn report_parallax(entries: &mut Vec<(&'static str, common::Report)>) {
             )
         })
     });
+    Ok(())
 }
 
-fn report_phases(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_phases(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "moon_illumination", |v, a| {
         let &[a0] = arguments(a)?;
-        moon_illumination(a0).map(|m| {
+        moon_illumination(a0).and_then(|m| {
             common::pick(
                 v,
                 &[
@@ -217,9 +214,10 @@ fn report_phases(entries: &mut Vec<(&'static str, common::Report)>) {
             }
         })
     });
+    Ok(())
 }
 
-fn report_refraction(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_refraction(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "refraction_from_apparent", |_, a| {
         let &[a0, a1, a2] = arguments(a)?;
         refraction_from_apparent(a0, a1, a2)
@@ -228,9 +226,10 @@ fn report_refraction(entries: &mut Vec<(&'static str, common::Report)>) {
         let &[a0, a1, a2] = arguments(a)?;
         refraction_from_true(a0, a1, a2)
     });
+    Ok(())
 }
 
-fn report_riseset(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_riseset(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay_events, "rise_transit_set", |v, a| {
         let &[a0, a1, a2, a3, a4, a5, a6] = arguments(a)?;
         rise_transit_set(a0, a1, a2, a3, |_| {
@@ -246,12 +245,13 @@ fn report_riseset(entries: &mut Vec<(&'static str, common::Report)>) {
             _ => e.set,
         })
     });
+    Ok(())
 }
 
-fn report_sun(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_sun(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "sun_position", |v, a| {
         let &[a0] = arguments(a)?;
-        sun_position(a0).map(|s| {
+        sun_position(a0).and_then(|s| {
             common::pick(
                 v,
                 &[
@@ -264,9 +264,10 @@ fn report_sun(entries: &mut Vec<(&'static str, common::Report)>) {
             )
         })
     });
+    Ok(())
 }
 
-fn report_sun_events(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_sun_events(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay_events, "sun_rise_set", |v, a| {
         let &[a0, a1, a2, a3] = arguments(a)?;
         sun_rise_set(a0, a1, a2, a3).map(|e| match v {
@@ -296,16 +297,17 @@ fn report_sun_events(entries: &mut Vec<(&'static str, common::Report)>) {
             _ => e.set,
         })
     });
+    Ok(())
 }
 
-fn report_time(entries: &mut Vec<(&'static str, common::Report)>) {
+fn report_time(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "julian_day", |_, a| {
         let &[a0, a1, a2] = arguments(a)?;
-        julian_day(common::int(a0), common::uint(a1), a2)
+        julian_day(common::int(a0)?, common::uint(a1)?, a2)
     });
     record!(entries, replay, "calendar_date", |v, a| {
         let &[a0] = arguments(a)?;
-        calendar_date(a0).map(|d| {
+        calendar_date(a0).and_then(|d| {
             common::pick(
                 v,
                 &[
@@ -328,4 +330,5 @@ fn report_time(entries: &mut Vec<(&'static str, common::Report)>) {
         let &[a0, a1] = arguments(a)?;
         ut1_from_tt(a0, a1)
     });
+    Ok(())
 }
