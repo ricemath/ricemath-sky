@@ -17,17 +17,17 @@ function listed(kind) {
   return match[1].trim().split(/\s+/);
 }
 
-function pinScript() {
-  const marker = 'step "workflow actions are pinned by full commit hash"';
+function stepScript(name) {
+  const marker = `step "${name}"`;
   const start = gate.indexOf(marker);
-  assert.notEqual(start, -1);
+  assert.notEqual(start, -1, `gate contains ${name}`);
   const end = gate.indexOf('\nstep "', start + marker.length);
   assert.ok(end > start);
   return gate.slice(start + marker.length, end);
 }
 
 function runPin(cwd) {
-  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${pinScript()}`], {
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${stepScript('workflow actions are pinned by full commit hash')}`], {
     cwd,
     encoding: 'utf8',
     timeout: 5000,
@@ -120,7 +120,7 @@ for (const component of ['fmt', 'clippy']) {
   });
 }
 
-test('Given .github/workflows with no workflow, when the pin step runs, then it passes', () => {
+test('Given real or missing workflows, when the pin step runs, then it passes', () => {
   const result = runPin(root);
   assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
   const empty = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
@@ -130,6 +130,73 @@ test('Given .github/workflows with no workflow, when the pin step runs, then it 
   } finally {
     rmSync(empty, { recursive: true, force: true });
   }
+});
+
+function runRelease(cwd) {
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${stepScript('release files: CITATION.cff and .zenodo.json')}`], {
+    cwd,
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+}
+
+test('Given the real release files, when the release step runs, then empty owner fields pass', () => {
+  const result = runRelease(root);
+  assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+for (const [name, mutate] of [
+  ['CITATION.cff doi', (cff, zenodo) => [`${cff}\ndoi: "filled"\n`, zenodo]],
+  ['CITATION.cff orcid', (cff, zenodo) => [cff.replace('authors:', 'orcid: "filled"\nauthors:'), zenodo]],
+  ['CITATION.cff date-released', (cff, zenodo) => [`${cff}\ndate-released: "filled"\n`, zenodo]],
+  ['CITATION.cff version', (cff, zenodo) => [cff.replace('cff-version: 1.2.0', 'cff-version: 1.1.0'), zenodo]],
+  ['CITATION.cff license', (cff, zenodo) => [cff.replace('MIT OR Apache-2.0', 'MIT'), zenodo]],
+  ['.zenodo.json doi', (cff, zenodo) => [cff, { ...zenodo, doi: 'filled' }]],
+  ['.zenodo.json publication_date', (cff, zenodo) => [cff, { ...zenodo, publication_date: 'filled' }]],
+  ['.zenodo.json creator orcid', (cff, zenodo) => [cff, { ...zenodo, creators: [{ name: 'Rice, Kevin J.', orcid: 'filled' }] }]],
+  ['.zenodo.json title', (cff, zenodo) => [cff, { ...zenodo, title: 'different' }]],
+  ['.zenodo.json license', (cff, zenodo) => [cff, { ...zenodo, license: 'MIT' }]],
+]) {
+  test(`Given filled or invalid ${name}, when the release step runs, then it fails`, () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-release-'));
+    try {
+      const [cff, zenodo] = mutate(
+        readFileSync(join(root, 'CITATION.cff'), 'utf8'),
+        JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8')),
+      );
+      writeFileSync(join(folder, 'CITATION.cff'), cff);
+      writeFileSync(join(folder, '.zenodo.json'), JSON.stringify(zenodo));
+      const result = runRelease(folder);
+      assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.match(result.stderr, /gate: ERROR: release files/);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+}
+
+test('Given the CI workflow, when read, then push and PR run setup, prerequisites and the gate', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
+  const commands = [
+    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    'rustup default 1.100.1',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const index = workflow.indexOf(command);
+    assert.ok(index > previous, `workflow runs ${command} in order`);
+    previous = index;
+  }
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  const result = runPin(root);
+  assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
 });
 
 test('Given an unpinned uses line, when the pin step runs, then it fails', () => {
