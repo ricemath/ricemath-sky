@@ -23,3 +23,16 @@ because exported astronomy functions cannot accept arbitrary error text.
 Existing detail-text tests already exercise this timeout at C detail capacity.
 Production code is unchanged; the unbounded loop is introduced by the mutation,
 not present in the original decrementing implementation.
+
+Validation with cargo-mutants 27.1.0, using the requested offline command twice:
+
+- First sweep: 61 tested, 50 caught, 9 unviable, 2 timeouts; these were
+  `copy_text` and the equivalent `quarter_code` fallback (53-second test limit).
+- Repeat sweep with the new test: 61 tested, 50 caught, 9 unviable,
+  1 missed (`quarter_code`, listed as equivalent above), 1 timeout (`copy_text`,
+  138-second test limit).
+
+The first sweep's quarter timeout changes no loop: `quarter_code` contains
+only a match and returns immediately for every valid variant; the repeat sweep
+completed that mutant as MISSED, consistent with equivalence.
+The new test passes in 0.00 seconds with and without default features.
