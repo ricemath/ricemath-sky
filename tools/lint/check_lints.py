@@ -1,4 +1,6 @@
-"""Lint standard v1 check (standard library only): python3 -I tools/lint/check_lints.py [--self-test].
+"""Check lint standard v1 using only the standard library.
+
+Run python3 -I tools/lint/check_lints.py [--self-test].
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml of the
    workspace has `[lints]` with `workspace = true` and no `[lints.*]` table; src/lib.rs has
@@ -83,23 +85,51 @@ allow-print-in-tests = true
 
 [lint]
 select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
+ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", \
+"CPY001", "INP001", "S101", "T201"]
 
 """,
-    "tools/lint/clang-tidy.yaml": """Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
+    "tools/lint/clang-tidy.yaml": (
+        "Checks: '-*,"
+        "bugprone-*,"
+        "cert-*,"
+        "clang-analyzer-*,"
+        "performance-*,"
+        "portability-*,"
+        "readability-*,"
+        "-bugprone-easily-swappable-parameters,"
+        "-readability-identifier-length,"
+        "-readability-magic-numbers,"
+        "-readability-math-missing-parentheses,"
+        "-readability-uppercase-literal-suffix,"
+        "-cert-err33-c,"
+        "-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        """
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'capi/'
 CheckOptions:
   readability-function-cognitive-complexity.Threshold: 20
   readability-function-size.LineThreshold: 80
-""",
+"""
+    ),
 }
 
 TSCONFIG = {
-    "strict": True, "allowJs": True, "checkJs": True, "noEmit": True, "noUnusedLocals": True,
-    "noUnusedParameters": True, "noImplicitReturns": True, "noFallthroughCasesInSwitch": True,
-    "exactOptionalPropertyTypes": True, "noImplicitOverride": True, "target": "es2022",
-    "lib": ["es2022", "dom"], "module": "nodenext", "moduleResolution": "nodenext", "types": [],
+    "strict": True,
+    "allowJs": True,
+    "checkJs": True,
+    "noEmit": True,
+    "noUnusedLocals": True,
+    "noUnusedParameters": True,
+    "noImplicitReturns": True,
+    "noFallthroughCasesInSwitch": True,
+    "exactOptionalPropertyTypes": True,
+    "noImplicitOverride": True,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": [],
 }
 
 NOQA = "# no" + "qa"
@@ -110,12 +140,14 @@ MARKER_RE = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 
 
 def significant(text: str) -> list[str]:
-    """The lines of a text without blank lines and `#` comment lines."""
-    return [ln.rstrip() for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    """Return the lines of a text without blank lines and `#` comment lines."""
+    return [
+        ln.rstrip() for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")
+    ]
 
 
 def files(root: pathlib.Path, suffix: str) -> list[pathlib.Path]:
-    """The files with a suffix below root, without the skipped folders."""
+    """Find the files with a suffix below root, without the skipped folders."""
     out = []
     for p in sorted(root.rglob(f"*{suffix}")):
         rel = p.relative_to(root)
@@ -125,7 +157,7 @@ def files(root: pathlib.Path, suffix: str) -> list[pathlib.Path]:
 
 
 def table(text: str, name: str) -> str:
-    """The lines of a TOML table, from its header to the next header."""
+    """Extract the lines of a TOML table, from its header to the next header."""
     lines = text.splitlines()
     try:
         start = lines.index(name)
@@ -142,7 +174,8 @@ def table(text: str, name: str) -> str:
 def check_r1(root: pathlib.Path, faults: list[str]) -> None:
     """R1: the workspace lint tables, the member [lints] tables, forbid(unsafe_code)."""
     cargo = (root / "Cargo.toml").read_text(encoding="utf-8")
-    for name, want in (("[workspace.lints.rust]", LINTS_RUST), ("[workspace.lints.clippy]", LINTS_CLIPPY)):
+    tables = (("[workspace.lints.rust]", LINTS_RUST), ("[workspace.lints.clippy]", LINTS_CLIPPY))
+    for name, want in tables:
         if table(cargo, name) != "\n".join(significant(want)):
             faults.append(f"Cargo.toml: {name} differs from lint standard v1")
     for path in files(root, "Cargo.toml"):
@@ -196,9 +229,11 @@ def count_exceptions(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
             n = len(MARKER_RE.findall(path.read_text(encoding="utf-8")))
             if n:
                 counts[str(path.relative_to(root))] = n
-    for path in files(root, ".py"):
-        if NOQA in path.read_text(encoding="utf-8"):
-            faults.append(f"{path.relative_to(root)}: a noqa comment")
+    faults.extend(
+        f"{path.relative_to(root)}: a noqa comment"
+        for path in files(root, ".py")
+        if NOQA in path.read_text(encoding="utf-8")
+    )
     return counts
 
 
@@ -226,9 +261,20 @@ def run_ruff(root: pathlib.Path, paths: list[str]) -> subprocess.CompletedProces
         return None
     # Validation must also work when the inherited cache path is not writable.
     return subprocess.run(
-        [ruff, "check", "--no-cache", "--config", "tools/lint/ruff.toml",
-         "--output-format", "json", *paths],
-        cwd=root, capture_output=True, text=True, check=False,
+        [
+            ruff,
+            "check",
+            "--no-cache",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            *paths,
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -246,8 +292,12 @@ def check_r5(root: pathlib.Path, faults: list[str]) -> None:
             faults.append(f"tools/lint/ruff-baseline.toml: bad line {ln}")
             continue
         want |= {(m.group(1), c.strip().strip('"')) for c in m.group(2).split(",") if c.strip()}
-    py = [str(p.relative_to(root)) for d in ("tools", "tests") if (root / d).is_dir()
-          for p in files(root / d, ".py")]
+    py = [
+        str(p.relative_to(root))
+        for d in ("tools", "tests")
+        if (root / d).is_dir()
+        for p in files(root / d, ".py")
+    ]
     res = run_ruff(root, py)
     if res is None:
         return
@@ -255,13 +305,17 @@ def check_r5(root: pathlib.Path, faults: list[str]) -> None:
         faults.append("ruff: check failed: " + res.stderr.strip())
         return
     try:
-        found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
-                 for f in json.loads(res.stdout or "[]")}
+        found = {
+            (str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
+            for f in json.loads(res.stdout or "[]")
+        }
     except ValueError:
         faults.append("ruff: output is not JSON")
         return
     if found != want:
-        faults.append(f"tools/lint/ruff-baseline.toml: pairs differ: ruff {sorted(found)}, file {sorted(want)}")
+        faults.append(
+            f"tools/lint/ruff-baseline.toml: pairs differ: ruff {sorted(found)}, file {sorted(want)}"
+        )
 
 
 def run(root: pathlib.Path) -> list[str]:
@@ -284,10 +338,21 @@ def self_test(root: pathlib.Path) -> list[str]:
         if run(base):
             out.append("self-test: the clean copy fails")
         faults = [
-            ("src/lib.rs", "#![forbid(unsafe_code)]", "#![forbid(unsafe_code)]\n#[allow(dead_code)]\nconst X: u8 = 0;"),
-            ("Cargo.toml", 'pedantic = { level = "deny", priority = -1 }', 'pedantic = { level = "warn", priority = -1 }'),
-            ("src/lib.rs", "#![forbid(unsafe_code)]",
-             '#![forbid(unsafe_code)]\n#[expect(clippy::unwrap_used, reason = "x")]\nconst Y: u8 = 0;'),
+            (
+                "src/lib.rs",
+                "#![forbid(unsafe_code)]",
+                "#![forbid(unsafe_code)]\n#[allow(dead_code)]\nconst X: u8 = 0;",
+            ),
+            (
+                "Cargo.toml",
+                'pedantic = { level = "deny", priority = -1 }',
+                'pedantic = { level = "warn", priority = -1 }',
+            ),
+            (
+                "src/lib.rs",
+                "#![forbid(unsafe_code)]",
+                '#![forbid(unsafe_code)]\n#[expect(clippy::unwrap_used, reason = "x")]\nconst Y: u8 = 0;',
+            ),
         ]
         for rel, old, new in faults:
             path = base / rel
@@ -300,7 +365,7 @@ def self_test(root: pathlib.Path) -> list[str]:
 
 
 def main() -> None:
-    """Runs the checks."""
+    """Run the checks."""
     root = pathlib.Path(__file__).resolve().parent.parent.parent
     faults = self_test(root) if "--self-test" in sys.argv[1:] else run(root)
     for f in faults:
