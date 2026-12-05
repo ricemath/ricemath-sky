@@ -63,12 +63,30 @@ fn run_ruff(command: &mut Command) -> Option<Output> {
 
 #[test]
 fn cleared_files_test_handles_missing_ruff() {
-    // Given no executables on PATH, when the shared Ruff launcher runs, then it reports no output.
-    // Calling the launcher directly avoids restarting a foreign binary without Cargo's runner.
-    let output = run_ruff(Command::new("ruff").env("PATH", ""));
+    // Given no executables on PATH, when R5's Ruff launcher runs, then it reports no output.
+    // Clear PATH inside the host interpreter instead of restarting a foreign test binary.
+    let script = r"
+import os
+import pathlib
+import runpy
+checks = runpy.run_path('tools/lint/check_lints.py')
+os.environ['PATH'] = ''
+root = pathlib.Path.cwd()
+assert checks['run_ruff'](root, ['tools/check_specs.py']) is None
+faults = []
+checks['check_r5'](root, faults)
+assert not faults, faults
+";
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
     assert!(
-        output.is_none(),
-        "missing Ruff must be handled without failure"
+        output.status.success(),
+        "missing Ruff must be handled without failure:\n{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
     );
 }
 

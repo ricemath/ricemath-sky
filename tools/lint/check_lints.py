@@ -219,6 +219,19 @@ def check_r4(root: pathlib.Path, counts: dict[str, int], faults: list[str]) -> N
         faults.append(f"tools/lint/baseline.txt: lists {base}, the code has {counts}")
 
 
+def run_ruff(root: pathlib.Path, paths: list[str]) -> subprocess.CompletedProcess[str] | None:
+    """Run strict Ruff without a cache, or return None when Ruff or inputs are absent."""
+    ruff = shutil.which("ruff")
+    if ruff is None or not paths:
+        return None
+    # Validation must also work when the inherited cache path is not writable.
+    return subprocess.run(
+        [ruff, "check", "--no-cache", "--config", "tools/lint/ruff.toml",
+         "--output-format", "json", *paths],
+        cwd=root, capture_output=True, text=True, check=False,
+    )
+
+
 def check_r5(root: pathlib.Path, faults: list[str]) -> None:
     """R5: the ruff baseline file and, when ruff is installed, its pairs."""
     text = (root / "tools" / "lint" / "ruff-baseline.toml").read_text(encoding="utf-8")
@@ -233,19 +246,11 @@ def check_r5(root: pathlib.Path, faults: list[str]) -> None:
             faults.append(f"tools/lint/ruff-baseline.toml: bad line {ln}")
             continue
         want |= {(m.group(1), c.strip().strip('"')) for c in m.group(2).split(",") if c.strip()}
-    ruff = shutil.which("ruff")
-    if ruff is None:
-        return
     py = [str(p.relative_to(root)) for d in ("tools", "tests") if (root / d).is_dir()
           for p in files(root / d, ".py")]
-    if not py:
+    res = run_ruff(root, py)
+    if res is None:
         return
-    # Validation must also work when the inherited cache path is not writable.
-    res = subprocess.run(
-        [ruff, "check", "--no-cache", "--config", "tools/lint/ruff.toml",
-         "--output-format", "json", *py],
-        cwd=root, capture_output=True, text=True, check=False,
-    )
     if res.returncode not in (0, 1):
         faults.append("ruff: check failed: " + res.stderr.strip())
         return
