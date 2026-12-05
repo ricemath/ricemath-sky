@@ -35,7 +35,8 @@ fn cleared_files_pass_ruff_standard_v1() {
         .unwrap();
     assert!(
         output.status.success(),
-        "{}{}",
+        "ruff exited with {}\nstdout:\n{}\nstderr:\n{}",
+        output.status,
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
