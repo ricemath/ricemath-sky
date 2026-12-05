@@ -373,7 +373,6 @@ export! { "Moon position at a TT Julian day; angles in radians, distance in km."
 export! { "Observer position in equatorial radii; latitude in radians, height in metres.", rm_sky_geocentric_observer, ricemath_sky::parallax::geocentric_observer, RmSkyObserverPosition, latitude, height_m }
 export! { "Topocentric coordinates in radians; distance in km and height in metres.", rm_sky_topocentric_equatorial, ricemath_sky::parallax::topocentric_equatorial, RmSkyEquatorial, right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time }
 export! { "Refraction in radians from apparent altitude (radians), pressure (hPa), temperature (C).", rm_sky_refraction_from_apparent, ricemath_sky::refraction::refraction_from_apparent, f64, altitude, pressure_hpa, temperature_c }
-export! { "Refraction in radians from true altitude (radians), pressure (hPa), temperature (C).", rm_sky_refraction_from_true, ricemath_sky::refraction::refraction_from_true, f64, altitude, pressure_hpa, temperature_c }
 export! { "Phase angle in radians from elongation (radians) and distances (km).", rm_sky_phase_angle, ricemath_sky::illumination::phase_angle, f64, elongation, sun_distance_km, moon_distance_km }
 export! { "Illuminated fraction from a phase angle in radians.", rm_sky_illuminated_fraction, ricemath_sky::illumination::illuminated_fraction, f64, phase_angle }
 export! { "Bright limb position angle from equatorial coordinates, all in radians.", rm_sky_bright_limb_angle, ricemath_sky::illumination::bright_limb_angle, f64, sun_right_ascension, sun_declination, moon_right_ascension, moon_declination }
@@ -586,9 +585,7 @@ pub unsafe extern "C" fn rm_sky_gregorian_easter(
 
 export! { "Weekday of a Julian day, Sunday = 0 through Saturday = 6.", rm_sky_day_of_week, ricemath_sky::time::day_of_week, u32, jd }
 export! { "Julian day from Unix seconds, excluding leap seconds.", rm_sky_jd_from_unix, ricemath_sky::time::jd_from_unix, f64, seconds }
-export! { "Unix seconds from a Julian day, excluding leap seconds.", rm_sky_unix_from_jd, ricemath_sky::time::unix_from_jd, f64, jd }
 export! { "Topocentric Moon equatorial coordinates, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_topocentric, ricemath_sky::moon::moon_topocentric, RmSkyEquatorial, jd_ut1, delta_t, latitude, longitude, height_m }
-export! { "Topocentric Moon azimuth and altitude without refraction, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_horizontal, ricemath_sky::moon::moon_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude, height_m }
 export! { "Equation of time at a TT Julian day, radians (apparent minus mean solar time).", rm_sky_equation_of_time, ricemath_sky::sun::equation_of_time, f64, jd_tt }
 export! { "Sun hour angle westward in [0, 2 pi), radians; UT1 days, delta T seconds, east longitude radians.", rm_sky_sun_hour_angle, ricemath_sky::sun::sun_hour_angle, f64, jd_ut1, delta_t, longitude }
 
@@ -760,13 +757,29 @@ pub extern "C" fn rm_sky_version() -> *const c_char {
     VERSION_BYTES.as_ptr().cast()
 }
 
+export! { "Parallactic angle in radians.", rm_sky_parallactic_angle, ricemath_sky::frames::parallactic_angle, f64, hour_angle, declination, latitude }
+
+/// Lunar eclipse kind: penumbral only.
+pub const RM_SKY_LUNAR_ECLIPSE_PENUMBRAL: i32 = 0;
+/// Lunar eclipse kind: partial.
+pub const RM_SKY_LUNAR_ECLIPSE_PARTIAL: i32 = 1;
+/// Lunar eclipse kind: total.
+pub const RM_SKY_LUNAR_ECLIPSE_TOTAL: i32 = 2;
+/// Solar eclipse kind: partial.
+pub const RM_SKY_SOLAR_ECLIPSE_PARTIAL: i32 = 0;
+/// Solar eclipse kind: annular.
+pub const RM_SKY_SOLAR_ECLIPSE_ANNULAR: i32 = 1;
+/// Solar eclipse kind: total.
+pub const RM_SKY_SOLAR_ECLIPSE_TOTAL: i32 = 2;
+export! { "Unix seconds from a Julian day.", rm_sky_unix_from_jd, ricemath_sky::time::unix_from_jd, f64, jd }
+export! { "Topocentric Moon azimuth and altitude without refraction, radians; UT1 days, delta T seconds, height metres.", rm_sky_moon_horizontal, ricemath_sky::moon::moon_horizontal, RmSkyHorizontal, jd_ut1, delta_t, latitude, longitude, height_m }
+export! { "Refraction in radians from true altitude (radians), pressure (hPa), temperature (C).", rm_sky_refraction_from_true, ricemath_sky::refraction::refraction_from_true, f64, altitude, pressure_hpa, temperature_c }
+
 export! { "Equatorial to ecliptic coordinates, in radians.", rm_sky_equatorial_to_ecliptic, ricemath_sky::frames::equatorial_to_ecliptic, RmSkyEcliptic, right_ascension, declination, obliquity }
 export! { "Horizontal to hour angle and declination, in radians.", rm_sky_horizontal_to_equatorial, ricemath_sky::frames::horizontal_to_equatorial, RmSkyHourAngleDeclination, azimuth, altitude, latitude }
-export! { "Parallactic angle in radians.", rm_sky_parallactic_angle, ricemath_sky::frames::parallactic_angle, f64, hour_angle, declination, latitude }
 export! { "Equatorial coordinates precessed between two TT Julian days, in radians.", rm_sky_precess_equatorial, ricemath_sky::frames::precess_equatorial, RmSkyEquatorial, right_ascension, declination, jd_tt_from, jd_tt_to }
 export! { "Equatorial to galactic coordinates, in radians.", rm_sky_equatorial_to_galactic, ricemath_sky::frames::equatorial_to_galactic, RmSkyGalactic, right_ascension, declination }
 export! { "Galactic to equatorial coordinates, in radians.", rm_sky_galactic_to_equatorial, ricemath_sky::frames::galactic_to_equatorial, RmSkyEquatorial, longitude, latitude }
-
 #[cfg(test)]
 mod tests {
     use super::*;
