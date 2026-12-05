@@ -57,6 +57,52 @@ if (existsSync(folder)) {
 if (invalid) process.exit(1);
 JS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+try:
+    cff = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+    zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+    require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+    require(re.findall(r"^cff-version: (.+)$", cff, re.MULTILINE) == ["1.2.0"],
+            "CITATION.cff must declare cff-version 1.2.0")
+    titles = re.findall(r"^title: (.+)$", cff, re.MULTILINE)
+    require(len(titles) == 1, "CITATION.cff must have one title")
+    title = titles[0].strip()
+    if title.startswith('"'):
+        title = json.loads(title)
+    elif title.startswith("'") and title.endswith("'"):
+        title = title[1:-1].replace("''", "'")
+    require(isinstance(title, str) and bool(title), "CITATION.cff title must not be empty")
+    require(zenodo.get("title") == title, "release titles must match")
+    require(re.findall(r"^license: (.+)$", cff, re.MULTILINE) == ['"MIT OR Apache-2.0"'],
+            "CITATION.cff license must be MIT OR Apache-2.0")
+    require(zenodo.get("license") == "MIT OR Apache-2.0",
+            ".zenodo.json license must be MIT OR Apache-2.0")
+    for field in ("orcid", "doi", "date-released"):
+        values = re.findall(rf"^\s*(?:-\s*)?{field}:([^\n]*)$", cff, re.MULTILINE)
+        require(all(value.strip() == '""' for value in values),
+                f"CITATION.cff {field} must be absent or an empty string")
+    for field in ("doi", "publication_date"):
+        require(zenodo.get(field) == "", f".zenodo.json {field} must be an empty string")
+    creators = zenodo.get("creators")
+    require(isinstance(creators, list) and bool(creators), ".zenodo.json must have creators")
+    require(all(isinstance(creator, dict) and creator.get("orcid") == "" for creator in creators),
+            ".zenodo.json creator orcid must be an empty string")
+except (OSError, ValueError, TypeError) as error:
+    sys.exit(f"gate: ERROR: release files: {error}")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
