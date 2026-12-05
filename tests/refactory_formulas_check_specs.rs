@@ -113,7 +113,7 @@ fn gate_python_lint_does_not_require_a_writable_ruff_cache() {
         .lines()
         .filter(|line| line.starts_with("ruff check "))
         .collect();
-    assert!(!commands.is_empty());
+    assert_ne!(commands.len(), 0);
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for command in commands {
         let output = Command::new("bash")
