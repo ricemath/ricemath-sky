@@ -22,7 +22,7 @@ fn cleared_files_leave_the_lint_baselines() {
 
 #[test]
 fn cleared_files_pass_ruff_standard_v1() {
-    // Given formulas.py and check_specs.py, when ruff runs on the strict config, then it passes.
+    // Given the cleared files and an unusable cache, when strict Ruff runs, then it passes.
     let output = Command::new("ruff")
         .args([
             "check",
@@ -32,6 +32,10 @@ fn cleared_files_pass_ruff_standard_v1() {
             "tools/oracle/formulas.py",
             "tools/check_specs.py",
         ])
+        .env(
+            "RUFF_CACHE_DIR",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"),
+        )
         .output()
         .unwrap();
     assert!(
@@ -47,14 +51,14 @@ fn cleared_files_pass_ruff_standard_v1() {
 fn lint_checker_does_not_require_a_writable_ruff_cache() {
     // Given a cache path that is a regular file, when R5 checks the strict baseline,
     // then it passes without attempting to create a cache directory.
-    let script = r#"
+    let script = r"
 import pathlib
 import runpy
 checks = runpy.run_path('tools/lint/check_lints.py')
 faults = []
 checks['check_r5'](pathlib.Path.cwd(), faults)
 assert not faults, faults
-"#;
+";
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = Command::new("python3")
         .args(["-I", "-c", script])
