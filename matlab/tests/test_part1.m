@@ -2,6 +2,8 @@ function test_part1()
     % TEST_PART1 Check scalar bits, broadcasting, errors, version and wrappers.
     % Copyright (c) 2026 Kevin J. Rice
     % Expected bits come from one Rust fixture_results run in this gate invocation.
+    [status, output] = system('node --test matlab/tests/generator.mjs');
+    assert(status == 0, output);
     rows = strsplit(fileread(getenv('RICEMATH_SKY_RESULTS')), '\n');
     for name = {'delta_t', 'mean_obliquity', 'illuminated_fraction'}
         matched = false;
