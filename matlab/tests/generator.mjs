@@ -15,12 +15,12 @@ function generate(option) {
   return result.stdout.trim().split('\n');
 }
 
-test('Given pointer outputs, when listing bindings, then skip unsupported contracts', () => {
-  const skipped = generate('--list-skipped');
-  assert.ok(skipped.includes('gregorian_easter'));
-  assert.ok(skipped.includes('rise_transit_set'));
+test('Given pointer and callback forms, when listing bindings, then nothing is skipped', () => {
+  assert.deepEqual(generate('--list-skipped'), ['']);
   const supported = generate('--list');
-  assert.ok(!supported.includes('gregorian_easter'));
+  assert.ok(supported.includes('gregorian_easter'));
+  assert.ok(supported.includes('rise_transit_set'));
+  assert.ok(supported.includes('lunar_shadow_radii'));
   assert.ok(supported.includes('day_of_year'));
   assert.ok(supported.includes('julian_day'));
   assert.ok(supported.includes('calendar_date'));
