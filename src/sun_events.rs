@@ -261,3 +261,17 @@ pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
     }
     next_solar_longitude(julian_day(year, 3 + 3 * k, 1.0)?, f64::from(k) * FRAC_PI_2)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use core::f64::consts::PI;
+
+    #[test]
+    fn solar_antipode_has_positive_residual() -> Result<(), crate::Error> {
+        let jd = 2_451_545.0;
+        let longitude = crate::sun::sun_position(jd)?.apparent_longitude;
+        let residual = super::solar_residual(jd, longitude - PI)?;
+        assert_eq!(residual.to_bits(), PI.to_bits());
+        Ok(())
+    }
+}
