@@ -7,6 +7,7 @@ Why: lint standard v1 recorded these sites in `tools/lint/ruff-baseline.toml`. T
 Next: read the two files, ruff baseline, and MANIFEST, then run ruff and fix each finding.
 Ruff reports 56 findings: formulas.py (D401, E501, PLR0913, PLR0917, D205, ICN001, PLW2901) and check_specs.py (E501, ANN, D103, C901, PLR0912, PLR0915, D400, D415). baseline.txt has no rows for these files. formulas.py is in MANIFEST, so only its sha256 line will change.
 Next: rewrite docstrings and long lines, pack the four over-wide signatures as *args so callers stay the same, split check_specs.main, drop the two baseline rows.
+Ruff on the strict config is clean for both files. Signatures of topocentric_o, topocentric_s, newton_event and x_fixed_events are now *args so existing positional callers stay valid. Arithmetic lines were only rewrapped. Updated MANIFEST sha256 for formulas.py and removed the two ruff-baseline rows. Next: check_specs, check_fixtures, check_lints, then the focused Rust test.
 - 2026-12-05T00:02:17Z launcher: no commit for 60 s; 94 s elapsed. Files changed so far: docs/worker-notes/demand-adceb8a2d2ca4b94ab7a883ad3db374e.md.
 - 2026-12-05T00:03:18Z launcher: no commit for 60 s; 155 s elapsed. Files changed so far: docs/worker-notes/demand-adceb8a2d2ca4b94ab7a883ad3db374e.md.
 - 2026-12-05T00:04:18Z launcher: no commit for 60 s; 216 s elapsed. Files changed so far: docs/worker-notes/demand-adceb8a2d2ca4b94ab7a883ad3db374e.md.
