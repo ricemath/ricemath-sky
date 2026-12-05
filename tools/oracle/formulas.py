@@ -15,7 +15,7 @@ astronomical units).
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 
 import mpmath as mp
 import numpy as np
@@ -43,13 +43,13 @@ def deg(r: mp.mpf) -> mp.mpf:
 
 
 def wrap_tau(r: mp.mpf) -> mp.mpf:
-    """An angle in radians reduced to [0, 2 pi)."""
+    """Reduce an angle in radians to [0, 2 pi)."""
     v = mp.fmod(r, 2 * mp.pi)
     return v + 2 * mp.pi if v < 0 else v
 
 
 def wrap_pi(r: mp.mpf) -> mp.mpf:
-    """An angle in radians reduced to (-pi, pi]."""
+    """Reduce an angle in radians to (-pi, pi]."""
     v = wrap_tau(r)
     return v - 2 * mp.pi if v > mp.pi else v
 
@@ -63,7 +63,7 @@ def centuries(jd: mp.mpf) -> mp.mpf:
 
 
 def jdn(year: int, month: int, day: int) -> int:
-    """The Julian day number (noon) of a proleptic Gregorian date, exact integers."""
+    """Return the Julian day number (noon) of a proleptic Gregorian date, exact integers."""
     a = (14 - month) // 12
     y = year + 4800 - a
     m = month + 12 * a - 3
@@ -71,7 +71,7 @@ def jdn(year: int, month: int, day: int) -> int:
 
 
 def days_in_month(year: int, month: int) -> int:
-    """The days of a month of the proleptic Gregorian calendar."""
+    """Return the days of a month of the proleptic Gregorian calendar."""
     if month == 2:
         leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
         return 29 if leap else 28
@@ -85,12 +85,15 @@ def julian_day_o(year: int, month: int, day: mp.mpf) -> mp.mpf:
 
 
 def julian_day_s(year: int, month: int, day: mp.mpf) -> mp.mpf:
-    """Route S: Python's proleptic Gregorian ordinal (years 1 .. 9999, shifted by 400-year cycles)."""
+    """Route S: Python's proleptic Gregorian ordinal (years 1 .. 9999).
+
+    The year is shifted by 400-year cycles.
+    """
     shift = 0
     while year + 400 * shift < 1:
         shift += 1
     d = int(mp.floor(day))
-    ordinal = datetime.date(year + 400 * shift, month, d).toordinal()
+    ordinal = dt.date(year + 400 * shift, month, d).toordinal()
     return mp.mpf(ordinal) + mp.mpf("1721424.5") - 146097 * shift + (mp.mpf(day) - d)
 
 
@@ -118,7 +121,7 @@ def calendar_date_s(jd: mp.mpf) -> tuple[int, int, mp.mpf]:
     shift = 0
     while ordinal + 146097 * shift < 1:
         shift += 1
-    date = datetime.date.fromordinal(ordinal + 146097 * shift)
+    date = dt.date.fromordinal(ordinal + 146097 * shift)
     return date.year - 400 * shift, date.month, date.day + f
 
 
@@ -127,13 +130,15 @@ DELTA_T_SEGMENTS = [
     (1920, 1941, 1920, ["21.20", "0.84493", "-0.076100", "0.0020936"]),
     (1941, 1961, 1950, ["29.07", "0.407", "-1/233", "1/2547"]),
     (1961, 1986, 1975, ["45.45", "1.067", "-1/260", "-1/718"]),
-    (1986, 2005, 2000, ["63.86", "0.3345", "-0.060374", "0.0017275", "0.000651814", "0.00002373599"]),
+    (1986, 2005, 2000, [
+        "63.86", "0.3345", "-0.060374", "0.0017275", "0.000651814", "0.00002373599",
+    ]),
     (2005, 2050, 2000, ["62.92", "0.32217", "0.005589"]),
 ]
 
 
 def coef(text: str) -> mp.mpf:
-    """A coefficient written as a decimal or as 1/n."""
+    """Return a coefficient written as a decimal or as 1/n."""
     if text.startswith(("1/", "-1/")):
         sign = -1 if text.startswith("-") else 1
         return sign / mp.mpf(text.split("/")[1])
@@ -175,7 +180,7 @@ def delta_t_s(year: mp.mpf) -> mp.mpf:
 
 
 def mean_obliquity_deg(jd_tt: mp.mpf) -> mp.mpf:
-    """The mean obliquity of the ecliptic (IAU 1980 polynomial), degrees."""
+    """Return the mean obliquity of the ecliptic (IAU 1980 polynomial), degrees."""
     t = centuries(jd_tt)
     arcsec = mp.mpf("84381.448") - mp.mpf("46.8150") * t - mp.mpf("0.00059") * t**2
     arcsec += mp.mpf("0.001813") * t**3
@@ -183,7 +188,7 @@ def mean_obliquity_deg(jd_tt: mp.mpf) -> mp.mpf:
 
 
 def nutation_deg(jd_tt: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
-    """The nutation in longitude and in obliquity (the four-term series), degrees."""
+    """Return the nutation in longitude and in obliquity (the four-term series), degrees."""
     t = centuries(jd_tt)
     om = mp.mpf("125.04452") - mp.mpf("1934.136261") * t + mp.mpf("0.0020708") * t**2
     om += t**3 / 450000
@@ -214,18 +219,18 @@ def ecl_to_eq_o(lon: mp.mpf, lat: mp.mpf, obl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 
 
 def rot_x(v: mp.matrix, a: mp.mpf) -> mp.matrix:
-    """A rotation of the vector v about the x axis by the angle a (frame rotation by -a)."""
+    """Rotate the vector v about the x axis by the angle a (frame rotation by -a)."""
     m = mp.matrix([[1, 0, 0], [0, mp.cos(a), -mp.sin(a)], [0, mp.sin(a), mp.cos(a)]])
     return m * v
 
 
 def unit(lon: mp.mpf, lat: mp.mpf) -> mp.matrix:
-    """The unit vector of a longitude and a latitude (radians)."""
+    """Return the unit vector of a longitude and a latitude (radians)."""
     return mp.matrix([mp.cos(lat) * mp.cos(lon), mp.cos(lat) * mp.sin(lon), mp.sin(lat)])
 
 
 def angles(v: mp.matrix) -> tuple[mp.mpf, mp.mpf]:
-    """The longitude in [0, 2 pi) and the latitude of a vector."""
+    """Return the longitude in [0, 2 pi) and the latitude of a vector."""
     return wrap_tau(mp.atan2(v[1], v[0])), mp.atan2(v[2], mp.sqrt(v[0] ** 2 + v[1] ** 2))
 
 
@@ -243,7 +248,10 @@ def eq_to_hor_o(ha: mp.mpf, dec: mp.mpf, lat: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 
 
 def eq_to_hor_s(ha: mp.mpf, dec: mp.mpf, lat: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
-    """Route S: rotation matrices. Local frame: x south, y west, z zenith; then az = atan2(-y, -x)."""
+    """Route S: rotation matrices.
+
+    Local frame: x south, y west, z zenith; then az = atan2(-y, -x).
+    """
     v = unit(ha, dec)
     a = mp.pi / 2 - lat
     m = mp.matrix([[mp.cos(a), 0, -mp.sin(a)], [0, 1, 0], [mp.sin(a), 0, mp.cos(a)]])
@@ -253,7 +261,7 @@ def eq_to_hor_s(ha: mp.mpf, dec: mp.mpf, lat: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 
 
 def gmst_deg(jd_ut1: mp.mpf) -> mp.mpf:
-    """The Greenwich mean sidereal time (IAU 1982 rule), degrees in [0, 360)."""
+    """Return the Greenwich mean sidereal time (IAU 1982 rule), degrees in [0, 360)."""
     d = mp.mpf(jd_ut1) - J2000
     t = d / DAYS_PER_CENTURY
     th = mp.mpf("280.46061837") + mp.mpf("360.98564736629") * d
@@ -272,7 +280,7 @@ def gmst_s(jd_ut1: mp.mpf) -> mp.mpf:
 
 
 def gast_rad(jd_ut1: mp.mpf, jd_tt: mp.mpf) -> mp.mpf:
-    """The apparent sidereal time: GMST + dpsi cos(eps0 + deps), radians in [0, 2 pi)."""
+    """Return the apparent sidereal time: GMST + dpsi cos(eps0 + deps), radians in [0, 2 pi)."""
     dpsi, deps = nutation_deg(jd_tt)
     eps = mean_obliquity_deg(jd_tt) + deps
     return wrap_tau(rad(gmst_deg(jd_ut1) + dpsi * mp.cos(rad(eps))))
@@ -340,7 +348,8 @@ def sun_s(jd_tt: mp.mpf) -> dict[str, mp.mpf]:
 # ---------------------------------------------------------------- Moon
 
 # The terms of the lunar series of the crate: D M M' F, the longitude coefficient (1e-6 degree,
-# sine), the distance coefficient (1e-3 km, cosine). A term with M is multiplied by E, with 2M by E^2.
+# sine), the distance coefficient (1e-3 km, cosine). A term with M is multiplied by E,
+# with 2M by E^2.
 MOON_LR = """0 0 1 0 6288774 -20905355
 2 0 -1 0 1274027 -3699111
 2 0 0 0 658314 -2955968
@@ -469,7 +478,7 @@ B_TERMS = [tuple(int(x) for x in line.split()) for line in MOON_B.splitlines()]
 
 
 def moon_arguments(t: mp.mpf) -> dict[str, mp.mpf]:
-    """The fundamental arguments of the lunar series, degrees."""
+    """Return the fundamental arguments of the lunar series, degrees."""
     p = mp.mpf
     return {
         "Lp": p("218.3164477") + p("481267.88123421") * t - p("0.0015786") * t**2
@@ -489,7 +498,7 @@ def moon_arguments(t: mp.mpf) -> dict[str, mp.mpf]:
 
 
 def moon_sums(jd_tt: mp.mpf, *, reverse: bool = False) -> tuple[mp.mpf, mp.mpf, mp.mpf, dict]:
-    """The sums of the lunar series (1e-6 degree, 1e-6 degree, 1e-3 km) and the arguments."""
+    """Return the sums of the lunar series (1e-6 degree, 1e-6 degree, 1e-3 km) and the arguments."""
     a = moon_arguments(centuries(jd_tt))
     d, m, mp_, f, e = a["D"], a["M"], a["Mp"], a["F"], a["E"]
     sl, sb, sr = [], [], []
@@ -538,7 +547,9 @@ def moon_o(jd_tt: mp.mpf, *, reverse: bool = False) -> dict[str, mp.mpf]:
 
 
 def moon_s(jd_tt: mp.mpf) -> dict[str, mp.mpf]:
-    """Route S: a second and smaller lunar series (six longitude, four latitude, five parallax terms).
+    """Route S: a second and smaller lunar series.
+
+    Six longitude terms, four latitude terms and five parallax terms.
 
     It is accurate to some tenths of a degree only. The generator checks that route O is within
     0.5 degree (longitude), 0.3 degree (latitude) and 1500 km (distance) of it.
@@ -589,14 +600,14 @@ def observer_s(lat: mp.mpf, height_m: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     return z / a, x / a
 
 
-def topocentric_o(
-    ra: mp.mpf, dec: mp.mpf, dist: mp.mpf, lat: mp.mpf, height: mp.mpf, lst: mp.mpf
-) -> tuple[mp.mpf, mp.mpf]:
+def topocentric_o(*args: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     """Route O: the method of the crate, in the hour-angle frame (distances in units of dist).
 
+    Arguments, in order: ra, dec, dist, lat, height, lst.
     x = cos(dec) cos(H) - rho cos(phi') s, y = cos(dec) sin(H), z = sin(dec) - rho sin(phi') s with
     s = a / dist and H = lst - ra; H' = atan2(y, x), ra' = lst - H', dec' = atan2(z, hypot(x, y)).
     """
+    ra, dec, dist, lat, height, lst = args
     rs, rc = observer_o(lat, height)
     sp = EARTH_RADIUS_KM / dist
     h = lst - ra
@@ -606,10 +617,12 @@ def topocentric_o(
     return wrap_tau(lst - mp.atan2(y, x)), mp.atan2(z, mp.hypot(x, y))
 
 
-def topocentric_s(
-    ra: mp.mpf, dec: mp.mpf, dist: mp.mpf, lat: mp.mpf, height: mp.mpf, lst: mp.mpf
-) -> tuple[mp.mpf, mp.mpf]:
-    """Route S: the body vector minus the observer vector (kilometres)."""
+def topocentric_s(*args: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    """Route S: the body vector minus the observer vector (kilometres).
+
+    Arguments, in order: ra, dec, dist, lat, height, lst.
+    """
+    ra, dec, dist, lat, height, lst = args
     rs, rc = observer_s(lat, height)
     b = unit(ra, dec) * dist
     o = mp.matrix([rc * mp.cos(lst), rc * mp.sin(lst), rs]) * EARTH_RADIUS_KM
@@ -663,7 +676,10 @@ def limb_s(sra: mp.mpf, sdec: mp.mpf, mra: mp.mpf, mdec: mp.mpf) -> mp.mpf:
     east = mp.matrix([-mp.sin(mra), mp.cos(mra), 0])
     proj = s - m * sum(s[i] * m[i] for i in range(3))
     return wrap_tau(
-        mp.atan2(sum(proj[i] * east[i] for i in range(3)), sum(proj[i] * north[i] for i in range(3)))
+        mp.atan2(
+            sum(proj[i] * east[i] for i in range(3)),
+            sum(proj[i] * north[i] for i in range(3)),
+        )
     )
 
 
@@ -673,7 +689,10 @@ def limb_s(sra: mp.mpf, sdec: mp.mpf, mra: mp.mpf, mdec: mp.mpf) -> mp.mpf:
 def altitude_rad(
     jd_ut1: mp.mpf, delta_t: mp.mpf, lat: mp.mpf, lon: mp.mpf, body: callable
 ) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
-    """The altitude minus the standard altitude, the hour angle in (-pi, pi], at a UT1 time."""
+    """Return altitude minus standard altitude, and the hour angle in (-pi, pi].
+
+    The values are at one UT1 time.
+    """
     jd_tt = jd_ut1 + delta_t / SECONDS_PER_DAY
     ra, dec, h0 = body(jd_tt)
     ha = wrap_pi(gast_rad(jd_ut1, jd_tt) + lon - ra)
@@ -682,7 +701,10 @@ def altitude_rad(
 
 
 def bisect(g: callable, a: mp.mpf, b: mp.mpf, ga: mp.mpf) -> mp.mpf:
-    """A root of g in [a, b] (a sign change): the Illinois method of mpmath (bracketing) to 1e-25."""
+    """Find a root of g in [a, b] (a sign change).
+
+    The solver is the Illinois method of mpmath (bracketing) to 1e-25.
+    """
     _ = ga
     return mp.findroot(g, (a, b), solver="illinois", tol=mp.mpf("1e-28"), maxsteps=200)
 
@@ -715,10 +737,13 @@ def events_o(
     return out
 
 
-def newton_event(
-    guess: mp.mpf, delta_t: mp.mpf, lat: mp.mpf, lon: mp.mpf, body: callable, kind: str
-) -> mp.mpf:
-    """Route S: a Newton iteration (secant on mpmath.findroot) from the route O value moved by 2 min."""
+def newton_event(*args: object) -> mp.mpf:
+    """Route S: a Newton iteration from the route O value moved by 2 min.
+
+    The solver is the secant method of mpmath.findroot.
+    Arguments, in order: guess, delta_t, lat, lon, body, kind.
+    """
+    guess, delta_t, lat, lon, body, kind = args
     idx = 1 if kind == "transit" else 0
 
     def g(t: mp.mpf) -> mp.mpf:
@@ -729,7 +754,10 @@ def newton_event(
 
 
 def sun_body(kind: str) -> callable:
-    """The body function of the Sun for an event kind (rise_set, civil, nautical, astronomical)."""
+    """Return the body function of the Sun for one event kind.
+
+    The kind is rise_set, civil, nautical or astronomical.
+    """
     h0 = rad(SUN_RISE_ALTITUDE if kind == "rise_set" else SUN_TWILIGHT[kind])
 
     def body(jd_tt: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
@@ -740,7 +768,7 @@ def sun_body(kind: str) -> callable:
 
 
 def moon_body(jd_tt: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
-    """The body function of the Moon: h0 = 0.7275 parallax - 0.5667 degree."""
+    """Return the body function of the Moon: h0 = 0.7275 parallax - 0.5667 degree."""
     m = moon_o(jd_tt)
     return m["right_ascension"], m["declination"], mp.mpf("0.7275") * m["parallax"] - rad(
         mp.mpf("0.5667")
@@ -748,12 +776,12 @@ def moon_body(jd_tt: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
 
 
 def fixed_body(ra: mp.mpf, dec: mp.mpf, h0: mp.mpf) -> callable:
-    """The body function of a fixed object."""
+    """Return the body function of a fixed object."""
     return lambda _jd_tt: (ra, dec, h0)
 
 
 def elongation_q(jd_tt: mp.mpf) -> mp.mpf:
-    """The Moon's apparent longitude minus the Sun's apparent longitude, [0, 2 pi)."""
+    """Return the Moon's apparent longitude minus the Sun's, in [0, 2 pi)."""
     return wrap_tau(moon_o(jd_tt)["apparent_longitude"] - sun_o(jd_tt)["apparent_longitude"])
 
 
@@ -835,22 +863,25 @@ def x_refraction_true(h: float, p: float, t: float) -> float:
     return float(np.deg2rad(max(r, 0.0) * (p / 1010) * (283 / (273 + t)) / 60))
 
 
-def x_fixed_events(
-    start: float, delta_t: float, lat: float, lon: float, ra: float, dec: float, h0: float
-) -> dict[str, float | None]:
-    """Route X: closed-form hour angle of a fixed object, then three Newton steps on the
-    sidereal time (float64, mean sidereal time plus the nutation term of the crate).
+def x_fixed_events(*args: float) -> dict[str, float | None]:
+    """Route X: closed-form hour angle of a fixed object, then three Newton steps.
+
+    The steps run on the sidereal time (float64, mean sidereal time plus the
+    nutation term of the crate). Arguments: start, delta_t, lat, lon, ra, dec, h0.
     """
+    start, delta_t, lat, lon, ra, dec, h0 = args
     c = (np.sin(h0) - np.sin(lat) * np.sin(dec)) / (np.cos(lat) * np.cos(dec))
     out: dict[str, float | None] = {}
     rate = 2 * np.pi * 1.00273790935
-    for kind, target_h in (("rise", None), ("transit", 0.0), ("set", None)):
+    for kind, hour_angle in (("rise", None), ("transit", 0.0), ("set", None)):
         if kind != "transit" and abs(c) > 1:
             out[kind] = None
             continue
-        if target_h is None:
+        if hour_angle is None:
             hh = float(np.arccos(c))
             target_h = -hh if kind == "rise" else hh
+        else:
+            target_h = hour_angle
         t = start
         for _ in range(4):
             jd_tt = t + delta_t / 86400.0

@@ -28,7 +28,28 @@ my %LAYOUT = (
         sint32  => 'has_transit',
         sint32  => 'has_set',
     ],
-    Detail => [
+    CalendarDate => [ sint32 => 'year', uint32 => 'month', $DOUBLE => 'day' ],
+    SunPosition  => [
+        map { ( $DOUBLE => $_ ) }
+            qw(true_longitude apparent_longitude distance right_ascension declination)
+    ],
+    MoonPosition => [
+        map { ( $DOUBLE => $_ ) }
+            qw(longitude latitude distance parallax apparent_longitude right_ascension declination)
+    ],
+    MoonIllumination =>
+        [ map { ( $DOUBLE => $_ ) } qw(elongation phase_angle illuminated_fraction) ],
+    MoonQuarter  => [ sint32  => 'quarter',   $DOUBLE => 'jd_tt' ],
+    MonthDay     => [ uint32  => 'month',     uint32  => 'day' ],
+    ShadowRadii  => [ $DOUBLE => 'umbra',     $DOUBLE => 'penumbra' ],
+    MoonApsis    => [ sint32  => 'perigee',   $DOUBLE => 'jd_tt', $DOUBLE => 'distance' ],
+    MoonNode     => [ sint32  => 'ascending', $DOUBLE => 'jd_tt' ],
+    LunarEclipse => [
+        sint32 => 'kind',
+        map { ( $DOUBLE => $_ ) } qw(jd_tt separation umbral_magnitude penumbral_magnitude)
+    ],
+    SolarEclipse => [ sint32 => 'kind', $DOUBLE => 'jd_tt', $DOUBLE => 'axis_distance' ],
+    Detail       => [
         sint32        => 'code',
         uint32        => 'set',
         uint64        => 'expected',
@@ -40,91 +61,6 @@ my %LAYOUT = (
         'string(128)' => 'reason',
     ],
 );
-
-# The record classes are made on first use, so that this file compiles
-# without FFI::Platypus. Each class has its own `define`, because
-# record_layout_1 reads the package of its caller.
-{
-
-    package Math::RiceMath::Sky::Rec::Equatorial;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Equatorial} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::Horizontal;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Horizontal} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::Nutation;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Nutation} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::Observer;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Observer} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::Ecliptic;      ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Ecliptic} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::HourAngleDeclination;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{HourAngleDeclination} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::Galactic;                ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Galactic} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::DayEvents;               ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{DayEvents} } );
-    }
-}
-{
-
-    package Math::RiceMath::Sky::Rec::Detail;                  ## no critic (Modules::ProhibitMultiplePackages) -- C record layout
-
-    sub define {
-        require FFI::Platypus::Record;
-        return FFI::Platypus::Record::record_layout_1( @{ $LAYOUT{Detail} } );
-    }
-}
 
 sub record_class { return "Math::RiceMath::Sky::Rec::$_[0]" }
 
@@ -157,7 +93,14 @@ sub ffi {
     FFI::Platypus->VERSION('2.00');
     my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
     for my $name ( sort keys %LAYOUT ) {
-        record_class($name)->can('define')->();
+        my $class = record_class($name);
+        require FFI::Platypus::Record;
+
+        # Both package and layout come only from the fixed internal table.
+        my $definition
+            = "package $class; FFI::Platypus::Record::record_layout_1(\@{\$LAYOUT{'$name'}}); 1;";
+        my $ok = eval $definition;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- fixed internal record layout
+        die $@ if !$ok;               ## no critic (ErrorHandling::RequireCarping) -- preserve definition error
         $ffi->type( 'record(' . record_class($name) . ')' => "rec_$name" );
     }
     $ffi->type( '(opaque,double,opaque)->int' => 'body_fn' );
