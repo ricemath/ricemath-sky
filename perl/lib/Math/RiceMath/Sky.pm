@@ -65,7 +65,44 @@ my @TABLE = (
     [   rise_transit_set => 'rm_sky_rise_transit_set',
         'jd_ut1_start delta_t latitude longitude body', 'DayEvents'
     ],
+
+    # Part 3: name | ordered arguments (default double) | result.
+    (   map { [ $_->[0], 'rm_sky_' . $_->[0], @{$_}[ 1 .. 2 ] ] }
+            map { [ split /[|]/msx ] } split /\n/msx, <<'FUNCTIONS'
+julian_day|year:sint32 month:uint32 day|double
+calendar_date|jd|CalendarDate
+delta_t|year|double
+tt_from_ut1|jd_ut1 delta_t|double
+ut1_from_tt|jd_tt delta_t|double
+day_of_week|jd|uint32
+day_of_year|year:sint32 month:uint32 day:uint32|uint32
+gregorian_easter|year:sint32|MonthDay
+jd_from_unix|seconds|double
+unix_from_jd|jd|double
+moon_position|jd_tt|MoonPosition
+moon_topocentric|jd_ut1 delta_t latitude longitude height_m|Equatorial
+moon_horizontal|jd_ut1 delta_t latitude longitude height_m|Horizontal
+moon_rise_set|jd_ut1_start delta_t latitude longitude|DayEvents
+sun_position|jd_tt|SunPosition
+equation_of_time|jd_tt|double
+sun_hour_angle|jd_ut1 delta_t longitude|double
+sun_horizontal|jd_ut1 delta_t latitude longitude|Horizontal
+moon_illumination|jd_tt|MoonIllumination
+next_moon_quarter|jd_tt|MoonQuarter
+next_moon_apsis|jd_tt|MoonApsis
+next_moon_node|jd_tt|MoonNode
+lunar_shadow_radii|jd_tt|ShadowRadii
+next_lunar_eclipse|jd_tt|LunarEclipse
+next_solar_eclipse|jd_tt|SolarEclipse
+sun_rise_set|jd_ut1_start delta_t latitude longitude|DayEvents
+twilight|jd_ut1_start delta_t latitude longitude kind:sint32|DayEvents
+next_solar_longitude|jd_tt longitude|double
+equinox_solstice|year:sint32 k:uint32|double
+FUNCTIONS
+    ),
 );
+
+my %SCALAR = ( double => 1, uint32 => 1 );
 
 our @EXPORT_OK = map { $_->[0] } @TABLE;
 
@@ -128,10 +165,18 @@ sub _body_closure {
 
 sub _make {
     my ( $name, $c_name, $arg_text, $result ) = @_;
-    my @names  = split /\s+/msx, $arg_text;
+    my @spec   = map { [ split /:/msx ] } split /\s+/msx, $arg_text;
+    my @names  = map { $_->[0] } @spec;
     my $is_cb  = $names[-1] eq 'body';
-    my @in     = map {'double'} grep { $_ ne 'body' } @names;
-    my @out_ty = $result eq 'double' ? 'double*' : 'rec_' . $result . q{*};
+    my @in     = map { $_->[1] // 'double' } grep { $_->[0] ne 'body' } @spec;
+    my $scalar = exists $SCALAR{$result};
+    my $easter = $name eq 'gregorian_easter';
+    my $shadow = $name eq 'lunar_shadow_radii';
+    my @out_ty
+        = $easter ? ( 'uint32*', 'uint32*' )
+        : $shadow ? ( 'double*', 'double*' )
+        : $scalar ? $result . q{*}
+        :           'rec_' . $result . q{*};
     my $function;
     return sub {
         croak "$name: expected " . scalar(@names) . ' arguments' if @_ != @names;
@@ -147,11 +192,19 @@ sub _make {
             @cb = ( _body_closure( $ffi, $body, \$saved ), undef );
         }
         my $detail = record_class('Detail')->new;
-        my $out    = $result eq 'double' ? 0.0 : record_class($result)->new;
-        my $code   = $function->( @args, @cb, $result eq 'double' ? \$out : $out, $detail );
-        die $saved           if defined $saved;        ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
+        my $out    = $scalar ? 0 : record_class($result)->new;
+        my ( $month, $day )      = ( 0, 0 );
+        my ( $umbra, $penumbra ) = ( 0, 0 );
+        my @outputs
+            = $easter ? ( \$month, \$day )
+            : $shadow ? ( \$umbra, \$penumbra )
+            : ( $scalar ? \$out : $out );
+        my $code = $function->( @args, @cb, @outputs, $detail );
+        die $saved           if defined $saved;    ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
         _throw_args($detail) if $code != 0;
-        return $out          if $result eq 'double';
+        return { month => $month, day      => $day }      if $easter;
+        return { umbra => $umbra, penumbra => $penumbra } if $shadow;
+        return $out if $scalar;
         return { map { $_ => $out->$_ } fields_of($result) };
     };
 }
@@ -288,6 +341,38 @@ hash ref C<rise>, C<transit>, C<set>, C<has_rise>, C<has_transit>, C<has_set>.
 C<$body> is a code ref that gets C<$jd_tt> and returns C<(right_ascension,
 declination, standard_altitude)>. A C<die> in it is caught, stops the search and
 is thrown again unchanged after the C call.
+
+=head2 Time, Sun, Moon and events
+
+    julian_day($year, $month, $day): Julian day of a Gregorian calendar date; the day may have a fraction.
+    calendar_date($jd): hash ref year, month, day.
+    delta_t($year): delta T in seconds for a decimal year.
+    tt_from_ut1($jd_ut1, $delta_t): Julian day TT.
+    ut1_from_tt($jd_tt, $delta_t): Julian day UT1.
+    day_of_week($jd): 0 for Sunday to 6 for Saturday.
+    day_of_year($year, $month, $day): ordinal day, 1 to 366.
+    gregorian_easter($year): hash ref month, day.
+    jd_from_unix($seconds): Julian day of Unix seconds.
+    unix_from_jd($jd): Unix seconds of a Julian day.
+    moon_position($jd_tt): hash ref longitude, latitude, distance (km), parallax, apparent_longitude, right_ascension, declination.
+    moon_topocentric($jd_ut1, $delta_t, $latitude, $longitude, $height_m): hash ref right_ascension, declination.
+    moon_horizontal($jd_ut1, $delta_t, $latitude, $longitude, $height_m): hash ref azimuth, altitude.
+    moon_rise_set($jd_ut1_start, $delta_t, $latitude, $longitude): hash ref as for L</rise_transit_set>.
+    sun_position($jd_tt): hash ref true_longitude, apparent_longitude, distance (au), right_ascension, declination.
+    equation_of_time($jd_tt): radians.
+    sun_hour_angle($jd_ut1, $delta_t, $longitude): radians.
+    sun_horizontal($jd_ut1, $delta_t, $latitude, $longitude): hash ref azimuth, altitude.
+    moon_illumination($jd_tt): hash ref elongation, phase_angle, illuminated_fraction.
+    next_moon_quarter($jd_tt): hash ref quarter (0 new, 1 first quarter, 2 full, 3 last quarter), jd_tt.
+    next_moon_apsis($jd_tt): hash ref perigee (1 or 0), jd_tt, distance.
+    next_moon_node($jd_tt): hash ref ascending (1 or 0), jd_tt.
+    lunar_shadow_radii($jd_tt): hash ref umbra, penumbra, radians.
+    next_lunar_eclipse($jd_tt): hash ref kind (0 penumbral, 1 partial, 2 total), jd_tt, separation, umbral_magnitude, penumbral_magnitude.
+    next_solar_eclipse($jd_tt): hash ref kind (0 partial, 1 annular, 2 total), jd_tt, axis_distance.
+    sun_rise_set($jd_ut1_start, $delta_t, $latitude, $longitude): hash ref as for L</rise_transit_set>.
+    twilight($jd_ut1_start, $delta_t, $latitude, $longitude, $kind): $kind is 0 civil, 1 nautical or 2 astronomical; hash ref as for L</rise_transit_set>.
+    next_solar_longitude($jd_tt, $longitude): Julian day TT.
+    equinox_solstice($year, $k): Julian day TT; $k is 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice.
 
 =head1 ERRORS
 

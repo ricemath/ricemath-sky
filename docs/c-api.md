@@ -82,7 +82,7 @@ crossings within an hour can be missed.
 | Twilight | `RM_SKY_TWILIGHT_NAUTICAL` | 1 | Sun at -12 degrees |
 | Twilight | `RM_SKY_TWILIGHT_ASTRONOMICAL` | 2 | Sun at -18 degrees |
 
-## The 27 functions
+## The 50 functions
 
 All names in this table have prefix `rm_sky_`. Arguments list inputs only;
 append a pointer to the result as `out` and an optional error detail pointer.
@@ -97,6 +97,15 @@ Result struct fields use the units in the preceding table.
 | time | `delta_t` | `year` (decimal years) | double, seconds |
 | time | `tt_from_ut1` | `jd_ut1`, `delta_t` | double, TT days |
 | time | `ut1_from_tt` | `jd_tt`, `delta_t` | double, UT1 days |
+| time | `day_of_week` | `jd` (Julian days) | uint32, Sunday = 0 through Saturday = 6 |
+| time | `day_of_year` | `year` (int32), `month`, `day` (uint32) | uint32, ordinal day 1 through 366 |
+| time | `gregorian_easter` | `year` (int32, 1583 through 9999) | separate uint32 `month` and `day` pointers |
+| time | `jd_from_unix` | `seconds` (Unix, excluding leap seconds) | double, Julian days |
+| time | `unix_from_jd` | `jd` (Unix calendar scale) | double, Unix seconds |
+| moon | `moon_topocentric` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` (m) | `rm_sky_equatorial`, rad |
+| moon | `moon_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` (m) | `rm_sky_horizontal`, rad, no refraction |
+| sun | `equation_of_time` | `jd_tt` | double, rad, apparent minus mean solar time |
+| sun | `sun_hour_angle` | `jd_ut1`, `delta_t`, `longitude` | double, rad westward in [0, 2 pi) |
 | frames | `mean_obliquity` | `jd_tt` | double, rad |
 | frames | `nutation` | `jd_tt` | `rm_sky_nutation_values` |
 | frames | `ecliptic_to_equatorial` | `longitude`, `latitude`, `obliquity` | `rm_sky_equatorial` |
@@ -119,6 +128,17 @@ Result struct fields use the units in the preceding table.
 | moon_events | `moon_rise_set` | `jd_ut1_start`, `delta_t`, `latitude`, `longitude` | `rm_sky_day_events` |
 | phases | `moon_illumination` | `jd_tt` | `rm_sky_moon_illumination_values` |
 | phases | `next_moon_quarter` | `jd_tt` | `rm_sky_moon_quarter` |
+| sun | `sun_horizontal` | `jd_ut1`, `delta_t`, `latitude`, `longitude` | `rm_sky_horizontal`, rad, no refraction |
+| phases | `next_moon_apsis` | `jd_tt` | `rm_sky_moon_apsis`: int32 `perigee` flag (0/1), TT `jd_tt`, `distance` in km |
+| phases | `next_moon_node` | `jd_tt` | `rm_sky_moon_node`: int32 `ascending` flag (0/1), TT `jd_tt` |
+| phases | `lunar_shadow_radii` | `jd_tt` | separate double `umbra`, `penumbra` pointers, rad |
+| phases | `next_lunar_eclipse` | `jd_tt` | `rm_sky_lunar_eclipse`: int32 `kind` (0 penumbral, 1 partial, 2 total), TT `jd_tt`, `separation` in rad, `umbral_magnitude`, `penumbral_magnitude` in lunar diameters |
+| phases | `next_solar_eclipse` | `jd_tt` | `rm_sky_solar_eclipse`: int32 `kind` (0 partial, 1 annular, 2 total), TT `jd_tt`, `axis_distance` in Earth equatorial radii |
+| sun_events | `next_solar_longitude` | `jd_tt`, `longitude` | double, TT days |
+| sun_events | `equinox_solstice` | `year` (int32), `k` (uint32: 0 March, 1 June, 2 September, 3 December) | double, TT days |
+
+Lunar eclipse kinds use `RM_SKY_LUNAR_ECLIPSE_*`; solar eclipse kinds use
+`RM_SKY_SOLAR_ECLIPSE_*`.
 
 For `rm_sky_rise_transit_set`, supply a callback of type:
 
