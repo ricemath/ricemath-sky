@@ -9,3 +9,5 @@ Workspace tests and fixture replays passed, and the validation report matches co
 The gate passed Rust, no_std, C, and WebAssembly (3484 fixture rows with equal bits), then failed because staticcheck tried a read-only cache outside the workspace. I am rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in target/.
 The full gate rerun uses writable task-local caches; the code remains unchanged after the focused regression and review.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues; Go race tests and the remaining binding checks are running.
+- 2026-12-05T08:31:45Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-45991f1a3b9a4c8fb5a3bee7bbba8f99.md, tests/refactory_formulas_check_specs.rs, tools/lint/check_lints.py.
+The final gate is continuing through binding checks with writable caches; no further source edits have been made.
