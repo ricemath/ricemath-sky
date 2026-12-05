@@ -47,4 +47,5 @@ arbitrary residual pairs.
 | `sun_events.rs:214`, `next_solar_longitude` | `b - a` to `b / a` | None in the inner loop: the outer limit cannot stop a bisection whose positive endpoint quotient remains near 1. |
 
 No real-code defect was found; the four nonterminating mutations are recorded
-without changing production loops.
+without changing production loops. The new direct bisection tests can also catch
+a timeout mutation before an event search reaches its unbounded loop.
