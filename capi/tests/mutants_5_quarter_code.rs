@@ -24,7 +24,10 @@ fn every_valid_quarter_is_never_the_unknown_code() {
         (Quarter::Full, RM_SKY_QUARTER_FULL),
         (Quarter::LastQuarter, RM_SKY_QUARTER_LAST_QUARTER),
     ] {
-        let c = RmSkyMoonQuarter::from(MoonQuarter { quarter, jd_tt: 1.5 });
+        let c = RmSkyMoonQuarter::from(MoonQuarter {
+            quarter,
+            jd_tt: 1.5,
+        });
         assert_eq!(c.quarter, code);
         assert!((0..=3).contains(&c.quarter));
         assert_eq!(c.jd_tt, 1.5);
