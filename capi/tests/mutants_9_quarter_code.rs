@@ -6,7 +6,8 @@ use ricemath_sky::Quarter;
 use ricemath_sky_capi::{RmSkyErrorDetail, RmSkyMoonQuarter};
 
 #[test]
-fn quarter_search_at_lower_bound_clears_detail_for_every_phase() -> Result<(), ricemath_sky::Error> {
+fn quarter_search_at_lower_bound_clears_detail_for_every_phase() -> Result<(), ricemath_sky::Error>
+{
     // Given the lower model bound and four successive phases with dirty details,
     // when searched through C, then codes and time bits match the core and details clear.
     let mut start = 2_451_545.0 - 365_250.0;
