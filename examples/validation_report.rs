@@ -580,4 +580,38 @@ mod common {
         }
         Ok(counts)
     }
+
+    #[cfg(test)]
+    mod tests {
+        use super::{Table, pick, replay, replay_events, within};
+
+        #[test]
+        fn malformed_fixture_access_returns_errors() {
+            // Given missing columns or short rows, when accessed, then replay gets an error.
+            let table = Table {
+                columns: vec!["a1".into()],
+                rows: Vec::new(),
+            };
+            assert!(table.field(&[], "a1").is_err());
+            assert!(table.field(&["1".into()], "missing").is_err());
+            assert!(table.args(&["invalid".into()]).is_err());
+        }
+
+        #[test]
+        fn unknown_result_fields_return_errors() {
+            // Given an unknown field, when selected, then it returns an error without panicking.
+            assert!(pick("civil/rise", &[("set", 1.0)]).is_err());
+            assert_eq!(pick("civil/rise", &[("rise", 1.0)]), Ok(1.0));
+        }
+
+        #[test]
+        fn replay_rejects_wrong_results_and_missing_functions() {
+            // Given wrong results or an unknown function, when replayed, then validation fails.
+            assert!(replay("tt_from_ut1", |_, _| Ok(f64::NAN)).is_err());
+            assert!(replay_events("tt_from_ut1", |_, _| Ok(None)).is_err());
+            assert!(replay("unknown_function", |_, _| Ok(0.0)).is_err());
+            assert!(!within(f64::NAN, 1.0));
+            assert!(within(1.0, 1.0));
+        }
+    }
 }
