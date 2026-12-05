@@ -61,3 +61,9 @@ cargo-mutants 27.1.0 with two jobs to respect the repository's CPU limit.
 `tools/gate.sh` exits successfully with `GATE GREEN`; its lint caches were placed
 under `target/cache` using `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` because the
 default cache directory is read-only.
+
+The full four-file sweep tested 293 mutants: 280 caught, four missed, six
+unviable and three timeouts. Every missed mutation appears in the equivalent
+table above. A repeat with `--iterate` rechecks the seven missed or timed-out
+mutations after the callback-budget assertion was strengthened, reusing the
+previous caught and unviable outcomes.
