@@ -1,0 +1,20 @@
+Not caught before this row: 1; killed by this row: 0; equivalent: 1.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:348`, `quarter_code` | Delete `-` in `_ => -1` | `Quarter` in `src/phases.rs` has exactly four variants, each explicitly matched before the wildcard, so no valid value can reach the changed fallback. |
+
+`#[non_exhaustive]` requires a downstream wildcard but introduces no additional
+valid discriminant. Constructing an invalid enum value would be undefined behavior,
+not a valid test. Existing quarter conversion and exported search tests cover all
+four reachable codes. A future enum variant would require reassessment.
+
+| Timeout location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:87`, `copy_text` | `end -= 1` to `end /= 1` | The original loop reaches a UTF-8 boundary in at most three decrements, but division by one leaves `end` unchanged and gives an unbounded loop when truncation splits a character. |
+
+Existing unit tests `copy_text_handles_empty_and_short_utf8_buffers` and
+`detail_text_truncates_at_utf8_boundaries` exercise that timeout condition.
+No production code is changed. The new integration tests cover exact C status,
+kind, kind name, detail, preserved output bits, terminal model dates, and null
+output precedence against an invalid date. Core errors supply expected detail.
