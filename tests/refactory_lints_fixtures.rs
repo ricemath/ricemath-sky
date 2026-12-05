@@ -4,18 +4,17 @@ use std::fs;
 use std::process::Command;
 
 #[test]
-fn cleared_checkers_leave_the_ruff_baseline() {
-    // Given the cleared checkers, when their baseline is read, then neither has exceptions.
+fn cleared_findings_leave_the_ruff_baseline() {
+    // Given the cleanup, when the baseline is read, then only the subprocess finding remains.
     let baseline = fs::read_to_string("tools/lint/ruff-baseline.toml").unwrap();
-    for path in ["tools/check_fixtures.py", "tools/lint/check_lints.py"] {
-        assert!(!baseline.contains(path), "{path} still has lint exceptions");
-    }
+    assert!(!baseline.contains("tools/check_fixtures.py"));
+    assert!(baseline.contains("\"tools/lint/check_lints.py\" = [\"S603\"]"));
 }
 
 #[test]
 fn fixture_checker_preserves_diagnostics() {
     // Given valid and damaged manifests, when checked, then success and each fault stay observable.
-    let script = r#"
+    let script = r"
 import contextlib
 import hashlib
 import io
@@ -62,7 +61,7 @@ with tempfile.TemporaryDirectory() as directory:
         'check_fixtures: tests/fixtures/extra.tsv: not listed in tests/fixtures/MANIFEST',
         'check_fixtures: generator.py: must be listed in tests/fixtures/MANIFEST',
     ], err.getvalue()
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .output()
