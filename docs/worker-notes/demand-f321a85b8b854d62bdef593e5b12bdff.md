@@ -16,3 +16,4 @@ The repeated mutation sweep remains in progress; expected fallback equivalence a
 Still waiting for the repeated full sweep; its configured per-mutant limit is 102 seconds. The gate remains queued and test/document changes are complete.
 The second sweep reproduced copy_text /= as TIMEOUT at its 102-second limit. Waiting for its final survivor summary and gate startup.
 Repeated sweep complete with identical counts (50 caught, 9 unviable, 1 equivalent missed, 1 timeout). Gate now passes formatting, lint checks, and workspace tests; proceeding through validation and remaining language checks.
+- 2026-12-05T09:58:47Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: capi/tests/mutants_9_quarter_code.rs, docs/mutants/capi-9-quarter-code.md, docs/worker-notes/demand-f321a85b8b854d62bdef593e5b12bdff.md.
