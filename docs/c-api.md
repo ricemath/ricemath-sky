@@ -137,6 +137,9 @@ Result struct fields use the units in the preceding table.
 | sun_events | `next_solar_longitude` | `jd_tt`, `longitude` | double, TT days |
 | sun_events | `equinox_solstice` | `year` (int32), `k` (uint32: 0 March, 1 June, 2 September, 3 December) | double, TT days |
 
+Lunar eclipse kinds use `RM_SKY_LUNAR_ECLIPSE_*`; solar eclipse kinds use
+`RM_SKY_SOLAR_ECLIPSE_*`.
+
 For `rm_sky_rise_transit_set`, supply a callback of type:
 
 ```c
