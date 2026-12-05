@@ -48,7 +48,9 @@ arbitrary residual pairs.
 
 No real-code defect was found; the four nonterminating mutations are recorded
 without changing production loops. The new direct bisection tests can also catch
-a timeout mutation before an event search reaches its unbounded loop.
+a timeout mutation before an event search reaches its unbounded loop:
+`exact_root_stays_on_nonnegative_side` asserts the one-evaluation budget inside
+the callback, so an extra iteration fails immediately.
 
 ## Validation
 
@@ -56,3 +58,6 @@ The focused run (`cargo test --offline --locked -j 2 -p ricemath-sky --lib
 --test mutants_2_riseset_sun_events`) passes all 12 unit tests and five integration
 tests; both suites report less than 0.01 seconds. Mutation checks use
 cargo-mutants 27.1.0 with two jobs to respect the repository's CPU limit.
+`tools/gate.sh` exits successfully with `GATE GREEN`; its lint caches were placed
+under `target/cache` using `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` because the
+default cache directory is read-only.
