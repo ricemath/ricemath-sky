@@ -12,3 +12,4 @@ Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues; G
 - 2026-12-05T08:31:45Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-45991f1a3b9a4c8fb5a3bee7bbba8f99.md, tests/refactory_formulas_check_specs.rs, tools/lint/check_lints.py.
 The final gate is continuing through binding checks with writable caches; no further source edits have been made.
 Go race tests passed for both Go packages. The gate continues through benchmarks and final language checks; cross-target runtime verification remains unavailable because the required Rust targets and static QEMU runners are absent.
+Go benchmarks passed and cross-build checks are running. The regression fix and production launcher remain the only code changes.
