@@ -27,3 +27,10 @@ Validation uses cargo-mutants 27.1.0, offline, with `--no-shuffle` and
 mutants: 50 caught, 9 unviable, 1 missed (the equivalent fallback above), and
 1 timeout (the nonterminating mutation above). Exit status 3 reflects the
 reported survivor and timeout.
+
+Both new tests pass in 0.01 seconds, including without default features; focused
+clippy passes with warnings denied. The full workspace tests pass in the gate.
+The unchanged `tools/gate.sh` exits 0 with final line `GATE GREEN` when
+`XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` point under `target/`; the default
+staticcheck cache is read-only in this environment. The gate reports an undefined
+`have` helper in its MATLAB stages and skips those optional lint/build checks.
