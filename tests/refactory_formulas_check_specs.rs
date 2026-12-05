@@ -1,4 +1,4 @@
-//! Given/When/Then checks for the formulas.py and check_specs.py lint clearance.
+//! Given/When/Then checks for the formulas.py and `check_specs.py` lint clearance.
 
 use std::fs;
 use std::process::Command;
