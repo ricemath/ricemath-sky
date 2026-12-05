@@ -14,3 +14,5 @@ The repeated mutation sweep is running against the new test; the gate is queued 
 The repeated sweep baseline passes (6 s build, 20 s tests) with a 102 s automatic mutant timeout. Awaiting results, followed by the unchanged gate command.
 The repeated mutation sweep remains in progress; expected fallback equivalence and the non-progressing UTF-8 mutation are documented. No failures from the unmodified crate have appeared.
 Still waiting for the repeated full sweep; its configured per-mutant limit is 102 seconds. The gate remains queued and test/document changes are complete.
+The second sweep reproduced copy_text /= as TIMEOUT at its 102-second limit. Waiting for its final survivor summary and gate startup.
+Repeated sweep complete with identical counts (50 caught, 9 unviable, 1 equivalent missed, 1 timeout). Gate now passes formatting, lint checks, and workspace tests; proceeding through validation and remaining language checks.

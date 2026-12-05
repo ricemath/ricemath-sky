@@ -32,3 +32,6 @@ Validation with cargo-mutants 27.1.0:
 - Focused test and clippy passed; formatting checks passed.
 
 The sweep exits 3 because it reports the equivalent mutant as MISSED.
+- Repeated requested offline sweep with the new test: 61 tested in 4 minutes,
+  50 caught, 9 unviable, 1 missed (the same equivalent fallback), and 1 timeout
+  (the same unbounded `copy_text` mutation, 102-second test limit); exit 3.
