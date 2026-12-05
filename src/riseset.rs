@@ -232,6 +232,7 @@ mod mutation_tests {
             let mut calls = 0;
             let result = bisect(0.0, 2.0 * MAX_BRACKET, rising, |_| {
                 calls += 1;
+                assert_eq!(calls, 1, "this bracket needs exactly one evaluation");
                 Ok(0.0)
             });
             let expected = if rising { 0.5 } else { 1.5 } * MAX_BRACKET;
