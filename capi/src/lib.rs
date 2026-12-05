@@ -1371,9 +1371,7 @@ mod tests {
         assert_eq!(empty, []);
         for capacity in 1..=5 {
             let mut storage = [0; 5];
-            let Some(buffer) = storage.get_mut(..capacity) else {
-                return;
-            };
+            let (buffer, _) = storage.split_at_mut(capacity);
             copy_text(buffer, "🌑x");
             let expected = if capacity == 5 {
                 [0xf0, 0x9f, 0x8c, 0x91, 0]
