@@ -1,9 +1,0 @@
-SKY-MATLAB-2-SLICE-BUFFER-AND-CALLBACK-FORMS: bind the callback and pointer-output forms
-
-The generator now parses trailing output pointers and the body/ctx callback pair, so
-rise_transit_set, gregorian_easter and lunar_shadow_radii are bound and --list-skipped is empty.
-The callback runs through ricemath_sky_guard.m, which keeps the MException; the wrapper rethrows it.
-The header has no slice or buffer argument, so no length rule applies.
-Not run here: mkoctfile build, Octave tests and miss_hit (the gate skipped them: "have" not found).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
