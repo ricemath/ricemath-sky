@@ -23,7 +23,7 @@ status, kind and exported kind name. They use core errors directly; no astronomy
 formula or fixture is copied. Production code is unchanged.
 
 Validation uses cargo-mutants 27.1.0 offline with `--no-shuffle` and `-j 2`
-to honor the repository CPU limit. The first full run tested 61 mutants:
+to honor the repository CPU limit. Both full runs tested 61 mutants each:
 50 caught, 9 unviable, 1 missed (the equivalent fallback above), and 1 timeout
 (the nonterminating copy above). Exit status 3 reflects the survivor and timeout.
 
