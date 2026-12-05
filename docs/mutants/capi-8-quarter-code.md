@@ -24,3 +24,10 @@ Validation with cargo-mutants 27.1.0:
 - Initial requested offline sweep: 61 tested, 50 caught, 9 unviable,
   1 missed (`quarter_code`, equivalent above), 1 timeout (`copy_text`, above).
   The automatically selected test timeout was 53 seconds.
+- Repeat requested offline sweep with the new tests: 61 tested, 50 caught,
+  9 unviable, 1 missed (the same equivalent fallback), 1 timeout (the same
+  unbounded `copy_text` mutation); the test timeout was 56 seconds.
+
+Both sweeps exit 3 because the equivalent fallback is reported as MISSED.
+`cargo test --offline --locked -j 2 --workspace` and C API clippy passed.
+Both new tests passed in 0.00 seconds with and without default features.
