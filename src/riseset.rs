@@ -200,3 +200,76 @@ where
     }
     Ok(DayEvents { rise, transit, set })
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{BodyState, MAX_BRACKET, bisect, place, wrap_pi};
+    use crate::Error;
+    use core::f64::consts::{FRAC_PI_2, PI};
+
+    #[test]
+    fn antipode_is_positive_pi() {
+        // Given either antipode, reduction chooses the documented positive endpoint.
+        for angle in [PI, -PI] {
+            assert_eq!(wrap_pi(angle).to_bits(), PI.to_bits());
+        }
+    }
+
+    #[test]
+    fn exact_bracket_tolerance_needs_no_evaluation() {
+        let mut calls = 0;
+        let result = bisect(0.0, MAX_BRACKET, true, |_| {
+            calls += 1;
+            Ok(0.0)
+        });
+        assert_eq!(result, Ok(MAX_BRACKET / 2.0));
+        assert_eq!(calls, 0);
+    }
+
+    #[test]
+    fn exact_root_stays_on_nonnegative_side() {
+        for rising in [true, false] {
+            let mut calls = 0;
+            let result = bisect(0.0, 2.0 * MAX_BRACKET, rising, |_| {
+                calls += 1;
+                Ok(0.0)
+            });
+            let expected = if rising { 0.5 } else { 1.5 } * MAX_BRACKET;
+            assert_eq!(result, Ok(expected));
+            assert_eq!(calls, 1);
+        }
+    }
+
+    #[test]
+    fn each_invalid_body_field_is_rejected() {
+        let valid = BodyState {
+            right_ascension: 0.0,
+            declination: 0.0,
+            standard_altitude: 0.0,
+        };
+        let states = [
+            BodyState {
+                right_ascension: f64::NAN,
+                ..valid
+            },
+            BodyState {
+                declination: f64::NAN,
+                ..valid
+            },
+            BodyState {
+                standard_altitude: f64::NAN,
+                ..valid
+            },
+            BodyState {
+                declination: FRAC_PI_2 + 0.1,
+                ..valid
+            },
+        ];
+        for state in states {
+            assert!(matches!(
+                place(2_451_545.0, 0.0, 0.0, 0.0, &|_| Ok(state)),
+                Err(Error::NoValue { .. })
+            ));
+        }
+    }
+}

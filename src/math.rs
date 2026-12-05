@@ -31,3 +31,14 @@ mod tests {
         assert!(wrap_tau(TAU) < 1e-15);
     }
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    #[test]
+    fn wrapping_preserves_negative_zero_bits() {
+        // Given -0 and negative full turns, wrapping preserves the remainder's sign.
+        for angle in [-0.0, -core::f64::consts::TAU] {
+            assert_eq!(super::wrap_tau(angle).to_bits(), (-0.0_f64).to_bits());
+        }
+    }
+}
