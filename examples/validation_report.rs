@@ -332,3 +332,189 @@ fn report_time(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), 
     });
     Ok(())
 }
+
+/// Checked fixture replay for the report executable.
+mod common {
+    use core::f64::consts::{PI, TAU};
+    use ricemath_sky::Error;
+    use std::collections::HashMap;
+    use std::io::Write as _;
+
+    type Failure = Box<dyn core::error::Error>;
+
+    struct Table {
+        columns: Vec<String>,
+        rows: Vec<Vec<String>>,
+    }
+
+    impl Table {
+        fn read() -> Result<Self, Failure> {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/values.tsv");
+            let text = std::fs::read_to_string(path)?;
+            let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+            let columns: Vec<_> = lines.next().ok_or("values.tsv: no column line")?
+                .split('\t').map(str::to_string).collect();
+            let rows = lines.map(|line| {
+                let fields: Vec<_> = line.split('\t').map(str::to_string).collect();
+                if fields.len() != columns.len() {
+                    return Err(format!("values.tsv: bad row {line:?}").into());
+                }
+                Ok(fields)
+            }).collect::<Result<_, Failure>>()?;
+            Ok(Self { columns, rows })
+        }
+
+        fn field<'a>(&self, row: &'a [String], column: &str) -> Result<&'a str, Failure> {
+            let index = self.columns.iter().position(|name| name == column)
+                .ok_or_else(|| format!("values.tsv: no column {column}"))?;
+            row.get(index).map(String::as_str).ok_or_else(|| "values.tsv: short row".into())
+        }
+
+        fn args(&self, row: &[String]) -> Result<Vec<f64>, Failure> {
+            let mut args = Vec::new();
+            for column in ["a1", "a2", "a3", "a4", "a5", "a6", "a7"] {
+                if let Some(value) = opt(self.field(row, column)?)? {
+                    args.push(value);
+                }
+            }
+            Ok(args)
+        }
+    }
+
+    fn num(field: &str) -> Result<f64, Failure> {
+        Ok(field.parse()?)
+    }
+
+    fn opt(field: &str) -> Result<Option<f64>, Failure> {
+        if field == "-" { Ok(None) } else { num(field).map(Some) }
+    }
+
+    pub(super) fn int(value: f64) -> Result<i32, Error> {
+        format!("{value}").parse().map_err(|_| Error::NoValue {
+            reason: "not an integer fixture argument",
+        })
+    }
+
+    pub(super) fn uint(value: f64) -> Result<u32, Error> {
+        format!("{value}").parse().map_err(|_| Error::NoValue {
+            reason: "not an unsigned integer fixture argument",
+        })
+    }
+
+    pub(super) fn pick(variant: &str, fields: &[(&str, f64)]) -> Result<f64, Error> {
+        let name = variant.rsplit('/').next().unwrap_or(variant);
+        fields.iter().find(|(field, _)| *field == name).map(|(_, value)| *value)
+            .ok_or(Error::NoValue { reason: "no matching result field" })
+    }
+
+    fn diff(y: f64, o: f64, period: &str) -> f64 {
+        let d = y - o;
+        if period == "tau" {
+            let r = d.rem_euclid(TAU);
+            if r > PI { r - TAU } else { r }
+        } else {
+            d
+        }
+    }
+
+    #[derive(Clone, Copy, Debug, Default, PartialEq)]
+    pub(super) struct Report {
+        pub(super) rows: usize,
+        pub(super) error_rows: usize,
+        pub(super) absent_rows: usize,
+        pub(super) x_rows: usize,
+        pub(super) worst: f64,
+    }
+
+    pub(super) fn replay<F: Fn(&str, &[f64]) -> Result<f64, Error>>(
+        function: &str, f: F,
+    ) -> Result<Report, Failure> {
+        replay_events(function, |v, a| f(v, a).map(Some))
+    }
+
+    pub(super) fn replay_events<F: Fn(&str, &[f64]) -> Result<Option<f64>, Error>>(
+        function: &str, f: F,
+    ) -> Result<Report, Failure> {
+        let table = Table::read()?;
+        let mut report = Report::default();
+        let mut failures = Vec::new();
+        for row in &table.rows {
+            if table.field(row, "function")? != function {
+                continue;
+            }
+            report.rows += 1;
+            let args = table.args(row)?;
+            let variant = table.field(row, "variant")?;
+            let at = format!("{function} variant={variant} args={args:?}");
+            let got = f(variant, &args);
+            match table.field(row, "error")? {
+                "Absent" => {
+                    report.absent_rows += 1;
+                    if !matches!(got, Ok(None)) {
+                        failures.push(format!("{at}: expected no event, got {got:?}"));
+                    }
+                }
+                "-" => check_value(&table, row, got, &at, &mut report, &mut failures)?,
+                error => {
+                    report.error_rows += 1;
+                    let ok = match error.strip_prefix("InvalidInput:") {
+                        Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                        None => matches!(got, Err(Error::NoValue { .. })),
+                    };
+                    if !ok {
+                        failures.push(format!("{at}: expected {error}, got {got:?}"));
+                    }
+                }
+            }
+        }
+        if report.rows == 0 {
+            return Err(format!("values.tsv: no rows of {function}").into());
+        }
+        if !failures.is_empty() {
+            return Err(format!("values.tsv: {} failed rows:\n{}", failures.len(), failures.join("\n")).into());
+        }
+        writeln!(std::io::stderr(), "values.tsv {function}: {report:?}")?;
+        Ok(report)
+    }
+
+    fn check_value(
+        table: &Table, row: &[String], got: Result<Option<f64>, Error>, at: &str,
+        report: &mut Report, failures: &mut Vec<String>,
+    ) -> Result<(), Failure> {
+        let o = num(table.field(row, "o")?)?;
+        let y = match got {
+            Ok(Some(y)) => y,
+            other => {
+                failures.push(format!("{at}: expected {o:e}, got {other:?}"));
+                return Ok(());
+            }
+        };
+        let tol = num(table.field(row, "tol")?)?;
+        let period = table.field(row, "period")?;
+        let err = diff(y, o, period).abs();
+        if tol > 0.0 {
+            report.worst = report.worst.max(err / tol);
+        }
+        if !(err <= tol) {
+            failures.push(format!("{at}: route O: got {y:e}, oracle {o:e}, error {err:e}, bound {tol:e}"));
+        }
+        if let Some(x) = opt(table.field(row, "x")?)? {
+            report.x_rows += 1;
+            let dx = diff(y, x, period).abs();
+            if !(dx <= tol + diff(x, o, period).abs()) {
+                failures.push(format!("{at}: route X: got {y:e}, numpy {x:e}"));
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn row_counts() -> Result<HashMap<String, usize>, Failure> {
+        let table = Table::read()?;
+        let mut counts = HashMap::new();
+        for row in &table.rows {
+            *counts.entry(table.field(row, "function")?.to_string()).or_insert(0) += 1;
+        }
+        Ok(counts)
+    }
+}
