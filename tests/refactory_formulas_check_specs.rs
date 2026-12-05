@@ -26,6 +26,7 @@ fn cleared_files_pass_ruff_standard_v1() {
     let output = Command::new("ruff")
         .args([
             "check",
+            "--no-cache",
             "--config",
             "tools/lint/ruff.toml",
             "tools/oracle/formulas.py",
@@ -36,6 +37,34 @@ fn cleared_files_pass_ruff_standard_v1() {
     assert!(
         output.status.success(),
         "ruff exited with {}\nstdout:\n{}\nstderr:\n{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn lint_checker_does_not_require_a_writable_ruff_cache() {
+    // Given a cache path that is a regular file, when R5 checks the strict baseline,
+    // then it passes without attempting to create a cache directory.
+    let script = r#"
+import pathlib
+import runpy
+checks = runpy.run_path('tools/lint/check_lints.py')
+faults = []
+checks['check_r5'](pathlib.Path.cwd(), faults)
+assert not faults, faults
+"#;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .env("RUFF_CACHE_DIR", root.join("Cargo.toml"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "lint checker exited with {}\nstdout:\n{}\nstderr:\n{}",
         output.status,
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
