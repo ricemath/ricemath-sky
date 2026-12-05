@@ -20,3 +20,4 @@ Repeated sweep complete with identical counts (50 caught, 9 unviable, 1 equivale
 Gate validation-report comparison, no_std host tests, and warning-free docs pass. Cross-target and binding checks are now running; the new regression again passed in 0.02 s.
 Gate reached Go lint after Rust/C/Wasm checks passed, then staticcheck failed writing its read-only default cache. Rerunning the unchanged gate with writable temporary XDG and golangci-lint cache directories.
 Gate rerun with temporary caches is progressing through the repeated Rust checks without failures; mutation documentation now records both identical sweep summaries and their expected exit 3.
+Gate rerun has reached Go lint with writable caches after Rust, C smoke, cross-target builds, and Wasm fixture replay passed. Waiting for language-binding checks to finish.
