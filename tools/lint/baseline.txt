@@ -1,3 +1,2 @@
 # Lint exceptions of lint standard v1: "<path> <count>" per file (expect attributes and markers).
 # This list only shrinks. A new exception adds its line in the same change.
-examples/validation_report.rs 3
