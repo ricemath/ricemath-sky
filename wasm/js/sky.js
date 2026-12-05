@@ -88,7 +88,10 @@ export async function load(source) {
     }
   }
   const imports = { env: { rm_sky_host } };
-  const result = await WebAssembly.instantiate(source, imports);
+  // `Module` is an empty interface, so the source union matches only that overload.
+  const result = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
+    await WebAssembly.instantiate(source, imports)
+  );
   const instance = result instanceof WebAssembly.Instance ? result : result.instance;
   exports = /** @type {import('./sky.d.ts').WasmExports} */ (instance.exports);
   const count = exports.rm_sky_wasm_function_count();
