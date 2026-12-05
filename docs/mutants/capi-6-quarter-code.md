@@ -23,3 +23,4 @@ Validation used cargo-mutants 27.1.0 with two jobs to follow the repository CPU
 limit. The first complete scan tested 61 mutants: 50 caught, 9 unviable, 1 missed
 (the equivalent fallback above), and 1 timeout (the unbounded mutation above).
 The offline workspace tests passed; the new test took 0.02 seconds.
+The repeated complete scan produced the same counts and locations.
