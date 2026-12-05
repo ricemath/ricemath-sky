@@ -5,3 +5,4 @@ Production code and fixtures will remain unchanged in the final diff.
 The quarter fallback is unreachable for every valid current enum value; the copy_text division mutant has no progress bound. The first sweep needed target/ created; it is now running.
 Added the boundary/all-quarter success-detail regression and equivalence/timeout documentation. The focused test passes in 0.07 s; rustfmt requested one signature wrap, now fixed. The initial mutation sweep is still running.
 Clippy passes for the new test. The sweep baseline passes (10 s build, 13 s tests); workspace tests are running while mutant evaluation continues. No production changes are needed or permitted.
+- 2026-12-05T09:51:10Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: capi/tests/mutants_9_quarter_code.rs, docs/mutants/capi-9-quarter-code.md, docs/worker-notes/demand-f321a85b8b854d62bdef593e5b12bdff.md.
