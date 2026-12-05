@@ -9,3 +9,4 @@ Clippy passes for the new test. The sweep baseline passes (10 s build, 13 s test
 Formatting passes. The sweep reproduced the copy_text /= timeout (70 s test limit), confirming the documented unbounded mutant loop. Workspace compilation and the remaining sweep continue.
 - 2026-12-05T09:52:42Z launcher: no commit for 61 s; 275 s elapsed. Files changed so far: capi/tests/mutants_9_quarter_code.rs, docs/mutants/capi-9-quarter-code.md, docs/worker-notes/demand-f321a85b8b854d62bdef593e5b12bdff.md.
 Workspace tests have passed the new regression (0.02 s) and reached C fixture replay without failures. The full 61-mutant sweep continues; only the expected UTF-8 timeout has been reported so far.
+First sweep complete: 61 tested, 50 caught, 9 unviable, 1 equivalent missed, 1 expected timeout; exit 3. All workspace tests pass. Starting the required repeated sweep, then the gate.
