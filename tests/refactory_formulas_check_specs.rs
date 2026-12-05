@@ -6,14 +6,14 @@ use std::process::{Command, Output};
 #[test]
 fn cleared_files_leave_the_lint_baselines() {
     // Given the two cleared files, when the baselines are read, then neither file is listed
-    // and the unrelated Rust count is unchanged.
+    // and the validation report has also left the Rust baseline.
     let ruff_baseline = fs::read_to_string("tools/lint/ruff-baseline.toml").unwrap();
     assert!(!ruff_baseline.contains("tools/oracle/formulas.py"));
     assert!(!ruff_baseline.contains("tools/check_specs.py"));
     let rust_baseline = fs::read_to_string("tools/lint/baseline.txt").unwrap();
     assert!(!rust_baseline.contains("formulas.py"));
     assert!(!rust_baseline.contains("check_specs.py"));
-    assert!(rust_baseline.contains("examples/validation_report.rs 3"));
+    assert!(!rust_baseline.contains("examples/validation_report.rs"));
     for path in ["tools/oracle/formulas.py", "tools/check_specs.py"] {
         let source = fs::read_to_string(path).unwrap();
         assert!(!source.contains("#[expect"), "{path}");
