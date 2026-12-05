@@ -11,3 +11,4 @@ Formatting passes. The sweep reproduced the copy_text /= timeout (70 s test limi
 Workspace tests have passed the new regression (0.02 s) and reached C fixture replay without failures. The full 61-mutant sweep continues; only the expected UTF-8 timeout has been reported so far.
 First sweep complete: 61 tested, 50 caught, 9 unviable, 1 equivalent missed, 1 expected timeout; exit 3. All workspace tests pass. Starting the required repeated sweep, then the gate.
 The repeated mutation sweep is running against the new test; the gate is queued immediately afterward. No further test or production changes are planned.
+The repeated sweep baseline passes (6 s build, 20 s tests) with a 102 s automatic mutant timeout. Awaiting results, followed by the unchanged gate command.
