@@ -140,7 +140,9 @@ def main() -> int:
     args = parser.parse_args()
     bound, skipped = bindings()
     if args.list or args.list_skipped:
-        print("\n".join(skipped if args.list_skipped else [b.name for b in bound] + ["version"]))
+        names = skipped if args.list_skipped else [b.name for b in bound] + ["version"]
+        if names:
+            print("\n".join(names))
         return 0
     files = generated(bound)
     existing = {p.relative_to(DEST) for p in DEST.rglob("*") if p.is_file()}
