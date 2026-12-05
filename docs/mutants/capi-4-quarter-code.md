@@ -31,3 +31,9 @@ An isolated `copy_text` mutation run using only the new integration test file
 caught all three terminating mutations and reproduced the division-by-one
 timeout with a five-second mutation timeout. Both new tests pass together in
 0.00 seconds, including without default features; focused clippy and rustfmt pass.
+
+The unchanged `tools/gate.sh` exited 0 with final line `GATE GREEN`, including
+workspace tests. `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` were directed under
+`target/` because the default cache location is read-only. The gate reported an
+undefined `have` helper in its MATLAB stages, so those optional lint/build/test
+checks did not execute; this row does not change the gate.
