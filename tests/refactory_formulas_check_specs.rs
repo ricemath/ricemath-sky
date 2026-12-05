@@ -1,7 +1,7 @@
 //! Given/When/Then checks for the formulas.py and `check_specs.py` lint clearance.
 
 use std::fs;
-use std::process::Command;
+use std::process::{Command, Output};
 
 #[test]
 fn cleared_files_leave_the_lint_baselines() {
@@ -23,28 +23,22 @@ fn cleared_files_leave_the_lint_baselines() {
 #[test]
 fn cleared_files_pass_ruff_standard_v1() {
     // Given Ruff on PATH and an unusable cache, when strict Ruff runs, then it passes.
-    let output = Command::new("ruff")
-        .args([
-            "check",
-            "--no-cache",
-            "--config",
-            "tools/lint/ruff.toml",
-            "tools/oracle/formulas.py",
-            "tools/check_specs.py",
-        ])
-        .env(
-            "RUFF_CACHE_DIR",
-            concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"),
-        )
-        .output();
-    let output = match output {
-        Ok(output) => output,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            // Like check_r5, leave tool availability to the gate's prerequisite check.
-            eprintln!("SKIPPED: ruff is not on PATH; tools/gate.sh requires it");
-            return;
-        }
-        Err(error) => panic!("could not run ruff: {error}"),
+    let Some(output) = run_ruff(
+        Command::new("ruff")
+            .args([
+                "check",
+                "--no-cache",
+                "--config",
+                "tools/lint/ruff.toml",
+                "tools/oracle/formulas.py",
+                "tools/check_specs.py",
+            ])
+            .env(
+                "RUFF_CACHE_DIR",
+                concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"),
+            ),
+    ) else {
+        return;
     };
     assert!(
         output.status.success(),
@@ -55,25 +49,27 @@ fn cleared_files_pass_ruff_standard_v1() {
     );
 }
 
+fn run_ruff(command: &mut Command) -> Option<Output> {
+    match command.output() {
+        Ok(output) => Some(output),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            // Like check_r5, leave tool availability to the gate's prerequisite check.
+            eprintln!("SKIPPED: ruff is not on PATH; tools/gate.sh requires it");
+            None
+        }
+        Err(error) => panic!("could not run ruff: {error}"),
+    }
+}
+
 #[test]
 fn cleared_files_test_handles_missing_ruff() {
-    // Given no executables on PATH, when the Ruff test runs, then it reports the missing tool.
-    let output = Command::new(std::env::current_exe().unwrap())
-        .args([
-            "--exact",
-            "cleared_files_pass_ruff_standard_v1",
-            "--nocapture",
-        ])
-        .env("PATH", "")
-        .output()
-        .unwrap();
+    // Given no executables on PATH, when the shared Ruff launcher runs, then it reports no output.
+    // Calling the launcher directly avoids restarting a foreign binary without Cargo's runner.
+    let output = run_ruff(Command::new("ruff").env("PATH", ""));
     assert!(
-        output.status.success(),
-        "Ruff test failed without Ruff:\n{}\n{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
+        output.is_none(),
+        "missing Ruff must be handled without failure"
     );
-    assert!(String::from_utf8_lossy(&output.stderr).contains("ruff is not on PATH"));
 }
 
 #[test]
