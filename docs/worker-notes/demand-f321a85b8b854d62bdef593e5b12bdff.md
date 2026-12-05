@@ -19,3 +19,4 @@ Repeated sweep complete with identical counts (50 caught, 9 unviable, 1 equivale
 - 2026-12-05T09:58:47Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: capi/tests/mutants_9_quarter_code.rs, docs/mutants/capi-9-quarter-code.md, docs/worker-notes/demand-f321a85b8b854d62bdef593e5b12bdff.md.
 Gate validation-report comparison, no_std host tests, and warning-free docs pass. Cross-target and binding checks are now running; the new regression again passed in 0.02 s.
 Gate reached Go lint after Rust/C/Wasm checks passed, then staticcheck failed writing its read-only default cache. Rerunning the unchanged gate with writable temporary XDG and golangci-lint cache directories.
+Gate rerun with temporary caches is progressing through the repeated Rust checks without failures; mutation documentation now records both identical sweep summaries and their expected exit 3.
