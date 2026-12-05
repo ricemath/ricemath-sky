@@ -352,8 +352,10 @@ def self_test(root: pathlib.Path) -> list[str]:
             (
                 "src/lib.rs",
                 "#![forbid(unsafe_code)]",
-                '#![forbid(unsafe_code)]\n'
-                '#[expect(clippy::unwrap_used, reason = "x")]\nconst Y: u8 = 0;',
+                (
+                    '#![forbid(unsafe_code)]\n'
+                    '#[expect(clippy::unwrap_used, reason = "x")]\nconst Y: u8 = 0;'
+                ),
             ),
         ]
         for rel, old, new in faults:
