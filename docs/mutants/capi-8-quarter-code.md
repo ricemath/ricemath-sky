@@ -31,3 +31,8 @@ Validation with cargo-mutants 27.1.0:
 Both sweeps exit 3 because the equivalent fallback is reported as MISSED.
 `cargo test --offline --locked -j 2 --workspace` and C API clippy passed.
 Both new tests passed in 0.00 seconds with and without default features.
+
+`tools/gate.sh` exited 0 with final line `GATE GREEN`, using writable temporary
+`XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` directories. Its MATLAB section printed
+`have: command not found` and skipped guarded lint/build/test commands; MATLAB
+execution is therefore not validated by this run. No gate file was changed.
