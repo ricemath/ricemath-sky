@@ -145,9 +145,22 @@ test('Given the real release files, when the release step runs, then empty owner
   assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
 });
 
+test('Given explicit empty owner fields in CITATION.cff, when the release step runs, then it passes', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    const cff = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+    writeFileSync(join(folder, 'CITATION.cff'), `${cff}\norcid: ""\ndoi: ""\ndate-released: ""\n`);
+    writeFileSync(join(folder, '.zenodo.json'), readFileSync(join(root, '.zenodo.json')));
+    const result = runRelease(folder);
+    assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
 for (const [name, mutate] of [
   ['CITATION.cff doi', (cff, zenodo) => [`${cff}\ndoi: "filled"\n`, zenodo]],
-  ['CITATION.cff orcid', (cff, zenodo) => [cff.replace('authors:', 'orcid: "filled"\nauthors:'), zenodo]],
+  ['CITATION.cff orcid', (cff, zenodo) => [cff.replace('    given-names:', '    orcid: "filled"\n    given-names:'), zenodo]],
   ['CITATION.cff date-released', (cff, zenodo) => [`${cff}\ndate-released: "filled"\n`, zenodo]],
   ['CITATION.cff version', (cff, zenodo) => [cff.replace('cff-version: 1.2.0', 'cff-version: 1.1.0'), zenodo]],
   ['CITATION.cff license', (cff, zenodo) => [cff.replace('MIT OR Apache-2.0', 'MIT'), zenodo]],
