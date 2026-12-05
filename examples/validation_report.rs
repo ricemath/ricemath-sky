@@ -64,18 +64,20 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     json.push_str("]\n");
     std::fs::write(path, json)?;
     Ok(())
-    Ok(())
 }
 
-fn report_frames(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_frames(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "mean_obliquity", |_, a| {
         let &[a0] = arguments(a)?;
         mean_obliquity(a0)
     });
     record!(entries, replay, "nutation", |v, a| {
         let &[a0] = arguments(a)?;
-        nutation(a0)
-            .and_then(|n| common::pick(v, &[("longitude", n.longitude), ("obliquity", n.obliquity)]))
+        nutation(a0).and_then(|n| {
+            common::pick(v, &[("longitude", n.longitude), ("obliquity", n.obliquity)])
+        })
     });
     record!(entries, replay, "ecliptic_to_equatorial", |v, a| {
         let &[a0, a1, a2] = arguments(a)?;
@@ -114,7 +116,9 @@ fn report_frames(entries: &mut Vec<(&'static str, common::Report)>) -> Result<()
     Ok(())
 }
 
-fn report_illumination(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_illumination(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "phase_angle", |_, a| {
         let &[a0, a1, a2] = arguments(a)?;
         phase_angle(a0, a1, a2)
@@ -130,7 +134,9 @@ fn report_illumination(entries: &mut Vec<(&'static str, common::Report)>) -> Res
     Ok(())
 }
 
-fn report_moon(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_moon(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "moon_position", |v, a| {
         let &[a0] = arguments(a)?;
         moon_position(a0).and_then(|m| {
@@ -151,7 +157,9 @@ fn report_moon(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), 
     Ok(())
 }
 
-fn report_moon_events(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_moon_events(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay_events, "moon_rise_set", |v, a| {
         let &[a0, a1, a2, a3] = arguments(a)?;
         moon_rise_set(a0, a1, a2, a3).map(|e| match v {
@@ -163,7 +171,9 @@ fn report_moon_events(entries: &mut Vec<(&'static str, common::Report)>) -> Resu
     Ok(())
 }
 
-fn report_parallax(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_parallax(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "geocentric_observer", |v, a| {
         let &[a0, a1] = arguments(a)?;
         geocentric_observer(a0, a1)
@@ -184,7 +194,9 @@ fn report_parallax(entries: &mut Vec<(&'static str, common::Report)>) -> Result<
     Ok(())
 }
 
-fn report_phases(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_phases(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "moon_illumination", |v, a| {
         let &[a0] = arguments(a)?;
         moon_illumination(a0).and_then(|m| {
@@ -217,7 +229,9 @@ fn report_phases(entries: &mut Vec<(&'static str, common::Report)>) -> Result<()
     Ok(())
 }
 
-fn report_refraction(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_refraction(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "refraction_from_apparent", |_, a| {
         let &[a0, a1, a2] = arguments(a)?;
         refraction_from_apparent(a0, a1, a2)
@@ -229,7 +243,9 @@ fn report_refraction(entries: &mut Vec<(&'static str, common::Report)>) -> Resul
     Ok(())
 }
 
-fn report_riseset(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_riseset(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay_events, "rise_transit_set", |v, a| {
         let &[a0, a1, a2, a3, a4, a5, a6] = arguments(a)?;
         rise_transit_set(a0, a1, a2, a3, |_| {
@@ -248,7 +264,9 @@ fn report_riseset(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(
     Ok(())
 }
 
-fn report_sun(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_sun(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "sun_position", |v, a| {
         let &[a0] = arguments(a)?;
         sun_position(a0).and_then(|s| {
@@ -267,7 +285,9 @@ fn report_sun(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), B
     Ok(())
 }
 
-fn report_sun_events(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_sun_events(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay_events, "sun_rise_set", |v, a| {
         let &[a0, a1, a2, a3] = arguments(a)?;
         sun_rise_set(a0, a1, a2, a3).map(|e| match v {
@@ -300,7 +320,9 @@ fn report_sun_events(entries: &mut Vec<(&'static str, common::Report)>) -> Resul
     Ok(())
 }
 
-fn report_time(entries: &mut Vec<(&'static str, common::Report)>) -> Result<(), Box<dyn core::error::Error>> {
+fn report_time(
+    entries: &mut Vec<(&'static str, common::Report)>,
+) -> Result<(), Box<dyn core::error::Error>> {
     record!(entries, replay, "julian_day", |_, a| {
         let &[a0, a1, a2] = arguments(a)?;
         julian_day(common::int(a0)?, common::uint(a1)?, a2)
@@ -349,26 +371,37 @@ mod common {
 
     impl Table {
         fn read() -> Result<Self, Failure> {
-            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("tests/fixtures/values.tsv");
+            let path =
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/values.tsv");
             let text = std::fs::read_to_string(path)?;
             let mut lines = text.lines().filter(|line| !line.starts_with('#'));
-            let columns: Vec<_> = lines.next().ok_or("values.tsv: no column line")?
-                .split('\t').map(str::to_string).collect();
-            let rows = lines.map(|line| {
-                let fields: Vec<_> = line.split('\t').map(str::to_string).collect();
-                if fields.len() != columns.len() {
-                    return Err(format!("values.tsv: bad row {line:?}").into());
-                }
-                Ok(fields)
-            }).collect::<Result<_, Failure>>()?;
+            let columns: Vec<_> = lines
+                .next()
+                .ok_or("values.tsv: no column line")?
+                .split('\t')
+                .map(str::to_string)
+                .collect();
+            let rows = lines
+                .map(|line| {
+                    let fields: Vec<_> = line.split('\t').map(str::to_string).collect();
+                    if fields.len() != columns.len() {
+                        return Err(format!("values.tsv: bad row {line:?}").into());
+                    }
+                    Ok(fields)
+                })
+                .collect::<Result<_, Failure>>()?;
             Ok(Self { columns, rows })
         }
 
         fn field<'a>(&self, row: &'a [String], column: &str) -> Result<&'a str, Failure> {
-            let index = self.columns.iter().position(|name| name == column)
+            let index = self
+                .columns
+                .iter()
+                .position(|name| name == column)
                 .ok_or_else(|| format!("values.tsv: no column {column}"))?;
-            row.get(index).map(String::as_str).ok_or_else(|| "values.tsv: short row".into())
+            row.get(index)
+                .map(String::as_str)
+                .ok_or_else(|| "values.tsv: short row".into())
         }
 
         fn args(&self, row: &[String]) -> Result<Vec<f64>, Failure> {
@@ -387,7 +420,11 @@ mod common {
     }
 
     fn opt(field: &str) -> Result<Option<f64>, Failure> {
-        if field == "-" { Ok(None) } else { num(field).map(Some) }
+        if field == "-" {
+            Ok(None)
+        } else {
+            num(field).map(Some)
+        }
     }
 
     pub(super) fn int(value: f64) -> Result<i32, Error> {
@@ -404,8 +441,13 @@ mod common {
 
     pub(super) fn pick(variant: &str, fields: &[(&str, f64)]) -> Result<f64, Error> {
         let name = variant.rsplit('/').next().unwrap_or(variant);
-        fields.iter().find(|(field, _)| *field == name).map(|(_, value)| *value)
-            .ok_or(Error::NoValue { reason: "no matching result field" })
+        fields
+            .iter()
+            .find(|(field, _)| *field == name)
+            .map(|(_, value)| *value)
+            .ok_or(Error::NoValue {
+                reason: "no matching result field",
+            })
     }
 
     fn diff(y: f64, o: f64, period: &str) -> f64 {
@@ -428,13 +470,15 @@ mod common {
     }
 
     pub(super) fn replay<F: Fn(&str, &[f64]) -> Result<f64, Error>>(
-        function: &str, f: F,
+        function: &str,
+        f: F,
     ) -> Result<Report, Failure> {
         replay_events(function, |v, a| f(v, a).map(Some))
     }
 
     pub(super) fn replay_events<F: Fn(&str, &[f64]) -> Result<Option<f64>, Error>>(
-        function: &str, f: F,
+        function: &str,
+        f: F,
     ) -> Result<Report, Failure> {
         let table = Table::read()?;
         let mut report = Report::default();
@@ -459,7 +503,9 @@ mod common {
                 error => {
                     report.error_rows += 1;
                     let ok = match error.strip_prefix("InvalidInput:") {
-                        Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                        Some(want) => {
+                            matches!(got, Err(Error::InvalidInput { name, .. }) if name == want)
+                        }
                         None => matches!(got, Err(Error::NoValue { .. })),
                     };
                     if !ok {
@@ -472,15 +518,28 @@ mod common {
             return Err(format!("values.tsv: no rows of {function}").into());
         }
         if !failures.is_empty() {
-            return Err(format!("values.tsv: {} failed rows:\n{}", failures.len(), failures.join("\n")).into());
+            return Err(format!(
+                "values.tsv: {} failed rows:\n{}",
+                failures.len(),
+                failures.join("\n")
+            )
+            .into());
         }
         writeln!(std::io::stderr(), "values.tsv {function}: {report:?}")?;
         Ok(report)
     }
 
+    fn within(error: f64, bound: f64) -> bool {
+        error <= bound
+    }
+
     fn check_value(
-        table: &Table, row: &[String], got: Result<Option<f64>, Error>, at: &str,
-        report: &mut Report, failures: &mut Vec<String>,
+        table: &Table,
+        row: &[String],
+        got: Result<Option<f64>, Error>,
+        at: &str,
+        report: &mut Report,
+        failures: &mut Vec<String>,
     ) -> Result<(), Failure> {
         let o = num(table.field(row, "o")?)?;
         let y = match got {
@@ -496,13 +555,15 @@ mod common {
         if tol > 0.0 {
             report.worst = report.worst.max(err / tol);
         }
-        if !(err <= tol) {
-            failures.push(format!("{at}: route O: got {y:e}, oracle {o:e}, error {err:e}, bound {tol:e}"));
+        if !within(err, tol) {
+            failures.push(format!(
+                "{at}: route O: got {y:e}, oracle {o:e}, error {err:e}, bound {tol:e}"
+            ));
         }
         if let Some(x) = opt(table.field(row, "x")?)? {
             report.x_rows += 1;
             let dx = diff(y, x, period).abs();
-            if !(dx <= tol + diff(x, o, period).abs()) {
+            if !within(dx, tol + diff(x, o, period).abs()) {
                 failures.push(format!("{at}: route X: got {y:e}, numpy {x:e}"));
             }
         }
@@ -513,7 +574,9 @@ mod common {
         let table = Table::read()?;
         let mut counts = HashMap::new();
         for row in &table.rows {
-            *counts.entry(table.field(row, "function")?.to_string()).or_insert(0) += 1;
+            *counts
+                .entry(table.field(row, "function")?.to_string())
+                .or_insert(0) += 1;
         }
         Ok(counts)
     }
