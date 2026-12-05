@@ -4,6 +4,9 @@ function out = ricemath_sky_call(name, varargin)
     shape = 0;
     for index = 1:numel(varargin)
         value = varargin{index};
+        if isa(value, 'function_handle')
+            continue
+        end
         if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
             error('ricemath:sky:invalid_input', 'Inputs must be full real numeric arrays');
         end
@@ -15,7 +18,9 @@ function out = ricemath_sky_call(name, varargin)
         end
     end
     for index = 1:numel(varargin)
-        varargin{index} = bsxfun(@times, varargin{index}, ones(size(shape)));
+        if ~isa(varargin{index}, 'function_handle')
+            varargin{index} = bsxfun(@times, varargin{index}, ones(size(shape)));
+        end
     end
     out = ricemath_sky_mex(name, varargin{:});
 end
