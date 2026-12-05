@@ -240,8 +240,10 @@ def check_r5(root: pathlib.Path, faults: list[str]) -> None:
           for p in files(root / d, ".py")]
     if not py:
         return
+    # Validation must also work when the inherited cache path is not writable.
     res = subprocess.run(
-        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py],
+        [ruff, "check", "--no-cache", "--config", "tools/lint/ruff.toml",
+         "--output-format", "json", *py],
         cwd=root, capture_output=True, text=True, check=False,
     )
     if res.returncode not in (0, 1):
