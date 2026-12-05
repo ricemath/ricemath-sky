@@ -5,3 +5,4 @@ The retained fix only changed tests; the failure comes from restarting a foreign
 The new regression failed with KeyError before run_ruff existed, then all five focused tests passed in 0.22 seconds. Ruff passed; the full project gate is running.
 The requested s390x reproduction cannot compile because the Rust core target is not installed (E0463). The gate has passed fixture integrity, specs, formatting, clippy, and lint-standard self-tests; C checks are in progress.
 Reviewed the complete diff against the supplied base: only the lint launcher, its regression tests, and worker notes change. Core formulas, fixtures, tolerances, dependencies, lint settings, and the task plan are untouched.
+Workspace tests and fixture replays passed, and the validation report matches committed output. The gate is now checking no_std and language bindings; no changes were needed after testing.
