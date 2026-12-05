@@ -22,3 +22,13 @@ The new test in `capi/tests/mutants_9_quarter_code.rs`,
 the lower model bound, covers every current quarter through the exported search,
 compares output time bits with the core, and checks exact success status, kind,
 kind name, and all detail fields after replacing deliberately dirty values.
+
+Validation with cargo-mutants 27.1.0:
+
+- Initial requested offline sweep: 61 tested in 4 minutes, 50 caught,
+  9 unviable, 1 missed (the equivalent fallback above), and 1 timeout
+  (the unbounded `copy_text` mutation above, 70-second test limit).
+- Workspace tests passed; the new test took 0.02 seconds in that run.
+- Focused test and clippy passed; formatting checks passed.
+
+The sweep exits 3 because it reports the equivalent mutant as MISSED.
