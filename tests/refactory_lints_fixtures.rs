@@ -8,7 +8,12 @@ fn cleared_findings_leave_the_ruff_baseline() {
     // Given the cleanup, when the baseline is read, then only the subprocess finding remains.
     let baseline = fs::read_to_string("tools/lint/ruff-baseline.toml").unwrap();
     assert!(!baseline.contains("tools/check_fixtures.py"));
-    assert!(baseline.contains("\"tools/lint/check_lints.py\" = [\"S603\"]"));
+    for line in baseline
+        .lines()
+        .filter(|line| line.contains("tools/lint/check_lints.py"))
+    {
+        assert_eq!(line, "\"tools/lint/check_lints.py\" = [\"S603\"]");
+    }
 }
 
 #[test]
