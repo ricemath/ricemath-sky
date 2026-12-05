@@ -13,3 +13,5 @@ Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues; G
 The final gate is continuing through binding checks with writable caches; no further source edits have been made.
 Go race tests passed for both Go packages. The gate continues through benchmarks and final language checks; cross-target runtime verification remains unavailable because the required Rust targets and static QEMU runners are absent.
 Go benchmarks passed and cross-build checks are running. The regression fix and production launcher remain the only code changes.
+The gate is still running its configured Go cross-build checks without new failures. I am waiting for the required full-gate result.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN using writable XDG_CACHE_HOME and GOLANGCI_LINT_CACHE. All five focused tests pass; WebAssembly replay preserves all 3484 fixture rows bit for bit. The s390x runtime check is unavailable (missing Rust core target); no numerical code, fixture, tolerance, or lint policy changed.
