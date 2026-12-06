@@ -36,7 +36,7 @@ await test("the output block after the marker equals the output of the example",
     assert.equal(
       actual[i],
       expected[i],
-      `docs/excel.md output line ${String(i + 1)} differs from the example`,
+      `docs/excel.md output line ${String(i + 1)} differs from the example; the example printed:\n${output}`,
     );
   }
 });
