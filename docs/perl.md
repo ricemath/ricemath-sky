@@ -7,10 +7,8 @@ The distribution is not on CPAN. Nothing has been published.
 
 ## Why this route
 
-The binding uses FFI::Platypus 2.00 or later to call the shared C library.
-It adds no astronomy formulas: the Rust core does the numerical work through
-C, with the same result bits. Perl callers receive numbers and hash references,
-without managing C pointers or error-detail storage.
+FFI::Platypus 2.00 or later calls the shared C library; the Rust core supplies
+all numerical results with identical bits. Callers receive numbers and hashes.
 
 ## Setup
 
@@ -32,10 +30,9 @@ path of another compatible shared library before calling a function:
 RICEMATH_SKY_LIB=/absolute/path/libricemath_sky_capi.so perl -Iperl/lib perl/examples/example.pl
 ```
 
-An explicit path overrides the default; an invalid path raises
-`Math::RiceMath::Sky::Error::LibraryNotFound`. The current loader has no Windows
-DLL default. `-Iperl/lib` selects the source package, independently of the C
-library path. To prepare the Perl distribution locally:
+An invalid override raises `Math::RiceMath::Sky::Error::LibraryNotFound`.
+There is no Windows DLL default. `-Iperl/lib` selects the source package.
+To prepare the Perl distribution locally:
 
 ```sh
 cd perl
@@ -44,28 +41,21 @@ make distcheck
 make dist
 ```
 
-The tarball contains the Perl binding, tests and example; it does not bundle
-the C library or the repository-level documentation and oracle data. Run the
-full validation from a checkout with its built library and generated replay
-results, using the gate below.
+The tarball contains the binding, tests and example, without the C library,
+repository documentation or oracle data. Full validation needs a checkout.
 
 ## API
 
-Import only the functions you use, for example
-`use Math::RiceMath::Sky qw(julian_day sun_position);`. Nothing is exported by
-default; all names below are in `@Math::RiceMath::Sky::EXPORT_OK`.
-Arguments are positional and listed in order. Results are Perl numbers or
-plain hash references, with the keys described below. Each call requires the
-exact argument count. The package version is `$Math::RiceMath::Sky::VERSION`.
+Import functions with `use Math::RiceMath::Sky qw(julian_day sun_position);`.
+Nothing is exported by default; the table lists every name in `@Math::RiceMath::Sky::EXPORT_OK`.
+Arguments are positional; each call requires the exact count. Results are numbers or hashes.
+The package version is `$Math::RiceMath::Sky::VERSION`.
 
-Angles are radians; longitude is positive east. Right ascension, azimuth
-(from north towards east) and sidereal time lie in `[0, 2*pi)`.
-`jd_tt` and `jd_ut1` are Julian days in TT and UT1, respectively, not UTC;
-`delta_t` is TT minus UT1 in seconds. Dates use the proleptic Gregorian
-calendar with astronomical year numbering (year zero exists). See the
-[C API](c-api.md) and [function guides](guide/index.md) for input domains and
-model limits. Numerical inputs must be finite and within the core domains;
-FFI conversion is not a replacement for input validation by the caller.
+Angles are radians; longitude is positive east. Right ascension, azimuth (north towards east)
+and sidereal time lie in `[0, 2*pi)`. `jd_tt` and `jd_ut1` are TT and UT1 Julian days, not UTC.
+`delta_t` is TT minus UT1 in seconds. Dates are proleptic Gregorian, including year zero.
+Inputs must be finite and within the core domains; callers must validate before FFI conversion.
+See the [C API](c-api.md) and [function guides](guide/index.md) for domains and model limits.
 
 | Function | Arguments in order | Result |
 |---|---|---|
@@ -147,26 +137,20 @@ The result names in the table describe hashes, not public Perl classes:
 pressure is hPa and temperature is degrees Celsius. Twilight `kind` is an
 integer: 0 civil (-6 degrees), 1 nautical (-12), 2 astronomical (-18).
 
-For DayEvents, check `has_rise`, `has_transit` and `has_set` before using the
-corresponding time. An absent event is a successful result with flag 0 and NaN
-time, including polar day or night. Searches sample hourly over one UT1 day;
-two crossings within one hour may be missed. Supply measured delta T when
-available; `delta_t` provides a fixed estimate.
+Check DayEvents flags before using their times: absent events, including polar day/night,
+succeed with flag 0 and NaN time. Searches sample hourly over one UT1 day and may miss two
+crossings within one hour. Supply measured delta T when available; `delta_t` is a fixed estimate.
 
-The `body` argument of `rise_transit_set` is a code reference that receives a
-TT Julian day and returns a three-element list
-`(right_ascension, declination, standard_altitude)`, all in radians. A callback
-exception is caught and rethrown unchanged after the C call. A malformed list
-fails the search. No callback pointers or error state are retained after a call.
+The `rise_transit_set` body callback receives a TT Julian day and returns
+`(right_ascension, declination, standard_altitude)` in radians. Malformed lists fail the search;
+callback exceptions are rethrown unchanged after C returns. No callback or error state is retained.
 
 ## Errors
 
-A failed C call throws an object derived from `Math::RiceMath::Sky::Error`.
-Catch it with `eval`, save `$@` immediately, and check `ref` and `->isa` as in
-the example. Subclasses, under `Math::RiceMath::Sky::Error::`, are
-`InvalidInput`, `NoValue`, `NoConvergence`, `NullPointer`, `Panic`,
-`UnknownError` and `LibraryNotFound`. Wrong argument counts and a non-code
-`body` produce ordinary Perl exceptions instead.
+Failed C calls throw `Math::RiceMath::Sky::Error` subclasses: `InvalidInput`, `NoValue`,
+`NoConvergence`, `NullPointer`, `Panic`, `UnknownError` and `LibraryNotFound`.
+Catch with `eval`, save `$@` immediately, then check `ref` and `->isa` as in the example.
+Wrong argument counts and a non-code `body` throw ordinary Perl exceptions.
 
 Error methods include `status` (the C code), `kind`, `kind_name`, `position`
 (zero-based C argument position or undef), `field` (core input name), `reason`
@@ -193,13 +177,10 @@ line `GATE GREEN`. The Perl steps are:
 - With `RICEMATH_SKY_LIB` and `RICEMATH_SKY_RESULTS` set to those absolute
   paths, run `prove -I perl/lib -r perl/t`.
 
-`perl/t/20-docs.t` checks every exported function name in this API table,
-the example's source and its output, with numbered output-line assertions.
-`perl/t/21-dist.t` copies only MANIFEST entries to a temporary directory
-outside the checkout, then runs `perl Makefile.PL`, `make distcheck` and
-`make dist`. It checks that the example and documentation tests are included
-and a nonempty tarball is made. It skips with a reason if make is absent;
-temporary packaging files are removed automatically.
+`perl/t/20-docs.t` checks all exports, the example source and output, with numbered line assertions.
+`perl/t/21-dist.t` copies MANIFEST entries outside the checkout and runs `perl Makefile.PL`,
+`make distcheck` and `make dist`, checking required entries and a nonempty tarball.
+It skips with a reason when make is absent; temporary packaging files are cleaned automatically.
 
 ## Example
 
