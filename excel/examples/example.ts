@@ -14,6 +14,7 @@ const shown = (value: number | number[][]): string =>
   typeof value === "number" ? digits(value) : (value[0] ?? []).map(digits).join(" | ");
 
 const jd = 2460482.5;
+const badCall = (): number => call(() => engine().call("unknown_name", []))[0] ?? 0;
 const cells: [string, () => number | number[][]][] = [
   ["=SKY.JULIAN_DAY(2024, 6, 21)", () => sky.julian_day(2024, 6, 21)],
   ["=SKY.DELTA_T(2024.5)", () => sky.delta_t(2024.5)],
@@ -22,7 +23,7 @@ const cells: [string, () => number | number[][]][] = [
   ["=SKY.MOON_ILLUMINATION(2460482.5)", () => sky.moon_illumination(jd)],
   ["=SKY.JULIAN_DAY(2024, 13, 1)", () => sky.julian_day(2024, 13, 1)],
   // An engine call with an unknown function name is a bad call: Excel shows #VALUE!.
-  ["engine call of an unknown name", () => call(() => engine().call("unknown_name", []))[0] ?? 0],
+  ["engine call of an unknown name", badCall],
 ];
 
 console.log("cell | formula | shown");
