@@ -1,6 +1,9 @@
 import { call, engine } from "./engine.ts";
 
-function row<T>(result: T, ...keys: (keyof T)[]): T[keyof T][][] {
+const RA_DEC = ["right_ascension", "declination"] as const;
+const LON_LAT = ["longitude", "latitude"] as const;
+
+function row<T, K extends keyof T>(result: T, keys: readonly K[]): T[K][][] {
   return [keys.map((key) => result[key])];
 }
 
@@ -38,11 +41,7 @@ export function ecliptic_to_equatorial(
   obliquity: number,
 ): number[][] {
   return call(() =>
-    row(
-      engine().f64.ecliptic_to_equatorial(longitude, latitude, obliquity),
-      "right_ascension",
-      "declination",
-    ),
+    row(engine().f64.ecliptic_to_equatorial(longitude, latitude, obliquity), RA_DEC),
   );
 }
 
@@ -180,8 +179,7 @@ export function precess_equatorial(
   return call(() =>
     row(
       engine().f64.precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to),
-      "right_ascension",
-      "declination",
+      RA_DEC,
     ),
   );
 }
@@ -195,7 +193,7 @@ export function precess_equatorial(
  */
 export function equatorial_to_galactic(right_ascension: number, declination: number): number[][] {
   return call(() =>
-    row(engine().f64.equatorial_to_galactic(right_ascension, declination), "longitude", "latitude"),
+    row(engine().f64.equatorial_to_galactic(right_ascension, declination), LON_LAT),
   );
 }
 
@@ -207,9 +205,7 @@ export function equatorial_to_galactic(right_ascension: number, declination: num
  * @returns One row [right_ascension, declination] in radians; right ascension in [0, 2 pi).
  */
 export function galactic_to_equatorial(longitude: number, latitude: number): number[][] {
-  return call(() =>
-    row(engine().f64.galactic_to_equatorial(longitude, latitude), "right_ascension", "declination"),
-  );
+  return call(() => row(engine().f64.galactic_to_equatorial(longitude, latitude), RA_DEC));
 }
 
 /**
@@ -305,8 +301,7 @@ export function topocentric_equatorial(
         height_m,
         local_sidereal_time,
       ),
-      "right_ascension",
-      "declination",
+      RA_DEC,
     ),
   );
 }
