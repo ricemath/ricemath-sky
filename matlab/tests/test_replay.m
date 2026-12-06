@@ -4,7 +4,6 @@ function test_replay(errors_only)
     errors_only = nargin > 0 && errors_only;
     path = getenv('RICEMATH_SKY_RESULTS');
     assert(~isempty(path), 'RICEMATH_SKY_RESULTS must name the native fixture results');
-    streams = {fileread(path)};
     persistent output
     if isempty(output)
         command = ['nice -n 10 cargo run --offline --locked -j 2 --release --quiet ' ...
@@ -12,7 +11,7 @@ function test_replay(errors_only)
         [status, output] = system(command);
         assert(status == 0, output);
     end
-    streams{2} = output;
+    streams = {fileread(path), output};
     seen = {};
     kinds = [];
     differences = {};
@@ -118,11 +117,7 @@ function check_row(fields)
     assert(isempty(value) && isstruct(err));
     assert(err.status, code);
     assert(err.code, code);
-    expected_field = fields{7};
-    if strcmp(expected_field, '-')
-        expected_field = '';
-    end
-    assert(err.field, expected_field);
+    assert(err.field, strrep(fields{7}, '-', ''));
     if numel(fields) > 7
         check_detail(err, fields);
     end
