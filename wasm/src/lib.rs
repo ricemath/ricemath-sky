@@ -148,31 +148,20 @@ appended {
     c"next_solar_longitude", rm_sky_next_solar_longitude [jd_tt, longitude] -> f64, v => [v];
 }
 }
-fn day_of_year(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
-    let [year, month, day] = args else {
-        return bad_call(detail, "wrong argument count");
+// Integer inputs share the legacy exact decimal conversion, without lossy casts.
+macro_rules! integer_handler {
+    ($name:ident, $c:ident, $ret:ty, [$($arg:ident: $ty:ty),+]) => {
+        fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+            let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
+            let ($(Ok($arg)),+) = ($($arg.to_string().parse::<$ty>()),+) else {
+                return bad_call(detail, "invalid integer argument");
+            };
+            invoke!($c, $ret, [$($arg),+], v => [f64::from(v)], out, detail)
+        }
     };
-    let (Ok(year), Ok(month), Ok(day)) = (
-        year.to_string().parse::<i32>(),
-        month.to_string().parse::<u32>(),
-        day.to_string().parse::<u32>(),
-    ) else {
-        return bad_call(detail, "invalid integer argument");
-    };
-    invoke!(rm_sky_day_of_year, u32, [year, month, day], v => [f64::from(v)], out, detail)
 }
-fn equinox_solstice(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
-    let [year, k] = args else {
-        return bad_call(detail, "wrong argument count");
-    };
-    let (Ok(year), Ok(k)) = (
-        year.to_string().parse::<i32>(),
-        k.to_string().parse::<u32>(),
-    ) else {
-        return bad_call(detail, "invalid integer argument");
-    };
-    invoke!(rm_sky_equinox_solstice, f64, [year, k], v => [v], out, detail)
-}
+integer_handler!(day_of_year, rm_sky_day_of_year, u32, [year: i32, month: u32, day: u32]);
+integer_handler!(equinox_solstice, rm_sky_equinox_solstice, f64, [year: i32, k: u32]);
 fn gregorian_easter(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     let [year] = args else {
         return bad_call(detail, "wrong argument count");
@@ -560,7 +549,7 @@ mod tests {
             let mut out = vec![123.0];
             let mut detail = ZERO_DETAIL;
             assert_eq!(call(n, &[], &mut out, &mut detail), 100);
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
             assert_eq!(text(&detail.reason), "wrong argument count");
         }
         assert_eq!(kind_name(100), c"bad_call".as_ptr());

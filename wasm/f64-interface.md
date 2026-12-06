@@ -1,15 +1,12 @@
 # Numeric WebAssembly interface audit
 
-Rust/C expose 49 numeric functions plus the existing host callback. The approved
-Excel series is absent from this checkout; Excel aliases cannot be verified here.
-All dispatch arguments and results are f64. The table annotates exact integer
-conversions: fractional, nonfinite or overflowing values return 100 (`bad_call`).
-Other validation follows the C/core input order, units and error detail unchanged.
-Failures clear results; unknown indices and wrong argument counts return 100.
-Indices 0–26 keep the [existing ABI](../docs/wasm.md); additions use 27–49 below.
-Flags are 0/1; quarter, twilight and season codes retain core enum order.
-Lunar eclipse kinds: penumbral=0, partial=1, total=2; solar: partial=0, annular=1,
-total=2. Missing daily events retain NaN times and zero presence flags.
+Rust/C expose 49 numeric functions plus the host callback; the approved Excel
+series is absent, so Excel aliases cannot be verified. Arguments/results are f64;
+annotated integers convert exactly or return 100. Wrong counts/indices return 100.
+Core/C units, validation order and details are preserved; failures clear results.
+Indices 0–26 retain the [existing ABI](../docs/wasm.md); additions follow below.
+Flags use 0/1. Lunar eclipse kinds: penumbral=0, partial=1, total=2;
+solar: partial=0, annular=1, total=2. Absent daily events retain NaN/zero flags.
 
 | Index | Function | Arguments in order (unannotated: f64) | Result fields in order (all f64) |
 |---|---|---|---|
@@ -41,9 +38,8 @@ total=2. Missing daily events retain NaN times and zero presence flags.
 Rust and C and returns longitude, latitude. Each validates nonfinite right ascension,
 then declination, then obliquity. The binding calls the C implementation unchanged.
 
-Validation: `src/lib.rs` tests cover all calls, complete core error details, integer
-boundaries, legacy numbers and generated inverse-frame inputs. `tests/replay.mjs`
-checks oracle rows and 46 supplemental native/WebAssembly success/error comparisons.
-`examples/fixture_results.rs --appended` emits supplemental results; its default
-27-function stream stays compatible with other bindings. The replay respects
-`CARGO_TARGET_DIR`. Named JavaScript/Excel wrapper additions are outside this change.
+Validation: `src/lib.rs` covers all calls, error details, integer boundaries, legacy
+numbers and generated inverse-frame inputs. `tests/replay.mjs` checks oracle rows
+and 46 native/WebAssembly comparisons from `examples/fixture_results.rs --appended`.
+The default fixture stream stays compatible; replay respects `CARGO_TARGET_DIR`.
+Named JavaScript/Excel wrapper additions are outside this change.
