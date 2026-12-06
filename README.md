@@ -119,6 +119,7 @@ It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
 
 A pure Go port of every function is in `go/` (package `sky`, standard library only); see [docs/go.md](docs/go.md).
+The Perl binding `Math::RiceMath::Sky` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
 ## JavaScript and WebAssembly
 
@@ -131,7 +132,6 @@ See [docs/wasm.md](docs/wasm.md) for building the module and calling it.
 The package `ricemath_sky` in `python/` binds the C library with ctypes (standard library only).
 It exposes all 27 functions, replayed bit for bit against the fixtures. It is not published.
 See [docs/python.md](docs/python.md) for setup, the API and a checked example.
-The Perl binding `Math::RiceMath::Sky` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
 ## Citations and licence
 
