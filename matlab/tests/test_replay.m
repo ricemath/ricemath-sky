@@ -73,7 +73,7 @@ function finish_replay(batches, differences, seen, count, errors_only)
         fprintf('%s\n', differences{index});
     end
     assert(isempty(differences), 'Native replay differs');
-    assert(~errors_only || ~isempty(kinds), 'No error kinds tested');
+    assert(~errors_only || count > 0, 'No error kinds tested');
 end
 
 function check_batch(rows)
