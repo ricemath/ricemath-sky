@@ -15,8 +15,9 @@ const distance = (a, b, period) => {
   const d = a - b;
   if (period !== 'tau') return Math.abs(d);
   const tau = 2 * Math.PI;
-  const r = ((d % tau) + tau) % tau;
-  return Math.min(r, tau - r);
+  let r = d % tau;
+  if (r < 0) r += tau;
+  return Math.abs(r > Math.PI ? r - tau : r);
 };
 
 export async function checkF64Fixtures(sky, contract) {
