@@ -4,7 +4,7 @@ static int replay_hex(char *text, double *values, size_t *count) {
   *count = 0;
   if (strcmp(text, "-") == 0) { return 1; }
   char *context = NULL;
-  for (char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
+  for (const char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
     char *end = NULL;
     const uint64_t bits = strtoull(part, &end, 16);
     if (*count == 7U || strlen(part) != 16U || end == NULL || *end != '\0') { return 0; }
@@ -27,7 +27,11 @@ static int replay_equal(const XLOPER12 *result, int code, const double *want, si
   }
   if (count == 0U) { return 0; }
   for (size_t i = 0; i < count; i++) {
-    if (cells[i].xltype != xltypeNum || memcmp(&cells[i].val.num, &want[i], sizeof(double)) != 0) { return 0; }
+    uint64_t got_bits = 0;
+    uint64_t want_bits = 0;
+    memcpy(&got_bits, &cells[i].val.num, sizeof got_bits);
+    memcpy(&want_bits, &want[i], sizeof want_bits);
+    if (cells[i].xltype != xltypeNum || got_bits != want_bits) { return 0; }
   }
   return 1;
 }
@@ -46,12 +50,14 @@ static int replay_line(HMODULE xll, char *line) {
   if (count < 6U || strcmp(fields[0], "R") != 0) { return -1; }
   const Row *row = replay_row(fields[1]);
   if (row == NULL) { return 0; }
-  double args[7] = {0}, want[7] = {0};
-  size_t nargs = 0, nout = 0;
+  double args[7] = {0};
+  double want[7] = {0};
+  size_t nargs = 0;
+  size_t nout = 0;
   char *end = NULL;
   const long code = strtol(fields[4], &end, 10);
   FARPROC entry = GetProcAddress(xll, row->proc);
-  if (entry == NULL || end == NULL || *end != '\0' || code < 0 || code > INT32_MAX ||
+  if (entry == NULL || end == NULL || *end != '\0' || code < 0 || 
       !replay_hex(fields[3], args, &nargs) || !replay_hex(fields[5], want, &nout)) { return -1; }
   if (nargs != strlen(row->types) - 2U) { return -1; }
   return replay_equal(row->invoke(entry, args), (int)code, want, nout) ? 1 : -1;
@@ -76,12 +82,17 @@ static void replay(HMODULE xll, const char *path) {
   check(stream != NULL, "results file opens", path != NULL ? path : "(missing)");
   if (stream == NULL) { return; }
   char line[2048];
-  unsigned total = 0, matched = 0, skipped = 0, differences = 0, declared = 0;
+  unsigned total = 0;
+  unsigned matched = 0;
+  unsigned skipped = 0;
+  unsigned differences = 0;
+  unsigned declared = 0;
   int ended = 0;
   while (fgets(line, sizeof line, stream) != NULL) {
     if (strncmp(line, "END ", 4) == 0) {
-      char tail = '\0';
-      ended = sscanf(line, "END %u %c", &declared, &tail) == 1;
+      char *end = NULL;
+      declared = (unsigned)strtoul(line + 4, &end, 10);
+      ended = end != line + 4 && end != NULL && (*end == '\n' || *end == '\r');
       break;
     }
     total++;

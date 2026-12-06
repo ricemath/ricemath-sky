@@ -131,20 +131,20 @@ static int checked_integer(double value, double low, double high) {
   !checked_integer(b, 0, UINT32_MAX) ? 513 : rm_sky_##c((int32_t)a, (uint32_t)b, d, &value, NULL))
 #define XLL_CALL_T5(c) (!checked_integer(f, INT32_MIN, INT32_MAX) ? 1281 : \
   rm_sky_##c(a, b, d, e, (int32_t)f, &value, NULL))
-#define XLL_PACK_double(v) v
-#define XLL_PACK_rm_sky_equatorial(v) v.right_ascension, v.declination
-#define XLL_PACK_rm_sky_horizontal(v) v.azimuth, v.altitude
-#define XLL_PACK_rm_sky_nutation_values(v) v.longitude, v.obliquity
-#define XLL_PACK_rm_sky_ecliptic(v) v.longitude, v.latitude
-#define XLL_PACK_rm_sky_galactic(v) v.longitude, v.latitude
-#define XLL_PACK_rm_sky_hour_angle_declination(v) v.hour_angle, v.declination
-#define XLL_PACK_rm_sky_observer_position(v) v.rho_sin, v.rho_cos
-#define XLL_PACK_rm_sky_calendar_date_values(v) (double)v.year, (double)v.month, v.day
-#define XLL_PACK_rm_sky_moon_quarter(v) (double)v.quarter, v.jd_tt
-#define XLL_PACK_rm_sky_day_events(v) v.rise, v.transit, v.set, (double)v.has_rise, (double)v.has_transit, (double)v.has_set
-#define XLL_PACK_rm_sky_moon_illumination_values(v) v.elongation, v.phase_angle, v.illuminated_fraction
-#define XLL_PACK_rm_sky_sun_position_values(v) v.true_longitude, v.apparent_longitude, v.distance, v.right_ascension, v.declination
-#define XLL_PACK_rm_sky_moon_position_values(v) v.longitude, v.latitude, v.distance, v.parallax, v.apparent_longitude, v.right_ascension, v.declination
+#define XLL_PACK_double(v) (v)
+#define XLL_PACK_rm_sky_equatorial(v) (v).right_ascension, (v).declination
+#define XLL_PACK_rm_sky_horizontal(v) (v).azimuth, (v).altitude
+#define XLL_PACK_rm_sky_nutation_values(v) (v).longitude, (v).obliquity
+#define XLL_PACK_rm_sky_ecliptic(v) (v).longitude, (v).latitude
+#define XLL_PACK_rm_sky_galactic(v) (v).longitude, (v).latitude
+#define XLL_PACK_rm_sky_hour_angle_declination(v) (v).hour_angle, (v).declination
+#define XLL_PACK_rm_sky_observer_position(v) (v).rho_sin, (v).rho_cos
+#define XLL_PACK_rm_sky_calendar_date_values(v) (double)(v).year, (double)(v).month, (v).day
+#define XLL_PACK_rm_sky_moon_quarter(v) (double)(v).quarter, (v).jd_tt
+#define XLL_PACK_rm_sky_day_events(v) (v).rise, (v).transit, (v).set, (double)(v).has_rise, (double)(v).has_transit, (double)(v).has_set
+#define XLL_PACK_rm_sky_moon_illumination_values(v) (v).elongation, (v).phase_angle, (v).illuminated_fraction
+#define XLL_PACK_rm_sky_sun_position_values(v) (v).true_longitude, (v).apparent_longitude, (v).distance, (v).right_ascension, (v).declination
+#define XLL_PACK_rm_sky_moon_position_values(v) (v).longitude, (v).latitude, (v).distance, (v).parallax, (v).apparent_longitude, (v).right_ascension, (v).declination
 #define X(c, id, shape, type, args, help) XLL_PROTO_##shape(c);
 #include "udf_list.h"
 #undef X

@@ -160,8 +160,9 @@ static void check_registration(void) {
   }
   check(registered_count == ROW_COUNT, "no other registration", "");
 }
-static void check_row(const Row *row, FARPROC entry) {
-  double good[7] = {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.0};
+static void good_arguments(const Row *row, double *good) {
+  const double initial[7] = {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.0};
+  memcpy(good, initial, sizeof initial);
   if (strstr(row->types, "QB$") != NULL) { good[0] = 2451545.0; }
   if (strcmp(row->proc, "xll_illuminated_fraction") == 0) { good[0] = 0.4; }
   if (strcmp(row->proc, "xll_delta_t") == 0) { good[0] = 2024.0; }
@@ -174,6 +175,10 @@ static void check_row(const Row *row, FARPROC entry) {
   if (strcmp(row->proc, "xll_topocentric_equatorial") == 0) { good[2] = 384400.0; }
   if (strcmp(row->proc, "xll_julian_day") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
   if (strcmp(row->proc, "xll_twilight") == 0) { good[4] = 0.0; }
+}
+static void check_row(const Row *row, FARPROC entry) {
+  double good[7];
+  good_arguments(row, good);
   double bad[7]; memcpy(bad, good, sizeof bad);
   bad[0] = strcmp(row->proc, "xll_julian_day") == 0 ? 10000.0 : (double)NAN;
   double reference[7] = {0};
