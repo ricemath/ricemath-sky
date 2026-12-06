@@ -35,7 +35,11 @@ await test("functions-json --check passes on the repository", (): void => {
 
 await test("one changed @param fails --check and names the function", (): void => {
   const root = scratch();
-  edit(join(root, "excel/src/functions.ts"), "@param jd_tt TT Julian day", "@param jd_tt Changed Julian day");
+  edit(
+    join(root, "excel/src/functions.ts"),
+    "@param jd_tt TT Julian day",
+    "@param jd_tt Changed Julian day",
+  );
   const r = run(root, "functions-json", "--check");
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /MEAN_OBLIQUITY/);
@@ -43,7 +47,11 @@ await test("one changed @param fails --check and names the function", (): void =
 
 await test("a @param without text fails and names the function", (): void => {
   const root = scratch();
-  edit(join(root, "excel/src/functions.ts"), "@param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).\n * @returns Mean", "@param jd_tt\n * @returns Mean");
+  edit(
+    join(root, "excel/src/functions.ts"),
+    "@param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).\n * @returns Mean",
+    "@param jd_tt\n * @returns Mean",
+  );
   const r = run(root, "functions-json");
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /MEAN_OBLIQUITY/);
@@ -60,7 +68,9 @@ await test("check-manifest passes, and fails on a wrong namespace or a missing r
 });
 
 await test("the map of register.ts holds every id of functions.json and no other", (): void => {
-  const json = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const json = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const source = readFileSync(new URL("../src/register.ts", import.meta.url), "utf8");

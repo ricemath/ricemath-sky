@@ -12,3 +12,5 @@ Rerun passed Rust, C, and wasm again and reached Go lint with writable caches; a
 Go lint passed with zero issues using writable caches; gate continues through race tests and remaining bindings.
 Go race tests and benchmarks passed; cross-platform Go builds are running before Perl/MATLAB/Excel validation.
 Go cross builds passed; gate is validating package bindings before the Excel section. No further source changes.
+Full gate reached Excel and metadata check passed; Prettier found two existing task files unformatted. Formatted addin.mjs and addin.test.ts; running Excel tests/build and final gate.
+All 15 Excel tests pass, metadata check passes, and add-in build succeeds after formatting. Final full gate is running with writable caches.
