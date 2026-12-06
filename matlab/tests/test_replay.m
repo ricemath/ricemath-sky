@@ -49,6 +49,12 @@ function test_replay(errors_only)
             end
         end
     end
+    finish_replay(batches, differences, seen, count, errors_only);
+end
+
+function finish_replay(batches, differences, seen, count, errors_only)
+    % FINISH_REPLAY Report batch differences and require coverage of the bound functions.
+    % Copyright (c) 2026 Kevin J. Rice
     names = fieldnames(batches);
     for index = 1:numel(names)
         try

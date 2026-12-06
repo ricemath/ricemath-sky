@@ -23,6 +23,10 @@ function test_errors()
     [result, err] = ricemath.sky.delta_t(2000);
     assert(result, ricemath.sky.delta_t(2000));
     assert(isempty(err));
+    [version, err] = ricemath.sky.version();
+    assert(ischar(version) && isempty(err));
+    [result, err] = ricemath_sky_mex('delta_t', NaN);
+    assert(isempty(result) && err.status == 257);
 end
 
 %!test
