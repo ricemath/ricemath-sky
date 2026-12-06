@@ -7,6 +7,9 @@ const prefix = process.env.RICEMATH_JS_TOOLS ?? join(homedir(), ".local/share/ri
 const require = createRequire(join(prefix, "package.json"));
 const tseslint = require("typescript-eslint");
 const typescript = require("typescript");
+const root = fileURLToPath(new URL(".", import.meta.url));
+const config = typescript.readConfigFile(join(root, "tsconfig.json"), typescript.sys.readFile);
+const parsed = typescript.parseJsonConfigFileContent(config.config, typescript.sys, root);
 
 export default tseslint.config({
   files: ["src/**/*.ts", "tests/**/*.ts"],
@@ -16,14 +19,9 @@ export default tseslint.config({
     parserOptions: {
       programs: [
         typescript.createProgram({
-          rootNames: typescript.sys.readDirectory(fileURLToPath(new URL(".", import.meta.url)), [".ts"]),
+          rootNames: typescript.sys.readDirectory(root, [".ts"]),
           options: {
-            ...typescript.readConfigFile(fileURLToPath(new URL("tsconfig.json", import.meta.url)), typescript.sys.readFile).config.compilerOptions,
-            ...typescript.parseJsonConfigFileContent(
-              typescript.readConfigFile(fileURLToPath(new URL("tsconfig.json", import.meta.url)), typescript.sys.readFile).config,
-              typescript.sys,
-              fileURLToPath(new URL(".", import.meta.url)),
-            ).options,
+            ...parsed.options,
             types: ["node"],
             typeRoots: [join(prefix, "node_modules/@types")],
           },

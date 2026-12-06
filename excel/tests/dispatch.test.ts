@@ -46,13 +46,24 @@ await test("error mapping uses kinds and preserves unrelated exceptions", (): vo
   for (const kind of [KIND.INVALID_INPUT, KIND.NO_VALUE, KIND.NO_CONVERGENCE, KIND.PANIC]) {
     const error = new SkyError(kind, "test", "jd_tt", "outside range");
     const code = kind === KIND.INVALID_INPUT || kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
-    assert.throws((): never => call((): never => { throw error; }), {
-      message: `${code}: ${error.message}`,
-    });
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw error;
+        }),
+      {
+        message: `${code}: ${error.message}`,
+      },
+    );
   }
   const unrelated = new TypeError("unrelated");
-  assert.throws((): never => call((): never => { throw unrelated; }),
-    (error: unknown): boolean => error === unrelated);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw unrelated;
+      }),
+    (error: unknown): boolean => error === unrelated,
+  );
   setErrorFactory((code, message): Error => new Error(`custom ${code}: ${message}`));
   assert.throws((): number => mean_obliquity(NaN), /custom #NUM!.*jd_tt/);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
