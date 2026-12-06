@@ -7,13 +7,13 @@ function test_replay(errors_only)
     path = getenv('RICEMATH_SKY_RESULTS');
     assert(~isempty(path), 'RICEMATH_SKY_RESULTS must name the native fixture results');
     streams = {fileread(path)};
-    target = getenv('CARGO_TARGET_DIR');
-    if isempty(target)
-        target = 'target';
+    persistent output
+    if isempty(output)
+        command = ['nice -n 10 cargo run --offline --locked -j 2 --release --quiet ' ...
+                   '-p ricemath-sky-wasm --example fixture_results -- --matlab'];
+        [status, output] = system(command);
+        assert(status == 0, output);
     end
-    native = fullfile(target, 'debug', 'examples', 'fixture_results');
-    [status, output] = system(['"' native '" --matlab']);
-    assert(status == 0, output);
     streams{2} = output;
     seen = {};
     kinds = [];
@@ -131,6 +131,7 @@ function values = hex_values(text)
     end
     values = hex2num(char(strsplit(text, ','))).';
 end
+
 %!test
 %! test_replay();
 
