@@ -12,3 +12,4 @@ Rust tests and doctests passed and the validation report matched; the gate has r
 Gate passed no_std tests/docs, microcontroller build, C smoke checks and wasm fixture replay; remaining binding checks are running. No source changes or new expected values were introduced.
 Wasm wrapper/runtime checks passed; Go build and lint report zero issues. Waiting for race-enabled Go tests and remaining gate steps.
 The existing Go race-test step is still active with no new output or failure. Retaining the completed definitions and waiting for the required full gate result.
+Pure Go and cgo race tests and one-shot benchmarks passed; the gate is cross-building Go targets. No additional task work remains beyond gate completion and final diff verification.
