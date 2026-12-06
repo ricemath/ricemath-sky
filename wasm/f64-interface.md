@@ -42,4 +42,21 @@ Validation: `src/lib.rs` covers all calls, error details, integer boundaries, le
 numbers and generated inverse-frame inputs. `tests/replay.mjs` checks oracle rows
 and 46 native/WebAssembly comparisons from `examples/fixture_results.rs --appended`.
 The default fixture stream stays compatible; replay respects `CARGO_TARGET_DIR`.
-Named JavaScript/Excel wrapper additions are outside this change.
+The packaged JavaScript wrapper exposes these 49 non-callback functions under
+`sky.f64`, with numeric snake_case fields and the same error semantics. The
+original 27 camelCase members, including the host callback, remain available.
+Excel files and their gate steps belong to the separate Excel task.
+
+The existing gate entry point `wasm/tests/check-types.mjs` also runs
+`tests/f64-wrapper.mjs` and `tests/f64-fixtures.mjs`. These check all 49 runtime
+and TypeScript argument/return contracts and replay every numeric row in the
+existing generated oracle tables through `sky.f64`: 9,510 rows, including 386
+errors and 120 absent events. Route O and X checks use each table's tolerance
+and periodic-angle rules. Repeated field rows share a call to keep event
+searches within the one-minute acceptance-test limit, which the test checks.
+`tests/replay.mjs` compares the packaged numeric results bit for bit with the
+native Rust stream as well as the raw ABI, including positioned error codes,
+fields and cleared results after failure.
+
+Run the checks through `nice -n 10 tools/gate.sh`; it builds and packages the
+artifact before the Node checks. No reference values are handwritten or changed.
