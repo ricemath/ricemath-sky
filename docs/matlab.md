@@ -8,7 +8,7 @@ no File Exchange upload or package registry release is available.
 
 ## Build with Octave
 
-Use Octave 8 or later, `mkoctfile`, a C compiler, Rust, and Python 3 for the
+Use Octave 8 or later, `mkoctfile`, `tar`, a C compiler, Rust, and Python 3 for the
 package index generator. From the repository root on Linux, run the gate's
 build commands:
 
