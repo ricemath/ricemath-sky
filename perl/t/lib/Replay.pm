@@ -94,6 +94,7 @@ sub bits_of {
 
 sub load_rows {
     my ($input) = @_;
+    my $owned = !defined $input;
     if ( !defined $input ) {
         my $path = $ENV{RICEMATH_SKY_RESULTS};
         croak 'RICEMATH_SKY_RESULTS must name the native fixture results file'
@@ -101,7 +102,9 @@ sub load_rows {
         open $input, '<', $path or croak "RICEMATH_SKY_RESULTS: $path: $!";
     }
     my @lines = <$input>;
-    close $input or croak "native fixture results: $!";
+    if ($owned) {
+        close $input or croak "native fixture results: $!";
+    }
     my ( @rows, $end );
     for my $line (@lines) {
         chomp $line;

@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use FindBin    ();
 use File::Spec ();
+use Carp       qw(croak);
 use lib "$FindBin::Bin/lib";
 use Replay ();
 
@@ -19,8 +20,9 @@ use Replay ();
 my ( $legacy, $legacy_end ) = Replay::load_rows();
 my $target = $ENV{CARGO_TARGET_DIR} // "$FindBin::Bin/../../target";
 my $native = File::Spec->catfile( $target, 'debug', 'examples', 'fixture_results' );
-open my $stream, '-|', $native, '--perl' or die "native reference: $!";
+open my $stream, '-|', $native, '--perl' or croak "native reference: $!";
 my ( $rows, $end ) = Replay::load_rows($stream);
+close $stream or croak "native reference failed: $!";
 
 # Given the expanded stream, the original 3484 rows remain byte-identical.
 is( $legacy_end,                      3484,    'legacy reference count is unchanged' );
@@ -29,13 +31,13 @@ is( [ @{$rows}[ 0 .. $#{$legacy} ] ], $legacy, 'legacy rows remain byte-identica
 # Given every fixture family, each data row must appear once with its source line ID.
 my @expected_ids;
 for my $path ( sort glob "$FindBin::Bin/../../tests/{fixtures/values,data/*}.tsv" ) {
-    open my $fixture, '<', $path or die "fixture $path: $!";
+    open my $fixture, '<', $path or croak "fixture $path: $!";
     my ($family) = $path =~ m{([^/]+)\z}msx;
     while ( my $line = <$fixture> ) {
         next if $line =~ /\A(?:[ #]|function\t|\s*\z)/msx;
         push @expected_ids, "$family:$.";
     }
-    close $fixture or die "fixture $path: $!";
+    close $fixture or croak "fixture $path: $!";
 }
 is( [ sort map { $_->[2] } @{$rows} ],
     [ sort @expected_ids ],
