@@ -17,7 +17,6 @@ static const char *const udf_rows[][5] = {
 #include "udf_list.h"
 #undef X
 };
-/* Calls the host; a host without MdCallBack12 (not Excel) gives -1. */
 static int excel12v(int function, XLOPER12 *result, int count, XLOPER12 **opers) {
   HMODULE host = GetModuleHandleW(NULL);
   FARPROC entry = (host == NULL) ? NULL : GetProcAddress(host, "MdCallBack12");
@@ -88,7 +87,6 @@ XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
   if (wanted) { info.val.str = title; info.xltype = xltypeStr; }
   return &info;
 }
-/* The result of a UDF: one value per thread, no xlbitDLLFree. */
 static _Thread_local XLOPER12 udf_result;
 static _Thread_local XLOPER12 udf_cells[2];
 /* Code and size bytes (1 or 2 doubles) at out: a number, a one-row array, or an error. */
