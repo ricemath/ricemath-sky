@@ -4,7 +4,6 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Config     ();
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
