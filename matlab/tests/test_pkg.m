@@ -7,10 +7,10 @@ function test_pkg(folder, mex_file)
         mkdir(folder);
         cleanup = onCleanup(@() rmdir(folder, 's'));
         mex_file = which('ricemath_sky_mex');
-        expression = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
-                             strrep(fullfile(root, 'matlab', 'tests'), , ''), ...
-                             strrep(folder, , ''), strrep(mex_file, , ''));
         quote = char(39);
+        expression = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
+                             strrep(fullfile(root, 'matlab', 'tests'), quote, [quote quote]), ...
+                             strrep(folder, quote, [quote quote]), strrep(mex_file, quote, [quote quote]));
         escaped = strrep(expression, quote, [quote char(34) quote char(34) quote]);
         command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
                    quote escaped quote];
@@ -40,7 +40,6 @@ function test_pkg(folder, mex_file)
     pkg('unload', 'ricemath-sky');
     pkg('uninstall', '-local', 'ricemath-sky');
 end
-
 
 %!test
 %! test_pkg();
