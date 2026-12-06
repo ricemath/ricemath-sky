@@ -58,7 +58,7 @@ int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result) {
 }
 typedef struct {
   const char *proc, *types, *name;
-  size_t nargs, nout;
+  size_t nout;
   int32_t (*reference)(const double *args, double *out);
 } Row;
 #define HCALL_S1(c) rm_sky_##c(args[0], &value, NULL)
@@ -74,7 +74,7 @@ typedef struct {
 #undef X
 static const Row rows[] = {
 #define X(c, id, shape, type, arg_names, help) \
-  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, XLL_NARGS_##shape, (sizeof(type) > sizeof(double)) ? 2U : 1U, reference_##c},
+  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, (sizeof(type) > sizeof(double)) ? 2U : 1U, reference_##c},
 #include "udf_list.h"
 #undef X
 };
