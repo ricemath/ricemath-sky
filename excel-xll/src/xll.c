@@ -22,7 +22,7 @@ static int excel12v(int function, XLOPER12 *result, int count, XLOPER12 **opers)
   if (entry == NULL) {
     return -1;
   }
-  memcpy(&callback, &entry, sizeof callback);
+  memcpy((void *)&callback, (const void *)&entry, sizeof callback);
   return callback(function, count, opers, result);
 }
 static void set_kind(XLOPER12 *oper, uint32_t kind) {

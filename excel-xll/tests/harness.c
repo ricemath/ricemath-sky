@@ -74,7 +74,7 @@ typedef struct {
 #undef X
 static const Row rows[] = {
 #define X(c, id, shape, type, arg_names, help) \
-  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, XLL_NARGS_##shape, sizeof(type) / sizeof(double), reference_##c},
+  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, XLL_NARGS_##shape, (sizeof(type) > sizeof(double)) ? 2U : 1U, reference_##c},
 #include "udf_list.h"
 #undef X
 };
@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
   int (*open_function)(void) = NULL;
   check(open_entry != NULL, "XLL loads and exports xlAutoOpen", argv[1]);
   if (open_entry != NULL) {
-    memcpy(&open_function, &open_entry, sizeof open_function);
+    memcpy((void *)&open_function, (const void *)&open_entry, sizeof open_function);
     check(open_function() == 1, "xlAutoOpen returns 1", "");
     check_registration();
     for (size_t i = 0; i < ROW_COUNT; i++) {
@@ -132,7 +132,7 @@ int main(int argc, char **argv) {
       Udf udf = NULL;
       check(entry != NULL, "UDF exported", rows[i].proc);
       if (entry != NULL) {
-        memcpy(&udf, &entry, sizeof udf); /* extra register arguments are ignored on x64 */
+        memcpy((void *)&udf, (const void *)&entry, sizeof udf); /* extra register arguments are ignored on x64 */
         check_row(&rows[i], udf);
       }
     }
