@@ -4,3 +4,4 @@ I will verify registration, ABI layout, error mapping, and gate integration with
 I will run focused XLL checks followed by tools/gate.sh and record timing and limitations.
 Added independent harness ABI assertions; the merged header fails both, as expected. Next fix the ABI and strengthen host/error checks.
 Corrected x64 layout and registration error handling; added typed UDF calls and safe result-shape checks. Focused cross-build and XLL gate checks are running.
+Cross-build passed. Tightened XLL lint configuration to the requested base checks plus misc; added the missing GCC analyzer flag. Running lint and Wine next.
