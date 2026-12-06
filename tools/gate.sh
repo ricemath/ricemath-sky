@@ -308,22 +308,9 @@ else
 fi
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 # Validate exceptions even when the optional lint tools are absent.
-python3 - <<'EXCEL_LINT'
-from pathlib import Path
-import re
-import sys
-invalid = False
-for path in sorted(Path("excel").rglob("*")):
-    if path.suffix not in {".ts", ".js", ".mjs"}:
-        continue
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if "eslint-disable" in line and not re.fullmatch(
-            r"\s*// eslint-disable-next-line [@\w/.-]+(?:,\s*[@\w/.-]+)* -- \S.*", line
-        ):
-            print(f"{path}:{number}: eslint-disable requires named rules and ' -- <reason>'")
-            invalid = True
-sys.exit(1 if invalid else 0)
-EXCEL_LINT
+if grep -rn 'eslint-disable' excel --include='*.ts' --include='*.js' --include='*.mjs' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*// eslint-disable-next-line [@A-Za-z0-9_./-]+(,[[:space:]]*[@A-Za-z0-9_./-]+)* -- [^[:space:]].*$'; then
+  echo "FAIL: eslint-disable requires named rules and ' -- <reason>'"; exit 1
+fi
 if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 else
