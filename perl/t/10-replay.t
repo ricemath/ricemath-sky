@@ -30,7 +30,7 @@ is( scalar(@differences), 0, 'every native row has equal status, result bits and
 # Given a complete stream, its END count and all 27 function adapters must be covered.
 is( scalar( @{$rows} ),  $end, 'R count equals END' );
 is( $end,                3484, 'existing reference stream contains 3484 rows' );
-is( [ sort keys %seen ], [ sort Replay::function_names() ], 'every function has a line' );
+is( [ sort keys %seen ], [ sort( Replay::function_names() ) ], 'every function has a line' );
 is( scalar( Replay::function_names() ), 27, 'all 27 reference functions are covered' );
 
 done_testing;
