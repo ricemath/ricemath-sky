@@ -17,3 +17,4 @@ Final focused XLL cross-build, GCC analyzer, clang-tidy and cppcheck passed in 3
 Verified final XLL build and lint after all edits: PASS (32.07 s). The full gate rerun uses a writable cache; Wine fresh/kept-prefix timings cannot be obtained while its server directory is read-only.
 The writable-cache rerun has reached Go staticcheck/golangci-lint. No further source changes are needed; waiting for the full gate to finish and recording any host-only failures.
 Go staticcheck/golangci-lint passed with 0 issues; the full gate is running Go race tests. The XLL DLL imports only Windows system libraries, with no MinGW runtime DLL dependency.
+Go race tests passed (36.458 s and 23.822 s), and benchmarks passed. The full gate is now running the existing Go cross-build matrix.
