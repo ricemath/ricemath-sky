@@ -34,3 +34,5 @@ is( [ sort keys %seen ], [ sort Replay::function_names() ], 'every function has 
 is( scalar( Replay::function_names() ), 27, 'all 27 reference functions are covered' );
 
 done_testing;
+
+1;

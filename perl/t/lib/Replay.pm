@@ -8,15 +8,19 @@ use Math::RiceMath::Sky ();
 
 # name | integer argument positions (zero based) | result fields in native order.
 # An empty result field list denotes a scalar. Calls use only the public API.
-my %FUNCTIONS = map {
-    my ( $name, $integers, $fields ) = split /[|]/msx, $_, -1;
-    (   $name => [
+sub adapter {
+    my ($line) = @_;
+    my ( $name, $integers, $fields ) = split /[|]/msx, $line, -1;
+    return (
+        $name => [
             Math::RiceMath::Sky->can($name),
             [ split /,/msx,   $integers ],
             [ split /\s+/msx, $fields ]
         ]
-    )
-} split /\n/msx, <<'FUNCTIONS';
+    );
+}
+
+my %FUNCTIONS = map { adapter($_) } split /\n/msx, <<'FUNCTIONS';
 julian_day|0,1|
 calendar_date||year month day
 delta_t||
@@ -53,7 +57,9 @@ sub from_bits {
     my ( $text, $single ) = @_;
     return () if $text eq q{} || $text eq '-';
     my ( $integer, $float ) = $single ? ( 'L<', 'f<' ) : ( 'Q<', 'd<' );
-    return map { unpack $float, pack $integer, hex $_ } split /,/msx, $text;
+    my ( $network, $hex )   = $single ? ( 'L>', 'H8' ) : ( 'Q>', 'H16' );
+    return map { unpack $float, pack $integer, unpack $network, pack $hex, $_ }
+        split /,/msx, $text;
 }
 
 sub bits_of {
@@ -68,8 +74,10 @@ sub load_rows {
     croak 'RICEMATH_SKY_RESULTS must name the native fixture results file'
         if !defined $path || !length $path;
     open my $input, '<', $path or croak "RICEMATH_SKY_RESULTS: $path: $!";
+    my @lines = <$input>;
+    close $input or croak "RICEMATH_SKY_RESULTS: $path: $!";
     my ( @rows, $end );
-    while ( my $line = <$input> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'native fixture line after END' if defined $end;
         if ( $line =~ /\AEND\ ([0-9]+)\z/msx ) {
@@ -87,7 +95,6 @@ sub load_rows {
         }
         push @rows, \@fields;
     }
-    close $input or croak "RICEMATH_SKY_RESULTS: $path: $!";
     croak 'native fixture results must have exactly one END count' if !defined $end;
     return ( \@rows, $end );
 }
