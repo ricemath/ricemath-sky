@@ -1,4 +1,4 @@
-function out = horizontal_to_equatorial(azimuth, altitude, latitude)
+function varargout = horizontal_to_equatorial(azimuth, altitude, latitude)
 % HORIZONTAL_TO_EQUATORIAL Call the C library's horizontal_to_equatorial function.
 % Usage: out = ricemath.sky.horizontal_to_equatorial(azimuth, altitude, latitude)
 % Inputs: azimuth, altitude, latitude.
@@ -8,7 +8,8 @@ function out = horizontal_to_equatorial(azimuth, altitude, latitude)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: hour_angle, declination.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('horizontal_to_equatorial', azimuth, altitude, latitude);
+[varargout{1:nargout}] = ricemath_sky_call('horizontal_to_equatorial', azimuth, altitude, latitude);
 end

@@ -1,4 +1,4 @@
-function out = unix_from_jd(jd)
+function varargout = unix_from_jd(jd)
 % UNIX_FROM_JD Call the C library's unix_from_jd function.
 % Usage: out = ricemath.sky.unix_from_jd(jd)
 % Inputs: jd.
@@ -8,7 +8,8 @@ function out = unix_from_jd(jd)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in radians.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('unix_from_jd', jd);
+[varargout{1:nargout}] = ricemath_sky_call('unix_from_jd', jd);
 end

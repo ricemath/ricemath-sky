@@ -14,22 +14,23 @@ struct binding {
 };
 struct guard {
     mxArray *handle;
+    int32_t status;
 };
 /* Call the guarded user handle; it catches every error, so none unwinds through the library. */
 static int32_t body_adapter(void *ctx, double jd_tt, rm_sky_body_state *out)
 {
-    const struct guard *guard = ctx;
+    struct guard *guard = ctx;
     mxArray *input[2] = {guard->handle, mxCreateDoubleScalar(jd_tt)};
     mxArray *result[3] = {NULL, NULL, NULL};
     double values[3] = {0};
-    int32_t status = mexCallMATLAB(3, result, 2, input, "feval") == 0 ? 0 : 1;
+    guard->status = mexCallMATLAB(3, result, 2, input, "feval") == 0 ? 0 : 1;
     for (int i = 0; i < 3; ++i) {
-        if (status == 0 &&
+        if (guard->status == 0 &&
             (!mxIsDouble(result[i]) || mxIsComplex(result[i]) || mxIsSparse(result[i]) ||
-             mxGetNumberOfElements(result[i]) != 1 || isnan(mxGetScalar(result[i])))) {
-            status = 1;
+             mxGetNumberOfElements(result[i]) != 1)) {
+            guard->status = 1;
         }
-        if (status == 0) {
+        if (guard->status == 0) {
             values[i] = mxGetScalar(result[i]);
         }
         if (result[i] != NULL) {
@@ -37,12 +38,12 @@ static int32_t body_adapter(void *ctx, double jd_tt, rm_sky_body_state *out)
         }
     }
     mxDestroyArray(input[1]);
-    if (status == 0) {
+    if (guard->status == 0) {
         out->right_ascension = values[0];
         out->declination = values[1];
         out->standard_altitude = values[2];
     }
-    return status;
+    return guard->status;
 }
 static int integer_input(double value, double low, double high, const char *field,
                          int argument, rm_sky_error_detail *detail)
@@ -56,7 +57,69 @@ static int integer_input(double value, double low, double high, const char *fiel
     return 0;
 }
 #include "ricemath_sky_mex_table.h"
-static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
+static void error_message(const rm_sky_error_detail *detail, char *message, size_t length)
+{
+    const char *kind = rm_sky_error_kind_name(detail->code);
+    if (rm_sky_error_kind(detail->code) == RM_SKY_INVALID_INPUT) {
+        (void)snprintf(message, length, "invalid input %s: %s", detail->field, detail->reason);
+    } else if (rm_sky_error_kind(detail->code) == RM_SKY_NO_VALUE) {
+        (void)snprintf(message, length, "no value: %s", detail->reason);
+    } else if (rm_sky_error_kind(detail->code) == RM_SKY_NO_CONVERGENCE) {
+        (void)snprintf(message, length, "no convergence: %s", detail->reason);
+    } else {
+        (void)snprintf(message, length, "%s: %s", kind, detail->reason);
+    }
+}
+static mxArray *error_result(const rm_sky_error_detail *detail, const char *message)
+{
+    const char *names[] = {"status", "kind_name", "message", "code", "set", "field", "reason"};
+    const char *optional[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    const double values[] = {detail->expected_value, detail->found_value};
+    mxArray *out = mxCreateStructMatrix(1, 1, 7, names);
+    mxSetField(out, 0, "status", mxCreateDoubleScalar(detail->code));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_sky_error_kind_name(detail->code)));
+    mxSetField(out, 0, "message", mxCreateString(message));
+    mxSetField(out, 0, "code", mxCreateDoubleScalar(detail->code));
+    mxSetField(out, 0, "set", mxCreateDoubleScalar(detail->set));
+    mxSetField(out, 0, "field", mxCreateString(detail->field));
+    mxSetField(out, 0, "reason", mxCreateString(detail->reason));
+    for (unsigned int i = 0; i < 5; ++i) {
+        if ((detail->set & (1U << i)) != 0) {
+            mxArray *value;
+            if (i < 3) {
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(value) = integers[i];
+            } else {
+                value = mxCreateDoubleScalar(values[i - 3]);
+            }
+            const int field = mxAddField(out, optional[i]);
+            mxSetFieldByNumber(out, 0, field, value);
+        }
+    }
+    return out;
+}
+static mxArray *failed_result(mxArray *out, struct guard *guard, mxArray **error_out,
+                              const rm_sky_error_detail *detail)
+{
+    char identifier[80];
+    char message[256];
+    error_message(detail, message, sizeof(message));
+    (void)snprintf(identifier, sizeof(identifier), "ricemath:sky:%s",
+                   rm_sky_error_kind_name(detail->code));
+    mxDestroyArray(out);
+    if (guard->handle != NULL) {
+        mxDestroyArray(guard->handle);
+    }
+    if (error_out != NULL) {
+        mxDestroyArray(*error_out);
+        *error_out = error_result(detail, message);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mexErrMsgIdAndTxt(identifier, "%s", message);
+    return NULL;
+}
+static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[], mxArray **error_out)
 {
     const mxArray *shape = inputs[0];
     const size_t count = mxGetNumberOfElements(shape);
@@ -67,7 +130,7 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
                                mxDOUBLE_CLASS, mxREAL)
         : mxCreateStructArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                               binding->fields, names);
-    struct guard guard = {binding->callback ? mxDuplicateArray(inputs[binding->inputs]) : NULL};
+    struct guard guard = {binding->callback ? mxDuplicateArray(inputs[binding->inputs]) : NULL, 0};
     for (size_t index = 0; index < count; ++index) {
         double args[6] = {0};
         double values[7] = {0};
@@ -77,15 +140,7 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[])
         }
         const int32_t code = binding->call(args, values, &detail, &guard);
         if (code != 0) {
-            char identifier[80];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:sky:%s",
-                           rm_sky_error_kind_name(code));
-            mxDestroyArray(out);
-            if (guard.handle != NULL) {
-                mxDestroyArray(guard.handle);
-            }
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
-            return NULL;
+            return failed_result(out, &guard, error_out, &detail);
         }
         if (binding->fields == 0) {
             mxGetPr(out)[index] = values[0];
@@ -121,10 +176,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
     const size_t count = sizeof(bindings) / sizeof(bindings[0]);
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
-        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected a function name and one output");
+        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected a function name and at most two outputs");
         return;
+    }
+    if (nlhs == 2) {
+        plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     if (nrhs == 1 && strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_sky_version());
@@ -141,7 +199,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     for (size_t i = 0; i < count; ++i) {
         if (strcmp(name, bindings[i].name) == 0) {
             validate(&bindings[i], nrhs, prhs);
-            plhs[0] = evaluate(&bindings[i], prhs + 1);
+            plhs[0] = evaluate(&bindings[i], prhs + 1, nlhs == 2 ? &plhs[1] : NULL);
             return;
         }
     }

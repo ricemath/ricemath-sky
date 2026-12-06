@@ -1,4 +1,4 @@
-function out = illuminated_fraction(phase_angle)
+function varargout = illuminated_fraction(phase_angle)
 % ILLUMINATED_FRACTION Call the C library's illuminated_fraction function.
 % Usage: out = ricemath.sky.illuminated_fraction(phase_angle)
 % Inputs: phase_angle.
@@ -8,7 +8,8 @@ function out = illuminated_fraction(phase_angle)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in fraction.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('illuminated_fraction', phase_angle);
+[varargout{1:nargout}] = ricemath_sky_call('illuminated_fraction', phase_angle);
 end
