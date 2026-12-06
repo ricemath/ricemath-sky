@@ -82,29 +82,11 @@ fn evaluate(name: &str, v: &str, a: &[f64]) -> Result<Option<f64>, Error> {
  _ => scalar!(name, a, delta_t => [0]; tt_from_ut1 => [0,1]; ut1_from_tt => [0,1]; mean_obliquity => [0]; greenwich_mean_sidereal_time => [0]; greenwich_apparent_sidereal_time => [0,1]; angular_separation => [0,1,2,3]; refraction_from_apparent => [0,1,2]; refraction_from_true => [0,1,2]; phase_angle => [0,1,2]; illuminated_fraction => [0]; bright_limb_angle => [0,1,2,3]; ), } }
 }
 
+adapter! {
 #[test]
 #[ignore = "SVERIF F1: phase_angle overflows for finite equal large distances"]
-fn phase_angle_extreme_distance() {
-    let row = include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .find(|l| l.starts_with("phase_angle_extreme\t"))
-        .unwrap();
-    let c: Vec<_> = row.split('\t').collect();
-    let got = phase_angle(common::num(c[2]), common::num(c[3]), common::num(c[4])).unwrap();
-    assert!(
-        (got - common::num(c[10])).abs() <= common::num(c[12]),
-        "actual={got}; oracle={}",
-        c[10]
-    );
-}
-
-fn event(q: DayEvents, v: &str) -> Option<f64> {
-    match v.rsplit('/').next().unwrap() {
-        "rise" => q.rise,
-        "transit" => q.transit,
-        "set" => q.set,
-        _ => panic!("unknown event field"),
-    }
+fn phase_angle_extreme_distance() { let row = include_str!("sverif/generated/fresh_points.tsv") .lines() .find(|l| l.starts_with("phase_angle_extreme\t")) .unwrap(); let c: Vec<_> = row.split('\t').collect(); let got = phase_angle(common::num(c[2]), common::num(c[3]), common::num(c[4])).unwrap(); assert!( (got - common::num(c[10])).abs() <= common::num(c[12]), "actual={got}; oracle={}", c[10] ); }
+fn event(q: DayEvents, v: &str) -> Option<f64> { match v.rsplit('/').next().unwrap() { "rise" => q.rise, "transit" => q.transit, "set" => q.set, _ => panic!("unknown event field"), } }
 }
 
 adapter! {

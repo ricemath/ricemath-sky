@@ -11,14 +11,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
-
 from pathlib import Path
 
 import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
 def load(name: str) -> ModuleType:
     """Import one authorized oracle module without running its CLI."""
     spec = importlib.util.spec_from_file_location(name, ROOT / f"tools/oracle/{name}.py")
@@ -27,8 +24,6 @@ def load(name: str) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
 def points(modules: dict[str, ModuleType], add: Callable) -> None:
     """Evaluate three dates and fresh nonsingular directions."""
     gen, inv, pre = (modules[k] for k in ("gen_fixtures", "gen_frame_inverses", "gen_precession"))
@@ -89,7 +84,6 @@ def points(modules: dict[str, ModuleType], add: Callable) -> None:
             add(fn, direction[:2], dict(zip(fields, oracle(float(a), float(b)), strict=True)))
         searches(modules, add, jd, index)
         extras(modules, add, jd, index)
-
 def searches(modules: dict[str, ModuleType], add: Callable, jd: float, index: int) -> None:
     """Evaluate independent event searches with prescribed bounds."""
     fm = modules["gen_fixtures"].fm
@@ -116,7 +110,6 @@ def searches(modules: dict[str, ModuleType], add: Callable, jd: float, index: in
             add(fn, [jd], {field: value}, tol)
     add("lunar_shadow_radii", [jd], dict(zip(["umbra", "penumbra"], lunar.geometry(j,
         lunar.BACKENDS[0])[2:], strict=True)), 1e-10)
-
 def extras(modules: dict[str, ModuleType], add: Callable, jd: float, index: int) -> None:
     """Evaluate calendar, local coordinates, and hourly-crossing compositions."""
     gen = modules["gen_fixtures"]
@@ -172,14 +165,10 @@ def extras(modules: dict[str, ModuleType], add: Callable, jd: float, index: int)
         genrows = gen.ROWS[before:]
         for row in genrows:
             rowsink(add, row)
-
-
 def rowsink(add: Callable, row: list[str]) -> None:
     """Forward event values; missing crossings are reported separately."""
     assert row[9] == "-", "fresh equatorial cases must contain all three events"
     add(row[0], [float(v) for v in row[2:9] if v != "-"], {row[1]: mp.mpf(row[10])}, float(row[12]))
-
-
 def main() -> None:
     """Write float64 references and reject input collisions with the seed fixture."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -193,7 +182,6 @@ def main() -> None:
     gen = modules["gen_fixtures"]
     fm = gen.fm
     rows = []
-
     def add(fn: str, inputs: list, values: dict, tol: float = 1e-14) -> None:
         for field, value in values.items():
             period = "tau" if field in {"right_ascension", "longitude", "azimuth",
@@ -204,7 +192,6 @@ def main() -> None:
             rows.append([fn, field, *[format(float(v), ".17g") for v in inputs],
                          *["-"] * (7 - len(inputs)), "-", format(float(value), ".17g"),
                          mp.nstr(value, 40), str(bound), period, "-"])
-
     points(modules, add)
     for year in [1899.875, 1900.125, 1919.875, 1920.125, 1940.875, 1941.125, 1960.875, 1961.125,
         1985.875, 1986.125, 2004.875, 2005.125, 2049.875, 2050.125, 2149.875, 2150.125]:
@@ -224,7 +211,5 @@ def main() -> None:
     output.write_text("\n".join([header,
         "# precision: 40 digits; f64 only; route O; upstream SKIPPED", "\t".join(gen.COLUMNS),
             *["\t".join(r) for r in rows]]) + "\n")
-
-
 if __name__ == "__main__":
     main()
