@@ -3,3 +3,4 @@ I will keep changes within the task's named paths and this required progress not
 I will verify registration, ABI layout, error mapping, and gate integration with the C harness.
 I will run focused XLL checks followed by tools/gate.sh and record timing and limitations.
 Added independent harness ABI assertions; the merged header fails both, as expected. Next fix the ABI and strengthen host/error checks.
+Corrected x64 layout and registration error handling; added typed UDF calls and safe result-shape checks. Focused cross-build and XLL gate checks are running.
