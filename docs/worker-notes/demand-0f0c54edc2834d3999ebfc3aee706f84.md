@@ -16,3 +16,5 @@ Full gate reached Excel and metadata check passed; Prettier found two existing t
 All 15 Excel tests pass, metadata check passes, and add-in build succeeds after formatting. Final full gate is running with writable caches.
 - 2026-12-06T21:29:37Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-0f0c54edc2834d3999ebfc3aee706f84.md, excel/generated/functions.json, excel/tests/addin.test.ts, excel/tools/addin.mjs.
 Final gate passed Rust/C checks again and is continuing through language bindings; all scoped Excel tests and build already pass.
+Final gate: WebAssembly, Go lint/race tests, and cross builds passed; awaiting final binding and Excel checks.
+Complete: regenerated functions.json from JSDoc and formatted add-in tool/tests; all 15 Excel tests and build pass. Full gate exited 0 with GATE GREEN using writable caches. Existing MATLAB optional checks were skipped because gate helper have is undefined; no gate files changed.
