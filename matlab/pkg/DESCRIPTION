@@ -1,0 +1,10 @@
+Name: ricemath-sky
+Version: 0.1.0
+Date: 2026-12-06
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Sun and Moon astronomy through the RiceMath C library
+Description: Double precision time, coordinates, positions, illumination and events
+ through a prebuilt native MEX gateway. The archive is specific to its build host ABI.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
