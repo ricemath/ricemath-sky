@@ -109,7 +109,8 @@ def wrapper(binding: Binding) -> str:
     return (head + "if ~isa(body, 'function_handle')\n"
             "    error('ricemath:sky:invalid_input', 'body: expected a function handle');\n"
             "end\n[guarded, state] = ricemath_sky_guard(body);\ntry\n"
-            f"    [varargout{{1:nargout}}] = ricemath_sky_call('{binding.name}', {args}, guarded);\n"
+            f"    [varargout{{1:nargout}}] = "
+            f"ricemath_sky_call('{binding.name}', {args}, guarded);\n"
             "catch caught\n    if isKey(state, 'error')\n        rethrow(state('error'));\n"
             "    end\n    rethrow(caught);\nend\nend\n")
 
