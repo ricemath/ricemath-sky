@@ -1,8 +1,0 @@
-SKY-XLL-1: excel-xll ABI header, registration, harness and XLL gate steps
-
-Adds excel-xll/ (own XLOPER12 declarations, xll.c with registration and error
-mapping, udf_list.h with the 4 frames UDFs, wine harness, .clang-tidy), the four
-XLL gate steps before GATE GREEN, and AGENTS.md section 5 item 11.
-No signature of the named C functions changed at the base commit.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
