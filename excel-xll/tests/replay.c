@@ -76,12 +76,12 @@ static void replay(HMODULE xll, const char *path) {
   check(stream != NULL, "results file opens", path != NULL ? path : "(missing)");
   if (stream == NULL) { return; }
   char line[2048];
-  size_t total = 0, matched = 0, skipped = 0, differences = 0, declared = 0;
+  unsigned total = 0, matched = 0, skipped = 0, differences = 0, declared = 0;
   int ended = 0;
   while (fgets(line, sizeof line, stream) != NULL) {
     if (strncmp(line, "END ", 4) == 0) {
       char tail = '\0';
-      ended = sscanf(line, "END %zu %c", &declared, &tail) == 1;
+      ended = sscanf(line, "END %u %c", &declared, &tail) == 1;
       break;
     }
     total++;
@@ -90,12 +90,12 @@ static void replay(HMODULE xll, const char *path) {
     else if (status == 0) { skipped++; }
     else {
       differences++;
-      if (differences <= 10U) { (void)printf("replay difference at R line %zu: %s\n", total, line); }
+      if (differences <= 10U) { (void)printf("replay difference at R line %u: %s\n", total, line); }
     }
   }
   check(ended && declared == total && total > 0U && ferror(stream) == 0 && fgetc(stream) == EOF,
         "R count matches END and stream ends", "");
   check(differences == 0U, "fixture replay bits and errors", "");
   (void)fclose(stream);
-  (void)printf("replay: %zu lines, %zu equal, %zu unregistered, %zu differences\n", total, matched, skipped, differences);
+  (void)printf("replay: %u lines, %u equal, %u unregistered, %u differences\n", total, matched, skipped, differences);
 }
