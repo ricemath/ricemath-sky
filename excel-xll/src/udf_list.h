@@ -1,5 +1,4 @@
-/* UDF rows: X(c function, id, shape, output type, argument names, help). S1: one double, S3: three.
- * Included more than once with a different X. */
+/* X(c function, id, shape, output type, arguments, help); included with different X macros. */
 #ifndef XLL_SHAPES
 #define XLL_SHAPES
 #define XLL_TYPES_S1 "QB$"
