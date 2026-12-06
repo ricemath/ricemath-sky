@@ -5,14 +5,14 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): initializes Windows header prerequisites
+#include <windows.h> // IWYU pragma: keep (initializes Windows header prerequisites)
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnt.h>
 #include <fileapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
-#include "ricemath_sky.h" // NOLINT(misc-include-cleaner): C types and calls expand from udf_list.h
+#include "ricemath_sky.h" // IWYU pragma: keep (C calls expand from udf_list.h)
 #include "xll_abi.h"
 #include "udf_list.h"
 _Static_assert(sizeof(XLOPER12) == 32U, "Excel x64 ABI size");

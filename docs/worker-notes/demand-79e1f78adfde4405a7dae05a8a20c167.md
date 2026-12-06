@@ -7,3 +7,4 @@ Corrected x64 layout and registration error handling; added typed UDF calls and 
 Cross-build passed. Tightened XLL lint configuration to the requested base checks plus misc; added the missing GCC analyzer flag. Running lint and Wine next.
 Lint caught explicit function-pointer copy casts in the typed harness calls; fixed them and reran the focused XLL steps with the full requested checks.
 Full gate exposed an existing regression test that requires the established XLL skip-prefix form; restored that form. Lint now uses narrow documented exceptions for Windows umbrella includes and declaration macros.
+Wine needs a writable runtime directory in this sandbox; set XDG_RUNTIME_DIR inside target/xll. Replaced lint exceptions with a pointer typedef and header retention annotations to pass the repository lint baseline unchanged.
