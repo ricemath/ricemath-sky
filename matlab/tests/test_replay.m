@@ -19,6 +19,7 @@ function test_replay(errors_only)
     kinds = [];
     differences = {};
     count = 0;
+    batches = struct();
     for stream = 1:numel(streams)
         lines = ostrsplit(strtrim(streams{stream}), '\n');
         assert(strcmp(lines{end}, sprintf('END %d', numel(lines) - 1)), 'END count differs');
@@ -33,11 +34,27 @@ function test_replay(errors_only)
             kinds(end + 1) = kind;
             seen{end + 1} = fields{2};
             count = count + 1;
+            if code == 0 && ~strcmp(fields{2}, 'rise_transit_set')
+                name = fields{2};
+                if ~isfield(batches, name)
+                    batches.(name) = {};
+                end
+                batches.(name){end + 1} = fields;
+                continue
+            end
             try
                 check_row(fields);
             catch caught
                 differences{end + 1} = sprintf('%s %s: %s', fields{3}, fields{2}, caught.message);
             end
+        end
+    end
+    names = fieldnames(batches);
+    for index = 1:numel(names)
+        try
+            check_batch(batches.(names{index}));
+        catch caught
+            differences{end + 1} = caught.message;
         end
     end
     if ~errors_only
@@ -51,6 +68,30 @@ function test_replay(errors_only)
     end
     assert(isempty(differences), 'Native replay differs');
     assert(~errors_only || ~isempty(kinds), 'No error kinds tested');
+end
+
+function check_batch(rows)
+    % CHECK_BATCH Broadcast successful rows together; each element still calls the C core.
+    % Copyright (c) 2026 Kevin J. Rice
+    inputs = hex_values(rows{1}{4});
+    expected = hex_values(rows{1}{6});
+    args = zeros(numel(inputs), numel(rows));
+    bits = zeros(numel(expected), numel(rows), 'uint64');
+    for index = 1:numel(rows)
+        args(:, index) = hex_values(rows{index}{4});
+        bits(:, index) = typecast(hex_values(rows{index}{6}), 'uint64');
+    end
+    cells = num2cell(args, 2);
+    [value, err] = feval(['ricemath.sky.' rows{1}{2}], cells{:});
+    assert(isempty(err));
+    if isstruct(value)
+        value = cell2mat(reshape(struct2cell(value), size(bits)));
+    end
+    actual = reshape(typecast(value(:), 'uint64'), size(bits));
+    bad = find(any(actual ~= bits, 1), 1);
+    if ~isempty(bad)
+        error('Replay %s %s: result bits differ', rows{bad}{3}, rows{bad}{2});
+    end
 end
 
 function check_row(fields)
