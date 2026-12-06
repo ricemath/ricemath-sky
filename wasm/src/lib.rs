@@ -81,20 +81,26 @@ macro_rules! invoke {
         code
     }};
 }
+// Keep the legacy entries and their three special handlers before all additions.
 macro_rules! handlers {
-    ($($text:expr, $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+];)+) => {$(
+    (legacy { $($ot:expr, $on:ident [$($oa:ident),+] -> $oty:ty, $ov:ident => [$($oe:expr),+];)+ }
+     appended { $($nt:expr, $nn:ident [$($na:ident),+] -> $nty:ty, $nv:ident => [$($ne:expr),+];)+ }) => {
+        $(handlers!(@one $on [$($oa),+] -> $oty, $ov => [$($oe),+]);)+
+        $(handlers!(@one $nn [$($na),+] -> $nty, $nv => [$($ne),+]);)+
+        /// Stable dispatch names: 49 numeric functions and the host callback at number 26.
+        pub const FUNCTION_NAMES: [&CStr; 50] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii"];
+        type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
+        const HANDLERS: [Handler; 50] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii];
+    };
+    (@one $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+]) => {
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
             let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
             invoke!($name, $ty, [$(*$arg),+], $v => [$($value),+], out, detail)
         }
-    )+
-        /// Stable function numbers, including the host callback at number 26.
-        const LEGACY_NAMES: [&CStr; 27] = [$($text,)+ c"twilight", c"julian_day", c"rise_transit_set"];
-        type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const LEGACY_HANDLERS: [Handler; 27] = [$($name,)+ twilight, julian_day, rise_transit_set];
     };
 }
 handlers! {
+legacy {
     c"calendar_date", rm_sky_calendar_date [a] -> capi::RmSkyCalendarDateValues, v => [f64::from(v.year), f64::from(v.month), v.day];
     c"delta_t", rm_sky_delta_t [a] -> f64, v => [v];
     c"tt_from_ut1", rm_sky_tt_from_ut1 [a, b] -> f64, v => [v];
@@ -120,29 +126,7 @@ handlers! {
     c"sun_rise_set", rm_sky_sun_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
     c"moon_rise_set", rm_sky_moon_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
 }
-
-// The first 27 numbers are the original ABI; numeric additions follow them.
-macro_rules! additions {
-    ($($text:expr, $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+];)+) => {$(
-        fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
-            let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
-            invoke!($name, $ty, [$(*$arg),+], $v => [$($value),+], out, detail)
-        }
-    )+
-        /// Stable dispatch names: the original 27 entries followed by numeric additions.
-        pub const FUNCTION_NAMES: [&CStr; 50] = {
-            let mut names = [c""; 50];
-            let mut i = 0;
-            while i < LEGACY_NAMES.len() { names[i] = LEGACY_NAMES[i]; i += 1; }
-            let added = [$($text,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii"];
-            let mut j = 0;
-            while j < added.len() { names[i + j] = added[j]; j += 1; }
-            names
-        };
-        const ADDED_HANDLERS: [Handler; 23] = [$($name,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii];
-    };
-}
-additions! {
+appended {
     c"equatorial_to_ecliptic", rm_sky_equatorial_to_ecliptic [ra, dec, obliquity] -> capi::RmSkyEcliptic, v => [v.longitude, v.latitude];
     c"horizontal_to_equatorial", rm_sky_horizontal_to_equatorial [azimuth, altitude, latitude] -> capi::RmSkyHourAngleDeclination, v => [v.hour_angle, v.declination];
     c"parallactic_angle", rm_sky_parallactic_angle [hour_angle, declination, latitude] -> f64, v => [v];
@@ -162,6 +146,7 @@ additions! {
     c"next_lunar_eclipse", rm_sky_next_lunar_eclipse [jd_tt] -> capi::RmSkyLunarEclipse, v => [f64::from(v.kind), v.jd_tt, v.separation, v.umbral_magnitude, v.penumbral_magnitude];
     c"next_solar_eclipse", rm_sky_next_solar_eclipse [jd_tt] -> capi::RmSkySolarEclipse, v => [f64::from(v.kind), v.jd_tt, v.axis_distance];
     c"next_solar_longitude", rm_sky_next_solar_longitude [jd_tt, longitude] -> f64, v => [v];
+}
 }
 fn day_of_year(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     let [year, month, day] = args else {
@@ -257,10 +242,7 @@ fn rise_transit_set(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDet
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     out.clear();
     *detail = ZERO_DETAIL;
-    let Some(handler) = usize::try_from(function)
-        .ok()
-        .and_then(|n| LEGACY_HANDLERS.iter().chain(ADDED_HANDLERS.iter()).nth(n))
-    else {
+    let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {
         return bad_call(detail, "unknown function");
     };
     handler(args, out, detail)
