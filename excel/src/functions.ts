@@ -315,3 +315,267 @@ export function day_of_week(jd: number): number {
 export function day_of_year(year: number, month: number, day: number): number {
   return call(() => f64().day_of_year(year, month, day));
 }
+const EVENT_KEYS = ["rise", "transit", "set", "has_rise", "has_transit", "has_set"] as const;
+/** Return the Gregorian Easter date.
+ * @customfunction GREGORIAN_EASTER
+ * @param year Astronomical year, a whole number in [-9999, 9999].
+ * @returns One row [month, day]. */
+export function gregorian_easter(year: number): number[][] {
+  return call(() => row(f64().gregorian_easter(year), "month", "day"));
+}
+/** Convert Unix time to a Julian day.
+ * @customfunction JD_FROM_UNIX
+ * @param seconds Unix time in seconds, finite.
+ * @returns Julian day, in days. */
+export function jd_from_unix(seconds: number): number {
+  return call(() => f64().jd_from_unix(seconds));
+}
+/** Convert a Julian day to Unix time.
+ * @customfunction UNIX_FROM_JD
+ * @param jd Julian day, finite and in the calendar range.
+ * @returns Unix time in seconds. */
+export function unix_from_jd(jd: number): number {
+  return call(() => f64().unix_from_jd(jd));
+}
+/** Return the geocentric position of the Moon.
+ * @customfunction MOON_POSITION
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination]; angles in radians, distance in km. */
+export function moon_position(jd_tt: number): number[][] {
+  return call(() =>
+    row(
+      f64().moon_position(jd_tt),
+      "longitude",
+      "latitude",
+      "distance",
+      "parallax",
+      "apparent_longitude",
+      "right_ascension",
+      "declination",
+    ),
+  );
+}
+/** Return the topocentric equatorial position of the Moon.
+ * @customfunction MOON_TOPOCENTRIC
+ * @param jd_ut1 UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param delta_t Delta T in seconds, finite.
+ * @param latitude Latitude in radians, finite and in [-pi/2, pi/2].
+ * @param longitude Longitude in radians, finite, east positive.
+ * @param height_m Height above the ellipsoid in metres, finite.
+ * @returns One row [right_ascension, declination] in radians. */
+export function moon_topocentric(
+  jd_ut1: number,
+  delta_t: number,
+  latitude: number,
+  longitude: number,
+  height_m: number,
+): number[][] {
+  return call(() =>
+    row(
+      f64().moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m),
+      "right_ascension",
+      "declination",
+    ),
+  );
+}
+/** Return the horizontal position of the Moon.
+ * @customfunction MOON_HORIZONTAL
+ * @param jd_ut1 UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param delta_t Delta T in seconds, finite.
+ * @param latitude Latitude in radians, finite and in [-pi/2, pi/2].
+ * @param longitude Longitude in radians, finite, east positive.
+ * @param height_m Height above the ellipsoid in metres, finite.
+ * @returns One row [azimuth, altitude] in radians. */
+export function moon_horizontal(
+  jd_ut1: number,
+  delta_t: number,
+  latitude: number,
+  longitude: number,
+  height_m: number,
+): number[][] {
+  return call(() =>
+    row(
+      f64().moon_horizontal(jd_ut1, delta_t, latitude, longitude, height_m),
+      "azimuth",
+      "altitude",
+    ),
+  );
+}
+/** Return the Moon rise, transit and set of a day.
+ * @customfunction MOON_RISE_SET
+ * @param jd_ut1_start UT1 Julian day of the start of the day, finite.
+ * @param delta_t Delta T in seconds, finite.
+ * @param latitude Latitude in radians, finite and in [-pi/2, pi/2].
+ * @param longitude Longitude in radians, finite, east positive.
+ * @returns One row [rise, transit, set, has_rise, has_transit, has_set]; times are UT1 Julian days, NaN when absent; flags 1 or 0. */
+export function moon_rise_set(
+  jd_ut1_start: number,
+  delta_t: number,
+  latitude: number,
+  longitude: number,
+): number[][] {
+  return call(() =>
+    row(f64().moon_rise_set(jd_ut1_start, delta_t, latitude, longitude), ...EVENT_KEYS),
+  );
+}
+/** Return the geocentric position of the Sun.
+ * @customfunction SUN_POSITION
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [true_longitude, apparent_longitude, distance, right_ascension, declination]; angles in radians, distance in km. */
+export function sun_position(jd_tt: number): number[][] {
+  return call(() =>
+    row(
+      f64().sun_position(jd_tt),
+      "true_longitude",
+      "apparent_longitude",
+      "distance",
+      "right_ascension",
+      "declination",
+    ),
+  );
+}
+/** Return the equation of time.
+ * @customfunction EQUATION_OF_TIME
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns Equation of time in radians. */
+export function equation_of_time(jd_tt: number): number {
+  return call(() => f64().equation_of_time(jd_tt));
+}
+/** Return the local hour angle of the Sun.
+ * @customfunction SUN_HOUR_ANGLE
+ * @param jd_ut1 UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param delta_t Delta T in seconds, finite.
+ * @param longitude Longitude in radians, finite, east positive.
+ * @returns Hour angle in radians. */
+export function sun_hour_angle(jd_ut1: number, delta_t: number, longitude: number): number {
+  return call(() => f64().sun_hour_angle(jd_ut1, delta_t, longitude));
+}
+/** Return the horizontal position of the Sun.
+ * @customfunction SUN_HORIZONTAL
+ * @param jd_ut1 UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param delta_t Delta T in seconds, finite.
+ * @param latitude Latitude in radians, finite and in [-pi/2, pi/2].
+ * @param longitude Longitude in radians, finite, east positive.
+ * @returns One row [azimuth, altitude] in radians. */
+export function sun_horizontal(
+  jd_ut1: number,
+  delta_t: number,
+  latitude: number,
+  longitude: number,
+): number[][] {
+  return call(() =>
+    row(f64().sun_horizontal(jd_ut1, delta_t, latitude, longitude), "azimuth", "altitude"),
+  );
+}
+/** Return the illumination of the Moon.
+ * @customfunction MOON_ILLUMINATION
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [elongation, phase_angle, illuminated_fraction]; angles in radians, fraction in [0, 1]. */
+export function moon_illumination(jd_tt: number): number[][] {
+  return call(() =>
+    row(f64().moon_illumination(jd_tt), "elongation", "phase_angle", "illuminated_fraction"),
+  );
+}
+/** Find the next quarter of the Moon.
+ * @customfunction NEXT_MOON_QUARTER
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [quarter, jd_tt]; quarter 0 new, 1 first, 2 full, 3 last; time is a TT Julian day. */
+export function next_moon_quarter(jd_tt: number): number[][] {
+  return call(() => row(f64().next_moon_quarter(jd_tt), "quarter", "jd_tt"));
+}
+/** Find the next apsis of the Moon.
+ * @customfunction NEXT_MOON_APSIS
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [perigee, jd_tt, distance]; perigee 1 or 0; time is a TT Julian day; distance in km. */
+export function next_moon_apsis(jd_tt: number): number[][] {
+  return call(() => row(f64().next_moon_apsis(jd_tt), "perigee", "jd_tt", "distance"));
+}
+/** Find the next node of the Moon.
+ * @customfunction NEXT_MOON_NODE
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [ascending, jd_tt]; ascending 1 or 0; time is a TT Julian day. */
+export function next_moon_node(jd_tt: number): number[][] {
+  return call(() => row(f64().next_moon_node(jd_tt), "ascending", "jd_tt"));
+}
+/** Return the radii of the Earth shadow at the Moon.
+ * @customfunction LUNAR_SHADOW_RADII
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [umbra, penumbra] in radians. */
+export function lunar_shadow_radii(jd_tt: number): number[][] {
+  return call(() => row(f64().lunar_shadow_radii(jd_tt), "umbra", "penumbra"));
+}
+/** Find the next lunar eclipse.
+ * @customfunction NEXT_LUNAR_ECLIPSE
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [kind, jd_tt, separation, umbral_magnitude, penumbral_magnitude]; time is a TT Julian day; separation in radians. */
+export function next_lunar_eclipse(jd_tt: number): number[][] {
+  return call(() =>
+    row(
+      f64().next_lunar_eclipse(jd_tt),
+      "kind",
+      "jd_tt",
+      "separation",
+      "umbral_magnitude",
+      "penumbral_magnitude",
+    ),
+  );
+}
+/** Find the next solar eclipse.
+ * @customfunction NEXT_SOLAR_ECLIPSE
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row [kind, jd_tt, axis_distance]; time is a TT Julian day. */
+export function next_solar_eclipse(jd_tt: number): number[][] {
+  return call(() => row(f64().next_solar_eclipse(jd_tt), "kind", "jd_tt", "axis_distance"));
+}
+/** Return the Sun rise, transit and set of a day.
+ * @customfunction SUN_RISE_SET
+ * @param jd_ut1_start UT1 Julian day of the start of the day, finite.
+ * @param delta_t Delta T in seconds, finite.
+ * @param latitude Latitude in radians, finite and in [-pi/2, pi/2].
+ * @param longitude Longitude in radians, finite, east positive.
+ * @returns One row [rise, transit, set, has_rise, has_transit, has_set]; times are UT1 Julian days, NaN when absent; flags 1 or 0. */
+export function sun_rise_set(
+  jd_ut1_start: number,
+  delta_t: number,
+  latitude: number,
+  longitude: number,
+): number[][] {
+  return call(() =>
+    row(f64().sun_rise_set(jd_ut1_start, delta_t, latitude, longitude), ...EVENT_KEYS),
+  );
+}
+/** Return the twilight times of a day.
+ * @customfunction TWILIGHT
+ * @param jd_ut1_start UT1 Julian day of the start of the day, finite.
+ * @param delta_t Delta T in seconds, finite.
+ * @param latitude Latitude in radians, finite and in [-pi/2, pi/2].
+ * @param longitude Longitude in radians, finite, east positive.
+ * @param kind Twilight kind: 0 civil, 1 nautical, 2 astronomical.
+ * @returns One row [rise, transit, set, has_rise, has_transit, has_set]; times are UT1 Julian days, NaN when absent; flags 1 or 0. */
+export function twilight(
+  jd_ut1_start: number,
+  delta_t: number,
+  latitude: number,
+  longitude: number,
+  kind: number,
+): number[][] {
+  return call(() =>
+    row(f64().twilight(jd_ut1_start, delta_t, latitude, longitude, kind), ...EVENT_KEYS),
+  );
+}
+/** Find the next time the Sun reaches an ecliptic longitude.
+ * @customfunction NEXT_SOLAR_LONGITUDE
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param longitude Ecliptic longitude in radians, finite.
+ * @returns TT Julian day, in days. */
+export function next_solar_longitude(jd_tt: number, longitude: number): number {
+  return call(() => f64().next_solar_longitude(jd_tt, longitude));
+}
+/** Return the time of an equinox or solstice.
+ * @customfunction EQUINOX_SOLSTICE
+ * @param year Astronomical year, a whole number in [-9999, 9999].
+ * @param k Event number: 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice.
+ * @returns TT Julian day, in days. */
+export function equinox_solstice(year: number, k: number): number {
+  return call(() => f64().equinox_solstice(year, k));
+}
