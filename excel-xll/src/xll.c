@@ -55,9 +55,7 @@ static int register_row(const char *const *row, const XLOPER12 *dll) {
     pointers[i] = &opers[i];
   }
   opers[0] = *dll;
-  for (size_t i = 0; i < 6U; i++) {
-    ok = ok && set_text(&opers[slots[i]], buffers[i], texts[i]);
-  }
+  for (size_t i = 0; i < 6U; i++) { ok = ok && set_text(&opers[slots[i]], buffers[i], texts[i]); }
   set_kind(&opers[5], xltypeNum);
   opers[5].val.num = 1.0; /* macro type 1: a function */
   set_kind(&result, xltypeNil);
@@ -87,10 +85,7 @@ XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
                                         (action->xltype == xltypeInt && action->val.w == 1));
   set_kind(&info, xltypeErr);
   info.val.err = xlerrValue;
-  if (wanted) {
-    info.val.str = title;
-    info.xltype = xltypeStr;
-  }
+  if (wanted) { info.val.str = title; info.xltype = xltypeStr; }
   return &info;
 }
 /* The result of a UDF: one value per thread, no xlbitDLLFree. */
