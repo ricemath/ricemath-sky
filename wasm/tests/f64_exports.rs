@@ -18,14 +18,13 @@ fn detail() -> RmSkyErrorDetail {
     }
 }
 fn number(name: &str) -> u32 {
-    u32::try_from(
-        FUNCTION_NAMES
-            .iter()
-            .position(|n| n.to_str() == Ok(name))
-            .unwrap(),
-    )
-    .unwrap()
+    FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_str() == Ok(name))
+        .and_then(|n| u32::try_from(n).ok())
+        .unwrap_or(u32::MAX)
 }
+
 fn text(chars: &[c_char]) -> String {
     chars
         .iter()
@@ -82,7 +81,7 @@ fn all_numeric_functions_have_compatible_rust_exports() {
         let mut out = vec![123.0];
         let mut d = detail();
         assert_eq!(call(number(name), &[], &mut out, &mut d), 100);
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
         assert_eq!(text(&d.reason), "wrong argument count");
     }
 }
@@ -184,7 +183,7 @@ fn check_error(name: &str, args: &[f64], error: &ricemath_sky::Error, inputs: &[
     let mut d = detail();
     let mut out = vec![123.0];
     assert_eq!(call(number(name), args, &mut out, &mut d), expected.code);
-    assert!(out.is_empty());
+    assert_eq!(out.len(), 0);
     assert_eq!(d, expected);
 }
 
@@ -250,7 +249,7 @@ fn added_integer_arguments_reject_lossy_conversions() {
                     100,
                     "{name}: {a:?}"
                 );
-                assert!(out.is_empty());
+                assert_eq!(out.len(), 0);
                 assert_eq!(text(&d.reason), "invalid integer argument");
             }
         }
