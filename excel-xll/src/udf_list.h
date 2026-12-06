@@ -1,5 +1,4 @@
-/* The UDF rows: X(c function, id, shape, output type, argument names, help).
- * Shapes: S1 = one double, S3 = three doubles. Excel name SKY.<id>, procedure xll_<c function>.
+/* UDF rows: X(c function, id, shape, output type, argument names, help). S1: one double, S3: three.
  * Included more than once with a different X. */
 #ifndef XLL_SHAPES
 #define XLL_SHAPES
