@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SkyError } from '../js/sky.js';
+import { checkF64Fixtures } from './f64-fixtures.mjs';
 
 // Independent contract: name, arguments, result keys, original member (if any).
 const jd = 2451545, dt = 63.8;
@@ -61,6 +62,7 @@ const contract = [
 const camel = key => key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
 export async function checkF64(sky) {
+  const start = performance.now();
   // Given an initialized wrapper, inspection exposes exactly the approved surface.
   assert.equal(contract.length, 49);
   assert.deepEqual(Object.keys(sky.f64).sort(), contract.map(([name]) => name).sort());
@@ -79,7 +81,10 @@ export async function checkF64(sky) {
     for (const bad of [[], [...args, 0]]) {
       assert.throws(() => sky.f64[name](...bad), e => e instanceof SkyError && e.code === 100, name);
     }
-    assert.throws(() => sky.f64[name]('bad', ...args.slice(1)), TypeError, name);
+    for (let i = 0; i < args.length; i++) {
+      const bad = args.map((value, index) => index === i ? 'bad' : value);
+      assert.throws(() => sky.f64[name](...bad), TypeError, `${name}: argument ${i}`);
+    }
   }
   // Given absent polar events, numeric results keep NaN and zero flags; legacy keeps null.
   const polarArgs = [sky.julianDay(2024, 6, 21), dt, Math.PI / 2, 0];
@@ -104,6 +109,9 @@ export async function checkF64(sky) {
   const cause = new Error('callback failed');
   assert.throws(() => sky.riseTransitSet(jd, dt, 0.5, 0.7, () => { throw cause; }),
     e => e instanceof SkyError && e.cause === cause);
+
+  // Given generated fixtures, numeric calls retain oracle tolerances and documented errors.
+  await checkF64Fixtures(sky, contract);
 
   // Given TypeScript consumers, every exact signature and result shape must type-check.
   const lines = [
@@ -140,5 +148,7 @@ export async function checkF64(sky) {
   const consumer = new URL('f64-consumer.ts', dir);
   await writeFile(consumer, lines.join('\n') + '\n');
   execFileSync('tsc', ['--strict', '--noEmit', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', fileURLToPath(consumer)], { stdio: 'inherit', timeout: 30000 });
-  console.log('f64 wrapper: 49 runtime/declaration contracts, 27 legacy members, error and polar checks pass');
+  const elapsed = performance.now() - start;
+  assert.ok(elapsed < 60000, 'numeric contract acceptance test must finish under one minute');
+  console.log(`f64 wrapper: 49 runtime/declaration contracts, 27 legacy members, error and polar checks pass (${Math.round(elapsed)} ms)`);
 }
