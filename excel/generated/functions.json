@@ -1,0 +1,1227 @@
+{
+  "functions": [
+    {
+      "id": "MEAN_OBLIQUITY",
+      "name": "MEAN_OBLIQUITY",
+      "description": "Return the mean obliquity of the ecliptic.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NUTATION",
+      "name": "NUTATION",
+      "description": "Return the nutation in longitude and obliquity.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ECLIPTIC_TO_EQUATORIAL",
+      "name": "ECLIPTIC_TO_EQUATORIAL",
+      "description": "Rotate an ecliptic direction into equatorial coordinates.",
+      "parameters": [
+        {
+          "name": "longitude",
+          "description": "Ecliptic longitude in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Ecliptic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "obliquity",
+          "description": "Obliquity in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATORIAL_TO_ECLIPTIC",
+      "name": "EQUATORIAL_TO_ECLIPTIC",
+      "description": "Rotate an equatorial direction into ecliptic coordinates.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "obliquity",
+          "description": "Obliquity in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATORIAL_TO_HORIZONTAL",
+      "name": "EQUATORIAL_TO_HORIZONTAL",
+      "description": "Rotate an hour angle and declination into azimuth and altitude.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HORIZONTAL_TO_EQUATORIAL",
+      "name": "HORIZONTAL_TO_EQUATORIAL",
+      "description": "Rotate azimuth and altitude into an hour angle and declination.",
+      "parameters": [
+        {
+          "name": "azimuth",
+          "description": "Azimuth in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLACTIC_ANGLE",
+      "name": "PARALLACTIC_ANGLE",
+      "description": "Return the parallactic angle of a direction.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GREENWICH_MEAN_SIDEREAL_TIME",
+      "name": "GREENWICH_MEAN_SIDEREAL_TIME",
+      "description": "Return the Greenwich mean sidereal time.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GREENWICH_APPARENT_SIDEREAL_TIME",
+      "name": "GREENWICH_APPARENT_SIDEREAL_TIME",
+      "description": "Return the Greenwich apparent sidereal time.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANGULAR_SEPARATION",
+      "name": "ANGULAR_SEPARATION",
+      "description": "Return the angle between two equatorial directions.",
+      "parameters": [
+        {
+          "name": "ra1",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dec1",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra2",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dec2",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRECESS_EQUATORIAL",
+      "name": "PRECESS_EQUATORIAL",
+      "description": "Precess an equatorial direction between two TT dates.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_from",
+          "description": "Start TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_to",
+          "description": "End TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATORIAL_TO_GALACTIC",
+      "name": "EQUATORIAL_TO_GALACTIC",
+      "description": "Rotate an equatorial direction into galactic coordinates.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GALACTIC_TO_EQUATORIAL",
+      "name": "GALACTIC_TO_EQUATORIAL",
+      "description": "Rotate a galactic direction into equatorial coordinates.",
+      "parameters": [
+        {
+          "name": "longitude",
+          "description": "Galactic longitude in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Galactic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHASE_ANGLE",
+      "name": "PHASE_ANGLE",
+      "description": "Return the Sun-Moon-Earth phase angle.",
+      "parameters": [
+        {
+          "name": "elongation",
+          "description": "Elongation of the Moon from the Sun in radians, finite and in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sun_distance_km",
+          "description": "Distance of the Sun in km, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_distance_km",
+          "description": "Distance of the Moon in km, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ILLUMINATED_FRACTION",
+      "name": "ILLUMINATED_FRACTION",
+      "description": "Return the lit fraction of the disc.",
+      "parameters": [
+        {
+          "name": "phase_angle",
+          "description": "Phase angle in radians, finite and in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BRIGHT_LIMB_ANGLE",
+      "name": "BRIGHT_LIMB_ANGLE",
+      "description": "Return the position angle of the Moon's bright limb.",
+      "parameters": [
+        {
+          "name": "sun_right_ascension",
+          "description": "Right ascension of the Sun in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sun_declination",
+          "description": "Declination of the Sun in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_right_ascension",
+          "description": "Right ascension of the Moon in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_declination",
+          "description": "Declination of the Moon in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEOCENTRIC_OBSERVER",
+      "name": "GEOCENTRIC_OBSERVER",
+      "description": "Return the geocentric observer terms for a latitude and height.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TOPOCENTRIC_EQUATORIAL",
+      "name": "TOPOCENTRIC_EQUATORIAL",
+      "description": "Correct an equatorial direction for parallax.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_km",
+          "description": "Distance of the body in km, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "local_sidereal_time",
+          "description": "Local sidereal time in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_APPARENT",
+      "name": "REFRACTION_FROM_APPARENT",
+      "description": "Return the refraction from an apparent altitude.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_hpa",
+          "description": "Pressure in hPa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature_c",
+          "description": "Temperature in degrees Celsius, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_TRUE",
+      "name": "REFRACTION_FROM_TRUE",
+      "description": "Return the refraction from a true altitude.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_hpa",
+          "description": "Pressure in hPa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature_c",
+          "description": "Temperature in degrees Celsius, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JULIAN_DAY",
+      "name": "JULIAN_DAY",
+      "description": "Convert a proleptic Gregorian date to a Julian day.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Astronomical year, a whole number in [-9999, 9999].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "month",
+          "description": "Month, a whole number in [1, 12].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "day",
+          "description": "Day of the month, with fraction, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CALENDAR_DATE",
+      "name": "CALENDAR_DATE",
+      "description": "Convert a Julian day to a Gregorian date.",
+      "parameters": [
+        {
+          "name": "jd",
+          "description": "Julian day, finite and in the calendar range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DELTA_T",
+      "name": "DELTA_T",
+      "description": "Estimate Delta T for a decimal year.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Decimal year, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TT_FROM_UT1",
+      "name": "TT_FROM_UT1",
+      "description": "Change a UT1 Julian day to TT.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UT1_FROM_TT",
+      "name": "UT1_FROM_TT",
+      "description": "Change a TT Julian day to UT1.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DAY_OF_WEEK",
+      "name": "DAY_OF_WEEK",
+      "description": "Return the weekday of a Julian day.",
+      "parameters": [
+        {
+          "name": "jd",
+          "description": "Julian day, finite and in the calendar range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DAY_OF_YEAR",
+      "name": "DAY_OF_YEAR",
+      "description": "Return the ordinal day of a Gregorian date.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Astronomical year, a whole number in [-9999, 9999].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "month",
+          "description": "Month, a whole number in [1, 12].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "day",
+          "description": "Day of the month, a whole number in [1, 31].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GREGORIAN_EASTER",
+      "name": "GREGORIAN_EASTER",
+      "description": "Return the Gregorian Easter date.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Astronomical year, a whole number in [-9999, 9999].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JD_FROM_UNIX",
+      "name": "JD_FROM_UNIX",
+      "description": "Convert Unix time to a Julian day.",
+      "parameters": [
+        {
+          "name": "seconds",
+          "description": "Unix time in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIX_FROM_JD",
+      "name": "UNIX_FROM_JD",
+      "description": "Convert a Julian day to Unix time.",
+      "parameters": [
+        {
+          "name": "jd",
+          "description": "Julian day, finite and in the calendar range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOON_POSITION",
+      "name": "MOON_POSITION",
+      "description": "Return the geocentric position of the Moon.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_TOPOCENTRIC",
+      "name": "MOON_TOPOCENTRIC",
+      "description": "Return the topocentric equatorial position of the Moon.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_HORIZONTAL",
+      "name": "MOON_HORIZONTAL",
+      "description": "Return the horizontal position of the Moon.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_RISE_SET",
+      "name": "MOON_RISE_SET",
+      "description": "Return the Moon rise, transit and set of a day.",
+      "parameters": [
+        {
+          "name": "jd_ut1_start",
+          "description": "UT1 Julian day of the start of the day, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUN_POSITION",
+      "name": "SUN_POSITION",
+      "description": "Return the geocentric position of the Sun.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATION_OF_TIME",
+      "name": "EQUATION_OF_TIME",
+      "description": "Return the equation of time.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUN_HOUR_ANGLE",
+      "name": "SUN_HOUR_ANGLE",
+      "description": "Return the local hour angle of the Sun.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUN_HORIZONTAL",
+      "name": "SUN_HORIZONTAL",
+      "description": "Return the horizontal position of the Sun.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_ILLUMINATION",
+      "name": "MOON_ILLUMINATION",
+      "description": "Return the illumination of the Moon.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_MOON_QUARTER",
+      "name": "NEXT_MOON_QUARTER",
+      "description": "Find the next quarter of the Moon.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_MOON_APSIS",
+      "name": "NEXT_MOON_APSIS",
+      "description": "Find the next apsis of the Moon.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_MOON_NODE",
+      "name": "NEXT_MOON_NODE",
+      "description": "Find the next node of the Moon.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LUNAR_SHADOW_RADII",
+      "name": "LUNAR_SHADOW_RADII",
+      "description": "Return the radii of the Earth shadow at the Moon.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_LUNAR_ECLIPSE",
+      "name": "NEXT_LUNAR_ECLIPSE",
+      "description": "Find the next lunar eclipse.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_SOLAR_ECLIPSE",
+      "name": "NEXT_SOLAR_ECLIPSE",
+      "description": "Find the next solar eclipse.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUN_RISE_SET",
+      "name": "SUN_RISE_SET",
+      "description": "Return the Sun rise, transit and set of a day.",
+      "parameters": [
+        {
+          "name": "jd_ut1_start",
+          "description": "UT1 Julian day of the start of the day, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWILIGHT",
+      "name": "TWILIGHT",
+      "description": "Return the twilight times of a day.",
+      "parameters": [
+        {
+          "name": "jd_ut1_start",
+          "description": "UT1 Julian day of the start of the day, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kind",
+          "description": "Twilight kind: 0 civil, 1 nautical, 2 astronomical.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_SOLAR_LONGITUDE",
+      "name": "NEXT_SOLAR_LONGITUDE",
+      "description": "Find the next time the Sun reaches an ecliptic longitude.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Ecliptic longitude in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUINOX_SOLSTICE",
+      "name": "EQUINOX_SOLSTICE",
+      "description": "Return the time of an equinox or solstice.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Astronomical year, a whole number in [-9999, 9999].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Event number: 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
