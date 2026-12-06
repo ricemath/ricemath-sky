@@ -104,7 +104,8 @@ def wrapper(binding: Binding) -> str:
              "% [out, err]: C errors return [] and detail; err is [] on success.\n"
              "% Errors: ricemath:sky:<C kind name>, with Rust Display text.\n" + COPYRIGHT)
     if not binding.callback:
-        return head + f"[varargout{{1:nargout}}] = ricemath_sky_call('{binding.name}', {args});\nend\n"
+        return (head + f"[varargout{{1:nargout}}] = "
+                f"ricemath_sky_call('{binding.name}', {args});\nend\n")
     return (head + "if ~isa(body, 'function_handle')\n"
             "    error('ricemath:sky:invalid_input', 'body: expected a function handle');\n"
             "end\n[guarded, state] = ricemath_sky_guard(body);\ntry\n"

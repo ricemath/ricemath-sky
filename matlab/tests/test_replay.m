@@ -20,10 +20,10 @@ function test_replay(errors_only)
     differences = {};
     count = 0;
     for stream = 1:numel(streams)
-        lines = strsplit(strtrim(streams{stream}), '\n');
+        lines = ostrsplit(strtrim(streams{stream}), '\n');
         assert(strcmp(lines{end}, sprintf('END %d', numel(lines) - 1)), 'END count differs');
         for index = 1:numel(lines) - 1
-            fields = strsplit(lines{index}, '\t', 'collapsedelimiters', false);
+            fields = ostrsplit(lines{index}, '\t');
             assert(strcmp(fields{1}, 'R') && numel(fields) >= 7, 'Invalid native R line');
             code = str2double(fields{5});
             kind = mod(code, 256);
@@ -129,7 +129,7 @@ function values = hex_values(text)
         values = [];
         return
     end
-    values = hex2num(char(strsplit(text, ','))).';
+    values = hex2num(char(ostrsplit(text, ','))).';
 end
 
 %!test
