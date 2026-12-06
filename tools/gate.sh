@@ -347,9 +347,9 @@ xll_skip_reason() {
   if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "$XLL_CC is missing"; return 0; fi
   rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || echo "Rust target $XLL_TARGET is not installed"
 }
-xll_skip() { local tag=SKIPPED; echo "XLL step $tag: $1"; }
+xll_skip() { echo "SKIPPED: XLL: $1"; }
 XLL_SKIP=$(xll_skip_reason)
-XLL_WARN="-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
+XLL_WARN="-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
 XLL_FLAGS="-std=c11 -O2 -static-libgcc $XLL_WARN -Werror -Icapi/include -Iexcel-xll/src"
 XLL_LIB="$PWD/target/$XLL_TARGET/release/libricemath_sky_capi.a"
 step "XLL: capi static library (windows-gnu)"

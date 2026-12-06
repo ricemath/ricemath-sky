@@ -88,7 +88,7 @@ typedef struct {
   }                                                              \
   static XLOPER12 *invoke_##c(FARPROC entry, const double *args) {   \
     HPROTO_##shape;                                               \
-    memcpy(&udf, &entry, sizeof udf);                              \
+    memcpy((void *)&udf, (const void *)&entry, sizeof udf);                              \
     return HINVOKE_##shape;                                       \
   }
 #include "udf_list.h"
