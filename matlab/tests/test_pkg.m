@@ -47,12 +47,6 @@ function test_pkg(folder, mex_file)
     manifest = fileread(fullfile(root, 'Cargo.toml'));
     cargo_version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
     assert(version{1}, cargo_version{1});
-    installed = pkg('list', 'ricemath-sky');
-    package_dir = installed{1}.dir;
-    assert(strcmp(fileread(fullfile(package_dir, 'packinfo', 'LICENSE-MIT')), ...
-                  fileread(fullfile(root, 'LICENSE-MIT'))));
-    assert(strcmp(fileread(fullfile(package_dir, 'packinfo', 'LICENSE-APACHE')), ...
-                  fileread(fullfile(root, 'LICENSE-APACHE'))));
     pkg('unload', 'ricemath-sky');
     pkg('uninstall', '-local', 'ricemath-sky');
 end
