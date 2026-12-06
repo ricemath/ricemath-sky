@@ -89,7 +89,7 @@ def wrapper(binding: Binding) -> str:
     output = {"delta_t": "seconds", "illuminated_fraction": "fraction",
               "julian_day": "Julian days", "tt_from_ut1": "TT Julian days",
               "ut1_from_tt": "UT1 Julian days"}.get(binding.name, "radians")
-    head = (f"function out = {binding.name}({shown})\n"
+    head = (f"function varargout = {binding.name}({shown})\n"
             f"% {binding.name.upper()} Call the C library's {binding.name} function.\n"
             f"% Usage: out = ricemath.sky.{binding.name}({shown})\n"
             f"% Inputs: {shown}.\n% Units: {units}.\n"
@@ -101,13 +101,14 @@ def wrapper(binding: Binding) -> str:
         head += ("% body: function handle; [right_ascension, declination, standard_altitude] =\n"
                  "% body(jd_tt), three real scalars; an error in body reaches the caller.\n")
     head += (f"% Output: {', '.join(binding.fields) or 'double in ' + output}.\n"
-             "% Errors: ricemath:sky:<C kind name>, with C field and reason.\n" + COPYRIGHT)
+             "% [out, err]: C errors return [] and detail; err is [] on success.\n"
+             "% Errors: ricemath:sky:<C kind name>, with Rust Display text.\n" + COPYRIGHT)
     if not binding.callback:
-        return head + f"out = ricemath_sky_call('{binding.name}', {args});\nend\n"
+        return head + f"[varargout{{1:nargout}}] = ricemath_sky_call('{binding.name}', {args});\nend\n"
     return (head + "if ~isa(body, 'function_handle')\n"
             "    error('ricemath:sky:invalid_input', 'body: expected a function handle');\n"
             "end\n[guarded, state] = ricemath_sky_guard(body);\ntry\n"
-            f"    out = ricemath_sky_call('{binding.name}', {args}, guarded);\n"
+            f"    [varargout{{1:nargout}}] = ricemath_sky_call('{binding.name}', {args}, guarded);\n"
             "catch caught\n    if isKey(state, 'error')\n        rethrow(state('error'));\n"
             "    end\n    rethrow(caught);\nend\nend\n")
 

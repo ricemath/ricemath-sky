@@ -1,4 +1,4 @@
-function out = ut1_from_tt(jd_tt, delta_t)
+function varargout = ut1_from_tt(jd_tt, delta_t)
 % UT1_FROM_TT Call the C library's ut1_from_tt function.
 % Usage: out = ricemath.sky.ut1_from_tt(jd_tt, delta_t)
 % Inputs: jd_tt, delta_t.
@@ -8,7 +8,8 @@ function out = ut1_from_tt(jd_tt, delta_t)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in UT1 Julian days.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('ut1_from_tt', jd_tt, delta_t);
+[varargout{1:nargout}] = ricemath_sky_call('ut1_from_tt', jd_tt, delta_t);
 end

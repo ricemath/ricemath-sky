@@ -1,4 +1,4 @@
-function out = moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m)
+function varargout = moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m)
 % MOON_TOPOCENTRIC Call the C library's moon_topocentric function.
 % Usage: out = ricemath.sky.moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m)
 % Inputs: jd_ut1, delta_t, latitude, longitude, height_m.
@@ -8,7 +8,8 @@ function out = moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: right_ascension, declination.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('moon_topocentric', jd_ut1, delta_t, latitude, longitude, height_m);
+[varargout{1:nargout}] = ricemath_sky_call('moon_topocentric', jd_ut1, delta_t, latitude, longitude, height_m);
 end

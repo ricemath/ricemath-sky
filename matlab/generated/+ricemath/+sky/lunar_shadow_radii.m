@@ -1,4 +1,4 @@
-function out = lunar_shadow_radii(jd_tt)
+function varargout = lunar_shadow_radii(jd_tt)
 % LUNAR_SHADOW_RADII Call the C library's lunar_shadow_radii function.
 % Usage: out = ricemath.sky.lunar_shadow_radii(jd_tt)
 % Inputs: jd_tt.
@@ -8,7 +8,8 @@ function out = lunar_shadow_radii(jd_tt)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: umbra, penumbra.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('lunar_shadow_radii', jd_tt);
+[varargout{1:nargout}] = ricemath_sky_call('lunar_shadow_radii', jd_tt);
 end

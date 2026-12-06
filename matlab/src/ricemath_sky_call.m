@@ -1,4 +1,4 @@
-function out = ricemath_sky_call(name, varargin)
+function varargout = ricemath_sky_call(name, varargin)
     % RICEMATH_SKY_CALL Convert real numeric inputs to double and broadcast shapes.
     % Copyright (c) 2026 Kevin J. Rice
     shape = 0;
@@ -22,5 +22,5 @@ function out = ricemath_sky_call(name, varargin)
             varargin{index} = bsxfun(@times, varargin{index}, ones(size(shape)));
         end
     end
-    out = ricemath_sky_mex(name, varargin{:});
+    [varargout{1:nargout}] = ricemath_sky_mex(name, varargin{:});
 end
