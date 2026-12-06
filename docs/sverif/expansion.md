@@ -95,6 +95,10 @@ Source-heavy estimates are provisional: research is a separate medium row before
 implementation is planned. New sources must first pass AGENTS' provenance rule.
 No physical accuracy improvement follows from merely composing existing functions.
 
+The session also mandates a worker-notes record under docs/worker-notes/.
+That record is the sole exception to the docs/sverif/-only diff criterion;
+no implementation, fixture or tool changes are part of this row.
+
 ## Ranked candidates and decisions before starting
 
 1. **C1 local_apparent_sidereal_time** — [draft](proposed/local_apparent_sidereal_time.yaml); approve a new module/integration scope and the inherited pole-independent angle bound.
