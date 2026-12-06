@@ -1,5 +1,5 @@
 /* Console harness for the XLL: a stand-in host (MdCallBack12), registration and UDF checks.
- * Usage: harness.exe <xll> [more arguments unused in part 1] */
+ * Usage: harness.exe <xll> <results> <fixtures> */
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -74,16 +74,58 @@ typedef struct {
   XLOPER12 *(*invoke)(FARPROC entry, const double *args);
 } Row;
 #define HCALL_S1(c) rm_sky_##c(args[0], &value, NULL)
+#define HCALL_S2(c) rm_sky_##c(args[0], args[1], &value, NULL)
+#define HCALL_S4(c) rm_sky_##c(args[0], args[1], args[2], args[3], &value, NULL)
+#define HCALL_S6(c) rm_sky_##c(args[0], args[1], args[2], args[3], args[4], args[5], &value, NULL)
+#define HCALL_J3(c) rm_sky_##c((int32_t)args[0], (uint32_t)args[1], args[2], &value, NULL)
+#define HCALL_T5(c) rm_sky_##c(args[0], args[1], args[2], args[3], (int32_t)args[4], &value, NULL)
 #define HCALL_S3(c) rm_sky_##c(args[0], args[1], args[2], &value, NULL)
 #define HPROTO_S1 XLOPER12 *(*udf)(double)
+#define HPROTO_S2 XLOPER12 *(*udf)(double, double)
+#define HPROTO_S4 XLOPER12 *(*udf)(double, double, double, double)
+#define HPROTO_S6 XLOPER12 *(*udf)(double, double, double, double, double, double)
+#define HPROTO_J3 HPROTO_S3
+#define HPROTO_T5 XLOPER12 *(*udf)(double, double, double, double, double)
 #define HPROTO_S3 XLOPER12 *(*udf)(double, double, double)
 #define HINVOKE_S1 udf(args[0])
+#define HINVOKE_S2 udf(args[0], args[1])
+#define HINVOKE_S4 udf(args[0], args[1], args[2], args[3])
+#define HINVOKE_S6 udf(args[0], args[1], args[2], args[3], args[4], args[5])
+#define HINVOKE_J3 HINVOKE_S3
+#define HINVOKE_T5 udf(args[0], args[1], args[2], args[3], args[4])
 #define HINVOKE_S3 udf(args[0], args[1], args[2])
+#define HCOUNT_double 1U
+#define HCOUNT_rm_sky_equatorial 2U
+#define HCOUNT_rm_sky_horizontal 2U
+#define HCOUNT_rm_sky_nutation_values 2U
+#define HCOUNT_rm_sky_ecliptic 2U
+#define HCOUNT_rm_sky_galactic 2U
+#define HCOUNT_rm_sky_hour_angle_declination 2U
+#define HCOUNT_rm_sky_observer_position 2U
+#define HCOUNT_rm_sky_calendar_date_values 3U
+#define HCOUNT_rm_sky_moon_quarter 2U
+#define HCOUNT_rm_sky_day_events 6U
+#define HCOUNT_rm_sky_sun_position_values 5U
+#define HCOUNT_rm_sky_moon_position_values 7U
+#define HCOUNT_rm_sky_moon_illumination_values 3U
+static void reference_fields(const void *value, double *out, size_t size, const char *type) {
+  if (strcmp(type, "rm_sky_calendar_date_values") == 0) {
+    const rm_sky_calendar_date_values *v = value;
+    out[0] = v->year; out[1] = v->month; out[2] = v->day;
+  } else if (strcmp(type, "rm_sky_moon_quarter") == 0) {
+    const rm_sky_moon_quarter *v = value;
+    out[0] = v->quarter; out[1] = v->jd_tt;
+  } else if (strcmp(type, "rm_sky_day_events") == 0) {
+    const rm_sky_day_events *v = value;
+    out[0] = v->rise; out[1] = v->transit; out[2] = v->set;
+    out[3] = v->has_rise; out[4] = v->has_transit; out[5] = v->has_set;
+  } else { memcpy(out, value, size); }
+}
 #define X(c, id, shape, type, arg_names, help)                    \
   static int32_t reference_##c(const double *args, double *out) { \
     type value = {0};                                             \
     const int32_t code = HCALL_##shape(c);                        \
-    memcpy(out, &value, sizeof value);                            \
+    reference_fields(&value, out, sizeof value, #type);                            \
     return code;                                                  \
   }                                                              \
   static XLOPER12 *invoke_##c(FARPROC entry, const double *args) {   \
@@ -94,7 +136,7 @@ typedef struct {
 #undef X
 static const Row rows[] = {
 #define X(c, id, shape, type, arg_names, help) \
-  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, (sizeof(type) > sizeof(double)) ? 2U : 1U, reference_##c, invoke_##c},
+  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, HCOUNT_##type, reference_##c, invoke_##c},
 #include "udf_list.h"
 #undef X
 };
@@ -117,17 +159,30 @@ static void check_registration(void) {
   check(registered_count == ROW_COUNT, "no other registration", "");
 }
 static void check_row(const Row *row, FARPROC entry) {
-  const double good[3] = {2451545.0, 0.4, 0.4};
-  const double bad[3] = {NAN, 0.5, 0.5};
-  double reference[2] = {0.0, 0.0};
+  double good[7] = {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.0};
+  if (strstr(row->types, "QB$") != NULL) { good[0] = 2451545.0; }
+  if (strcmp(row->proc, "xll_illuminated_fraction") == 0) { good[0] = 0.4; }
+  if (strcmp(row->proc, "xll_delta_t") == 0) { good[0] = 2024.0; }
+  if (strstr(row->proc, "sidereal_time") != NULL || strstr(row->proc, "_from_ut1") != NULL ||
+      strstr(row->proc, "ut1_from_tt") != NULL || strstr(row->proc, "rise_set") != NULL ||
+      strcmp(row->proc, "xll_twilight") == 0) { good[0] = 2451545.0; good[1] = 64.0; }
+  if (strcmp(row->proc, "xll_greenwich_apparent_sidereal_time") == 0) { good[1] = 2451545.0; }
+  if (strcmp(row->proc, "xll_precess_equatorial") == 0) { good[2] = 2451545.0; good[3] = 2452000.0; }
+  if (strcmp(row->proc, "xll_phase_angle") == 0) { good[1] = 149597870.7; good[2] = 384400.0; }
+  if (strcmp(row->proc, "xll_topocentric_equatorial") == 0) { good[2] = 384400.0; }
+  if (strcmp(row->proc, "xll_julian_day") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
+  if (strcmp(row->proc, "xll_twilight") == 0) { good[4] = 0.0; }
+  double bad[7]; memcpy(bad, good, sizeof bad);
+  bad[0] = strcmp(row->proc, "xll_julian_day") == 0 ? 10000.0 : NAN;
+  double reference[7] = {0};
   const XLOPER12 *result = row->invoke(entry, good);
   check(row->reference(good, reference) == 0, "C function code 0", row->proc);
   check(result->xltype == ((row->nout == 1U) ? xltypeNum : xltypeMulti), "result shape", row->proc);
   const int scalar = row->nout == 1U && result->xltype == xltypeNum;
-  const int multi = row->nout == 2U && result->xltype == xltypeMulti && result->val.array.rows == 1 &&
-                    result->val.array.columns == 2 && result->val.array.lparray != NULL;
+  const int multi = row->nout > 1U && result->xltype == xltypeMulti && result->val.array.rows == 1 &&
+                    result->val.array.columns == (int32_t)row->nout && result->val.array.lparray != NULL;
   check(scalar || multi, "one scalar or one row of numeric cells", row->proc);
-  for (size_t i = 0; i < row->nout && i < 2U && (scalar || multi); i++) {
+  for (size_t i = 0; i < row->nout && i < 7U && (scalar || multi); i++) {
     const double got = (row->nout == 1U) ? result->val.num : result->val.array.lparray[i].val.num;
     uint64_t got_bits = 0;
     uint64_t want_bits = 0;
