@@ -345,13 +345,8 @@ XLL_START=$SECONDS
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 xll_skip_reason() {
-  local installed
   if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "$XLL_CC is missing"; return 0; fi
-  installed=$(rustup target list --installed 2>/dev/null || true)
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$XLL_TARGET"$'\n'*) ;;
-    *) echo "Rust target $XLL_TARGET is not installed" ;;
-  esac
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || echo "Rust target $XLL_TARGET is not installed"
 }
 XLL_SKIP=$(xll_skip_reason)
 XLL_WARN="-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
@@ -374,16 +369,10 @@ fi
 step "XLL: clang-tidy and cppcheck"
 if [ -n "$XLL_SKIP" ]; then echo "SKIPPED: $XLL_SKIP"; else
   XLL_MINGW_INC="$(dirname "$(dirname "$(command -v "$XLL_CC")")")/x86_64-w64-mingw32/include"
-  if command -v clang-tidy >/dev/null 2>&1 && [ -d "$XLL_MINGW_INC" ]; then
+  if ! command -v clang-tidy >/dev/null 2>&1 || [ ! -d "$XLL_MINGW_INC" ]; then echo "SKIPPED: clang-tidy or the mingw include folder is missing"; else
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
-  else
-    echo "SKIPPED: clang-tidy or the mingw include folder is missing"
   fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  else
-    echo "SKIPPED: cppcheck is missing"
-  fi
+  if ! command -v cppcheck >/dev/null 2>&1; then echo "SKIPPED: cppcheck is missing"; else cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
 fi
 step "XLL: UDF harness under wine"
 if [ -n "$XLL_SKIP" ]; then echo "SKIPPED: $XLL_SKIP"
