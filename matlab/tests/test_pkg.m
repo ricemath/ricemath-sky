@@ -1,24 +1,30 @@
-function test_pkg()
+function test_pkg(folder, mex_file)
     % TEST_PKG Given an archive, install and call it without checkout paths.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    saved_path = path();
-    saved_dir = pwd();
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
-    folder = tempname();
-    mkdir(folder);
-    cleanup = onCleanup(@() restore(folder, saved_path, saved_dir, prefix, archprefix, list));
+    if nargin == 0
+        folder = tempname();
+        mkdir(folder);
+        cleanup = onCleanup(@() rmdir(folder, 's'));
+        mex_file = which('ricemath_sky_mex');
+        expression = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
+                             strrep(fullfile(root, 'matlab', 'tests'), , ''), ...
+                             strrep(folder, , ''), strrep(mex_file, , ''));
+        quote = char(39);
+        escaped = strrep(expression, quote, [quote char(34) quote char(34) quote]);
+        command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+                   quote escaped quote];
+        [status, output] = system(command);
+        assert(status == 0, output);
+        return
+    end
     addpath(fullfile(root, 'matlab', 'pkg'));
-    mex_file = which('ricemath_sky_mex');
     archive = build_pkg(fullfile(folder, 'build with spaces'), mex_file);
     assert(exist(archive, 'file'), 2);
     assert(strncmp(archive, folder, numel(folder)));
     pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
     cd(folder);
     clear ricemath_sky_mex
     pkg('load', 'ricemath-sky');
@@ -35,18 +41,6 @@ function test_pkg()
     pkg('uninstall', '-local', 'ricemath-sky');
 end
 
-function restore(folder, saved_path, saved_dir, prefix, archprefix, list)
-    % RESTORE Keep package metadata, paths and all temporary artifacts isolated.
-    % Copyright (c) 2026 Kevin J. Rice
-    cd(saved_dir);
-    clear ricemath_sky_mex
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
-    path(saved_path);
-    if exist(folder, 'dir')
-        rmdir(folder, 's');
-    end
-end
 
 %!test
 %! test_pkg();
