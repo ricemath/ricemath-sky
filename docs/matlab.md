@@ -2,13 +2,11 @@
 
 ## Status
 
-The `ricemath.sky` functions bind every numerical C export through one MEX gateway. The binding and Octave package are not published. Build locally; no File
-Exchange upload or package registry release is available.
+The unpublished `ricemath.sky` binding covers every numerical C export through one MEX gateway. Build the binding and Octave package locally.
 
 ## Build with Octave
 
-Use Octave 8 or later, `mkoctfile`, `tar`, a C compiler, Rust, and Python 3 for the package index generator. From the repository root on Linux, run the gate's
-build commands:
+Use Octave 8+, `mkoctfile`, `tar`, a C compiler, Rust, and Python 3 (index generation). From the repository root on Linux, run:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-sky-capi
