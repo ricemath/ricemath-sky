@@ -67,7 +67,7 @@ static int register_row(const char *const *row, const XLOPER12 *dll) {
 XLL_EXPORT int xlAutoOpen(void);
 XLL_EXPORT int xlAutoClose(void);
 XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
-int xlAutoOpen(void) {
+int xlAutoOpen(void) { /* registers every row of udf_list.h */
   XLOPER12 dll;
   XLOPER12 *dll_pointer = &dll;
   set_kind(&dll, xltypeNil);
