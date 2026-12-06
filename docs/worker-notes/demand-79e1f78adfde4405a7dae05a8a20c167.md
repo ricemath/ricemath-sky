@@ -5,3 +5,4 @@ I will run focused XLL checks followed by tools/gate.sh and record timing and li
 Added independent harness ABI assertions; the merged header fails both, as expected. Next fix the ABI and strengthen host/error checks.
 Corrected x64 layout and registration error handling; added typed UDF calls and safe result-shape checks. Focused cross-build and XLL gate checks are running.
 Cross-build passed. Tightened XLL lint configuration to the requested base checks plus misc; added the missing GCC analyzer flag. Running lint and Wine next.
+Lint caught explicit function-pointer copy casts in the typed harness calls; fixed them and reran the focused XLL steps with the full requested checks.
