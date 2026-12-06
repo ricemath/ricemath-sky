@@ -2,13 +2,13 @@
 
 ## Status
 
-The `ricemath.sky` functions bind every numerical C export through one MEX gateway. The binding and Octave package are
-not published. Build locally; no File Exchange upload or package registry release is available.
+The `ricemath.sky` functions bind every numerical C export through one MEX gateway. The binding and Octave package are not published. Build locally; no File
+Exchange upload or package registry release is available.
 
 ## Build with Octave
 
-Use Octave 8 or later, `mkoctfile`, `tar`, a C compiler, Rust, and Python 3 for the package index generator. From the
-repository root on Linux, run the gate's build commands:
+Use Octave 8 or later, `mkoctfile`, `tar`, a C compiler, Rust, and Python 3 for the package index generator. From the repository root on Linux, run the gate's
+build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-sky-capi
@@ -29,18 +29,15 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-sky');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-sky-<version>.tar.gz`.
-Use an output directory outside the checkout with an existing parent; staging is cleaned on success or error.
-The archive contains wrappers, helpers, the prebuilt MEX, gateway sources, DESCRIPTION, both licences,
-and an INDEX generated from `--list`; `COPYING` contains the MIT licence for Octave's package manager.
-Installation compiles nothing. Rebuild for each OS, architecture and compatible Octave ABI.
-Start a fresh Octave session so checkout paths cannot hide installed functions.
-Use `pkg unload ricemath-sky` to remove paths and `pkg uninstall -local ricemath-sky` to uninstall.
+`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-sky-<version>.tar.gz`. Use an output directory outside the checkout with an existing
+parent; staging is cleaned on success or error. The archive contains wrappers, helpers, the prebuilt MEX, gateway sources, DESCRIPTION, both licences, and an
+INDEX generated from `--list`; `COPYING` contains the MIT licence for Octave's package manager. Installation compiles nothing. Rebuild for each OS, architecture
+and compatible Octave ABI. Start a fresh Octave session so checkout paths cannot hide installed functions. Use `pkg unload ricemath-sky` to remove paths and
+`pkg uninstall -local ricemath-sky` to uninstall.
 
 ## Build with MATLAB
 
-Build the Rust static library above, then run this Linux MATLAB command from the repository root with a supported C
-compiler:
+Build the Rust static library above, then run this Linux MATLAB command from the repository root with a supported C compiler:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -50,19 +47,16 @@ addpath(fullfile(pwd(), 'matlab', 'src'), fullfile(pwd(), 'matlab', 'generated')
         fullfile(pwd(), 'target', 'matlab'));
 ```
 
-Adjust linker libraries and static library suffix for other platforms. The gate has no MATLAB licence and does not run
-this command. MATLAB `checkcode` and MATLAB execution remain owner steps (D54). The Octave `pkg` archive and `build_pkg`
-are for Octave; MATLAB uses the source paths and its own compiled MEX file.
+Adjust linker libraries and static library suffix for other platforms. The gate has no MATLAB licence and does not run this command. MATLAB `checkcode` and
+MATLAB execution remain owner steps (D54). The Octave `pkg` archive and `build_pkg` are for Octave; MATLAB uses the source paths and its own compiled MEX file.
 
 ## API
 
-Calls use `ricemath.sky`; arguments below are ordered inputs. The gateway manages C output and detail pointers.
-Full, real numeric and logical arrays convert to `double`; sparse, complex and nonnumeric inputs are rejected.
-Numeric arguments support scalar expansion and singleton dimension broadcasting, preserving the output shape.
-Scalar results and struct fields (including integer codes and flags) are doubles; `version` returns a character vector.
-Angles are radians, azimuth is north towards east, and longitude is positive east. TT and UT1 days are not UTC.
-Delta T is TT minus UT1 in seconds; height is metres, pressure hPa, temperature Celsius, Moon distance km, Sun distance au.
-See the [C API](c-api.md) for bounds and model limits. Table comma lists denote struct fields.
+Calls use `ricemath.sky`; arguments below are ordered inputs. The gateway manages C output and detail pointers. Full, real numeric and logical arrays convert to
+`double`; sparse, complex and nonnumeric inputs are rejected. Numeric arguments support scalar expansion and singleton dimension broadcasting, preserving the
+output shape. Scalar results and struct fields (including integer codes and flags) are doubles; `version` returns a character vector. Angles are radians,
+azimuth is north towards east, and longitude is positive east. TT and UT1 days are not UTC. Delta T is TT minus UT1 in seconds; height is metres, pressure hPa,
+temperature Celsius, Moon distance km, Sun distance au. See the [C API](c-api.md) for bounds and model limits. Table comma lists denote struct fields.
 
 | C export | MATLAB call | Arguments | Result / fields |
 |---|---|---|---|
@@ -118,17 +112,14 @@ See the [C API](c-api.md) for bounds and model limits. Table comma lists denote 
 | `rm_sky_ut1_from_tt` | `ricemath.sky.ut1_from_tt(jd_tt, delta_t)` | `jd_tt, delta_t` | `double in UT1 Julian days` |
 | `rm_sky_version` | `ricemath.sky.version()` | none | `character vector (version)` |
 
-Quarter codes are 0 new, 1 first quarter, 2 full, 3 last quarter; twilight `kind` is 0 civil, 1 nautical, 2
-astronomical. `equinox_solstice` uses `k` 0 March, 1 June, 2 September, 3 December. Apsis `perigee` and node `ascending`
-are 0/1 flags. Lunar eclipse `kind` is 0 penumbral, 1 partial, 2 total; solar eclipse `kind` is 0 partial, 1 annular, 2
-total. Eclipse `jd_tt` is TT, separation and shadow radii are radians, magnitudes are lunar diameters, and solar
-`axis_distance` is in Earth equatorial radii. Galactic and ecliptic conversions return angles; inverse horizontal
-conversion returns hour angle.
+Quarter codes are 0 new, 1 first quarter, 2 full, 3 last quarter; twilight `kind` is 0 civil, 1 nautical, 2 astronomical. `equinox_solstice` uses `k` 0 March, 1
+June, 2 September, 3 December. Apsis `perigee` and node `ascending` are 0/1 flags. Lunar eclipse `kind` is 0 penumbral, 1 partial, 2 total; solar eclipse `kind`
+is 0 partial, 1 annular, 2 total. Eclipse `jd_tt` is TT, separation and shadow radii are radians, magnitudes are lunar diameters, and solar `axis_distance` is
+in Earth equatorial radii. Galactic and ecliptic conversions return angles; inverse horizontal conversion returns hour angle.
 
-`rise_transit_set` takes a function handle `body` called with scalar TT days; it returns three real scalars via
-`[right_ascension, declination, standard_altitude] = body(jd_tt)`. For example, `body = @(jd_tt) deal(0.3, 0.1, -0.01)`
-describes a fixed body. Event fields `rise`, `transit`, `set` are UT1 days. Absent events have NaN times and zero
-`has_*` flags, and are successful results. Event searches use hourly samples; two crossings within one hour can be
+`rise_transit_set` takes a function handle `body` called with scalar TT days; it returns three real scalars via `[right_ascension, declination,
+standard_altitude] = body(jd_tt)`. For example, `body = @(jd_tt) deal(0.3, 0.1, -0.01)` describes a fixed body. Event fields `rise`, `transit`, `set` are UT1
+days. Absent events have NaN times and zero `has_*` flags, and are successful results. Event searches use hourly samples; two crossings within one hour can be
 missed.
 
 There are two output forms:
@@ -139,32 +130,28 @@ There are two output forms:
   a failed C call gives `out = []` and a scalar error struct. No partial
   array result is returned. Processing stops at the first failed element.
 
-The error fields are `status`, `kind_name`, `message`, `code`, `set`, `field` and `reason`; `code` equals `status`.
-Optional fields `expected`, `found`, `index` (uint64), `expected_value`, `found_value` (double) appear only when the C
-presence mask sets their bits. The current core sets none of those bits. C status encodes kind plus 256 times argument
-position plus one, as described in the [C error details](c-api.md#status-and-error-details).
+The error fields are `status`, `kind_name`, `message`, `code`, `set`, `field` and `reason`; `code` equals `status`. Optional fields `expected`, `found`, `index`
+(uint64), `expected_value`, `found_value` (double) appear only when the C presence mask sets their bits. The current core sets none of those bits. C status
+encodes kind plus 256 times argument position plus one, as described in the [C error details](c-api.md#status-and-error-details).
 
-Identifiers use the suffixes `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`, `unknown_error` (or
-`unknown` for an unknown kind). Binding validation errors, including incompatible shapes and invalid types, still throw
-`ricemath:sky:invalid_input` in either form. Callback exceptions throw their original identifier in the one-output form;
-in the two-output form the guarded callback's failure is returned through C error detail.
+Identifiers use the suffixes `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`, `unknown_error` (or `unknown` for an unknown kind). Binding
+validation errors, including incompatible shapes and invalid types, still throw `ricemath:sky:invalid_input` in either form. Callback exceptions throw their
+original identifier in the one-output form; in the two-output form the guarded callback's failure is returned through C error detail.
 
 ## Bits
 
-The binding preserves the Rust core's double bits through C, including signed zeros and absent-event NaNs.
-Broadcasting arranges inputs; transcendental operations remain in Rust `libm`. Replay checks model agreement,
-not accuracy against an independent ephemeris.
+The binding preserves the Rust core's double bits through C, including signed zeros and absent-event NaNs. Broadcasting arranges inputs; transcendental
+operations remain in Rust `libm`. Replay checks model agreement, not accuracy against an independent ephemeris.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh`. Generated wrappers are checked with `python3 -I tools/matlab/gen_mex.py --check`.
-The gate runs `mh_style`, `mh_lint`, `mh_metric --ci`, and gateway C lint (GCC warnings as errors,
-clang-tidy and cppcheck where available), builds the MEX, and generates the native fixture stream.
-`matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks: bits, shapes, errors, callbacks,
-fixture replay, documentation and package installation. The Octave test step must finish within one minute.
+Run `nice -n 10 tools/gate.sh`. Generated wrappers are checked with `python3 -I tools/matlab/gen_mex.py --check`. The gate runs `mh_style`, `mh_lint`,
+`mh_metric --ci`, and gateway C lint (GCC warnings as errors, clang-tidy and cppcheck where available), builds the MEX, and generates the native fixture stream.
+`matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks: bits, shapes, errors, callbacks, fixture replay, documentation and package
+installation. The Octave test step must finish within one minute.
 
-The current gate calls an undefined `have` helper for its optional MATLAB steps; it can print `GATE GREEN` while
-skipping those steps. Until the gate is repaired, run the checks explicitly after the build above:
+The current gate calls an undefined `have` helper for its optional MATLAB steps; it can print `GATE GREEN` while skipping those steps. Until the gate is
+repaired, run the checks explicitly after the build above:
 
 ```sh
 mh_style matlab
@@ -174,14 +161,12 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-sky-wasm --exam
 RICEMATH_SKY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-The existing assertion at `matlab/tests/test_shapes.m:30` exceeds the 100-character style limit; this document row does
-not change that file.
+The existing assertion at `matlab/tests/test_shapes.m:30` exceeds the 100-character style limit; this document row does not change that file.
 
-MATLAB lint exceptions use only `% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>",
-"<reason>");` on the smallest item. Generated files belong to `tools/matlab/gen_mex.py`; do not edit them by hand.
-`test_docs.m` compares the following code and output byte for byte and reports the first differing output line.
-`test_pkg.m` installs into a temporary prefix and package list in a fresh Octave process, loads the package without
-checkout paths, calls it, uninstalls it and removes temporary folders with `onCleanup`.
+MATLAB lint exceptions use only `% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");` on the smallest item. Generated files
+belong to `tools/matlab/gen_mex.py`; do not edit them by hand. `test_docs.m` compares the following code and output byte for byte and reports the first
+differing output line. `test_pkg.m` installs into a temporary prefix and package list in a fresh Octave process, loads the package without checkout paths, calls
+it, uninstalls it and removes temporary folders with `onCleanup`.
 
 ## Example
 
