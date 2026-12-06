@@ -50,11 +50,13 @@ await test("every result line of a bound function replays with equal bits", (): 
   }
   assert.ok(replayed > 0, "no line was replayed");
   const skipped = [...unbound.values()].reduce((a, b) => a + b, 0);
-  console.log(`replayed ${replayed} lines; ${skipped} lines of ${unbound.size} unbound functions`);
+  console.log(
+    `replayed ${String(replayed)} lines; ${String(skipped)} lines of ${String(unbound.size)} unbound functions`,
+  );
 });
 
 await test("the results file holds one line for every row of a fixture file it covers", (): void => {
-  const files: Array<[string, string]> = [
+  const files: [string, string][] = [
     ["values.tsv", "../../tests/fixtures/values.tsv"],
     ["calendar.tsv", "../../tests/data/calendar.tsv"],
     ["frame_inverses.tsv", "../../tests/data/frame_inverses.tsv"],
