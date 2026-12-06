@@ -37,12 +37,9 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-APACHE'), package);
     write_index(root, package);
     archive = fullfile(out_dir, [name '.tar.gz']);
-    saved_dir = pwd();
-    cleanup_dir = onCleanup(@() cd(saved_dir));
-    cd(staging);
-    tar([name '.tar.gz'], name);
-    movefile([name '.tar.gz'], archive);
-    cd(saved_dir);
+    command = ['tar -czf ' shell_quote(archive) ' -C ' shell_quote(staging) ' ' name];
+    [status, output] = system(command);
+    assert(status == 0, output);
 end
 
 function write_index(root, package)
@@ -61,4 +58,11 @@ function write_index(root, package)
     for index = 1:numel(names)
         fprintf(file, ' ricemath.sky.%s\n', names{index});
     end
+end
+
+function quoted = shell_quote(value)
+    % SHELL_QUOTE Preserve spaces and apostrophes in tar path arguments.
+    % Copyright (c) 2026 Kevin J. Rice
+    quote = char(39);
+    quoted = [quote strrep(value, quote, [quote char(34) quote char(34) quote]) quote];
 end
