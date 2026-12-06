@@ -108,24 +108,26 @@ typedef struct {
 #define HCOUNT_rm_sky_sun_position_values 5U
 #define HCOUNT_rm_sky_moon_position_values 7U
 #define HCOUNT_rm_sky_moon_illumination_values 3U
-static void reference_fields(const void *value, double *out, size_t size, const char *type) {
-  if (strcmp(type, "rm_sky_calendar_date_values") == 0) {
-    const rm_sky_calendar_date_values *v = value;
-    out[0] = v->year; out[1] = v->month; out[2] = v->day;
-  } else if (strcmp(type, "rm_sky_moon_quarter") == 0) {
-    const rm_sky_moon_quarter *v = value;
-    out[0] = v->quarter; out[1] = v->jd_tt;
-  } else if (strcmp(type, "rm_sky_day_events") == 0) {
-    const rm_sky_day_events *v = value;
-    out[0] = v->rise; out[1] = v->transit; out[2] = v->set;
-    out[3] = v->has_rise; out[4] = v->has_transit; out[5] = v->has_set;
-  } else { memcpy(out, value, size); }
-}
+#define HOUT_double(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_equatorial(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_horizontal(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_nutation_values(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_ecliptic(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_galactic(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_hour_angle_declination(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_observer_position(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_sun_position_values(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_moon_position_values(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_moon_illumination_values(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_calendar_date_values(v) out[0] = (v).year; out[1] = (v).month; out[2] = (v).day
+#define HOUT_rm_sky_moon_quarter(v) out[0] = (v).quarter; out[1] = (v).jd_tt
+#define HOUT_rm_sky_day_events(v) out[0] = (v).rise; out[1] = (v).transit; out[2] = (v).set; \
+  out[3] = (v).has_rise; out[4] = (v).has_transit; out[5] = (v).has_set
 #define X(c, id, shape, type, arg_names, help)                    \
   static int32_t reference_##c(const double *args, double *out) { \
     type value = {0};                                             \
     const int32_t code = HCALL_##shape(c);                        \
-    reference_fields(&value, out, sizeof value, #type);                            \
+    HOUT_##type(value);                            \
     return code;                                                  \
   }                                                              \
   static XLOPER12 *invoke_##c(FARPROC entry, const double *args) {   \
@@ -173,7 +175,7 @@ static void check_row(const Row *row, FARPROC entry) {
   if (strcmp(row->proc, "xll_julian_day") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
   if (strcmp(row->proc, "xll_twilight") == 0) { good[4] = 0.0; }
   double bad[7]; memcpy(bad, good, sizeof bad);
-  bad[0] = strcmp(row->proc, "xll_julian_day") == 0 ? 10000.0 : NAN;
+  bad[0] = strcmp(row->proc, "xll_julian_day") == 0 ? 10000.0 : (double)NAN;
   double reference[7] = {0};
   const XLOPER12 *result = row->invoke(entry, good);
   check(row->reference(good, reference) == 0, "C function code 0", row->proc);
