@@ -8,7 +8,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given maximum finite equal distances, when phase_angle runs, then the generated oracle bound passes in tests/sverif.rs::phase_angle_extreme_distance without ignore.
 2. Given ordinary, tiny and unequal positive distances and invalid arguments, when tests/illumination.rs runs, then all original route bounds and error precedence hold.
-
 KEY_TAIL: SVERIF-FIX-2-VERIFICATION
 TITLE: Complete independent edge and binding verification
 SIZE: m
@@ -19,7 +18,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given F2 statement ids, when tests/sverif.rs and present-binding tests run, then every completed check has independent input/output/error evidence and remaining source limitations stay SKIPPED.
 2. Given all new tests, when timed, then each runs below five seconds and no whole-board read or Petri change occurs.
-
 KEY_TAIL: SVERIF-FIX-3-DOCUMENTATION
 TITLE: Reconcile public documentation and release inventory
 SIZE: m
