@@ -1,0 +1,4 @@
+I will inspect the merged XLL implementation and the repository rules before changing code.
+I will keep changes within the task's named paths and this required progress note.
+I will verify registration, ABI layout, error mapping, and gate integration with the C harness.
+I will run focused XLL checks followed by tools/gate.sh and record timing and limitations.
