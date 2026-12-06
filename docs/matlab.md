@@ -194,6 +194,21 @@ The runner executes every `test_*.m` file's `%!test` blocks. Tests cover scalar
 bits, shapes, errors, callbacks, every fixture row, documentation and package
 installation. The Octave test step must finish in under one minute.
 
+The current gate calls an undefined `have` helper for its optional MATLAB
+steps; it can print `GATE GREEN` while skipping those steps. Until the gate
+is repaired, run the checks explicitly after the build above:
+
+```sh
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-sky-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_SKY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+```
+
+The existing assertion at `matlab/tests/test_shapes.m:30` exceeds the
+100-character style limit; this document row does not change that file.
+
 MATLAB lint exceptions use only `% mh:ignore_style -- <reason>` or
 `%| pragma Justify(mh_metric, "<metric>", "<reason>");` on the smallest item.
 Generated files belong to `tools/matlab/gen_mex.py`; do not edit them by hand.
