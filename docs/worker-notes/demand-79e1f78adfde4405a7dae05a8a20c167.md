@@ -6,3 +6,4 @@ Added independent harness ABI assertions; the merged header fails both, as expec
 Corrected x64 layout and registration error handling; added typed UDF calls and safe result-shape checks. Focused cross-build and XLL gate checks are running.
 Cross-build passed. Tightened XLL lint configuration to the requested base checks plus misc; added the missing GCC analyzer flag. Running lint and Wine next.
 Lint caught explicit function-pointer copy casts in the typed harness calls; fixed them and reran the focused XLL steps with the full requested checks.
+Full gate exposed an existing regression test that requires the established XLL skip-prefix form; restored that form. Lint now uses narrow documented exceptions for Windows umbrella includes and declaration macros.
