@@ -19,9 +19,7 @@ static int excel12v(int function, XLOPER12 *result, int count, XLOPER12 **opers)
   HMODULE host = GetModuleHandleW(NULL);
   FARPROC entry = (host == NULL) ? NULL : GetProcAddress(host, "MdCallBack12");
   XllCallback12 callback = NULL;
-  if (entry == NULL) {
-    return -1;
-  }
+  if (entry == NULL) { return -1; }
   memcpy((void *)&callback, (const void *)&entry, sizeof callback);
   return callback(function, count, opers, result);
 }
@@ -32,9 +30,7 @@ static void set_kind(XLOPER12 *oper, uint32_t kind) {
 /* A counted string in buffer (256 units); 0 when the text is too long. */
 static int set_text(XLOPER12 *oper, XCHAR *buffer, const char *text) {
   const size_t length = strlen(text);
-  if (length > XLL_STR_MAX) {
-    return 0;
-  }
+  if (length > XLL_STR_MAX) { return 0; }
   buffer[0] = (XCHAR)length;
   for (size_t i = 0; i < length; i++) {
     buffer[i + 1U] = (XCHAR)(unsigned char)text[i];
@@ -71,9 +67,7 @@ int xlAutoOpen(void) { /* registers every row of udf_list.h */
   XLOPER12 dll;
   XLOPER12 *dll_pointer = &dll;
   set_kind(&dll, xltypeNil);
-  if (excel12v(xlGetName, &dll, 0, NULL) != xlretSuccess) {
-    return 0;
-  }
+  if (excel12v(xlGetName, &dll, 0, NULL) != xlretSuccess) { return 0; }
   for (size_t i = 0; i < sizeof udf_rows / sizeof udf_rows[0]; i++) {
     (void)register_row(udf_rows[i], &dll);
   }
