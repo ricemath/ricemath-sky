@@ -129,9 +129,9 @@ def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
              pathlib.Path("miss_hit.cfg"): "enable: false\n"}
     files.update({pathlib.Path(f"+ricemath/+sky/{b.name}.m"): wrapper(b) for b in bound})
     files[pathlib.Path("+ricemath/+sky/version.m")] = (
-        "function out = version()\n% VERSION Return the C library version string.\n"
+        "function [out, err] = version()\n% VERSION Return the C library version string.\n"
         "% Usage: out = ricemath.sky.version(); no inputs, string output, no C errors.\n"
-        + COPYRIGHT + "out = ricemath_sky_mex('version');\nend\n")
+        + COPYRIGHT + "out = ricemath_sky_mex('version');\nerr = [];\nend\n")
     return files
 
 
