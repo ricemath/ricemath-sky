@@ -1,9 +1,7 @@
 function test_replay(errors_only)
     % TEST_REPLAY Given native rows, wrappers preserve every status, bit and detail.
     % Copyright (c) 2026 Kevin J. Rice
-    if nargin == 0
-        errors_only = false;
-    end
+    errors_only = nargin > 0 && errors_only;
     path = getenv('RICEMATH_SKY_RESULTS');
     assert(~isempty(path), 'RICEMATH_SKY_RESULTS must name the native fixture results');
     streams = {fileread(path)};
@@ -54,7 +52,6 @@ end
 
 function finish_replay(batches, differences, seen, count, errors_only)
     % FINISH_REPLAY Report batch differences and require coverage of the bound functions.
-    % Copyright (c) 2026 Kevin J. Rice
     names = fieldnames(batches);
     for index = 1:numel(names)
         try
@@ -78,11 +75,8 @@ end
 
 function differences = check_batch(rows)
     % CHECK_BATCH Broadcast successful rows together; each element still calls the C core.
-    % Copyright (c) 2026 Kevin J. Rice
-    inputs = hex_values(rows{1}{4});
-    expected = hex_values(rows{1}{6});
-    args = zeros(numel(inputs), numel(rows));
-    bits = zeros(numel(expected), numel(rows), 'uint64');
+    args = zeros(numel(hex_values(rows{1}{4})), numel(rows));
+    bits = zeros(numel(hex_values(rows{1}{6})), numel(rows), 'uint64');
     for index = 1:numel(rows)
         args(:, index) = hex_values(rows{index}{4});
         bits(:, index) = typecast(hex_values(rows{index}{6}), 'uint64');
@@ -104,7 +98,6 @@ end
 
 function check_row(fields)
     % CHECK_ROW Compare a public wrapper with the independent native call.
-    % Copyright (c) 2026 Kevin J. Rice
     args = num2cell(hex_values(fields{4}));
     if strcmp(fields{2}, 'rise_transit_set')
         state = [args{5:7}];
@@ -146,7 +139,6 @@ end
 
 function check_detail(err, fields)
     % CHECK_DETAIL Presence bits determine which optional detail fields exist.
-    % Copyright (c) 2026 Kevin J. Rice
     assert(err.reason, fields{8});
     assert(err.set, str2double(fields{9}));
     names = {'expected', 'found', 'index', 'expected_value', 'found_value'};
@@ -173,7 +165,6 @@ end
 
 function values = hex_values(text)
     % HEX_VALUES A dash is absent; decode all other fields without rounding bits.
-    % Copyright (c) 2026 Kevin J. Rice
     if strcmp(text, '-') || isempty(text)
         values = [];
         return
