@@ -128,7 +128,8 @@ static void check_row(const Row *row, FARPROC entry) {
   check(scalar || multi, "one scalar or one row of numeric cells", row->proc);
   for (size_t i = 0; i < row->nout && i < 2U && (scalar || multi); i++) {
     const double got = (row->nout == 1U) ? result->val.num : result->val.array.lparray[i].val.num;
-    uint64_t got_bits = 0, want_bits = 0;
+    uint64_t got_bits = 0;
+    uint64_t want_bits = 0;
     memcpy(&got_bits, &got, sizeof got_bits);
     memcpy(&want_bits, &reference[i], sizeof want_bits);
     check(got_bits == want_bits, "bits equal the C function", row->proc);
@@ -138,7 +139,8 @@ static void check_row(const Row *row, FARPROC entry) {
   check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input gives #NUM!", row->proc);
 }
 int main(int argc, char **argv) {
-  WCHAR wide[MAX_PATH], full[MAX_PATH];
+  WCHAR wide[MAX_PATH];
+  WCHAR full[MAX_PATH];
   if (argc < 2) { (void)fprintf(stderr, "usage: harness <xll>\n"); return 2; }
   const DWORD length = MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) != 0 ?
                        GetFullPathNameW(wide, MAX_PATH, full, NULL) : 0;
