@@ -29,15 +29,13 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-sky');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-sky-<version>.tar.gz`. Its output directory must
-be outside the checkout, with an existing parent. It stages under that directory and cleans its staging folder on
-success or error. The archive contains the wrappers, helper functions, prebuilt MEX file, gateway sources for reference,
-both licences, DESCRIPTION, and an INDEX generated from `--list`. `COPYING` also contains the MIT licence for Octave's
-package manager. Installation does not compile code. Rebuild for each operating system, architecture and compatible
-Octave ABI; this is a native binary package, not a portable source release.
-
-Use a fresh Octave session after installation to avoid checkout paths hiding the installed functions. `pkg unload
-ricemath-sky` removes its paths; `pkg uninstall -local ricemath-sky` removes the local installation.
+`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-sky-<version>.tar.gz`.
+Use an output directory outside the checkout with an existing parent; staging is cleaned on success or error.
+The archive contains wrappers, helpers, the prebuilt MEX, gateway sources, DESCRIPTION, both licences,
+and an INDEX generated from `--list`; `COPYING` contains the MIT licence for Octave's package manager.
+Installation compiles nothing. Rebuild for each OS, architecture and compatible Octave ABI.
+Start a fresh Octave session so checkout paths cannot hide installed functions.
+Use `pkg unload ricemath-sky` to remove paths and `pkg uninstall -local ricemath-sky` to uninstall.
 
 ## Build with MATLAB
 
@@ -58,16 +56,13 @@ are for Octave; MATLAB uses the source paths and its own compiled MEX file.
 
 ## API
 
-Every call below uses the full `ricemath.sky` namespace. Arguments are inputs in order; C output and detail pointers are
-managed by the gateway. Full, real numeric or logical arrays convert to `double`; single precision is converted before
-calculation. Sparse, complex and nonnumeric arrays are rejected. Scalar expansion and singleton dimension broadcasting
-apply across numeric arguments. Results preserve the broadcast shape: doubles for scalar results and struct arrays for
-field results. Struct fields, including integer codes and flags, are doubles. `version` returns a character vector.
-
-Angles are radians, azimuth is north towards east, and longitude is positive east. TT and UT1 Julian days are not UTC.
-Delta T is TT minus UT1 in seconds; height is metres, pressure hPa, temperature degrees Celsius, Moon distances km, and
-Sun distance au. See the [C API](c-api.md) for input bounds and model limits. In the table `double` denotes a numeric
-result; comma lists denote struct fields.
+Calls use `ricemath.sky`; arguments below are ordered inputs. The gateway manages C output and detail pointers.
+Full, real numeric and logical arrays convert to `double`; sparse, complex and nonnumeric inputs are rejected.
+Numeric arguments support scalar expansion and singleton dimension broadcasting, preserving the output shape.
+Scalar results and struct fields (including integer codes and flags) are doubles; `version` returns a character vector.
+Angles are radians, azimuth is north towards east, and longitude is positive east. TT and UT1 days are not UTC.
+Delta T is TT minus UT1 in seconds; height is metres, pressure hPa, temperature Celsius, Moon distance km, Sun distance au.
+See the [C API](c-api.md) for bounds and model limits. Table comma lists denote struct fields.
 
 | C export | MATLAB call | Arguments | Result / fields |
 |---|---|---|---|
@@ -156,19 +151,17 @@ in the two-output form the guarded callback's failure is returned through C erro
 
 ## Bits
 
-The binding adds no astronomy arithmetic. Every scalar numerical result has the Rust core's double bits through the C
-ABI, including signed zeros and absent-event NaNs. The gate replays the native fixture stream and the appended function
-stream, checking bits, status codes and detail fields. Broadcasting only arranges inputs; all transcendental operations
-remain in Rust `libm`. This checks the stated models, not accuracy against an independent ephemeris.
+The binding preserves the Rust core's double bits through C, including signed zeros and absent-event NaNs.
+Broadcasting arranges inputs; transcendental operations remain in Rust `libm`. Replay checks model agreement,
+not accuracy against an independent ephemeris.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh` from the checkout. It checks generated wrappers with `python3 -I tools/matlab/gen_mex.py
---check`, runs `mh_style`, `mh_lint`, `mh_metric --ci`, and lints the gateway C with GCC warnings as errors, clang-tidy
-and cppcheck when those tools are available. It builds the MEX file, creates the Rust fixture stream and calls
-`matlab/tests/run_tests.m` in Octave. The runner executes every `test_*.m` file's `%!test` blocks. Tests cover scalar
-bits, shapes, errors, callbacks, every fixture row, documentation and package installation. The Octave test step must
-finish in under one minute.
+Run `nice -n 10 tools/gate.sh`. Generated wrappers are checked with `python3 -I tools/matlab/gen_mex.py --check`.
+The gate runs `mh_style`, `mh_lint`, `mh_metric --ci`, and gateway C lint (GCC warnings as errors,
+clang-tidy and cppcheck where available), builds the MEX, and generates the native fixture stream.
+`matlab/tests/run_tests.m` runs every `test_*.m` file's `%!test` blocks: bits, shapes, errors, callbacks,
+fixture replay, documentation and package installation. The Octave test step must finish within one minute.
 
 The current gate calls an undefined `have` helper for its optional MATLAB steps; it can print `GATE GREEN` while
 skipping those steps. Until the gate is repaired, run the checks explicitly after the build above:
