@@ -33,6 +33,20 @@ fn text(field: &[core::ffi::c_char]) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
+fn empty_detail() -> RmSkyErrorDetail {
+    RmSkyErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
 struct Columns {
     function: usize,
     variant: usize,
@@ -103,17 +117,7 @@ fn run_row(c: &Columns, f: &[&str], id: &str) -> Option<(String, bool)> {
         .iter()
         .position(|n| n.to_str().is_ok_and(|s| s == name))?;
     let mut results = Vec::new();
-    let mut detail = RmSkyErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    };
+    let mut detail = empty_detail();
     let code = call(
         u32::try_from(number).ok()?,
         &args,
@@ -135,7 +139,81 @@ fn run_row(c: &Columns, f: &[&str], id: &str) -> Option<(String, bool)> {
     ))
 }
 
+// Supplemental binding inputs are not oracle fixtures: the native output is replayed
+// under WebAssembly to check the ABI and platform bit parity of the appended functions.
+fn appended_results(out: &mut impl Write) -> std::io::Result<usize> {
+    let mut count = 0;
+    for (name, args) in [
+        ("equatorial_to_ecliptic", vec![1.2, -0.3, 0.409]),
+        ("horizontal_to_equatorial", vec![1.2, -0.3, 0.5]),
+        ("parallactic_angle", vec![1.2, -0.3, 0.5]),
+        (
+            "precess_equatorial",
+            vec![1.2, -0.3, 2_451_545.0, 2_452_779.5],
+        ),
+        ("equatorial_to_galactic", vec![1.2, -0.3]),
+        ("galactic_to_equatorial", vec![1.2, -0.3]),
+        ("day_of_week", vec![2_451_545.0]),
+        ("jd_from_unix", vec![1_234_567_890.125]),
+        ("unix_from_jd", vec![2_451_545.125]),
+        ("equation_of_time", vec![2_451_545.0]),
+        ("sun_hour_angle", vec![2_451_545.0, 63.8, 0.7]),
+        ("sun_horizontal", vec![2_451_545.0, 63.8, -0.4, 0.7]),
+        (
+            "moon_topocentric",
+            vec![2_451_545.0, 63.8, -0.4, 0.7, 123.0],
+        ),
+        ("moon_horizontal", vec![2_451_545.0, 63.8, -0.4, 0.7, 123.0]),
+        ("next_moon_apsis", vec![2_451_545.0]),
+        ("next_moon_node", vec![2_451_545.0]),
+        ("next_lunar_eclipse", vec![2_451_545.0]),
+        ("next_solar_eclipse", vec![2_451_545.0]),
+        ("next_solar_longitude", vec![2_451_545.0, 0.7]),
+        ("day_of_year", vec![2024.0, 3.0, 1.0]),
+        ("gregorian_easter", vec![2024.0]),
+        ("equinox_solstice", vec![2024.0, 2.0]),
+        ("lunar_shadow_radii", vec![2_451_545.0]),
+    ] {
+        let Some(number) = FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_str() == Ok(name))
+            .and_then(|n| u32::try_from(n).ok())
+        else {
+            return Err(std::io::Error::other("missing appended function"));
+        };
+        let mut bad = args.clone();
+        if let Some(first) = bad.first_mut() {
+            *first = f64::NAN;
+        }
+        for (variant, a) in [("valid", args), ("invalid", bad)] {
+            let mut result = Vec::new();
+            let mut detail = empty_detail();
+            let code = call(number, &a, &mut result, &mut detail);
+            if (variant == "valid") != (code == 0) {
+                return Err(std::io::Error::other("unexpected appended outcome"));
+            }
+            let field = text(&detail.field);
+            writeln!(
+                out,
+                "R\t{name}\tbinding:{variant}\t{}\t{code}\t{}\t{}",
+                hex(&a),
+                if code == 0 { hex(&result) } else { "-".into() },
+                if field.is_empty() { "-" } else { &field }
+            )?;
+            count += 1;
+        }
+    }
+    Ok(count)
+}
+
 fn main() -> ExitCode {
+    if std::env::args().nth(1).as_deref() == Some("--appended") {
+        let mut out = std::io::stdout().lock();
+        return match appended_results(&mut out) {
+            Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
+            _ => ExitCode::FAILURE,
+        };
+    }
     let mut lines = TABLE
         .lines()
         .enumerate()

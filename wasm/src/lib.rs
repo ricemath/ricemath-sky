@@ -81,20 +81,26 @@ macro_rules! invoke {
         code
     }};
 }
+// Keep the legacy entries and their three special handlers before all additions.
 macro_rules! handlers {
-    ($($text:expr, $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+];)+) => {$(
+    (legacy { $($ot:expr, $on:ident [$($oa:ident),+] -> $oty:ty, $ov:ident => [$($oe:expr),+];)+ }
+     appended { $($nt:expr, $nn:ident [$($na:ident),+] -> $nty:ty, $nv:ident => [$($ne:expr),+];)+ }) => {
+        $(handlers!(@one $on [$($oa),+] -> $oty, $ov => [$($oe),+]);)+
+        $(handlers!(@one $nn [$($na),+] -> $nty, $nv => [$($ne),+]);)+
+        /// Stable dispatch names: 49 numeric functions and the host callback at number 26.
+        pub const FUNCTION_NAMES: [&CStr; 50] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii"];
+        type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
+        const HANDLERS: [Handler; 50] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii];
+    };
+    (@one $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+]) => {
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
             let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
             invoke!($name, $ty, [$(*$arg),+], $v => [$($value),+], out, detail)
         }
-    )+
-        /// Stable function numbers, including the host callback at number 26.
-        pub const FUNCTION_NAMES: [&CStr; 27] = [$($text,)+ c"twilight", c"julian_day", c"rise_transit_set"];
-        type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 27] = [$($name,)+ twilight, julian_day, rise_transit_set];
     };
 }
 handlers! {
+legacy {
     c"calendar_date", rm_sky_calendar_date [a] -> capi::RmSkyCalendarDateValues, v => [f64::from(v.year), f64::from(v.month), v.day];
     c"delta_t", rm_sky_delta_t [a] -> f64, v => [v];
     c"tt_from_ut1", rm_sky_tt_from_ut1 [a, b] -> f64, v => [v];
@@ -120,6 +126,72 @@ handlers! {
     c"sun_rise_set", rm_sky_sun_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
     c"moon_rise_set", rm_sky_moon_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
 }
+appended {
+    c"equatorial_to_ecliptic", rm_sky_equatorial_to_ecliptic [ra, dec, obliquity] -> capi::RmSkyEcliptic, v => [v.longitude, v.latitude];
+    c"horizontal_to_equatorial", rm_sky_horizontal_to_equatorial [azimuth, altitude, latitude] -> capi::RmSkyHourAngleDeclination, v => [v.hour_angle, v.declination];
+    c"parallactic_angle", rm_sky_parallactic_angle [hour_angle, declination, latitude] -> f64, v => [v];
+    c"precess_equatorial", rm_sky_precess_equatorial [ra, dec, from, to] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"equatorial_to_galactic", rm_sky_equatorial_to_galactic [ra, dec] -> capi::RmSkyGalactic, v => [v.longitude, v.latitude];
+    c"galactic_to_equatorial", rm_sky_galactic_to_equatorial [longitude, latitude] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"day_of_week", rm_sky_day_of_week [jd] -> u32, v => [f64::from(v)];
+    c"jd_from_unix", rm_sky_jd_from_unix [seconds] -> f64, v => [v];
+    c"unix_from_jd", rm_sky_unix_from_jd [jd] -> f64, v => [v];
+    c"equation_of_time", rm_sky_equation_of_time [jd_tt] -> f64, v => [v];
+    c"sun_hour_angle", rm_sky_sun_hour_angle [jd_ut1, delta_t, longitude] -> f64, v => [v];
+    c"sun_horizontal", rm_sky_sun_horizontal [jd_ut1, delta_t, latitude, longitude] -> capi::RmSkyHorizontal, v => [v.azimuth, v.altitude];
+    c"moon_topocentric", rm_sky_moon_topocentric [jd_ut1, delta_t, latitude, longitude, height_m] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"moon_horizontal", rm_sky_moon_horizontal [jd_ut1, delta_t, latitude, longitude, height_m] -> capi::RmSkyHorizontal, v => [v.azimuth, v.altitude];
+    c"next_moon_apsis", rm_sky_next_moon_apsis [jd_tt] -> capi::RmSkyMoonApsis, v => [f64::from(v.perigee), v.jd_tt, v.distance];
+    c"next_moon_node", rm_sky_next_moon_node [jd_tt] -> capi::RmSkyMoonNode, v => [f64::from(v.ascending), v.jd_tt];
+    c"next_lunar_eclipse", rm_sky_next_lunar_eclipse [jd_tt] -> capi::RmSkyLunarEclipse, v => [f64::from(v.kind), v.jd_tt, v.separation, v.umbral_magnitude, v.penumbral_magnitude];
+    c"next_solar_eclipse", rm_sky_next_solar_eclipse [jd_tt] -> capi::RmSkySolarEclipse, v => [f64::from(v.kind), v.jd_tt, v.axis_distance];
+    c"next_solar_longitude", rm_sky_next_solar_longitude [jd_tt, longitude] -> f64, v => [v];
+}
+}
+// Integer inputs share the legacy exact decimal conversion, without lossy casts.
+macro_rules! integer_handler {
+    ($name:ident, $c:ident, $ret:ty, [$($arg:ident: $ty:ty),+]) => {
+        fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+            let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
+            let ($(Ok($arg)),+) = ($($arg.to_string().parse::<$ty>()),+) else {
+                return bad_call(detail, "invalid integer argument");
+            };
+            invoke!($c, $ret, [$($arg),+], v => [f64::from(v)], out, detail)
+        }
+    };
+}
+integer_handler!(day_of_year, rm_sky_day_of_year, u32, [year: i32, month: u32, day: u32]);
+integer_handler!(equinox_solstice, rm_sky_equinox_solstice, f64, [year: i32, k: u32]);
+fn gregorian_easter(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [year] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let Ok(year) = year.to_string().parse::<i32>() else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    let (mut month, mut day) = (0, 0);
+    // SAFETY: outputs and detail are separate aligned writable locals.
+    let code = unsafe { capi::rm_sky_gregorian_easter(year, &raw mut month, &raw mut day, detail) };
+    if code == 0 {
+        out.extend_from_slice(&[f64::from(month), f64::from(day)]);
+    }
+    code
+}
+fn lunar_shadow_radii(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [jd_tt] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (mut umbra, mut penumbra) = (0.0, 0.0);
+    // SAFETY: outputs and detail are separate aligned writable locals.
+    let code = unsafe {
+        capi::rm_sky_lunar_shadow_radii(*jd_tt, &raw mut umbra, &raw mut penumbra, detail)
+    };
+    if code == 0 {
+        out.extend_from_slice(&[umbra, penumbra]);
+    }
+    code
+}
+
 fn twilight(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     let [a, b, c, d, k] = args else {
         return bad_call(detail, "wrong argument count");
@@ -215,7 +287,7 @@ exports! {
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
-    rm_sky_wasm_function_count() -> u32, "Returns 27, including the host callback function.", 27;
+    rm_sky_wasm_function_count() -> u32, "Returns 50: 49 numeric functions and the host callback.", 50;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
@@ -302,7 +374,7 @@ mod tests {
     error_tests! {
         invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
         callback_wrong_count, 26, vec![], 100, "", Some("wrong argument count");
-        unknown, 27, vec![], 100, "", Some("unknown function");
+        unknown, 50, vec![], 100, "", Some("unknown function");
         wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
         fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
         nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", Some("invalid integer argument");
@@ -467,22 +539,195 @@ mod tests {
                 l.strip_prefix("int32_t rm_sky_")
                     .and_then(|l| l.split('(').next())
             })
-            .filter(|name| FUNCTION_NAMES.iter().any(|n| n.to_str() == Ok(*name)))
+            .filter(|name| *name != "error_kind")
             .collect();
         names.sort_unstable();
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
         expected.sort_unstable();
         assert_eq!(expected, names.as_slice());
+        for n in 0..50 {
+            let mut out = vec![123.0];
+            let mut detail = ZERO_DETAIL;
+            assert_eq!(call(n, &[], &mut out, &mut detail), 100);
+            assert_eq!(out.len(), 0);
+            assert_eq!(text(&detail.reason), "wrong argument count");
+        }
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C helpers return static NUL-terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(513)) }, c"invalid_input");
         // SAFETY: the C helper returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(capi::rm_sky_version()) };
         assert_eq!(version.to_str(), Ok(core_sky::VERSION));
-        assert_eq!(rm_sky_wasm_function_count(), 27);
-        assert_eq!(rm_sky_wasm_function_name(27), 0);
+        assert_eq!(rm_sky_wasm_function_count(), 50);
+        assert_eq!(rm_sky_wasm_function_name(50), 0);
         assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, field), 48);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, reason), 80);
+    }
+    use ricemath_sky::{frames, moon, phases, sun, sun_events, time};
+    fn number(name: &str) -> u32 {
+        u32::try_from(
+            FUNCTION_NAMES
+                .iter()
+                .position(|n| n.to_str() == Ok(name))
+                .unwrap(),
+        )
+        .unwrap()
+    }
+    fn check_named(name: &str, args: &[f64], expected: &[f64]) {
+        check(number(name), args, expected);
+    }
+
+    const JD: f64 = 2_451_545.0;
+    core_tests! {
+        4, obliquity_lower_boundary, [JD - 365_250.0], frames::mean_obliquity(JD - 365_250.0)?, v => [v];
+        4, obliquity_upper_boundary, [JD + 365_250.0], frames::mean_obliquity(JD + 365_250.0)?, v => [v];
+        5, nutation_lower_boundary, [JD - 365_250.0], frames::nutation(JD - 365_250.0)?, v => [v.longitude, v.obliquity];
+        5, nutation_upper_boundary, [JD + 365_250.0], frames::nutation(JD + 365_250.0)?, v => [v.longitude, v.obliquity];
+        27, inverse_ecliptic, [1.2, -0.3, 0.409], frames::equatorial_to_ecliptic(1.2, -0.3, 0.409)?, v => [v.longitude, v.latitude];
+        28, inverse_horizontal, [1.2, -0.3, 0.5], frames::horizontal_to_equatorial(1.2, -0.3, 0.5)?, v => [v.hour_angle, v.declination];
+        29, parallactic, [1.2, -0.3, 0.5], frames::parallactic_angle(1.2, -0.3, 0.5)?, v => [v];
+        30, precession, [1.2, -0.3, JD, JD + 1234.5], frames::precess_equatorial(1.2, -0.3, JD, JD + 1234.5)?, v => [v.right_ascension, v.declination];
+        31, to_galactic, [1.2, -0.3], frames::equatorial_to_galactic(1.2, -0.3)?, v => [v.longitude, v.latitude];
+        32, from_galactic, [1.2, -0.3], frames::galactic_to_equatorial(1.2, -0.3)?, v => [v.right_ascension, v.declination];
+        33, weekday, [JD], time::day_of_week(JD)?, v => [f64::from(v)];
+        46, ordinal, [2024.0, 3.0, 1.0], time::day_of_year(2024, 3, 1)?, v => [f64::from(v)];
+        47, easter, [2024.0], time::gregorian_easter(2024)?, v => [f64::from(v.0), f64::from(v.1)];
+        34, from_unix, [1_234_567_890.125], time::jd_from_unix(1_234_567_890.125)?, v => [v];
+        35, to_unix, [JD + 0.125], time::unix_from_jd(JD + 0.125)?, v => [v];
+        36, equation, [JD], sun::equation_of_time(JD)?, v => [v];
+        37, solar_hour, [JD, 63.8, 0.7], sun::sun_hour_angle(JD, 63.8, 0.7)?, v => [v];
+        38, solar_horizontal, [JD, 63.8, -0.4, 0.7], sun::sun_horizontal(JD, 63.8, -0.4, 0.7)?, v => [v.azimuth, v.altitude];
+        39, lunar_topocentric, [JD, 63.8, -0.4, 0.7, 123.0], moon::moon_topocentric(JD, 63.8, -0.4, 0.7, 123.0)?, v => [v.right_ascension, v.declination];
+        40, lunar_horizontal, [JD, 63.8, -0.4, 0.7, 123.0], moon::moon_horizontal(JD, 63.8, -0.4, 0.7, 123.0)?, v => [v.azimuth, v.altitude];
+        41, apsis, [JD], phases::next_moon_apsis(JD)?, v => [f64::from(v.perigee), v.jd_tt, v.distance];
+        42, node, [JD], phases::next_moon_node(JD)?, v => [f64::from(v.ascending), v.jd_tt];
+        49, shadow, [JD], phases::lunar_shadow_radii(JD)?, v => [v.0, v.1];
+        45, solar_longitude, [JD, 0.7], sun_events::next_solar_longitude(JD, 0.7)?, v => [v];
+        48, season, [2024.0, 2.0], sun_events::equinox_solstice(2024, 2)?, v => [v];
+        43, lunar_eclipse, [JD], phases::next_lunar_eclipse(JD)?, v => [f64::from(match v.kind { phases::LunarEclipseKind::Penumbral => 0, phases::LunarEclipseKind::Partial => 1, phases::LunarEclipseKind::Total => 2 }), v.jd_tt, v.separation, v.umbral_magnitude, v.penumbral_magnitude];
+        44, solar_eclipse, [JD], phases::next_solar_eclipse(JD)?, v => [f64::from(match v.kind { phases::SolarEclipseKind::Partial => 0, phases::SolarEclipseKind::Annular => 1, phases::SolarEclipseKind::Total => 2 }), v.jd_tt, v.axis_distance];
+    }
+
+    #[test]
+    fn part_one_values_and_errors_match_core() {
+        for bad in [f64::NAN, f64::INFINITY, JD + 365_251.0] {
+            for name in ["mean_obliquity", "nutation"] {
+                let error = frames::mean_obliquity(bad).unwrap_err();
+                check_error(name, &[bad], &error, &["jd_tt"]);
+            }
+        }
+        for (name, inputs) in [
+            (
+                "ecliptic_to_equatorial",
+                ["longitude", "latitude", "obliquity"],
+            ),
+            (
+                "equatorial_to_ecliptic",
+                ["right_ascension", "declination", "obliquity"],
+            ),
+        ] {
+            for a in [
+                [f64::NAN, f64::NAN, f64::NAN],
+                [0.1, 2.0, f64::NAN],
+                [0.1, 0.2, 2.0],
+                [f64::INFINITY, 0.0, 0.0],
+            ] {
+                let error = if name == "ecliptic_to_equatorial" {
+                    frames::ecliptic_to_equatorial(a[0], a[1], a[2]).unwrap_err()
+                } else {
+                    frames::equatorial_to_ecliptic(a[0], a[1], a[2]).unwrap_err()
+                };
+                check_error(name, &a, &error, &inputs);
+            }
+        }
+    }
+    fn check_error(name: &str, args: &[f64], error: &ricemath_sky::Error, inputs: &[&str]) {
+        let expected = ricemath_sky_capi::fault_of(error, inputs).detail();
+        let mut d = ZERO_DETAIL;
+        let mut out = vec![123.0];
+        assert_eq!(call(number(name), args, &mut out, &mut d), expected.code);
+        assert_eq!(out.len(), 0);
+        assert_eq!(d, expected);
+    }
+
+    #[test]
+    fn existing_exports_keep_their_function_numbers() {
+        // Given existing callers, when they use original dispatch numbers, then names stay stable.
+        let expected = "calendar_date delta_t tt_from_ut1 ut1_from_tt mean_obliquity nutation ecliptic_to_equatorial equatorial_to_horizontal greenwich_mean_sidereal_time greenwich_apparent_sidereal_time angular_separation sun_position moon_position geocentric_observer topocentric_equatorial refraction_from_apparent refraction_from_true phase_angle illuminated_fraction bright_limb_angle moon_illumination next_moon_quarter sun_rise_set moon_rise_set twilight julian_day rise_transit_set";
+        for (index, name) in expected.split_whitespace().enumerate() {
+            assert_eq!(FUNCTION_NAMES[index].to_str(), Ok(name));
+        }
+    }
+
+    #[test]
+    fn added_integer_arguments_reject_lossy_conversions() {
+        for (name, valid, positions) in [
+            ("day_of_year", vec![2024.0, 3.0, 1.0], 3),
+            ("gregorian_easter", vec![2024.0], 1),
+            ("equinox_solstice", vec![2024.0, 2.0], 2),
+        ] {
+            for i in 0..positions {
+                for invalid in [
+                    1.5,
+                    f64::NAN,
+                    f64::INFINITY,
+                    f64::NEG_INFINITY,
+                    4_294_967_296.0,
+                    -2_147_483_649.0,
+                ] {
+                    let mut a = valid.clone();
+                    a[i] = invalid;
+                    let mut out = vec![123.0];
+                    let mut d = ZERO_DETAIL;
+                    assert_eq!(
+                        call(number(name), &a, &mut out, &mut d),
+                        100,
+                        "{name}: {a:?}"
+                    );
+                    assert_eq!(out.len(), 0);
+                    assert_eq!(text(&d.reason), "invalid integer argument");
+                }
+            }
+        }
+        check_error(
+            "day_of_year",
+            &[2023.0, 2.0, 29.0],
+            &time::day_of_year(2023, 2, 29).unwrap_err(),
+            &["year", "month", "day"],
+        );
+        check_error(
+            "gregorian_easter",
+            &[1582.0],
+            &time::gregorian_easter(1582).unwrap_err(),
+            &["year"],
+        );
+        check_error(
+            "equinox_solstice",
+            &[2024.0, 4.0],
+            &sun_events::equinox_solstice(2024, 4).unwrap_err(),
+            &["year", "k"],
+        );
+    }
+
+    #[test]
+    fn inverse_ecliptic_replays_existing_reference_inputs() {
+        // Given generated inverse-frame rows, when bound calls run, then values and errors match Rust.
+        for line in include_str!("../../tests/data/frame_inverses.tsv").lines() {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields.first() != Some(&"equatorial_to_ecliptic") {
+                continue;
+            }
+            let a: Vec<f64> = fields[1..4].iter().map(|v| v.parse().unwrap()).collect();
+            match frames::equatorial_to_ecliptic(a[0], a[1], a[2]) {
+                Ok(e) => check_named("equatorial_to_ecliptic", &a, &[e.longitude, e.latitude]),
+                Err(e) => check_error(
+                    "equatorial_to_ecliptic",
+                    &a,
+                    &e,
+                    &["right_ascension", "declination", "obliquity"],
+                ),
+            }
+        }
     }
 }
