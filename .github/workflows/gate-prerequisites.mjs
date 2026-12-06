@@ -94,6 +94,63 @@ test('gate prerequisite names match the block', () => {
   assert.doesNotMatch(gate, /\bhave(_go)?\s*\(\)/);
 });
 
+function runExcel(cwd, bin, script) {
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${script}`], {
+    cwd,
+    env: { HOME: bin, PATH: bin, RICEMATH_JS_TOOLS: bin },
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+}
+
+test('Given missing optional Excel tools, when Excel steps run, then they skip and finish green', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gate-excel-'));
+  try {
+    const bin = join(folder, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(folder, 'excel'));
+    symlinkSync('/usr/bin/grep', join(bin, 'grep'));
+    const result = runExcel(folder, bin, gate.slice(gate.indexOf('JS_TOOLS=')));
+    assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+    assert.equal(result.stderr, '');
+    assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED:')), [
+      'SKIPPED: node or excel/tools/addin.mjs missing',
+      'SKIPPED: tsc missing',
+      'SKIPPED: eslint or typescript-eslint missing',
+      'SKIPPED: prettier missing',
+      'SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing',
+      'SKIPPED: node or wasm target missing',
+      'SKIPPED: node, tsc or excel/tools/addin.mjs missing',
+    ]);
+    assert.match(result.stdout, /\nGATE GREEN\n$/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('Given an invalid Excel lint exception, when lint tools are absent, then the gate names its line', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gate-excel-lint-'));
+  try {
+    const bin = join(folder, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(folder, 'excel'));
+    symlinkSync('/usr/bin/grep', join(bin, 'grep'));
+    const script = stepScript('Excel: eslint (typescript-eslint strict) and prettier --check');
+    for (const comment of ['// eslint-disable-next-line', '// eslint-disable-next-line no-console']) {
+      writeFileSync(join(folder, 'excel/invalid.ts'), `${comment}\n`);
+      const result = runExcel(folder, bin, script);
+      assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.match(result.stdout, /excel\/invalid.ts:1:/);
+      assert.match(result.stdout, /FAIL: eslint-disable requires named rules/);
+    }
+    writeFileSync(join(folder, 'excel/invalid.ts'), '// eslint-disable-next-line no-console -- test reason\n');
+    const valid = runExcel(folder, bin, script);
+    assert.equal(valid.status, 0, `${valid.stdout ?? ''}${valid.stderr ?? ''}`);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
 for (const tool of tools) {
   test(`Given a PATH without ${tool}, when tools/gate.sh runs, then it exits 1 before cargo`, () => {
     expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
