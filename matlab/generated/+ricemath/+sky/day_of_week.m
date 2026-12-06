@@ -1,4 +1,4 @@
-function out = day_of_week(jd)
+function varargout = day_of_week(jd)
 % DAY_OF_WEEK Call the C library's day_of_week function.
 % Usage: out = ricemath.sky.day_of_week(jd)
 % Inputs: jd.
@@ -8,7 +8,8 @@ function out = day_of_week(jd)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in radians.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('day_of_week', jd);
+[varargout{1:nargout}] = ricemath_sky_call('day_of_week', jd);
 end

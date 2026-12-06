@@ -1,4 +1,4 @@
-function out = rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body)
+function varargout = rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body)
 % RISE_TRANSIT_SET Call the C library's rise_transit_set function.
 % Usage: out = ricemath.sky.rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body)
 % Inputs: jd_ut1_start, delta_t, latitude, longitude, body.
@@ -10,14 +10,15 @@ function out = rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body
 % body: function handle; [right_ascension, declination, standard_altitude] =
 % body(jd_tt), three real scalars; an error in body reaches the caller.
 % Output: rise, transit, set, has_rise, has_transit, has_set.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
 if ~isa(body, 'function_handle')
     error('ricemath:sky:invalid_input', 'body: expected a function handle');
 end
 [guarded, state] = ricemath_sky_guard(body);
 try
-    out = ricemath_sky_call('rise_transit_set', jd_ut1_start, delta_t, latitude, longitude, guarded);
+    [varargout{1:nargout}] = ricemath_sky_call('rise_transit_set', jd_ut1_start, delta_t, latitude, longitude, guarded);
 catch caught
     if isKey(state, 'error')
         rethrow(state('error'));

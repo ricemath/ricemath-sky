@@ -1,4 +1,4 @@
-function out = equinox_solstice(year, k)
+function varargout = equinox_solstice(year, k)
 % EQUINOX_SOLSTICE Call the C library's equinox_solstice function.
 % Usage: out = ricemath.sky.equinox_solstice(year, k)
 % Inputs: year, k.
@@ -8,7 +8,8 @@ function out = equinox_solstice(year, k)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in radians.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('equinox_solstice', year, k);
+[varargout{1:nargout}] = ricemath_sky_call('equinox_solstice', year, k);
 end

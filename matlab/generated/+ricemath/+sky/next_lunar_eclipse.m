@@ -1,4 +1,4 @@
-function out = next_lunar_eclipse(jd_tt)
+function varargout = next_lunar_eclipse(jd_tt)
 % NEXT_LUNAR_ECLIPSE Call the C library's next_lunar_eclipse function.
 % Usage: out = ricemath.sky.next_lunar_eclipse(jd_tt)
 % Inputs: jd_tt.
@@ -8,7 +8,8 @@ function out = next_lunar_eclipse(jd_tt)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: kind, jd_tt, separation, umbral_magnitude, penumbral_magnitude.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('next_lunar_eclipse', jd_tt);
+[varargout{1:nargout}] = ricemath_sky_call('next_lunar_eclipse', jd_tt);
 end

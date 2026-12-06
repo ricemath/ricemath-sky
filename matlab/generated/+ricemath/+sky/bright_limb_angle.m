@@ -1,4 +1,4 @@
-function out = bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination)
+function varargout = bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination)
 % BRIGHT_LIMB_ANGLE Call the C library's bright_limb_angle function.
 % Usage: out = ricemath.sky.bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination)
 % Inputs: sun_right_ascension, sun_declination, moon_right_ascension, moon_declination.
@@ -8,7 +8,8 @@ function out = bright_limb_angle(sun_right_ascension, sun_declination, moon_righ
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in radians.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('bright_limb_angle', sun_right_ascension, sun_declination, moon_right_ascension, moon_declination);
+[varargout{1:nargout}] = ricemath_sky_call('bright_limb_angle', sun_right_ascension, sun_declination, moon_right_ascension, moon_declination);
 end
