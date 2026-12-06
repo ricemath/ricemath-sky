@@ -14,6 +14,12 @@ order. Core failures return the C code and complete error detail; every failed c
 clears the result vector. Invalid dispatch numbers and argument counts return `100`.
 Angles remain radians; Julian days, time scales and distance units remain those of
 the Rust interfaces. No rounding to `f32` is introduced.
+Boolean flags use 0/1; lunar quarters use 0 new, 1 first, 2 full, 3 last.
+Lunar eclipse kinds use 0 penumbral, 1 partial, 2 total; solar eclipse kinds use
+0 partial, 1 annular, 2 total. Twilight uses 0 civil, 1 nautical, 2 astronomical;
+season k uses 0 March, 1 June, 2 September, 3 December. Absent daily events retain
+NaN values with zero presence flags. Core invalid-input codes are 1 plus 256 times
+the one-based argument position; no-value and no-convergence codes remain 2 and 3.
 
 Indices 0–26 retain their names, argument order, result order and callback behavior.
 New functions occupy indices 27–49. The existing generic JavaScript `call` can use
@@ -54,7 +60,7 @@ all names; adding named JavaScript/Excel wrapper methods is outside this change.
 | 30 | `precess_equatorial` | `right_ascension, declination, jd_tt_from, jd_tt_to` | `right_ascension, declination` |
 | 31 | `equatorial_to_galactic` | `right_ascension, declination` | `longitude, latitude` |
 | 32 | `galactic_to_equatorial` | `longitude, latitude` | `right_ascension, declination` |
-| 33 | `day_of_week` | `jd` | `f64::from(v)` |
+| 33 | `day_of_week` | `jd` | `weekday (Sunday = 0)` |
 | 34 | `jd_from_unix` | `seconds` | `value` |
 | 35 | `unix_from_jd` | `jd` | `value` |
 | 36 | `equation_of_time` | `jd_tt` | `value` |
