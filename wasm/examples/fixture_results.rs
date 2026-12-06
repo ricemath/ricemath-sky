@@ -294,21 +294,13 @@ fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
                     .unwrap_or("-")
             };
             let mut fields = vec![get("function"), get("variant")];
-            let keys = if name == "calendar.tsv" {
-                ["a", "b", "c", "a4", "a5", "a6", "a7"]
+            let mut keys = ["a1", "a2", "a3", "a4", "a5", "a6", "a7"];
+            if name == "calendar.tsv" {
+                keys[..3].copy_from_slice(&["a", "b", "c"]);
             } else if name == "moon_local.tsv" {
-                [
-                    "jd_ut1",
-                    "delta_t",
-                    "latitude",
-                    "longitude",
-                    "height_m",
-                    "a6",
-                    "a7",
-                ]
-            } else {
-                ["a1", "a2", "a3", "a4", "a5", "a6", "a7"]
-            };
+                let local = ["jd_ut1", "delta_t", "latitude", "longitude", "height_m"];
+                keys[..5].copy_from_slice(&local);
+            }
             fields.extend(keys.map(get));
             let error = if name == "moon_local.tsv" && get("error") != "-" {
                 format!("InvalidInput:{}", get("error"))
