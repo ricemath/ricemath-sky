@@ -124,11 +124,9 @@ missed.
 
 There are two output forms:
 
-- `out = ricemath.sky.function_name(...)`: a failed C call throws with identifier
-  `ricemath:sky:<kind_name>` and the core's error text.
-- `[out, err] = ricemath.sky.function_name(...)`: success gives `err = []`;
-  a failed C call gives `out = []` and a scalar error struct. No partial
-  array result is returned. Processing stops at the first failed element.
+- `out = ricemath.sky.function_name(...)`: failure throws `ricemath:sky:<kind_name>` with the core's error text.
+- `[out, err] = ricemath.sky.function_name(...)`: success gives `err = []`; failure gives `out = []` and a scalar error struct.
+  Processing stops at the first failed element; no partial array result is returned.
 
 The error fields are `status`, `kind_name`, `message`, `code`, `set`, `field` and `reason`; `code` equals `status`. Optional fields `expected`, `found`, `index`
 (uint64), `expected_value`, `found_value` (double) appear only when the C presence mask sets their bits. The current core sets none of those bits. C status
