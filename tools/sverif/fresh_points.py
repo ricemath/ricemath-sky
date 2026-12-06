@@ -6,11 +6,15 @@ import csv
 import datetime as dt
 import importlib.util
 import math
-from collections.abc import Callable
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
+
+from pathlib import Path
 
 import mpmath as mp
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -86,7 +90,7 @@ def points(modules: dict[str, ModuleType], add: Callable) -> None:
         searches(modules, add, jd, index)
         extras(modules, add, jd, index)
 
-def searches(modules, add, jd, index) -> None:
+def searches(modules: dict[str, ModuleType], add: Callable, jd: float, index: int) -> None:
     """Evaluate independent event searches with prescribed bounds."""
     fm = modules["gen_fixtures"].fm
     aps, sea, lunar, solar = (modules[k] for k in ("gen_moon_apsides", "gen_seasons",
@@ -214,7 +218,8 @@ def main() -> None:
     occupied = {(r["function"], tuple(float(r[f"a{i}"]) for i in range(1,
         8) if r[f"a{i}"] != "-")) for r in old}
     assert all((r[0], tuple(float(v) for v in r[2:9] if v != "-")) not in occupied for r in rows)
-    header = f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} mpmath {mp.__version__} upstream none"
+    header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+              f"mpmath {mp.__version__} upstream none")
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.write_text("\n".join([header,
         "# precision: 40 digits; f64 only; route O; upstream SKIPPED", "\t".join(gen.COLUMNS),

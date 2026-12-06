@@ -64,6 +64,21 @@ fn evaluate(name: &str, v: &str, a: &[f64]) -> Result<Option<f64>, Error> {
  "next_solar_eclipse" => phases::next_solar_eclipse(a[0]).map(|q| { Some(common::pick( v, &[ ("kind", f64::from(q.kind as u32)), ("jd_tt", q.jd_tt), ("axis_distance", q.axis_distance), ], )) }),
  "parallactic_angle" => frames::parallactic_angle(a[0], a[1], a[2]).map(Some),
  "next_solar_longitude" => sun_events::next_solar_longitude(a[0], a[1]).map(Some),
+ "day_of_week" => time::day_of_week(a[0]).map(|q| Some(f64::from(q))),
+ "day_of_year" => time::day_of_year(common::int(a[0]),common::uint(a[1]),common::uint(a[2])).map(|q| Some(f64::from(q))),
+ "gregorian_easter" => time::gregorian_easter(common::int(a[0])).map(|q| Some(f64::from(if v == "month" {q.0} else {q.1}))),
+ "jd_from_unix" => time::jd_from_unix(a[0]).map(Some),
+ "unix_from_jd" => time::unix_from_jd(a[0]).map(Some),
+ "equation_of_time" => sun::equation_of_time(a[0]).map(Some),
+ "sun_hour_angle" => sun::sun_hour_angle(a[0],a[1],a[2]).map(Some),
+ "sun_horizontal" => fields!(sun::sun_horizontal(a[0],a[1],a[2],a[3]),v,azimuth,altitude),
+ "moon_topocentric" => fields!(moon::moon_topocentric(a[0],a[1],a[2],a[3],a[4]),v,right_ascension,declination),
+ "moon_horizontal" => fields!(moon::moon_horizontal(a[0],a[1],a[2],a[3],a[4]),v,azimuth,altitude),
+ "equinox_solstice" => sun_events::equinox_solstice(common::int(a[0]),common::uint(a[1])).map(Some),
+ "sun_rise_set" => sun_rise_set(a[0],a[1],a[2],a[3]).map(|q| event(q,v)),
+ "moon_rise_set" => moon_rise_set(a[0],a[1],a[2],a[3]).map(|q| event(q,v)),
+ "twilight" => twilight(a[0],a[1],a[2],a[3], if v.starts_with("civil/") {Twilight::Civil} else if v.starts_with("nautical/") {Twilight::Nautical} else {Twilight::Astronomical}).map(|q| event(q,v)),
+ "rise_transit_set" => rise_transit_set(a[0],a[1],a[2],a[3], |_| Ok(BodyState {right_ascension:a[4],declination:a[5],standard_altitude:a[6]})).map(|q| event(q,v)),
  _ => scalar!(name, a, delta_t => [0]; tt_from_ut1 => [0,1]; ut1_from_tt => [0,1]; mean_obliquity => [0]; greenwich_mean_sidereal_time => [0]; greenwich_apparent_sidereal_time => [0,1]; angular_separation => [0,1,2,3]; refraction_from_apparent => [0,1,2]; refraction_from_true => [0,1,2]; phase_angle => [0,1,2]; illuminated_fraction => [0]; bright_limb_angle => [0,1,2,3]; ), } }
 }
 
@@ -81,4 +96,13 @@ fn phase_angle_extreme_distance() {
         "actual={got}; oracle={}",
         c[10]
     );
+}
+
+fn event(q: DayEvents, v: &str) -> Option<f64> {
+    match v.rsplit('/').next().unwrap() {
+        "rise" => q.rise,
+        "transit" => q.transit,
+        "set" => q.set,
+        _ => panic!("unknown event field"),
+    }
 }
