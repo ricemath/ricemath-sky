@@ -106,3 +106,59 @@ fn event(q: DayEvents, v: &str) -> Option<f64> {
         _ => panic!("unknown event field"),
     }
 }
+
+#[test]
+fn fresh_inputs_are_disjoint() {
+    let old = common::Table::read();
+    let mut functions = std::collections::BTreeSet::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        let args: Vec<_> = c[2..9]
+            .iter()
+            .filter_map(|s| s.parse::<f64>().ok())
+            .collect();
+        for row in &old.rows {
+            assert!(
+                row[old.col("function")] != c[0] || common::args(&old, row) != args,
+                "duplicate: {line}"
+            );
+        }
+        functions.insert(c[0]);
+    }
+    assert_eq!(functions.len(), 51);
+}
+
+#[test]
+fn invalid_arguments_preserve_precedence() {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, f64::MAX] {
+        assert!(matches!(
+            phase_angle(bad, -1.0, -1.0),
+            Err(Error::InvalidInput {
+                name: "elongation",
+                ..
+            })
+        ));
+    }
+    let marker = Error::NoConvergence {
+        reason: "sverif callback",
+    };
+    let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| Err(marker));
+    assert!(matches!(
+        got,
+        Err(Error::NoConvergence {
+            reason: "sverif callback"
+        })
+    ));
+    let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| {
+        Ok(BodyState {
+            right_ascension: f64::NAN,
+            declination: 0.0,
+            standard_altitude: 0.0,
+        })
+    });
+    assert!(matches!(got, Err(Error::NoValue { .. })));
+}
