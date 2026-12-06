@@ -1,4 +1,4 @@
-//! Runs every row of `tests/fixtures/values.tsv` through `call` and prints the bits of the results.
+//! Prints native result bits; `--perl` includes every fixture family.
 use core::cell::Cell;
 use ricemath_sky_capi::RmSkyErrorDetail;
 use ricemath_sky_wasm::{FUNCTION_NAMES, call, set_host_stand_in};
@@ -223,7 +223,7 @@ fn appended_results(out: &mut impl Write) -> std::io::Result<usize> {
     Ok(count)
 }
 
-const MATLAB_TABLES: [(&str, &str); 10] = [
+const FIXTURE_TABLES: [(&str, &str); 10] = [
     ("values.tsv", TABLE),
     (
         "calendar.tsv",
@@ -261,7 +261,7 @@ const MATLAB_TABLES: [(&str, &str); 10] = [
 ];
 
 // A separate stream preserves the seven-column contract used by older bindings.
-fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
+fn fixture_results(out: &mut impl Write, details: bool) -> std::io::Result<usize> {
     let columns = Columns {
         function: 0,
         variant: 1,
@@ -269,7 +269,7 @@ fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
         error: 9,
     };
     let mut count = 0;
-    for (name, table) in MATLAB_TABLES {
+    for (name, table) in FIXTURE_TABLES {
         let mut header = Vec::new();
         for (line, row) in table.lines().enumerate() {
             if let Some(text) = row.strip_prefix("# function\t") {
@@ -309,7 +309,7 @@ fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
             };
             fields.push(&error);
             let id = format!("{name}:{}", line + 1);
-            let Some((text, ok)) = run_row(&columns, &fields, &id, true) else {
+            let Some((text, ok)) = run_row(&columns, &fields, &id, details) else {
                 return Err(std::io::Error::other(format!("unknown function at {id}")));
             };
             if !ok {
@@ -323,13 +323,14 @@ fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
 }
 
 fn main() -> ExitCode {
-    if std::env::args().nth(1).as_deref() == Some("--matlab") {
+    let mode = std::env::args().nth(1);
+    if matches!(mode.as_deref(), Some("--matlab" | "--perl")) {
         set_host_stand_in(Some(stand_in));
         let mut out = std::io::stdout().lock();
-        return match matlab_results(&mut out) {
+        return match fixture_results(&mut out, mode.as_deref() == Some("--matlab")) {
             Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
             result => {
-                let _ = writeln!(std::io::stderr().lock(), "MATLAB native stream: {result:?}");
+                let _ = writeln!(std::io::stderr().lock(), "native fixture stream: {result:?}");
                 ExitCode::FAILURE
             }
         };
