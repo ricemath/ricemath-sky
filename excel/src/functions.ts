@@ -1,11 +1,11 @@
 import { call, engine } from "./engine.ts";
 
-const RA_DEC = ["right_ascension", "declination"] as const;
-const LON_LAT = ["longitude", "latitude"] as const;
-
-function row<T, K extends keyof T>(result: T, keys: readonly K[]): T[K][][] {
-  return [keys.map((key) => result[key])];
-}
+const raDec = (r: { right_ascension: number; declination: number }): number[][] => [
+  [r.right_ascension, r.declination],
+];
+const lonLat = (r: { longitude: number; latitude: number }): number[][] => [
+  [r.longitude, r.latitude],
+];
 
 /**
  * Return the mean obliquity of the ecliptic.
@@ -24,7 +24,10 @@ export function mean_obliquity(jd_tt: number): number {
  * @returns One row [longitude, obliquity], both corrections in radians.
  */
 export function nutation(jd_tt: number): number[][] {
-  return call(() => row(engine().f64.nutation(jd_tt), "longitude", "obliquity"));
+  return call(() => {
+    const result = engine().f64.nutation(jd_tt);
+    return [[result.longitude, result.obliquity]];
+  });
 }
 
 /**
@@ -40,9 +43,7 @@ export function ecliptic_to_equatorial(
   latitude: number,
   obliquity: number,
 ): number[][] {
-  return call(() =>
-    row(engine().f64.ecliptic_to_equatorial(longitude, latitude, obliquity), RA_DEC),
-  );
+  return call(() => raDec(engine().f64.ecliptic_to_equatorial(longitude, latitude, obliquity)));
 }
 
 /**
@@ -59,11 +60,7 @@ export function equatorial_to_ecliptic(
   obliquity: number,
 ): number[][] {
   return call(() =>
-    row(
-      engine().f64.equatorial_to_ecliptic(right_ascension, declination, obliquity),
-      "longitude",
-      "latitude",
-    ),
+    lonLat(engine().f64.equatorial_to_ecliptic(right_ascension, declination, obliquity)),
   );
 }
 
@@ -80,13 +77,10 @@ export function equatorial_to_horizontal(
   declination: number,
   latitude: number,
 ): number[][] {
-  return call(() =>
-    row(
-      engine().f64.equatorial_to_horizontal(hour_angle, declination, latitude),
-      "azimuth",
-      "altitude",
-    ),
-  );
+  return call(() => {
+    const result = engine().f64.equatorial_to_horizontal(hour_angle, declination, latitude);
+    return [[result.azimuth, result.altitude]];
+  });
 }
 
 /**
@@ -102,13 +96,10 @@ export function horizontal_to_equatorial(
   altitude: number,
   latitude: number,
 ): number[][] {
-  return call(() =>
-    row(
-      engine().f64.horizontal_to_equatorial(azimuth, altitude, latitude),
-      "hour_angle",
-      "declination",
-    ),
-  );
+  return call(() => {
+    const result = engine().f64.horizontal_to_equatorial(azimuth, altitude, latitude);
+    return [[result.hour_angle, result.declination]];
+  });
 }
 
 /**
@@ -177,10 +168,7 @@ export function precess_equatorial(
   jd_tt_to: number,
 ): number[][] {
   return call(() =>
-    row(
-      engine().f64.precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to),
-      RA_DEC,
-    ),
+    raDec(engine().f64.precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to)),
   );
 }
 
@@ -192,9 +180,7 @@ export function precess_equatorial(
  * @returns One row [longitude, latitude] in radians; longitude in [0, 2 pi).
  */
 export function equatorial_to_galactic(right_ascension: number, declination: number): number[][] {
-  return call(() =>
-    row(engine().f64.equatorial_to_galactic(right_ascension, declination), LON_LAT),
-  );
+  return call(() => lonLat(engine().f64.equatorial_to_galactic(right_ascension, declination)));
 }
 
 /**
@@ -205,7 +191,7 @@ export function equatorial_to_galactic(right_ascension: number, declination: num
  * @returns One row [right_ascension, declination] in radians; right ascension in [0, 2 pi).
  */
 export function galactic_to_equatorial(longitude: number, latitude: number): number[][] {
-  return call(() => row(engine().f64.galactic_to_equatorial(longitude, latitude), RA_DEC));
+  return call(() => raDec(engine().f64.galactic_to_equatorial(longitude, latitude)));
 }
 
 /**
@@ -267,9 +253,10 @@ export function bright_limb_angle(
  * @returns One row [rho_sin, rho_cos], unitless in Earth equatorial radii.
  */
 export function geocentric_observer(latitude: number, height_m: number): number[][] {
-  return call(() =>
-    row(engine().f64.geocentric_observer(latitude, height_m), "rho_sin", "rho_cos"),
-  );
+  return call(() => {
+    const result = engine().f64.geocentric_observer(latitude, height_m);
+    return [[result.rho_sin, result.rho_cos]];
+  });
 }
 
 /**
@@ -292,7 +279,7 @@ export function topocentric_equatorial(
   local_sidereal_time: number,
 ): number[][] {
   return call(() =>
-    row(
+    raDec(
       engine().f64.topocentric_equatorial(
         right_ascension,
         declination,
@@ -301,7 +288,6 @@ export function topocentric_equatorial(
         height_m,
         local_sidereal_time,
       ),
-      RA_DEC,
     ),
   );
 }
@@ -357,7 +343,10 @@ export function julian_day(year: number, month: number, day: number): number {
  * @returns One row [year, month, day]; day carries the fraction.
  */
 export function calendar_date(jd: number): number[][] {
-  return call(() => row(engine().f64.calendar_date(jd), "year", "month", "day"));
+  return call(() => {
+    const result = engine().f64.calendar_date(jd);
+    return [[result.year, result.month, result.day]];
+  });
 }
 
 /**
