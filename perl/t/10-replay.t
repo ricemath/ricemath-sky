@@ -1,0 +1,61 @@
+package main;
+
+use strict;
+use warnings;
+use Test2::V0;
+use FindBin ();
+use lib "$FindBin::Bin/lib";
+use Replay ();
+
+# Given no reference path, loading must fail and identify the missing variable.
+{
+    local $ENV{RICEMATH_SKY_RESULTS} = undef;
+    like( dies { Replay::load_rows() },
+        qr/RICEMATH_SKY_RESULTS/msx, 'missing native reference path fails explicitly' );
+}
+
+# Given the native stream, replay every public call and compare status, bits and field.
+my ( $rows, $end ) = Replay::load_rows();
+my ( %seen, @differences );
+for my $row ( @{$rows} ) {
+    $seen{ $row->[1] }++;
+    my $difference = Replay::replay_row($row);
+    push @differences, "$row->[1] $row->[2]: $difference" if defined $difference;
+}
+note( join "\n", @differences[ 0 .. ( $#differences < 9 ? $#differences : 9 ) ] )
+    if @differences;
+note( scalar( @{$rows} ) . ' replayed lines; ' . scalar(@differences) . ' differences' );
+is( scalar(@differences), 0, 'every native row has equal status, result bits and detail field' );
+
+# Given a complete stream, its END count and all 27 function adapters must be covered.
+is( scalar( @{$rows} ),  $end, 'R count equals END' );
+is( $end,                3484, 'existing reference stream contains 3484 rows' );
+is( [ sort keys %seen ], [ sort( Replay::function_names() ) ], 'every function has a line' );
+is( scalar( Replay::function_names() ), 27, 'all 27 reference functions are covered' );
+
+# Given changed reference cells, comparisons must detect each kind of mismatch.
+my ($success) = grep { $_->[4] == 0 } @{$rows};
+my ($failure) = grep { $_->[4] != 0 } @{$rows};
+{
+    my @changed = @{$success};
+    substr $changed[5], -1, 1, substr( $changed[5], -1 ) eq '0' ? '1' : '0';
+    like( Replay::replay_row( \@changed ), qr/result\s+bits/msx, 'changed result bit is detected' );
+}
+{
+    my @changed = @{$success};
+    $changed[4] = $failure->[4];
+    like( Replay::replay_row( \@changed ), qr/status/msx, 'changed status is detected' );
+}
+{
+    my @changed = @{$failure};
+    $changed[6] .= '_changed';
+    like(
+        Replay::replay_row( \@changed ),
+        qr/detail\s+field/msx,
+        'changed error field is detected'
+    );
+}
+
+done_testing;
+
+1;
