@@ -80,7 +80,17 @@ test('gate prerequisite names match the block', () => {
   assert.deepEqual(listed('tool'), tools);
   assert.deepEqual(listed('target'), targets);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.deepEqual(skipped, ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
+  assert.deepEqual(skipped, [
+    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    '  echo "SKIPPED: node or excel/tools/addin.mjs missing"',
+    '    echo "SKIPPED: @types/node missing (Excel test types)"',
+    '  echo "SKIPPED: tsc missing"',
+    '  echo "SKIPPED: eslint or typescript-eslint missing"',
+    '  echo "SKIPPED: prettier missing"',
+    '  echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"',
+    '  echo "SKIPPED: node or wasm target missing"',
+    '  echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"',
+  ]);
   assert.doesNotMatch(gate, /\bhave(_go)?\s*\(\)/);
 });
 
