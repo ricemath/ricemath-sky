@@ -8,3 +8,4 @@ Drafted scope, formula, edge and property checks without evaluating implementati
 - 2026-12-06T21:39:07Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-e5fc0d6db16740aaa8af7bd0983b72dd.md.
 Completed the draft with 111 numbered statements and validated table structure and line limits. The required gate is running with local temporary/cache directories; no implementation or fixture edits were made.
 Document validation passed: 111 unique statements, 125 lines, every spec function represented, portable paths and exact date/base header. Gate passed prerequisite, fixture, spec and lint checks and is building Rust tests.
+Rust tests and doctests passed and the validation report matched; the gate has reached no_std tests. Definitions remain frozen and no verification grade is inferred from these existing tests.
