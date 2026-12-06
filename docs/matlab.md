@@ -161,16 +161,12 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-sky-wasm --exam
 RICEMATH_SKY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-The existing assertion at `matlab/tests/test_shapes.m:30` exceeds the 100-character style limit; this document row does not change that file.
-
 MATLAB lint exceptions use only `% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");` on the smallest item. Generated files
 belong to `tools/matlab/gen_mex.py`; do not edit them by hand. `test_docs.m` compares the following code and output byte for byte and reports the first
 differing output line. `test_pkg.m` installs into a temporary prefix and package list in a fresh Octave process, loads the package without checkout paths, calls
 it, uninstalls it and removes temporary folders with `onCleanup`.
 
 ## Example
-
-With the checkout paths above, run `matlab/examples/example.m`:
 
 ```matlab
 % EXAMPLE Compute a date, Sun position, Moon illumination and refraction.
