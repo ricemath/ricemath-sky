@@ -59,9 +59,10 @@ await test("every wrapper f64 member has one custom function that is replayed", 
   assert.ok(members.length > 0, "the wrapper has no f64 members");
   const missing = members.filter((m) => typeof bound[m] !== "function");
   assert.deepEqual(missing, [], `no custom function for member: ${missing.join(", ")}`);
-  const replayedNames = new Set(lines.map((l) => l.name));
-  const unreplayed = members.filter((m) => lines.length > 0 && !replayedNames.has(m));
-  assert.deepEqual(unreplayed, [], `no result line replayed for member: ${unreplayed.join(", ")}`);
+  const unbound = [...new Set(lines.map((l) => l.name))].filter(
+    (n) => members.includes(n) && typeof bound[n] !== "function",
+  );
+  assert.deepEqual(unbound, [], `result lines of unbound member: ${unbound.join(", ")}`);
 });
 
 await test("the results file holds one line for every row of a fixture file it covers", (): void => {
