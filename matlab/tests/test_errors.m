@@ -1,6 +1,7 @@
 function test_errors()
     % TEST_ERRORS Given invalid inputs, both output forms preserve the C detail.
     % Copyright (c) 2026 Kevin J. Rice
+    test_replay(true);
     [result, err] = ricemath.sky.delta_t(NaN);
     assert(isempty(result));
     assert(err.status, 257);
