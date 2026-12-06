@@ -148,7 +148,14 @@ node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_s
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
-PLACEHOLDER
+cell | formula | shown
+A1 | =SKY.JULIAN_DAY(2024, 6, 21) | 2460482.5
+A2 | =SKY.DELTA_T(2024.5) | 74.16796225
+A3 | =SKY.MEAN_OBLIQUITY(2460482.5) | 0.409037266757
+A4 | =SKY.GREGORIAN_EASTER(2024) | 3 | 31
+A5 | =SKY.MOON_ILLUMINATION(2460482.5) | 2.9005680022 | 0.240422577304 | 0.985618720197
+A6 | =SKY.JULIAN_DAY(2024, 13, 1) | #NUM!: invalid_input (code 513): month: must be in 1 ..= 12
+A7 | engine call of an unknown name | #VALUE!: bad_call (code 100): unknown function
 ```
 
 The source:
