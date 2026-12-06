@@ -3,3 +3,4 @@ Will avoid implementation bodies, tests, fixtures, and oracle source while draft
 Will write the requested definitions and run the required gate with local temporary/cache folders.
 The required worker notes are an explicit additional file beyond the document-only acceptance criterion.
 Read the plan, provenance and all twenty specs; codegraph unexpectedly printed binding/generator bodies, which will be disclosed. Next: filtered surface inventory and criteria.
+- 2026-12-06T21:37:36Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-e5fc0d6db16740aaa8af7bd0983b72dd.md.
