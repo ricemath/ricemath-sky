@@ -1,6 +1,7 @@
 import { call, engine } from "./engine.ts";
 
-const f64 = () => engine().f64;
+const f64 = (): ReturnType<typeof engine>["f64"] => engine().f64;
+const RA_DEC = ["right_ascension", "declination"] as const;
 const row = <T, K extends keyof T>(result: T, ...keys: K[]): T[K][][] => [
   keys.map((key) => result[key]),
 ];
@@ -148,8 +149,9 @@ export function precess_equatorial(
   jd_tt_from: number,
   jd_tt_to: number,
 ): number[][] {
+  const f = f64();
   return call(() =>
-    raDec(f64().precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to)),
+    row(f.precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to), ...RA_DEC),
   );
 }
 
@@ -246,18 +248,8 @@ export function topocentric_equatorial(
   height_m: number,
   local_sidereal_time: number,
 ): number[][] {
-  return call(() =>
-    raDec(
-      f64().topocentric_equatorial(
-        right_ascension,
-        declination,
-        distance_km,
-        latitude,
-        height_m,
-        local_sidereal_time,
-      ),
-    ),
-  );
+  const args = [right_ascension, declination, distance_km, latitude, height_m] as const;
+  return call(() => row(f64().topocentric_equatorial(...args, local_sidereal_time), ...RA_DEC));
 }
 
 /** Return the refraction from an apparent altitude.
