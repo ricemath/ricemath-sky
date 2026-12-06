@@ -14,3 +14,4 @@ The full gate has also passed no_std Rust tests, documentation, microcontroller 
 The final cleanup triggered two readability warnings for grouped local declarations; split those declarations and kept the total at 400 lines. WebAssembly replay passed 3530 rows with equal bits, and the complete gate is now in the Go checks.
 The complete gate stopped in Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target/ so the remaining existing checks can run; no project settings changed.
 Final focused XLL cross-build, GCC analyzer, clang-tidy and cppcheck passed in 32.07 seconds. No SDK file was added, and the task implementation plus XLL gate block and AGENTS item totals 400 lines.
+Verified final XLL build and lint after all edits: PASS (32.07 s). The full gate rerun uses a writable cache; Wine fresh/kept-prefix timings cannot be obtained while its server directory is read-only.
