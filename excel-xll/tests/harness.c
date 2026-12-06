@@ -1,6 +1,7 @@
 /* Console harness for the XLL: a stand-in host (MdCallBack12), registration and UDF checks.
  * Usage: harness.exe <xll> [more arguments unused in part 1] */
 #include <math.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -8,6 +9,8 @@
 #include "ricemath_sky.h"
 #include "xll_abi.h"
 #include "udf_list.h"
+_Static_assert(sizeof(XLOPER12) == 32U, "Excel x64 ABI size");
+_Static_assert(offsetof(XLOPER12, xltype) == 24U, "Excel x64 ABI type offset");
 #define MAX_CALLS 64U
 #define TEXT_MAX 256U
 typedef struct {
