@@ -342,8 +342,7 @@ fi
 printf 'Excel steps: %ss\n' "$((SECONDS - EXCEL_START))"
 
 XLL_START=$SECONDS
-XLL_CC=x86_64-w64-mingw32-gcc
-XLL_TARGET=x86_64-pc-windows-gnu
+XLL_CC=x86_64-w64-mingw32-gcc; XLL_TARGET=x86_64-pc-windows-gnu
 xll_skip_reason() {
   if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "$XLL_CC is missing"; return 0; fi
   rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || echo "Rust target $XLL_TARGET is not installed"

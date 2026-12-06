@@ -118,10 +118,7 @@ static void check_row(const Row *row, Udf udf) {
 int main(int argc, char **argv) {
   WCHAR wide[MAX_PATH];
   WCHAR full[MAX_PATH];
-  if (argc < 2) {
-    (void)fprintf(stderr, "usage: harness <xll>\n");
-    return 2;
-  }
+  if (argc < 2) { (void)fprintf(stderr, "usage: harness <xll>\n"); return 2; }
   const int converted = MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) != 0 && GetFullPathNameW(wide, MAX_PATH, full, NULL) != 0;
   HMODULE xll = converted ? LoadLibraryW(full) : NULL;
   FARPROC open_entry = (xll != NULL) ? GetProcAddress(xll, "xlAutoOpen") : NULL;
