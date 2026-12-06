@@ -4,35 +4,36 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Config ();
-use Cwd qw(getcwd);
+use Config     ();
+use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
-use FindBin ();
+use FindBin    ();
 
-my $make = $Config::Config{make} || 'make';
+my $make = 'make';
 my ($make_path) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => "make is missing ($make)" if !$make_path;
 
-my $source = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
+my $source    = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 my $temporary = tempdir( 'ricemath-perl-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
 open my $manifest, '<', File::Spec->catfile( $source, 'MANIFEST' ) or croak "MANIFEST: $!";
+my @entries = <$manifest>;
+close $manifest or croak "MANIFEST: $!";
 my %listed;
-while ( my $line = <$manifest> ) {
+for my $line (@entries) {
     chomp $line;
     next if $line !~ /\S/msx;
     $listed{$line} = 1;
-    my @parts = split m{/}msx, $line;
-    my $file = pop @parts;
+    my @parts     = split m{/}msx, $line;
+    my $file      = pop @parts;
     my $directory = File::Spec->catdir( $temporary, @parts );
     make_path($directory);
     copy( File::Spec->catfile( $source, $line ), File::Spec->catfile( $directory, $file ) )
         or croak "copy $line: $!";
 }
-close $manifest or croak "MANIFEST: $!";
 for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     ok( $listed{$required}, "distribution includes $required" );
 }
@@ -41,19 +42,19 @@ chdir $temporary or croak "chdir temporary directory: $!";
 
 sub command_ok {
     my (@command) = @_;
-    my $pid = open my $output, '-|';
+    my $pid       = open my $output, '-|';
     croak "pipe: $!" if !defined $pid;
     if ( !$pid ) {
         open STDERR, '>&', \*STDOUT or croak "redirect stderr: $!";
         exec { $command[0] } @command or croak "exec $command[0]: $!";
     }
-    my $text = do { local $/; <$output> };
+    my $text    = do { local $/ = undef; <$output> };
     my $success = close $output;
     ok( $success, join q{ }, @command ) or diag $text;
     return;
 }
 
-command_ok( $^X, 'Makefile.PL' );
+command_ok( $^X,        'Makefile.PL' );
 command_ok( $make_path, 'distcheck' );
 command_ok( $make_path, 'dist' );
 my @archives = glob 'Math-RiceMath-Sky-*.tar.gz';
