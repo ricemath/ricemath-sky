@@ -69,7 +69,11 @@ export function equatorial_to_ecliptic(
  * @param latitude Geodetic latitude in radians, finite and in [-pi/2, pi/2].
  * @returns One row [azimuth, altitude] in radians; azimuth in [0, 2 pi), altitude in [-pi/2, pi/2].
  */
-export function equatorial_to_horizontal(hour_angle: number, declination: number, latitude: number): number[][] {
+export function equatorial_to_horizontal(
+  hour_angle: number,
+  declination: number,
+  latitude: number,
+): number[][] {
   return call(() => {
     const result = engine().f64.equatorial_to_horizontal(hour_angle, declination, latitude);
     return [[result.azimuth, result.altitude]];
@@ -84,7 +88,11 @@ export function equatorial_to_horizontal(hour_angle: number, declination: number
  * @param latitude Geodetic latitude in radians, finite and in [-pi/2, pi/2].
  * @returns One row [hour_angle, declination] in radians; declination in [-pi/2, pi/2].
  */
-export function horizontal_to_equatorial(azimuth: number, altitude: number, latitude: number): number[][] {
+export function horizontal_to_equatorial(
+  azimuth: number,
+  altitude: number,
+  latitude: number,
+): number[][] {
   return call(() => {
     const result = engine().f64.horizontal_to_equatorial(azimuth, altitude, latitude);
     return [[result.hour_angle, result.declination]];
@@ -99,7 +107,11 @@ export function horizontal_to_equatorial(azimuth: number, altitude: number, lati
  * @param latitude Geodetic latitude in radians, finite and in [-pi/2, pi/2].
  * @returns Parallactic angle in radians.
  */
-export function parallactic_angle(hour_angle: number, declination: number, latitude: number): number {
+export function parallactic_angle(
+  hour_angle: number,
+  declination: number,
+  latitude: number,
+): number {
   return call(() => engine().f64.parallactic_angle(hour_angle, declination, latitude));
 }
 
@@ -146,9 +158,19 @@ export function angular_separation(ra1: number, dec1: number, ra2: number, dec2:
  * @param jd_tt_to End TT Julian day, finite and within 365250 days of J2000.0 (2451545).
  * @returns One row [right_ascension, declination] in radians; right ascension in [0, 2 pi).
  */
-export function precess_equatorial(right_ascension: number, declination: number, jd_tt_from: number, jd_tt_to: number): number[][] {
+export function precess_equatorial(
+  right_ascension: number,
+  declination: number,
+  jd_tt_from: number,
+  jd_tt_to: number,
+): number[][] {
   return call(() => {
-    const result = engine().f64.precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to);
+    const result = engine().f64.precess_equatorial(
+      right_ascension,
+      declination,
+      jd_tt_from,
+      jd_tt_to,
+    );
     return [[result.right_ascension, result.declination]];
   });
 }
@@ -189,7 +211,11 @@ export function galactic_to_equatorial(longitude: number, latitude: number): num
  * @param moon_distance_km Distance of the Moon in km, finite and positive.
  * @returns Phase angle in radians.
  */
-export function phase_angle(elongation: number, sun_distance_km: number, moon_distance_km: number): number {
+export function phase_angle(
+  elongation: number,
+  sun_distance_km: number,
+  moon_distance_km: number,
+): number {
   return call(() => engine().f64.phase_angle(elongation, sun_distance_km, moon_distance_km));
 }
 
@@ -212,8 +238,20 @@ export function illuminated_fraction(phase_angle: number): number {
  * @param moon_declination Declination of the Moon in radians, finite and in [-pi/2, pi/2].
  * @returns Position angle of the bright limb in radians.
  */
-export function bright_limb_angle(sun_right_ascension: number, sun_declination: number, moon_right_ascension: number, moon_declination: number): number {
-  return call(() => engine().f64.bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination));
+export function bright_limb_angle(
+  sun_right_ascension: number,
+  sun_declination: number,
+  moon_right_ascension: number,
+  moon_declination: number,
+): number {
+  return call(() =>
+    engine().f64.bright_limb_angle(
+      sun_right_ascension,
+      sun_declination,
+      moon_right_ascension,
+      moon_declination,
+    ),
+  );
 }
 
 /**
@@ -241,9 +279,23 @@ export function geocentric_observer(latitude: number, height_m: number): number[
  * @param local_sidereal_time Local sidereal time in radians, finite.
  * @returns One row [right_ascension, declination] in radians; right ascension in [0, 2 pi).
  */
-export function topocentric_equatorial(right_ascension: number, declination: number, distance_km: number, latitude: number, height_m: number, local_sidereal_time: number): number[][] {
+export function topocentric_equatorial(
+  right_ascension: number,
+  declination: number,
+  distance_km: number,
+  latitude: number,
+  height_m: number,
+  local_sidereal_time: number,
+): number[][] {
   return call(() => {
-    const result = engine().f64.topocentric_equatorial(right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time);
+    const result = engine().f64.topocentric_equatorial(
+      right_ascension,
+      declination,
+      distance_km,
+      latitude,
+      height_m,
+      local_sidereal_time,
+    );
     return [[result.right_ascension, result.declination]];
   });
 }
@@ -256,7 +308,11 @@ export function topocentric_equatorial(right_ascension: number, declination: num
  * @param temperature_c Temperature in degrees Celsius, finite.
  * @returns Refraction in radians.
  */
-export function refraction_from_apparent(altitude: number, pressure_hpa: number, temperature_c: number): number {
+export function refraction_from_apparent(
+  altitude: number,
+  pressure_hpa: number,
+  temperature_c: number,
+): number {
   return call(() => engine().f64.refraction_from_apparent(altitude, pressure_hpa, temperature_c));
 }
 
@@ -268,7 +324,11 @@ export function refraction_from_apparent(altitude: number, pressure_hpa: number,
  * @param temperature_c Temperature in degrees Celsius, finite.
  * @returns Refraction in radians.
  */
-export function refraction_from_true(altitude: number, pressure_hpa: number, temperature_c: number): number {
+export function refraction_from_true(
+  altitude: number,
+  pressure_hpa: number,
+  temperature_c: number,
+): number {
   return call(() => engine().f64.refraction_from_true(altitude, pressure_hpa, temperature_c));
 }
 
