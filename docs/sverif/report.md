@@ -1,5 +1,4 @@
 Release verification, 2026-12-06. Grade C (F1); base ca6e73aebaba0a29cb180e15c937d2575ba5aa22.
-
 Evidence is sampled model agreement, not measured ephemeris accuracy. The f64-only API makes f32 rounding checks inapplicable. All 50 mathematical operations are compiled and replayed by `tests/sverif.rs::fresh_oracle_points`; generated references use the existing independent Python formulas at 40 digits, never Rust output. Three distinct inputs per operation include early, central and late model dates; delta T additionally straddles every polynomial join. This does not establish exhaustive endpoint/neighbor coverage.
 
 | Statement ids | Result | Evidence and limits |
