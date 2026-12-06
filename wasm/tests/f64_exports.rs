@@ -107,7 +107,7 @@ parity! {
     weekday, "day_of_week", [JD], time::day_of_week(JD), v => [f64::from(v)];
     ordinal, "day_of_year", [2024.0, 3.0, 1.0], time::day_of_year(2024, 3, 1), v => [f64::from(v)];
     easter, "gregorian_easter", [2024.0], time::gregorian_easter(2024), v => [f64::from(v.0), f64::from(v.1)];
-    from_unix, "jd_from_unix", [1234567890.125], time::jd_from_unix(1234567890.125), v => [v];
+    from_unix, "jd_from_unix", [1_234_567_890.125], time::jd_from_unix(1_234_567_890.125), v => [v];
     to_unix, "unix_from_jd", [JD + 0.125], time::unix_from_jd(JD + 0.125), v => [v];
     equation, "equation_of_time", [JD], sun::equation_of_time(JD), v => [v];
     solar_hour, "sun_hour_angle", [JD, 63.8, 0.7], sun::sun_hour_angle(JD, 63.8, 0.7), v => [v];
@@ -125,7 +125,7 @@ parity! {
 
 #[test]
 fn part_one_values_and_errors_match_core() {
-    for jd in [JD - 365250.0, JD, JD + 365250.0] {
+    for jd in [JD - 365_250.0, JD, JD + 365_250.0] {
         check(
             "mean_obliquity",
             &[jd],
@@ -148,7 +148,7 @@ fn part_one_values_and_errors_match_core() {
         let e = frames::equatorial_to_ecliptic(a[0], a[1], a[2]).unwrap();
         check("equatorial_to_ecliptic", &a, &[e.longitude, e.latitude]);
     }
-    for bad in [f64::NAN, f64::INFINITY, JD + 365251.0] {
+    for bad in [f64::NAN, f64::INFINITY, JD + 365_251.0] {
         for name in ["mean_obliquity", "nutation"] {
             let error = frames::mean_obliquity(bad).unwrap_err();
             check_error(name, &[bad], &error, &["jd_tt"]);
@@ -186,4 +186,112 @@ fn check_error(name: &str, args: &[f64], error: &ricemath_sky::Error, inputs: &[
     assert_eq!(call(number(name), args, &mut out, &mut d), expected.code);
     assert!(out.is_empty());
     assert_eq!(d, expected);
+}
+
+#[test]
+fn existing_exports_keep_their_function_numbers() {
+    // Given existing callers, when they use original dispatch numbers, then names stay stable.
+    let expected = [
+        "calendar_date",
+        "delta_t",
+        "tt_from_ut1",
+        "ut1_from_tt",
+        "mean_obliquity",
+        "nutation",
+        "ecliptic_to_equatorial",
+        "equatorial_to_horizontal",
+        "greenwich_mean_sidereal_time",
+        "greenwich_apparent_sidereal_time",
+        "angular_separation",
+        "sun_position",
+        "moon_position",
+        "geocentric_observer",
+        "topocentric_equatorial",
+        "refraction_from_apparent",
+        "refraction_from_true",
+        "phase_angle",
+        "illuminated_fraction",
+        "bright_limb_angle",
+        "moon_illumination",
+        "next_moon_quarter",
+        "sun_rise_set",
+        "moon_rise_set",
+        "twilight",
+        "julian_day",
+        "rise_transit_set",
+    ];
+    for (index, name) in expected.iter().enumerate() {
+        assert_eq!(FUNCTION_NAMES[index].to_str(), Ok(*name));
+    }
+}
+
+#[test]
+fn added_integer_arguments_reject_lossy_conversions() {
+    for (name, valid, positions) in [
+        ("day_of_year", vec![2024.0, 3.0, 1.0], 3),
+        ("gregorian_easter", vec![2024.0], 1),
+        ("equinox_solstice", vec![2024.0, 2.0], 2),
+    ] {
+        for i in 0..positions {
+            for invalid in [
+                1.5,
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                4_294_967_296.0,
+                -2_147_483_649.0,
+            ] {
+                let mut a = valid.clone();
+                a[i] = invalid;
+                let mut out = vec![123.0];
+                let mut d = detail();
+                assert_eq!(
+                    call(number(name), &a, &mut out, &mut d),
+                    100,
+                    "{name}: {a:?}"
+                );
+                assert!(out.is_empty());
+                assert_eq!(text(&d.reason), "invalid integer argument");
+            }
+        }
+    }
+    check_error(
+        "day_of_year",
+        &[2023.0, 2.0, 29.0],
+        &time::day_of_year(2023, 2, 29).unwrap_err(),
+        &["year", "month", "day"],
+    );
+    check_error(
+        "gregorian_easter",
+        &[1582.0],
+        &time::gregorian_easter(1582).unwrap_err(),
+        &["year"],
+    );
+    check_error(
+        "equinox_solstice",
+        &[2024.0, 4.0],
+        &sun_events::equinox_solstice(2024, 4).unwrap_err(),
+        &["year", "k"],
+    );
+}
+
+#[test]
+fn inverse_ecliptic_replays_existing_reference_inputs() {
+    // Given generated inverse-frame rows, when bound calls run, then values and errors match Rust.
+    for line in include_str!("../../tests/data/frame_inverses.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.first() != Some(&"equatorial_to_ecliptic") {
+            continue;
+        }
+        let a: Vec<f64> = fields[1..4].iter().map(|v| v.parse().unwrap()).collect();
+        match frames::equatorial_to_ecliptic(a[0], a[1], a[2]) {
+            Ok(e) => check("equatorial_to_ecliptic", &a, &[e.longitude, e.latitude]),
+            Err(e) => check_error(
+                "equatorial_to_ecliptic",
+                &a,
+                &e,
+                &["right_ascension", "declination", "obliquity"],
+            ),
+        }
+    }
 }
