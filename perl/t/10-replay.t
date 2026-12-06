@@ -33,6 +33,29 @@ is( $end,                3484, 'existing reference stream contains 3484 rows' );
 is( [ sort keys %seen ], [ sort( Replay::function_names() ) ], 'every function has a line' );
 is( scalar( Replay::function_names() ), 27, 'all 27 reference functions are covered' );
 
+# Given changed reference cells, comparisons must detect each kind of mismatch.
+my ($success) = grep { $_->[4] == 0 } @{$rows};
+my ($failure) = grep { $_->[4] != 0 } @{$rows};
+{
+    my @changed = @{$success};
+    substr $changed[5], -1, 1, substr( $changed[5], -1 ) eq '0' ? '1' : '0';
+    like( Replay::replay_row( \@changed ), qr/result\s+bits/msx, 'changed result bit is detected' );
+}
+{
+    my @changed = @{$success};
+    $changed[4] = $failure->[4];
+    like( Replay::replay_row( \@changed ), qr/status/msx, 'changed status is detected' );
+}
+{
+    my @changed = @{$failure};
+    $changed[6] .= '_changed';
+    like(
+        Replay::replay_row( \@changed ),
+        qr/detail\s+field/msx,
+        'changed error field is detected'
+    );
+}
+
 done_testing;
 
 1;
