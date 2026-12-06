@@ -9,3 +9,4 @@ Lint caught explicit function-pointer copy casts in the typed harness calls; fix
 Full gate exposed an existing regression test that requires the established XLL skip-prefix form; restored that form. Lint now uses narrow documented exceptions for Windows umbrella includes and declaration macros.
 Wine needs a writable runtime directory in this sandbox; set XDG_RUNTIME_DIR inside target/xll. Replaced lint exceptions with a pointer typedef and header retention annotations to pass the repository lint baseline unchanged.
 XLL compiler, clang-tidy and cppcheck pass with zero repository baseline exceptions. Wine cannot create its server directory under read-only /run/user/1000/wine; the complete gate is continuing through existing steps.
+Final XLL sources fit the 400-line task budget including the gate block and AGENTS item. Full gate passed prerequisite, lint, default Rust tests and is running the remaining project checks; Wine remains blocked by the sandbox.
