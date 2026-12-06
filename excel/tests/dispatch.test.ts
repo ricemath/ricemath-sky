@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { KIND, load, SkyError } from "../../wasm/js/sky.js";
+import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
+import {
+  mean_obliquity,
+  nutation,
+  ecliptic_to_equatorial,
+  equatorial_to_ecliptic,
+} from "../src/functions.ts";
+
+await test("engine requires initialization", (): void => {
+  assert.throws((): unknown => engine(), /initialized/);
+});
+
+const wasmPath = process.env.RICEMATH_SKY_WASM;
+assert.ok(wasmPath, "RICEMATH_SKY_WASM must name the wasm module");
+const sky = await load(await readFile(wasmPath));
+setEngine(sky);
+
+await test("four custom functions preserve wrapper bits and field order", (): void => {
+  for (const jd of [2451545, 2451545 - 365250, 2451545 + 365250]) {
+    assert.equal(mean_obliquity(jd), sky.f64.mean_obliquity(jd));
+    const n = sky.f64.nutation(jd);
+    assert.deepEqual(nutation(jd), [[n.longitude, n.obliquity]]);
+  }
+  for (const latitude of [-Math.PI / 2, -0, 0.3, Math.PI / 2]) {
+    const q = sky.f64.ecliptic_to_equatorial(1.2, latitude, 0.4);
+    assert.deepEqual(ecliptic_to_equatorial(1.2, latitude, 0.4), [
+      [q.right_ascension, q.declination],
+    ]);
+    const e = sky.f64.equatorial_to_ecliptic(1.2, latitude, 0.4);
+    assert.deepEqual(equatorial_to_ecliptic(1.2, latitude, 0.4), [[e.longitude, e.latitude]]);
+  }
+});
+
+await test("invalid inputs become NUM errors naming the core input", (): void => {
+  assert.throws((): number => mean_obliquity(NaN), /#NUM!.*jd_tt/);
+  assert.throws((): number[][] => nutation(Infinity), /#NUM!.*jd_tt/);
+  assert.throws((): number[][] => ecliptic_to_equatorial(0, 2, 0), /#NUM!.*latitude/);
+  assert.throws((): number[][] => equatorial_to_ecliptic(0, 0, 2), /#NUM!.*obliquity/);
+});
+
+await test("error mapping uses kinds and preserves unrelated exceptions", (): void => {
+  for (const kind of [KIND.INVALID_INPUT, KIND.NO_VALUE, KIND.NO_CONVERGENCE, KIND.PANIC]) {
+    const error = new SkyError(kind, "test", "jd_tt", "outside range");
+    const code = kind === KIND.INVALID_INPUT || kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
+    assert.throws((): never => call((): never => { throw error; }), {
+      message: `${code}: ${error.message}`,
+    });
+  }
+  const unrelated = new TypeError("unrelated");
+  assert.throws((): never => call((): never => { throw unrelated; }),
+    (error: unknown): boolean => error === unrelated);
+  setErrorFactory((code, message): Error => new Error(`custom ${code}: ${message}`));
+  assert.throws((): number => mean_obliquity(NaN), /custom #NUM!.*jd_tt/);
+  setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+});
