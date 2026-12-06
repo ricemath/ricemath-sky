@@ -330,7 +330,10 @@ fn main() -> ExitCode {
         return match fixture_results(&mut out, mode.as_deref() == Some("--matlab")) {
             Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
             result => {
-                let _ = writeln!(std::io::stderr().lock(), "native fixture stream: {result:?}");
+                let _ = writeln!(
+                    std::io::stderr().lock(),
+                    "native fixture stream: {result:?}"
+                );
                 ExitCode::FAILURE
             }
         };
