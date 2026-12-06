@@ -13,7 +13,6 @@ const row = <T, K extends keyof T>(result: T, ...keys: K[]): T[K][][] => [
 export function mean_obliquity(jd_tt: number): number {
   return call(() => f64().mean_obliquity(jd_tt));
 }
-
 /** Return the nutation in longitude and obliquity.
  * @customfunction NUTATION
  * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
@@ -21,7 +20,6 @@ export function mean_obliquity(jd_tt: number): number {
 export function nutation(jd_tt: number): number[][] {
   return call(() => row(f64().nutation(jd_tt), "longitude", "obliquity"));
 }
-
 /** Rotate an ecliptic direction into equatorial coordinates.
  * @customfunction ECLIPTIC_TO_EQUATORIAL
  * @param longitude Ecliptic longitude in radians, finite.
@@ -41,7 +39,6 @@ export function ecliptic_to_equatorial(
     ),
   );
 }
-
 /** Rotate an equatorial direction into ecliptic coordinates.
  * @customfunction EQUATORIAL_TO_ECLIPTIC
  * @param right_ascension Right ascension in radians, finite.
@@ -61,7 +58,6 @@ export function equatorial_to_ecliptic(
     ),
   );
 }
-
 /** Rotate an hour angle and declination into azimuth and altitude.
  * @customfunction EQUATORIAL_TO_HORIZONTAL
  * @param hour_angle Hour angle in radians, finite.
@@ -77,7 +73,6 @@ export function equatorial_to_horizontal(
     row(f64().equatorial_to_horizontal(hour_angle, declination, latitude), "azimuth", "altitude"),
   );
 }
-
 /** Rotate azimuth and altitude into an hour angle and declination.
  * @customfunction HORIZONTAL_TO_EQUATORIAL
  * @param azimuth Azimuth in radians, finite.
@@ -93,7 +88,6 @@ export function horizontal_to_equatorial(
     row(f64().horizontal_to_equatorial(azimuth, altitude, latitude), "hour_angle", "declination"),
   );
 }
-
 /** Return the parallactic angle of a direction.
  * @customfunction PARALLACTIC_ANGLE
  * @param hour_angle Hour angle in radians, finite.
@@ -107,7 +101,6 @@ export function parallactic_angle(
 ): number {
   return call(() => f64().parallactic_angle(hour_angle, declination, latitude));
 }
-
 /** Return the Greenwich mean sidereal time.
  * @customfunction GREENWICH_MEAN_SIDEREAL_TIME
  * @param jd_ut1 UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).
@@ -115,7 +108,6 @@ export function parallactic_angle(
 export function greenwich_mean_sidereal_time(jd_ut1: number): number {
   return call(() => f64().greenwich_mean_sidereal_time(jd_ut1));
 }
-
 /** Return the Greenwich apparent sidereal time.
  * @customfunction GREENWICH_APPARENT_SIDEREAL_TIME
  * @param jd_ut1 UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).
@@ -124,7 +116,6 @@ export function greenwich_mean_sidereal_time(jd_ut1: number): number {
 export function greenwich_apparent_sidereal_time(jd_ut1: number, jd_tt: number): number {
   return call(() => f64().greenwich_apparent_sidereal_time(jd_ut1, jd_tt));
 }
-
 /** Return the angle between two equatorial directions.
  * @customfunction ANGULAR_SEPARATION
  * @param ra1 Right ascension in radians, finite.
@@ -135,7 +126,6 @@ export function greenwich_apparent_sidereal_time(jd_ut1: number, jd_tt: number):
 export function angular_separation(ra1: number, dec1: number, ra2: number, dec2: number): number {
   return call(() => f64().angular_separation(ra1, dec1, ra2, dec2));
 }
-
 /** Precess an equatorial direction between two TT dates.
  * @customfunction PRECESS_EQUATORIAL
  * @param right_ascension Right ascension in radians, finite.
@@ -154,7 +144,6 @@ export function precess_equatorial(
     row(f.precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to), ...RA_DEC),
   );
 }
-
 /** Rotate an equatorial direction into galactic coordinates.
  * @customfunction EQUATORIAL_TO_GALACTIC
  * @param right_ascension Right ascension in radians, finite.
@@ -165,7 +154,6 @@ export function equatorial_to_galactic(right_ascension: number, declination: num
     row(f64().equatorial_to_galactic(right_ascension, declination), "longitude", "latitude"),
   );
 }
-
 /** Rotate a galactic direction into equatorial coordinates.
  * @customfunction GALACTIC_TO_EQUATORIAL
  * @param longitude Galactic longitude in radians, finite.
@@ -176,7 +164,6 @@ export function galactic_to_equatorial(longitude: number, latitude: number): num
     row(f64().galactic_to_equatorial(longitude, latitude), "right_ascension", "declination"),
   );
 }
-
 /** Return the Sun-Moon-Earth phase angle.
  * @customfunction PHASE_ANGLE
  * @param elongation Elongation of the Moon from the Sun in radians, finite and in [0, pi].
@@ -190,7 +177,6 @@ export function phase_angle(
 ): number {
   return call(() => f64().phase_angle(elongation, sun_distance_km, moon_distance_km));
 }
-
 /** Return the lit fraction of the disc.
  * @customfunction ILLUMINATED_FRACTION
  * @param phase_angle Phase angle in radians, finite and in [0, pi].
@@ -198,7 +184,6 @@ export function phase_angle(
 export function illuminated_fraction(phase_angle: number): number {
   return call(() => f64().illuminated_fraction(phase_angle));
 }
-
 /** Return the position angle of the Moon's bright limb.
  * @customfunction BRIGHT_LIMB_ANGLE
  * @param sun_right_ascension Right ascension of the Sun in radians, finite.
@@ -221,7 +206,6 @@ export function bright_limb_angle(
     ),
   );
 }
-
 /** Return the geocentric observer terms for a latitude and height.
  * @customfunction GEOCENTRIC_OBSERVER
  * @param latitude Geodetic latitude in radians, finite and in [-pi/2, pi/2].
@@ -230,7 +214,6 @@ export function bright_limb_angle(
 export function geocentric_observer(latitude: number, height_m: number): number[][] {
   return call(() => row(f64().geocentric_observer(latitude, height_m), "rho_sin", "rho_cos"));
 }
-
 /** Correct an equatorial direction for parallax.
  * @customfunction TOPOCENTRIC_EQUATORIAL
  * @param right_ascension Right ascension in radians, finite.
@@ -251,7 +234,6 @@ export function topocentric_equatorial(
   const args = [right_ascension, declination, distance_km, latitude, height_m] as const;
   return call(() => row(f64().topocentric_equatorial(...args, local_sidereal_time), ...RA_DEC));
 }
-
 /** Return the refraction from an apparent altitude.
  * @customfunction REFRACTION_FROM_APPARENT
  * @param altitude Altitude in radians, finite and in [-pi/2, pi/2].
@@ -265,7 +247,6 @@ export function refraction_from_apparent(
 ): number {
   return call(() => f64().refraction_from_apparent(altitude, pressure_hpa, temperature_c));
 }
-
 /** Return the refraction from a true altitude.
  * @customfunction REFRACTION_FROM_TRUE
  * @param altitude Altitude in radians, finite and in [-pi/2, pi/2].
@@ -279,7 +260,6 @@ export function refraction_from_true(
 ): number {
   return call(() => f64().refraction_from_true(altitude, pressure_hpa, temperature_c));
 }
-
 /** Convert a proleptic Gregorian date to a Julian day.
  * @customfunction JULIAN_DAY
  * @param year Astronomical year, a whole number in [-9999, 9999].
@@ -289,7 +269,6 @@ export function refraction_from_true(
 export function julian_day(year: number, month: number, day: number): number {
   return call(() => f64().julian_day(year, month, day));
 }
-
 /** Convert a Julian day to a Gregorian date.
  * @customfunction CALENDAR_DATE
  * @param jd Julian day, finite and in the calendar range.
@@ -297,7 +276,6 @@ export function julian_day(year: number, month: number, day: number): number {
 export function calendar_date(jd: number): number[][] {
   return call(() => row(f64().calendar_date(jd), "year", "month", "day"));
 }
-
 /** Estimate Delta T for a decimal year.
  * @customfunction DELTA_T
  * @param year Decimal year, finite.
@@ -305,7 +283,6 @@ export function calendar_date(jd: number): number[][] {
 export function delta_t(year: number): number {
   return call(() => f64().delta_t(year));
 }
-
 /** Change a UT1 Julian day to TT.
  * @customfunction TT_FROM_UT1
  * @param jd_ut1 UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).
@@ -314,7 +291,6 @@ export function delta_t(year: number): number {
 export function tt_from_ut1(jd_ut1: number, delta_t: number): number {
   return call(() => f64().tt_from_ut1(jd_ut1, delta_t));
 }
-
 /** Change a TT Julian day to UT1.
  * @customfunction UT1_FROM_TT
  * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
@@ -323,7 +299,6 @@ export function tt_from_ut1(jd_ut1: number, delta_t: number): number {
 export function ut1_from_tt(jd_tt: number, delta_t: number): number {
   return call(() => f64().ut1_from_tt(jd_tt, delta_t));
 }
-
 /** Return the weekday of a Julian day.
  * @customfunction DAY_OF_WEEK
  * @param jd Julian day, finite and in the calendar range.
@@ -331,7 +306,6 @@ export function ut1_from_tt(jd_tt: number, delta_t: number): number {
 export function day_of_week(jd: number): number {
   return call(() => f64().day_of_week(jd));
 }
-
 /** Return the ordinal day of a Gregorian date.
  * @customfunction DAY_OF_YEAR
  * @param year Astronomical year, a whole number in [-9999, 9999].
