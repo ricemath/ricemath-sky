@@ -88,11 +88,10 @@ XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
   return &info;
 }
 static _Thread_local XLOPER12 udf_result;
-static _Thread_local XLOPER12 udf_cells[2];
-/* Code and size bytes (1 or 2 doubles) at out: a number, a one-row array, or an error. */
-static XLOPER12 *finish(int32_t code, const double *out, size_t size) {
-  const size_t count = size / sizeof(double);
-  if (code != RM_SKY_OK || count < 1U || count > 2U) {
+static _Thread_local XLOPER12 udf_cells[7];
+/* Numeric fields at out: a number, a one-row array, or an error. */
+static XLOPER12 *finish(int32_t code, const double *out, size_t count) {
+  if (code != RM_SKY_OK || count < 1U || count > 7U) {
     const int32_t kind = code & 0xFF;
     set_kind(&udf_result, xltypeErr);
     udf_result.val.err = (kind == RM_SKY_INVALID_INPUT || kind == RM_SKY_NO_VALUE) ? xlerrNum : xlerrValue;
@@ -109,20 +108,52 @@ static XLOPER12 *finish(int32_t code, const double *out, size_t size) {
   set_kind(&udf_result, xltypeMulti);
   udf_result.val.array.lparray = udf_cells;
   udf_result.val.array.rows = 1;
-  udf_result.val.array.columns = 2;
+  udf_result.val.array.columns = (int32_t)count;
   return &udf_result;
 }
+/* Integer conversions check the range before the cast, including NaN. */
+static int checked_integer(double value, double low, double high) {
+  return value >= low && value <= high && (double)(int64_t)value == value;
+}
 #define XLL_PROTO_S1(c) XLL_EXPORT XllResult xll_##c(double a)
+#define XLL_PROTO_S2(c) XLL_EXPORT XllResult xll_##c(double a, double b)
 #define XLL_PROTO_S3(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d)
-#define XLL_CALL_S1(c) rm_sky_##c(a, &out.value, NULL)
-#define XLL_CALL_S3(c) rm_sky_##c(a, b, d, &out.value, NULL)
+#define XLL_PROTO_S4(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e)
+#define XLL_PROTO_S6(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g)
+#define XLL_PROTO_J3(c) XLL_PROTO_S3(c)
+#define XLL_PROTO_T5(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f)
+#define XLL_CALL_S1(c) rm_sky_##c(a, &value, NULL)
+#define XLL_CALL_S2(c) rm_sky_##c(a, b, &value, NULL)
+#define XLL_CALL_S3(c) rm_sky_##c(a, b, d, &value, NULL)
+#define XLL_CALL_S4(c) rm_sky_##c(a, b, d, e, &value, NULL)
+#define XLL_CALL_S6(c) rm_sky_##c(a, b, d, e, f, g, &value, NULL)
+#define XLL_CALL_J3(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
+  !checked_integer(b, 0, UINT32_MAX) ? 513 : rm_sky_##c((int32_t)a, (uint32_t)b, d, &value, NULL))
+#define XLL_CALL_T5(c) (!checked_integer(f, INT32_MIN, INT32_MAX) ? 1281 : \
+  rm_sky_##c(a, b, d, e, (int32_t)f, &value, NULL))
+#define XLL_PACK_double(v) v
+#define XLL_PACK_rm_sky_equatorial(v) v.right_ascension, v.declination
+#define XLL_PACK_rm_sky_horizontal(v) v.azimuth, v.altitude
+#define XLL_PACK_rm_sky_nutation_values(v) v.longitude, v.obliquity
+#define XLL_PACK_rm_sky_ecliptic(v) v.longitude, v.latitude
+#define XLL_PACK_rm_sky_galactic(v) v.longitude, v.latitude
+#define XLL_PACK_rm_sky_hour_angle_declination(v) v.hour_angle, v.declination
+#define XLL_PACK_rm_sky_observer_position(v) v.rho_sin, v.rho_cos
+#define XLL_PACK_rm_sky_calendar_date_values(v) (double)v.year, (double)v.month, v.day
+#define XLL_PACK_rm_sky_moon_quarter(v) (double)v.quarter, v.jd_tt
+#define XLL_PACK_rm_sky_day_events(v) v.rise, v.transit, v.set, (double)v.has_rise, (double)v.has_transit, (double)v.has_set
+#define XLL_PACK_rm_sky_moon_illumination_values(v) v.elongation, v.phase_angle, v.illuminated_fraction
+#define XLL_PACK_rm_sky_sun_position_values(v) v.true_longitude, v.apparent_longitude, v.distance, v.right_ascension, v.declination
+#define XLL_PACK_rm_sky_moon_position_values(v) v.longitude, v.latitude, v.distance, v.parallax, v.apparent_longitude, v.right_ascension, v.declination
 #define X(c, id, shape, type, args, help) XLL_PROTO_##shape(c);
 #include "udf_list.h"
 #undef X
-#define X(c, id, shape, type, args, help)                                          \
-  XLL_PROTO_##shape(c) {                                                           \
-    union { type value; double cells[2]; } out = {0};                              \
-    return finish(XLL_CALL_##shape(c), out.cells, sizeof(type));                   \
+#define X(c, id, shape, type, args, help)                         \
+  XLL_PROTO_##shape(c) {                                          \
+    type value = {0};                                            \
+    const int32_t code = XLL_CALL_##shape(c);                     \
+    const double out[] = {XLL_PACK_##type(value)};                \
+    return finish(code, out, sizeof out / sizeof out[0]);         \
   }
 #include "udf_list.h"
 #undef X
