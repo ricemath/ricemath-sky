@@ -58,7 +58,8 @@ static int register_row(const char *const *row, const XLOPER12 *dll) {
   set_kind(&opers[5], xltypeNum);
   opers[5].val.num = 1.0; /* macro type 1: a function */
   set_kind(&result, xltypeNil);
-  return ok && excel12v(xlfRegister, &result, XLL_ARGS, pointers) == xlretSuccess;
+  return ok && excel12v(xlfRegister, &result, XLL_ARGS, pointers) == xlretSuccess &&
+         result.xltype == xltypeNum;
 }
 XLL_EXPORT int xlAutoOpen(void);
 XLL_EXPORT int xlAutoClose(void);
@@ -68,16 +69,17 @@ int xlAutoOpen(void) { /* registers every row of udf_list.h */
   XLOPER12 *dll_pointer = &dll;
   set_kind(&dll, xltypeNil);
   if (excel12v(xlGetName, &dll, 0, NULL) != xlretSuccess) { return 0; }
-  for (size_t i = 0; i < sizeof udf_rows / sizeof udf_rows[0]; i++) {
-    (void)register_row(udf_rows[i], &dll);
+  int ok = dll.xltype == xltypeStr && dll.val.str != NULL;
+  for (size_t i = 0; ok && i < sizeof udf_rows / sizeof udf_rows[0]; i++) {
+    ok = register_row(udf_rows[i], &dll);
   }
   (void)excel12v(xlFree, NULL, 1, &dll_pointer);
-  return 1;
+  return ok;
 }
 int xlAutoClose(void) { return 1; }
 XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
   static XCHAR title[] = {12, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 's', 'k', 'y'};
-  static XLOPER12 info;
+  static _Thread_local XLOPER12 info;
   const int wanted = action != NULL && ((action->xltype == xltypeNum && action->val.num == 1.0) ||
                                         (action->xltype == xltypeInt && action->val.w == 1));
   set_kind(&info, xltypeErr);

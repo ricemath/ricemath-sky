@@ -20,7 +20,7 @@ typedef struct {
 static Registration registered[MAX_CALLS];
 static size_t registered_count;
 static int failures;
-static int checks;
+static int checks, reject_registration, free_calls;
 static void check(int condition, const char *what, const char *detail) {
   checks++;
   if (!condition) {
@@ -40,6 +40,14 @@ static void copy_text(char *to, const XLOPER12 *oper) {
 __declspec(dllexport) int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result);
 int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result) {
   static XCHAR module[] = {8, 'C', ':', '\\', 'x', '.', 'x', 'l', 'l'};
+  if (function == xlCoerce && count == 1 && opers != NULL && result != NULL) {
+    *result = *opers[0]; return xlretSuccess;
+  }
+  if (function == xlFree) { free_calls++; return xlretSuccess; }
+  if (function == xlfRegister && reject_registration != 0) {
+    if (reject_registration == 1) { return 32; }
+    result->xltype = xltypeErr; result->val.err = xlerrValue; return xlretSuccess;
+  }
   if (function == xlfRegister && count >= 10 && registered_count < MAX_CALLS) {
     Registration *entry = &registered[registered_count++];
     const int slots[4] = {1, 2, 3, 6};
@@ -63,26 +71,35 @@ typedef struct {
   const char *proc, *types, *name;
   size_t nout;
   int32_t (*reference)(const double *args, double *out);
+  XLOPER12 *(*invoke)(FARPROC entry, const double *args);
 } Row;
 #define HCALL_S1(c) rm_sky_##c(args[0], &value, NULL)
 #define HCALL_S3(c) rm_sky_##c(args[0], args[1], args[2], &value, NULL)
+#define HPROTO_S1 XLOPER12 *(*udf)(double)
+#define HPROTO_S3 XLOPER12 *(*udf)(double, double, double)
+#define HINVOKE_S1 udf(args[0])
+#define HINVOKE_S3 udf(args[0], args[1], args[2])
 #define X(c, id, shape, type, arg_names, help)                    \
   static int32_t reference_##c(const double *args, double *out) { \
     type value = {0};                                             \
     const int32_t code = HCALL_##shape(c);                        \
     memcpy(out, &value, sizeof value);                            \
     return code;                                                  \
+  }                                                              \
+  static XLOPER12 *invoke_##c(FARPROC entry, const double *args) {   \
+    HPROTO_##shape;                                               \
+    memcpy(&udf, &entry, sizeof udf);                              \
+    return HINVOKE_##shape;                                       \
   }
 #include "udf_list.h"
 #undef X
 static const Row rows[] = {
 #define X(c, id, shape, type, arg_names, help) \
-  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, (sizeof(type) > sizeof(double)) ? 2U : 1U, reference_##c},
+  {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, (sizeof(type) > sizeof(double)) ? 2U : 1U, reference_##c, invoke_##c},
 #include "udf_list.h"
 #undef X
 };
 #define ROW_COUNT (sizeof rows / sizeof rows[0])
-typedef XLOPER12 *(*Udf)(double, double, double);
 static void check_registration(void) {
   for (size_t i = 0; i < ROW_COUNT; i++) {
     int seen = 0;
@@ -99,14 +116,18 @@ static void check_registration(void) {
   }
   check(registered_count == ROW_COUNT, "no other registration", "");
 }
-static void check_row(const Row *row, Udf udf) {
+static void check_row(const Row *row, FARPROC entry) {
   const double good[3] = {2451545.0, 0.4, 0.4};
   const double bad[3] = {NAN, 0.5, 0.5};
   double reference[2] = {0.0, 0.0};
-  const XLOPER12 *result = udf(good[0], good[1], good[2]);
+  const XLOPER12 *result = row->invoke(entry, good);
   check(row->reference(good, reference) == 0, "C function code 0", row->proc);
   check(result->xltype == ((row->nout == 1U) ? xltypeNum : xltypeMulti), "result shape", row->proc);
-  for (size_t i = 0; i < row->nout && i < 2U && result->xltype != xltypeErr; i++) {
+  const int scalar = row->nout == 1U && result->xltype == xltypeNum;
+  const int multi = row->nout == 2U && result->xltype == xltypeMulti && result->val.array.rows == 1 &&
+                    result->val.array.columns == 2 && result->val.array.lparray != NULL;
+  check(scalar || multi, "one scalar or one row of numeric cells", row->proc);
+  for (size_t i = 0; i < row->nout && i < 2U && (scalar || multi); i++) {
     const double got = (row->nout == 1U) ? result->val.num : result->val.array.lparray[i].val.num;
     uint64_t got_bits = 0;
     uint64_t want_bits = 0;
@@ -114,7 +135,7 @@ static void check_row(const Row *row, Udf udf) {
     memcpy(&want_bits, &reference[i], sizeof want_bits);
     check(got_bits == want_bits, "bits equal the C function", row->proc);
   }
-  result = udf(bad[0], bad[1], bad[2]);
+  result = row->invoke(entry, bad);
   check(row->reference(bad, reference) != 0, "C function rejects NaN", row->proc);
   check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input gives #NUM!", row->proc);
 }
@@ -122,7 +143,9 @@ int main(int argc, char **argv) {
   WCHAR wide[MAX_PATH];
   WCHAR full[MAX_PATH];
   if (argc < 2) { (void)fprintf(stderr, "usage: harness <xll>\n"); return 2; }
-  const int converted = MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) != 0 && GetFullPathNameW(wide, MAX_PATH, full, NULL) != 0;
+  const DWORD length = MultiByteToWideChar(CP_ACP, 0, argv[1], -1, wide, MAX_PATH) != 0 ?
+                       GetFullPathNameW(wide, MAX_PATH, full, NULL) : 0;
+  const int converted = length > 0 && length < MAX_PATH;
   HMODULE xll = converted ? LoadLibraryW(full) : NULL;
   FARPROC open_entry = (xll != NULL) ? GetProcAddress(xll, "xlAutoOpen") : NULL;
   int (*open_function)(void) = NULL;
@@ -131,13 +154,16 @@ int main(int argc, char **argv) {
     memcpy((void *)&open_function, (const void *)&open_entry, sizeof open_function);
     check(open_function() == 1, "xlAutoOpen returns 1", "");
     check_registration();
+    check(free_calls == 1, "host module name freed", "");
+    for (reject_registration = 1; reject_registration <= 2; reject_registration++) {
+      check(open_function() == 0, "failed registration rejects open", "");
+    }
+    check(free_calls == 3, "failed open frees host module name", "");
     for (size_t i = 0; i < ROW_COUNT; i++) {
       FARPROC entry = GetProcAddress(xll, rows[i].proc);
-      Udf udf = NULL;
       check(entry != NULL, "UDF exported", rows[i].proc);
       if (entry != NULL) {
-        memcpy((void *)&udf, (const void *)&entry, sizeof udf); /* extra register arguments are ignored on x64 */
-        check_row(&rows[i], udf);
+        check_row(&rows[i], entry);
       }
     }
   }

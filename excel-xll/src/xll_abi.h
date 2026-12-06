@@ -3,11 +3,13 @@
 #ifndef XLL_ABI_H
 #define XLL_ABI_H
 #include <stdint.h>
+#include <stddef.h>
 
 typedef unsigned short XCHAR; /* UTF-16 unit; a string is [length, chars...] */
 
-/* x64 XLOPER12: the value union is 16 bytes (array member: pointer 8 + rows 4 + columns 4),
- * then xltype at offset 16 (4 bytes), then 4 bytes of tail padding: 16 + 4 + 4 = 24. */
+/* x64: a single reference needs a 2-byte count, 2-byte padding and a 16-byte
+ * rectangle. The union rounds 20 up to 24 for 8-byte alignment; xltype follows
+ * at 24, then 4 bytes of tail padding: 24 + 4 + 4 = 32. */
 typedef struct xloper12 {
   union {
     double num;
@@ -19,13 +21,14 @@ typedef struct xloper12 {
       int32_t rows;
       int32_t columns;
     } array;
-    unsigned char pad[16]; /* members this XLL does not use */
+    unsigned char pad[24]; /* members this XLL does not use */
   } val;
   uint32_t xltype;
 } XLOPER12;
 
-_Static_assert(sizeof(XLOPER12) == 24U, "XLOPER12 must be 24 bytes on x64");
-_Static_assert(__builtin_offsetof(XLOPER12, xltype) == 16U, "xltype must be at offset 16");
+_Static_assert(sizeof(void *) == 8U && sizeof(XCHAR) == 2U, "64-bit Windows only");
+_Static_assert(sizeof(XLOPER12) == 32U, "XLOPER12 must be 32 bytes on x64");
+_Static_assert(offsetof(XLOPER12, xltype) == 24U, "xltype must be at offset 24");
 
 #define xltypeNum 0x0001U
 #define xltypeStr 0x0002U
