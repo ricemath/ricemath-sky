@@ -10,8 +10,8 @@ use Replay ();
 # Given no reference path, loading must fail and identify the missing variable.
 {
     local $ENV{RICEMATH_SKY_RESULTS} = undef;
-    like( dies { Replay::load_rows() }, qr/RICEMATH_SKY_RESULTS/msx,
-        'missing native reference path fails explicitly' );
+    like( dies { Replay::load_rows() },
+        qr/RICEMATH_SKY_RESULTS/msx, 'missing native reference path fails explicitly' );
 }
 
 # Given the native stream, replay every public call and compare status, bits and field.
@@ -28,8 +28,8 @@ note( scalar( @{$rows} ) . ' replayed lines; ' . scalar(@differences) . ' differ
 is( scalar(@differences), 0, 'every native row has equal status, result bits and detail field' );
 
 # Given a complete stream, its END count and all 27 function adapters must be covered.
-is( scalar( @{$rows} ), $end, 'R count equals END' );
-is( $end, 3484, 'existing reference stream contains 3484 rows' );
+is( scalar( @{$rows} ),  $end, 'R count equals END' );
+is( $end,                3484, 'existing reference stream contains 3484 rows' );
 is( [ sort keys %seen ], [ sort Replay::function_names() ], 'every function has a line' );
 is( scalar( Replay::function_names() ), 27, 'all 27 reference functions are covered' );
 
