@@ -15,7 +15,8 @@ await test("replay needs the results file and the wasm module", (): void => {
 });
 
 assert.ok(resultsPath && wasmPath);
-setEngine(await load(await readFile(wasmPath)));
+const sky = await load(await readFile(wasmPath));
+setEngine(sky);
 const lines = readResults(resultsPath);
 const bound = functions as Record<string, unknown>;
 
@@ -51,6 +52,16 @@ await test("every result line of a bound function replays with equal bits", (): 
   console.log(
     `replayed ${String(replayed)} lines; ${String(lines.length - replayed)} lines of ${String(unbound.size)} unbound functions`,
   );
+});
+
+await test("every wrapper f64 member has one custom function that is replayed", (): void => {
+  const members = Object.keys(sky.f64).filter((m) => typeof (sky.f64 as never)[m] === "function");
+  assert.ok(members.length > 0, "the wrapper has no f64 members");
+  const missing = members.filter((m) => typeof bound[m] !== "function");
+  assert.deepEqual(missing, [], `no custom function for member: ${missing.join(", ")}`);
+  const replayedNames = new Set(lines.map((l) => l.name));
+  const unreplayed = members.filter((m) => lines.length > 0 && !replayedNames.has(m));
+  assert.deepEqual(unreplayed, [], `no result line replayed for member: ${unreplayed.join(", ")}`);
 });
 
 await test("the results file holds one line for every row of a fixture file it covers", (): void => {
