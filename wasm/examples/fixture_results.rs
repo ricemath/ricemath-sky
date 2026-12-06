@@ -138,10 +138,19 @@ fn run_row(c: &Columns, f: &[&str], id: &str, details: bool) -> Option<(String, 
             "R\t{name}\t{id}\t{}\t{code}\t{res}\t{fld}{}",
             hex(&shown),
             if details {
-                format!("\t{}\t{}\t{}\t{}\t{}\t{:016x}\t{:016x}",
-                    text(&detail.reason), detail.set, detail.expected, detail.found,
-                    detail.index, detail.expected_value.to_bits(), detail.found_value.to_bits())
-            } else { String::new() }
+                format!(
+                    "\t{}\t{}\t{}\t{}\t{}\t{:016x}\t{:016x}",
+                    text(&detail.reason),
+                    detail.set,
+                    detail.expected,
+                    detail.found,
+                    detail.index,
+                    detail.expected_value.to_bits(),
+                    detail.found_value.to_bits()
+                )
+            } else {
+                String::new()
+            }
         ),
         ok,
     ))
@@ -218,42 +227,101 @@ fn appended_results(out: &mut impl Write) -> std::io::Result<usize> {
 fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
     let tables = [
         ("values.tsv", TABLE),
-        ("calendar.tsv", include_str!("../../tests/data/calendar.tsv")),
-        ("frame_inverses.tsv", include_str!("../../tests/data/frame_inverses.tsv")),
-        ("lunar_eclipse.tsv", include_str!("../../tests/data/lunar_eclipse.tsv")),
-        ("moon_apsides.tsv", include_str!("../../tests/data/moon_apsides.tsv")),
-        ("moon_local.tsv", include_str!("../../tests/data/moon_local.tsv")),
-        ("precession.tsv", include_str!("../../tests/data/precession.tsv")),
+        (
+            "calendar.tsv",
+            include_str!("../../tests/data/calendar.tsv"),
+        ),
+        (
+            "frame_inverses.tsv",
+            include_str!("../../tests/data/frame_inverses.tsv"),
+        ),
+        (
+            "lunar_eclipse.tsv",
+            include_str!("../../tests/data/lunar_eclipse.tsv"),
+        ),
+        (
+            "moon_apsides.tsv",
+            include_str!("../../tests/data/moon_apsides.tsv"),
+        ),
+        (
+            "moon_local.tsv",
+            include_str!("../../tests/data/moon_local.tsv"),
+        ),
+        (
+            "precession.tsv",
+            include_str!("../../tests/data/precession.tsv"),
+        ),
         ("seasons.tsv", include_str!("../../tests/data/seasons.tsv")),
-        ("solar_eclipse.tsv", include_str!("../../tests/data/solar_eclipse.tsv")),
-        ("sun_local.tsv", include_str!("../../tests/data/sun_local.tsv")),
+        (
+            "solar_eclipse.tsv",
+            include_str!("../../tests/data/solar_eclipse.tsv"),
+        ),
+        (
+            "sun_local.tsv",
+            include_str!("../../tests/data/sun_local.tsv"),
+        ),
     ];
-    let columns = Columns { function: 0, variant: 1, a1: 2, error: 9 };
+    let columns = Columns {
+        function: 0,
+        variant: 1,
+        a1: 2,
+        error: 9,
+    };
     let mut count = 0;
     for (name, table) in tables {
         let mut header = Vec::new();
         for (line, row) in table.lines().enumerate() {
             if let Some(text) = row.strip_prefix("# function\t") {
-                header = std::iter::once("function").chain(text.split('\t')).collect();
+                header = std::iter::once("function")
+                    .chain(text.split('\t'))
+                    .collect();
             }
-            if row.starts_with('#') || row.is_empty() { continue; }
-            if row.starts_with("function\t") { header = row.split('\t').collect(); continue; }
+            if row.starts_with('#') || row.is_empty() {
+                continue;
+            }
+            if row.starts_with("function\t") {
+                header = row.split('\t').collect();
+                continue;
+            }
             let cells: Vec<&str> = row.split('\t').collect();
-            let get = |key: &str| header.iter().position(|v| *v == key)
-                .and_then(|i| cells.get(i)).copied().unwrap_or("-");
+            let get = |key: &str| {
+                header
+                    .iter()
+                    .position(|v| *v == key)
+                    .and_then(|i| cells.get(i))
+                    .copied()
+                    .unwrap_or("-")
+            };
             let mut fields = vec![get("function"), get("variant")];
             let keys = if name == "calendar.tsv" {
                 ["a", "b", "c", "a4", "a5", "a6", "a7"]
             } else if name == "moon_local.tsv" {
-                ["jd_ut1", "delta_t", "latitude", "longitude", "height_m", "a6", "a7"]
-            } else { ["a1", "a2", "a3", "a4", "a5", "a6", "a7"] };
+                [
+                    "jd_ut1",
+                    "delta_t",
+                    "latitude",
+                    "longitude",
+                    "height_m",
+                    "a6",
+                    "a7",
+                ]
+            } else {
+                ["a1", "a2", "a3", "a4", "a5", "a6", "a7"]
+            };
             fields.extend(keys.map(get));
-            fields.push(get("error"));
+            let error = if name == "moon_local.tsv" && get("error") != "-" {
+                format!("InvalidInput:{}", get("error"))
+            } else {
+                get("error").to_string()
+            };
+            fields.push(&error);
             let id = format!("{name}:{}", line + 1);
             let Some((text, ok)) = run_row(&columns, &fields, &id, true) else {
                 return Err(std::io::Error::other(format!("unknown function at {id}")));
             };
-            if !ok { return Err(std::io::Error::other(format!("unexpected outcome {text}"))); }
+            if !ok {
+                return Err(std::io::Error::other(format!("unexpected outcome {text}")));
+            }
             writeln!(out, "{text}")?;
             count += 1;
         }
@@ -267,7 +335,10 @@ fn main() -> ExitCode {
         let mut out = std::io::stdout().lock();
         return match matlab_results(&mut out) {
             Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
-            result => { eprintln!("MATLAB native stream: {result:?}"); ExitCode::FAILURE }
+            result => {
+                eprintln!("MATLAB native stream: {result:?}");
+                ExitCode::FAILURE
+            }
         };
     }
     if std::env::args().nth(1).as_deref() == Some("--appended") {

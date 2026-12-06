@@ -129,16 +129,8 @@ function values = hex_values(text)
         values = [];
         return
     end
-    parts = strsplit(text, ',');
-    values = zeros(1, numel(parts));
-    for index = 1:numel(parts)
-        assert(numel(parts{index}) == 16, 'Invalid hexadecimal field');
-        high = uint64(hex2dec(parts{index}(1:8)));
-        low = uint64(hex2dec(parts{index}(9:16)));
-        values(index) = typecast(bitor(bitshift(high, 32), low), 'double');
-    end
+    values = hex2num(char(strsplit(text, ','))).';
 end
-
 %!test
 %! test_replay();
 
