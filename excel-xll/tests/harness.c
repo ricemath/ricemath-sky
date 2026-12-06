@@ -103,9 +103,13 @@ static void check_row(const Row *row, Udf udf) {
   const XLOPER12 *result = udf(good[0], good[1], good[2]);
   check(row->reference(good, reference) == 0, "C function code 0", row->proc);
   check(result->xltype == ((row->nout == 1U) ? xltypeNum : xltypeMulti), "result shape", row->proc);
-  for (size_t i = 0; i < row->nout && result->xltype != xltypeErr; i++) {
+  for (size_t i = 0; i < row->nout && i < 2U && result->xltype != xltypeErr; i++) {
     const double got = (row->nout == 1U) ? result->val.num : result->val.array.lparray[i].val.num;
-    check(memcmp(&got, &reference[i], sizeof got) == 0, "bits equal the C function", row->proc);
+    uint64_t got_bits = 0;
+    uint64_t want_bits = 0;
+    memcpy(&got_bits, &got, sizeof got_bits);
+    memcpy(&want_bits, &reference[i], sizeof want_bits);
+    check(got_bits == want_bits, "bits equal the C function", row->proc);
   }
   result = udf(bad[0], bad[1], bad[2]);
   check(row->reference(bad, reference) != 0, "C function rejects NaN", row->proc);

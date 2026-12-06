@@ -120,8 +120,8 @@ static XLOPER12 *finish(int32_t code, const double *out, size_t size) {
   udf_result.val.array.columns = 2;
   return &udf_result;
 }
-#define XLL_PROTO_S1(c) XLL_EXPORT XLOPER12 *xll_##c(double a)
-#define XLL_PROTO_S3(c) XLL_EXPORT XLOPER12 *xll_##c(double a, double b, double d)
+#define XLL_PROTO_S1(c) XLL_EXPORT XLOPER12 *xll_##c(double a) // NOLINT(bugprone-macro-parentheses): a declaration
+#define XLL_PROTO_S3(c) XLL_EXPORT XLOPER12 *xll_##c(double a, double b, double d) // NOLINT(bugprone-macro-parentheses): a declaration
 #define XLL_CALL_S1(c) rm_sky_##c(a, &out.value, NULL)
 #define XLL_CALL_S3(c) rm_sky_##c(a, b, d, &out.value, NULL)
 #define X(c, id, shape, type, args, help) XLL_PROTO_##shape(c);
