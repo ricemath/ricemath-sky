@@ -21,6 +21,14 @@ function test_pkg(folder, mex_file)
         return
     end
     addpath(fullfile(root, 'matlab', 'pkg'));
+    caught = false;
+    try
+        build_pkg(fullfile(root, 'matlab', 'forbidden-package-output'), mex_file);
+    catch exception
+        caught = true;
+        assert(~isempty(strfind(exception.message, 'outside the checkout')));
+    end
+    assert(caught && ~exist(fullfile(root, 'matlab', 'forbidden-package-output'), 'dir'));
     archive = build_pkg(fullfile(folder, 'build with spaces'), mex_file);
     assert(exist(archive, 'file'), 2);
     assert(strncmp(archive, folder, numel(folder)));
@@ -39,6 +47,12 @@ function test_pkg(folder, mex_file)
     manifest = fileread(fullfile(root, 'Cargo.toml'));
     cargo_version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
     assert(version{1}, cargo_version{1});
+    installed = pkg('list', 'ricemath-sky');
+    package_dir = installed{1}.dir;
+    assert(strcmp(fileread(fullfile(package_dir, 'packinfo', 'LICENSE-MIT')), ...
+                  fileread(fullfile(root, 'LICENSE-MIT'))));
+    assert(strcmp(fileread(fullfile(package_dir, 'packinfo', 'LICENSE-APACHE')), ...
+                  fileread(fullfile(root, 'LICENSE-APACHE'))));
     pkg('unload', 'ricemath-sky');
     pkg('uninstall', '-local', 'ricemath-sky');
 end
