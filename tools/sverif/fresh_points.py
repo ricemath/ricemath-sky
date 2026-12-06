@@ -48,7 +48,7 @@ def points(modules: dict[str, ModuleType], add: Callable) -> None:
             add("sun_position", [jd], {field: value}, 2e-13 if field == "distance" else 1e-11)
         moon = fm.moon_o(j)
         for field, value in moon.items():
-            add("moon_position", [jd], {field: value}, 1e-6 if field == "distance" else 3e-10)
+            add("moon_position", [jd], {field: value}, gen.MOON_TOL[field])
         add("moon_illumination", [jd], fm.illumination_o(j), 2e-10)
         for fn, oracle, fields in [
             ("ecliptic_to_equatorial", fm.ecl_to_eq_o, ["right_ascension", "declination"]),
@@ -135,7 +135,7 @@ def extras(modules: dict[str, ModuleType], add: Callable, jd: float, index: int)
     ha = fm.wrap_tau(gast + lon - sun["right_ascension"])
     add("sun_hour_angle", [jd, 71.3, float(lon)], {"hour_angle": ha}, 1e-11)
     add("sun_horizontal", [jd, 71.3, float(lat), float(lon)], dict(zip(["azimuth", "altitude"],
-        fm.eq_to_hor_o(ha, sun["declination"], lat), strict=True)), 2e-11)
+        fm.eq_to_hor_o(ha, sun["declination"], lat), strict=True)), 1e-11)
     t = fm.centuries(j)
     l0 = z("280.46646") + z("36000.76983") * t + z("0.0003032") * t*t
     psi, deps = fm.nutation_deg(j)
@@ -149,7 +149,7 @@ def extras(modules: dict[str, ModuleType], add: Callable, jd: float, index: int)
     add("moon_topocentric", local, dict(zip(["right_ascension", "declination"], top,
         strict=True)), 3e-10)
     add("moon_horizontal", local, dict(zip(["azimuth", "altitude"],
-        fm.eq_to_hor_o(gast + lon - top[0], top[1], lat), strict=True)), 4e-10)
+        fm.eq_to_hor_o(gast + lon - top[0], top[1], lat), strict=True)), 3e-10)
     for kind in range(4):
         target = float(mp.pi * kind / 2)
         root, _ = modules["gen_seasons"].roots(float(fm.julian_day_o(y, 1, z(1))), target)
