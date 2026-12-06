@@ -1,0 +1,39 @@
+name: local_apparent_sidereal_time
+module: local_sidereal
+status: proposed
+row: PROPOSED-LOCAL-APPARENT-SIDEREAL-TIME
+functions: [local_apparent_sidereal_time]
+signatures: |
+  pub fn local_apparent_sidereal_time(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error>
+summary: "Local apparent sidereal angle from UT1, TT minus UT1 seconds and east longitude."
+fixture: "proposed only; generated local_sidereal.tsv local_apparent_sidereal_time"
+formula: |
+  Validate all arguments in signature order, then convert UT1 to TT using delta_t.
+  Evaluate existing GAST at UT1 and converted TT; add longitude reduced modulo
+  2 pi before addition; wrap to [0, 2 pi). Use existing stable sidereal series.
+range_note: |
+  UT1 and converted TT within 365250 days of J2000; |delta_t| <= 1e6 seconds;
+  longitude finite, radians east. Derived-date errors name jd_ut1.
+  InvalidInput names the first invalid argument. Inherit frame C9 sidereal bound
+  plus 8 eps radians for composition, wrapped difference; no physical accuracy claim.
+citations:
+  - source: "Repository time, frames and sun_local contracts; MIT OR Apache-2.0."
+    locator: "spec/time.yaml and spec/frames.yaml signatures; spec/sun_local.yaml formula"
+    read: direct
+  - source: "mpmath 1.3.0 BSD-3-Clause and numpy 2.3.5 BSD-3-Clause; oracle plan only."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "40-digit TT conversion and GAST plus longitude; generated fixtures; inherited C9 bound."
+    test: tests/local_sidereal.rs
+  - route: X
+    what: "numpy float64 rotation of Greenwich unit direction by reduced east longitude."
+    test: tests/local_sidereal.rs
+  - route: P
+    what: "Given valid dates and wrapped longitudes, when evaluated, then zero longitude equals GAST and full turns preserve direction; local_sidereal_composition."
+    test: tests/local_sidereal.rs
+  - route: P
+    what: "Given poles-independent angle inputs, NaN, infinities, date endpoints and multiple invalid arguments, when evaluated, then bounds and first-argument errors hold; local_sidereal_edges."
+    test: tests/local_sidereal.rs
+types: [f64]
