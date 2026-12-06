@@ -12,13 +12,11 @@ export interface ResultLine {
 
 const view = new DataView(new ArrayBuffer(8));
 
-/** Turn 16 hex digits into the double with those bits. */
 export function bitsToNumber(hex: string): number {
   view.setBigUint64(0, BigInt(`0x${hex}`));
   return view.getFloat64(0);
 }
 
-/** Turn a double into its 16 hex digit bit pattern. */
 export function numberToBits(value: number): string {
   view.setFloat64(0, value);
   return view.getBigUint64(0).toString(16).padStart(16, "0");
@@ -29,7 +27,6 @@ function hexList(text: string): number[] | null {
   return text.split(",").map(bitsToNumber);
 }
 
-/** Read the `R` lines of the results file; other lines (such as `END`) are skipped. */
 export function readResults(path: string): ResultLine[] {
   const lines: ResultLine[] = [];
   for (const row of readFileSync(path, "utf8").split("\n")) {
@@ -48,7 +45,6 @@ export function readResults(path: string): ResultLine[] {
   return lines;
 }
 
-/** Read a fixture file: `#` lines and empty lines are skipped, fields split on tabs. */
 export function readFixtureRows(path: string): string[][] {
   return readFileSync(path, "utf8")
     .split("\n")

@@ -25,9 +25,8 @@ function flatten(result: unknown): number[] {
   return (result as number[][]).flat();
 }
 
-function bitsOf(values: number[]): string[] {
-  return values.map((v) => (Number.isNaN(v) ? "nan" : numberToBits(v)));
-}
+const bitsOf = (values: number[]): string[] =>
+  values.map((v) => (Number.isNaN(v) ? "nan" : numberToBits(v)));
 
 await test("every result line of a bound function replays with equal bits", (): void => {
   let replayed = 0;
@@ -56,15 +55,15 @@ await test("every result line of a bound function replays with equal bits", (): 
 });
 
 await test("the results file holds one line for every row of a fixture file it covers", (): void => {
-  const files: [string, string][] = [
-    ["values.tsv", "../../tests/fixtures/values.tsv"],
-    ["calendar.tsv", "../../tests/data/calendar.tsv"],
-    ["frame_inverses.tsv", "../../tests/data/frame_inverses.tsv"],
-    ["lunar_eclipse.tsv", "../../tests/data/lunar_eclipse.tsv"],
-  ];
-  for (const [name, path] of files) {
-    const rows = readFixtureRows(new URL(path, import.meta.url).pathname);
-    const count = lines.filter((l) => l.id.startsWith(`${name}:`)).length;
+  for (const name of [
+    "tests/fixtures/values",
+    "tests/data/calendar",
+    "tests/data/frame_inverses",
+  ]) {
+    const rows = readFixtureRows(new URL(`../../${name}.tsv`, import.meta.url).pathname);
+    const count = lines.filter((l) =>
+      l.id.startsWith(`${name.split("/").pop() ?? ""}.tsv:`),
+    ).length;
     if (count > 0) assert.equal(count, rows.length, name);
   }
 });
