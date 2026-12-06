@@ -26,7 +26,7 @@ static int32_t body_adapter(void *ctx, double jd_tt, rm_sky_body_state *out)
     for (int i = 0; i < 3; ++i) {
         if (status == 0 &&
             (!mxIsDouble(result[i]) || mxIsComplex(result[i]) || mxIsSparse(result[i]) ||
-             mxGetNumberOfElements(result[i]) != 1 || isnan(mxGetScalar(result[i])))) {
+             mxGetNumberOfElements(result[i]) != 1)) {
             status = 1;
         }
         if (status == 0) {

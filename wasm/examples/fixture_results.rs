@@ -223,44 +223,45 @@ fn appended_results(out: &mut impl Write) -> std::io::Result<usize> {
     Ok(count)
 }
 
+const MATLAB_TABLES: [(&str, &str); 10] = [
+    ("values.tsv", TABLE),
+    (
+        "calendar.tsv",
+        include_str!("../../tests/data/calendar.tsv"),
+    ),
+    (
+        "frame_inverses.tsv",
+        include_str!("../../tests/data/frame_inverses.tsv"),
+    ),
+    (
+        "lunar_eclipse.tsv",
+        include_str!("../../tests/data/lunar_eclipse.tsv"),
+    ),
+    (
+        "moon_apsides.tsv",
+        include_str!("../../tests/data/moon_apsides.tsv"),
+    ),
+    (
+        "moon_local.tsv",
+        include_str!("../../tests/data/moon_local.tsv"),
+    ),
+    (
+        "precession.tsv",
+        include_str!("../../tests/data/precession.tsv"),
+    ),
+    ("seasons.tsv", include_str!("../../tests/data/seasons.tsv")),
+    (
+        "solar_eclipse.tsv",
+        include_str!("../../tests/data/solar_eclipse.tsv"),
+    ),
+    (
+        "sun_local.tsv",
+        include_str!("../../tests/data/sun_local.tsv"),
+    ),
+];
+
 // A separate stream preserves the seven-column contract used by older bindings.
 fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
-    let tables = [
-        ("values.tsv", TABLE),
-        (
-            "calendar.tsv",
-            include_str!("../../tests/data/calendar.tsv"),
-        ),
-        (
-            "frame_inverses.tsv",
-            include_str!("../../tests/data/frame_inverses.tsv"),
-        ),
-        (
-            "lunar_eclipse.tsv",
-            include_str!("../../tests/data/lunar_eclipse.tsv"),
-        ),
-        (
-            "moon_apsides.tsv",
-            include_str!("../../tests/data/moon_apsides.tsv"),
-        ),
-        (
-            "moon_local.tsv",
-            include_str!("../../tests/data/moon_local.tsv"),
-        ),
-        (
-            "precession.tsv",
-            include_str!("../../tests/data/precession.tsv"),
-        ),
-        ("seasons.tsv", include_str!("../../tests/data/seasons.tsv")),
-        (
-            "solar_eclipse.tsv",
-            include_str!("../../tests/data/solar_eclipse.tsv"),
-        ),
-        (
-            "sun_local.tsv",
-            include_str!("../../tests/data/sun_local.tsv"),
-        ),
-    ];
     let columns = Columns {
         function: 0,
         variant: 1,
@@ -268,11 +269,11 @@ fn matlab_results(out: &mut impl Write) -> std::io::Result<usize> {
         error: 9,
     };
     let mut count = 0;
-    for (name, table) in tables {
+    for (name, table) in MATLAB_TABLES {
         let mut header = Vec::new();
         for (line, row) in table.lines().enumerate() {
             if let Some(text) = row.strip_prefix("# function\t") {
-                header = std::iter::once("function")
+                header = core::iter::once("function")
                     .chain(text.split('\t'))
                     .collect();
             }
@@ -336,7 +337,7 @@ fn main() -> ExitCode {
         return match matlab_results(&mut out) {
             Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
             result => {
-                eprintln!("MATLAB native stream: {result:?}");
+                let _ = writeln!(std::io::stderr().lock(), "MATLAB native stream: {result:?}");
                 ExitCode::FAILURE
             }
         };
