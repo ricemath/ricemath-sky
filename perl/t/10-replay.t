@@ -3,7 +3,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin ();
+use FindBin    ();
 use File::Spec ();
 use lib "$FindBin::Bin/lib";
 use Replay ();
@@ -23,7 +23,7 @@ open my $stream, '-|', $native, '--perl' or die "native reference: $!";
 my ( $rows, $end ) = Replay::load_rows($stream);
 
 # Given the expanded stream, the original 3484 rows remain byte-identical.
-is( $legacy_end, 3484, 'legacy reference count is unchanged' );
+is( $legacy_end,                      3484,    'legacy reference count is unchanged' );
 is( [ @{$rows}[ 0 .. $#{$legacy} ] ], $legacy, 'legacy rows remain byte-identical' );
 
 # Given every fixture family, each data row must appear once with its source line ID.
@@ -37,8 +37,10 @@ for my $path ( sort glob "$FindBin::Bin/../../tests/{fixtures/values,data/*}.tsv
     }
     close $fixture or die "fixture $path: $!";
 }
-is( [ sort map { $_->[2] } @{$rows} ], [ sort @expected_ids ],
-    'every row of every fixture family is present exactly once' );
+is( [ sort map { $_->[2] } @{$rows} ],
+    [ sort @expected_ids ],
+    'every row of every fixture family is present exactly once'
+);
 my ( %seen, @differences );
 for my $row ( @{$rows} ) {
     $seen{ $row->[1] }++;
@@ -51,10 +53,13 @@ note( scalar( @{$rows} ) . ' replayed lines; ' . scalar(@differences) . ' differ
 is( scalar(@differences), 0, 'every native row has equal status, result bits and detail field' );
 
 # Given a complete stream, its END count and all 50 public functions must be covered.
-is( scalar( @{$rows} ),  $end, 'R count equals END' );
+is( scalar( @{$rows} ),  $end,                                 'R count equals END' );
 is( [ sort keys %seen ], [ sort( Replay::function_names() ) ], 'every function has a line' );
 is( scalar( Replay::function_names() ), 50, 'all 50 reference functions are covered' );
-is( [ sort keys %seen ], [ sort @Math::RiceMath::Sky::EXPORT_OK ], 'every public function is replayed' );
+is( [ sort keys %seen ],
+    [ sort @Math::RiceMath::Sky::EXPORT_OK ],
+    'every public function is replayed'
+);
 
 # Given changed reference cells, comparisons must detect each kind of mismatch.
 my ($success) = grep { $_->[4] == 0 } @{$rows};
