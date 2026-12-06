@@ -74,7 +74,7 @@ await test("one invalid input per module gives an Excel error", (): void => {
     "sun_rise_set", // sun_events
   ]) {
     const args = [...(inputs[name]?.[0] ?? [])];
-    args[0] = NaN;
+    args[0] = name === "gregorian_easter" ? 1e7 : NaN;
     assert.throws((): unknown => bound[name]?.(...args), /^Error: #NUM!/, name);
   }
 });
