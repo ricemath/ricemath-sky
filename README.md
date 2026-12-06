@@ -1,5 +1,26 @@
 # ricemath-sky
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-06 21:48:02 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 96
+Commits to the 500 close: 404
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 97 | 6 | 3 | 1 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `SKY-SVERIF-1-DOD`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute Sun and Moon positions, sunrise, sunset and lunar phases in Rust for engineers and scientists, using short solar and truncated lunar series, IAU 1980 obliquity and IAU 1982 sidereal time, with angles in radians and times in Julian days.
 
 ## What you can compute
