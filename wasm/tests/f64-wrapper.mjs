@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SkyError } from '../js/sky.js';
+import { checkF64Fixtures } from './f64-fixtures.mjs';
 
 // Independent contract: name, arguments, result keys, original member (if any).
 const jd = 2451545, dt = 63.8;
@@ -104,6 +105,9 @@ export async function checkF64(sky) {
   const cause = new Error('callback failed');
   assert.throws(() => sky.riseTransitSet(jd, dt, 0.5, 0.7, () => { throw cause; }),
     e => e instanceof SkyError && e.cause === cause);
+
+  // Given generated fixtures, numeric calls retain oracle tolerances and documented errors.
+  await checkF64Fixtures(sky, contract);
 
   // Given TypeScript consumers, every exact signature and result shape must type-check.
   const lines = [
