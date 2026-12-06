@@ -22,5 +22,9 @@ function varargout = ricemath_sky_call(name, varargin)
             varargin{index} = bsxfun(@times, varargin{index}, ones(size(shape)));
         end
     end
-    [varargout{1:nargout}] = ricemath_sky_mex(name, varargin{:});
+    [out, err] = ricemath_sky_mex(name, varargin{:});
+    if nargout < 2 && ~isempty(err)
+        error(['ricemath:sky:' err.kind_name], '%s', err.message);
+    end
+    varargout = {out, err};
 end
