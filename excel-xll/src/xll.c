@@ -2,12 +2,13 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): initializes Windows header prerequisites
+#include <windows.h> // IWYU pragma: keep (initializes Windows header prerequisites)
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_sky.h"
 #include "xll_abi.h"
 #include "udf_list.h"
+typedef XLOPER12 *XllResult;
 #define XLL_EXPORT __declspec(dllexport)
 #define XLL_STR_MAX 255U
 #define XLL_ARGS 10
@@ -118,8 +119,8 @@ static XLOPER12 *finish(int32_t code, const double *out, size_t size) {
   udf_result.val.array.columns = 2;
   return &udf_result;
 }
-#define XLL_PROTO_S1(c) XLL_EXPORT XLOPER12 *xll_##c(double a) // NOLINT(bugprone-macro-parentheses): function declaration, not expression
-#define XLL_PROTO_S3(c) XLL_EXPORT XLOPER12 *xll_##c(double a, double b, double d) // NOLINT(bugprone-macro-parentheses): function declaration, not expression
+#define XLL_PROTO_S1(c) XLL_EXPORT XllResult xll_##c(double a)
+#define XLL_PROTO_S3(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d)
 #define XLL_CALL_S1(c) rm_sky_##c(a, &out.value, NULL)
 #define XLL_CALL_S3(c) rm_sky_##c(a, b, d, &out.value, NULL)
 #define X(c, id, shape, type, args, help) XLL_PROTO_##shape(c);

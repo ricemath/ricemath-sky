@@ -377,7 +377,8 @@ if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"
 elif ! command -v wine >/dev/null 2>&1; then xll_skip "wine is missing"
 else
   cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sky.xll target/xll/fixture_results.tsv tests/fixtures
+  mkdir -m 700 -p target/xll/runtime
+  XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sky.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"
 
