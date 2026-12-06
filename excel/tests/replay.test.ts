@@ -48,9 +48,8 @@ await test("every result line of a bound function replays with equal bits", (): 
     replayed += 1;
   }
   assert.ok(replayed > 0, "no line was replayed");
-  const skipped = [...unbound.values()].reduce((a, b) => a + b, 0);
   console.log(
-    `replayed ${String(replayed)} lines; ${String(skipped)} lines of ${String(unbound.size)} unbound functions`,
+    `replayed ${String(replayed)} lines; ${String(lines.length - replayed)} lines of ${String(unbound.size)} unbound functions`,
   );
 });
 
