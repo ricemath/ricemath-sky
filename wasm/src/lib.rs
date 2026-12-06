@@ -89,9 +89,9 @@ macro_rules! handlers {
         }
     )+
         /// Stable function numbers, including the host callback at number 26.
-        pub const FUNCTION_NAMES: [&CStr; 27] = [$($text,)+ c"twilight", c"julian_day", c"rise_transit_set"];
+        const LEGACY_NAMES: [&CStr; 27] = [$($text,)+ c"twilight", c"julian_day", c"rise_transit_set"];
         type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 27] = [$($name,)+ twilight, julian_day, rise_transit_set];
+        const LEGACY_HANDLERS: [Handler; 27] = [$($name,)+ twilight, julian_day, rise_transit_set];
     };
 }
 handlers! {
@@ -120,6 +120,104 @@ handlers! {
     c"sun_rise_set", rm_sky_sun_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
     c"moon_rise_set", rm_sky_moon_rise_set [a, b, c, d] -> capi::RmSkyDayEvents, v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)];
 }
+
+// The first 27 numbers are the original ABI; numeric additions follow them.
+macro_rules! additions {
+    ($($text:expr, $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+];)+) => {$(
+        fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+            let [$($arg),+] = args else { return bad_call(detail, "wrong argument count"); };
+            invoke!($name, $ty, [$(*$arg),+], $v => [$($value),+], out, detail)
+        }
+    )+
+        /// Stable dispatch names: the original 27 entries followed by numeric additions.
+        pub const FUNCTION_NAMES: [&CStr; 50] = {
+            let mut names = [c""; 50];
+            let mut i = 0;
+            while i < LEGACY_NAMES.len() { names[i] = LEGACY_NAMES[i]; i += 1; }
+            let added = [$($text,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii"];
+            let mut j = 0;
+            while j < added.len() { names[i + j] = added[j]; j += 1; }
+            names
+        };
+        const ADDED_HANDLERS: [Handler; 23] = [$($name,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii];
+    };
+}
+additions! {
+    c"equatorial_to_ecliptic", rm_sky_equatorial_to_ecliptic [ra, dec, obliquity] -> capi::RmSkyEcliptic, v => [v.longitude, v.latitude];
+    c"horizontal_to_equatorial", rm_sky_horizontal_to_equatorial [azimuth, altitude, latitude] -> capi::RmSkyHourAngleDeclination, v => [v.hour_angle, v.declination];
+    c"parallactic_angle", rm_sky_parallactic_angle [hour_angle, declination, latitude] -> f64, v => [v];
+    c"precess_equatorial", rm_sky_precess_equatorial [ra, dec, from, to] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"equatorial_to_galactic", rm_sky_equatorial_to_galactic [ra, dec] -> capi::RmSkyGalactic, v => [v.longitude, v.latitude];
+    c"galactic_to_equatorial", rm_sky_galactic_to_equatorial [longitude, latitude] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"day_of_week", rm_sky_day_of_week [jd] -> u32, v => [f64::from(v)];
+    c"jd_from_unix", rm_sky_jd_from_unix [seconds] -> f64, v => [v];
+    c"unix_from_jd", rm_sky_unix_from_jd [jd] -> f64, v => [v];
+    c"equation_of_time", rm_sky_equation_of_time [jd_tt] -> f64, v => [v];
+    c"sun_hour_angle", rm_sky_sun_hour_angle [jd_ut1, delta_t, longitude] -> f64, v => [v];
+    c"sun_horizontal", rm_sky_sun_horizontal [jd_ut1, delta_t, latitude, longitude] -> capi::RmSkyHorizontal, v => [v.azimuth, v.altitude];
+    c"moon_topocentric", rm_sky_moon_topocentric [jd_ut1, delta_t, latitude, longitude, height_m] -> capi::RmSkyEquatorial, v => [v.right_ascension, v.declination];
+    c"moon_horizontal", rm_sky_moon_horizontal [jd_ut1, delta_t, latitude, longitude, height_m] -> capi::RmSkyHorizontal, v => [v.azimuth, v.altitude];
+    c"next_moon_apsis", rm_sky_next_moon_apsis [jd_tt] -> capi::RmSkyMoonApsis, v => [f64::from(v.perigee), v.jd_tt, v.distance];
+    c"next_moon_node", rm_sky_next_moon_node [jd_tt] -> capi::RmSkyMoonNode, v => [f64::from(v.ascending), v.jd_tt];
+    c"next_lunar_eclipse", rm_sky_next_lunar_eclipse [jd_tt] -> capi::RmSkyLunarEclipse, v => [f64::from(v.kind), v.jd_tt, v.separation, v.umbral_magnitude, v.penumbral_magnitude];
+    c"next_solar_eclipse", rm_sky_next_solar_eclipse [jd_tt] -> capi::RmSkySolarEclipse, v => [f64::from(v.kind), v.jd_tt, v.axis_distance];
+    c"next_solar_longitude", rm_sky_next_solar_longitude [jd_tt, longitude] -> f64, v => [v];
+}
+fn day_of_year(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [year, month, day] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (Ok(year), Ok(month), Ok(day)) = (
+        year.to_string().parse::<i32>(),
+        month.to_string().parse::<u32>(),
+        day.to_string().parse::<u32>(),
+    ) else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    invoke!(rm_sky_day_of_year, u32, [year, month, day], v => [f64::from(v)], out, detail)
+}
+fn equinox_solstice(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [year, k] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (Ok(year), Ok(k)) = (
+        year.to_string().parse::<i32>(),
+        k.to_string().parse::<u32>(),
+    ) else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    invoke!(rm_sky_equinox_solstice, f64, [year, k], v => [v], out, detail)
+}
+fn gregorian_easter(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [year] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let Ok(year) = year.to_string().parse::<i32>() else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    let (mut month, mut day) = (0, 0);
+    // SAFETY: outputs and detail are separate aligned writable locals.
+    let code = unsafe { capi::rm_sky_gregorian_easter(year, &raw mut month, &raw mut day, detail) };
+    if code == 0 {
+        out.extend_from_slice(&[f64::from(month), f64::from(day)]);
+    }
+    code
+}
+fn lunar_shadow_radii(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [jd_tt] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (mut umbra, mut penumbra) = (0.0, 0.0);
+    // SAFETY: outputs and detail are separate aligned writable locals.
+    let code = unsafe {
+        capi::rm_sky_lunar_shadow_radii(*jd_tt, &raw mut umbra, &raw mut penumbra, detail)
+    };
+    if code == 0 {
+        out.extend_from_slice(&[umbra, penumbra]);
+    }
+    code
+}
+
 fn twilight(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     let [a, b, c, d, k] = args else {
         return bad_call(detail, "wrong argument count");
@@ -159,7 +257,10 @@ fn rise_transit_set(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDet
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     out.clear();
     *detail = ZERO_DETAIL;
-    let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {
+    let Some(handler) = usize::try_from(function)
+        .ok()
+        .and_then(|n| LEGACY_HANDLERS.iter().chain(ADDED_HANDLERS.iter()).nth(n))
+    else {
         return bad_call(detail, "unknown function");
     };
     handler(args, out, detail)
@@ -215,7 +316,7 @@ exports! {
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
-    rm_sky_wasm_function_count() -> u32, "Returns 27, including the host callback function.", 27;
+    rm_sky_wasm_function_count() -> u32, "Returns 50: 49 numeric functions and the host callback.", 50;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
@@ -302,7 +403,7 @@ mod tests {
     error_tests! {
         invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
         callback_wrong_count, 26, vec![], 100, "", Some("wrong argument count");
-        unknown, 27, vec![], 100, "", Some("unknown function");
+        unknown, 50, vec![], 100, "", Some("unknown function");
         wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
         fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
         nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", Some("invalid integer argument");
@@ -479,8 +580,8 @@ mod tests {
         // SAFETY: the C helper returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(capi::rm_sky_version()) };
         assert_eq!(version.to_str(), Ok(core_sky::VERSION));
-        assert_eq!(rm_sky_wasm_function_count(), 27);
-        assert_eq!(rm_sky_wasm_function_name(27), 0);
+        assert_eq!(rm_sky_wasm_function_count(), 50);
+        assert_eq!(rm_sky_wasm_function_name(50), 0);
         assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, field), 48);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, reason), 80);
