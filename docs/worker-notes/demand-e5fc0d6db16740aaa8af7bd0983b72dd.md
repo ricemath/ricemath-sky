@@ -13,3 +13,5 @@ Gate passed no_std tests/docs, microcontroller build, C smoke checks and wasm fi
 Wasm wrapper/runtime checks passed; Go build and lint report zero issues. Waiting for race-enabled Go tests and remaining gate steps.
 The existing Go race-test step is still active with no new output or failure. Retaining the completed definitions and waiting for the required full gate result.
 Pure Go and cgo race tests and one-shot benchmarks passed; the gate is cross-building Go targets. No additional task work remains beyond gate completion and final diff verification.
+Gate completed with exit 0 and final line GATE GREEN. Caveat: MATLAB optional checks reported missing `have`, and some Excel packaging checks skipped; those are existing gate limitations, not successful validations.
+Final: delivered 111 D1–D7 statements in docs/sverif/dod.md, with upstream/input-exposure limitations and the mandated worker-notes exception disclosed; only those two documentation files differ from the base.
