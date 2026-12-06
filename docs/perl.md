@@ -12,19 +12,16 @@ all numerical results with identical bits. Callers receive numbers and hashes.
 
 ## Setup
 
-Perl 5.020 or later and FFI::Platypus are required at runtime. Tests use
-Test2::V0; lint checks use perlcritic and perltidy. From the repository root,
-with those prerequisites installed:
+Requires Perl 5.020+, FFI::Platypus, Test2::V0 for tests, and perlcritic/perltidy for lint.
+From the repository root:
 
 ```sh
 cargo build --offline --locked -j 2 --release -p ricemath-sky-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The binding loads the library on its first numerical call. By default it looks
-in this checkout's `target/release/` for `libricemath_sky_capi.so` on Linux or
-`libricemath_sky_capi.dylib` on macOS. Set `RICEMATH_SKY_LIB` to the absolute
-path of another compatible shared library before calling a function:
+The first numerical call loads `target/release/libricemath_sky_capi.so` (Linux) or
+`target/release/libricemath_sky_capi.dylib` (macOS). Override with an absolute library path:
 
 ```sh
 RICEMATH_SKY_LIB=/absolute/path/libricemath_sky_capi.so perl -Iperl/lib perl/examples/example.pl
@@ -152,13 +149,11 @@ Failed C calls throw `Math::RiceMath::Sky::Error` subclasses: `InvalidInput`, `N
 Catch with `eval`, save `$@` immediately, then check `ref` and `->isa` as in the example.
 Wrong argument counts and a non-code `body` throw ordinary Perl exceptions.
 
-Error methods include `status` (the C code), `kind`, `kind_name`, `position`
-(zero-based C argument position or undef), `field` (core input name), `reason`
-and `message`. Objects stringify to the message. `expected`, `found`, `index`,
-`expected_value` and `found_value` return undef unless their presence bit is
-set; current core errors provide no optional numeric values. Loader errors
-have a `kind_name` and `reason`, without a C status or position. Details are
-per call; the library has no global last-error state.
+Error methods: `status` (C code), `kind`, `kind_name`, `position` (zero-based C argument or undef),
+`field` (core input), `reason` and `message`; objects stringify to the message.
+`expected`, `found`, `index`, `expected_value` and `found_value` are undef unless their presence
+bit is set; current core errors supply no optional numeric values. Loader errors have
+`kind_name` and `reason`, without C status/position. Details are per call, with no global error state.
 
 ## Lint and tests
 
@@ -184,9 +179,8 @@ It skips with a reason when make is absent; temporary packaging files are cleane
 
 ## Example
 
-Run `perl -Iperl/lib perl/examples/example.pl` from the repository root.
-This uses a supplied delta T of 69 seconds and prints fixed decimal precision.
-The following block is checked byte for byte against the script:
+Run `perl -Iperl/lib perl/examples/example.pl` from the repository root (delta T: 69 seconds).
+The source block matches the script byte for byte; output uses fixed decimal precision:
 
 ```perl
 package main;
