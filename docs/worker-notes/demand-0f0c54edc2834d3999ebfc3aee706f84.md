@@ -7,3 +7,4 @@ Generated metadata passes functions-json --check and all five add-in tests (unde
 - 2026-12-06T21:22:33Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-0f0c54edc2834d3999ebfc3aee706f84.md, excel/generated/functions.json.
 Full gate continues: Rust standard and no_std test suites are passing; no additional changes have been needed.
 Gate passed Rust, C, and WebAssembly checks, then staticcheck could not write its default cache outside the sandbox. Rerunning with writable cache directories under target/.
+Rerun is in progress with sandbox-compatible caches; the generated manifest and five focused regression tests remain green.
