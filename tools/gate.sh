@@ -363,9 +363,7 @@ if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
   XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sky-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 || true)
   if [ -z "$XLL_NATIVE" ]; then XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"; fi
   # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_sky.xll
-  # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -lm -o target/xll/harness.exe
+  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_sky.xll && "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -lm -o target/xll/harness.exe
 fi
 step "XLL: clang-tidy and cppcheck"
 if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else

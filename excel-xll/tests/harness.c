@@ -1,28 +1,23 @@
 /* Console harness for the XLL: a stand-in host (MdCallBack12), registration and UDF checks.
- * Usage: harness.exe <xll> [fixture_results.tsv fixtures folder: unused in part 1] */
+ * Usage: harness.exe <xll> [more arguments unused in part 1] */
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
-
 #include "ricemath_sky.h"
 #include "xll_abi.h"
 #include "udf_list.h"
-
 #define MAX_CALLS 64U
 #define TEXT_MAX 256U
-
 typedef struct {
   char text[4][TEXT_MAX]; /* procedure, type text, Excel name, category */
   int args;
 } Registration;
-
 static Registration registered[MAX_CALLS];
 static size_t registered_count;
 static int failures;
 static int checks;
-
 static void check(int condition, const char *what, const char *detail) {
   checks++;
   if (!condition) {
@@ -30,7 +25,6 @@ static void check(int condition, const char *what, const char *detail) {
     (void)printf("FAIL: %s %s\n", what, detail);
   }
 }
-
 static void copy_text(char *to, const XLOPER12 *oper) {
   size_t length = (oper->xltype == xltypeStr && oper->val.str != NULL) ? oper->val.str[0] : 0U;
   length = (length < TEXT_MAX - 1U) ? length : TEXT_MAX - 1U;
@@ -39,10 +33,8 @@ static void copy_text(char *to, const XLOPER12 *oper) {
   }
   to[length] = '\0';
 }
-
 /* The stand-in host entry point; the XLL finds it with GetProcAddress. */
 __declspec(dllexport) int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result);
-
 int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result) {
   static XCHAR module[] = {8, 'C', ':', '\\', 'x', '.', 'x', 'l', 'l'};
   if (function == xlfRegister && count >= 10 && registered_count < MAX_CALLS) {
@@ -64,13 +56,11 @@ int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result) {
   }
   return xlretSuccess;
 }
-
 typedef struct {
   const char *proc, *types, *name;
   size_t nargs, nout;
   int32_t (*reference)(const double *args, double *out);
 } Row;
-
 #define HCALL_S1(c) rm_sky_##c(args[0], &value, NULL)
 #define HCALL_S3(c) rm_sky_##c(args[0], args[1], args[2], &value, NULL)
 #define X(c, id, shape, type, arg_names, help)                    \
@@ -82,7 +72,6 @@ typedef struct {
   }
 #include "udf_list.h"
 #undef X
-
 static const Row rows[] = {
 #define X(c, id, shape, type, arg_names, help) \
   {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, XLL_NARGS_##shape, sizeof(type) / sizeof(double), reference_##c},
@@ -90,9 +79,7 @@ static const Row rows[] = {
 #undef X
 };
 #define ROW_COUNT (sizeof rows / sizeof rows[0])
-
 typedef XLOPER12 *(*Udf)(double, double, double);
-
 static void check_registration(void) {
   for (size_t i = 0; i < ROW_COUNT; i++) {
     int seen = 0;
@@ -109,7 +96,6 @@ static void check_registration(void) {
   }
   check(registered_count == ROW_COUNT, "no other registration", "");
 }
-
 static void check_row(const Row *row, Udf udf) {
   const double good[3] = {2451545.0, 0.4, 0.4};
   const double bad[3] = {NAN, 0.5, 0.5};
@@ -125,7 +111,6 @@ static void check_row(const Row *row, Udf udf) {
   check(row->reference(bad, reference) != 0, "C function rejects NaN", row->proc);
   check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input gives #NUM!", row->proc);
 }
-
 int main(int argc, char **argv) {
   WCHAR wide[MAX_PATH];
   WCHAR full[MAX_PATH];
