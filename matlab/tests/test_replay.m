@@ -21,10 +21,10 @@ function test_replay(errors_only)
     count = 0;
     batches = struct();
     for stream = 1:numel(streams)
-        lines = ostrsplit(strtrim(streams{stream}), '\n');
+        lines = ostrsplit(strtrim(streams{stream}), sprintf('\n'));
         assert(strcmp(lines{end}, sprintf('END %d', numel(lines) - 1)), 'END count differs');
         for index = 1:numel(lines) - 1
-            fields = ostrsplit(lines{index}, '\t');
+            fields = ostrsplit(lines{index}, sprintf('\t'));
             assert(strcmp(fields{1}, 'R') && numel(fields) >= 7, 'Invalid native R line');
             code = str2double(fields{5});
             kind = mod(code, 256);
