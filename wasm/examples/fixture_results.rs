@@ -213,6 +213,13 @@ fn appended_results(out: &mut impl Write) -> std::io::Result<usize> {
 }
 
 fn main() -> ExitCode {
+    if std::env::args().nth(1).as_deref() == Some("--appended") {
+        let mut out = std::io::stdout().lock();
+        return match appended_results(&mut out) {
+            Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
+            _ => ExitCode::FAILURE,
+        };
+    }
     let mut lines = TABLE
         .lines()
         .enumerate()
@@ -254,10 +261,6 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
         count += 1;
-    }
-    match appended_results(&mut out) {
-        Ok(added) => count += added,
-        Err(_) => return ExitCode::FAILURE,
     }
     if writeln!(out, "END {count}").is_err() || failed {
         return ExitCode::FAILURE;

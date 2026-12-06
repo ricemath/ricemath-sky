@@ -89,3 +89,6 @@ Validation is in `tests/f64_exports.rs` (contract, parity, integer boundaries,
 frame errors, stable legacy numbers), the existing unit tests (all legacy calls and
 host callbacks), and `examples/fixture_results.rs` plus `tests/replay.mjs`
 (existing oracle inputs and 46 supplemental native/WebAssembly success/error comparisons).
+The native example preserves its default 27-function fixture stream for other
+bindings. Node requests the supplemental stream with `--appended` from that same
+compiled example, respecting `CARGO_TARGET_DIR`, and verifies both stream counts.
