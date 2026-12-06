@@ -99,6 +99,7 @@ static const Row rows[] = {
 #undef X
 };
 #define ROW_COUNT (sizeof rows / sizeof rows[0])
+#include "replay.c"
 static void check_registration(void) {
   for (size_t i = 0; i < ROW_COUNT; i++) {
     int seen = 0;
@@ -153,6 +154,8 @@ int main(int argc, char **argv) {
     memcpy((void *)&open_function, (const void *)&open_entry, sizeof open_function);
     check(open_function() == 1, "xlAutoOpen returns 1", "");
     check_registration();
+    check_coverage();
+    replay(xll, argc > 2 ? argv[2] : NULL);
     check(free_calls == 1, "host module name freed", "");
     for (reject_registration = 1; reject_registration <= 2; reject_registration++) {
       check(open_function() == 0, "failed registration rejects open", "");
