@@ -58,7 +58,7 @@ function finish_replay(batches, differences, seen, count, errors_only)
     names = fieldnames(batches);
     for index = 1:numel(names)
         try
-            check_batch(batches.(names{index}));
+            differences = [differences, check_batch(batches.(names{index}))];
         catch caught
             differences{end + 1} = caught.message;
         end
@@ -76,7 +76,7 @@ function finish_replay(batches, differences, seen, count, errors_only)
     assert(~errors_only || count > 0, 'No error kinds tested');
 end
 
-function check_batch(rows)
+function differences = check_batch(rows)
     % CHECK_BATCH Broadcast successful rows together; each element still calls the C core.
     % Copyright (c) 2026 Kevin J. Rice
     inputs = hex_values(rows{1}{4});
@@ -94,9 +94,11 @@ function check_batch(rows)
         value = cell2mat(reshape(struct2cell(value), size(bits)));
     end
     actual = reshape(typecast(value(:), 'uint64'), size(bits));
-    bad = find(any(actual ~= bits, 1), 1);
-    if ~isempty(bad)
-        error('Replay %s %s: result bits differ', rows{bad}{3}, rows{bad}{2});
+    bad = find(any(actual ~= bits, 1));
+    differences = cell(1, numel(bad));
+    for index = 1:numel(bad)
+        row = rows{bad(index)};
+        differences{index} = sprintf('%s %s: result bits differ', row{3}, row{2});
     end
 end
 
