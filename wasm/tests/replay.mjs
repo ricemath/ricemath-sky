@@ -84,6 +84,23 @@ for (const line of lines) {
       gotField = text(d + 48) || '-';
     }
   }
+  if (!state) {
+    // Given native Rust results, the packaged f64 namespace must preserve every bit
+    // and positioned error, including the snake_case object field order.
+    let namedCode = 0, namedResults = [], namedField = '-';
+    try {
+      const value = m.f64[name](...args);
+      namedResults = typeof value === 'number' ? [value] : Object.values(value);
+    } catch (error) {
+      if (!(error instanceof SkyError)) throw error;
+      namedCode = error.code;
+      namedField = error.field || '-';
+      assert.equal(ex.rm_sky_wasm_result_len(), 0, `${name}: failure clears results`);
+    }
+    assert.equal(namedCode, code, `${name} ${id}: f64 status`);
+    assert.equal(namedField, gotField, `${name} ${id}: f64 detail`);
+    assert.equal(bitsOf(namedResults), bitsOf(results), `${name} ${id}: f64 result bits`);
+  }
   const want = Number(codeText);
   if (code !== want) { diffs.push([name, id, `code ${code} != ${want}`]); continue; }
   if (code === 0) {
