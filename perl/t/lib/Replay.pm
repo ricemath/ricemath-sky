@@ -136,3 +136,25 @@ sub replay_row {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - replay the native 27-function fixture stream through the public Perl API
+
+=head1 DESCRIPTION
+
+C<load_rows()> requires C<RICEMATH_SKY_RESULTS>, reads seven-column C<R> lines,
+checks their syntax and returns the rows and the final C<END> count.
+C<function_names()> lists the public functions expected in this stream.
+
+C<replay_row($row)> returns a diagnostic on a status, result bit or detail field
+mismatch, or undef on agreement. A constant callback carries each row's body
+state through C<rise_transit_set>. Struct values follow the native result order.
+
+C<from_bits($text, $single)> and C<bits_of(\@values, $single)> decode and encode
+comma-separated float words. The optional flag selects binary32; the reference
+stream uses binary64. Endianness is explicit and no decimal conversion is used.
+
+=cut
