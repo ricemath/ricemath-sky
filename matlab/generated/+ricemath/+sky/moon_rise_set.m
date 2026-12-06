@@ -1,4 +1,4 @@
-function out = moon_rise_set(jd_ut1_start, delta_t, latitude, longitude)
+function varargout = moon_rise_set(jd_ut1_start, delta_t, latitude, longitude)
 % MOON_RISE_SET Call the C library's moon_rise_set function.
 % Usage: out = ricemath.sky.moon_rise_set(jd_ut1_start, delta_t, latitude, longitude)
 % Inputs: jd_ut1_start, delta_t, latitude, longitude.
@@ -8,7 +8,8 @@ function out = moon_rise_set(jd_ut1_start, delta_t, latitude, longitude)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: rise, transit, set, has_rise, has_transit, has_set.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('moon_rise_set', jd_ut1_start, delta_t, latitude, longitude);
+[varargout{1:nargout}] = ricemath_sky_call('moon_rise_set', jd_ut1_start, delta_t, latitude, longitude);
 end

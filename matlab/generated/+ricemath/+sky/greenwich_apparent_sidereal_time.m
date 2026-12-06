@@ -1,4 +1,4 @@
-function out = greenwich_apparent_sidereal_time(jd_ut1, jd_tt)
+function varargout = greenwich_apparent_sidereal_time(jd_ut1, jd_tt)
 % GREENWICH_APPARENT_SIDEREAL_TIME Call the C library's greenwich_apparent_sidereal_time function.
 % Usage: out = ricemath.sky.greenwich_apparent_sidereal_time(jd_ut1, jd_tt)
 % Inputs: jd_ut1, jd_tt.
@@ -8,7 +8,8 @@ function out = greenwich_apparent_sidereal_time(jd_ut1, jd_tt)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in radians.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('greenwich_apparent_sidereal_time', jd_ut1, jd_tt);
+[varargout{1:nargout}] = ricemath_sky_call('greenwich_apparent_sidereal_time', jd_ut1, jd_tt);
 end

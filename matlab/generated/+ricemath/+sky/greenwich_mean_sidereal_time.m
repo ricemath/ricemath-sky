@@ -1,4 +1,4 @@
-function out = greenwich_mean_sidereal_time(jd_ut1)
+function varargout = greenwich_mean_sidereal_time(jd_ut1)
 % GREENWICH_MEAN_SIDEREAL_TIME Call the C library's greenwich_mean_sidereal_time function.
 % Usage: out = ricemath.sky.greenwich_mean_sidereal_time(jd_ut1)
 % Inputs: jd_ut1.
@@ -8,7 +8,8 @@ function out = greenwich_mean_sidereal_time(jd_ut1)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: double in radians.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('greenwich_mean_sidereal_time', jd_ut1);
+[varargout{1:nargout}] = ricemath_sky_call('greenwich_mean_sidereal_time', jd_ut1);
 end

@@ -1,4 +1,4 @@
-function out = next_moon_node(jd_tt)
+function varargout = next_moon_node(jd_tt)
 % NEXT_MOON_NODE Call the C library's next_moon_node function.
 % Usage: out = ricemath.sky.next_moon_node(jd_tt)
 % Inputs: jd_tt.
@@ -8,7 +8,8 @@ function out = next_moon_node(jd_tt)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: ascending, jd_tt.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('next_moon_node', jd_tt);
+[varargout{1:nargout}] = ricemath_sky_call('next_moon_node', jd_tt);
 end

@@ -1,4 +1,4 @@
-function out = equatorial_to_galactic(right_ascension, declination)
+function varargout = equatorial_to_galactic(right_ascension, declination)
 % EQUATORIAL_TO_GALACTIC Call the C library's equatorial_to_galactic function.
 % Usage: out = ricemath.sky.equatorial_to_galactic(right_ascension, declination)
 % Inputs: right_ascension, declination.
@@ -8,7 +8,8 @@ function out = equatorial_to_galactic(right_ascension, declination)
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
 % Output: longitude, latitude.
-% Errors: ricemath:sky:<C kind name>, with C field and reason.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
 % Copyright (c) 2026 Kevin J. Rice
-out = ricemath_sky_call('equatorial_to_galactic', right_ascension, declination);
+[varargout{1:nargout}] = ricemath_sky_call('equatorial_to_galactic', right_ascension, declination);
 end
