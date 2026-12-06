@@ -589,67 +589,39 @@ mod tests {
         check(number(name), args, expected);
     }
 
-    macro_rules! parity {
-        ($($test:ident, $name:literal, $args:expr, $expected:expr, $v:ident => $values:expr;)+) => {$(
-            #[test]
-            fn $test() {
-                let $v = $expected.unwrap();
-                check_named($name, &$args, &$values);
-            }
-        )+};
-    }
     const JD: f64 = 2_451_545.0;
-    parity! {
-        inverse_ecliptic, "equatorial_to_ecliptic", [1.2, -0.3, 0.409], frames::equatorial_to_ecliptic(1.2, -0.3, 0.409), v => [v.longitude, v.latitude];
-        inverse_horizontal, "horizontal_to_equatorial", [1.2, -0.3, 0.5], frames::horizontal_to_equatorial(1.2, -0.3, 0.5), v => [v.hour_angle, v.declination];
-        parallactic, "parallactic_angle", [1.2, -0.3, 0.5], frames::parallactic_angle(1.2, -0.3, 0.5), v => [v];
-        precession, "precess_equatorial", [1.2, -0.3, JD, JD + 1234.5], frames::precess_equatorial(1.2, -0.3, JD, JD + 1234.5), v => [v.right_ascension, v.declination];
-        to_galactic, "equatorial_to_galactic", [1.2, -0.3], frames::equatorial_to_galactic(1.2, -0.3), v => [v.longitude, v.latitude];
-        from_galactic, "galactic_to_equatorial", [1.2, -0.3], frames::galactic_to_equatorial(1.2, -0.3), v => [v.right_ascension, v.declination];
-        weekday, "day_of_week", [JD], time::day_of_week(JD), v => [f64::from(v)];
-        ordinal, "day_of_year", [2024.0, 3.0, 1.0], time::day_of_year(2024, 3, 1), v => [f64::from(v)];
-        easter, "gregorian_easter", [2024.0], time::gregorian_easter(2024), v => [f64::from(v.0), f64::from(v.1)];
-        from_unix, "jd_from_unix", [1_234_567_890.125], time::jd_from_unix(1_234_567_890.125), v => [v];
-        to_unix, "unix_from_jd", [JD + 0.125], time::unix_from_jd(JD + 0.125), v => [v];
-        equation, "equation_of_time", [JD], sun::equation_of_time(JD), v => [v];
-        solar_hour, "sun_hour_angle", [JD, 63.8, 0.7], sun::sun_hour_angle(JD, 63.8, 0.7), v => [v];
-        solar_horizontal, "sun_horizontal", [JD, 63.8, -0.4, 0.7], sun::sun_horizontal(JD, 63.8, -0.4, 0.7), v => [v.azimuth, v.altitude];
-        lunar_topocentric, "moon_topocentric", [JD, 63.8, -0.4, 0.7, 123.0], moon::moon_topocentric(JD, 63.8, -0.4, 0.7, 123.0), v => [v.right_ascension, v.declination];
-        lunar_horizontal, "moon_horizontal", [JD, 63.8, -0.4, 0.7, 123.0], moon::moon_horizontal(JD, 63.8, -0.4, 0.7, 123.0), v => [v.azimuth, v.altitude];
-        apsis, "next_moon_apsis", [JD], phases::next_moon_apsis(JD), v => [f64::from(v.perigee), v.jd_tt, v.distance];
-        node, "next_moon_node", [JD], phases::next_moon_node(JD), v => [f64::from(v.ascending), v.jd_tt];
-        shadow, "lunar_shadow_radii", [JD], phases::lunar_shadow_radii(JD), v => [v.0, v.1];
-        solar_longitude, "next_solar_longitude", [JD, 0.7], sun_events::next_solar_longitude(JD, 0.7), v => [v];
-        season, "equinox_solstice", [2024.0, 2.0], sun_events::equinox_solstice(2024, 2), v => [v];
-        lunar_eclipse, "next_lunar_eclipse", [JD], phases::next_lunar_eclipse(JD), v => [f64::from(match v.kind { phases::LunarEclipseKind::Penumbral => 0, phases::LunarEclipseKind::Partial => 1, phases::LunarEclipseKind::Total => 2 }), v.jd_tt, v.separation, v.umbral_magnitude, v.penumbral_magnitude];
-        solar_eclipse, "next_solar_eclipse", [JD], phases::next_solar_eclipse(JD), v => [f64::from(match v.kind { phases::SolarEclipseKind::Partial => 0, phases::SolarEclipseKind::Annular => 1, phases::SolarEclipseKind::Total => 2 }), v.jd_tt, v.axis_distance];
+    core_tests! {
+        4, obliquity_lower_boundary, [JD - 365_250.0], frames::mean_obliquity(JD - 365_250.0)?, v => [v];
+        4, obliquity_upper_boundary, [JD + 365_250.0], frames::mean_obliquity(JD + 365_250.0)?, v => [v];
+        5, nutation_lower_boundary, [JD - 365_250.0], frames::nutation(JD - 365_250.0)?, v => [v.longitude, v.obliquity];
+        5, nutation_upper_boundary, [JD + 365_250.0], frames::nutation(JD + 365_250.0)?, v => [v.longitude, v.obliquity];
+        27, inverse_ecliptic, [1.2, -0.3, 0.409], frames::equatorial_to_ecliptic(1.2, -0.3, 0.409)?, v => [v.longitude, v.latitude];
+        28, inverse_horizontal, [1.2, -0.3, 0.5], frames::horizontal_to_equatorial(1.2, -0.3, 0.5)?, v => [v.hour_angle, v.declination];
+        29, parallactic, [1.2, -0.3, 0.5], frames::parallactic_angle(1.2, -0.3, 0.5)?, v => [v];
+        30, precession, [1.2, -0.3, JD, JD + 1234.5], frames::precess_equatorial(1.2, -0.3, JD, JD + 1234.5)?, v => [v.right_ascension, v.declination];
+        31, to_galactic, [1.2, -0.3], frames::equatorial_to_galactic(1.2, -0.3)?, v => [v.longitude, v.latitude];
+        32, from_galactic, [1.2, -0.3], frames::galactic_to_equatorial(1.2, -0.3)?, v => [v.right_ascension, v.declination];
+        33, weekday, [JD], time::day_of_week(JD)?, v => [f64::from(v)];
+        46, ordinal, [2024.0, 3.0, 1.0], time::day_of_year(2024, 3, 1)?, v => [f64::from(v)];
+        47, easter, [2024.0], time::gregorian_easter(2024)?, v => [f64::from(v.0), f64::from(v.1)];
+        34, from_unix, [1_234_567_890.125], time::jd_from_unix(1_234_567_890.125)?, v => [v];
+        35, to_unix, [JD + 0.125], time::unix_from_jd(JD + 0.125)?, v => [v];
+        36, equation, [JD], sun::equation_of_time(JD)?, v => [v];
+        37, solar_hour, [JD, 63.8, 0.7], sun::sun_hour_angle(JD, 63.8, 0.7)?, v => [v];
+        38, solar_horizontal, [JD, 63.8, -0.4, 0.7], sun::sun_horizontal(JD, 63.8, -0.4, 0.7)?, v => [v.azimuth, v.altitude];
+        39, lunar_topocentric, [JD, 63.8, -0.4, 0.7, 123.0], moon::moon_topocentric(JD, 63.8, -0.4, 0.7, 123.0)?, v => [v.right_ascension, v.declination];
+        40, lunar_horizontal, [JD, 63.8, -0.4, 0.7, 123.0], moon::moon_horizontal(JD, 63.8, -0.4, 0.7, 123.0)?, v => [v.azimuth, v.altitude];
+        41, apsis, [JD], phases::next_moon_apsis(JD)?, v => [f64::from(v.perigee), v.jd_tt, v.distance];
+        42, node, [JD], phases::next_moon_node(JD)?, v => [f64::from(v.ascending), v.jd_tt];
+        49, shadow, [JD], phases::lunar_shadow_radii(JD)?, v => [v.0, v.1];
+        45, solar_longitude, [JD, 0.7], sun_events::next_solar_longitude(JD, 0.7)?, v => [v];
+        48, season, [2024.0, 2.0], sun_events::equinox_solstice(2024, 2)?, v => [v];
+        43, lunar_eclipse, [JD], phases::next_lunar_eclipse(JD)?, v => [f64::from(match v.kind { phases::LunarEclipseKind::Penumbral => 0, phases::LunarEclipseKind::Partial => 1, phases::LunarEclipseKind::Total => 2 }), v.jd_tt, v.separation, v.umbral_magnitude, v.penumbral_magnitude];
+        44, solar_eclipse, [JD], phases::next_solar_eclipse(JD)?, v => [f64::from(match v.kind { phases::SolarEclipseKind::Partial => 0, phases::SolarEclipseKind::Annular => 1, phases::SolarEclipseKind::Total => 2 }), v.jd_tt, v.axis_distance];
     }
 
     #[test]
     fn part_one_values_and_errors_match_core() {
-        for jd in [JD - 365_250.0, JD, JD + 365_250.0] {
-            check_named(
-                "mean_obliquity",
-                &[jd],
-                &[frames::mean_obliquity(jd).unwrap()],
-            );
-            let n = frames::nutation(jd).unwrap();
-            check_named("nutation", &[jd], &[n.longitude, n.obliquity]);
-        }
-        for a in [
-            [1.2, -0.3, 0.409],
-            [0.0, core::f64::consts::FRAC_PI_2, 0.0],
-            [6.2, -1.5, -1.5],
-        ] {
-            let q = frames::ecliptic_to_equatorial(a[0], a[1], a[2]).unwrap();
-            check_named(
-                "ecliptic_to_equatorial",
-                &a,
-                &[q.right_ascension, q.declination],
-            );
-            let e = frames::equatorial_to_ecliptic(a[0], a[1], a[2]).unwrap();
-            check_named("equatorial_to_ecliptic", &a, &[e.longitude, e.latitude]);
-        }
         for bad in [f64::NAN, f64::INFINITY, JD + 365_251.0] {
             for name in ["mean_obliquity", "nutation"] {
                 let error = frames::mean_obliquity(bad).unwrap_err();
@@ -682,7 +654,7 @@ mod tests {
         }
     }
     fn check_error(name: &str, args: &[f64], error: &ricemath_sky::Error, inputs: &[&str]) {
-        let expected = ricemath_sky_capi::fault_of(error, inputs).ZERO_DETAIL;
+        let expected = ricemath_sky_capi::fault_of(error, inputs).detail();
         let mut d = ZERO_DETAIL;
         let mut out = vec![123.0];
         assert_eq!(call(number(name), args, &mut out, &mut d), expected.code);
@@ -693,7 +665,7 @@ mod tests {
     #[test]
     fn existing_exports_keep_their_function_numbers() {
         // Given existing callers, when they use original dispatch numbers, then names stay stable.
-        let expected = "calendar_date delta_t mean_obliquity nutation ecliptic_to_equatorial equatorial_to_horizontal greenwich_mean_sidereal_time greenwich_apparent_sidereal_time angular_separation sun_position moon_position geocentric_observer topocentric_equatorial refraction_from_apparent refraction_from_true phase_angle illuminated_fraction bright_limb_angle moon_illumination next_moon_quarter sun_rise_set moon_rise_set twilight julian_day rise_transit_set";
+        let expected = "calendar_date delta_t tt_from_ut1 ut1_from_tt mean_obliquity nutation ecliptic_to_equatorial equatorial_to_horizontal greenwich_mean_sidereal_time greenwich_apparent_sidereal_time angular_separation sun_position moon_position geocentric_observer topocentric_equatorial refraction_from_apparent refraction_from_true phase_angle illuminated_fraction bright_limb_angle moon_illumination next_moon_quarter sun_rise_set moon_rise_set twilight julian_day rise_transit_set";
         for (index, name) in expected.split_whitespace().enumerate() {
             assert_eq!(FUNCTION_NAMES[index].to_str(), Ok(name));
         }

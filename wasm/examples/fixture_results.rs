@@ -33,6 +33,20 @@ fn text(field: &[core::ffi::c_char]) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
+fn empty_detail() -> RmSkyErrorDetail {
+    RmSkyErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
 struct Columns {
     function: usize,
     variant: usize,
@@ -103,17 +117,7 @@ fn run_row(c: &Columns, f: &[&str], id: &str) -> Option<(String, bool)> {
         .iter()
         .position(|n| n.to_str().is_ok_and(|s| s == name))?;
     let mut results = Vec::new();
-    let mut detail = RmSkyErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    };
+    let mut detail = empty_detail();
     let code = call(
         u32::try_from(number).ok()?,
         &args,
@@ -183,17 +187,7 @@ fn appended_results(out: &mut impl Write) -> std::io::Result<usize> {
         }
         for (variant, a) in [("valid", args), ("invalid", bad)] {
             let mut result = Vec::new();
-            let mut detail = RmSkyErrorDetail {
-                code: 0,
-                set: 0,
-                expected: 0,
-                found: 0,
-                index: 0,
-                expected_value: 0.0,
-                found_value: 0.0,
-                field: [0; 32],
-                reason: [0; 128],
-            };
+            let mut detail = empty_detail();
             let code = call(number, &a, &mut result, &mut detail);
             if (variant == "valid") != (code == 0) {
                 return Err(std::io::Error::other("unexpected appended outcome"));
