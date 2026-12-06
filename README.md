@@ -133,7 +133,6 @@ It exposes all 27 functions, replayed bit for bit against the fixtures. It is no
 See [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 - MATLAB/Octave functions in `ricemath.sky`: see [docs/matlab.md](docs/matlab.md).
-
 ## Citations and licence
 
 The [specifications](spec/) record all citations below as `read: none`.

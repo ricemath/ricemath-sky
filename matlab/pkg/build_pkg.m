@@ -37,7 +37,12 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-APACHE'), package);
     write_index(root, package);
     archive = fullfile(out_dir, [name '.tar.gz']);
-    tar(archive, name, staging);
+    saved_dir = pwd();
+    cleanup_dir = onCleanup(@() cd(saved_dir));
+    cd(staging);
+    tar([name '.tar.gz'], name);
+    movefile([name '.tar.gz'], archive);
+    cd(saved_dir);
 end
 
 function write_index(root, package)
