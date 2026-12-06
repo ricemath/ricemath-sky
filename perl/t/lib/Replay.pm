@@ -48,6 +48,29 @@ sun_rise_set||rise transit set has_rise has_transit has_set
 moon_rise_set||rise transit set has_rise has_transit has_set
 twilight|4|rise transit set has_rise has_transit has_set
 rise_transit_set||rise transit set has_rise has_transit has_set
+equatorial_to_ecliptic||longitude latitude
+horizontal_to_equatorial||hour_angle declination
+parallactic_angle||
+precess_equatorial||right_ascension declination
+equatorial_to_galactic||longitude latitude
+galactic_to_equatorial||right_ascension declination
+day_of_week||
+day_of_year|0,1,2|
+gregorian_easter|0|month day
+jd_from_unix||
+unix_from_jd||
+equation_of_time||
+sun_hour_angle||
+sun_horizontal||azimuth altitude
+moon_topocentric||right_ascension declination
+moon_horizontal||azimuth altitude
+next_moon_apsis||perigee jd_tt distance
+next_moon_node||ascending jd_tt
+next_lunar_eclipse||kind jd_tt separation umbral_magnitude penumbral_magnitude
+next_solar_eclipse||kind jd_tt axis_distance
+next_solar_longitude||
+equinox_solstice|0,1|
+lunar_shadow_radii||umbra penumbra
 FUNCTIONS
 
 sub function_names { return keys %FUNCTIONS }
@@ -70,12 +93,18 @@ sub bits_of {
 }
 
 sub load_rows {
-    my $path = $ENV{RICEMATH_SKY_RESULTS};
-    croak 'RICEMATH_SKY_RESULTS must name the native fixture results file'
-        if !defined $path || !length $path;
-    open my $input, '<', $path or croak "RICEMATH_SKY_RESULTS: $path: $!";
+    my ($input) = @_;
+    my $owned = !defined $input;
+    if ( !defined $input ) {
+        my $path = $ENV{RICEMATH_SKY_RESULTS};
+        croak 'RICEMATH_SKY_RESULTS must name the native fixture results file'
+            if !defined $path || !length $path;
+        open $input, '<', $path or croak "RICEMATH_SKY_RESULTS: $path: $!";
+    }
     my @lines = <$input>;
-    close $input or croak "RICEMATH_SKY_RESULTS: $path: $!";
+    if ($owned) {
+        close $input or croak "native fixture results: $!";
+    }
     my ( @rows, $end );
     for my $line (@lines) {
         chomp $line;
@@ -141,11 +170,11 @@ __END__
 
 =head1 NAME
 
-Replay - replay the native 27-function fixture stream through the public Perl API
+Replay - replay the native 50-function fixture stream through the public Perl API
 
 =head1 DESCRIPTION
 
-C<load_rows()> requires C<RICEMATH_SKY_RESULTS>, reads seven-column C<R> lines,
+C<load_rows($handle)> reads an optional open native stream; without a handle it requires C<RICEMATH_SKY_RESULTS>, reads seven-column C<R> lines,
 checks their syntax and returns the rows and the final C<END> count.
 C<function_names()> lists the public functions expected in this stream.
 
