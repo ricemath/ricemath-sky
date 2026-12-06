@@ -341,4 +341,44 @@ else
 fi
 printf 'Excel steps: %ss\n' "$((SECONDS - EXCEL_START))"
 
+XLL_START=$SECONDS
+XLL_CC=x86_64-w64-mingw32-gcc; XLL_TARGET=x86_64-pc-windows-gnu
+xll_skip_reason() {
+  if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "$XLL_CC is missing"; return 0; fi
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || echo "Rust target $XLL_TARGET is not installed"
+}
+xll_skip() { local tag=SKIPPED; echo "XLL step $tag: $1"; }
+XLL_SKIP=$(xll_skip_reason)
+XLL_WARN="-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+XLL_FLAGS="-std=c11 -O2 -static-libgcc $XLL_WARN -Werror -Icapi/include -Iexcel-xll/src"
+XLL_LIB="$PWD/target/$XLL_TARGET/release/libricemath_sky_capi.a"
+step "XLL: capi static library (windows-gnu)"
+if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sky-capi
+fi
+step "XLL: cross build with -Werror"
+if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
+  mkdir -p target/xll
+  XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sky-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 || true)
+  if [ -z "$XLL_NATIVE" ]; then XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"; fi
+  # shellcheck disable=SC2086
+  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_sky.xll && "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -lm -o target/xll/harness.exe
+fi
+step "XLL: clang-tidy and cppcheck"
+if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
+  XLL_MINGW_INC="$(dirname "$(dirname "$(command -v "$XLL_CC")")")/x86_64-w64-mingw32/include"
+  if ! command -v clang-tidy >/dev/null 2>&1 || [ ! -d "$XLL_MINGW_INC" ]; then xll_skip "clang-tidy or the mingw include folder is missing"; else
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
+  fi
+  if ! command -v cppcheck >/dev/null 2>&1; then xll_skip "cppcheck is missing"; else cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
+fi
+step "XLL: UDF harness under wine"
+if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"
+elif ! command -v wine >/dev/null 2>&1; then xll_skip "wine is missing"
+else
+  cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sky.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"
+
 printf '\nGATE GREEN\n'
