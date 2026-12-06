@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { load } from '../js/sky.js';
+import { checkF64 } from './f64-wrapper.mjs';
 
 const fail = msg => { console.error(`types check FAILED: ${msg}`); process.exit(1); };
 const skyUrl = new URL('../js/sky.js', import.meta.url);
@@ -39,3 +40,5 @@ if (pkg.type !== 'module') fail('package.json: type must be module');
 if ('dependencies' in pkg) fail('package.json: dependencies are not allowed');
 
 console.log(`types check: ${exportsJs.length} exports, ${valueDecls.length} declarations, ${members.length} members match`);
+
+await checkF64(m);
