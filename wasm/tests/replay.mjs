@@ -1,6 +1,9 @@
 // Replays the native fixture results under Node. Usage: node replay.mjs <module.wasm> < fixture_results.tsv
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { load, SkyError, TWILIGHT } from '../js/sky.js';
 
@@ -31,8 +34,19 @@ const text = address => {
 };
 const diffs = [];
 const seen = new Set();
-let rows = 0, endCount = -1;
-const lines = readFileSync(0, 'utf8').split('\n').filter(Boolean);
+// Keep the shared 27-function fixture stream compatible with other bindings.
+// The gate builds this native example before replay; only this test requests additions.
+const target = process.env.CARGO_TARGET_DIR ?? fileURLToPath(new URL('../../target', import.meta.url));
+const native = resolve(target, 'debug/examples', process.platform === 'win32' ? 'fixture_results.exe' : 'fixture_results');
+const supplemental = execFileSync(native, ['--appended'], { encoding: 'utf8', timeout: 10000 });
+const lines = [readFileSync(0, 'utf8'), supplemental].flatMap(stream => {
+  const entries = stream.split('\n').filter(Boolean);
+  const end = entries.pop();
+  assert.equal(end, `END ${entries.length}`, 'native replay stream count');
+  return entries;
+});
+let rows = 0;
+const endCount = lines.length;
 for (const line of lines) {
   if (line.startsWith('END ')) { endCount = Number(line.slice(4)); continue; }
   const [tag, name, id, argText, codeText, resText, field] = line.split('\t');
