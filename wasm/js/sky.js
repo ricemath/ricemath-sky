@@ -53,6 +53,34 @@ const members = [
   ['riseTransitSet', 'rise_transit_set', ['rise', 'transit', 'set']],
 ];
 
+/** Numeric additions to the original ABI; field order follows the audit.
+ * @type {Array<[string, string[] | null]>} */
+const numericAdditions = [
+  ['equatorial_to_ecliptic', ['longitude', 'latitude']],
+  ['horizontal_to_equatorial', ['hour_angle', 'declination']],
+  ['parallactic_angle', null],
+  ['precess_equatorial', ['right_ascension', 'declination']],
+  ['equatorial_to_galactic', ['longitude', 'latitude']],
+  ['galactic_to_equatorial', ['right_ascension', 'declination']],
+  ['day_of_week', null],
+  ['jd_from_unix', null],
+  ['unix_from_jd', null],
+  ['equation_of_time', null],
+  ['sun_hour_angle', null],
+  ['sun_horizontal', ['azimuth', 'altitude']],
+  ['moon_topocentric', ['right_ascension', 'declination']],
+  ['moon_horizontal', ['azimuth', 'altitude']],
+  ['next_moon_apsis', ['perigee', 'jd_tt', 'distance']],
+  ['next_moon_node', ['ascending', 'jd_tt']],
+  ['next_lunar_eclipse', ['kind', 'jd_tt', 'separation', 'umbral_magnitude', 'penumbral_magnitude']],
+  ['next_solar_eclipse', ['kind', 'jd_tt', 'axis_distance']],
+  ['next_solar_longitude', null],
+  ['day_of_year', null],
+  ['gregorian_easter', ['month', 'day']],
+  ['equinox_solstice', null],
+  ['lunar_shadow_radii', ['umbra', 'penumbra']],
+];
+
 /**
  * Instantiate bytes or a compiled module, without fetching any resources.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
@@ -116,8 +144,23 @@ export async function load(source) {
     const pointer = exports.rm_sky_wasm_result_ptr();
     return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
   }
+  /** @type {Record<string, (...args: number[]) => unknown>} */
+  const f64 = {};
+  /** @type {Array<[string, string[] | null]>} */
+  const numericMembers = members.filter(([, name]) => name !== 'rise_transit_set')
+    .map(([, name, shape]) => {
+      const keys = shape?.map(key => key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)) ?? null;
+      if (keys?.[0] === 'rise') keys.push('has_rise', 'has_transit', 'has_set');
+      return [name, keys];
+    });
+  for (const [name, keys] of [...numericMembers, ...numericAdditions]) {
+    f64[name] = (...args) => {
+      const values = call(name, args);
+      return keys === null ? values[0] : Object.fromEntries(keys.map((key, i) => [key, values[i]]));
+    };
+  }
   /** @type {Record<string, unknown>} */
-  const sky = { version: text(exports.rm_sky_wasm_version()), exports, functionNames, call };
+  const sky = { f64, version: text(exports.rm_sky_wasm_version()), exports, functionNames, call };
   for (const [member, name, shape] of members) {
     /** @param {...(number | ((jdTt: number) => import('./sky.d.ts').BodyState))} args */
     sky[member] = (...args) => {
