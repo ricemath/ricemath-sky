@@ -8,7 +8,7 @@ The distribution is not on CPAN. Nothing has been published.
 ## Why this route
 
 FFI::Platypus 2.00 or later calls the shared C library; the Rust core supplies
-all numerical results with identical bits. Callers receive numbers and hashes.
+all numerical results with identical bits. Callers receive numbers and hash references.
 
 ## Setup
 
@@ -45,7 +45,7 @@ repository documentation or oracle data. Full validation needs a checkout.
 
 Import functions with `use Math::RiceMath::Sky qw(julian_day sun_position);`.
 Nothing is exported by default; the table lists every name in `@Math::RiceMath::Sky::EXPORT_OK`.
-Arguments are positional; each call requires the exact count. Results are numbers or hashes.
+Arguments are positional; each call requires the exact count. Results are numbers or hash references.
 The package version is `$Math::RiceMath::Sky::VERSION`.
 
 Angles are radians; longitude is positive east. Right ascension, azimuth (north towards east)
