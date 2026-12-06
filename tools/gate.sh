@@ -351,7 +351,7 @@ xll_skip_reason() {
 xll_skip() { local tag=SKIPPED; echo "XLL step $tag: $1"; }
 XLL_SKIP=$(xll_skip_reason)
 XLL_WARN="-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
-XLL_FLAGS="-std=c11 -O2 $XLL_WARN -Werror -Icapi/include -Iexcel-xll/src"
+XLL_FLAGS="-std=c11 -O2 -static-libgcc $XLL_WARN -Werror -Icapi/include -Iexcel-xll/src"
 XLL_LIB="$PWD/target/$XLL_TARGET/release/libricemath_sky_capi.a"
 step "XLL: capi static library (windows-gnu)"
 if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
