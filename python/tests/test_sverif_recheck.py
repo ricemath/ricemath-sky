@@ -88,8 +88,7 @@ def test_fresh_oracle_fields_through_ctypes() -> None:
         count += 1
     _expect(
         len(covered) >= _MIN_COVERED,
-        sorted(covered),
-        "'len(covered) >= _MIN_COVERED, sorted(covered)'",
+        f"covered operations: {sorted(covered)}",
     )
     _expect(count > _MIN_ROWS, "'count > _MIN_ROWS'")
     _expect(time.perf_counter() - started < _TIME_LIMIT, "'time.perf_counter() - started < 5'")
@@ -121,8 +120,7 @@ def test_signatures_and_constants() -> None:
     for name, params in expected.items():
         _expect(
             list(inspect.signature(getattr(sky, name)).parameters) == params,
-            name,
-            "'list(inspect.signature(getattr(sky, name)).parameters) == p",
+            f"signature of {name}",
         )
     _expect(
         issubclass(sky.InvalidInputError, ValueError),
