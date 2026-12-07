@@ -10,3 +10,4 @@ known-first-party = ["pyrmsky"]
 "python/setup.py" = ["INP001"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.
 "python/pyo3/tests/test_pyo3_package.py" = ["INP001"]
+"python/pyo3/tests/test_pyo3_parity.py" = ["INP001"]
