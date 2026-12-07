@@ -1022,7 +1022,8 @@ def main() -> None:
             "checked by tools/check_fixtures.py."
         )
     ]
-    fixture_name = "tests/fixtures/values.tsv" if args.out is None else str(path)
+    # A --out set is used by copying it into tests/fixtures/, so it lists the file by that name.
+    fixture_name = "tests/fixtures/values.tsv"
     man.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {len(ROWS)}  {fixture_name}")
     man += [f"{hashlib.sha256((ROOT / s).read_bytes()).hexdigest()}  0  {s}" for s in SOURCES]
     (output / "MANIFEST").write_text("\n".join(man) + "\n", encoding="utf-8")
