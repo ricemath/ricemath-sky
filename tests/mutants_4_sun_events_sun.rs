@@ -44,7 +44,10 @@ fn next_crossing_over_model_range() {
             assert!(next > start && next - start < 367.0);
             let angle = sun_position(next).unwrap().apparent_longitude;
             let residual = (angle - target + PI).rem_euclid(TAU) - PI;
-            assert!(residual.abs() < 1e-9, "start {start} target {target}: {residual}");
+            assert!(
+                residual.abs() < 1e-9,
+                "start {start} target {target}: {residual}"
+            );
         }
     }
 }
