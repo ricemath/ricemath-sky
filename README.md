@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 21:48:02 UTC
+Updated: 2026-12-07 04:03:25 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 96
-Commits to the 500 close: 404
+Commits main..dev-001: 109
+Commits to the 500 close: 391
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 97 | 6 | 3 | 1 |
+| 112 | 4 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `SKY-SVERIF-1-DOD`
+- `SKY-SVERIF-FIX-R2-1-BOUNDARIES`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
