@@ -14,3 +14,4 @@
 - gate: lint ok; pyo3 step fails offline (pyo3 0.27.1 deps not cached; cache has 0.30.1). Trying pin =0.30.1.
 - pin =0.30.1 (cached offline); pyo3 clippy clean. Rerunning full gate.
 - 2026-12-07T20:44:38Z launcher: no commit for 61 s; 674 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
+- 2026-12-07T20:45:38Z launcher: no commit for 60 s; 734 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
