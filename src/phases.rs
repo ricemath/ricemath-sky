@@ -192,7 +192,7 @@ pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
         let mut b = a + 1.0;
         let gb = residual(b, target)?;
         if ga < 0.0 && gb >= 0.0 {
-            while b - a >= 1.0 / 1_073_741_824.0 {
+            while b - a > 1.0 / 1_073_741_824.0 {
                 let mid = a.midpoint(b);
                 if residual(mid, target)? < 0.0 {
                     a = mid;
@@ -387,7 +387,7 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
             reason: "no shadow minimum bracketed near full Moon",
         });
     }
-    while b - a >= 1.0 / 1_073_741_824.0 {
+    while b - a > 1.0 / 1_073_741_824.0 {
         let mid = a.midpoint(b);
         if difference(mid)? < 0.0 {
             a = mid;
@@ -513,7 +513,7 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
             reason: "no axis minimum bracketed near new Moon",
         });
     }
-    while b - a >= 1.0 / 1_073_741_824.0 {
+    while b - a > 1.0 / 1_073_741_824.0 {
         let mid = a.midpoint(b);
         if difference(mid)? < 0.0 {
             a = mid;
@@ -524,13 +524,13 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
     let jd_tt = a.midpoint(b);
     let (perp, length, behind) = axis_geometry(jd_tt)?;
     let distance = perp / EARTH_EQUATORIAL_RADIUS_KM;
-    let radius = MOON_RADIUS_KM + behind * (SUN_RADIUS_KM - MOON_RADIUS_KM) / length;
+    let radius = MOON_RADIUS_KM + behind * (SUN_RADIUS_KM + MOON_RADIUS_KM) / length;
     let kind = if distance >= 1.0 || perp >= EARTH_EQUATORIAL_RADIUS_KM {
         SolarEclipseKind::Partial
     } else {
         // Nearest point where the axis meets the sphere, measured from the Moon.
         let near = behind
-            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM / perp * perp);
+            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM - perp * perp);
         if MOON_RADIUS_KM * (near + length) > SUN_RADIUS_KM * near {
             SolarEclipseKind::Total
         } else {
