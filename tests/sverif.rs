@@ -563,7 +563,7 @@ fn complete_documentation_audit() {
     assert!(results.len() >= 50, "items audited: {}", results.len());
     let bad: Vec<&String> = results.iter().filter(|r| !r.1).map(|r| &r.0).collect();
     assert!(bad.is_empty(), "unresolved items: {bad:?}");
-    assert!(!spec_names().is_empty());
+    assert_ne!(spec_names().len(), 0);
 }
 
 fn sha256_of(path: &str) -> Option<String> {
