@@ -80,8 +80,12 @@ pub fn phase_angle(
     } else {
         moon_distance_km
     };
-    let sun = sun_distance_km / scale;
-    let moon = moon_distance_km / scale;
+    // Ordinary distances keep the unscaled arithmetic bit for bit.
+    let (sun, moon) = if scale > 1.0e100 || scale < 1.0e-100 {
+        (sun_distance_km / scale, moon_distance_km / scale)
+    } else {
+        (sun_distance_km, moon_distance_km)
+    };
     Ok(libm::atan2(sun * s, moon - sun * c))
 }
 
