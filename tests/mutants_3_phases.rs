@@ -79,30 +79,41 @@ fn bracket_start(phases: &[f64], t: f64) -> f64 {
     p - 0.25
 }
 
+/// The eclipse phase found from a start one day before `phase`, on an odd mantissa: the
+/// scan then restarts 1e-7 day (215 ulps) after each quarter, so the phase has an even one.
+fn odd_start_before(phase: f64) -> f64 {
+    f64::from_bits((phase - 1.0).to_bits() | 1)
+}
+
 #[test]
 fn eclipse_bisections_stop_at_two_ulps() {
-    // Given eclipses from J2000.0, when the full or new Moon of each is found by the same
-    // scan, then the result is that phase minus 0.25 day plus an odd number of ulps, and
-    // some brackets start on an even mantissa so a changed stop test is seen.
-    let fulls = phases_of(Quarter::Full, START, 60);
-    let news = phases_of(Quarter::New, START, 60);
-    let (mut start, mut even_bases) = (START, 0_u32);
-    for _ in 0..6 {
+    // Given eclipses from J2000.0 and a restart one day before each eclipse phase on an odd
+    // mantissa, when the eclipse is found again, then the phase has an even mantissa and the
+    // result is that phase minus 0.25 day plus an odd number of ulps.
+    let fulls = phases_of(Quarter::Full, START, 40);
+    let news = phases_of(Quarter::New, START, 40);
+    let (mut start, mut solar_start) = (START, START);
+    for _ in 0..3 {
         let e = next_lunar_eclipse(start).unwrap();
-        let base = bracket_start(&fulls, e.jd_tt);
-        assert!(is_odd_offset(e.jd_tt, base), "lunar {}", e.jd_tt);
-        even_bases += u32::from(base.to_bits() % 2 == 0);
+        assert!(is_odd_offset(e.jd_tt, bracket_start(&fulls, e.jd_tt)));
+        let s = odd_start_before(bracket_start(&fulls, e.jd_tt) + 0.25);
+        let q = next_moon_quarter(s).unwrap();
+        assert_eq!(q.quarter, Quarter::Full);
+        assert_eq!(q.jd_tt.to_bits() % 2, 0);
+        let again = next_lunar_eclipse(s).unwrap();
+        assert!(is_odd_offset(again.jd_tt, q.jd_tt - 0.25), "lunar {}", again.jd_tt);
         start = e.jd_tt;
+
+        let e = next_solar_eclipse(solar_start).unwrap();
+        assert!(is_odd_offset(e.jd_tt, bracket_start(&news, e.jd_tt)));
+        let s = odd_start_before(bracket_start(&news, e.jd_tt) + 0.25);
+        let q = next_moon_quarter(s).unwrap();
+        assert_eq!(q.quarter, Quarter::New);
+        assert_eq!(q.jd_tt.to_bits() % 2, 0);
+        let again = next_solar_eclipse(s).unwrap();
+        assert!(is_odd_offset(again.jd_tt, q.jd_tt - 0.25), "solar {}", again.jd_tt);
+        solar_start = e.jd_tt;
     }
-    start = START;
-    for _ in 0..6 {
-        let e = next_solar_eclipse(start).unwrap();
-        let base = bracket_start(&news, e.jd_tt);
-        assert!(is_odd_offset(e.jd_tt, base), "solar {}", e.jd_tt);
-        even_bases += u32::from(base.to_bits() % 2 == 0);
-        start = e.jd_tt;
-    }
-    assert!(even_bases > 0);
 }
 
 fn vector(longitude: f64, latitude: f64, r: f64) -> [f64; 3] {
