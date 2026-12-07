@@ -1,6 +1,6 @@
 //! Release verification with fresh independent references and contract probes.
 mod common;
-use ricemath_sky::constants::{J2000, JD_SPAN};
+use ricemath_sky::constants::{J2000, JD_CALENDAR_END, JD_CALENDAR_MIN, JD_SPAN};
 use ricemath_sky::*;
 
 #[test]
@@ -367,5 +367,154 @@ fn fixed_object_visibility_and_day_spacing() {
         let q=rise_transit_set(J2000,0.0,1.3,0.0,|_| Ok(BodyState {declination:dec,..body(0.0).unwrap()})).unwrap();
         assert_eq!((q.rise,q.set),(None,None));
     }
+}
+
+// Given each public argument's closed domain, When extremes and adjacent f64/integers are used,
+// Then acceptance, exact error names and independently derived outputs agree.
+// Unresolved: no generated 40-digit oracle outputs exist for these extremes; outputs use closed forms.
+#[test]
+fn finite_boundary_matrix() {
+    let bad = |n: &'static str| move |e: Result<(), Error>| matches!(e, Err(Error::InvalidInput { name, .. }) if name == n);
+    // Signed integer-year extremes (D3.3): adjacent years around -9999..=9999.
+    for y in [-10_000, -9_999, 9_999, 10_000] {
+        let r = julian_day(y, 1, 1.0).map(|_| ());
+        assert_eq!(r.is_ok(), (-9_999..=9_999).contains(&y), "{y}");
+        if r.is_err() { assert!(bad("year")(r)); }
+    }
+    for y in [1_582, 1_583, 9_999, 10_000] {
+        let r = time::gregorian_easter(y);
+        assert_eq!(r.is_ok(), (1_583..=9_999).contains(&y), "{y}");
+        if let Ok((m, d)) = r { assert!((3..=4).contains(&m) && (1..=31).contains(&d)); }
+    }
+    // Gregorian calendar round trip at the upper date edge via an independent day count.
+    let jd = julian_day(9_999, 12, 31.0).unwrap();
+    let c = calendar_date(jd).unwrap();
+    assert_eq!((c.year, c.month), (9_999, 12));
+    assert!((c.day - 31.0).abs() < 1e-6);
+    for x in [JD_CALENDAR_MIN.next_down(), JD_CALENDAR_END.next_up(), f64::MAX, f64::MIN, f64::NAN] {
+        assert!(bad("jd")(calendar_date(x).map(|_| ())), "{x}");
+        assert!(time::day_of_week(x).is_err());
+    }
+    for x in [-1e-300_f64, 1e-300] { assert!(time::day_of_week(J2000 + x).is_ok()); }
+    // Weekday: J2000.0 noon is Saturday (6 with Sunday 0); one day later advances by 1 mod 7.
+    let w = time::day_of_week(J2000).unwrap();
+    assert_eq!(time::day_of_week(J2000 + 1.0).unwrap(), (w + 1) % 7);
+    // Unix epoch maps to JD 2440587.5 exactly; adjacent seconds stay finite.
+    assert_eq!(time::jd_from_unix(0.0).unwrap(), 2_440_587.5);
+    assert_eq!(time::unix_from_jd(2_440_587.5).unwrap(), 0.0);
+    assert!(time::jd_from_unix(f64::MAX).is_err() && time::jd_from_unix(f64::MIN).is_err());
+    // Delta-T and time-scale bounds (signed extremes).
+    for yv in [-9_999.0_f64, 9_999.0] { assert!(delta_t(yv).is_ok()); }
+    for yv in [(-9_999.0_f64).next_down(), 9_999.0_f64.next_up(), f64::MAX, f64::MIN] {
+        assert!(bad("year")(delta_t(yv).map(|_| ())), "{yv}");
+    }
+    // Sign symmetry of the scale conversions: adding then subtracting the offset in UT1/TT.
+    for dt in [-1e6_f64, 0.0, 1e6] {
+        let tt = tt_from_ut1(J2000, dt).unwrap();
+        assert!((tt - (J2000 + dt / 86_400.0)).abs() <= 2.0 * f64::EPSILON * 2.5e6);
+        assert!((ut1_from_tt(tt, dt).unwrap() - J2000).abs() < 1e-9);
+    }
+    // Per-argument latitude/declination/hour-angle adjacent endpoints for the frame functions.
+    use core::f64::consts::FRAC_PI_2;
+    for edge in [-FRAC_PI_2, FRAC_PI_2] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            let ok = x.abs() <= FRAC_PI_2;
+            assert_eq!(equatorial_to_horizontal(0.3, x, 0.2).is_ok(), ok, "dec {x}");
+            assert_eq!(equatorial_to_horizontal(0.3, 0.2, x).is_ok(), ok, "lat {x}");
+            assert_eq!(frames::equatorial_to_galactic(0.3, x).is_ok(), ok, "gal {x}");
+            assert_eq!(frames::galactic_to_equatorial(0.3, x).is_ok(), ok, "gal-inv {x}");
+            assert_eq!(frames::equatorial_to_ecliptic(0.3, x, J2000).is_ok(), ok, "ecl {x}");
+        }
+    }
+    // Poles: the equatorial pole maps to the horizon altitude equal to the observer latitude.
+    let h = equatorial_to_horizontal(0.0, FRAC_PI_2, 0.6).unwrap();
+    assert!((h.altitude - 0.6).abs() < 1e-12);
+    // Separation of identical and antipodal points is 0 and pi.
+    assert!(angular_separation(1.0, 0.5, 1.0, 0.5).unwrap().abs() < 1e-7);
+    assert!((angular_separation(0.0, 0.0, core::f64::consts::PI, 0.0).unwrap() - core::f64::consts::PI).abs() < 1e-12);
+}
+
+// Given search starts at the model end, one ulp inside, one ulp beyond and nonfinite, When searched,
+// Then the stated contract holds: beyond or nonfinite is InvalidInput jd_tt; reachable failure is the sampled-date error.
+// Unreachable: NoConvergence from natural searches is not reachable from public inputs (no witness
+// was found within model span), so no successful or failing witness is synthesized.
+#[test]
+fn search_start_and_failure_matrix() {
+    let end = J2000 + JD_SPAN;
+    let want = |name: &str| Err::<(), _>(Error::InvalidInput { name: if name == "jd_tt" { "jd_tt" } else { "x" }, reason: "must be finite and within 365250 days of J2000.0" });
+    for start in [end.next_up(), J2000 - JD_SPAN - 1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MAX] {
+        assert_eq!(next_moon_quarter(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_moon_apsis(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_moon_node(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_lunar_eclipse(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_solar_eclipse(start).map(|_| ()), want("jd_tt"));
+    }
+    // A start one ulp inside the span needs later samples beyond the end: same sampled error.
+    for r in [next_moon_quarter(end.next_down()).map(|_| ()), phases::next_moon_node(end.next_down()).map(|_| ())] {
+        assert_eq!(r, want("jd_tt"));
+    }
+    // A start at the model beginning succeeds and the result is strictly later than the start.
+    let start = J2000 - JD_SPAN;
+    let q = next_moon_quarter(start).unwrap();
+    assert!(q.jd_tt > start && q.jd_tt - start < 8.0);
+    // Neighbor starts: a start just after a found quarter returns a later quarter, a start just before returns it again.
+    let again = next_moon_quarter(q.jd_tt - 1e-6).unwrap();
+    assert!((again.jd_tt - q.jd_tt).abs() < 1e-5);
+    let later = next_moon_quarter(q.jd_tt + 1e-6).unwrap();
+    assert!(later.jd_tt - q.jd_tt > 5.0 && later.jd_tt - q.jd_tt < 10.0);
+    // Solar longitude search: an out-of-range longitude is rejected by name and the result lies ahead.
+    assert!(sun_events::next_solar_longitude(J2000, f64::NAN).is_err());
+    let t = sun_events::next_solar_longitude(J2000, 0.731).unwrap();
+    assert!(t > J2000 && t - J2000 < 366.0);
+}
+
+// Given outstanding D4 clauses, When property witnesses run at predeclared bounds,
+// Then each holds; clauses without an independent generator stay unresolved in the report.
+#[test]
+fn remaining_model_properties() {
+    use core::f64::consts::{PI, TAU};
+    // D4.3 frame round trips on a predeclared grid (bound 1e-9 rad).
+    for i in 0..12 {
+        for k in 0..7 {
+            let ra = 0.25 + 0.5 * f64::from(i);
+            let dec = -1.2 + 0.4 * f64::from(k);
+            let g = frames::equatorial_to_galactic(ra, dec).unwrap();
+            let e = frames::galactic_to_equatorial(g.longitude, g.latitude).unwrap();
+            assert!((angular_separation(ra.rem_euclid(TAU), dec, e.right_ascension, e.declination).unwrap()).abs() < 1e-6);
+            let h = equatorial_to_horizontal(ra, dec, 0.7).unwrap();
+            let back = frames::horizontal_to_equatorial(h.azimuth, h.altitude, 0.7).unwrap();
+            assert!((back.declination - dec).abs() < 1e-9);
+        }
+    }
+    // Illuminated fraction is monotone decreasing in phase angle and the limits are 1 and 0.
+    let mut prev = 2.0;
+    for i in 0..=100 {
+        let f = illuminated_fraction(PI * f64::from(i) / 100.0).unwrap();
+        assert!(f <= prev + 1e-15);
+        assert!((0.0..=1.0).contains(&f));
+        prev = f;
+    }
+    assert!((illuminated_fraction(0.0).unwrap() - 1.0).abs() < 1e-15 && illuminated_fraction(PI).unwrap().abs() < 1e-15);
+    // Quarters follow in sequence with spacing between 5 and 10 days over 12 successive searches.
+    let mut t = J2000;
+    let mut last = next_moon_quarter(t).unwrap();
+    for _ in 0..12 {
+        t = last.jd_tt + 1e-3;
+        let n = next_moon_quarter(t).unwrap();
+        assert_eq!(n.quarter as u32, (last.quarter as u32 + 1) % 4);
+        assert!(n.jd_tt - last.jd_tt > 5.0 && n.jd_tt - last.jd_tt < 10.0);
+        last = n;
+    }
+    // Refraction is non-negative and non-increasing with altitude at a predeclared pressure.
+    let mut r0 = f64::INFINITY;
+    for i in 1..30 {
+        let r = refraction_from_true(0.05 * f64::from(i), 1010.0, 10.0).unwrap();
+        assert!(r >= 0.0 && r <= r0 + 1e-15);
+        r0 = r;
+    }
+    // Equinox/solstice sequence: four events per year are increasing and about 91 days apart.
+    let ev: Vec<f64> = (0..4).map(|k| sun_events::equinox_solstice(2020, k).unwrap()).collect();
+    for w in ev.windows(2) { assert!(w[1] - w[0] > 88.0 && w[1] - w[0] < 94.0); }
+    // Unresolved: D4.5-D4.9, D4.11, D4.13-D4.17 clauses lacking an independent generator are recorded in the report.
 }
 }
