@@ -185,9 +185,11 @@ def test_slice_inputs_use_the_buffer_protocol() -> None:
     A buffer passed where a float is expected is refused by both layers: ctypes raises
     ctypes.ArgumentError with the text "TypeError: must be real number", pyo3 a TypeError.
     """
-    native, sky = _native(), _sky()
+    native = _native()
+    # pyrmsky prefers the pyo3 module when it is installed, so ask for the ctypes layer itself.
+    ctypes_mean_obliquity = _sky()._backend_function("ctypes", "mean_obliquity")
     for value in (array.array("d", [JD]), memoryview(bytes(8)), array.array("f", [])):
-        want = _error(lambda v=value: sky.mean_obliquity(v))
+        want = _error(lambda v=value: ctypes_mean_obliquity(v))
         got = _error(lambda v=value: native.mean_obliquity(v))
         _check(isinstance(want, ctypes.ArgumentError), f"ctypes raised {want!r}")
         _check("TypeError" in str(want), f"ctypes raised {want!r}")

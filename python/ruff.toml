@@ -10,7 +10,8 @@ known-first-party = ["pyrmsky"]
 "python/setup.py" = ["INP001"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.
 "python/pyo3/tests/test_pyo3_package.py" = ["INP001"]
-"python/pyo3/tests/test_pyo3_parity.py" = ["INP001"]
+# The parity test reaches the ctypes layer through the private backend chooser (SLF001).
+"python/pyo3/tests/test_pyo3_parity.py" = ["INP001", "SLF001"]
 # The layer tests reach the private layer chooser and the ctypes layer on purpose.
 "python/tests/test_replay.py" = ["SLF001"]
 # The wheel test also runs this interpreter with a fixed script (S603).
