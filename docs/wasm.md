@@ -175,6 +175,24 @@ const sky = await load(readFileSync('target/wasm/ricemath_sky_wasm.wasm'));
 console.log(sky.julianDay(2024, 6, 21));
 ```
 
+## npm package
+
+`wasm/js/` is the npm package `@ricemath/sky`. `wasm/build-npm.sh` builds the module for
+`wasm32-unknown-unknown` and copies it to `wasm/js/sky.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE` and
+`NOTICE` (these copies are git-ignored). In the package, `load()` with no argument reads `sky.wasm` next to
+`sky.js` (Node: `node:fs/promises`; browser: `fetch`); `load(bytes)` works as before.
+
+```js
+import { load } from '@ricemath/sky';
+const sky = await load();
+console.log(sky.julianDay(2024, 6, 21));
+```
+
+`wasm/tests/package.mjs` (`node --test`) runs `npm pack` in `wasm/js`, installs the tarball in a temporary
+folder, checks the file list against `"files"`, and compares `load()` and `load(bytes)` results with the
+recorded fixture results. `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm trusted
+publishing (OIDC, `id-token: write`); it uses no token secret.
+
 ## Rules
 
 - One instance is for one thread.
@@ -182,7 +200,7 @@ console.log(sky.julianDay(2024, 6, 21));
 - A body function runs on the calling thread and may call the module again.
 - Units: angles in radians; Julian days carry the scale in the name (`jdUt1`, `jdTt`); delta T in seconds; distances in km (au for the Sun); height in metres; pressure in hPa; temperature in degrees C.
 - A Rust panic is a `WebAssembly.RuntimeError`.
-- `@ricemath/sky` in `wasm/js/package.json` is private and not published.
+- `@ricemath/sky` in `wasm/js/package.json` is published only by `.github/workflows/npm.yml`.
 - A browser example page is not made yet.
 
 ## Example
