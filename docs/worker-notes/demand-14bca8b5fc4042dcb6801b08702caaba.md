@@ -5,3 +5,4 @@
 - Moved pyo3 lint tables to [workspace.lints.*] + [lints] workspace=true; noqa -> python/ruff.toml per-file ignores; check_lints ok. Next: full gate.
 - 2026-12-07T20:35:26Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.toml, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
 - 2026-12-07T20:36:27Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.toml, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
+- 2026-12-07T20:37:27Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.toml, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
