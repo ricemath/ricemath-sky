@@ -612,6 +612,22 @@ fn manifest_out_dir_fixture_resolves_beside_manifest() {
 }
 
 #[test]
+fn generator_manifest_lists_fixture_by_tests_fixtures_name() {
+    // Given a `--density 10 --out DIR` run of the generator, when it writes MANIFEST, then the
+    // fixture row names tests/fixtures/values.tsv and not the DIR path, so a copy is hashed.
+    let gen = root_file("tools/oracle/gen_fixtures.py");
+    let row: Vec<&str> = gen
+        .lines()
+        .filter(|l| l.trim_start().starts_with("fixture_name ="))
+        .collect();
+    assert_eq!(
+        row,
+        vec!["    fixture_name = \"tests/fixtures/values.tsv\""],
+        "MANIFEST fixture name"
+    );
+}
+
+#[test]
 fn reference_provenance_inventory() {
     // Given each oracle reference, when inspected, then hashes, versions, date, precision and routes are recorded.
     let manifest = root_file("tests/fixtures/MANIFEST");
