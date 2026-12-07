@@ -97,3 +97,120 @@ adapter! {
 #[test] fn invalid_arguments_preserve_precedence() {
  for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, f64::MAX] { assert!(matches!( phase_angle(bad, -1.0, -1.0), Err(Error::InvalidInput { name: "elongation", .. }) )); } let marker = Error::NoConvergence { reason: "sverif callback", }; let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| Err(marker)); assert!(matches!( got, Err(Error::NoConvergence { reason: "sverif callback" }) )); let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| { Ok(BodyState { right_ascension: f64::NAN, declination: 0.0, standard_altitude: 0.0, }) }); assert!(matches!(got, Err(Error::NoValue { .. }))); }
 }
+
+adapter! {
+// Given every fresh operation, When each floating input is nonfinite (also with
+// later inputs invalid), Then the first input name and its exact reason survive.
+#[test]
+fn nonfinite_argument_matrix() {
+    let contracts = [
+        ("julian_day", "# # day"), ("calendar_date", "jd"),
+        ("delta_t", "year"), ("tt_from_ut1", "jd_ut1 delta_t"),
+        ("ut1_from_tt", "jd_tt delta_t"), ("mean_obliquity", "jd_tt"),
+        ("nutation", "jd_tt"), ("sun_position", "jd_tt"), ("moon_position", "jd_tt"),
+        ("moon_illumination", "jd_tt"), ("next_moon_quarter", "jd_tt"),
+        ("ecliptic_to_equatorial", "longitude latitude obliquity"),
+        ("equatorial_to_horizontal", "hour_angle declination latitude"),
+        ("equatorial_to_ecliptic", "right_ascension declination obliquity"),
+        ("horizontal_to_equatorial", "azimuth altitude latitude"),
+        ("parallactic_angle", "hour_angle declination latitude"),
+        ("precess_equatorial", "right_ascension declination jd_tt_from jd_tt_to"),
+        ("equatorial_to_galactic", "right_ascension declination"),
+        ("galactic_to_equatorial", "longitude latitude"),
+        ("greenwich_mean_sidereal_time", "jd_ut1"),
+        ("greenwich_apparent_sidereal_time", "jd_ut1 jd_tt"),
+        ("angular_separation", "ra1 dec1 ra2 dec2"),
+        ("geocentric_observer", "latitude height_m"),
+        ("topocentric_equatorial", "right_ascension declination distance_km latitude height_m local_sidereal_time"),
+        ("refraction_from_apparent", "altitude pressure_hpa temperature_c"),
+        ("refraction_from_true", "altitude pressure_hpa temperature_c"),
+        ("phase_angle", "elongation sun_distance_km moon_distance_km"),
+        ("illuminated_fraction", "phase_angle"),
+        ("bright_limb_angle", "sun_right_ascension sun_declination moon_right_ascension moon_declination"),
+        ("sun_rise_set", "jd_ut1_start delta_t latitude longitude"),
+        ("moon_rise_set", "jd_ut1_start delta_t latitude longitude"),
+        ("twilight", "jd_ut1_start delta_t latitude longitude"),
+        ("rise_transit_set", "jd_ut1_start delta_t latitude longitude @ @ @"),
+        ("day_of_week", "jd"), ("day_of_year", "# # #"),
+        ("gregorian_easter", "#"), ("jd_from_unix", "seconds"),
+        ("unix_from_jd", "jd"), ("equation_of_time", "jd_tt"),
+        ("sun_hour_angle", "jd_ut1 delta_t longitude"),
+        ("sun_horizontal", "jd_ut1 delta_t latitude longitude"),
+        ("moon_topocentric", "jd_ut1 delta_t latitude longitude height_m"),
+        ("moon_horizontal", "jd_ut1 delta_t latitude longitude height_m"),
+        ("next_solar_longitude", "jd_tt longitude"), ("equinox_solstice", "# #"),
+        ("next_moon_apsis", "jd_tt"), ("next_moon_node", "jd_tt"),
+        ("lunar_shadow_radii", "jd_tt"), ("next_lunar_eclipse", "jd_tt"),
+        ("next_solar_eclipse", "jd_tt"),
+    ];
+    assert_eq!(contracts.len(), 50);
+    for (function, names) in contracts {
+        let row = include_str!("sverif/generated/fresh_points.tsv").lines()
+            .find(|line| line.split('\t').next() == Some(function)).unwrap();
+        let c: Vec<_> = row.split('\t').collect();
+        let original: Vec<_> = c[2..9].iter().filter_map(|s| s.parse::<f64>().ok()).collect();
+        let names: Vec<_> = names.split_whitespace().collect();
+        assert_eq!(names.len(), original.len(), "{function}");
+        for (index, name) in names.iter().enumerate() {
+            if *name == "#" || *name == "@" { continue; }
+            let mut reason = None;
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                for suffix in [false, true] {
+                    let mut args = original.clone();
+                    args[index] = bad;
+                    if suffix {
+                        for j in index+1..args.len() {
+                            if names[j] != "#" && names[j] != "@" { args[j] = bad; }
+                        }
+                    }
+                    match evaluate(function, c[1], &args) {
+                        Err(Error::InvalidInput {name: got, reason: text}) => {
+                            assert_eq!(got, *name, "{function} argument {index}");
+                            assert!(!text.is_empty());
+                            assert_eq!(*reason.get_or_insert(text), text, "{function} reason");
+                        }
+                        other => panic!("{function} argument {index}: {other:?}"),
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Given closed phase/latitude/date domains and an open temperature bound,
+// When endpoints and adjacent f64 inputs are used, Then acceptance is exact.
+#[test]
+fn adjacent_domain_endpoints() {
+    use core::f64::consts::{FRAC_PI_2, PI};
+    for edge in [0.0_f64, PI] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(illuminated_fraction(x).is_ok(), (0.0..=PI).contains(&x));
+        }
+    }
+    for edge in [-FRAC_PI_2, FRAC_PI_2] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(ecliptic_to_equatorial(0.731, x, 0.409).is_ok(), x.abs() <= FRAC_PI_2);
+        }
+    }
+    for edge in [J2000 - JD_SPAN, J2000 + JD_SPAN] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(sun_position(x).is_ok(), (J2000-JD_SPAN..=J2000+JD_SPAN).contains(&x));
+        }
+    }
+    for x in [(-273.0_f64).next_down(), -273.0, (-273.0_f64).next_up()] {
+        for f in [refraction_from_true, refraction_from_apparent] {
+            assert_eq!(f(0.31, 987.0, x).is_ok(), x > -273.0);
+        }
+    }
+    for edge in [-1e6_f64, 1e6] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(tt_from_ut1(J2000, x).is_ok(), x.abs() <= 1e6);
+        }
+    }
+    for x in [-0.0, 0.0, f64::from_bits(1), -f64::from_bits(1)] {
+        assert_eq!(phase_angle(0.72, x, 384_000.0).is_ok(), x > 0.0);
+    }
+    assert!(matches!(tt_from_ut1(J2000+JD_SPAN, 1.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
+    assert!(matches!(ut1_from_tt(J2000-JD_SPAN, 1.0), Err(Error::InvalidInput {name: "jd_ut1", ..})));
+}
+}
