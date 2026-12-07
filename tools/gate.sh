@@ -169,9 +169,10 @@ step "SVERIF F2: fresh independent oracle and output preservation through C"
 node --input-type=module <<'JS'
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execFile } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 const started = performance.now();
+const compileObject = (source, object) => new Promise((resolve, reject) => execFile('cc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', 'capi/include', '-c', source, '-o', object], {timeout: 5000}, error => error ? reject(error) : resolve()));
 const header = readFileSync('capi/include/ricemath_sky.h', 'utf8');
 const seen = new Set();
 const probes = ['#include "ricemath_sky.h"', '#include <assert.h>', '#include <math.h>', '#include <string.h>',
@@ -228,9 +229,26 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
   seen.add(name);
 }
 assert.equal(seen.size, 50);
-probes.push('return 0; }');
-writeFileSync('target/capi/sverif-fresh.c', probes.join('\n'));
-execFileSync('cc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', 'capi/include', 'target/capi/sverif-fresh.c', 'target/release/libricemath_sky_capi.a', '-ldl', '-lpthread', '-lm', '-o', 'target/capi/sverif-fresh'], {stdio: 'inherit', timeout: 5000});
+const preamble = probes.slice(0, 5).join('\n');
+const bodies = probes.slice(6);
+const parts = 4;
+const per = Math.ceil(bodies.length / parts);
+const objects = [];
+const compiles = [];
+let mainSource = "";
+for (let k = 0; k < parts; k++) {
+  const chunk = bodies.slice(k * per, (k + 1) * per);
+  if (!chunk.length) continue;
+  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\nint sverif_part_${k}(void) {\n(void)body;\n${chunk.join('\n')}\nreturn 0; }\n`);
+  mainSource += `int sverif_part_${k}(void);\n`;
+  objects.push(`target/capi/sverif-fresh-${k}.o`);
+  compiles.push(compileObject(`target/capi/sverif-fresh-${k}.c`, `target/capi/sverif-fresh-${k}.o`));
+}
+mainSource += `int main(void) {\n${objects.map((_, k) => `sverif_part_${k}();`).join('\n')}\nreturn 0; }\n`;
+writeFileSync('target/capi/sverif-fresh.c', mainSource);
+compiles.push(compileObject('target/capi/sverif-fresh.c', 'target/capi/sverif-fresh-main.o'));
+await Promise.all(compiles);
+execFileSync('cc', [...objects, 'target/capi/sverif-fresh-main.o', 'target/release/libricemath_sky_capi.a', '-ldl', '-lpthread', '-lm', '-o', 'target/capi/sverif-fresh'], {stdio: 'inherit', timeout: 5000});
 execFileSync('target/capi/sverif-fresh', [], {stdio: 'inherit', timeout: 5000});
 const elapsed = performance.now() - started;
 assert.ok(elapsed < 5000, `fresh C verification took ${elapsed} ms`);
