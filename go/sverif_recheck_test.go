@@ -11,8 +11,7 @@ import (
 )
 
 // SVERIF F2 (D5.4, D5.13-D5.17): fresh route-O replay of the generated tuples through the pure Go surface.
-// The oracle file comes from tools/sverif/fresh_points.py (mpmath); nothing here calls the crate.
-// The replay reuses num, diff and must of replay_test.go.
+// Oracle: tools/sverif/fresh_points.py (mpmath); no crate call. Reuses num, diff and must of replay_test.go.
 
 var svFunctions = map[string]any{
 	"angular_separation": AngularSeparation, "bright_limb_angle": BrightLimbAngle, "calendar_date": NewCalendarDate,
