@@ -362,15 +362,15 @@ if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
   XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sky-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 || true)
   if [ -z "$XLL_NATIVE" ]; then XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"; fi
   # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_sky.xll && "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -lm -o target/xll/harness.exe
+  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_sky.xll && "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c excel-xll/tests/docs.c "$XLL_LIB" $XLL_NATIVE -lm -o target/xll/harness.exe
 fi
 step "XLL: clang-tidy and cppcheck"
 if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
   XLL_MINGW_INC="$(dirname "$(dirname "$(command -v "$XLL_CC")")")/x86_64-w64-mingw32/include"
   if ! command -v clang-tidy >/dev/null 2>&1 || [ ! -d "$XLL_MINGW_INC" ]; then xll_skip "clang-tidy or the mingw include folder is missing"; else
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
   fi
-  if ! command -v cppcheck >/dev/null 2>&1; then xll_skip "cppcheck is missing"; else cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
+  if ! command -v cppcheck >/dev/null 2>&1; then xll_skip "cppcheck is missing"; else cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c; fi
 fi
 step "XLL: UDF harness under wine"
 if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"
