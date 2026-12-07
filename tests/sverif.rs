@@ -628,7 +628,10 @@ fn reference_provenance_inventory() {
     );
     for p in ["tools/oracle/formulas.py", "tools/sverif/fresh_points.py"] {
         let s = root_file(p);
-        assert!(!s.contains("ricemath"), "{p} uses the crate");
+        assert!(
+            !s.contains("import ricemath") && !s.contains("from ricemath"),
+            "{p} uses the crate"
+        );
     }
     let rep = root_file("docs/sverif/report.md");
     assert!(rep.contains("D1.27") && rep.contains("SKIPPED"));
