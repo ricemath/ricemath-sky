@@ -118,19 +118,21 @@ this repository:
 
     crates.io package: 75 files, archive 381876 bytes
 
-Extra paths of the `include` list: none (open owner point, see below).
+Extra paths of the `include` list: none (`EXTRA = ()` in the gate step). The tests of the crate's
+functions read only files under `tests/` (`tests/data/`, `tests/fixtures/`, `tests/sverif/generated/`).
 
-Open point: these tests read files outside the `include` list, so `cargo test` in a copy of the
-packed folder fails for them until the owner decides (NEEDS_OWNER.json):
+Left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
+functions, not the tests of the repository). Each is a `"!/tests/<file>.rs"` entry at the end of
+`include`; the test files stay in the repository and the gate runs them:
 
-- `tests/doc_examples.rs`: `docs/guide/`
-- `tests/sverif.rs`: `spec/`, `docs/sverif/report.md`, `tools/oracle/`, `tools/sverif/`
-- `tests/refactory_formulas_check_specs.rs`: `tools/gate.sh`, `tools/check_specs.py`, `tools/lint/`,
-  `tools/oracle/formulas.py`
-- `tests/refactory_lints_fixtures.rs`: `tools/check_fixtures.py`, `tools/lint/`
-- `tests/refactory_validation_report.rs`: `tools/lint/baseline.txt`
-- `tests/check_fn_docs.rs`, `tests/lint_standard.rs`: `tools/lint/`
-- `tests/oracle_density.rs`: `tools/oracle/gen_fixtures.py`
+- `tests/doc_examples.rs`: reads `docs/guide/`.
+- `tests/sverif.rs`: reads `spec/`, `docs/sverif/report.md`, `tools/oracle/`, `tools/sverif/`.
+- `tests/refactory_formulas_check_specs.rs`: reads `tools/gate.sh`, `tools/check_specs.py`,
+  `tools/lint/`, `tools/oracle/formulas.py`.
+- `tests/refactory_lints_fixtures.rs`: reads `tools/check_fixtures.py`, `tools/lint/`.
+- `tests/refactory_validation_report.rs`: `include_str!` of `tools/lint/baseline.txt` (no build).
+- `tests/check_fn_docs.rs`, `tests/lint_standard.rs`: run scripts under `tools/lint/`.
+- `tests/oracle_density.rs`: runs `tools/oracle/gen_fixtures.py`.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
