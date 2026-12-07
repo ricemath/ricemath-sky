@@ -143,6 +143,7 @@ static const Row rows[] = {
 #undef X
 };
 #define ROW_COUNT (sizeof rows / sizeof rows[0])
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
 #include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
 static void check_registration(void) {
   for (size_t i = 0; i < ROW_COUNT; i++) {

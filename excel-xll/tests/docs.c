@@ -1,5 +1,4 @@
 /* Documentation checks included by harness.c; all example values come from exported UDFs. */
-#include "replay.c"
 #define DOC_LINE_MAX 1024U
 #define DOC_EXAMPLES 4U
 static void docs_example(HMODULE xll, const char *name, const double *args,
