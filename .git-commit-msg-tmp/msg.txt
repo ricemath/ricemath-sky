@@ -1,0 +1,3 @@
+SKY-SVERIF-FIX-R2-2-BINDINGS: fix refurb FURB124 in Python recheck test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
