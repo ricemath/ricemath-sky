@@ -213,6 +213,10 @@ def main() -> None:
         "gen_solar_eclipse", "gen_sun_local", "gen_moon_local")}
     gen = modules["gen_fixtures"]
     fm = gen.fm
+    with (ROOT / "tests/fixtures/values.tsv").open() as stream:
+        old = list(csv.DictReader((s for s in stream if not s.startswith("#")), delimiter="\t"))
+    occupied = {(r["function"], tuple(float(r[f"a{i}"]) for i in range(1,
+        8) if r[f"a{i}"] != "-")) for r in old}
     rows = []
     def add(fn: str, inputs: list, values: dict, tol: float = 1e-14) -> None:
         for field, value in values.items():
@@ -225,7 +229,11 @@ def main() -> None:
                          *["-"] * (7 - len(inputs)), "-", format(float(value), ".17g"),
                          mp.nstr(value, 40), str(bound), period, "-"])
     points(modules, add)
+    before_boundary = len(rows)
     boundary_points(modules, add)
+    # Seed-covered exact endpoints retain their original independent reference.
+    rows[before_boundary:] = [r for r in rows[before_boundary:]
+        if (r[0], tuple(float(v) for v in r[2:9] if v != "-")) not in occupied]
     for year in (1899.875, 1900.125, 1919.875, 1920.125, 1940.875, 1941.125, 1960.875, 1961.125,
         1985.875, 1986.125, 2004.875, 2005.125, 2049.875, 2050.125, 2149.875, 2150.125):
         value = fm.delta_t_o(mp.mpf(year))
@@ -233,10 +241,6 @@ def main() -> None:
     largest = float.fromhex("0x1.fffffffffffffp+1023")
     add("phase_angle_extreme", [2.2, largest, largest], {"value": fm.phase_angle_o(mp.mpf(2.2),
         mp.mpf(largest), mp.mpf(largest))})
-    with (ROOT / "tests/fixtures/values.tsv").open() as stream:
-        old = list(csv.DictReader((s for s in stream if not s.startswith("#")), delimiter="\t"))
-    occupied = {(r["function"], tuple(float(r[f"a{i}"]) for i in range(1,
-        8) if r[f"a{i}"] != "-")) for r in old}
     assert all((r[0], tuple(float(v) for v in r[2:9] if v != "-")) not in occupied for r in rows)
     header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
               f"mpmath {mp.__version__} upstream none")
