@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: moon_events
 module: moon_events
-status: planned
+status: implemented
 row: MOON-RISE-SET
 functions: [moon_rise_set]
 signatures: |

@@ -1,0 +1,28 @@
+name: sun_local
+module: sun
+status: implemented
+row: SKY-EQUATION-OF-TIME-SUN-HORIZONTAL
+functions: [equation_of_time, sun_hour_angle, sun_horizontal]
+signatures: |
+  pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error>
+  pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error>
+  pub fn sun_horizontal(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<Horizontal, Error>
+summary: "equation of time and geocentric local solar coordinates, without refraction"
+fixture: ../data/sun_local.tsv equation_of_time
+formula: "E = L0 - 0.0057183 deg - alpha + dpsi cos(eps0 + deps); H = GAST + longitude - alpha; horizon rotation"
+range_note: "UT1 and converted TT within 365250 days of J2000; delta_t finite with magnitude <= 1e6 seconds; latitude within [-pi/2, pi/2]; longitude finite; E in (-pi, pi], H and azimuth in [0, 2 pi)"
+citations:
+  - source: "crate solar polynomial and frame series; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits; S checks the GAST minus alpha minus mean sidereal angle relation"
+    test: tests/sun_local.rs
+  - route: X
+    what: "numpy float64 mirror"
+    test: tests/sun_local.rs
+  - route: P
+    what: "annual bound and near-zero mean; meridian azimuth; longitude periodicity"
+    test: tests/sun_local.rs
+types: [f64]

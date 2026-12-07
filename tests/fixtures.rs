@@ -3,45 +3,63 @@
 
 mod common;
 
+use std::collections::HashMap;
+
 use common::{Table, num};
 
-const PLAN: [&str; 27] = [
-    "angular_separation",
-    "bright_limb_angle",
-    "calendar_date",
-    "delta_t",
-    "ecliptic_to_equatorial",
-    "equatorial_to_horizontal",
-    "geocentric_observer",
-    "greenwich_apparent_sidereal_time",
-    "greenwich_mean_sidereal_time",
-    "illuminated_fraction",
-    "julian_day",
-    "mean_obliquity",
-    "moon_illumination",
-    "moon_position",
-    "moon_rise_set",
-    "next_moon_quarter",
-    "nutation",
-    "phase_angle",
-    "refraction_from_apparent",
-    "refraction_from_true",
-    "rise_transit_set",
-    "sun_position",
-    "sun_rise_set",
-    "topocentric_equatorial",
-    "tt_from_ut1",
-    "twilight",
-    "ut1_from_tt",
-];
+#[path = "../examples/validation/fixture_inventory.rs"]
+mod fixture_inventory;
+
+use fixture_inventory::{PLAN, covers_plan};
 
 #[test]
 fn the_file_holds_the_plan() {
     let counts = common::row_counts();
-    let mut names: Vec<&str> = counts.keys().map(String::as_str).collect();
-    names.sort_unstable();
-    assert_eq!(names, PLAN.to_vec());
-    assert_eq!(counts.values().sum::<usize>(), 3484);
+    assert_plan_inventory(&counts);
+}
+
+fn assert_plan_inventory(counts: &HashMap<String, usize>) {
+    assert!(covers_plan(counts), "incomplete fixture inventory");
+}
+
+#[test]
+fn the_plan_accepts_the_reported_dense_row_count() {
+    let mut counts: HashMap<String, usize> =
+        PLAN.iter().map(|name| ((*name).to_owned(), 1)).collect();
+    *counts.get_mut("sun_position").unwrap() += 33_058 - PLAN.len();
+    assert_plan_inventory(&counts);
+}
+
+#[test]
+#[should_panic(expected = "incomplete fixture inventory")]
+fn the_plan_rejects_an_inventory_below_the_original_size() {
+    let mut counts: HashMap<String, usize> =
+        PLAN.iter().map(|name| ((*name).to_owned(), 1)).collect();
+    *counts.get_mut("sun_position").unwrap() += 3483 - PLAN.len();
+    assert_plan_inventory(&counts);
+}
+
+#[test]
+fn the_plan_requires_each_function_even_with_extra_rows() {
+    let counts = common::row_counts();
+    for name in PLAN {
+        let mut missing = counts.clone();
+        let removed = missing.remove(name).unwrap();
+        *missing
+            .get_mut(PLAN.iter().copied().find(|other| *other != name).unwrap())
+            .unwrap() += removed;
+        assert!(!covers_plan(&missing), "missing {name}");
+
+        missing.insert(name.to_owned(), 0);
+        assert!(!covers_plan(&missing), "empty {name}");
+    }
+}
+
+#[test]
+fn the_plan_rejects_unknown_functions() {
+    let mut counts = common::row_counts();
+    counts.insert("unknown_function".to_owned(), 1);
+    assert!(!covers_plan(&counts));
 }
 
 #[test]

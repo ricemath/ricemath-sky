@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: moon
 module: moon
-status: planned
+status: implemented
 row: MOON-POSITION
 functions: [moon_position]
 signatures: |

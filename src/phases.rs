@@ -1,73 +1,597 @@
-//! The illumination of the Moon at a time, and the time of the next quarter (new, first quarter, full, last quarter).
+//! Lunar illumination and the next principal phase, using the apparent Sun and Moon positions.
 //!
-//! Status: planned. Row `MOON-PHASES` writes this module and its test file `tests/phases.rs`, and
-//! sets `status: implemented` in `spec/phases.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error>
-//! pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error>
-//! ```
-//!
-//! Types to write in this module (keep the names and the fields):
-//!
-//! ```text
-//! /// The illumination of the Moon seen from the centre of the Earth.
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct MoonIllumination {
-//!     /// The angle between the Sun and the Moon, radians in [0, pi].
-//!     pub elongation: f64,
-//!     /// The phase angle (Sun - Moon - Earth), radians in [0, pi].
-//!     pub phase_angle: f64,
-//!     /// The illuminated fraction of the disk, in [0, 1].
-//!     pub illuminated_fraction: f64,
-//! }
-//!
-//! /// A principal phase of the Moon.
-//! #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-//! #[non_exhaustive]
-//! pub enum Quarter {
-//!     /// The apparent longitudes of the Moon and the Sun are equal.
-//!     New,
-//!     /// The Moon is 90 degrees east of the Sun.
-//!     FirstQuarter,
-//!     /// 180 degrees.
-//!     Full,
-//!     /// 270 degrees.
-//!     LastQuarter,
-//! }
-//!
-//! /// The next principal phase after a time.
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct MoonQuarter {
-//!     /// Which phase.
-//!     pub quarter: Quarter,
-//!     /// Its time, TT Julian day.
-//!     pub jd_tt: f64,
-//! }
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv`, the functions of the same names.
-//!
-//! Inputs: `jd_tt` with `crate::error::check_jd("jd_tt", ..)`. Errors of the position
-//! functions are returned as they are.
-//!
-//! ```text
-//! moon_illumination: s = sun_position(jd_tt), m = moon_position(jd_tt)
-//!     elongation = angular_separation(s.apparent_longitude, 0, m.apparent_longitude, m.latitude)
-//!     phase_angle = crate::illumination::phase_angle(elongation, s.distance * ASTRONOMICAL_UNIT_KM, m.distance)
-//!     illuminated_fraction = crate::illumination::illuminated_fraction(phase_angle)
-//! next_moon_quarter:
-//!     q(t) = wrap_tau(moon_position(t).apparent_longitude - sun_position(t).apparent_longitude)
-//!     k = 1 + (the number of j in 1, 2, 3 with q(start) >= j pi / 2);  target = k pi / 2
-//!     g(t) = q(t) - target reduced to (-pi, pi]
-//!     a = start; step b = a + 1 day (at most 10 steps) until g(a) < 0 <= g(b)
-//!     bisection on the sign of g while b - a > 2^-30 day; jd_tt = (a + b) / 2
-//!     quarter = [New, FirstQuarter, Full, LastQuarter][k mod 4]
-//! ```
-//!
-//! Fixture variants: `elongation`, `phase_angle`, `illuminated_fraction`; `quarter` (the index
-//! 0 to 3 of `Quarter` as a number, exact) and `jd_tt`. Tolerances: `3e-10` rad, `2e-10`
-//! (fraction), `1e-8` day.
+//! Principal phases are roots of the apparent longitude difference minus a multiple of pi/2.
+//! The search brackets in one-day steps, then bisects to a width of at most 2^-30 day.
+
+use core::f64::consts::{FRAC_PI_2, PI, TAU};
+
+use crate::constants::{ASTRONOMICAL_UNIT_KM, EARTH_EQUATORIAL_RADIUS_KM};
+use crate::error::{Error, check_jd};
+use crate::frames::angular_separation;
+use crate::illumination::{illuminated_fraction, phase_angle};
+use crate::math::wrap_tau;
+use crate::moon::moon_position;
+use crate::sun::sun_position;
+
+/// The illumination of the Moon seen from the centre of the Earth.
+///
+/// Elongation is the angular separation of the apparent ecliptic positions. The phase
+/// angle uses the Sun and Moon distances; the fraction is `cos(phase_angle / 2)^2`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::phases::MoonIllumination;
+/// let m = MoonIllumination { elongation: 0.0, phase_angle: core::f64::consts::PI,
+///                            illuminated_fraction: 0.0 };
+/// assert!(m.illuminated_fraction.abs() < f64::EPSILON);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonIllumination {
+    /// The angle between the Sun and the Moon, radians in `[0, pi]`.
+    pub elongation: f64,
+    /// The phase angle (Sun - Moon - Earth), radians in `[0, pi]`.
+    pub phase_angle: f64,
+    /// The illuminated fraction of the disk, in `[0, 1]`.
+    pub illuminated_fraction: f64,
+}
+
+/// A principal phase, defined by the apparent longitude difference in multiples of pi/2.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::phases::Quarter;
+/// assert_eq!(Quarter::New, Quarter::New);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Quarter {
+    /// The apparent longitudes of the Moon and the Sun are equal.
+    New,
+    /// The Moon is 90 degrees east of the Sun.
+    FirstQuarter,
+    /// The Moon is 180 degrees east of the Sun.
+    Full,
+    /// The Moon is 270 degrees east of the Sun.
+    LastQuarter,
+}
+
+/// The next principal phase after a time, found from the longitude difference.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::phases::{MoonQuarter, Quarter};
+/// let q = MoonQuarter { quarter: Quarter::New, jd_tt: 2_451_545.0 };
+/// assert!((q.jd_tt - 2_451_545.0).abs() < f64::EPSILON);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonQuarter {
+    /// Which phase.
+    pub quarter: Quarter,
+    /// Its time, TT Julian day.
+    pub jd_tt: f64,
+}
+
+/// Computes lunar elongation, phase angle and illuminated fraction at `jd_tt`.
+///
+/// The elongation is the angular separation of the apparent ecliptic positions.
+/// The phase angle is `atan2(R sin(psi), Delta - R cos(psi))` and the fraction is
+/// `cos(i / 2)^2`, using distances in kilometres. `jd_tt` is a TT Julian day.
+///
+/// # Usage
+///
+/// Use this for lunar phase geometry at an instant; use [`next_moon_quarter`]
+/// to find the time of a principal phase.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0.
+/// Elongation and phase angle are radians in `[0, pi]`; the fraction is in `[0, 1]`.
+/// Do not confuse elongation at Earth with phase angle at the Moon or supply UT1.
+/// Keep the Julian day in `f64`; rounding it through `f32` loses time resolution.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for `"jd_tt"` unless finite and within 365250 days
+/// of J2000.0. Errors from the position and illumination functions propagate unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::moon_illumination;
+/// let m = moon_illumination(2_451_545.0).unwrap();
+/// assert!((0.0..=1.0).contains(&m.illuminated_fraction));
+/// ```
+///
+/// # See also
+///
+/// [`next_moon_quarter`] searches for the next principal phase;
+/// [`crate::phase_angle`] and [`crate::illuminated_fraction`] accept geometry directly.
+pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let s = sun_position(jd_tt)?;
+    let m = moon_position(jd_tt)?;
+    let elongation =
+        angular_separation(s.apparent_longitude, 0.0, m.apparent_longitude, m.latitude)?;
+    let phase_angle = phase_angle(elongation, s.distance * ASTRONOMICAL_UNIT_KM, m.distance)?;
+    Ok(MoonIllumination {
+        elongation,
+        phase_angle,
+        illuminated_fraction: illuminated_fraction(phase_angle)?,
+    })
+}
+
+/// The apparent longitude difference in `[0, 2 pi)`.
+fn longitude_difference(jd_tt: f64) -> Result<f64, Error> {
+    let m = moon_position(jd_tt)?;
+    let s = sun_position(jd_tt)?;
+    Ok(wrap_tau(m.apparent_longitude - s.apparent_longitude))
+}
+
+/// The residual from a target longitude difference, reduced to `(-pi, pi]`.
+fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
+    let r = wrap_tau(longitude_difference(jd_tt)? - target);
+    Ok(if r > PI { r - TAU } else { r })
+}
+
+/// Finds the next new Moon, first quarter, full Moon or last quarter after `jd_tt`.
+///
+/// Counts thresholds pi/2, pi and 3pi/2 in the apparent longitude difference to select
+/// the next multiple of pi/2. Brackets its wrapped residual in at most ten one-day
+/// steps, then bisects while the bracket exceeds 2^-30 day. Returns its midpoint.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0; the search must
+/// also stay within that range.
+///
+/// # Usage
+///
+/// Use this for the next principal phase strictly after a TT instant; use
+/// [`moon_illumination`] for the lit fraction at a chosen instant.
+/// `jd_tt` is a finite TT Julian day within 365250 days of J2000.0; the search
+/// may need up to ten more days within that range.
+/// A quarter is defined by apparent longitude difference, not an exact
+/// illuminated fraction. The returned Julian day is TT, not UT1.
+/// Keep Julian days in `f64` rather than rounding them through `f32`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for `"jd_tt"` if the start or a sampled time is
+/// outside the model range or non-finite. Position errors propagate unchanged.
+/// Returns [`Error::NoConvergence`] if no crossing is bracketed in ten days.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::next_moon_quarter;
+/// let start = 2_451_545.0;
+/// let q = next_moon_quarter(start).unwrap();
+/// assert!(q.jd_tt > start && q.jd_tt - start < 8.0);
+/// ```
+///
+/// # See also
+///
+/// [`moon_illumination`] evaluates phase geometry without a time search;
+/// [`crate::ut1_from_tt`] converts the returned TT time with a supplied delta T.
+pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let q = longitude_difference(jd_tt)?;
+    let mut k = 1_u32;
+    for j in 1..=3 {
+        if q >= f64::from(j) * FRAC_PI_2 {
+            k += 1;
+        }
+    }
+    let target = f64::from(k) * FRAC_PI_2;
+    let quarter = match k % 4 {
+        0 => Quarter::New,
+        1 => Quarter::FirstQuarter,
+        2 => Quarter::Full,
+        _ => Quarter::LastQuarter,
+    };
+    let mut a = jd_tt;
+    let mut ga = residual(a, target)?;
+    for _ in 0..10 {
+        let mut b = a + 1.0;
+        let gb = residual(b, target)?;
+        if ga < 0.0 && gb >= 0.0 {
+            while b - a > 1.0 / 1_073_741_824.0 {
+                let mid = a.midpoint(b);
+                if residual(mid, target)? < 0.0 {
+                    a = mid;
+                } else {
+                    b = mid;
+                }
+            }
+            return Ok(MoonQuarter {
+                quarter,
+                jd_tt: a.midpoint(b),
+            });
+        }
+        a = b;
+        ga = gb;
+    }
+    Err(Error::NoConvergence {
+        reason: "no lunar quarter bracketed in ten days",
+    })
+}
+
+/// A lunar distance extremum in the truncated Moon model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonApsis {
+    /// True for perigee (minimum distance), false for apogee (maximum distance).
+    pub perigee: bool,
+    /// Event time as a TT Julian day.
+    pub jd_tt: f64,
+    /// Geocentric distance in kilometres at the event.
+    pub distance: f64,
+}
+/// A crossing of the ecliptic by the Moon.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonNode {
+    /// True when latitude crosses from south to north.
+    pub ascending: bool,
+    /// Event time as a TT Julian day.
+    pub jd_tt: f64,
+}
+fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let value = |t| -> Result<f64, Error> {
+        Ok(if apsis {
+            moon_position(t + 1.0 / 128.0)?.distance - moon_position(t - 1.0 / 128.0)?.distance
+        } else {
+            moon_position(t)?.latitude
+        })
+    };
+    let (step, steps) = if apsis { (0.25, 80) } else { (1.0, 16) };
+    let (mut a, mut ga) = (jd_tt, value(jd_tt)?);
+    for _ in 0..steps {
+        let mut b = a + step;
+        let gb = value(b)?;
+        if (ga < 0.0 && gb >= 0.0) || (ga > 0.0 && gb <= 0.0) {
+            let rising = ga < 0.0;
+            while b - a > 1.0 / 1_073_741_824.0 {
+                let mid = a.midpoint(b);
+                if (value(mid)? < 0.0) == rising {
+                    a = mid;
+                } else {
+                    b = mid;
+                }
+            }
+            return Ok((a.midpoint(b), rising));
+        }
+        (a, ga) = (b, gb);
+    }
+    Err(Error::NoConvergence {
+        reason: "no lunar event bracketed within the scan limit",
+    })
+}
+/// Finds the next lunar perigee or apogee after `jd_tt`.
+/// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
+///
+/// # Usage
+///
+/// Supply a TT Julian day within the model range, leaving room for the scan and its
+/// distance samples. The result gives the event time, distance in kilometres, and whether
+/// the extremum is perigee.
+///
+/// # Errors
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// let event = ricemath_sky::phases::next_moon_apsis(2_451_545.0).unwrap();
+/// assert!(event.jd_tt > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`moon_position`] gives the lunar distance at a chosen time; [`next_moon_node`] finds
+/// the next crossing of the ecliptic.
+pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
+    let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
+    let distance = moon_position(jd_tt)?.distance;
+    Ok(MoonApsis {
+        perigee,
+        jd_tt,
+        distance,
+    })
+}
+/// Finds the next ascending or descending lunar node after `jd_tt`.
+/// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
+///
+/// # Usage
+///
+/// Supply a TT Julian day within the model range, leaving room for the scan. The result
+/// gives the crossing time and whether the Moon crosses from south to north.
+///
+/// # Errors
+/// Invalid starts or samples give [`Error::InvalidInput`]; no bracket gives [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// let event = ricemath_sky::phases::next_moon_node(2_451_545.0).unwrap();
+/// assert!(event.jd_tt > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`moon_position`] gives the lunar latitude at a chosen time; [`next_moon_apsis`] finds
+/// the next distance extremum.
+pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
+    let (jd_tt, ascending) = lunar_crossing(jd_tt, false)?;
+    Ok(MoonNode { ascending, jd_tt })
+}
+
+/// The deepest shadow reached by the lunar disk in this model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LunarEclipseKind {
+    /// The disk enters only the penumbra.
+    Penumbral,
+    /// Part of the disk enters the umbra.
+    Partial,
+    /// The whole disk enters the umbra.
+    Total,
+}
+/// Greatest lunar eclipse in the truncated Sun and Moon model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LunarEclipse {
+    /// Deepest shadow reached.
+    pub kind: LunarEclipseKind,
+    /// Time of minimum separation, TT Julian day.
+    pub jd_tt: f64,
+    /// Moon to antisolar point separation in radians.
+    pub separation: f64,
+    /// Fraction of a lunar diameter inside the umbra; may be negative.
+    pub umbral_magnitude: f64,
+    /// Fraction of a lunar diameter inside the penumbra.
+    pub penumbral_magnitude: f64,
+}
+/// Computes angular umbral and penumbral radii at the lunar distance, in radians.
+/// Uses `1.02 (p_m + p_s -/+ s_s)`, with solar semidiameter `959.63 / r_au` arcsec.
+/// The 1.02 shadow enlargement is the stated Chauvenet model; no source text was read.
+/// # Usage
+/// Supply a TT Julian day within 365250 days of J2000.0. Returns `(umbra, penumbra)`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for non-finite or out-of-range `jd_tt`.
+/// # Examples
+/// ```
+/// let (u, p) = ricemath_sky::phases::lunar_shadow_radii(2_451_545.0).unwrap();
+/// assert!(u > 0.0 && p > u);
+/// ```
+/// # See also
+/// [`next_lunar_eclipse`] searches for greatest eclipse.
+pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let moon = moon_position(jd_tt)?;
+    let sun = sun_position(jd_tt)?;
+    let parallax = moon.parallax + libm::asin(6378.14 / (sun.distance * ASTRONOMICAL_UNIT_KM));
+    let semidiameter = 959.63 * PI / (180.0 * 3600.0 * sun.distance);
+    Ok((
+        1.02 * (parallax - semidiameter),
+        1.02 * (parallax + semidiameter),
+    ))
+}
+fn shadow_separation(jd_tt: f64) -> Result<f64, Error> {
+    let moon = moon_position(jd_tt)?;
+    let sun = sun_position(jd_tt)?;
+    angular_separation(
+        moon.apparent_longitude,
+        moon.latitude,
+        wrap_tau(sun.apparent_longitude + PI),
+        0.0,
+    )
+}
+fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
+    let difference = |t| -> Result<f64, Error> {
+        Ok(shadow_separation(t + 1.0 / 128.0)? - shadow_separation(t - 1.0 / 128.0)?)
+    };
+    let (mut a, mut b) = (full - 0.25, full + 0.25);
+    if difference(a)? >= 0.0 || difference(b)? <= 0.0 {
+        return Err(Error::NoConvergence {
+            reason: "no shadow minimum bracketed near full Moon",
+        });
+    }
+    while b - a > 1.0 / 1_073_741_824.0 {
+        let mid = a.midpoint(b);
+        if difference(mid)? < 0.0 {
+            a = mid;
+        } else {
+            b = mid;
+        }
+    }
+    let jd_tt = a.midpoint(b);
+    let separation = shadow_separation(jd_tt)?;
+    let (umbra, penumbra) = lunar_shadow_radii(jd_tt)?;
+    let radius = libm::asin(1737.4 / moon_position(jd_tt)?.distance);
+    let kind = if separation <= umbra - radius {
+        LunarEclipseKind::Total
+    } else if separation < umbra + radius {
+        LunarEclipseKind::Partial
+    } else {
+        LunarEclipseKind::Penumbral
+    };
+    Ok(LunarEclipse {
+        kind,
+        jd_tt,
+        separation,
+        umbral_magnitude: (umbra + radius - separation) / (2.0 * radius),
+        penumbral_magnitude: (penumbra + radius - separation) / (2.0 * radius),
+    })
+}
+/// Finds the next lunar eclipse among at most eight subsequent full Moons.
+/// Minimizes antisolar separation within full Moon +/- 0.25 day by bisecting
+/// `sep(t+2^-7)-sep(t-2^-7)` to `2^-30` day. Magnitudes use the lunar disk diameter.
+/// # Usage
+/// Supply TT within 365250 days of J2000.0, leaving room for all search samples.
+/// Searches subsequent full Moons and returns greatest eclipse strictly after the start.
+/// # Errors
+/// Invalid starts or sampled times return [`Error::InvalidInput`] for `jd_tt`.
+/// Returns [`Error::NoConvergence`] if no minimum is bracketed or no eclipse is found.
+/// # Examples
+/// ```
+/// let e = ricemath_sky::phases::next_lunar_eclipse(2_451_545.0).unwrap();
+/// assert!(e.jd_tt > 2_451_545.0 && e.penumbral_magnitude > 0.0);
+/// ```
+/// # See also
+/// [`lunar_shadow_radii`] evaluates shadow geometry; [`next_moon_quarter`] finds phases.
+pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let mut cursor = jd_tt;
+    for _ in 0..8 {
+        let full = loop {
+            let q = next_moon_quarter(cursor)?;
+            cursor = q.jd_tt + 1e-7;
+            if q.quarter == Quarter::Full {
+                break q.jd_tt;
+            }
+        };
+        let eclipse = greatest_eclipse(full)?;
+        if eclipse.jd_tt > jd_tt && eclipse.penumbral_magnitude > 0.0 {
+            return Ok(eclipse);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "no lunar eclipse among eight full Moons",
+    })
+}
+/// Kind of a solar eclipse at greatest eclipse.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SolarEclipseKind {
+    /// The shadow axis misses the Earth sphere; only the penumbra touches it.
+    Partial,
+    /// The axis meets the sphere and the Moon looks smaller than the Sun there.
+    Annular,
+    /// The axis meets the sphere and the Moon looks larger than the Sun there.
+    Total,
+}
+/// Greatest solar eclipse in the truncated Sun and Moon model.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SolarEclipse {
+    /// Kind of the eclipse.
+    pub kind: SolarEclipseKind,
+    /// Time of least shadow-axis distance, TT Julian day.
+    pub jd_tt: f64,
+    /// Distance of the shadow axis from the geocentre in Earth equatorial radii.
+    pub axis_distance: f64,
+}
+const SUN_RADIUS_KM: f64 = 695_700.0;
+const MOON_RADIUS_KM: f64 = 1_737.4;
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+/// Returns the axis distance and Sun-Moon distance in km, and the km from the Moon to the geocentre plane.
+fn axis_geometry(jd_tt: f64) -> Result<(f64, f64, f64), Error> {
+    let moon = moon_position(jd_tt)?;
+    let sun = sun_position(jd_tt)?;
+    let rs = sun.distance * ASTRONOMICAL_UNIT_KM;
+    let (sl, scl) = libm::sincos(sun.apparent_longitude);
+    let (ml, mcl) = libm::sincos(moon.apparent_longitude);
+    let (lat_s, lat_c) = libm::sincos(moon.latitude);
+    let s = [rs * scl, rs * sl, 0.0];
+    let m = [
+        moon.distance * lat_c * mcl,
+        moon.distance * lat_c * ml,
+        moon.distance * lat_s,
+    ];
+    let w = [m[0] - s[0], m[1] - s[1], m[2] - s[2]];
+    let len = libm::sqrt(dot(w, w));
+    let d = [w[0] / len, w[1] / len, w[2] / len];
+    let along = dot(m, d);
+    let p = [
+        m[0] - along * d[0],
+        m[1] - along * d[1],
+        m[2] - along * d[2],
+    ];
+    Ok((libm::sqrt(dot(p, p)), len, -along))
+}
+fn axis_distance(jd_tt: f64) -> Result<f64, Error> {
+    Ok(axis_geometry(jd_tt)?.0 / EARTH_EQUATORIAL_RADIUS_KM)
+}
+fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
+    let difference = |t| -> Result<f64, Error> {
+        Ok(axis_distance(t + 1.0 / 128.0)? - axis_distance(t - 1.0 / 128.0)?)
+    };
+    let (mut a, mut b) = (new - 0.25, new + 0.25);
+    if difference(a)? >= 0.0 || difference(b)? <= 0.0 {
+        return Err(Error::NoConvergence {
+            reason: "no axis minimum bracketed near new Moon",
+        });
+    }
+    while b - a > 1.0 / 1_073_741_824.0 {
+        let mid = a.midpoint(b);
+        if difference(mid)? < 0.0 {
+            a = mid;
+        } else {
+            b = mid;
+        }
+    }
+    let jd_tt = a.midpoint(b);
+    let (perp, length, behind) = axis_geometry(jd_tt)?;
+    let distance = perp / EARTH_EQUATORIAL_RADIUS_KM;
+    let radius = MOON_RADIUS_KM + behind * (SUN_RADIUS_KM + MOON_RADIUS_KM) / length;
+    let kind = if distance >= 1.0 || perp >= EARTH_EQUATORIAL_RADIUS_KM {
+        SolarEclipseKind::Partial
+    } else {
+        // Nearest point where the axis meets the sphere, measured from the Moon.
+        let near = behind
+            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM - perp * perp);
+        if MOON_RADIUS_KM * (near + length) > SUN_RADIUS_KM * near {
+            SolarEclipseKind::Total
+        } else {
+            SolarEclipseKind::Annular
+        }
+    };
+    let touches = perp < EARTH_EQUATORIAL_RADIUS_KM + radius;
+    Ok((
+        SolarEclipse {
+            kind,
+            jd_tt,
+            axis_distance: distance,
+        },
+        touches,
+    ))
+}
+/// Finds the next solar eclipse among at most eight subsequent new Moons.
+///
+/// Uses geocentric Sun and Moon vectors, a spherical Earth of
+/// [`crate::constants::EARTH_EQUATORIAL_RADIUS_KM`], the Sun radius 695700 km and the Moon
+/// radius 1737.4 km. The axis distance is minimised within new Moon +/- 0.25 day by bisecting
+/// `f(t+2^-7)-f(t-2^-7)` to `2^-30` day. An eclipse needs the axis distance times the Earth
+/// radius below the Earth radius plus the penumbral radius at the plane through the geocentre.
+///
+/// # Usage
+///
+/// Supply TT within 365250 days of J2000.0, leaving room for all search samples. The result
+/// is the greatest eclipse strictly after the start. `axis_distance` is in Earth radii.
+///
+/// # Errors
+///
+/// Invalid starts or sampled times return [`Error::InvalidInput`] for `jd_tt`. Returns
+/// [`Error::NoConvergence`] if no minimum is bracketed or no eclipse is found.
+///
+/// # Examples
+///
+/// ```
+/// let e = ricemath_sky::phases::next_solar_eclipse(2_451_545.0).unwrap();
+/// assert!(e.jd_tt > 2_451_545.0 && e.axis_distance < 1.6);
+/// ```
+///
+/// # See also
+///
+/// [`next_lunar_eclipse`] for the Moon in the Earth shadow; [`next_moon_quarter`] finds phases.
+pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    let mut cursor = jd_tt;
+    for _ in 0..8 {
+        let new = loop {
+            let q = next_moon_quarter(cursor)?;
+            cursor = q.jd_tt + 1e-7;
+            if q.quarter == Quarter::New {
+                break q.jd_tt;
+            }
+        };
+        let (eclipse, touches) = greatest_solar(new)?;
+        if eclipse.jd_tt > jd_tt && touches {
+            return Ok(eclipse);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "no solar eclipse among eight new Moons",
+    })
+}

@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: phases
 module: phases
-status: planned
+status: implemented
 row: MOON-PHASES
 functions: [moon_illumination, next_moon_quarter]
 signatures: |
