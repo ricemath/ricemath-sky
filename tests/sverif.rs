@@ -1,6 +1,7 @@
 //! Release verification with fresh independent references and contract probes.
 mod common;
 use ricemath_sky::*;
+use ricemath_sky::constants::{J2000, JD_SPAN};
 
 #[test]
 fn fresh_oracle_points() {
@@ -210,7 +211,134 @@ fn adjacent_domain_endpoints() {
     for x in [-0.0, 0.0, f64::from_bits(1), -f64::from_bits(1)] {
         assert_eq!(phase_angle(0.72, x, 384_000.0).is_ok(), x > 0.0);
     }
-    assert!(matches!(tt_from_ut1(J2000+JD_SPAN, 1.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
-    assert!(matches!(ut1_from_tt(J2000-JD_SPAN, 1.0), Err(Error::InvalidInput {name: "jd_ut1", ..})));
+    assert!(matches!(sun::sun_horizontal(J2000+JD_SPAN, 1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
+    assert!(matches!(sun::sun_horizontal(J2000-JD_SPAN, -1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
+}
+}
+
+adapter! {
+// Given Gregorian dates across leap centuries, When round trips and day advances
+// run, Then calendar fields, weekdays, ordinals and scale conversions agree.
+#[test]
+fn independent_calendar_properties() {
+    for year in [-9999, -401, -400, -1, 0, 1582, 1700, 2000, 2100, 9999] {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        assert_eq!(time::day_of_year(year, 12, 31).unwrap(), if leap {366} else {365});
+        let feb = julian_day(year, 2, if leap {29.0} else {28.0}).unwrap();
+        let march = julian_day(year, 3, 1.0).unwrap();
+        assert_eq!(march-feb, 1.0);
+        assert_eq!(time::day_of_week(march).unwrap(), (time::day_of_week(feb).unwrap()+1)%7);
+        for month in 1..=12 {
+            let jd = julian_day(year, month, 17.375).unwrap();
+            let date = calendar_date(jd).unwrap();
+            assert_eq!((date.year, date.month, date.day), (year, month, 17.375));
+            assert_eq!(ut1_from_tt(tt_from_ut1(jd, -83.7).unwrap(), -83.7).unwrap(), jd);
+        }
+    }
+    for year in (1583..=9999).step_by(137) {
+        let (month, day) = time::gregorian_easter(year).unwrap();
+        assert!((month == 3 && (22..=31).contains(&day)) || (month == 4 && (1..=25).contains(&day)));
+        assert_eq!(time::day_of_week(julian_day(year, month, f64::from(day)).unwrap()).unwrap(), 0);
+    }
+    for seconds in [-1e10, -123_456.75, -0.0, 0.0, 1e10] {
+        let jd = time::jd_from_unix(seconds).unwrap();
+        let back = time::unix_from_jd(jd).unwrap();
+        assert!((back-seconds).abs() <= 4.0*f64::EPSILON*jd.abs()*86400.0);
+    }
+    for year in [i32::MIN, -10_000, 10_000, i32::MAX] {
+        assert!(matches!(julian_day(year, 0, f64::NAN), Err(Error::InvalidInput {name: "year", ..})));
+    }
+    for k in [4, u32::MAX] { assert!(sun_events::equinox_solstice(2024, k).is_err()); }
+}
+
+fn direction(longitude: f64, latitude: f64) -> [f64; 3] {
+    let (s, c) = latitude.sin_cos();
+    [c*longitude.cos(), c*longitude.sin(), s]
+}
+fn same_direction(a: (f64, f64), b: (f64, f64), tolerance: f64) {
+    for (x,y) in direction(a.0,a.1).into_iter().zip(direction(b.0,b.1)) {
+        assert!((x-y).abs() <= tolerance, "{a:?} {b:?}: {x} {y}");
+    }
+}
+
+// Given nonsingular directions and exact poles, When rotations are reversed,
+// Then independent Cartesian vectors agree even when longitude is undefined.
+#[test]
+fn independent_frame_properties() {
+    use core::f64::consts::{FRAC_PI_2, PI};
+    for latitude in [-FRAC_PI_2, -1.21, -0.0, 0.43, FRAC_PI_2] {
+        for longitude in [-7.31, 0.0, 0.87, 19.21] {
+            let q = ecliptic_to_equatorial(longitude, latitude, 0.401).unwrap();
+            let e = frames::equatorial_to_ecliptic(q.right_ascension, q.declination, 0.401).unwrap();
+            same_direction((longitude,latitude), (e.longitude,e.latitude), 1e-14);
+            let h = equatorial_to_horizontal(longitude,latitude,0.73).unwrap();
+            let back = frames::horizontal_to_equatorial(h.azimuth,h.altitude,0.73).unwrap();
+            same_direction((longitude,latitude), (back.hour_angle,back.declination), 1e-14);
+            let g = frames::equatorial_to_galactic(longitude,latitude).unwrap();
+            let back = frames::galactic_to_equatorial(g.longitude,g.latitude).unwrap();
+            same_direction((longitude,latitude), (back.right_ascension,back.declination), 1e-14);
+            let p = frames::precess_equatorial(longitude,latitude,J2000-12345.0,J2000+23456.0).unwrap();
+            let back = frames::precess_equatorial(p.right_ascension,p.declination,J2000+23456.0,J2000-12345.0).unwrap();
+            same_direction((longitude,latitude), (back.right_ascension,back.declination), 1e-12);
+            let sep = angular_separation(longitude,latitude,1.23,-0.71).unwrap();
+            assert!((0.0..=PI).contains(&sep));
+            assert!((sep-angular_separation(1.23,-0.71,longitude,latitude).unwrap()).abs()<1e-14);
+            assert!(angular_separation(longitude,latitude,longitude,latitude).unwrap()<1e-14);
+            assert!((angular_separation(longitude,latitude,longitude+PI,-latitude).unwrap()-PI).abs()<1e-14);
+        }
+    }
+    for (latitude, dec) in [(0.73,0.21),(-0.73,-0.21),(0.0,0.31)] {
+        let h=equatorial_to_horizontal(0.0,dec,latitude).unwrap();
+        assert!((h.altitude-(FRAC_PI_2-(latitude-dec).abs())).abs()<1e-14);
+    }
+}
+
+// Given the reference atmosphere and ordered altitudes, When pressure doubles
+// and the apparent/true formula is composed, Then scaling and inverse bounds hold.
+#[test]
+fn independent_refraction_and_illumination_properties() {
+    use core::f64::consts::{FRAC_PI_2, PI};
+    for f in [refraction_from_apparent,refraction_from_true] {
+        let mut previous = f(0.0,1010.0,10.0).unwrap();
+        for altitude in [0.03,0.12,0.43,0.91,FRAC_PI_2] {
+            assert_eq!(f(altitude,0.0,10.0).unwrap(),0.0);
+            let value=f(altitude,1010.0,10.0).unwrap();
+            assert!(value>=0.0 && value<previous);
+            assert!((f(altitude,2020.0,10.0).unwrap()-2.0*value).abs()<1e-16);
+            previous=value;
+        }
+    }
+    for h in [0.03,0.12,0.43,0.91] {
+        let apparent=h+refraction_from_true(h,1010.0,10.0).unwrap();
+        let back=apparent-refraction_from_apparent(apparent,1010.0,10.0).unwrap();
+        assert!((back-h).abs() <= (0.1_f64/60.0).to_radians());
+    }
+    let mut previous=1.0;
+    for k in 0..=128 {
+        let angle=PI*f64::from(k)/128.0;
+        let value=illuminated_fraction(angle).unwrap();
+        assert!((0.0..=1.0).contains(&value) && value<=previous);
+        previous=value;
+    }
+    assert!((illuminated_fraction(FRAC_PI_2).unwrap()-0.5).abs()<4.0*f64::EPSILON);
+    for angle in [0.17,0.71,1.93,2.81] {
+        assert!((phase_angle(angle,1e20,1.0).unwrap()-(PI-angle)).abs()<1e-14);
+    }
+}
+
+// Discovery probe: replaced with a fixed public-call witness after execution.
+#[test]
+fn search_failure_witness() {
+    for i in 0..80 {
+        let jd=J2000+f64::from(i)*11.0;
+        for (name, result) in [
+            ("lunar",phases::next_lunar_eclipse(jd).map(|_| ())),
+            ("solar",phases::next_solar_eclipse(jd).map(|_| ()))
+        ] {
+            if let Err(Error::NoConvergence {reason})=result {
+                panic!("witness {name} {jd}: {reason}");
+            }
+        }
+    }
 }
 }
