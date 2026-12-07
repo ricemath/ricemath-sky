@@ -190,6 +190,66 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_sky_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_sky_wasm.wasm < target/wasm/fixture_results.tsv
 
+step "SVERIF F2: fresh independent oracle through wasm F64 and Sky"
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import { load, SkyError } from './wasm/js/sky.js';
+const started = performance.now();
+const sky = await load(readFileSync('target/wasm/ricemath_sky_wasm.wasm'));
+const seen = new Set();
+let comparisons = 0;
+const camel = text => text.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8').split('\n')) {
+  if (!line || line.startsWith('#') || line.startsWith('function\t')) continue;
+  const c = line.split('\t');
+  const [name, variant] = c;
+  if (name === 'phase_angle_extreme') continue; // F1 has a separate known-failure witness.
+  const args = c.slice(2, 9).filter(x => x !== '-').map(Number);
+  const field = variant.split('/').at(-1);
+  if (name === 'twilight') args.push(['civil', 'nautical', 'astronomical'].indexOf(variant.split('/')[0]));
+  const check = value => {
+    const delta = value - Number(c[10]);
+    const error = c[13] === 'tau' ? Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta))) : Math.abs(delta);
+    assert.ok(Number.isFinite(value) && error <= Number(c[12]), `${name}/${variant}: ${value}, error ${error}, bound ${c[12]}`);
+    comparisons++;
+  };
+  if (name === 'rise_transit_set') {
+    const event = sky.riseTransitSet(...args.slice(0, 4), () => ({rightAscension: args[4], declination: args[5], standardAltitude: args[6]}));
+    check(event[field]);
+  } else {
+    const value = sky.f64[name](...args);
+    check(typeof value === 'number' ? value : value[field]);
+    const member = camel(name);
+    if (typeof sky[member] === 'function') {
+      const paired = sky[member](...args);
+      check(typeof paired === 'number' ? paired : paired[camel(field)]);
+    }
+  }
+  seen.add(name);
+}
+assert.equal(seen.size, 50);
+for (const [name, args, field, position] of [
+  ['phase_angle', [NaN, -1, -1], 'elongation', 0],
+  ['phase_angle', [0.7, NaN, -1], 'sun_distance_km', 1],
+  ['phase_angle', [0.7, 1, NaN], 'moon_distance_km', 2],
+]) {
+  assert.throws(() => sky.f64[name](...args), error => error instanceof SkyError && error.kind === 1 && error.field === field && error.position === position && error.reason.length > 0);
+}
+const absent = sky.sunRiseSet(2451727.5, 64, Math.PI / 2, 0);
+assert.equal(absent.rise, null);
+assert.equal(absent.set, null);
+const numeric = sky.f64.sun_rise_set(2451727.5, 64, Math.PI / 2, 0);
+assert.equal(numeric.has_rise, 0);
+assert.equal(numeric.has_set, 0);
+assert.ok(Number.isNaN(numeric.rise) && Number.isNaN(numeric.set));
+assert.throws(() => sky.call('sverif_unknown', []), error => error instanceof SkyError && error.kind === 100);
+const elapsed = performance.now() - started;
+assert.ok(elapsed < 5000, `fresh wasm verification took ${elapsed} ms`);
+console.log(`SVERIF fresh wasm: ${seen.size} operations, ${comparisons} field comparisons, ${elapsed.toFixed(1)} ms`);
+JS
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_sky_wasm.wasm > target/wasm/example.actual
 awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker = 1; next }
