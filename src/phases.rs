@@ -530,7 +530,7 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
     } else {
         // Nearest point where the axis meets the sphere, measured from the Moon.
         let near = behind
-            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM + perp * perp);
+            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM / perp * perp);
         if MOON_RADIUS_KM * (near + length) > SUN_RADIUS_KM * near {
             SolarEclipseKind::Total
         } else {
