@@ -102,7 +102,7 @@ fn to_py_err(m: &Bound<'_, PyModule>, e: &Error, inputs: &[&str]) -> PyResult<Py
 }
 
 /// Test hook: the class for the C status `code`.
-#[pyfunction]
+#[pyfunction(pass_module)]
 #[pyo3(name = "_class_for_status")]
 fn class_for_status<'py>(module: &Bound<'py, PyModule>, code: i32) -> PyResult<Bound<'py, PyAny>> {
     class_of(module, code)
@@ -110,7 +110,7 @@ fn class_for_status<'py>(module: &Bound<'py, PyModule>, code: i32) -> PyResult<B
 
 /// Test hook: raises the Python exception of a Rust error of C status `kind` (1, 2 or 3).
 /// An invalid input names the argument `"latitude"` of the inputs `["jd_utc", "latitude"]`.
-#[pyfunction]
+#[pyfunction(pass_module)]
 #[pyo3(name = "_raise_rust_error")]
 fn raise_rust_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
     let e = match kind {
