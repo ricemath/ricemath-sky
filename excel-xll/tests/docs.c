@@ -1,4 +1,5 @@
 /* Documentation checks included by harness.c; all example values come from exported UDFs. */
+#include "replay.c"
 #define DOC_LINE_MAX 1024U
 #define DOC_EXAMPLES 4U
 static void docs_example(HMODULE xll, const char *name, const double *args,
@@ -19,6 +20,7 @@ static void docs_example(HMODULE xll, const char *name, const double *args,
   (void)puts(line);
 }
 static int docs_read_line(FILE *file, char *line, size_t capacity) {
+  if (feof(file) != 0 || ferror(file) != 0) { return 0; }
   if (fgets(line, (int)capacity, file) == NULL) { return 0; }
   const size_t end = strcspn(line, "\r\n");
   if (end < capacity) { line[end] = '\0'; }
