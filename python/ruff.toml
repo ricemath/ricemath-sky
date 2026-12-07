@@ -1,5 +1,5 @@
 extend = "../tools/lint/ruff.toml"
 
 [lint.per-file-ignores]
-"python/ricemath_sky/_positions.py" = ["PLR0913", "PLR0917"]
-"python/ricemath_sky/__init__.pyi" = ["PLR0913", "PLR0917"]
+"python/pyrmsky/_positions.py" = ["PLR0913", "PLR0917"]
+"python/pyrmsky/__init__.pyi" = ["PLR0913", "PLR0917"]

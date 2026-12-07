@@ -8,7 +8,7 @@ from threading import Barrier
 from time import monotonic
 
 import pytest
-import ricemath_sky as sky
+import pyrmsky as sky
 from test_replay import FUNCTIONS, ReplayRow, from_bits, load_rows
 
 _MAX_SECONDS = 20.0

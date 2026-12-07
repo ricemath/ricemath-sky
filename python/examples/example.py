@@ -5,7 +5,7 @@
 import math
 import sys
 
-import ricemath_sky as sky
+import pyrmsky as sky
 
 
 def event(name: str, jd: float | None) -> None:

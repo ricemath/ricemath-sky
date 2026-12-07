@@ -8,7 +8,7 @@ example. The package is not published. No wheel is available.
 
 ## Why ctypes
 
-`python/ricemath_sky` is pure Python over the C library, using ctypes and the
+`python/pyrmsky` is pure Python over the C library, using ctypes and the
 Python standard library only. Users need a compatible shared C library, but no
 compiler to import and call the package once that library is built. Building
 the library from this checkout requires the Rust toolchain. The binding adds
@@ -38,8 +38,8 @@ import path. A missing or unloadable library raises `LibraryNotFoundError`.
 
 ## API
 
-Import with `import ricemath_sky as sky`. Function arguments have the names and
-order in the [type stub](../python/ricemath_sky/__init__.pyi); the Python layer
+Import with `import pyrmsky as sky`. Function arguments have the names and
+order in the [type stub](../python/pyrmsky/__init__.pyi); the Python layer
 manages C output pointers and per-call error detail. See the [C API](c-api.md)
 and [function guides](guide/index.md) for domains and model limits.
 

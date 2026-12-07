@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-import ricemath_sky as sky
+import pyrmsky as sky
 
 _CALLBACK_CODE = 1281
 

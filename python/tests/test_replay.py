@@ -9,7 +9,7 @@ from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_sky as sky
+import pyrmsky as sky
 
 _FIELD_COUNT = 7
 _FUNCTION_COUNT = 27
