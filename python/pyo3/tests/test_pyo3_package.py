@@ -18,8 +18,6 @@ FIELDS = ("code", "kind", "kind_name", "position", "field", "reason")
 # requires-python in python/pyproject.toml is 3.10, so isort cannot place tomllib (3.11+);
 # importlib keeps the import order the same under each ruff target version.
 tomllib = importlib.import_module("tomllib")
-# The child interpreter runs argv[1:] (the cargo command) and returns its output and exit status.
-RUN_ARGV = "import subprocess, sys; sys.exit(subprocess.run(sys.argv[1:], check=False).returncode)"
 
 
 def _check(ok: object, message: str) -> None:
@@ -48,8 +46,11 @@ def test_pyo3_crate_is_outside_the_root_workspace() -> None:
         [
             sys.executable,
             "-c",
-            RUN_ARGV,
-            cargo,
+            # The child interpreter runs cargo (found on PATH) with argv[1:].
+            (
+                "import shutil, subprocess, sys; "
+                "sys.exit(subprocess.run([shutil.which('cargo'), *sys.argv[1:]]).returncode)"
+            ),
             "metadata",
             "--offline",
             "--no-deps",
