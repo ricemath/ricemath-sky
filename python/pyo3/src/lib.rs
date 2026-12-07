@@ -103,14 +103,16 @@ fn to_py_err(m: &Bound<'_, PyModule>, e: &Error, inputs: &[&str]) -> PyResult<Py
 
 /// Test hook: the class for the C status `code`.
 #[pyfunction]
-fn _class_for_status<'py>(module: &Bound<'py, PyModule>, code: i32) -> PyResult<Bound<'py, PyAny>> {
+#[pyo3(name = "_class_for_status")]
+fn class_for_status<'py>(module: &Bound<'py, PyModule>, code: i32) -> PyResult<Bound<'py, PyAny>> {
     class_of(module, code)
 }
 
 /// Test hook: raises the Python exception of a Rust error of C status `kind` (1, 2 or 3).
 /// An invalid input names the argument `"latitude"` of the inputs `["jd_utc", "latitude"]`.
 #[pyfunction]
-fn _raise_rust_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
+#[pyo3(name = "_raise_rust_error")]
+fn raise_rust_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
     let e = match kind {
         INVALID_INPUT => Error::InvalidInput {
             name: "latitude",
@@ -140,7 +142,11 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     )?;
     m.add("SkyError", &sky)?;
     for (name, base, status) in [
-        ("InvalidInputError", py.get_type::<PyValueError>(), INVALID_INPUT),
+        (
+            "InvalidInputError",
+            py.get_type::<PyValueError>(),
+            INVALID_INPUT,
+        ),
         ("NoValueError", py.get_type::<PyArithmeticError>(), NO_VALUE),
         (
             "NoConvergenceError",
@@ -151,7 +157,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         let bases = PyTuple::new(py, [sky.clone(), base.into_any()])?;
         m.add(name, make_class(py, name, &bases, Some(status))?)?;
     }
-    m.add_function(wrap_pyfunction!(_class_for_status, m)?)?;
-    m.add_function(wrap_pyfunction!(_raise_rust_error, m)?)?;
+    m.add_function(wrap_pyfunction!(class_for_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_rust_error, m)?)?;
     Ok(())
 }
