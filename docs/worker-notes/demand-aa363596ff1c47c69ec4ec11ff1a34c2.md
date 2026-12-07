@@ -7,3 +7,4 @@ Then run tools/gate.sh to confirm GATE GREEN (C lint, Go lint, rust gate test fr
 - start: read the python test and test_replay.py helpers.
 - bloat 686 = sum of the 4 recheck test files; cut to 398 lines: cgo reuses evaluate/distance, Go reuses num/diff/must, C merged to 4 functions, Python dropped pytest (I001), fixed None operand, FURB102/123.
 - direct `go test` needs approval; running tools/gate.sh in background to verify.
+- gate run 1: C lint and gate Python lint green; strict ruff in refactory_formulas_check_specs failed (E501, EM102, PLR2004, PLC0207). Fixed; rerunning gate.
