@@ -64,3 +64,10 @@ that near. Each was applied by hand and every test passed.
 
 The bisection loops at lines 195, 250, 390 and 516 and the phase loops at lines 437 and 582 have no
 iteration limit. A changed line can make them run with no end. This row does not change the code.
+
+## Run note
+
+The full `cargo mutants` run of step 1 needs more than the session time (121 mutants at about one minute of
+test time each), and it was stopped before it reported. The killed mutants above were checked by hand: the
+mutation was applied in a copy of the tree, `tests/mutants_3_phases.rs` failed, and the real code passed.
+The survivors at lines 527 and 533 were applied in the same way, and every test passed.
