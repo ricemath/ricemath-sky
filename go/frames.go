@@ -1,0 +1,173 @@
+package sky
+
+import "math"
+
+// Equatorial is a unit-vector direction: right ascension [0, 2 pi), declination [-pi/2, pi/2], radians.
+type (
+	Equatorial struct{ RightAscension, Declination float64 }
+	// Horizontal is a unit-vector direction: north-through-east azimuth [0, 2 pi), altitude [-pi/2, pi/2], radians.
+	Horizontal struct{ Azimuth, Altitude float64 }
+	// Ecliptic is a unit-vector direction: longitude [0, 2 pi), latitude [-pi/2, pi/2], radians.
+	Ecliptic struct{ Longitude, Latitude float64 }
+	// HourAngleDeclination is a local unit-vector direction: west-positive hour angle [0, 2 pi), declination [-pi/2, pi/2], radians.
+	HourAngleDeclination struct{ HourAngle, Declination float64 }
+	// Nutation holds four-term longitude and obliquity corrections, radians.
+	Nutation struct{ Longitude, Obliquity float64 }
+	// Galactic is an IAU 1958 unit-vector direction: longitude [0, 2 pi), latitude [-pi/2, pi/2], radians.
+	Galactic struct{ Longitude, Latitude float64 }
+)
+
+const arcsec = float64(math.Pi) / 648000.0
+
+func centuries(jd float64) float64 { return (jd - J2000) / DaysPerJulianCentury }
+
+// MeanObliquity uses the IAU 1980 cubic (84381.448 - 46.8150 T - 0.00059 T² + 0.001813 T³) arcseconds, returned in radians. InvalidInputError checks, in order: jdTt (finite, within JDSpan of J2000).
+func MeanObliquity(jdTt float64) (float64, error) {
+	if err := checkJd("jd_tt", jdTt); err != nil {
+		return 0, err
+	}
+	t := centuries(jdTt)
+	return (float64((float64((float64(0.001_813*t)-0.000_59)*t)-46.815_0)*t) + 84_381.448) * arcsec, nil
+}
+
+// NewNutation uses the four-term sine/cosine nutation series in radians (Omega, solar and lunar mean longitudes). InvalidInputError checks, in order: jdTt (finite, within JDSpan of J2000). dpsi = -17.20 sin(Omega) - 1.32 sin(2L) - 0.23 sin(2M) + 0.21 sin(2Omega), arcseconds. deps = 9.20 cos(Omega) + 0.57 cos(2L) + 0.10 cos(2M) - 0.09 cos(2Omega), arcseconds.
+func NewNutation(jdTt float64) (Nutation, error) {
+	if err := checkJd("jd_tt", jdTt); err != nil {
+		return Nutation{}, err
+	}
+	t := centuries(jdTt)
+	omega, sun, moon := degToRad(float64((float64((t/450_000.0+0.002_070_8)*t)-1_934.136_261)*t)+125.044_52), degToRad(float64(36_000.769_8*t)+280.466_5), degToRad(float64(481_267.881_3*t)+218.316_5)
+	s, c := math.Sin, math.Cos
+	return Nutation{Longitude: (float64(-17.20*s(omega)) - float64(1.32*s(2.0*sun)) - float64(0.23*s(2.0*moon)) + float64(0.21*s(2.0*omega))) * arcsec, Obliquity: (float64(9.20*c(omega)) + float64(0.57*c(2.0*sun)) + float64(0.10*c(2.0*moon)) - float64(0.09*c(2.0*omega))) * arcsec}, nil
+}
+
+// EclipticToEquatorial uses the x-axis unit-vector rotation by obliquity; atan2 gives right ascension and declination in radians. InvalidInputError checks, in order: longitude (finite), latitude (finite, [-pi/2, pi/2]), obliquity (finite, [-pi/2, pi/2]).
+func EclipticToEquatorial(longitude float64, latitude float64, obliquity float64) (Equatorial, error) {
+	if err := firstError(checkFinite("longitude", longitude), checkLatitude("latitude", latitude), checkLatitude("obliquity", obliquity)); err != nil {
+		return Equatorial{}, err
+	}
+	sl, cl, sb, cb, se, ce := math.Sin(longitude), math.Cos(longitude), math.Sin(latitude), math.Cos(latitude), math.Sin(obliquity), math.Cos(obliquity)
+	x, y, z := cb*cl, float64(cb*sl*ce)-float64(sb*se), float64(sb*ce)+float64(cb*se*sl)
+	return Equatorial{RightAscension: wrapTau(math.Atan2(y, x)), Declination: math.Atan2(z, math.Hypot(x, y))}, nil
+}
+
+// EquatorialToEcliptic uses the inverse x-axis unit-vector rotation by obliquity; atan2 gives longitude and latitude in radians. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), obliquity (finite, [-pi/2, pi/2]).
+func EquatorialToEcliptic(rightAscension float64, declination float64, obliquity float64) (Ecliptic, error) {
+	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkLatitude("obliquity", obliquity)); err != nil {
+		return Ecliptic{}, err
+	}
+	sa, ca, sd, cd, se, ce := math.Sin(rightAscension), math.Cos(rightAscension), math.Sin(declination), math.Cos(declination), math.Sin(obliquity), math.Cos(obliquity)
+	x, y, z := cd*ca, float64(cd*sa*ce)+float64(sd*se), float64(sd*ce)-float64(cd*sa*se)
+	return Ecliptic{Longitude: wrapTau(math.Atan2(y, x)), Latitude: math.Atan2(z, math.Hypot(x, y))}, nil
+}
+
+// EquatorialToHorizontal uses the local unit-vector rotation; atan2 gives north-through-east azimuth and altitude in radians. InvalidInputError checks, in order: hourAngle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
+func EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64) (Horizontal, error) {
+	if err := firstError(checkFinite("hour_angle", hourAngle), checkLatitude("declination", declination), checkLatitude("latitude", latitude)); err != nil {
+		return Horizontal{}, err
+	}
+	sh, ch, sd, cd, sp, cp := math.Sin(hourAngle), math.Cos(hourAngle), math.Sin(declination), math.Cos(declination), math.Sin(latitude), math.Cos(latitude)
+	x, y, z := float64(sd*cp)-float64(cd*sp*ch), -cd*sh, float64(sp*sd)+float64(cp*cd*ch)
+	return Horizontal{Azimuth: wrapTau(math.Atan2(y, x)), Altitude: math.Atan2(z, math.Hypot(x, y))}, nil
+}
+
+// HorizontalToEquatorial uses the inverse local unit-vector rotation; atan2 gives west-positive hour angle and declination in radians. InvalidInputError checks, in order: azimuth (finite), altitude (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
+func HorizontalToEquatorial(azimuth float64, altitude float64, latitude float64) (HourAngleDeclination, error) {
+	if err := firstError(checkFinite("azimuth", azimuth), checkLatitude("altitude", altitude), checkLatitude("latitude", latitude)); err != nil {
+		return HourAngleDeclination{}, err
+	}
+	sa, ca, sh, spAlt, sp, cp := math.Sin(azimuth), math.Cos(azimuth), math.Sin(altitude), math.Cos(altitude), math.Sin(latitude), math.Cos(latitude)
+	x, y := spAlt*ca, spAlt*sa
+	sd, chDec := float64(cp*x)+float64(sp*sh), float64(-sp*x)+float64(cp*sh)
+	return HourAngleDeclination{HourAngle: wrapTau(math.Atan2(-y, chDec)), Declination: math.Atan2(sd, math.Hypot(y, chDec))}, nil
+}
+
+// ParallacticAngle uses the atan2(sin H cos p, sin p cos d - cos p sin d cos H), radians. InvalidInputError checks, in order: hourAngle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
+func ParallacticAngle(hourAngle float64, declination float64, latitude float64) (float64, error) {
+	if err := firstError(checkFinite("hour_angle", hourAngle), checkLatitude("declination", declination), checkLatitude("latitude", latitude)); err != nil {
+		return 0, err
+	}
+	sh, ch, sd, cd, sp, cp := math.Sin(hourAngle), math.Cos(hourAngle), math.Sin(declination), math.Cos(declination), math.Sin(latitude), math.Cos(latitude)
+	return math.Atan2(sh*cp, float64(sp*cd)-float64(cp*sd*ch)), nil
+}
+
+// GreenwichMeanSiderealTime uses the IAU 1982 cubic with whole turns removed from 360 d, radians in [0, 2 pi). InvalidInputError checks, in order: jdUt1 (finite, within JDSpan of J2000).
+func GreenwichMeanSiderealTime(jdUt1 float64) (float64, error) {
+	if err := checkJd("jd_ut1", jdUt1); err != nil {
+		return 0, err
+	}
+	d := jdUt1 - J2000
+	t := d / DaysPerJulianCentury
+	return wrapTau(degToRad((280.460_618_37 + float64(360.0*(d-math.Floor(d)))) + float64(0.985_647_366_29*d) + float64(t*t*(0.000_387_933-t/38_710_000.0)))), nil
+}
+
+// GreenwichApparentSiderealTime uses the mean sidereal time plus dpsi cos(eps0 + deps), radians in [0, 2 pi).
+// InvalidInputError checks jdUt1, then jdTt, each finite and within JDSpan of J2000.
+func GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error) {
+	if err := firstError(checkJd("jd_ut1", jdUt1), checkJd("jd_tt", jdTt)); err != nil {
+		return 0, err
+	}
+	mean, _ := GreenwichMeanSiderealTime(jdUt1)
+	n, _ := NewNutation(jdTt)
+	eps0, _ := MeanObliquity(jdTt)
+	return wrapTau(mean + float64(n.Longitude*math.Cos(eps0+n.Obliquity))), nil
+}
+
+// AngularSeparation uses the Vincenty atan2 of cross-product norm and dot product, radians in [0, pi]. InvalidInputError checks, in order: ra1 (finite), dec1 (finite, [-pi/2, pi/2]), ra2 (finite), dec2 (finite, [-pi/2, pi/2]).
+func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (float64, error) {
+	if err := firstError(checkFinite("ra1", ra1), checkLatitude("dec1", dec1), checkFinite("ra2", ra2), checkLatitude("dec2", dec2)); err != nil {
+		return 0, err
+	}
+	s1, c1, s2, c2, sa, ca := math.Sin(dec1), math.Cos(dec1), math.Sin(dec2), math.Cos(dec2), math.Sin(ra2-ra1), math.Cos(ra2-ra1)
+	return math.Atan2(math.Hypot(c2*sa, float64(c1*s2)-float64(s1*c2*ca)), float64(s1*s2)+float64(c1*c2*ca)), nil
+}
+
+// PrecessEquatorial uses the IAU 1976 cubic precession angles and three unit-vector rotations, radians. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), jdTtFrom (finite, within JDSpan of J2000), jdTtTo (finite, within JDSpan of J2000).
+func PrecessEquatorial(rightAscension float64, declination float64, jdTtFrom float64, jdTtTo float64) (Equatorial, error) {
+	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkJd("jd_tt_from", jdTtFrom), checkJd("jd_tt_to", jdTtTo)); err != nil {
+		return Equatorial{}, err
+	}
+	t0 := centuries(jdTtFrom)
+	t := centuries(jdTtTo) - t0
+	base := float64((float64(-0.000_139*t0)+1.396_56)*t0) + 2_306.218_1
+	zeta := (float64((float64(0.017_998*t)+(0.301_88-float64(0.000_344*t0)))*t) + base) * t * arcsec
+	z := (float64((float64(0.018_203*t)+(1.094_68+float64(0.000_066*t0)))*t) + base) * t * arcsec
+	thetaBase := float64((float64(-0.000_217*t0)-0.853_30)*t0) + 2_004.310_9
+	theta := (float64((float64(-0.041_833*t)-(0.426_65+float64(0.000_217*t0)))*t) + thetaBase) * t * arcsec
+	sd, cd, st, ct, sz, cz := math.Sin(declination), math.Cos(declination), math.Sin(theta), math.Cos(theta), math.Sin(z), math.Cos(z)
+	a := rightAscension + zeta
+	x1, y1, z1 := cd*math.Cos(a), cd*math.Sin(a), sd
+	x2, z2 := float64(ct*x1)-float64(st*z1), float64(st*x1)+float64(ct*z1)
+	x3, y3 := float64(cz*x2)-float64(sz*y1), float64(sz*x2)+float64(cz*y1)
+	return Equatorial{RightAscension: wrapTau(math.Atan2(y3, x3)), Declination: math.Atan2(z2, math.Hypot(x3, y3))}, nil
+}
+
+// EquatorialToGalactic uses the IAU 1958 unit-vector rotation with pole (192.85948, 27.12825) degrees and NCP longitude 122.93192 degrees, returned in radians. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]).
+func EquatorialToGalactic(rightAscension float64, declination float64) (Galactic, error) {
+	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination)); err != nil {
+		return Galactic{}, err
+	}
+	ap, dp := degToRad(192.859_48), degToRad(27.128_25)
+	sd, cd := math.Sin(declination), math.Cos(declination)
+	x1, y1, z1 := cd*math.Cos(rightAscension-ap), cd*math.Sin(rightAscension-ap), sd
+	sp, cp := math.Sin(dp), math.Cos(dp)
+	x2, z2 := float64(x1*sp)-float64(z1*cp), float64(x1*cp)+float64(z1*sp)
+	return Galactic{Longitude: wrapTau(degToRad(122.931_92) - math.Atan2(y1, -x2)), Latitude: math.Atan2(z2, math.Hypot(x2, y1))}, nil
+}
+
+// GalacticToEquatorial uses the inverse IAU 1958 unit-vector rotation to J2000.0 equatorial coordinates, radians. InvalidInputError checks, in order: longitude (finite), latitude (finite, [-pi/2, pi/2]).
+func GalacticToEquatorial(longitude float64, latitude float64) (Equatorial, error) {
+	if err := firstError(checkFinite("longitude", longitude), checkLatitude("latitude", latitude)); err != nil {
+		return Equatorial{}, err
+	}
+	ap, dp := degToRad(192.859_48), degToRad(27.128_25)
+	phi := degToRad(122.931_92) - longitude
+	sb, cb := math.Sin(latitude), math.Cos(latitude)
+	x2, y2, z2 := -cb*math.Cos(phi), cb*math.Sin(phi), sb
+	sp, cp := math.Sin(dp), math.Cos(dp)
+	x1, z1 := float64(x2*sp)+float64(z2*cp), float64(z2*sp)-float64(x2*cp)
+	sa, ca := math.Sin(ap), math.Cos(ap)
+	x := float64(x1*ca) - float64(y2*sa)
+	y := float64(x1*sa) + float64(y2*ca)
+	return Equatorial{RightAscension: wrapTau(math.Atan2(y, x)), Declination: math.Atan2(z1, math.Hypot(x, y))}, nil
+}

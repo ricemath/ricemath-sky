@@ -1,0 +1,7 @@
+SKY-SVERIF-FIX-3-DOCUMENTATION: documentation and release inventory audit
+
+Add public_documentation_inventory and release_inventory_matches_documentation
+to tests/sverif.rs, and a declared release inventory to docs/sverif/report.md.
+PLAN.md prose is outside the allowed paths and is recorded as stale in the report.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

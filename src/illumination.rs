@@ -1,32 +1,183 @@
-//! The phase angle, the illuminated fraction and the position angle of the bright limb of the Moon from given positions.
+//! The phase angle, the illuminated fraction and the position angle of the bright limb of the Moon.
 //!
-//! Status: planned. Row `ILLUMINATION-GEOMETRY` writes this module and its test file `tests/illumination.rs`, and
-//! sets `status: implemented` in `spec/illumination.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn phase_angle(elongation: f64, sun_distance_km: f64, moon_distance_km: f64) -> Result<f64, Error>
-//! pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error>
-//! pub fn bright_limb_angle(sun_right_ascension: f64, sun_declination: f64, moon_right_ascension: f64, moon_declination: f64) -> Result<f64, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv`, the functions of the same names.
-//!
-//! Inputs, in the order of the arguments: `elongation` and `phase_angle` finite in
-//! `[0, pi]`; `sun_distance_km`, `moon_distance_km` finite and greater than 0; the right
-//! ascensions finite (`crate::error::check_finite`); the declinations with
-//! `crate::error::check_latitude`. Each error has the argument name.
-//!
-//! ```text
-//! phase_angle:          i = atan2(R sin(psi), Delta - R cos(psi))        (R the Sun, Delta the Moon distance)
-//! illuminated_fraction: k = cos(i / 2)^2
-//! bright_limb_angle:    chi = atan2(cos(d0) sin(a0 - a), sin(d0) cos(d) - cos(d0) sin(d) cos(a0 - a)), in [0, 2 pi)
-//!                       (a0, d0 the Sun, a, d the Moon; measured from the north towards the east)
-//! ```
-//!
-//! The textbook fraction `(1 + cos(i)) / 2` cancels near the new Moon (`i` near pi): the
-//! fixture rows at `i = pi - 1e-6` and `pi - 1e-9` reject it; `cos(i / 2)^2` keeps the
-//! relative accuracy. Tolerances: `1e-12` rad (phase angle), `16 eps k` (fraction),
-//! `1e-14 + 8 eps / sin(separation)` rad (limb).
+//! The phase angle is the angle at the Moon between the directions of the Sun and of the Earth.
+//! The illuminated fraction is `cos(i / 2)^2`: the form `(1 + cos i) / 2` cancels when `i` is
+//! near `pi` (design point C7 of `PLAN.md`). The position angle of the bright limb is measured
+//! from the north towards the east and lies in `[0, 2 pi)`.
+
+use core::f64::consts::PI;
+
+use crate::error::{Error, check_finite, check_latitude, invalid};
+use crate::math::wrap_tau;
+
+/// Rejects an angle that is not finite or not inside `[0, pi]`.
+fn check_zero_pi(name: &'static str, v: f64) -> Result<(), Error> {
+    if v.is_finite() && (0.0..=PI).contains(&v) {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite and in [0, pi]"))
+    }
+}
+
+/// Rejects a distance that is not finite or not greater than zero.
+fn check_distance(name: &'static str, v: f64) -> Result<(), Error> {
+    if v.is_finite() && v > 0.0 {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite and greater than 0"))
+    }
+}
+
+/// The phase angle of the Moon, radians in `[0, pi]`:
+///
+/// ```text
+/// i = atan2(R sin(psi), Delta - R cos(psi))
+/// ```
+///
+/// `psi` is the elongation (the angle at the Earth between the Sun and the Moon), `R` is
+/// `sun_distance_km` and `Delta` is `moon_distance_km`. Elongation 0 with the Moon nearer than
+/// the Sun gives `pi` (new Moon); elongation `pi` gives a phase angle near 0 (full Moon).
+///
+/// # Usage
+///
+/// Use this when elongation and geocentric Sun and Moon distances are known;
+/// use [`crate::moon_illumination`] to compute them from a date.
+/// `elongation` is finite radians in `[0, pi]`; both distances are finite,
+/// strictly positive kilometres. Convert a Sun distance in au before calling.
+/// Do not confuse elongation at Earth with phase angle at the Moon:
+/// for the usual nearer Moon, zero elongation gives phase angle `pi`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"elongation"` must be finite and in `[0, pi]`;
+/// `"sun_distance_km"` and `"moon_distance_km"` must each be finite and greater than 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phase_angle;
+/// let i = phase_angle(0.0, 150_000_000.0, 400_000.0).unwrap();
+/// assert!((i - core::f64::consts::PI).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`illuminated_fraction`] converts phase angle to a disc fraction;
+/// [`crate::moon_illumination`] computes the geometry from a TT date.
+pub fn phase_angle(
+    elongation: f64,
+    sun_distance_km: f64,
+    moon_distance_km: f64,
+) -> Result<f64, Error> {
+    check_zero_pi("elongation", elongation)?;
+    check_distance("sun_distance_km", sun_distance_km)?;
+    check_distance("moon_distance_km", moon_distance_km)?;
+    let s = libm::sin(elongation);
+    let c = libm::cos(elongation);
+    // atan2 is scale invariant: divide both distances by the larger one so no product overflows.
+    let scale = if sun_distance_km > moon_distance_km {
+        sun_distance_km
+    } else {
+        moon_distance_km
+    };
+    // Ordinary distances keep the unscaled arithmetic bit for bit.
+    let (sun, moon) = if scale > 1.0e100 || scale < 1.0e-100 {
+        (sun_distance_km / scale, moon_distance_km / scale)
+    } else {
+        (sun_distance_km, moon_distance_km)
+    };
+    Ok(libm::atan2(sun * s, moon - sun * c))
+}
+
+/// The illuminated fraction of the disc, from 0 at a new Moon to 1 at a full Moon:
+///
+/// ```text
+/// k = cos(i / 2)^2
+/// ```
+///
+/// `i` is the phase angle in radians. Squaring the cosine of the half angle keeps the relative
+/// accuracy when `i` is near `pi`, where `(1 + cos i) / 2` cancels.
+///
+/// # Usage
+///
+/// Use this for the lit fraction when the phase angle is already known;
+/// use [`crate::moon_illumination`] when starting from a date.
+/// `phase_angle` must be finite radians in `[0, pi]`, not elongation or degrees.
+/// Zero means full illumination, while `pi` means new Moon. The half-angle
+/// form preserves small fractions near new Moon.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"phase_angle"`: not finite, or outside `[0, pi]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::illuminated_fraction;
+/// let full = illuminated_fraction(0.0).unwrap();
+/// assert!((full - 1.0).abs() < 1e-15);
+/// let half = illuminated_fraction(core::f64::consts::FRAC_PI_2).unwrap();
+/// assert!((half - 0.5).abs() <= 2.0 * f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// [`phase_angle`] derives the input from elongation and distances;
+/// [`crate::moon_illumination`] computes the fraction at a TT date.
+pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
+    check_zero_pi("phase_angle", phase_angle)?;
+    let half = libm::cos(phase_angle / 2.0);
+    Ok(half * half)
+}
+
+/// The position angle of the bright limb, radians in `[0, 2 pi)`, from the north towards the east:
+///
+/// ```text
+/// chi = atan2(cos(d0) sin(a0 - a), sin(d0) cos(d) - cos(d0) sin(d) cos(a0 - a))
+/// ```
+///
+/// `(a0, d0)` is the equatorial place of the Sun and `(a, d)` is the place of the Moon.
+///
+/// # Usage
+///
+/// Use this to orient the bright limb from Sun and Moon equatorial positions;
+/// use [`illuminated_fraction`] for the amount of illuminated disc instead.
+/// Both right ascensions must be finite radians; both declinations must be
+/// finite radians in `[-pi/2, pi/2]`. Use positions in the same frame.
+/// The result is measured north through east, not a phase angle.
+/// At coincident or opposite directions, the limb orientation has no unique value.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in argument order: `"sun_right_ascension"` must be finite;
+/// `"sun_declination"` must be finite and in `[-pi/2, pi/2]`; `"moon_right_ascension"`
+/// must be finite; `"moon_declination"` must be finite and in `[-pi/2, pi/2]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::bright_limb_angle;
+/// let chi = bright_limb_angle(1.0, 0.4, 1.0, 0.0).unwrap();
+/// assert!(chi.abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`crate::sun_position`] and [`crate::moon_position`] supply apparent equatorial
+/// positions; [`illuminated_fraction`] gives the lit fraction rather than orientation.
+pub fn bright_limb_angle(
+    sun_right_ascension: f64,
+    sun_declination: f64,
+    moon_right_ascension: f64,
+    moon_declination: f64,
+) -> Result<f64, Error> {
+    check_finite("sun_right_ascension", sun_right_ascension)?;
+    check_latitude("sun_declination", sun_declination)?;
+    check_finite("moon_right_ascension", moon_right_ascension)?;
+    check_latitude("moon_declination", moon_declination)?;
+    let da = sun_right_ascension - moon_right_ascension;
+    let (s0, c0) = (libm::sin(sun_declination), libm::cos(sun_declination));
+    let (s, c) = (libm::sin(moon_declination), libm::cos(moon_declination));
+    let (sa, ca) = (libm::sin(da), libm::cos(da));
+    Ok(wrap_tau(libm::atan2(c0 * sa, s0 * c - c0 * s * ca)))
+}

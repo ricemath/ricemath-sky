@@ -1,42 +1,277 @@
 //! Sunrise, solar transit and sunset, and civil, nautical and astronomical twilight.
 //!
-//! Status: planned. Row `SUN-RISE-SET-TWILIGHT` writes this module and its test file `tests/sun_events.rs`, and
-//! sets `status: implemented` in `spec/sun_events.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn sun_rise_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<DayEvents, Error>
-//! pub fn twilight(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, kind: Twilight) -> Result<DayEvents, Error>
-//! ```
-//!
-//! Types to write in this module (keep the names and the fields):
-//!
-//! ```text
-//! /// The kind of twilight: the depression of the centre of the Sun below the horizon.
-//! #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-//! #[non_exhaustive]
-//! pub enum Twilight {
-//!     /// 6 degrees.
-//!     Civil,
-//!     /// 12 degrees.
-//!     Nautical,
-//!     /// 18 degrees.
-//!     Astronomical,
-//! }
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv`, the functions of the same names.
-//!
-//! Both functions call `crate::riseset::rise_transit_set` with the body function
-//! `|jd_tt| crate::sun::sun_position(jd_tt)` mapped to a `BodyState` (apparent right ascension
-//! and declination) and the standard altitude `crate::constants::SUN_RISE_SET_ALTITUDE`
-//! (-50 arcminutes) or `-6`, `-12`, `-18` degrees (`* pi / 180`) for the twilight kinds. The
-//! input checks and the errors are those of `rise_transit_set`. `DayEvents` is
-//! `crate::riseset::DayEvents`: for twilight, `rise` is the start of the morning twilight
-//! (dawn), `set` the end of the evening twilight (dusk), `transit` the solar noon.
-//!
-//! Fixture variants: `rise`, `transit`, `set` (sunrise) and `civil/rise` .. `astronomical/set`
-//! (twilight); polar day and night give `Absent` rows (`None`). Tolerance as
-//! `rise_transit_set`.
+//! Both searches call [`crate::riseset::rise_transit_set`] with the apparent place of the Sun
+//! from [`crate::sun::sun_position`]. Sunrise uses [`crate::constants::SUN_RISE_SET_ALTITUDE`]
+//! (`-50` arcminutes). Twilight uses a depression of 6, 12 or 18 degrees. For twilight,
+//! `rise` is dawn and `set` is dusk.
+
+use core::f64::consts::{FRAC_PI_2, PI, TAU};
+
+use crate::constants::SUN_RISE_SET_ALTITUDE;
+use crate::error::{Error, check_finite, check_jd, invalid};
+use crate::math::wrap_tau;
+use crate::riseset::{BodyState, DayEvents, rise_transit_set};
+use crate::sun::sun_position;
+use crate::time::julian_day;
+
+/// The kind of twilight: the depression of the centre of the Sun below the horizon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Twilight {
+    /// 6 degrees.
+    Civil,
+    /// 12 degrees.
+    Nautical,
+    /// 18 degrees.
+    Astronomical,
+}
+
+/// The apparent right ascension and declination of the Sun, and the altitude of the event.
+fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
+    let sun = sun_position(jd_tt)?;
+    Ok(BodyState {
+        right_ascension: sun.right_ascension,
+        declination: sun.declination,
+        standard_altitude,
+    })
+}
+
+/// Sunrise, upper transit and sunset in the UT1 day that starts at `jd_ut1_start`.
+///
+/// [`crate::riseset::rise_transit_set`] is called with the apparent Sun:
+///
+/// ```text
+/// (right ascension, declination) = sun_position(t + delta_t / 86400)
+/// standard altitude = -50 arcminutes
+/// ```
+///
+/// `rise` is the sunrise, `transit` the solar noon and `set` the sunset. A polar day or a
+/// polar night leaves the missing event as [`None`]. The day is 25 hourly samples, and each
+/// bracket is halved to `2^-30` day; the result is the middle of the last bracket.
+///
+/// `jd_ut1_start` is a UT1 Julian day within 365250 days of J2000.0. `delta_t` is `TT - UT1`
+/// in seconds and at most `1e6` in magnitude. `latitude` is geodetic and in `[-pi/2, pi/2]`.
+/// `longitude` is east-positive and at most `2 pi` in magnitude.
+///
+/// # Usage
+///
+/// Use for sunrise, solar noon and sunset at the standard altitude of -50 arcminutes;
+/// use [`twilight`] for the Sun's crossings of twilight depressions.
+/// `jd_ut1_start` is a finite UT1 Julian day within 365250 days of J2000.0;
+/// finite `delta_t` is `TT - UT1` in seconds, with magnitude at most `1e6`.
+/// Finite geodetic `latitude` is in `[-pi/2, pi/2]` radians; finite east-positive
+/// `longitude` has magnitude at most `2 pi` radians. Do not pass degrees.
+/// Keep the full day and its TT conversions inside the model range.
+/// Polar day or night can give `None` for rise and set; this is not an error.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"jd_ut1_start"` not finite or more than 365250
+/// days from J2000.0; `"delta_t"` not finite or above `1e6` seconds in magnitude;
+/// `"latitude"` not finite or outside `[-pi/2, pi/2]`; `"longitude"` not finite or above
+/// `2 pi` in magnitude.
+///
+/// [`Error::NoValue`] when the Sun state is not finite or its declination is above `pi/2` in
+/// magnitude. An error from [`crate::sun::sun_position`] is returned unchanged.
+///
+/// The search also propagates [`Error::InvalidInput`] if a sampled UT1 or TT
+/// Julian day leaves the model range, including TT passed to the body model.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::sun_rise_set;
+/// use ricemath_sky::julian_day;
+/// let start = julian_day(2024, 12, 21.0).unwrap();
+/// let latitude = 78.2 * core::f64::consts::PI / 180.0;
+/// let events = sun_rise_set(start, 0.0, latitude, 0.0).unwrap();
+/// // Polar night at 78.2 N: no sunrise and no sunset (both exactly `None`).
+/// assert!(events.rise.is_none() && events.set.is_none());
+/// ```
+///
+/// # See also
+///
+/// [`twilight`] finds dawn and dusk; [`crate::sun_position`] gives instantaneous
+/// coordinates; [`crate::rise_transit_set`] accepts a custom body callback.
+pub fn sun_rise_set(
+    jd_ut1_start: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+) -> Result<DayEvents, Error> {
+    rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, |jd_tt| {
+        sun_body(jd_tt, SUN_RISE_SET_ALTITUDE)
+    })
+}
+
+/// Dawn, solar noon and dusk of one twilight in the UT1 day that starts at `jd_ut1_start`.
+///
+/// [`crate::riseset::rise_transit_set`] is called with the apparent Sun. The standard
+/// altitude is the depression of [`Twilight`], in degrees times `pi / 180`: `-6` (civil),
+/// `-12` (nautical) or `-18` (astronomical). `rise` is the morning crossing (dawn), `set`
+/// the evening crossing (dusk) and `transit` the solar noon. When the Sun stays above or
+/// below that depression, the missing event is [`None`].
+///
+/// `jd_ut1_start` is a UT1 Julian day within 365250 days of J2000.0. `delta_t` is `TT - UT1`
+/// in seconds and at most `1e6` in magnitude. `latitude` is geodetic and in `[-pi/2, pi/2]`.
+/// `longitude` is east-positive and at most `2 pi` in magnitude. `kind` selects the
+/// depression.
+///
+/// # Usage
+///
+/// Use for dawn, solar noon and dusk at the depression selected by `kind`:
+/// civil (-6 degrees), nautical (-12 degrees) or astronomical (-18 degrees).
+/// Use [`sun_rise_set`] for sunrise and sunset instead.
+/// `jd_ut1_start` is a finite UT1 Julian day within 365250 days of J2000.0;
+/// finite `delta_t` is `TT - UT1` in seconds, with magnitude at most `1e6`.
+/// Finite geodetic `latitude` is in `[-pi/2, pi/2]` radians; finite east-positive
+/// `longitude` has magnitude at most `2 pi` radians. Do not pass degrees.
+/// Keep all samples in range; absent crossings give `None`, not an error.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"jd_ut1_start"` not finite or more than 365250
+/// days from J2000.0; `"delta_t"` not finite or above `1e6` seconds in magnitude;
+/// `"latitude"` not finite or outside `[-pi/2, pi/2]`; `"longitude"` not finite or above
+/// `2 pi` in magnitude.
+///
+/// [`Error::NoValue`] when the Sun state is not finite or its declination is above `pi/2` in
+/// magnitude. An error from [`crate::sun::sun_position`] is returned unchanged.
+///
+/// The search also propagates [`Error::InvalidInput`] if a sampled UT1 or TT
+/// Julian day leaves the model range, including TT passed to the body model.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::{Twilight, julian_day, twilight};
+/// let start = julian_day(2024, 3, 20.0).unwrap();
+/// let events = twilight(start, 0.0, 0.0, 0.0, Twilight::Civil).unwrap();
+/// assert!(events.rise.unwrap() < events.transit.unwrap());
+/// assert!(events.transit.unwrap() < events.set.unwrap());
+/// ```
+///
+/// # See also
+///
+/// [`sun_rise_set`] uses the sunrise altitude; [`crate::sun_position`] gives
+/// instantaneous coordinates; [`crate::rise_transit_set`] accepts a custom body.
+pub fn twilight(
+    jd_ut1_start: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    kind: Twilight,
+) -> Result<DayEvents, Error> {
+    let degrees = match kind {
+        Twilight::Civil => -6.0,
+        Twilight::Nautical => -12.0,
+        Twilight::Astronomical => -18.0,
+    };
+    let standard_altitude = degrees * (PI / 180.0);
+    rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, move |jd_tt| {
+        sun_body(jd_tt, standard_altitude)
+    })
+}
+
+/// The apparent solar longitude residual, reduced to `(-pi, pi]`.
+fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
+    let r = wrap_tau(sun_position(jd_tt)?.apparent_longitude - target);
+    Ok(if r > PI { r - TAU } else { r })
+}
+
+/// Finds the first subsequent TT crossing of `longitude`, reduced to `[0, 2 pi)`.
+/// Daily samples (at most 370) bracket the wrapped residual; bisection stops at `2^-30` day.
+///
+/// # Usage
+///
+/// Pass a finite TT Julian day within 365250 days of J2000.0 and a finite longitude
+/// in radians. Longitudes wrap by full turns. An exact starting crossing is skipped;
+/// the returned crossing is strictly later. Keep the search within the model range.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `jd_tt`, then nonfinite `longitude`,
+/// or a sample outside the model range. Returns [`Error::NoConvergence`] without a bracket.
+///
+/// # Examples
+/// ```
+/// assert!(ricemath_sky::sun_events::next_solar_longitude(2451545.0, 0.0).unwrap() > 2451545.0);
+/// ```
+///
+/// # See also
+///
+/// [`equinox_solstice`] selects seasonal longitudes; [`crate::sun::sun_position`]
+/// gives the apparent solar longitude at a TT instant.
+pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    check_finite("longitude", longitude)?;
+    let target = wrap_tau(longitude);
+    let mut a = jd_tt;
+    let mut ra = solar_residual(a, target)?;
+    for _ in 0..370 {
+        let mut b = a + 1.0;
+        let rb = solar_residual(b, target)?;
+        if ra < 0.0 && rb >= 0.0 && rb - ra < 1.0 {
+            while b - a > 1.0 / 1_073_741_824.0 {
+                let mid = a.midpoint(b);
+                if solar_residual(mid, target)? < 0.0 {
+                    a = mid;
+                } else {
+                    b = mid;
+                }
+            }
+            return Ok(a.midpoint(b));
+        }
+        a = b;
+        ra = rb;
+    }
+    Err(Error::NoConvergence {
+        reason: "no solar longitude crossing bracketed in 370 days",
+    })
+}
+
+/// Returns March, June, September or December's seasonal TT event (`k = 0..=3`).
+/// Searches from day 1 of month `3 + 3 k` for apparent longitude `k pi / 2`.
+///
+/// # Usage
+///
+/// Use a proleptic Gregorian `year` and `k`: 0 for the March equinox, 1 for the June
+/// solstice, 2 for the September equinox or 3 for the December solstice.
+/// The calendar accepts years -9999 to 9999; the search must stay within the solar
+/// model range of 365250 days from J2000.0. The result is a TT Julian day.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `year`, then `k > 3`.
+/// Calendar and solar search errors propagate, including dates outside the model range.
+///
+/// # Examples
+/// ```
+/// assert!(ricemath_sky::sun_events::equinox_solstice(2024, 0).is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_solar_longitude`] accepts any target longitude; [`crate::time::julian_day`]
+/// converts a proleptic Gregorian calendar date to a Julian day.
+pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
+    if !(-9999..=9999).contains(&year) {
+        return Err(invalid("year", "must be in -9999 ..= 9999"));
+    }
+    if k > 3 {
+        return Err(invalid("k", "must be in 0 ..= 3"));
+    }
+    next_solar_longitude(julian_day(year, 3 + 3 * k, 1.0)?, f64::from(k) * FRAC_PI_2)
+}
+
+#[cfg(test)]
+mod mutation_tests {
+    use core::f64::consts::PI;
+
+    #[test]
+    fn solar_antipode_has_positive_residual() -> Result<(), crate::Error> {
+        let jd = 2_451_545.0;
+        let longitude = crate::sun::sun_position(jd)?.apparent_longitude;
+        let residual = super::solar_residual(jd, longitude - PI)?;
+        assert_eq!(residual.to_bits(), PI.to_bits());
+        Ok(())
+    }
+}

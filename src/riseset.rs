@@ -1,65 +1,276 @@
-//! The search for the rise, upper transit and set of a body within one day, for any body function.
+//! Rise, upper transit and set of any body within one UT1 day.
 //!
-//! Status: planned. Row `RISE-TRANSIT-SET-SEARCH` writes this module and its test file `tests/riseset.rs`, and
-//! sets `status: implemented` in `spec/riseset.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn rise_transit_set<F: Fn(f64) -> Result<BodyState, Error>>(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, body: F) -> Result<DayEvents, Error>
-//! ```
-//!
-//! Types to write in this module (keep the names and the fields):
-//!
-//! ```text
-//! /// The apparent place of a body at one time, and the altitude that defines its rise and set.
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct BodyState {
-//!     /// The apparent right ascension, radians.
-//!     pub right_ascension: f64,
-//!     /// The apparent declination, radians.
-//!     pub declination: f64,
-//!     /// The geometric altitude of the centre at the rise and the set, radians (for example
-//!     /// `crate::constants::SUN_RISE_SET_ALTITUDE`).
-//!     pub standard_altitude: f64,
-//! }
-//!
-//! /// The events of one day: each is a UT1 Julian day, or `None` when it does not happen.
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct DayEvents {
-//!     /// The first rise in the day.
-//!     pub rise: Option<f64>,
-//!     /// The first upper transit (hour angle 0) in the day.
-//!     pub transit: Option<f64>,
-//!     /// The first set in the day.
-//!     pub set: Option<f64>,
-//! }
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv`, the functions of the same names.
-//!
-//! Inputs, in this order: `jd_ut1_start` with `crate::error::check_jd`; `delta_t` (seconds,
-//! TT - UT1) with `crate::error::check_delta_t`; `latitude` with
-//! `crate::error::check_latitude`; `longitude` (east positive) finite and at most `2 pi` in
-//! magnitude (name `"longitude"`). The body function gets a TT Julian day and gives a
-//! `BodyState`; its error is returned as it is; a state with a non-finite value or
-//! `|declination| > pi/2` gives `Error::NoValue`.
-//!
-//! Method (the fixtures define the result by it; keep it):
-//!
-//! ```text
-//! t_i = jd_ut1_start + i / 24, i = 0 ..= 24                 (25 samples, one day)
-//! at a UT1 time t: s = body(t + delta_t / 86400)
-//!     H(t) = longitude + greenwich_apparent_sidereal_time(t, t + delta_t / 86400) - s.right_ascension,
-//!            reduced to (-pi, pi]
-//!     g(t) = equatorial_to_horizontal(H, s.declination, latitude).altitude - s.standard_altitude
-//! rise:    the first i with g(t_i) < 0 <= g(t_i+1)
-//! set:     the first i with g(t_i) >= 0 > g(t_i+1)
-//! transit: the first i with H(t_i) < 0 <= H(t_i+1) and H(t_i+1) - H(t_i) < pi
-//! each bracket [a, b]: bisection on the sign of g (or H) while b - a > 2^-30 day; the result is (a + b) / 2
-//! ```
-//!
-//! Two crossings within one hour (a grazing body) are not found: that is the stated
-//! definition. The fixture rows avoid samples within 1e-7 rad of a tie. Tolerance:
-//! `1e-8 + 1e-11 / |g'|` day (`g'` in rad per day at the root).
+//! The day is `[jd_ut1_start, jd_ut1_start + 1]`. Twenty-five hourly samples bracket the
+//! events, and bisection halves each bracket to `2^-30` day. Two crossings inside one hour
+//! are not found: that is the definition the fixture rows use.
+
+use core::f64::consts::{FRAC_PI_2, PI, TAU};
+
+use crate::constants::SECONDS_PER_DAY;
+use crate::error::{Error, check_delta_t, check_jd, check_latitude, invalid};
+use crate::frames::{equatorial_to_horizontal, greenwich_apparent_sidereal_time};
+use crate::math::wrap_tau;
+
+/// The apparent place of a body at one time, and the altitude that defines its rise and set.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BodyState {
+    /// The apparent right ascension, radians.
+    pub right_ascension: f64,
+    /// The apparent declination, radians.
+    pub declination: f64,
+    /// The geometric altitude of the centre at the rise and the set, radians (for example
+    /// `crate::constants::SUN_RISE_SET_ALTITUDE`).
+    pub standard_altitude: f64,
+}
+
+/// The events of one day: each is a UT1 Julian day, or `None` when it does not happen.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DayEvents {
+    /// The first rise in the day.
+    pub rise: Option<f64>,
+    /// The first upper transit (hour angle 0) in the day.
+    pub transit: Option<f64>,
+    /// The first set in the day.
+    pub set: Option<f64>,
+}
+
+/// Bisection stops when the bracket is at most this wide: `2^-30` day.
+const MAX_BRACKET: f64 = 1.0 / 1_073_741_824.0;
+
+/// An angle in radians reduced to `(-pi, pi]`.
+fn wrap_pi(angle: f64) -> f64 {
+    let reduced = wrap_tau(angle);
+    if reduced > PI { reduced - TAU } else { reduced }
+}
+
+/// Altitude minus the standard altitude, and the hour angle in `(-pi, pi]`, at one UT1 time.
+///
+/// `H = longitude + gast(t, t + delta_t / 86400) - right ascension`, and `g` is the
+/// altitude from [`equatorial_to_horizontal`] minus the standard altitude. The body function
+/// is called with the TT Julian day.
+fn place<F>(
+    t_ut1: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    body: &F,
+) -> Result<(f64, f64), Error>
+where
+    F: Fn(f64) -> Result<BodyState, Error>,
+{
+    let jd_tt = t_ut1 + delta_t / SECONDS_PER_DAY;
+    let state = body(jd_tt)?;
+    if !(state.right_ascension.is_finite()
+        && state.declination.is_finite()
+        && state.standard_altitude.is_finite()
+        && state.declination.abs() <= FRAC_PI_2)
+    {
+        return Err(Error::NoValue {
+            reason: "the body state must be finite and the declination at most pi/2 in magnitude",
+        });
+    }
+    let sidereal = greenwich_apparent_sidereal_time(t_ut1, jd_tt)?;
+    let hour_angle = wrap_pi(longitude + sidereal - state.right_ascension);
+    let horizontal = equatorial_to_horizontal(hour_angle, state.declination, latitude)?;
+    Ok((horizontal.altitude - state.standard_altitude, hour_angle))
+}
+
+/// The middle of a sign-change bracket. `rising` keeps a negative value on the left (rise
+/// and transit); a set keeps a non-negative value on the left.
+fn bisect<F>(mut a: f64, mut b: f64, rising: bool, mut f: F) -> Result<f64, Error>
+where
+    F: FnMut(f64) -> Result<f64, Error>,
+{
+    while b - a > MAX_BRACKET {
+        let mid = f64::midpoint(a, b);
+        if (f(mid)? < 0.0) == rising {
+            a = mid;
+        } else {
+            b = mid;
+        }
+    }
+    Ok(f64::midpoint(a, b))
+}
+
+/// The first rise, upper transit and set of a body in the UT1 day that starts at
+/// `jd_ut1_start`.
+///
+/// Samples `t_i = jd_ut1_start + i / 24` for `i = 0 ..= 24`. At a UT1 time `t` the body
+/// function is called with `t + delta_t / 86400` (TT) and must give a [`BodyState`]. The
+/// hour angle is
+///
+/// ```text
+/// H = longitude + gast(t, t + delta_t / 86400) - right_ascension
+/// ```
+///
+/// reduced to `(-pi, pi]`, with `gast` the Greenwich apparent sidereal time. `g` is the
+/// altitude of that hour angle minus `standard_altitude`. The first sample pair with
+/// `g(t_i) < 0 <= g(t_i+1)` is the rise, the first with `g(t_i) >= 0 > g(t_i+1)` is the set,
+/// and the first with `H(t_i) < 0 <= H(t_i+1)` and `H(t_i+1) - H(t_i) < pi` is the upper
+/// transit. Each bracket `[a, b]` is halved while `b - a > 2^-30` day; the result is the
+/// middle `(a + b) / 2`. A missing event is [`None`].
+///
+/// # Usage
+///
+/// Use for a body supplied by a callback; use [`crate::sun_rise_set`] for the Sun.
+/// `jd_ut1_start` is a finite UT1 Julian day within 365250 days of J2000.0;
+/// `delta_t` is finite `TT - UT1` in seconds, with magnitude at most `1e6`.
+/// Finite geodetic `latitude` is in `[-pi/2, pi/2]` radians; finite east-positive
+/// `longitude` has magnitude at most `2 pi` radians. The callback receives TT,
+/// not UT1, and returns finite angles in radians with declination in `[-pi/2, pi/2]`.
+/// Keep the full day and its TT conversions inside the model range. Missing events
+/// are `None`; two crossings within one hour can be missed.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"jd_ut1_start"` not finite or more than 365250
+/// days from J2000.0; `"delta_t"` not finite or above `1e6` seconds in magnitude;
+/// `"latitude"` not finite or outside `[-pi/2, pi/2]`; `"longitude"` not finite or above
+/// `2 pi` in magnitude.
+///
+/// [`Error::NoValue`] when a body state is not finite or its declination is above `pi/2` in
+/// magnitude. An error returned by `body` is returned unchanged.
+/// The search also propagates [`Error::InvalidInput`] if a sampled UT1 or TT
+/// Julian day leaves the model range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::{BodyState, rise_transit_set};
+/// let events = rise_transit_set(2_451_545.0, 0.0, 1.0, 0.0, |_| {
+///     Ok(BodyState {
+///         right_ascension: 0.0,
+///         declination: core::f64::consts::FRAC_PI_2,
+///         standard_altitude: 0.0,
+///     })
+/// }).unwrap();
+/// // This circumpolar body never crosses the horizon.
+/// assert_eq!((events.rise, events.set), (None, None));
+/// ```
+///
+/// # See also
+///
+/// [`crate::sun_rise_set`] supplies the solar model; [`crate::moon_rise_set`] supplies
+/// the lunar model; [`crate::twilight`] searches solar depression crossings.
+pub fn rise_transit_set<F>(
+    jd_ut1_start: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    body: F,
+) -> Result<DayEvents, Error>
+where
+    F: Fn(f64) -> Result<BodyState, Error>,
+{
+    check_jd("jd_ut1_start", jd_ut1_start)?;
+    check_delta_t("delta_t", delta_t)?;
+    check_latitude("latitude", latitude)?;
+    if !(longitude.is_finite() && longitude.abs() <= TAU) {
+        return Err(invalid(
+            "longitude",
+            "must be finite and at most 2 pi in magnitude",
+        ));
+    }
+    let mut t0 = jd_ut1_start;
+    let (mut g0, mut h0) = place(t0, delta_t, latitude, longitude, &body)?;
+    let mut rise = None;
+    let mut transit = None;
+    let mut set = None;
+    for i in 1_u32..=24 {
+        let t1 = jd_ut1_start + f64::from(i) / 24.0;
+        let (g1, h1) = place(t1, delta_t, latitude, longitude, &body)?;
+        if rise.is_none() && g0 < 0.0 && g1 >= 0.0 {
+            rise = Some(bisect(t0, t1, true, |t| {
+                place(t, delta_t, latitude, longitude, &body).map(|p| p.0)
+            })?);
+        }
+        if set.is_none() && g0 >= 0.0 && g1 < 0.0 {
+            set = Some(bisect(t0, t1, false, |t| {
+                place(t, delta_t, latitude, longitude, &body).map(|p| p.0)
+            })?);
+        }
+        if transit.is_none() && h0 < 0.0 && h1 >= 0.0 && (h1 - h0) < PI {
+            transit = Some(bisect(t0, t1, true, |t| {
+                place(t, delta_t, latitude, longitude, &body).map(|p| p.1)
+            })?);
+        }
+        t0 = t1;
+        g0 = g1;
+        h0 = h1;
+    }
+    Ok(DayEvents { rise, transit, set })
+}
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{BodyState, MAX_BRACKET, bisect, place, wrap_pi};
+    use crate::Error;
+    use core::f64::consts::{FRAC_PI_2, PI};
+
+    #[test]
+    fn antipode_is_positive_pi() {
+        // Given either antipode, reduction chooses the documented positive endpoint.
+        for angle in [PI, -PI] {
+            assert_eq!(wrap_pi(angle).to_bits(), PI.to_bits());
+        }
+    }
+
+    #[test]
+    fn exact_bracket_tolerance_needs_no_evaluation() {
+        let mut calls = 0;
+        let result = bisect(0.0, MAX_BRACKET, true, |_| {
+            calls += 1;
+            Ok(0.0)
+        });
+        assert_eq!(result, Ok(MAX_BRACKET / 2.0));
+        assert_eq!(calls, 0);
+    }
+
+    #[test]
+    fn exact_root_stays_on_nonnegative_side() {
+        for rising in [true, false] {
+            let mut calls = 0;
+            let result = bisect(0.0, 2.0 * MAX_BRACKET, rising, |_| {
+                calls += 1;
+                assert_eq!(calls, 1, "this bracket needs exactly one evaluation");
+                Ok(0.0)
+            });
+            let expected = if rising { 0.5 } else { 1.5 } * MAX_BRACKET;
+            assert_eq!(result, Ok(expected));
+            assert_eq!(calls, 1);
+        }
+    }
+
+    #[test]
+    fn each_invalid_body_field_is_rejected() {
+        let valid = BodyState {
+            right_ascension: 0.0,
+            declination: 0.0,
+            standard_altitude: 0.0,
+        };
+        let states = [
+            BodyState {
+                right_ascension: f64::NAN,
+                ..valid
+            },
+            BodyState {
+                declination: f64::NAN,
+                ..valid
+            },
+            BodyState {
+                standard_altitude: f64::NAN,
+                ..valid
+            },
+            BodyState {
+                declination: FRAC_PI_2 + 0.1,
+                ..valid
+            },
+        ];
+        for state in states {
+            assert!(matches!(
+                place(2_451_545.0, 0.0, 0.0, 0.0, &|_| Ok(state)),
+                Err(Error::NoValue { .. })
+            ));
+        }
+    }
+}

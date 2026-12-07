@@ -1,0 +1,31 @@
+# Spec of inverse frame and parallactic-angle functions.
+name: frame_inverses
+module: frames
+status: implemented
+row: SKY-FRAME-INVERSES-PARALLACTIC
+functions: [equatorial_to_ecliptic, horizontal_to_equatorial, parallactic_angle]
+signatures: |
+  pub struct Ecliptic { pub longitude: f64, pub latitude: f64 }
+  pub struct HourAngleDeclination { pub hour_angle: f64, pub declination: f64 }
+  pub fn equatorial_to_ecliptic(right_ascension: f64, declination: f64, obliquity: f64) -> Result<Ecliptic, Error>
+  pub fn horizontal_to_equatorial(azimuth: f64, altitude: f64, latitude: f64) -> Result<HourAngleDeclination, Error>
+  pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Result<f64, Error>
+summary: "inverse equatorial/ecliptic and horizontal/equatorial rotations, and the parallactic angle"
+fixture: ../data/frame_inverses.tsv equatorial_to_ecliptic
+formula: "inverse unit-vector rotations; latitude by atan2(z, hypot(x,y)); parallactic angle by the stated atan2 form"
+range_note: "angles in radians; right ascension, azimuth, and hour angle finite; latitude-type inputs in [-pi/2, pi/2]; C9 frame bound"
+citations:
+  - source: "No source text read; formulas in the task specification"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits for inverse rotations and parallactic angle"
+    test: tests/frame_inverses.rs
+  - route: X
+    what: "numpy float64 rotation values in the x column"
+    test: tests/frame_inverses.rs
+  - route: P
+    what: "forward and inverse rotations return inputs; parallactic angle is zero on the meridian"
+    test: tests/frame_inverses.rs
+types: [f64]

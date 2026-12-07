@@ -1,0 +1,15 @@
+function varargout = mean_obliquity(jd_tt)
+% MEAN_OBLIQUITY Call the C library's mean_obliquity function.
+% Usage: out = ricemath.sky.mean_obliquity(jd_tt)
+% Inputs: jd_tt.
+% Units: angles: radians; jd*: Julian days TT/UT1; delta_t: seconds; height_m: metres.
+% Distances: Moon/observer km, Sun au; pressure hPa; temperature degrees C.
+% year: decimal years (julian_day: integer); month integer; day fractional days.
+% rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
+% kind: twilight code 0..2; real arrays broadcast; results keep input shape.
+% Output: double in radians.
+% [out, err]: C errors return [] and detail; err is [] on success.
+% Errors: ricemath:sky:<C kind name>, with Rust Display text.
+% Copyright (c) 2026 Kevin J. Rice
+[varargout{1:nargout}] = ricemath_sky_call('mean_obliquity', jd_tt);
+end

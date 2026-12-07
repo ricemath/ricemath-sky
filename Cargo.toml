@@ -1,12 +1,12 @@
 [package]
 name = "ricemath-sky"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Practical astronomy in f64: time scales, Sun and Moon positions, rise, transit and set, twilight, Moon phases; no_std, no allocation, bit-identical on every platform through libm."
+description = "Astronomy in Rust: Sun and Moon positions, sunrise, sunset, twilight, lunar phases, Julian days and IAU sidereal time. f64, no_std, no allocation."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["astronomy", "sunrise", "moon-phase", "ephemeris", "no-std"]
+keywords = ["astronomy", "sunrise", "moon-phase", "sidereal-time", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-sky-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
@@ -29,6 +29,7 @@ workspace = true
 
 # Lint standard v1 (ricemathplan file 29, section 1.3). Rows do not change these tables.
 [workspace]
+members = ["capi", "wasm"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

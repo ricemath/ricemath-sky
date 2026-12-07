@@ -2,8 +2,4 @@ extend = "ruff.toml"
 
 # Findings of ruff that the seed did not fix, per file. This table only shrinks.
 [lint.extend-per-file-ignores]
-"tools/check_fixtures.py" = ["ANN201", "C901", "D103", "D400", "D415", "PERF401", "PLR0912"]
-"tools/check_specs.py" = ["ANN001", "ANN201", "C901", "D103", "D400", "D415", "E501", "PLR0912", "PLR0915"]
-"tools/lint/check_lints.py" = ["C901", "D401", "E501", "PERF401", "S603"]
-"tools/oracle/formulas.py" = ["D205", "D401", "E501", "ICN001", "PLR0913", "PLR0917", "PLW2901"]
-"tools/oracle/gen_fixtures.py" = ["C901", "D401", "E501", "ISC004", "PERF401", "PLR0912", "PLR0913", "S311"]
+"tools/lint/check_lints.py" = ["S603"]

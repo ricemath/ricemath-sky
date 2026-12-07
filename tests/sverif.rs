@@ -1,0 +1,525 @@
+//! Release verification with fresh independent references and contract probes.
+mod common;
+use ricemath_sky::constants::{J2000, JD_CALENDAR_END, JD_CALENDAR_MIN, JD_SPAN};
+use ricemath_sky::*;
+
+#[test]
+fn fresh_oracle_points() {
+    let data = include_str!("sverif/generated/fresh_points.tsv");
+    assert!(data.starts_with("# generator: tools/sverif/fresh_points.py"));
+    let mut count = 0;
+    for line in data.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let c: Vec<_> = line.split('\t').collect();
+        let a: Vec<_> = c[2..9]
+            .iter()
+            .filter_map(|s| s.parse::<f64>().ok())
+            .collect();
+        if c[0] == "phase_angle_extreme" {
+            continue;
+        }
+        let got = evaluate(c[0], c[1], &a).unwrap().unwrap();
+        let o = common::num(c[10]);
+        assert!(
+            common::within(common::diff(got, o, c[13]).abs(), common::num(c[12])),
+            "{line}: {got}"
+        );
+        count += 1;
+    }
+    assert!(count > 0);
+}
+
+macro_rules! scalar {
+    ($name:expr, $a:expr, $($fn:path => [$($i:literal),*]);* $(;)?) => {
+        match $name { $(stringify!($fn) => $fn($($a[$i]),*).map(Some),)*
+            _ => Err(Error::NoValue { reason: "unknown scalar" }) }
+    };
+}
+macro_rules! fields {
+    ($value:expr, $v:expr, $($field:ident),+) => {
+        $value.map(|q| Some(common::pick($v, &[$((stringify!($field), q.$field)),+])))
+    };
+}
+macro_rules! adapter { ($($item:tt)*) => { $($item)* }; }
+adapter! {
+fn evaluate(name: &str, v: &str, a: &[f64]) -> Result<Option<f64>, Error> {
+ match name {
+ "julian_day" => julian_day(common::int(a[0]), common::uint(a[1]), a[2]).map(Some),
+ "calendar_date" => calendar_date(a[0]).map(|q| { Some(common::pick( v, &[ ("year", f64::from(q.year)), ("month", f64::from(q.month)), ("day", q.day), ], )) }),
+ "nutation" => fields!(nutation(a[0]), v, longitude, obliquity),
+ "sun_position" => fields!( sun_position(a[0]), v, true_longitude, apparent_longitude, distance, right_ascension, declination ),
+ "moon_position" => fields!( moon_position(a[0]), v, longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination ),
+ "moon_illumination" => fields!( moon_illumination(a[0]), v, elongation, phase_angle, illuminated_fraction ),
+ "ecliptic_to_equatorial" => fields!( ecliptic_to_equatorial(a[0], a[1], a[2]), v, right_ascension, declination ),
+ "equatorial_to_horizontal" => fields!( equatorial_to_horizontal(a[0], a[1], a[2]), v, azimuth, altitude ),
+ "equatorial_to_ecliptic" => fields!( frames::equatorial_to_ecliptic(a[0], a[1], a[2]), v, longitude, latitude ),
+ "horizontal_to_equatorial" => fields!( frames::horizontal_to_equatorial(a[0], a[1], a[2]), v, hour_angle, declination ),
+ "geocentric_observer" => fields!(geocentric_observer(a[0], a[1]), v, rho_sin, rho_cos),
+ "topocentric_equatorial" => fields!( topocentric_equatorial(a[0], a[1], a[2], a[3], a[4], a[5]), v, right_ascension, declination ),
+ "precess_equatorial" => fields!( frames::precess_equatorial(a[0], a[1], a[2], a[3]), v, right_ascension, declination ),
+ "equatorial_to_galactic" => fields!( frames::equatorial_to_galactic(a[0], a[1]), v, longitude, latitude ),
+ "galactic_to_equatorial" => fields!( frames::galactic_to_equatorial(a[0], a[1]), v, right_ascension, declination ),
+ "next_moon_quarter" => next_moon_quarter(a[0]).map(|q| { Some(if v == "quarter" { f64::from(q.quarter as u32) } else { q.jd_tt }) }),
+ "next_moon_apsis" => phases::next_moon_apsis(a[0]).map(|q| { Some(if v == "perigee" { f64::from(u8::from(q.perigee)) } else { common::pick(v, &[("jd_tt", q.jd_tt), ("distance", q.distance)]) }) }),
+ "next_moon_node" => phases::next_moon_node(a[0]).map(|q| { Some(if v == "ascending" { f64::from(u8::from(q.ascending)) } else { q.jd_tt }) }),
+ "lunar_shadow_radii" => { phases::lunar_shadow_radii(a[0]).map(|q| Some(if v == "umbra" { q.0 } else { q.1 })) } "next_lunar_eclipse" => phases::next_lunar_eclipse(a[0]).map(|q| { Some(common::pick( v, &[ ("kind", f64::from(q.kind as u32)), ("jd_tt", q.jd_tt), ("separation", q.separation), ("umbral_magnitude", q.umbral_magnitude), ("penumbral_magnitude", q.penumbral_magnitude), ], )) }),
+ "next_solar_eclipse" => phases::next_solar_eclipse(a[0]).map(|q| { Some(common::pick( v, &[ ("kind", f64::from(q.kind as u32)), ("jd_tt", q.jd_tt), ("axis_distance", q.axis_distance), ], )) }),
+ "parallactic_angle" => frames::parallactic_angle(a[0], a[1], a[2]).map(Some),
+ "next_solar_longitude" => sun_events::next_solar_longitude(a[0], a[1]).map(Some),
+ "day_of_week" => time::day_of_week(a[0]).map(|q| Some(f64::from(q))),
+ "day_of_year" => time::day_of_year(common::int(a[0]),common::uint(a[1]),common::uint(a[2])).map(|q| Some(f64::from(q))),
+ "gregorian_easter" => time::gregorian_easter(common::int(a[0])).map(|q| Some(f64::from(if v == "month" {q.0} else {q.1}))),
+ "jd_from_unix" => time::jd_from_unix(a[0]).map(Some),
+ "unix_from_jd" => time::unix_from_jd(a[0]).map(Some),
+ "equation_of_time" => sun::equation_of_time(a[0]).map(Some),
+ "sun_hour_angle" => sun::sun_hour_angle(a[0],a[1],a[2]).map(Some),
+ "sun_horizontal" => fields!(sun::sun_horizontal(a[0],a[1],a[2],a[3]),v,azimuth,altitude),
+ "moon_topocentric" => fields!(moon::moon_topocentric(a[0],a[1],a[2],a[3],a[4]),v,right_ascension,declination),
+ "moon_horizontal" => fields!(moon::moon_horizontal(a[0],a[1],a[2],a[3],a[4]),v,azimuth,altitude),
+ "equinox_solstice" => sun_events::equinox_solstice(common::int(a[0]),common::uint(a[1])).map(Some),
+ "sun_rise_set" => sun_rise_set(a[0],a[1],a[2],a[3]).map(|q| event(q,v)),
+ "moon_rise_set" => moon_rise_set(a[0],a[1],a[2],a[3]).map(|q| event(q,v)),
+ "twilight" => twilight(a[0],a[1],a[2],a[3], if v.starts_with("civil/") {Twilight::Civil} else if v.starts_with("nautical/") {Twilight::Nautical} else {Twilight::Astronomical}).map(|q| event(q,v)),
+ "rise_transit_set" => rise_transit_set(a[0],a[1],a[2],a[3], |_| Ok(BodyState {right_ascension:a[4],declination:a[5],standard_altitude:a[6]})).map(|q| event(q,v)),
+ _ => scalar!(name, a, delta_t => [0]; tt_from_ut1 => [0,1]; ut1_from_tt => [0,1]; mean_obliquity => [0]; greenwich_mean_sidereal_time => [0]; greenwich_apparent_sidereal_time => [0,1]; angular_separation => [0,1,2,3]; refraction_from_apparent => [0,1,2]; refraction_from_true => [0,1,2]; phase_angle => [0,1,2]; illuminated_fraction => [0]; bright_limb_angle => [0,1,2,3]; ), } }
+}
+
+adapter! {
+#[test]
+fn phase_angle_extreme_distance() { let row = include_str!("sverif/generated/fresh_points.tsv") .lines() .find(|l| l.starts_with("phase_angle_extreme\t")) .unwrap(); let c: Vec<_> = row.split('\t').collect(); let got = phase_angle(common::num(c[2]), common::num(c[3]), common::num(c[4])).unwrap(); assert!( (got - common::num(c[10])).abs() <= common::num(c[12]), "actual={got}; oracle={}", c[10] ); }
+fn event(q: DayEvents, v: &str) -> Option<f64> { match v.rsplit('/').next().unwrap() { "rise" => q.rise, "transit" => q.transit, "set" => q.set, _ => panic!("unknown event field"), } }
+}
+
+adapter! {
+
+#[test] fn fresh_inputs_are_disjoint() { let old = common::Table::read(); let mut functions = std::collections::BTreeSet::new();
+ for line in include_str!("sverif/generated/fresh_points.tsv") .lines() .filter(|s| !s.starts_with('#')) .skip(1) { let c: Vec<_> = line.split('\t').collect(); let args: Vec<_> = c[2..9] .iter() .filter_map(|s| s.parse::<f64>().ok()) .collect();
+ for row in &old.rows { assert!( row[old.col("function")] != c[0] || common::args(&old, row) != args, "duplicate: {line}" ); } functions.insert(c[0]); } assert_eq!(functions.len(), 51); }
+#[test] fn invalid_arguments_preserve_precedence() {
+ for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, f64::MAX] { assert!(matches!( phase_angle(bad, -1.0, -1.0), Err(Error::InvalidInput { name: "elongation", .. }) )); } let marker = Error::NoConvergence { reason: "sverif callback", }; let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| Err(marker)); assert!(matches!( got, Err(Error::NoConvergence { reason: "sverif callback" }) )); let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| { Ok(BodyState { right_ascension: f64::NAN, declination: 0.0, standard_altitude: 0.0, }) }); assert!(matches!(got, Err(Error::NoValue { .. }))); }
+}
+
+fn root_file(path: &str) -> String {
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+}
+
+fn spec_names() -> Vec<String> {
+    let dir = format!("{}/spec", env!("CARGO_MANIFEST_DIR"));
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .map(|p| p.file_stem().unwrap().to_str().unwrap().to_string())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+#[ignore = "F3: public J2000 documentation lacks explicit source/locator/read status"]
+fn public_documentation_inventory() {
+    // Given J2000, when its documentation is read, then unit and scale are stated and no locator is invented.
+    let src = root_file("src/constants.rs");
+    let before: Vec<&str> = src
+        .lines()
+        .take_while(|l| !l.starts_with("pub const J2000"))
+        .collect();
+    let doc = before
+        .iter()
+        .rev()
+        .take_while(|l| l.starts_with("///"))
+        .copied()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(doc.contains("Julian day") && doc.contains("TT"), "{doc}");
+    for word in ["eq.", "§", "doi", "page", "table"] {
+        assert!(
+            !doc.to_lowercase().contains(word),
+            "invented locator {word}"
+        );
+    }
+    // F3 requires an explicit source, locator and read status on public items.
+    let lower = doc.to_ascii_lowercase();
+    assert!(
+        ["source", "locator", "read"]
+            .iter()
+            .all(|word| lower.contains(word)),
+        "F3: J2000 lacks explicit source/locator/read status: {doc}"
+    );
+    // Given every spec citation, then read is none, direct or via, and a read-none locator is missing.
+    for name in spec_names() {
+        let text = root_file(&format!("spec/{name}.yaml"));
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, l) in lines.iter().enumerate() {
+            if let Some(read) = l.trim().strip_prefix("read:") {
+                assert!(["none", "direct", "via"].contains(&read.trim()), "{name}");
+                if read.trim() == "none" {
+                    let loc = lines[..i]
+                        .iter()
+                        .rev()
+                        .find(|x| x.trim().starts_with("locator:"))
+                        .unwrap();
+                    let loc = loc.trim().replace('"', "");
+                    assert!(
+                        loc == "locator: missing" || loc.contains("not read"),
+                        "{name}: {loc}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "F3: PLAN later-work exclusions contradict implemented release categories"]
+fn release_inventory_matches_documentation() {
+    // Given the declared inventory, when compared with spec files and binding folders, then they agree.
+    let report = root_file("docs/sverif/report.md");
+    let line = |p: &str| {
+        report
+            .lines()
+            .find(|l| l.starts_with(p))
+            .unwrap()
+            .trim_end_matches('.')
+            .to_string()
+    };
+    let specs = line("- Implemented spec categories:");
+    let bindings = line("- Binding directories present:");
+    for name in spec_names() {
+        assert!(
+            root_file(&format!("spec/{name}.yaml")).contains("status: implemented"),
+            "{name}"
+        );
+    }
+    let plan = root_file("PLAN.md");
+    let later = plan
+        .split("Later, not in 0.1:")
+        .nth(1)
+        .unwrap()
+        .split("## Design points")
+        .next()
+        .unwrap();
+    for implemented in [
+        "eclipses",
+        "apsides",
+        "equinoxes and solstices",
+        "Python package",
+    ] {
+        assert!(
+            !later.contains(implemented),
+            "F3: PLAN excludes implemented {implemented}"
+        );
+    }
+    let declared: Vec<&str> = specs.split(": ").nth(1).unwrap().split(", ").collect();
+    assert_eq!(spec_names(), declared);
+    for dir in bindings.split(": ").nth(1).unwrap().split(", ") {
+        assert!(
+            std::path::Path::new(&format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"))).is_dir(),
+            "{dir}"
+        );
+    }
+}
+
+adapter! {
+// Given closed phase/latitude/date domains and an open temperature bound,
+// When endpoints and adjacent f64 inputs are used, Then acceptance is exact.
+#[test]
+fn adjacent_domain_endpoints() {
+    use core::f64::consts::{FRAC_PI_2, PI};
+    for edge in [0.0_f64, PI] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(illuminated_fraction(x).is_ok(), (0.0..=PI).contains(&x));
+        }
+    }
+    for edge in [-FRAC_PI_2, FRAC_PI_2] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(ecliptic_to_equatorial(0.731, x, 0.409).is_ok(), x.abs() <= FRAC_PI_2);
+        }
+    }
+}
+#[test]
+fn adjacent_dates_and_scales() {
+    for edge in [J2000 - JD_SPAN, J2000 + JD_SPAN] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(sun_position(x).is_ok(), (J2000-JD_SPAN..=J2000+JD_SPAN).contains(&x));
+        }
+    }
+    for x in [(-273.0_f64).next_down(), -273.0, (-273.0_f64).next_up()] {
+        for f in [refraction_from_true, refraction_from_apparent] {
+            assert_eq!(f(0.31, 987.0, x).is_ok(), x > -273.0);
+        }
+    }
+    for edge in [-1e6_f64, 1e6] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(tt_from_ut1(J2000, x).is_ok(), x.abs() <= 1e6);
+        }
+    }
+    for x in [-0.0, 0.0, f64::from_bits(1), -f64::from_bits(1)] {
+        assert_eq!(phase_angle(0.72, x, 384_000.0).is_ok(), x > 0.0);
+    }
+    assert!(matches!(sun::sun_horizontal(J2000+JD_SPAN, 1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
+    assert!(matches!(sun::sun_horizontal(J2000-JD_SPAN, -1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
+}
+// Given a valid start at the model end, When a search needs later samples,
+// Then it reports the sampled date error rather than a synthetic iteration error.
+#[test]
+fn search_sample_range_errors() {
+    let end=J2000+JD_SPAN;
+    for result in [next_moon_quarter(end).map(|_| ()),
+        phases::next_moon_apsis(end).map(|_| ()),
+        phases::next_moon_node(end).map(|_| ()),
+        phases::next_lunar_eclipse(end).map(|_| ()),
+        phases::next_solar_eclipse(end).map(|_| ()),
+        sun_events::next_solar_longitude(end,0.731).map(|_| ())] {
+        assert_eq!(result,Err(Error::InvalidInput {name:"jd_tt",reason:"must be finite and within 365250 days of J2000.0"}));
+    }
+}
+// Given callback failures in every state field, When the search samples once,
+// Then NoValue/explicit errors return unchanged and invalid inputs call no body.
+#[test]
+fn callback_states_and_errors() {
+    use core::cell::Cell;
+    use core::f64::consts::FRAC_PI_2;
+    let valid=BodyState {right_ascension:0.73,declination:0.31,standard_altitude:0.0};
+    for field in 0..3 {
+        for bad in [f64::NAN,f64::INFINITY,f64::NEG_INFINITY] {
+            let mut state=valid;
+            match field {0=>state.right_ascension=bad,1=>state.declination=bad,_=>state.standard_altitude=bad}
+            let calls=Cell::new(0);
+            let result=rise_transit_set(J2000,71.0,0.31,0.72,|tt| {
+                calls.set(calls.get()+1);
+                assert_eq!(tt.to_bits(),(J2000+71.0/86400.0).to_bits());
+                Ok(state)
+            });
+            assert_eq!(result,Err(Error::NoValue {reason:"the body state must be finite and the declination at most pi/2 in magnitude"}));
+            assert_eq!(calls.get(),1);
+        }
+    }
+    for dec in [-FRAC_PI_2.next_up(),FRAC_PI_2.next_up()] {
+        assert!(matches!(rise_transit_set(J2000,0.0,0.0,0.0,|_| Ok(BodyState {declination:dec,..valid})),Err(Error::NoValue {..})));
+    }
+    for error in [Error::InvalidInput {name:"callback",reason:"sverif invalid"},Error::NoValue {reason:"sverif absent"},Error::NoConvergence {reason:"sverif limit"}] {
+        let calls=Cell::new(0);
+        assert_eq!(rise_transit_set(J2000,0.0,0.0,0.0,|_| {calls.set(calls.get()+1);Err(error)}),Err(error));
+        assert_eq!(calls.get(),1);
+    }
+    let calls=Cell::new(0);
+    assert!(rise_transit_set(f64::NAN,f64::NAN,f64::NAN,f64::NAN,|_| {calls.set(calls.get()+1);Ok(valid)}).is_err());
+    assert_eq!(calls.get(),0);
+}
+// Given analytic altitude roots on the hourly grid and a wrapped hour angle,
+// When searching a day, Then directed crossings are found and wrap is excluded.
+#[test]
+fn analytic_event_boundaries_and_transit_wrap() {
+    use core::f64::consts::FRAC_PI_2;
+    for offset in [0.0,0.5,1.0] {
+        for rising in [false,true] {
+            let root=J2000+offset;
+            let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+                let g=if rising {tt-root} else {root-tt};
+                Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap(),declination:0.0,standard_altitude:FRAC_PI_2-g})
+            }).unwrap();
+            let found=if rising {event.rise} else {event.set};
+            // Initial zero has no preceding negative sample; final zero has no following negative sample.
+            let exists=if rising {offset>0.0} else {offset<1.0};
+            assert_eq!(found.is_some(),exists,"offset={offset} rising={rising}");
+            if let Some(t)=found {assert!((t-root).abs()<=1e-9);}
+        }
+    }
+    let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+        let h=-3.0-0.3*(tt-J2000);
+        Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap()-h,declination:0.0,standard_altitude:0.0})
+    }).unwrap();
+    assert_eq!(event.transit,None);
+    // Two crossings strictly inside the first hourly interval are deliberately unsampled.
+    let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+        let x=tt-J2000;
+        let g=(x-0.01)*(x-0.02);
+        Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap(),declination:0.0,standard_altitude:FRAC_PI_2-g})
+    }).unwrap();
+    assert_eq!((event.rise,event.set),(None,None));
+}
+// Given observer height and distance limits, When adjacent inputs are supplied,
+// Then acceptance matches the independently stated closed domains.
+#[test]
+fn adjacent_parallax_endpoints() {
+    for edge in [-10_000.0_f64,100_000.0] {
+        for h in [edge.next_down(),edge,edge.next_up()] {
+            assert_eq!(geocentric_observer(0.37,h).is_ok(),(-10_000.0..=100_000.0).contains(&h));
+        }
+    }
+    for d in [10_000.0_f64.next_down(),10_000.0,10_000.0_f64.next_up(),f64::MAX] {
+        assert_eq!(topocentric_equatorial(0.73,0.21,d,0.37,0.0,1.93).is_ok(),d>=10_000.0);
+    }
+}
+// Given a zero-declination fixed object at the equator, When two days are
+// searched, Then visibility and event spacing match the independent sidereal rate.
+#[test]
+fn fixed_object_visibility_and_day_spacing() {
+    let body=|_| Ok(BodyState {right_ascension:0.731,declination:0.0,standard_altitude:0.0});
+    let first=rise_transit_set(J2000,0.0,0.0,0.0,body).unwrap();
+    let next=rise_transit_set(J2000+1.0,0.0,0.0,0.0,body).unwrap();
+    let sidereal_day=360.0/360.985_647_366_29;
+    let visible=(first.set.unwrap()-first.rise.unwrap()).rem_euclid(sidereal_day);
+    assert!((visible-sidereal_day/2.0).abs()<1e-7);
+    for (a,b) in [(first.rise,next.rise),(first.transit,next.transit),(first.set,next.set)] {
+        assert!((b.unwrap()-a.unwrap()-sidereal_day).abs()<1e-7);
+    }
+    for dec in [-1.4,1.4] {
+        let q=rise_transit_set(J2000,0.0,1.3,0.0,|_| Ok(BodyState {declination:dec,..body(0.0).unwrap()})).unwrap();
+        assert_eq!((q.rise,q.set),(None,None));
+    }
+}
+
+// Given each public argument's closed domain, When extremes and adjacent f64/integers are used,
+// Then acceptance, exact error names and independently derived outputs agree.
+// Unresolved: no generated 40-digit oracle outputs exist for these extremes; outputs use closed forms.
+#[test]
+fn finite_boundary_matrix() {
+    let bad = |n: &'static str| move |e: Result<(), Error>| matches!(e, Err(Error::InvalidInput { name, .. }) if name == n);
+    // Signed integer-year extremes (D3.3): adjacent years around -9999..=9999.
+    for y in [-10_000, -9_999, 9_999, 10_000] {
+        let r = julian_day(y, 1, 1.0).map(|_| ());
+        assert_eq!(r.is_ok(), (-9_999..=9_999).contains(&y), "{y}");
+        if r.is_err() { assert!(bad("year")(r)); }
+    }
+    for y in [1_582, 1_583, 9_999, 10_000] {
+        let r = time::gregorian_easter(y);
+        assert_eq!(r.is_ok(), (1_583..=9_999).contains(&y), "{y}");
+        if let Ok((m, d)) = r { assert!((3..=4).contains(&m) && (1..=31).contains(&d)); }
+    }
+    // Gregorian calendar round trip at the upper date edge via an independent day count.
+    let jd = julian_day(9_999, 12, 31.0).unwrap();
+    let c = calendar_date(jd).unwrap();
+    assert_eq!((c.year, c.month), (9_999, 12));
+    assert!((c.day - 31.0).abs() < 1e-6);
+    for x in [JD_CALENDAR_MIN.next_down(), JD_CALENDAR_END.next_up(), f64::MAX, f64::MIN, f64::NAN] {
+        assert!(bad("jd")(calendar_date(x).map(|_| ())), "{x}");
+        assert!(time::day_of_week(x).is_err());
+    }
+    for x in [-1e-300_f64, 1e-300] { assert!(time::day_of_week(J2000 + x).is_ok()); }
+    // Weekday: J2000.0 noon is Saturday (6 with Sunday 0); one day later advances by 1 mod 7.
+    let w = time::day_of_week(J2000).unwrap();
+    assert_eq!(time::day_of_week(J2000 + 1.0).unwrap(), (w + 1) % 7);
+    // Unix epoch maps to JD 2440587.5 exactly; adjacent seconds stay finite.
+    assert_eq!(time::jd_from_unix(0.0).unwrap(), 2_440_587.5);
+    assert_eq!(time::unix_from_jd(2_440_587.5).unwrap(), 0.0);
+    assert!(time::jd_from_unix(f64::MAX).is_err() && time::jd_from_unix(f64::MIN).is_err());
+    boundary_scales_and_frames();
+}
+fn boundary_scales_and_frames() {
+    use core::f64::consts::FRAC_PI_2;
+    let bad = |n: &'static str| move |e: Result<(), Error>| matches!(e, Err(Error::InvalidInput { name, .. }) if name == n);
+    // Delta-T and time-scale bounds (signed extremes).
+    for yv in [-9_999.0_f64, 9_999.0] { assert!(delta_t(yv).is_ok()); }
+    for yv in [(-9_999.0_f64).next_down(), 9_999.0_f64.next_up(), f64::MAX, f64::MIN] {
+        assert!(bad("year")(delta_t(yv).map(|_| ())), "{yv}");
+    }
+    // Sign symmetry of the scale conversions: adding then subtracting the offset in UT1/TT.
+    for dt in [-1e6_f64, 0.0, 1e6] {
+        let tt = tt_from_ut1(J2000, dt).unwrap();
+        assert!((tt - (J2000 + dt / 86_400.0)).abs() <= 2.0 * f64::EPSILON * 2.5e6);
+        assert!((ut1_from_tt(tt, dt).unwrap() - J2000).abs() < 1e-9);
+    }
+    // Per-argument latitude/declination/hour-angle adjacent endpoints for the frame functions.
+    for edge in [-FRAC_PI_2, FRAC_PI_2] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            let ok = x.abs() <= FRAC_PI_2;
+            assert_eq!(equatorial_to_horizontal(0.3, x, 0.2).is_ok(), ok, "dec {x}");
+            assert_eq!(equatorial_to_horizontal(0.3, 0.2, x).is_ok(), ok, "lat {x}");
+            assert_eq!(frames::equatorial_to_galactic(0.3, x).is_ok(), ok, "gal {x}");
+            assert_eq!(frames::galactic_to_equatorial(0.3, x).is_ok(), ok, "gal-inv {x}");
+            assert_eq!(frames::equatorial_to_ecliptic(0.3, x, 0.409).is_ok(), ok, "ecl dec {x}");
+            assert_eq!(frames::equatorial_to_ecliptic(0.3, 0.2, x).is_ok(), ok, "ecl obliquity {x}");
+        }
+    }
+    // Poles: the equatorial pole maps to the horizon altitude equal to the observer latitude.
+    let h = equatorial_to_horizontal(0.0, FRAC_PI_2, 0.6).unwrap();
+    assert!((h.altitude - 0.6).abs() < 1e-12);
+    // Separation of identical and antipodal points is 0 and pi.
+    assert!(angular_separation(1.0, 0.5, 1.0, 0.5).unwrap().abs() < 1e-7);
+    assert!((angular_separation(0.0, 0.0, core::f64::consts::PI, 0.0).unwrap() - core::f64::consts::PI).abs() < 1e-12);
+}
+
+// Given search starts at the model end, one ulp inside, one ulp beyond and nonfinite, When searched,
+// Then the stated contract holds: beyond or nonfinite is InvalidInput jd_tt; reachable failure is the sampled-date error.
+// Unreachable: NoConvergence from natural searches is not reachable from public inputs (no witness
+// was found within model span), so no successful or failing witness is synthesized.
+#[test]
+fn search_start_and_failure_matrix() {
+    let end = J2000 + JD_SPAN;
+    let want = |name: &str| Err::<(), _>(Error::InvalidInput { name: if name == "jd_tt" { "jd_tt" } else { "x" }, reason: "must be finite and within 365250 days of J2000.0" });
+    for start in [end.next_up(), J2000 - JD_SPAN - 1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MAX] {
+        assert_eq!(next_moon_quarter(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_moon_apsis(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_moon_node(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_lunar_eclipse(start).map(|_| ()), want("jd_tt"));
+        assert_eq!(phases::next_solar_eclipse(start).map(|_| ()), want("jd_tt"));
+    }
+    // A start one ulp inside the span needs later samples beyond the end: same sampled error.
+    for r in [next_moon_quarter(end.next_down()).map(|_| ()), phases::next_moon_node(end.next_down()).map(|_| ())] {
+        assert_eq!(r, want("jd_tt"));
+    }
+    // A start at the model beginning succeeds and the result is strictly later than the start.
+    let start = J2000 - JD_SPAN;
+    let q = next_moon_quarter(start).unwrap();
+    assert!(q.jd_tt > start && q.jd_tt - start < 8.0);
+    // Neighbor starts: a start just after a found quarter returns a later quarter, a start just before returns it again.
+    let again = next_moon_quarter(q.jd_tt - 1e-6).unwrap();
+    assert!((again.jd_tt - q.jd_tt).abs() < 1e-5);
+    let later = next_moon_quarter(q.jd_tt + 1e-6).unwrap();
+    assert!(later.jd_tt - q.jd_tt > 5.0 && later.jd_tt - q.jd_tt < 10.0);
+    // Solar longitude search: an out-of-range longitude is rejected by name and the result lies ahead.
+    assert!(sun_events::next_solar_longitude(J2000, f64::NAN).is_err());
+    let t = sun_events::next_solar_longitude(J2000, 0.731).unwrap();
+    assert!(t > J2000 && t - J2000 < 366.0);
+}
+
+// Given outstanding D4 clauses, When property witnesses run at predeclared bounds,
+// Then each holds; clauses without an independent generator stay unresolved in the report.
+#[test]
+fn remaining_model_properties() {
+    use core::f64::consts::{PI, TAU};
+    // D4.3 frame round trips on a predeclared grid (bound 1e-9 rad).
+    for i in 0..12 {
+        for k in 0..7 {
+            let ra = 0.25 + 0.5 * f64::from(i);
+            let dec = -1.2 + 0.4 * f64::from(k);
+            let g = frames::equatorial_to_galactic(ra, dec).unwrap();
+            let e = frames::galactic_to_equatorial(g.longitude, g.latitude).unwrap();
+            assert!((angular_separation(ra.rem_euclid(TAU), dec, e.right_ascension, e.declination).unwrap()).abs() < 1e-6);
+            let h = equatorial_to_horizontal(ra, dec, 0.7).unwrap();
+            let back = frames::horizontal_to_equatorial(h.azimuth, h.altitude, 0.7).unwrap();
+            assert!((back.declination - dec).abs() < 1e-9);
+        }
+    }
+    // Illuminated fraction is monotone decreasing in phase angle and the limits are 1 and 0.
+    let mut prev = 2.0;
+    for i in 0..=100 {
+        let f = illuminated_fraction(PI * f64::from(i) / 100.0).unwrap();
+        assert!(f <= prev + 1e-15);
+        assert!((0.0..=1.0).contains(&f));
+        prev = f;
+    }
+    assert!((illuminated_fraction(0.0).unwrap() - 1.0).abs() < 1e-15 && illuminated_fraction(PI).unwrap().abs() < 1e-15);
+    // Quarters follow in sequence with spacing between 5 and 10 days over 12 successive searches.
+    let mut t = J2000;
+    let mut last = next_moon_quarter(t).unwrap();
+    for _ in 0..12 {
+        t = last.jd_tt + 1e-3;
+        let n = next_moon_quarter(t).unwrap();
+        assert_eq!(n.quarter as u32, (last.quarter as u32 + 1) % 4);
+        assert!(n.jd_tt - last.jd_tt > 5.0 && n.jd_tt - last.jd_tt < 10.0);
+        last = n;
+    }
+    // Refraction is non-negative and non-increasing with altitude at a predeclared pressure.
+    let mut r0 = f64::INFINITY;
+    for i in 1..30 {
+        let r = refraction_from_true(0.05 * f64::from(i), 1010.0, 10.0).unwrap();
+        assert!(r >= 0.0 && r <= r0 + 1e-15);
+        r0 = r;
+    }
+    // Equinox/solstice sequence: four events per year are increasing and about 91 days apart.
+    let ev: Vec<f64> = (0..4).map(|k| sun_events::equinox_solstice(2020, k).unwrap()).collect();
+    for w in ev.windows(2) { assert!(w[1] - w[0] > 88.0 && w[1] - w[0] < 94.0); }
+    // Unresolved: D4.5-D4.9, D4.11, D4.13-D4.17 clauses lacking an independent generator are recorded in the report.
+}
+}

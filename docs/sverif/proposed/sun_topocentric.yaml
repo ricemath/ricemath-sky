@@ -1,0 +1,42 @@
+name: sun_topocentric
+module: solar_observer
+status: proposed
+row: PROPOSED-SUN-TOPOCENTRIC
+functions: [sun_topocentric]
+signatures: |
+  pub fn sun_topocentric(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64) -> Result<Equatorial, Error>
+summary: "Solar apparent equatorial direction at an ellipsoidal observer, without atmospheric refraction."
+fixture: "proposed only; generated solar_observer.tsv sun_topocentric"
+formula: |
+  Validate arguments in signature order; TT = UT1 + delta_t / seconds_per_day.
+  Evaluate the existing short Sun series at TT. Convert distance from au to km
+  using ASTRONOMICAL_UNIT_KM. Evaluate GAST and add reduced east longitude.
+  Apply existing topocentric_equatorial with that distance and observer position.
+range_note: |
+  UT1 and converted TT within 365250 days of J2000; |delta_t| <= 1e6 s;
+  latitude in [-pi/2, pi/2], longitude finite radians east;
+  height_m in [-10000, 100000]. InvalidInput selects first bad argument;
+  derived-date errors name jd_ut1. RA in [0, 2 pi), declination in [-pi/2, pi/2].
+  Proposed O angular bound 2e-11 rad plus 16 eps / |cos(declination)| for RA;
+  at a pole compare unit vectors instead. Approve bound before generating fixtures.
+citations:
+  - source: "Repository solar, time, frame and observer contracts; MIT OR Apache-2.0."
+    locator: "spec/sun.yaml formula; spec/parallax.yaml formula; spec/moon_local.yaml formula"
+    read: direct
+  - source: "mpmath 1.3.0 BSD-3-Clause and numpy 2.3.5 BSD-3-Clause; oracle plan only."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "40-digit solar series and independently constructed ellipsoid vector subtraction in equatorial coordinates."
+    test: tests/solar_observer.rs
+  - route: X
+    what: "numpy solar mirror with prime-vertical observer coordinates and Cartesian subtraction."
+    test: tests/solar_observer.rs
+  - route: P
+    what: "Given ordinary and polar observers, when evaluated at both height bounds and wrapped longitudes, then direction matches explicit composition within the bound; solar_observer_composition."
+    test: tests/solar_observer.rs
+  - route: P
+    what: "Given NaN, infinities, invalid latitude/height, date limits and multiple invalid arguments, when evaluated, then first-input and converted-date errors hold; solar_observer_edges."
+    test: tests/solar_observer.rs
+types: [f64]

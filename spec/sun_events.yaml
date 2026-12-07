@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: sun_events
 module: sun_events
-status: planned
+status: implemented
 row: SUN-RISE-SET-TWILIGHT
 functions: [sun_rise_set, twilight]
 signatures: |

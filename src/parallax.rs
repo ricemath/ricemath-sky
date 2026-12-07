@@ -1,47 +1,215 @@
-//! The observer on the Earth ellipsoid, and the topocentric (parallax-corrected) right ascension and declination of a near body.
+//! The observer on the Earth ellipsoid, and the topocentric right ascension and declination
+//! of a near body.
 //!
-//! Status: planned. Row `TOPOCENTRIC-PARALLAX` writes this module and its test file `tests/parallax.rs`, and
-//! sets `status: implemented` in `spec/parallax.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error>
-//! pub fn topocentric_equatorial(right_ascension: f64, declination: f64, distance_km: f64, latitude: f64, height_m: f64, local_sidereal_time: f64) -> Result<Equatorial, Error>
-//! ```
-//!
-//! Types to write in this module (keep the names and the fields):
-//!
-//! ```text
-//! /// The position of an observer in Earth equatorial radii: `rho sin(phi')` and `rho cos(phi')`.
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct ObserverPosition {
-//!     /// rho sin(phi'), the distance from the equator plane.
-//!     pub rho_sin: f64,
-//!     /// rho cos(phi'), the distance from the polar axis.
-//!     pub rho_cos: f64,
-//! }
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv`, the functions of the same names.
-//!
-//! Inputs, in the order of the arguments: `latitude` and `declination` with
-//! `crate::error::check_latitude`; `height_m` finite in `[-10000, 100000]` metres (name
-//! `"height_m"`); `right_ascension` and `local_sidereal_time` with
-//! `crate::error::check_finite`; `distance_km` finite and at least 10000 km (name
-//! `"distance_km"`). Use the constants `EARTH_EQUATORIAL_RADIUS_KM` (a = 6378.14 km) and
-//! `EARTH_FLATTENING` (f = 1 / 298.257) of `crate::constants`.
-//!
-//! ```text
-//! geocentric_observer:  u = atan2((1 - f) sin(phi), cos(phi));  h = height_m / (1000 a)
-//!     rho_sin = (1 - f) sin(u) + h sin(phi),   rho_cos = cos(u) + h cos(phi)
-//! topocentric_equatorial:  s = a / distance_km,  H = local_sidereal_time - right_ascension
-//!     x = cos(dec) cos(H) - rho_cos s,  y = cos(dec) sin(H),  z = sin(dec) - rho_sin s
-//!     right ascension' = wrap_tau(local_sidereal_time - atan2(y, x)),  declination' = atan2(z, hypot(x, y))
-//! ```
-//!
-//! The vector form in the hour-angle frame has no quadrant fault for a body near the
-//! observer (the arctangent forms with a ratio do). The result type `Equatorial` is
-//! `crate::frames::Equatorial`. Tolerances: `1e-15` (observer), `1e-14 + 8 eps / cos(dec')` rad
-//! (right ascension), `1e-14` rad (declination).
+//! [`geocentric_observer`] gives `rho sin(phi')` and `rho cos(phi')` in Earth equatorial
+//! radii. [`topocentric_equatorial`] subtracts that observer vector from the body vector in
+//! the hour-angle frame, so a body near the observer has no quadrant fault (design point C7
+//! of `PLAN.md`). Angles are in radians. A right ascension is in `[0, 2 pi)`.
+
+use crate::constants::{EARTH_EQUATORIAL_RADIUS_KM, EARTH_FLATTENING};
+use crate::error::{Error, check_finite, check_latitude, invalid};
+use crate::frames::Equatorial;
+use crate::math::wrap_tau;
+
+/// The position of an observer in Earth equatorial radii: `rho sin(phi')` and `rho cos(phi')`.
+///
+/// `phi'` is the geocentric latitude. `rho_sin` is the distance from the equator plane and
+/// `rho_cos` is the distance from the polar axis, both in units of
+/// [`crate::constants::EARTH_EQUATORIAL_RADIUS_KM`]. [`geocentric_observer`] computes them
+/// from the geodetic latitude and the height above the ellipsoid.
+///
+/// # Errors
+///
+/// [`geocentric_observer`] returns [`Error::InvalidInput`] when the latitude or the height
+/// is outside its domain. A value of this struct has passed those checks.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sky::parallax::{ObserverPosition, geocentric_observer};
+/// let o: ObserverPosition = geocentric_observer(0.0, 0.0).unwrap();
+/// assert!(o.rho_sin.abs() < 1e-15 && (o.rho_cos - 1.0).abs() < 1e-15);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ObserverPosition {
+    /// `rho sin(phi')`, the distance from the equator plane, in equatorial radii.
+    pub rho_sin: f64,
+    /// `rho cos(phi')`, the distance from the polar axis, in equatorial radii.
+    pub rho_cos: f64,
+}
+
+/// Lowest accepted height above the ellipsoid, metres.
+const HEIGHT_MIN_M: f64 = -10_000.0;
+
+/// Highest accepted height above the ellipsoid, metres.
+const HEIGHT_MAX_M: f64 = 100_000.0;
+
+/// Smallest accepted geocentric distance of a body, kilometres.
+const DISTANCE_MIN_KM: f64 = 10_000.0;
+
+/// Metres in one kilometre: the height is added in units of the equatorial radius.
+const METRES_PER_KM: f64 = 1_000.0;
+
+fn check_height(height_m: f64) -> Result<(), Error> {
+    if height_m.is_finite() && (HEIGHT_MIN_M..=HEIGHT_MAX_M).contains(&height_m) {
+        Ok(())
+    } else {
+        Err(invalid(
+            "height_m",
+            "must be finite and in [-10000, 100000] metres",
+        ))
+    }
+}
+
+fn check_distance(distance_km: f64) -> Result<(), Error> {
+    if distance_km.is_finite() && distance_km >= DISTANCE_MIN_KM {
+        Ok(())
+    } else {
+        Err(invalid(
+            "distance_km",
+            "must be finite and at least 10000 km",
+        ))
+    }
+}
+
+/// `rho sin(phi')` and `rho cos(phi')` for a latitude and height that already passed the checks.
+fn observer_position(latitude: f64, height_m: f64) -> ObserverPosition {
+    let (sin_lat, cos_lat) = (libm::sin(latitude), libm::cos(latitude));
+    let one_minus_f = 1.0 - EARTH_FLATTENING;
+    let u = libm::atan2(one_minus_f * sin_lat, cos_lat);
+    let h = height_m / (EARTH_EQUATORIAL_RADIUS_KM * METRES_PER_KM);
+    ObserverPosition {
+        rho_sin: one_minus_f * libm::sin(u) + h * sin_lat,
+        rho_cos: libm::cos(u) + h * cos_lat,
+    }
+}
+
+/// The geocentric position of an observer on the Earth ellipsoid, in equatorial radii.
+///
+/// `latitude` is the geodetic latitude in radians, positive to the north. `height_m` is the
+/// height above the ellipsoid in metres. With the flattening `f` =
+/// [`crate::constants::EARTH_FLATTENING`] and the equatorial radius `a` =
+/// [`crate::constants::EARTH_EQUATORIAL_RADIUS_KM`]:
+///
+/// ```text
+/// u = atan2((1 - f) sin(latitude), cos(latitude))
+/// h = height_m / (1000 a)
+/// rho_sin = (1 - f) sin(u) + h sin(latitude)
+/// rho_cos = cos(u) + h cos(latitude)
+/// ```
+///
+/// `latitude` must be finite and in `[-pi/2, pi/2]`. `height_m` must be finite and in
+/// `[-10000, 100000]` metres.
+///
+/// # Usage
+///
+/// Use this for the observer vector in Earth equatorial radii; use
+/// [`topocentric_equatorial`] to apply the correction directly to a body.
+/// Geodetic `latitude` is finite radians in `[-pi/2, pi/2]`, positive north;
+/// `height_m` is finite metres above the ellipsoid in `[-10000, 100000]`.
+/// Do not supply geocentric latitude or a height in kilometres.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in this order: `"latitude"` not finite or outside
+/// `[-pi/2, pi/2]`; `"height_m"` not finite or outside `[-10000, 100000]` metres.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::geocentric_observer;
+/// // The equator at height 0: rho sin = 0 and rho cos = 1, to 1e-15.
+/// let o = geocentric_observer(0.0, 0.0).unwrap();
+/// assert!(o.rho_sin.abs() < 1e-15 && (o.rho_cos - 1.0).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`topocentric_equatorial`] uses this observer model to correct a direction;
+/// [`crate::equatorial_to_horizontal`] rotates a direction into the local sky.
+pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error> {
+    check_latitude("latitude", latitude)?;
+    check_height(height_m)?;
+    Ok(observer_position(latitude, height_m))
+}
+
+/// The topocentric right ascension and declination of a body at a known distance.
+///
+/// The geocentric direction (`right_ascension`, `declination`) is corrected for the parallax
+/// of an observer at geodetic `latitude`, height `height_m` and local sidereal time
+/// `local_sidereal_time`. `distance_km` is the geocentric distance of the body in kilometres.
+/// The place is the direction of the body vector minus the observer vector in the hour-angle
+/// frame. `rho_sin` and `rho_cos` come from [`geocentric_observer`], `a` is
+/// [`crate::constants::EARTH_EQUATORIAL_RADIUS_KM`], and `dec` is the declination:
+///
+/// ```text
+/// s = a / distance_km,  H = local_sidereal_time - right_ascension
+/// x = cos(dec) cos(H) - rho_cos s,  y = cos(dec) sin(H),  z = sin(dec) - rho_sin s
+/// right ascension' = local_sidereal_time - atan2(y, x), wrapped to [0, 2 pi)
+/// declination' = atan2(z, hypot(x, y))
+/// ```
+///
+/// The `atan2` of the two components has no quadrant fault for a body near the observer.
+/// Inputs, in order: `right_ascension` finite; `declination` finite and in `[-pi/2, pi/2]`;
+/// `distance_km` finite and at least `10000` km; `latitude` finite and in `[-pi/2, pi/2]`;
+/// `height_m` finite and in `[-10000, 100000]` metres; `local_sidereal_time` finite.
+///
+/// # Usage
+///
+/// Use this to correct geocentric coordinates for observer parallax; use
+/// [`crate::equatorial_to_horizontal`] afterward for azimuth and altitude.
+/// All angles are radians. `right_ascension` and `local_sidereal_time` are finite;
+/// `declination` and geodetic `latitude` are finite in `[-pi/2, pi/2]`.
+/// `distance_km` is finite geocentric kilometres, at least 10000; `height_m` is
+/// finite metres above the ellipsoid in `[-10000, 100000]`.
+/// Use local sidereal time, including east-positive longitude, rather than
+/// Greenwich sidereal time. Do not mix the height and distance units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first argument that fails, in the order of
+/// the arguments: `"right_ascension"`, `"declination"`, `"distance_km"`, `"latitude"`,
+/// `"height_m"`, `"local_sidereal_time"`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::topocentric_equatorial;
+/// // Equatorial zenith (hour angle 0, declination 0, height 0): unchanged to 1e-15 rad.
+/// let q = topocentric_equatorial(1.0, 0.0, 1_000_000.0, 0.0, 0.0, 1.0).unwrap();
+/// assert!(q.declination.abs() < 1e-15);
+/// assert!((q.right_ascension - 1.0).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`geocentric_observer`] exposes the observer vector;
+/// [`crate::moon_position`] supplies geocentric lunar coordinates and distance;
+/// [`crate::equatorial_to_horizontal`] gives azimuth and altitude after correction.
+pub fn topocentric_equatorial(
+    right_ascension: f64,
+    declination: f64,
+    distance_km: f64,
+    latitude: f64,
+    height_m: f64,
+    local_sidereal_time: f64,
+) -> Result<Equatorial, Error> {
+    check_finite("right_ascension", right_ascension)?;
+    check_latitude("declination", declination)?;
+    check_distance(distance_km)?;
+    check_latitude("latitude", latitude)?;
+    check_height(height_m)?;
+    check_finite("local_sidereal_time", local_sidereal_time)?;
+    let observer = observer_position(latitude, height_m);
+    let (sin_dec, cos_dec) = (libm::sin(declination), libm::cos(declination));
+    let hour = local_sidereal_time - right_ascension;
+    let (sin_h, cos_h) = (libm::sin(hour), libm::cos(hour));
+    let scale = EARTH_EQUATORIAL_RADIUS_KM / distance_km;
+    let x = cos_dec * cos_h - observer.rho_cos * scale;
+    let y = cos_dec * sin_h;
+    let z = sin_dec - observer.rho_sin * scale;
+    Ok(Equatorial {
+        right_ascension: wrap_tau(local_sidereal_time - libm::atan2(y, x)),
+        declination: libm::atan2(z, libm::hypot(x, y)),
+    })
+}
