@@ -94,7 +94,7 @@ def test_signatures_errors_and_constants() -> None:
 def test_absent_events_are_none_and_callback_errors_propagate() -> None:
     """Given polar day and failing callbacks, then absent times are None and errors pass."""
     events = sky.sun_rise_set(2451727.5, 64.0, math.pi / 2, 0.0)
-    _expect(events.rise is None and events.set is None, "polar day events")
+    _expect(events.rise is events.set is None, "polar day events")
 
     def failing(_jd: float) -> sky.BodyState:
         raise LookupError
