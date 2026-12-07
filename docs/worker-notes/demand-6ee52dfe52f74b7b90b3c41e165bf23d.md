@@ -6,3 +6,4 @@ Ignore patterns fixed (snapshot committed them); ruff passes from repo root and 
 - 2026-12-07T22:57:31Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-6ee52dfe52f74b7b90b3c41e165bf23d.md, python/pyo3/tests/test_pyo3_parity.py, python/ruff.toml.
 - 2026-12-07T22:58:32Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-6ee52dfe52f74b7b90b3c41e165bf23d.md, python/pyo3/tests/test_pyo3_parity.py, python/ruff.toml.
 - 2026-12-07T22:59:32Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-6ee52dfe52f74b7b90b3c41e165bf23d.md, python/pyo3/tests/test_pyo3_parity.py, python/ruff.toml.
+Gate exit 0, GATE GREEN; wheel step ran; parity tests pass. Done.
