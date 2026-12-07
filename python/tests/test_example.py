@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_sky as sky
+
+import pyrmsky as sky
 
 ROOT = Path(__file__).resolve().parents[2]
 

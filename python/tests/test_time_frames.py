@@ -7,7 +7,8 @@ import struct
 from dataclasses import astuple
 
 import pytest
-import ricemath_sky as sky
+
+import pyrmsky as sky
 
 # Hex patterns captured from one direct Rust core run, not Python or ctypes.
 _BITS = """

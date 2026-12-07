@@ -55,16 +55,21 @@ error_kind code:i = i;error_kind_name code:i = s;version = s
 
 
 def load() -> ct.CDLL:
-    """Load the explicit environment path, otherwise the repository library."""
+    """Load RICEMATH_SKY_LIB, otherwise the wheel's _lib/, otherwise the repository library."""
     filename = "libricemath_sky_capi" + (".dylib" if sys.platform == "darwin" else ".so")
     if sys.platform == "win32":
         filename = "ricemath_sky_capi.dll"
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
-    chosen = os.environ.get("RICEMATH_SKY_LIB", str(default))
+    explicit = os.environ.get("RICEMATH_SKY_LIB")
+    chosen = explicit or str(bundled if bundled.is_file() else default)
     try:
         library = ct.CDLL(chosen)
     except OSError as error:
-        message = f"Cannot load RICEMATH_SKY_LIB={chosen!r}; repository library: {default}"
+        message = (
+            f"Cannot load RICEMATH_SKY_LIB={explicit!r}; wheel library: {bundled}; "
+            f"repository library: {default}"
+        )
         raise LibraryNotFoundError(message) from error
     for line in FUNCTIONS.split(";"):
         name, *parameters, marker, output = line.split()
