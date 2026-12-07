@@ -13,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 CRATE = ROOT / "python" / "pyo3"
 CLASS_NAMES = ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError")
+EXACT_VERSION_DOTS = 2
 FIELDS = ("code", "kind", "kind_name", "position", "field", "reason")
 
 
@@ -57,7 +58,7 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
     _check(crate["lib"]["crate-type"] == ["cdylib"], 'crate["lib"]["crate-type"] == ["cdylib"]')
     pyo3 = crate["dependencies"]["pyo3"]
     _check(pyo3["version"].startswith("="), 'pyo3["version"].startswith("=")')
-    _check(pyo3["version"].count(".") == 2, 'pyo3["version"].count(".") == 2')
+    _check(pyo3["version"].count(".") == EXACT_VERSION_DOTS, "pyo3 version has three parts")
     _check(
         set(pyo3["features"]) == {"abi3-py311", "extension-module"},
         'set(pyo3["features"]) == {"abi3-py311", "extension-module"}',
