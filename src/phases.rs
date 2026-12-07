@@ -513,7 +513,7 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
             reason: "no axis minimum bracketed near new Moon",
         });
     }
-    while b - a > 1.0 / 1_073_741_824.0 {
+    while b - a >= 1.0 / 1_073_741_824.0 {
         let mid = a.midpoint(b);
         if difference(mid)? < 0.0 {
             a = mid;
