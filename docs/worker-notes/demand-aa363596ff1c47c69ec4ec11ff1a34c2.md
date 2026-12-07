@@ -5,3 +5,5 @@ refurb FURB102/FURB123, bloat budget 686 > 400 lines) by cutting the file and re
 Then run tools/gate.sh to confirm GATE GREEN (C lint, Go lint, rust gate test from earlier reviews).
 
 - start: read the python test and test_replay.py helpers.
+- bloat 686 = sum of the 4 recheck test files; cut to 398 lines: cgo reuses evaluate/distance, Go reuses num/diff/must, C merged to 4 functions, Python dropped pytest (I001), fixed None operand, FURB102/123.
+- direct `go test` needs approval; running tools/gate.sh in background to verify.
