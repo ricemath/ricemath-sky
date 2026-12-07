@@ -15,3 +15,4 @@ retry SKIPPED statements, update report grade line and followups, run gate.
 - 2026-12-07T05:59:34Z launcher: no commit for 60 s; 604 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-fbf9b4f14bee4be287049f8f151d96eb.md.
 - 2026-12-07T06:00:35Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-fbf9b4f14bee4be287049f8f151d96eb.md.
 - 2026-12-07T06:01:35Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-fbf9b4f14bee4be287049f8f151d96eb.md.
+- final: gate rerun exit 0, GATE GREEN. Grade B; F2 and F3 open; 4 R3 follow-ups. Done.
