@@ -566,9 +566,24 @@ fn complete_documentation_audit() {
     assert_ne!(spec_names().len(), 0);
 }
 
+/// Resolve a MANIFEST path: absolute as is, else under the crate root; a listed fixture that is
+/// not there (a `--out DIR` run copied into `tests/fixtures/`) is the file of the same name in
+/// the MANIFEST folder.
+fn manifest_target(path: &str) -> std::path::PathBuf {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let listed = root.join(path);
+    if listed.is_file() {
+        return listed;
+    }
+    let beside = std::path::Path::new(path)
+        .file_name()
+        .map(|n| root.join("tests/fixtures").join(n));
+    beside.filter(|b| b.is_file()).unwrap_or(listed)
+}
+
 fn sha256_of(path: &str) -> Option<String> {
     let out = std::process::Command::new("sha256sum")
-        .arg(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
+        .arg(manifest_target(path))
         .output()
         .ok()?;
     String::from_utf8(out.stdout)
@@ -576,6 +591,40 @@ fn sha256_of(path: &str) -> Option<String> {
         .split_whitespace()
         .next()
         .map(str::to_string)
+}
+
+#[test]
+fn manifest_out_dir_fixture_resolves_beside_manifest() {
+    // Given a MANIFEST row written by a `--density 10 --out DIR` run (relative or absolute DIR),
+    // when its fixture is hashed, then the copy in tests/fixtures/ is found and hashed.
+    let own = sha256_of("tests/fixtures/values.tsv");
+    for listed in [
+        "target/dense-fixtures/values.tsv",
+        "/nonexistent/dense-fixtures/values.tsv",
+    ] {
+        assert!(
+            manifest_target(listed).ends_with("tests/fixtures/values.tsv"),
+            "{listed}"
+        );
+        assert_eq!(sha256_of(listed), own, "{listed}");
+    }
+    assert!(manifest_target("tools/oracle/formulas.py").is_file());
+}
+
+#[test]
+fn generator_manifest_lists_fixture_by_tests_fixtures_name() {
+    // Given a `--density 10 --out DIR` run of the generator, when it writes MANIFEST, then the
+    // fixture row names tests/fixtures/values.tsv and not the DIR path, so a copy is hashed.
+    let source = root_file("tools/oracle/gen_fixtures.py");
+    let row: Vec<&str> = source
+        .lines()
+        .filter(|l| l.trim_start().starts_with("fixture_name ="))
+        .collect();
+    assert_eq!(
+        row,
+        vec!["    fixture_name = \"tests/fixtures/values.tsv\""],
+        "MANIFEST fixture name"
+    );
 }
 
 #[test]
