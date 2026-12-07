@@ -1,6 +1,0 @@
-SKY-OWNER-FIX-CRATES-IO-PACKAGE-AND-RELEASE-WORKFLOW: leave repository tests out of the package
-
-Owner answer: add "!/tests/<file>.rs" entries for the tests that read repository files; name
-each in the release checklist.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
