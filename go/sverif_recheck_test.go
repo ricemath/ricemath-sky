@@ -105,8 +105,8 @@ func svRun(name, variant string, a []float64) (float64, bool) {
 		panic(name + ": " + err.Interface().(error).Error())
 	}
 	field := variant[strings.LastIndex(variant, "/")+1:]
-	if len(out) == 3 { // two results: (month, day) or (penumbra, umbra)
-		order := map[string]int{"month": 0, "day": 1, "penumbra": 0, "umbra": 1}
+	if len(out) == 3 { // two results: (month, day) or (umbra, penumbra)
+		order := map[string]int{"month": 0, "day": 1, "umbra": 0, "penumbra": 1}
 		return svNumber(out[order[field]], field, 0)
 	}
 	return svNumber(out[0], field, 0)
@@ -152,8 +152,8 @@ func TestSverifFreshOracleFieldsPureGo(t *testing.T) {
 		covered[c[0]] = true
 		rows++
 	}
-	if len(covered) != 49 || rows < 300 {
-		t.Errorf("covered %d operations and %d rows; the oracle lists 49 plus the extreme witness", len(covered), rows)
+	if len(covered) != 50 || rows < 300 {
+		t.Errorf("covered %d operations and %d rows; the oracle lists 50 operations", len(covered), rows)
 	}
 	if time.Since(start) > 5*time.Second {
 		t.Errorf("took %v", time.Since(start))
