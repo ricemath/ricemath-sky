@@ -20,7 +20,8 @@ static void docs_example(HMODULE xll, const char *name, const double *args,
 }
 static int docs_read_line(FILE *file, char *line, size_t capacity) {
   if (fgets(line, (int)capacity, file) == NULL) { return 0; }
-  line[strcspn(line, "\r\n")] = '\0';
+  const size_t end = strcspn(line, "\r\n");
+  if (end < capacity) { line[end] = '\0'; }
   return 1;
 }
 static void docs_compare(FILE *file, char example[DOC_EXAMPLES][DOC_LINE_MAX]) {
