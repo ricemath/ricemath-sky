@@ -68,7 +68,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
         check=True,
         text=True,
         timeout=50,
-    ).stdout.split(maxsplit=2)
+    ).stdout.strip().split(maxsplit=2)
     _check(out == ["ctypes", "False", "[]"], 'out == ["ctypes", "False", "[]"]')
 
 
