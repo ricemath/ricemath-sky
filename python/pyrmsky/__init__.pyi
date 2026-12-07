@@ -7,6 +7,7 @@ from enum import IntEnum
 from . import _events
 
 __version__: str
+BACKEND: str
 
 class SkyError(Exception):
     code: int
