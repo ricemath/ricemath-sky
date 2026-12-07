@@ -165,6 +165,75 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "SVERIF F2: fresh independent oracle and output preservation through C"
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { performance } from 'node:perf_hooks';
+const started = performance.now();
+const header = readFileSync('capi/include/ricemath_sky.h', 'utf8');
+const seen = new Set();
+const probes = ['#include "ricemath_sky.h"', '#include <assert.h>', '#include <math.h>', '#include <string.h>',
+  'static int32_t body(void *ctx, double tt, rm_sky_body_state *out) { assert(isfinite(tt)); *out = *(rm_sky_body_state *)ctx; return 0; }',
+  'int main(void) {'];
+let count = 0;
+for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8').split('\n')) {
+  if (!line || line.startsWith('#') || line.startsWith('function\t')) continue;
+  const c = line.split('\t');
+  const [name, variant] = c;
+  if (name === 'phase_angle_extreme') continue;
+  const args = c.slice(2, 9).filter(x => x !== '-');
+  if (name === 'twilight') args.push(String(['civil', 'nautical', 'astronomical'].indexOf(variant.split('/')[0])));
+  const signature = header.match(new RegExp(`int32_t rm_sky_${name}\\(([^;]+)\\);`));
+  assert.ok(signature, name);
+  const parameters = signature[1].split(',').map(x => x.trim());
+  const inputs = [], outputs = [], floatInputs = [];
+  let declarations = 'rm_sky_error_detail detail; memset(&detail, 1, sizeof detail);';
+  for (const parameter of parameters) {
+    const [type, field] = parameter.replace('*', ' *').split(/\s+/);
+    if (field === '*detail') continue;
+    if (field === 'body') {
+      declarations += `rm_sky_body_state state = {${args.slice(4).join(',')}};`;
+      inputs.push('body');
+    } else if (field === '*ctx') {
+      inputs.push('&state');
+    } else if (field.startsWith('*')) {
+      const local = field.slice(1);
+      declarations += `${type} ${local}; memset(&${local}, 0x5a, sizeof ${local});`;
+      outputs.push({type, local});
+    } else {
+      if (type === 'double') floatInputs.push({index: inputs.length, field});
+      const literal = args[inputs.length];
+      assert.ok(literal !== undefined, `${name}: ${field}`);
+      inputs.push(`(${type})(${literal})`);
+    }
+  }
+  const call = values => `rm_sky_${name}(${[...values, ...outputs.map(x => `&${x.local}`), '&detail'].join(',')})`;
+  const field = variant.split('/').at(-1);
+  const value = outputs.length === 1 ? (outputs[0].type.startsWith('rm_sky_') ? `out.${field}` : 'out') : field;
+  probes.push(`{ ${declarations} assert(${call(inputs)} == 0); assert(detail.code == 0 && detail.field[0] == 0 && detail.reason[0] == 0); double got = (double)(${value}); double delta = got - (${c[10]}); assert(isfinite(got)); assert(${c[13] === 'tau' ? 'fabs(atan2(sin(delta),cos(delta)))' : 'fabs(delta)'} <= (${c[12]})); }`);
+  count++;
+  if (!seen.has(name)) {
+    for (const {index, field} of floatInputs) {
+      const invalid = [...inputs]; invalid[index] = 'NAN';
+      const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
+      const unchanged = outputs.map(x => `assert(memcmp(&saved_${x.local}, &${x.local}, sizeof ${x.local}) == 0);`).join('');
+      probes.push(`{ ${declarations} ${snapshots} int32_t code = ${call(invalid)}; assert(rm_sky_error_kind(code) == 1); assert(code == ${256*(index+1)+1}); assert(detail.code == code); assert(strcmp(detail.field,"${field}") == 0); assert(detail.reason[0] != 0); ${unchanged} }`);
+    }
+  }
+  seen.add(name);
+}
+assert.equal(seen.size, 50);
+probes.push('return 0; }');
+writeFileSync('target/capi/sverif-fresh.c', probes.join('\n'));
+execFileSync('cc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', 'capi/include', 'target/capi/sverif-fresh.c', 'target/release/libricemath_sky_capi.a', '-ldl', '-lpthread', '-lm', '-o', 'target/capi/sverif-fresh'], {stdio: 'inherit', timeout: 5000});
+execFileSync('target/capi/sverif-fresh', [], {stdio: 'inherit', timeout: 5000});
+const elapsed = performance.now() - started;
+assert.ok(elapsed < 5000, `fresh C verification took ${elapsed} ms`);
+console.log(`SVERIF fresh C: ${seen.size} operations, ${count} fields plus per-input sentinel/error checks, ${elapsed.toFixed(1)} ms`);
+JS
+
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-sky-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_sky_capi.a
