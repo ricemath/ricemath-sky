@@ -1,0 +1,7 @@
+# Worker notes: demand-8bd2654cc3cc4bd6abed7b65e1946629 (SKY-PYTHON-WHEEL-PYRMSKY fix)
+
+Plan: the reported "failure" line is the normal summary of wasm/tests/f64-fixtures.mjs (counts of expected
+error rows), so the fact parser may have picked it from a gate that failed elsewhere. Run tools/gate.sh,
+find the real failing step, fix it inside the task scope (python packaging rename ricemath_sky -> pyrmsky).
+
+- run gate.sh to find the real failure.
