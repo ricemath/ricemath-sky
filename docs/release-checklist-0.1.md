@@ -116,7 +116,7 @@ The owner decides whether to retain the approximately 0.6 MB fixture in the publ
 step `crates.io package: file list and size` checks the list and the archive size. Output line on
 this repository:
 
-    crates.io package: 75 files, archive 381876 bytes
+    crates.io package: 67 files, archive 361519 bytes
 
 Extra paths of the `include` list: none (`EXTRA = ()` in the gate step). The tests of the crate's
 functions read only files under `tests/` (`tests/data/`, `tests/fixtures/`, `tests/sverif/generated/`).
@@ -145,6 +145,6 @@ Owner steps for trusted publishing, after the first publish by hand:
    publishes only a version that is not on crates.io.
 
 Proof (step 7), `cargo package --allow-dirty --offline` and `cargo test --offline` in a copy of
-`package/ricemath-sky-0.1.0/` outside the repository: not run in this change (the session could not
-run cargo outside the gate). Expected result with the list above: the tests named in the open point
-fail; the owner answer sets the extra paths, then the proof runs again.
+`package/ricemath-sky-0.1.0/` outside the repository: not run yet (the authoring session could not
+run cargo outside the gate). Last lines: to be filled when the proof runs. The tests left in the
+package read only files under `src/` and `tests/`.
