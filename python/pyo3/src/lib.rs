@@ -254,7 +254,7 @@ const I32_RANGE: (i64, i64) = (-(1 << 31), 1 << 31);
 const U32_RANGE: (i64, i64) = (0, 1 << 32);
 
 // Source module `time`.
-math! { "Calendar date of a Julian day: (year, month, day).", calendar_date, ricemath_sky::time::calendar_date, calendar, (jd) }
+math! { "Calendar date of a Julian day: `(year, month, day)`.", calendar_date, ricemath_sky::time::calendar_date, calendar, (jd) }
 math! { "Delta T for a decimal year, in seconds.", delta_t, ricemath_sky::time::delta_t, scalar, (year) }
 math! { "Julian day TT from Julian day UT1 and delta T (seconds).", tt_from_ut1, ricemath_sky::time::tt_from_ut1, scalar, (jd_ut1, delta_t) }
 math! { "Julian day UT1 from Julian day TT and delta T (seconds).", ut1_from_tt, ricemath_sky::time::ut1_from_tt, scalar, (jd_tt, delta_t) }
@@ -274,9 +274,9 @@ fn julian_day(module: &Bound<'_, PyModule>, year: i64, month: i64, day: f64) -> 
 
 // Source module `frames`.
 math! { "Mean obliquity of the ecliptic at a Julian day TT, in radians.", mean_obliquity, ricemath_sky::frames::mean_obliquity, scalar, (jd_tt) }
-math! { "Nutation at a Julian day TT: (longitude, obliquity) in radians.", nutation, ricemath_sky::frames::nutation, nutation_fields, (jd_tt) }
-math! { "Ecliptic to equatorial coordinates: (right_ascension, declination).", ecliptic_to_equatorial, ricemath_sky::frames::ecliptic_to_equatorial, equatorial, (longitude, latitude, obliquity) }
-math! { "Equatorial to horizontal coordinates: (azimuth, altitude).", equatorial_to_horizontal, ricemath_sky::frames::equatorial_to_horizontal, horizontal, (hour_angle, declination, latitude) }
+math! { "Nutation at a Julian day TT: `(longitude, obliquity)` in radians.", nutation, ricemath_sky::frames::nutation, nutation_fields, (jd_tt) }
+math! { "Ecliptic to equatorial coordinates: `(right_ascension, declination)`.", ecliptic_to_equatorial, ricemath_sky::frames::ecliptic_to_equatorial, equatorial, (longitude, latitude, obliquity) }
+math! { "Equatorial to horizontal coordinates: `(azimuth, altitude)`.", equatorial_to_horizontal, ricemath_sky::frames::equatorial_to_horizontal, horizontal, (hour_angle, declination, latitude) }
 math! { "Greenwich mean sidereal time at a Julian day UT1, in radians.", greenwich_mean_sidereal_time, ricemath_sky::frames::greenwich_mean_sidereal_time, scalar, (jd_ut1) }
 math! { "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, scalar, (jd_ut1, jd_tt) }
 math! { "Angular separation of two equatorial positions, in radians.", angular_separation, ricemath_sky::frames::angular_separation, scalar, (ra1, dec1, ra2, dec2) }
@@ -284,8 +284,8 @@ math! { "Angular separation of two equatorial positions, in radians.", angular_s
 // Source modules `sun`, `moon` and `parallax`.
 math! { "Sun position at a TT Julian day; angles in radians, distance in au.", sun_position, ricemath_sky::sun::sun_position, sun, (jd_tt) }
 math! { "Moon position at a TT Julian day; angles in radians, distance in km.", moon_position, ricemath_sky::moon::moon_position, moon, (jd_tt) }
-math! { "Observer position in equatorial radii: (rho_sin, rho_cos).", geocentric_observer, ricemath_sky::parallax::geocentric_observer, observer, (latitude, height_m) }
-math! { "Topocentric coordinates: (right_ascension, declination) in radians.", topocentric_equatorial, ricemath_sky::parallax::topocentric_equatorial, equatorial, (right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time) }
+math! { "Observer position in equatorial radii: `(rho_sin, rho_cos)`.", geocentric_observer, ricemath_sky::parallax::geocentric_observer, observer, (latitude, height_m) }
+math! { "Topocentric coordinates: `(right_ascension, declination)` in radians.", topocentric_equatorial, ricemath_sky::parallax::topocentric_equatorial, equatorial, (right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time) }
 
 // Source module `refraction`.
 math! { "Refraction in radians from an apparent altitude, pressure (hPa) and temperature (C).", refraction_from_apparent, ricemath_sky::refraction::refraction_from_apparent, scalar, (altitude, pressure_hpa, temperature_c) }
@@ -295,12 +295,12 @@ math! { "Refraction in radians from a true altitude, pressure (hPa) and temperat
 math! { "Phase angle in radians from elongation (radians) and distances (km).", phase_angle, ricemath_sky::illumination::phase_angle, scalar, (elongation, sun_distance_km, moon_distance_km) }
 math! { "Illuminated fraction from a phase angle in radians.", illuminated_fraction, ricemath_sky::illumination::illuminated_fraction, scalar, (phase_angle) }
 math! { "Bright limb position angle from equatorial coordinates, all in radians.", bright_limb_angle, ricemath_sky::illumination::bright_limb_angle, scalar, (sun_right_ascension, sun_declination, moon_right_ascension, moon_declination) }
-math! { "Moon illumination: (elongation, phase_angle, illuminated_fraction).", moon_illumination, ricemath_sky::phases::moon_illumination, illumination, (jd_tt) }
-math! { "Next principal lunar phase after a TT Julian day: (quarter, jd_tt).", next_moon_quarter, ricemath_sky::phases::next_moon_quarter, quarter, (jd_tt) }
+math! { "Moon illumination: `(elongation, phase_angle, illuminated_fraction)`.", moon_illumination, ricemath_sky::phases::moon_illumination, illumination, (jd_tt) }
+math! { "Next principal lunar phase after a TT Julian day: `(quarter, jd_tt)`.", next_moon_quarter, ricemath_sky::phases::next_moon_quarter, quarter, (jd_tt) }
 
 // Source modules `sun_events`, `moon_events` and `riseset`.
-math! { "Solar events in UT1 Julian days: (rise, transit, set), each None when absent.", sun_rise_set, ricemath_sky::sun_events::sun_rise_set, events, (jd_ut1_start, delta_t, latitude, longitude) }
-math! { "Lunar events in UT1 Julian days: (rise, transit, set), each None when absent.", moon_rise_set, ricemath_sky::moon_events::moon_rise_set, events, (jd_ut1_start, delta_t, latitude, longitude) }
+math! { "Solar events in UT1 Julian days: `(rise, transit, set)`, each None when absent.", sun_rise_set, ricemath_sky::sun_events::sun_rise_set, events, (jd_ut1_start, delta_t, latitude, longitude) }
+math! { "Lunar events in UT1 Julian days: `(rise, transit, set)`, each None when absent.", moon_rise_set, ricemath_sky::moon_events::moon_rise_set, events, (jd_ut1_start, delta_t, latitude, longitude) }
 
 /// Twilight events in UT1 Julian days for the kind 0 (civil), 1 (nautical) or 2 (astronomical).
 #[pyfunction(pass_module)]
