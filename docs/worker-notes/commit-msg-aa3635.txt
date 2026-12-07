@@ -1,0 +1,6 @@
+SKY-SVERIF-FIX-R2-2-BINDINGS: cut recheck tests to the line budget, fix Python lint
+
+Reuse evaluate/distance (cgo) and num/diff/must (Go) helpers; drop pytest from the
+Python recheck; merge C checks into four functions. Total 398 lines.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
