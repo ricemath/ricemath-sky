@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 
 from collections.abc import Callable
+from typing import TypeAlias
 
 class SkyError(Exception):
     code: int
@@ -24,7 +25,7 @@ class _BodyState:
     declination: float
     standard_altitude: float
 
-_DayEvents = tuple[float | None, float | None, float | None]
+_DayEvents: TypeAlias = tuple[float | None, float | None, float | None]
 
 # Source module time.
 def calendar_date(jd: float) -> tuple[int, int, float]: ...
@@ -60,7 +61,9 @@ def topocentric_equatorial(
 ) -> tuple[float, float]: ...
 
 # Source module refraction.
-def refraction_from_apparent(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...
+def refraction_from_apparent(
+    altitude: float, pressure_hpa: float, temperature_c: float
+) -> float: ...
 def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...
 
 # Source modules illumination and phases.
