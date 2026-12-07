@@ -231,7 +231,7 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
 assert.equal(seen.size, 50);
 const preamble = probes.slice(0, 5).join('\n');
 const bodies = probes.slice(6);
-const parts = 16;
+const parts = 4;
 const per = Math.ceil(bodies.length / parts);
 const objects = [];
 const compiles = [];
