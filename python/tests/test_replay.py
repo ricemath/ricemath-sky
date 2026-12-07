@@ -159,14 +159,31 @@ def compare_results(actual: list[float], expected: str) -> str | None:
     return None
 
 
-def replay_row(row: ReplayRow) -> str | None:
-    """Return a diagnostic on a mismatch; keep all call state local for thread replay."""
+BACKENDS = ("ctypes", "pyo3")
+
+
+def error_classes() -> tuple[type[Exception], ...]:
+    """Return the SkyError classes of both layers (the pyo3 one only when it is importable)."""
+    native = sky._load_pyo3()
+    classes: list[type[Exception]] = [sky.SkyError, sky._errors.SkyError]
+    if native is not None:
+        classes.append(native.SkyError)
+    return tuple(classes)
+
+
+def replay_row(row: ReplayRow, backend: str | None = None) -> str | None:
+    """Return a diagnostic on a mismatch; keep all call state local for thread replay.
+
+    With no backend the public function runs; with "ctypes" or "pyo3" that layer's function runs.
+    """
     if row.name not in FUNCTIONS:
         return "unknown function"
     function, decode, encode = FUNCTIONS[row.name]
+    if backend is not None:
+        function = sky._backend_function(backend, row.name)
     try:
         result = function(*decode(from_bits(row.arguments)))
-    except sky.SkyError as error:
+    except error_classes() as error:
         if error.code != row.code:
             return f"error code {error.code} != {row.code}"
         field = error.field or "-"
@@ -176,13 +193,22 @@ def replay_row(row: ReplayRow) -> str | None:
     return compare_results(encode(result), row.results)
 
 
-def test_fixture_rows_replay() -> None:
-    """Given native R lines, replay all calls with equal codes, bits and error fields."""
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_fixture_rows_replay(backend: str) -> None:
+    """Given native R lines, replay all calls through one layer with equal codes, bits and fields.
+
+    The fixture results are f64 bit patterns. Neither layer has an f32 form (python/pyo3 parity test
+    test_f64_and_f32_forms_exist), so the f32 replay is the same f64 call path, checked bit for bit.
+    """
+    if backend == "pyo3" and sky._load_pyo3() is None:
+        if os.environ.get("PYRMSKY_EXPECT_BACKEND") == "pyo3":
+            pytest.fail("PYRMSKY_EXPECT_BACKEND=pyo3 but pyrmsky._native_pyo3 cannot be imported")
+        pytest.skip("pyrmsky._native_pyo3 is not built here; the gate wheel step runs this case")
     rows, _ = load_rows()
     differences = []
     for row in rows:
         try:
-            difference = replay_row(row)
+            difference = replay_row(row, backend)
         except (TypeError, ValueError, OverflowError) as error:
             difference = f"{type(error).__name__}: {error}"
         if difference is not None:

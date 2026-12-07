@@ -4,10 +4,17 @@ extend = "../tools/lint/ruff.toml"
 known-first-party = ["pyrmsky"]
 
 [lint.per-file-ignores]
-"python/pyrmsky/_positions.py" = ["PLR0913", "PLR0917"]
-"python/pyrmsky/__init__.pyi" = ["PLR0913", "PLR0917"]
+"**/pyrmsky/_positions.py" = ["PLR0913", "PLR0917"]
+"**/pyrmsky/__init__.pyi" = ["PLR0913", "PLR0917"]
 # setup.py is the build script, not a package module.
-"python/setup.py" = ["INP001"]
+"**/setup.py" = ["INP001"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.
-"python/pyo3/tests/test_pyo3_package.py" = ["INP001"]
-"python/pyo3/tests/test_pyo3_parity.py" = ["INP001"]
+"**/pyo3/tests/test_pyo3_package.py" = ["INP001"]
+# The parity test reaches the ctypes layer through the private backend chooser (SLF001).
+"**/pyo3/tests/test_pyo3_parity.py" = ["INP001", "SLF001"]
+# The layer tests reach the private layer chooser and the ctypes layer on purpose.
+"**/tests/test_replay.py" = ["SLF001"]
+# The wheel test also runs this interpreter with a fixed script (S603).
+"**/tests/test_pyo3_wheel.py" = ["SLF001", "S603"]
+# _public and _ctypes_public return a class or a function.
+"**/pyrmsky/__init__.py" = ["ANN401"]

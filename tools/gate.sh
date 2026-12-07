@@ -428,13 +428,17 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  mkdir -p target/wheels target/wheel-run
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsky-0.1.0-py3-none-*.whl' | sort)
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmsky-0.1.0-py3-none-*.whl, found: $wheels"
-  case $wheels in *-any.whl) fail "wheel is not platform specific: $wheels" ;; esac
+step "Python: wheel build (maturin, pyo3 + ctypes layers), install and replay"
+if command -v maturin >/dev/null 2>&1; then
+  mkdir -p target/wheels target/wheel-run python/pyrmsky/_lib
+  find target/wheels -maxdepth 1 -name '*.whl' -delete
+  # The ctypes layer of the wheel carries the C library (python/.gitignore keeps it out of git).
+  cp target/release/libricemath_sky_capi.so python/pyrmsky/_lib/
+  CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
+    --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsky-0.1.0-cp311-abi3-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmsky-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmsky/_native_pyo3\.abi3\.so' || fail "wheel has no pyrmsky/_native_pyo3.abi3.so: $wheels"
   python3 -m zipfile -l "$wheels" | grep -q 'pyrmsky/_lib/.*ricemath_sky_capi' || fail "wheel has no pyrmsky/_lib/ C library: $wheels"
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
@@ -446,10 +450,12 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
       "$venv"/*) ;;
       *) fail "pyrmsky was not imported from the wheel virtual environment" ;;
     esac
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+    [ "$(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmsky._native_pyo3"
+    PYRMSKY_WHEEL="$OLDPWD/$wheels" PYRMSKY_EXPECT_BACKEND=pyo3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  echo "SKIPPED: maturin is not installed"
 fi
 step "Python: pyo3 crate python/pyo3 (fmt, clippy, build, import and pytest)"
 PYO3_MANIFEST=python/pyo3/Cargo.toml

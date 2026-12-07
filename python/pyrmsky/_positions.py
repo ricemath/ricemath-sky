@@ -31,7 +31,14 @@ for _output, _class in (
         namespace={"__module__": __name__},
     )
     globals()[_class] = _RESULTS[_output]
-_RESULTS["moon_quarter"] = lambda quarter, jd_tt: MoonQuarter(Quarter(quarter), jd_tt)
+
+
+def _moon_quarter(quarter: int, jd_tt: float) -> MoonQuarter:
+    """Convert the native quarter number and time to a MoonQuarter."""
+    return MoonQuarter(Quarter(quarter), jd_tt)
+
+
+_RESULTS["moon_quarter"] = _moon_quarter
 for _line in FUNCTIONS.split(";")[11:22]:
     _name, *_inputs, _, _output = _line.split()
     globals()[_name] = _bind(_name, tuple((n, "d") for n in _inputs), _output)
