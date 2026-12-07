@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h> // IWYU pragma: keep (initializes Windows header prerequisites)
+#include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #define DOC_LINE_MAX 1024U
