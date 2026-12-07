@@ -326,21 +326,21 @@ fn independent_refraction_and_illumination_properties() {
     }
 }
 
-// Discovery probe: replaced with a fixed public-call witness after execution.
+// Given a valid start at the model end, When a search needs later samples,
+// Then it reports the sampled date error rather than a synthetic iteration error.
 #[test]
-fn search_failure_witness() {
-    for i in -100..100 {
-        let jd=J2000+f64::from(i)*3500.0;
-        for (name, result) in [
-            ("lunar",phases::next_lunar_eclipse(jd).map(|_| ())),
-            ("solar",phases::next_solar_eclipse(jd).map(|_| ()))
-        ] {
-            if let Err(Error::NoConvergence {reason})=result {
-                panic!("witness {name} {jd}: {reason}");
-            }
-        }
+fn search_sample_range_errors() {
+    let end=J2000+JD_SPAN;
+    for result in [next_moon_quarter(end).map(|_| ()),
+        phases::next_moon_apsis(end).map(|_| ()),
+        phases::next_moon_node(end).map(|_| ()),
+        phases::next_lunar_eclipse(end).map(|_| ()),
+        phases::next_solar_eclipse(end).map(|_| ()),
+        sun_events::next_solar_longitude(end,0.731).map(|_| ())] {
+        assert_eq!(result,Err(Error::InvalidInput {name:"jd_tt",reason:"must be finite and within 365250 days of J2000.0"}));
     }
 }
+
 }
 
 adapter! {
@@ -409,5 +409,103 @@ fn analytic_event_boundaries_and_transit_wrap() {
         Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap(),declination:0.0,standard_altitude:FRAC_PI_2-g})
     }).unwrap();
     assert_eq!((event.rise,event.set),(None,None));
+}
+}
+
+adapter! {
+// Given fresh observer latitudes, When height is zero and distance grows,
+// Then the ellipsoid equation holds and topocentric directions approach geocentric.
+#[test]
+fn independent_parallax_properties() {
+    let b=1.0-constants::EARTH_FLATTENING;
+    for latitude in [-1.57_f64,-0.91,0.0,0.37,1.57] {
+        let q=geocentric_observer(latitude,0.0).unwrap();
+        assert!((q.rho_cos*q.rho_cos+(q.rho_sin/b).powi(2)-1.0).abs()<1e-14);
+        let near=topocentric_equatorial(0.73,0.21,384_000.0,latitude,0.0,1.93).unwrap();
+        let far=topocentric_equatorial(0.73,0.21,1e20,latitude,0.0,1.93).unwrap();
+        same_direction((far.right_ascension,far.declination),(0.73,0.21),1e-14);
+        assert!(angular_separation(near.right_ascension,near.declination,0.73,0.21).unwrap()>1e-5);
+    }
+    for edge in [-10_000.0_f64,100_000.0] {
+        for h in [edge.next_down(),edge,edge.next_up()] {
+            assert_eq!(geocentric_observer(0.37,h).is_ok(),(-10_000.0..=100_000.0).contains(&h));
+        }
+    }
+    for d in [10_000.0_f64.next_down(),10_000.0,10_000.0_f64.next_up(),f64::MAX] {
+        assert_eq!(topocentric_equatorial(0.73,0.21,d,0.37,0.0,1.93).is_ok(),d>=10_000.0);
+    }
+}
+
+// Given a zero-declination fixed object at the equator, When two days are
+// searched, Then visibility and event spacing match the independent sidereal rate.
+#[test]
+fn fixed_object_visibility_and_day_spacing() {
+    let body=|_| Ok(BodyState {right_ascension:0.731,declination:0.0,standard_altitude:0.0});
+    let first=rise_transit_set(J2000,0.0,0.0,0.0,body).unwrap();
+    let next=rise_transit_set(J2000+1.0,0.0,0.0,0.0,body).unwrap();
+    let sidereal_day=360.0/360.985_647_366_29;
+    let visible=(first.set.unwrap()-first.rise.unwrap()).rem_euclid(sidereal_day);
+    assert!((visible-sidereal_day/2.0).abs()<1e-7);
+    for (a,b) in [(first.rise,next.rise),(first.transit,next.transit),(first.set,next.set)] {
+        assert!((b.unwrap()-a.unwrap()-sidereal_day).abs()<1e-7);
+    }
+    for dec in [-1.4,1.4] {
+        let q=rise_transit_set(J2000,0.0,1.3,0.0,|_| Ok(BodyState {declination:dec,..body(0.0).unwrap()})).unwrap();
+        assert_eq!((q.rise,q.set),(None,None));
+    }
+}
+
+// Given an equatorial solar day, When all twilight thresholds are searched,
+// Then dawn/rise/transit/set/dusk form one contained chronological sequence.
+#[test]
+fn solar_day_order_and_polar_absence() {
+    let start=J2000-0.5;
+    let sun=sun_rise_set(start,64.0,0.0,0.0).unwrap();
+    let civil=twilight(start,64.0,0.0,0.0,Twilight::Civil).unwrap();
+    let nautical=twilight(start,64.0,0.0,0.0,Twilight::Nautical).unwrap();
+    let astro=twilight(start,64.0,0.0,0.0,Twilight::Astronomical).unwrap();
+    let sequence=[astro.rise,nautical.rise,civil.rise,sun.rise,sun.transit,sun.set,civil.set,nautical.set,astro.set];
+    let mut previous=start;
+    for event in sequence {
+        let t=event.unwrap();
+        assert!(t>previous && t<start+1.0);
+        previous=t;
+    }
+    for latitude in [-core::f64::consts::FRAC_PI_2,core::f64::consts::FRAC_PI_2] {
+        let q=sun_rise_set(start,64.0,latitude,0.0).unwrap();
+        assert_eq!((q.rise,q.set),(None,None));
+    }
+}
+
+// Given fresh consecutive lunar events, When the cursor advances past a root,
+// Then quarter labels, apsis/node directions and their spacing alternate.
+#[test]
+fn lunar_event_sequence_properties() {
+    let mut cursor=J2000+198.123;
+    let mut prior=None;
+    for _ in 0..9 {
+        let q=next_moon_quarter(cursor).unwrap();
+        assert!(q.jd_tt>cursor && q.jd_tt-cursor<10.0);
+        let label=q.quarter as u32;
+        if let Some(previous)=prior {assert_eq!(label,(previous+1)%4);}
+        let fraction=moon_illumination(q.jd_tt).unwrap().illuminated_fraction;
+        if label==0 {assert!(fraction<0.005);}
+        if label==2 {assert!(fraction>0.995);}
+        cursor=q.jd_tt+1e-7;
+        prior=Some(label);
+    }
+    let mut apsis=phases::next_moon_apsis(J2000+198.123).unwrap();
+    let mut node=phases::next_moon_node(J2000+198.123).unwrap();
+    for _ in 0..5 {
+        let next=phases::next_moon_apsis(apsis.jd_tt+1e-7).unwrap();
+        assert_ne!(apsis.perigee,next.perigee);
+        assert!((9.0..=18.0).contains(&(next.jd_tt-apsis.jd_tt)));
+        assert_eq!(apsis.distance<next.distance,apsis.perigee);
+        apsis=next;
+        let next=phases::next_moon_node(node.jd_tt+1e-7).unwrap();
+        assert_ne!(node.ascending,next.ascending);
+        assert!((10.0..=17.0).contains(&(next.jd_tt-node.jd_tt)));
+        node=next;
+    }
 }
 }
