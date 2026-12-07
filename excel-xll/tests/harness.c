@@ -144,6 +144,7 @@ static const Row rows[] = {
 };
 #define ROW_COUNT (sizeof rows / sizeof rows[0])
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
 static void check_registration(void) {
   for (size_t i = 0; i < ROW_COUNT; i++) {
     int seen = 0;
@@ -231,6 +232,7 @@ int main(int argc, char **argv) {
     memcpy((void *)&open_function, (const void *)&open_entry, sizeof open_function);
     check(open_function() == 1, "xlAutoOpen returns 1", "");
     check_registration();
+    check_docs(xll);
     check_coverage();
     check_integer_inputs(xll);
     replay(xll, argc > 2 ? argv[2] : NULL);
