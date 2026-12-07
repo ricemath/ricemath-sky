@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001
 """Fresh route-O replay and boundary inventory through the ctypes binding (SVERIF F2)."""
 
 import inspect
@@ -8,6 +7,7 @@ import time
 from pathlib import Path
 
 import pytest
+
 import ricemath_sky as sky
 
 _POINTS = (
