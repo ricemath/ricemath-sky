@@ -144,7 +144,13 @@ static const Row rows[] = {
 };
 #define ROW_COUNT (sizeof rows / sizeof rows[0])
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
+int docs_check(HMODULE xll, const char *const *ids, size_t id_count); /* docs.c, a separate translation unit */
+static void check_docs(HMODULE xll) {
+  const char *ids[MAX_CALLS];
+  for (size_t i = 0; i < registered_count; i++) { ids[i] = registered[i].text[2]; }
+  const int failed = docs_check(xll, ids, registered_count);
+  check(failed == 0, "documentation check failures:", failed == 0 ? "none" : "see lines above");
+}
 static void check_registration(void) {
   for (size_t i = 0; i < ROW_COUNT; i++) {
     int seen = 0;

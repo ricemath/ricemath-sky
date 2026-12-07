@@ -92,10 +92,10 @@ int docs_check(HMODULE xll, const char *const *ids, size_t id_count) {
   const double phase[DOC_MAX_ARGS] = {1.0, 0.0, 0.0};
   const double date[DOC_MAX_ARGS] = {2024.0, 6.0, 21.0};
   const double bad_date[DOC_MAX_ARGS] = {2024.0, 13.0, 1.0};
-  docs_example(xll, "xll_mean_obliquity", epoch, "SKY.MEAN_OBLIQUITY(2451545)", &example[0]);
-  docs_example(xll, "xll_illuminated_fraction", phase, "SKY.ILLUMINATED_FRACTION(1)", &example[1]);
-  docs_example(xll, "xll_julian_day", date, "SKY.JULIAN_DAY(2024,6,21)", &example[2]);
-  docs_example(xll, "xll_julian_day", bad_date, "SKY.JULIAN_DAY(2024,13,1)", &example[3]);
+  docs_example(xll, "xll_mean_obliquity", epoch, 1U, "SKY.MEAN_OBLIQUITY(2451545)", &example[0]);
+  docs_example(xll, "xll_illuminated_fraction", phase, 1U, "SKY.ILLUMINATED_FRACTION(1)", &example[1]);
+  docs_example(xll, "xll_julian_day", date, 3U, "SKY.JULIAN_DAY(2024,6,21)", &example[2]);
+  docs_example(xll, "xll_julian_day", bad_date, 3U, "SKY.JULIAN_DAY(2024,13,1)", &example[3]);
   FILE *file = fopen("docs/excel-xll.md", "r");
   if (file == NULL) { doc_fail("documentation opens", "docs/excel-xll.md"); return doc_failures; }
   int documented[DOC_IDS_MAX] = {0};
