@@ -74,10 +74,19 @@ pub fn phase_angle(
     check_distance("moon_distance_km", moon_distance_km)?;
     let s = libm::sin(elongation);
     let c = libm::cos(elongation);
-    Ok(libm::atan2(
-        sun_distance_km * s,
-        moon_distance_km - sun_distance_km * c,
-    ))
+    // atan2 is scale invariant: divide both distances by the larger one so no product overflows.
+    let scale = if sun_distance_km > moon_distance_km {
+        sun_distance_km
+    } else {
+        moon_distance_km
+    };
+    // Ordinary distances keep the unscaled arithmetic bit for bit.
+    let (sun, moon) = if scale > 1.0e100 || scale < 1.0e-100 {
+        (sun_distance_km / scale, moon_distance_km / scale)
+    } else {
+        (sun_distance_km, moon_distance_km)
+    };
+    Ok(libm::atan2(sun * s, moon - sun * c))
 }
 
 /// The illuminated fraction of the disc, from 0 at a new Moon to 1 at a full Moon:
