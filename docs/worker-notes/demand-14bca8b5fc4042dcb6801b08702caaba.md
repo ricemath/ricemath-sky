@@ -17,3 +17,4 @@
 - 2026-12-07T20:45:38Z launcher: no commit for 60 s; 734 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
 - 2026-12-07T20:46:40Z launcher: no commit for 61 s; 796 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
 - pyfunctions needed pass_module (module arg was seen as positional); pyo3 tests 5 passed. Rerunning full gate.
+- 2026-12-07T20:48:43Z launcher: no commit for 60 s; 919 s elapsed. Files changed so far: docs/worker-notes/demand-14bca8b5fc4042dcb6801b08702caaba.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/pyo3/tests/test_pyo3_package.py, python/ruff.toml.
