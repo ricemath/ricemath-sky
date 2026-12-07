@@ -38,10 +38,14 @@ def julian_day(year: int, month: int, day: float) -> float: ...
 def mean_obliquity(jd_tt: float) -> float: ...
 def nutation(jd_tt: float) -> tuple[float, float]: ...
 def ecliptic_to_equatorial(
-    longitude: float, latitude: float, obliquity: float
+    longitude: float,
+    latitude: float,
+    obliquity: float,
 ) -> tuple[float, float]: ...
 def equatorial_to_horizontal(
-    hour_angle: float, declination: float, latitude: float
+    hour_angle: float,
+    declination: float,
+    latitude: float,
 ) -> tuple[float, float]: ...
 def greenwich_mean_sidereal_time(jd_ut1: float) -> float: ...
 def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...
@@ -62,7 +66,9 @@ def topocentric_equatorial(
 
 # Source module refraction.
 def refraction_from_apparent(
-    altitude: float, pressure_hpa: float, temperature_c: float
+    altitude: float,
+    pressure_hpa: float,
+    temperature_c: float,
 ) -> float: ...
 def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...
 
@@ -80,13 +86,23 @@ def next_moon_quarter(jd_tt: float) -> tuple[int, float]: ...
 
 # Source modules sun_events, moon_events and riseset.
 def sun_rise_set(
-    jd_ut1_start: float, delta_t: float, latitude: float, longitude: float
+    jd_ut1_start: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
 ) -> _DayEvents: ...
 def moon_rise_set(
-    jd_ut1_start: float, delta_t: float, latitude: float, longitude: float
+    jd_ut1_start: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
 ) -> _DayEvents: ...
 def twilight(
-    jd_ut1_start: float, delta_t: float, latitude: float, longitude: float, kind: int
+    jd_ut1_start: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+    kind: int,
 ) -> _DayEvents: ...
 def rise_transit_set(
     jd_ut1_start: float,
