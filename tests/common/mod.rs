@@ -111,11 +111,7 @@ pub(crate) fn diff(y: f64, o: f64, period: &str) -> f64 {
     let d = y - o;
     if period == "tau" {
         let r = d.rem_euclid(TAU);
-        if r > PI {
-            r - TAU
-        } else {
-            r
-        }
+        if r > PI { r - TAU } else { r }
     } else {
         d
     }
