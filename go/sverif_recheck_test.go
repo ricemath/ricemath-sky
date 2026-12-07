@@ -43,13 +43,12 @@ func svCamel(s string) string {
 
 func svConvert(t reflect.Type, v float64) reflect.Value {
 	out := reflect.New(t).Elem()
-	k := t.Kind()
-	switch {
-	case k == reflect.Float64:
+	switch t.Kind().String() {
+	case "float64":
 		out.SetFloat(v)
-	case k == reflect.Int32 || k == reflect.Int:
+	case "int32", "int":
 		out.SetInt(int64(v))
-	case k == reflect.Uint32:
+	case "uint32":
 		out.SetUint(uint64(v))
 	default:
 		panic("unsupported parameter " + t.String())
@@ -58,20 +57,19 @@ func svConvert(t reflect.Type, v float64) reflect.Value {
 }
 
 func svNumber(v reflect.Value, field string) (float64, bool) {
-	k := v.Kind()
-	switch {
-	case k == reflect.Float64:
+	switch v.Kind().String() {
+	case "float64":
 		return v.Float(), true
-	case k == reflect.Int || k == reflect.Int32 || k == reflect.Int64:
+	case "int", "int32", "int64":
 		return float64(v.Int()), true
-	case k == reflect.Uint32:
+	case "uint32":
 		return float64(v.Uint()), true
-	case k == reflect.Bool:
+	case "bool":
 		if v.Bool() {
 			return 1, true
 		}
 		return 0, true
-	case k == reflect.Pointer:
+	case "ptr":
 		if v.IsNil() {
 			return 0, false
 		}
