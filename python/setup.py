@@ -72,4 +72,7 @@ for _name in LICENCES:
 setup(
     distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
+    # Keep the build copy of pyrmsky out of python/: a second pyrmsky tree there
+    # makes linters that scan python/ see a duplicate module.
+    options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
 )
