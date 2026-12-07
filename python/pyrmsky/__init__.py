@@ -87,6 +87,9 @@ def _load_pyo3() -> ModuleType | None:
 
 def _to_public(kind: object, value: object) -> object:
     """Convert a pyo3 tuple result to the ctypes layer's dataclass (enum fields included)."""
+    if callable(kind) and not isinstance(kind, type):
+        # A ctypes result converter (for example DayEvents): use the class it returns.
+        kind = typing.get_type_hints(kind).get("return")
     if not (isinstance(kind, type) and dataclasses.is_dataclass(kind)):
         return value
     hints = typing.get_type_hints(kind)
