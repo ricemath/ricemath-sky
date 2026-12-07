@@ -48,7 +48,7 @@ TITLE: Complete honest public citations and reconcile release scope
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3: D6.2/D6.7 remain open after partial documentation inventory tests pass. Add explicit honest source/locator/read or no-source statements for every public item, including constants; reconcile the stale PLAN later-work exclusions with implemented extensions and bindings through an owner-authorized documentation row. Strengthen partial tests so passing them proves the missing outcomes. No ignored test belongs to F3.
+F3: D6.2/D6.7 remain open after partial documentation inventory tests pass. Add explicit honest source/locator/read or no-source statements for every public item, including constants; reconcile the stale PLAN later-work exclusions with implemented extensions and bindings through an owner-authorized documentation row. Turn on tests/sverif.rs::public_documentation_inventory and tests/sverif.rs::release_inventory_matches_documentation; both now fail with F3 reasons and remain ignored until these outcomes are fixed.
 Files it may change: src/ documentation comments, spec/ citation metadata, PLAN.md release scope prose, docs/sverif/report.md, tests/sverif.rs.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
