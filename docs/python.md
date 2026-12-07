@@ -4,7 +4,30 @@
 
 Parts 1 to 4 of the Python binding are done: package and time/frame functions,
 positions and events, native fixture replay, and thread tests with this checked
-example. The package is not published. No wheel is available.
+example. The package is named `pyrmsky`. The build makes platform wheels
+(`py3-none-<platform>`) that hold the C library in `pyrmsky/_lib/`.
+
+## Install
+
+```sh
+pip install pyrmsky
+```
+
+```python
+import pyrmsky
+```
+
+The wheel holds the C library, so an installed package needs no Rust
+toolchain and no `RICEMATH_SKY_LIB`. To build the wheel from this checkout
+(requires the Rust toolchain, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps -w target/wheels ./python
+```
+
+The package loads the shared library in this order: the path in
+`RICEMATH_SKY_LIB`, then `_lib/` next to `pyrmsky/_native.py` (installed
+wheel), then `target/release/` of this checkout.
 
 ## Why ctypes
 
