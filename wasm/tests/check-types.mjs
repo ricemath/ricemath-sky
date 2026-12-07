@@ -34,7 +34,7 @@ const missing = members.filter(k => !declared.includes(k));
 const extra = declared.filter(k => !members.includes(k));
 if (missing.length || extra.length) fail(`Sky members differ: not declared [${missing}], not in module [${extra}]`);
 
-if (pkg.private !== true) fail('package.json: private must be true');
+if ('private' in pkg) fail('package.json: private must be absent (published as @ricemath/sky)');
 if (pkg.name !== '@ricemath/sky') fail('package.json: name must be @ricemath/sky');
 if (pkg.type !== 'module') fail('package.json: type must be module');
 if ('dependencies' in pkg) fail('package.json: dependencies are not allowed');

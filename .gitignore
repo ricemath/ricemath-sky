@@ -7,3 +7,10 @@ __pycache__/
 .DS_Store
 *.swp
 .codegraph/
+
+# npm package files copied by wasm/build-npm.sh; a built .wasm is never committed
+/wasm/js/sky.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
+/wasm/js/*.tgz

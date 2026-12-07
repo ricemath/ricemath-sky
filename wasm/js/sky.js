@@ -81,12 +81,35 @@ const numericAdditions = [
   ['lunar_shadow_radii', ['umbra', 'penumbra']],
 ];
 
+/** File name of the module packaged next to this file. */
+const PACKAGED_WASM = 'sky.wasm';
+
 /**
- * Instantiate bytes or a compiled module, without fetching any resources.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the bytes of the packaged module: node:fs in Node, fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  const proc = /** @type {{ versions?: { node?: string } } | undefined} */ (Reflect.get(globalThis, 'process'));
+  if (proc?.versions?.node) {
+    // Specifiers in variables: the wrapper is checked without Node type declarations.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    const fs = /** @type {{ readFile: (path: string) => Promise<Uint8Array> }} */ (await import(fsName));
+    const nodeUrl = /** @type {{ fileURLToPath: (url: URL) => string }} */ (await import(urlName));
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate bytes or a compiled module. With no argument, load the packaged `sky.wasm`.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<import('./sky.d.ts').Sky>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   /** @typedef {{ body: (jdTt: number) => import('./sky.d.ts').BodyState, failed: boolean, cause: unknown }} Callback */
   /** @type {Map<number, Callback>} */
   const callbacks = new Map();
