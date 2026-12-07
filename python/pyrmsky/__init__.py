@@ -10,9 +10,9 @@ import dataclasses
 import enum
 import functools
 import importlib
+import types
 import typing
 from collections.abc import Callable
-import types
 from types import ModuleType
 
 from . import _events, _native, _positions, _time_frames
@@ -92,7 +92,9 @@ def _to_public(kind: object, value: object) -> object:
     hints = typing.get_type_hints(kind)
     values = []
     for field, item in zip(
-        dataclasses.fields(kind), typing.cast("tuple[object, ...]", value), strict=True
+        dataclasses.fields(kind),
+        typing.cast("tuple[object, ...]", value),
+        strict=True,
     ):
         hint = hints[field.name]
         is_enum = isinstance(hint, type) and issubclass(hint, enum.Enum)

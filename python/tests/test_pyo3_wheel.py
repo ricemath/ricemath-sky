@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """The pyrmsky wheel: compiled pyo3 module in use, ctypes fallback, packaging, workflow and docs."""
 
@@ -32,6 +33,11 @@ print(pyrmsky.BACKEND, "pyrmsky._native_pyo3" in sys.modules, missing)
 """
 
 
+def _check(ok: object, message: str) -> None:
+    if not ok:
+        pytest.fail(message)
+
+
 def _wheel() -> Path:
     path = os.environ.get("PYRMSKY_WHEEL")
     if not path:
@@ -44,11 +50,14 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     if os.environ.get("PYRMSKY_EXPECT_BACKEND") != "pyo3":
         pytest.skip("not the installed wheel; the gate wheel step sets PYRMSKY_EXPECT_BACKEND")
     native = sys.modules.get("pyrmsky._native_pyo3")
-    assert sky.BACKEND == "pyo3"
-    assert native is not None
-    assert native is sky._PYO3  # noqa: SLF001 - the module in use
-    assert re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__))
-    assert sky.SkyError is native.SkyError
+    _check(sky.BACKEND == "pyo3", 'sky.BACKEND == "pyo3"')
+    _check(native is not None, "native is not None")
+    _check(native is sky._PYO3, "native is sky._PYO3")  # noqa: SLF001 - the module in use
+    _check(
+        re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)),
+        're.search(r"_native_pyo3\\.(abi3\\.so|pyd)$", str(native.__fil',
+    )
+    _check(sky.SkyError is native.SkyError, "sky.SkyError is native.SkyError")
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
@@ -60,7 +69,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
         text=True,
         timeout=50,
     ).stdout.split(maxsplit=2)
-    assert out == ["ctypes", "False", "[]"]
+    _check(out == ["ctypes", "False", "[]"], 'out == ["ctypes", "False", "[]"]')
 
 
 def test_public_names_match_in_both_layers() -> None:
@@ -69,48 +78,73 @@ def test_public_names_match_in_both_layers() -> None:
         public = getattr(sky, name)
         if inspect.isfunction(public):
             ctypes_function = sky._backend_function("ctypes", name)  # noqa: SLF001
-            assert inspect.signature(public) == inspect.signature(ctypes_function), name
+            _check(inspect.signature(public) == inspect.signature(ctypes_function), name)
     for name in ERRORS:
-        assert getattr(sky, name).__name__ == getattr(sky._errors, name).__name__  # noqa: SLF001
-    assert issubclass(sky.InvalidInputError, (sky.SkyError, ValueError))
+        ctypes_error = getattr(sky._errors, name)  # noqa: SLF001 - the ctypes error class
+        _check(getattr(sky, name).__name__ == ctypes_error.__name__, name)
+    _check(
+        issubclass(sky.InvalidInputError, (sky.SkyError, ValueError)),
+        "issubclass(sky.InvalidInputError, (sky.SkyError, ValueError)",
+    )
 
 
 def test_wheel_holds_both_layers() -> None:
     """Scenario: wheel holds both layers."""
     wheel = _wheel()
     names = zipfile.ZipFile(wheel).namelist()
-    assert "-abi3-" in wheel.name
-    assert [n for n in names if re.fullmatch(r"pyrmsky/_native_pyo3\.(abi3\.so|pyd)", n)]
+    _check("-abi3-" in wheel.name, '"-abi3-" in wheel.name')
+    _check(
+        [n for n in names if re.fullmatch(r"pyrmsky/_native_pyo3\.(abi3\.so|pyd)", n)],
+        '[n for n in names if re.fullmatch(r"pyrmsky/_native_pyo3\\.(a',
+    )
     for name in ("__init__.py", "_native.py", "_errors.py", "_events.py", "_positions.py"):
-        assert f"pyrmsky/{name}" in names, name
-    assert [n for n in names if re.fullmatch(r"pyrmsky/_lib/\w*ricemath_sky_capi\.\w+", n)]
+        _check(f"pyrmsky/{name}" in names, name)
+    _check(
+        [n for n in names if re.fullmatch(r"pyrmsky/_lib/\w*ricemath_sky_capi\.\w+", n)],
+        '[n for n in names if re.fullmatch(r"pyrmsky/_lib/\\w*ricemath',
+    )
 
 
 def test_pyproject_builds_with_maturin() -> None:
     """Scenario: pyproject builds with maturin."""
     data = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))
-    assert data["build-system"]["build-backend"] == "maturin"
+    _check(
+        data["build-system"]["build-backend"] == "maturin",
+        'data["build-system"]["build-backend"] == "maturin"',
+    )
     maturin = data["tool"]["maturin"]
-    assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmsky._native_pyo3"
-    assert "pyo3/abi3-py311" in maturin["features"]
+    _check(maturin["bindings"] == "pyo3", 'maturin["bindings"] == "pyo3"')
+    _check(
+        maturin["module-name"] == "pyrmsky._native_pyo3",
+        'maturin["module-name"] == "pyrmsky._native_pyo3"',
+    )
+    _check("pyo3/abi3-py311" in maturin["features"], '"pyo3/abi3-py311" in maturin["features"]')
     cargo = (PYTHON / maturin["manifest-path"]).read_text(encoding="utf-8")
-    assert '"abi3-py311"' in cargo
+    _check('"abi3-py311"' in cargo, "'\"abi3-py311\"' in cargo")
 
 
 def test_wheel_workflow_has_no_publish_step_and_no_secret() -> None:
     """Scenario: wheel workflow has no publish step and no secret."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert "PyO3/maturin-action@" in text
-    assert "cibuildwheel" not in text
-    assert re.findall(r"\{name: ([\w-]+),", text) == PLATFORMS
-    assert "secrets." not in text
+    _check("PyO3/maturin-action@" in text, '"PyO3/maturin-action@" in text')
+    _check("cibuildwheel" not in text, '"cibuildwheel" not in text')
+    _check(
+        re.findall(r"\{name: ([\w-]+),", text) == PLATFORMS,
+        're.findall(r"\\(name: ([\\w-]+),", text) == PLATFORMS',
+    )
+    _check("secrets." not in text, '"secrets." not in text')
     for word in ("publish", "twine", "pypi-publish", "maturin upload"):
-        assert not re.search(rf"^\s*(-\s*)?(uses|run|command):.*{word}", text, re.MULTILINE), word
+        _check(not re.search(rf"^\s*(-\s*)?(uses|run|command):.*{word}", text, re.MULTILINE), word)
 
 
 def test_docs_name_the_compiled_module() -> None:
     """Scenario: docs name the compiled module."""
     text = (REPO / "docs" / "python.md").read_text(encoding="utf-8")
-    assert "The wheel uses the compiled pyo3 module `pyrmsky._native_pyo3`" in text
-    assert re.search(r"^## ctypes vs pyo3 call overhead$", text, re.MULTILINE)
+    _check(
+        "The wheel uses the compiled pyo3 module `pyrmsky._native_pyo3`" in text,
+        '"The wheel uses the compiled pyo3 module `pyrmsky._native_py',
+    )
+    _check(
+        re.search(r"^## ctypes vs pyo3 call overhead$", text, re.MULTILINE),
+        're.search(r"^## ctypes vs pyo3 call overhead$", text, re.MUL',
+    )
