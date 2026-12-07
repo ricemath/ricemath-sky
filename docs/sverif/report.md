@@ -54,7 +54,12 @@ Release inventory (declared; checked by `tests/sverif.rs::release_inventory_matc
 
 Recheck commands and evidence:
 - Focused Rust command above: all 14 pass, including the previously ignored F1 witness. No implementation repair was made here.
-- Oracle, inventory, timing and gate rechecks: pending command completion; results will replace this line before handoff.
+- `python3 -I -c 'import mpmath'` fails with ModuleNotFoundError. The prescribed isolated interpreter imports mpmath 1.4.1 and numpy 2.5.5. Its importlib probes find none of astronomy, astronomy_engine, astropy, skyfield or ephem. No external source was downloaded or read; D1.27 stays SKIPPED.
+- `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST. `python3 -I tools/check_specs.py`: 20 specs, 50 functions, 50 implemented, all consistent. `python3 -I tools/lint/check_fn_docs.py`: 15 Rust files, required sections present. These structural checks do not close F3's literal public-item citation requirement.
+- Recursive skip-marker scan over tests and all eight binding directories returns no matches for Rust ignore, Python skip decorators, Go t.Skip and Node test/describe/it.skip forms. The entire focused Rust runtime is 1.06 s, so every test is below five seconds; no new test is added in this recheck.
+- Fresh C gate probe: 50 operations, 369 fields plus per-input sentinel/error checks, 4053.4 ms. Fresh wasm gate probe: 50 operations, 594 field comparisons, 389.3 ms. Both pass. Existing wasm fixture replay: 3530 rows with equal bits and 9 wrapper checks; wrapper contract probe: 49 declarations, 27 legacy members, error/polar checks pass.
+- All statement ids from dod.md are retained. Four R2 follow-up blocks have the required keys, 2-6 Given/When/Then criteria and the prescribed final TEXT pass condition. Diff against the base changes only this report, follow-ups and the required worker note; all protected paths remain unchanged.
+- Oracle body comparison and final gate outcome: pending command completion.
 
 Grade B is the lowest open-finding grade. Follow-ups group F2 into boundary/property, binding and audit work, and retain F3 documentation work. The sole closed finding is F1; no source/tool limitation is promoted to agreement.
 
