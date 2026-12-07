@@ -1,4 +1,4 @@
-Mutants not caught before this row: 28; killed by this row: KILLED; listed as equivalent: EQUIV; not killed and not equivalent: SURV.
+Mutants not caught before this row: 28; killed by this row: 4; listed as equivalent: 19; not killed and not equivalent: 5.
 
 Tests: `tests/mutants_3_phases.rs`. A bisection that starts on a bracket of a power of two days and stops at a
 width of `2^-30` day returns its start plus an odd number of ulps (ulp `2^-31` day for Julian days in
@@ -10,7 +10,10 @@ found by a quadratic for the line and the sphere.
 
 | Location | Mutation | Test |
 |---|---|---|
-KILLEDROWS
+| `next_moon_quarter` line 195 col 25 | `>` to `>=` | `quarter_bisection_stops_at_two_ulps` |
+| `lunar_crossing` line 250 col 25 | `>` to `>=` | `node_and_apsis_bisection_stop_at_two_ulps` |
+| `greatest_eclipse` line 390 col 17 | `>` to `>=` | `eclipse_bisections_stop_at_two_ulps` (restart on an odd mantissa gives an even full Moon) |
+| `greatest_solar` line 516 col 17 | `>` to `>=` | `eclipse_bisections_stop_at_two_ulps` (same, for the new Moon) |
 
 ## Equivalent mutants
 
@@ -24,7 +27,6 @@ KILLEDROWS
 | `lunar_crossing` line 252 col 33 | `<` to `<=` | The sample at a midpoint is never exactly `0.0`. |
 | `shadow_separation` line 376 col 41 | `+` to `-` | `wrap_tau(x - PI)` and `wrap_tau(x + PI)` are the same angle modulo `TAU`; they differ only in the last bits of rounding, far below the `1e-10` rad and `1e-8` day tolerance of `tests/data/lunar_eclipse.tsv`, the only reference. |
 | `greatest_eclipse` line 385 col 30 | `\|\|` to `&&` | The error branch is reached only when the minimum is outside full Moon +/- 0.25 day, and the minimum of the separation is within a few hours of the full Moon, so both forms skip it. |
-| `greatest_eclipse` line 390 col 17 | `>` to `>=` | `full` comes from `next_moon_quarter` with a cursor of `q.jd_tt + 1e-7` (215 ulps), so every full Moon has an odd mantissa and the extra halving rounds back to the same midpoint (the test `eclipse_bisections_stop_at_two_ulps` shows that the scan restarts on an even phase only after an odd start, and the lunar case still returns the same bits, see the run note). |
 | `greatest_eclipse` line 392 col 29 | `<` to `<=` | The slope difference at a midpoint is never exactly `0.0`. |
 | `greatest_eclipse` line 404 col 26 | `<` to `<=` | The separation is never exactly equal to `umbra + radius`. |
 | `next_lunar_eclipse` line 445 col 65 | `>` to `>=` | A penumbral magnitude of exactly `0.0` does not occur at a computed minimum. |
@@ -38,7 +40,14 @@ KILLEDROWS
 
 ## Not killed and not equivalent
 
-SURVROWS
+These change the result only for an eclipse near a limit, and no date in the tests and no fixture row is
+that near. Each was applied by hand and every test passed.
+
+| Location | Mutation | Why not killed |
+|---|---|---|
+| `greatest_solar` line 527 col 59 | `+` to `-` | The penumbral radius gets about 9 km smaller (`2 * 1737.4 * behind / length`); `touches` changes only for an eclipse whose axis passes within 9 km of the limit, and no such date is known without a value typed by hand. |
+| `greatest_solar` line 533 col 82 | `-` to `+`, `-` to `/` | `near` moves by at most a few thousand km, so the kind changes only for a central eclipse whose Moon and Sun disks are equal within about 1 percent; `central_eclipse_kind_follows_the_disk_sizes_at_the_surface` checks the kind of every central eclipse in 30 years from J2000.0 and none is that close. |
+| `greatest_solar` line 533 col 89 | `*` to `+`, `*` to `/` | Same reason as col 82. |
 
 ## TIMEOUT mutants (loops with and without a limit)
 
