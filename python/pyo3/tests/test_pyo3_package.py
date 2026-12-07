@@ -155,8 +155,8 @@ def test_status_maps_to_the_same_class() -> None:
     """Scenario: status maps to the same class."""
     native, errors = _native(), _errors()
     for status in range(8):
-        kinds = _kinds(errors)
-        ctypes_class: type[Exception] = kinds[status] if status in kinds else errors.SkyError
+        sky_error: type[Exception] = errors.SkyError
+        ctypes_class = _kinds(errors).get(status, sky_error)
         _check(
             _class_for_status(native)(status).__name__ == ctypes_class.__name__,
             f"status {status}",
