@@ -8,7 +8,24 @@
 #include "ricemath_sky.h"
 
 static int failures = 0;
-#define CHECK(c) do { if (!(c)) { fprintf(stderr, "sverif_recheck.c:%d: %s\n", __LINE__, #c); failures++; } } while (0)
+static void check_at(int ok, int line, const char *text) {
+    failures += ok ? 0 : 1;
+    if (!ok) { fprintf(stderr, "sverif_recheck.c:%d: %s\n", line, text); }
+}
+#define CHECK(c) check_at((c) ? 1 : 0, __LINE__, #c)
+
+#define SENT_D 123.25
+#define SENT_I 0x5a5a
+
+static void fill_events(rm_sky_day_events *ev) {
+    ev->rise = SENT_D; ev->transit = SENT_D; ev->set = SENT_D;
+    ev->has_rise = SENT_I; ev->has_transit = SENT_I; ev->has_set = SENT_I;
+}
+
+static int events_untouched(const rm_sky_day_events *ev) {
+    return ev->rise == SENT_D && ev->transit == SENT_D && ev->set == SENT_D
+        && ev->has_rise == SENT_I && ev->has_transit == SENT_I && ev->has_set == SENT_I;
+}
 
 typedef struct { int calls; double last; int32_t code; rm_sky_body_state state; } probe;
 
