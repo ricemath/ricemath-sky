@@ -173,3 +173,4 @@ Locators for these mathematical sources are recorded as `missing`; no page or eq
 
 See [provenance](PROVENANCE.md) for source-use records and the [release checklist](docs/release-checklist-0.1.md) for publication status.
 Licence: **MIT OR Apache-2.0**, as declared in `Cargo.toml`.
+Development cycle dev-002 starts from main commit b4b1a201bbff645e516a6944d184b40cd92cecd7.
