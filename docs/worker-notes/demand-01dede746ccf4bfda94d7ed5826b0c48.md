@@ -1,3 +1,0 @@
-- Task SKY-README-PROGRESS: replace factory-progress block in README.md (markers exist) with the supplied block.
-- Project has no pytest; feature-file scope not needed. Edit README only.
-- Done: README block replaced. Next: diff check and commit.
