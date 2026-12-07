@@ -82,6 +82,7 @@ static void replay(HMODULE xll, const char *path) {
   check(stream != NULL, "results file opens", path != NULL ? path : "(missing)");
   if (stream == NULL) { return; }
   char line[2048];
+  char original[2048];
   unsigned total = 0;
   unsigned matched = 0;
   unsigned skipped = 0;
@@ -96,12 +97,13 @@ static void replay(HMODULE xll, const char *path) {
       break;
     }
     total++;
+    memcpy(original, line, strlen(line) + 1U);
     const int status = replay_line(xll, line);
     if (status > 0) { matched++; }
     else if (status == 0) { skipped++; }
     else {
       differences++;
-      if (differences <= 10U) { (void)printf("replay difference at R line %u: %s\n", total, line); }
+      if (differences <= 10U) { (void)printf("replay difference at R line %u: %s\n", total, original); }
     }
   }
   check(ended && declared == total && total > 0U && ferror(stream) == 0 && fgetc(stream) == EOF,
