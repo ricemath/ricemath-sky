@@ -152,8 +152,8 @@ func TestSverifFreshOracleFieldsCgo(t *testing.T) {
 		covered[c[0]] = true
 		rows++
 	}
-	if len(covered) != 26 || len(absent) != 24 || rows < 100 {
-		t.Errorf("covered %d operations and %d rows; absent %d; the cgo package declares 26 oracle operations", len(covered), rows, len(absent))
+	if len(covered) != 27 || len(absent) != 23 || rows < 100 {
+		t.Errorf("covered %d operations and %d rows; absent %d; the cgo package declares 27 oracle operations", len(covered), rows, len(absent))
 	}
 	if time.Since(start) > 5*time.Second {
 		t.Errorf("took %v", time.Since(start))
