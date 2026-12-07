@@ -430,8 +430,8 @@ cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_r
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build (maturin, pyo3 + ctypes layers), install and replay"
 if command -v maturin >/dev/null 2>&1; then
-  rm -rf target/wheels target/wheel-run
   mkdir -p target/wheels target/wheel-run python/pyrmsky/_lib
+  find target/wheels -maxdepth 1 -name '*.whl' -delete
   # The ctypes layer of the wheel carries the C library (python/.gitignore keeps it out of git).
   cp target/release/libricemath_sky_capi.so python/pyrmsky/_lib/
   CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
@@ -452,7 +452,7 @@ if command -v maturin >/dev/null 2>&1; then
     esac
     [ "$(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmsky._native_pyo3"
     PYRMSKY_WHEEL="$OLDPWD/$wheels" PYRMSKY_EXPECT_BACKEND=pyo3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider -p no:randomly "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else
   echo "SKIPPED: maturin is not installed"
