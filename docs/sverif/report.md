@@ -70,3 +70,5 @@ Recheck commands and evidence:
 Grade B is the lowest open-finding grade. Follow-ups group F2 into boundary/property, binding and audit work, and retain F3 documentation work. The sole closed finding is F1; no source/tool limitation is promoted to agreement.
 
 SVERIF: B 2026-12-06 c196bd799d136695217ce9623664d74c07cfa6a8
+
+F2 progress (boundary/property row): three tests were added to `tests/sverif.rs`: `finite_boundary_matrix`, `search_start_and_failure_matrix` and `remaining_model_properties`. They pass in about 1 s together with the other sverif tests, with no ignore. Outputs at the extremes come from closed forms (Unix epoch, J2000 weekday step, pole altitude, antipodal separation), not from a new 40-digit oracle run; the generated fresh points are unchanged. Unresolved and recorded: `NoConvergence` from the natural searches has no reachable witness from public inputs, so no failing witness was made. D4.5 to D4.9, D4.11 and D4.13 to D4.17 clauses without an independent generator stay SKIPPED. The signed-extreme output matrix for every argument is not complete, so the D3 cells above stay SKIPPED.
