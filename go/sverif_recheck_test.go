@@ -43,7 +43,7 @@ func svCamel(s string) string {
 
 func svConvert(t reflect.Type, v float64) reflect.Value {
 	out := reflect.New(t).Elem()
-	switch t.Kind() {
+	switch t.Kind() { //nolint:exhaustive // only the parameter kinds of the API occur; the default panics
 	case reflect.Float64:
 		out.SetFloat(v)
 	case reflect.Int32, reflect.Int:
@@ -56,8 +56,8 @@ func svConvert(t reflect.Type, v float64) reflect.Value {
 	return out
 }
 
-func svNumber(v reflect.Value, field string, index int) (float64, bool) {
-	switch v.Kind() {
+func svNumber(v reflect.Value, field string) (float64, bool) {
+	switch v.Kind() { //nolint:exhaustive // only the result kinds of the API occur; the code after panics
 	case reflect.Float64:
 		return v.Float(), true
 	case reflect.Int, reflect.Int32, reflect.Int64:
@@ -79,7 +79,7 @@ func svNumber(v reflect.Value, field string, index int) (float64, bool) {
 		if !f.IsValid() {
 			panic("missing field " + field + " of " + v.Type().String())
 		}
-		return svNumber(f, field, index)
+		return svNumber(f, field)
 	}
 	panic("unsupported result " + v.Type().String())
 }
@@ -107,9 +107,9 @@ func svRun(name, variant string, a []float64) (float64, bool) {
 	field := variant[strings.LastIndex(variant, "/")+1:]
 	if len(out) == 3 { // two results: (month, day) or (umbra, penumbra)
 		order := map[string]int{"month": 0, "day": 1, "umbra": 0, "penumbra": 1}
-		return svNumber(out[order[field]], field, 0)
+		return svNumber(out[order[field]], field)
 	}
-	return svNumber(out[0], field, 0)
+	return svNumber(out[0], field)
 }
 
 func TestSverifFreshOracleFieldsPureGo(t *testing.T) {
