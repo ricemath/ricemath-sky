@@ -1,5 +1,19 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Standard-library ctypes bindings for ricemath-sky."""
+"""ricemath-sky for Python: the compiled pyo3 module, otherwise the ctypes layer.
+
+``import pyrmsky`` uses ``pyrmsky._native_pyo3`` when that compiled module can be imported (the
+wheel holds it), and otherwise the standard-library ctypes layer over the C library. ``BACKEND``
+names the layer in use. Both layers give the same public names, signatures, results and errors.
+"""
+
+import dataclasses
+import enum
+import functools
+import importlib
+import typing
+from collections.abc import Callable
+import types
+from types import ModuleType
 
 from . import _events, _native, _positions, _time_frames
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
@@ -55,12 +69,73 @@ __all__ = [
 ]
 
 
-def _public(name: str) -> object:
-    """Return the public object that a binding module made at import time."""
+def _ctypes_public(name: str) -> typing.Any:  # noqa: ANN401 - a class or a function
+    """Return the public object that a ctypes binding module made at import time."""
     for module in (_time_frames, _positions, _events):
         if name in vars(module):
             return vars(module)[name]
     raise AttributeError(name)
+
+
+def _load_pyo3() -> ModuleType | None:
+    """Return the compiled module pyrmsky._native_pyo3, or None when it cannot be imported."""
+    try:
+        return importlib.import_module("pyrmsky._native_pyo3")
+    except ImportError:
+        return None
+
+
+def _to_public(kind: object, value: object) -> object:
+    """Convert a pyo3 tuple result to the ctypes layer's dataclass (enum fields included)."""
+    if not (isinstance(kind, type) and dataclasses.is_dataclass(kind)):
+        return value
+    hints = typing.get_type_hints(kind)
+    values = []
+    for field, item in zip(dataclasses.fields(kind), typing.cast("tuple[object, ...]", value), strict=True):
+        hint = hints[field.name]
+        is_enum = isinstance(hint, type) and issubclass(hint, enum.Enum)
+        values.append(hint(item) if is_enum and item is not None else item)
+    return kind(*values)
+
+
+def _pyo3_function(native: ModuleType, name: str) -> Callable[..., object]:
+    """Wrap one pyo3 function with the ctypes signature and dataclass results."""
+    ctypes_function = _ctypes_public(name)
+    native_function = getattr(native, name)
+    kind = typing.get_type_hints(ctypes_function).get("return")
+
+    @functools.wraps(ctypes_function)
+    def call(*args: object, **kwargs: object) -> object:
+        return _to_public(kind, native_function(*args, **kwargs))
+
+    return call
+
+
+def _backend_function(backend: str, name: str) -> Callable[..., object]:
+    """Return public function ``name`` of ``backend`` ("ctypes" or "pyo3"); tests use it."""
+    if backend == "ctypes":
+        return _ctypes_public(name)
+    native = _load_pyo3()
+    if backend != "pyo3" or native is None:
+        raise LookupError(backend)
+    return _pyo3_function(native, name)
+
+
+_PYO3 = _load_pyo3()
+BACKEND = "ctypes" if _PYO3 is None else "pyo3"
+_ERROR_NAMES = ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError")
+if _PYO3 is not None:
+    SkyError, InvalidInputError, NoValueError, NoConvergenceError = (
+        getattr(_PYO3, n) for n in _ERROR_NAMES
+    )
+
+
+def _public(name: str) -> typing.Any:  # noqa: ANN401 - a class or a function
+    """Return the public object of the layer in use: a pyo3 wrapper for each function."""
+    found = _ctypes_public(name)
+    if _PYO3 is not None and isinstance(found, types.FunctionType):
+        return _pyo3_function(_PYO3, name)
+    return found
 
 
 BodyState = _public("BodyState")
