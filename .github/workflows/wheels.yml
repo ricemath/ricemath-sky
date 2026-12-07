@@ -1,0 +1,59 @@
+name: wheels
+# Builds the pyrmsky platform wheels (py3-none-<platform>, C library inside) and keeps them as
+# workflow artifacts. No publish step and no secret: an upload to PyPI is a separate owner action.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: linux-x86_64, os: ubuntu-24.04, archs: x86_64}
+          - {name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64}
+          - {name: macos-x86_64, os: macos-13, archs: x86_64}
+          - {name: macos-arm64, os: macos-14, archs: arm64}
+          - {name: windows-amd64, os: windows-2022, archs: AMD64}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # The cibuildwheel and upload-artifact commit hashes below were written offline: check each
+      # against its tag before the first run.
+      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3 (hash to check)
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # One build per platform: the wheel is py3-none-<platform>, valid for every CPython 3.10+.
+          CIBW_BUILD: 'cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64'
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --default-toolchain 1.100.1 &&
+            . "$HOME/.cargo/env" &&
+            cargo build --release --locked -p ricemath-sky-capi &&
+            cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > target/fixture_results.tsv
+          CIBW_BEFORE_ALL_MACOS: >-
+            rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1 &&
+            cargo build --release --locked -p ricemath-sky-capi &&
+            cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > target/fixture_results.tsv
+          CIBW_BEFORE_ALL_WINDOWS: >-
+            rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1 &&
+            cargo build --release --locked -p ricemath-sky-capi &&
+            cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > target/fixture_results.tsv
+          CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH" RICEMATH_SKY_RESULTS=/project/target/fixture_results.tsv'
+          CIBW_ENVIRONMENT_MACOS: 'MACOSX_DEPLOYMENT_TARGET=11.0 RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"'
+          CIBW_ENVIRONMENT_WINDOWS: 'RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"'
+          CIBW_TEST_REQUIRES: pytest
+          # cibuildwheel runs the test from a folder outside the checkout, with the wheel installed.
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2 (hash to check)
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
