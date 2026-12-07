@@ -2,3 +2,4 @@
 Task SKY-SVERIF-4-RECHECK-2: recheck open SVERIF findings after fix rows R2-1..R2-4.
 Plan: read report/followups/tests, un-ignore tests of open findings, run cargo test --test sverif,
 retry SKIPPED statements, update report grade line and followups, run gate.
+- ran sverif: 18 pass, 2 F3 ignored still fail (R2-4 not merged). Gate started. Next: review R2-2 binding evidence for D5.
