@@ -1,0 +1,197 @@
+# Excel XLL
+
+## Status
+
+The native add-in in `excel-xll/` supports **64-bit Excel for Windows only**.
+It is not signed and not published. The XLL is never code-signed (owner decision D55).
+The build has no signing step or certificate placeholder.
+
+## Which route
+
+Use the [Office.js add-in](excel.md) where it exists: Excel on the web, Mac and Windows.
+It runs the WebAssembly wrapper in a hosted runtime page.
+The XLL runs in Windows desktop Excel, needs no web server, and is the faster route
+for large sheets because calls go directly to the native C library.
+Both routes use the same names `SKY.<ID>`: **load only one** in a workbook.
+The table below is the XLL's complete set; Office.js exposes additional functions.
+
+## Functions
+
+All inputs are Excel numbers passed as C `double`. Calendar year, month and twilight
+kind must be whole numbers. Angles are radians; latitude and declination are in
+[-pi/2, pi/2], longitude is positive east, and azimuth runs from north towards east.
+`jd_tt` is a TT Julian day; `jd_ut1` and `jd_ut1_start` are UT1 Julian days.
+`delta_t` is TT minus UT1 in seconds. These are not Excel date serial numbers or UTC.
+Model dates must lie within 365250 days of 2451545 (approximately years 1000–3000).
+Calendar years range from -9999 to 9999, including year zero.
+Distances are km except the Sun position distance, which is au; heights are metres.
+See [C input rules](c-api.md#names-types-and-units) and the
+[Rust input limits](../README.md#handle-errors-and-inputs) for remaining domains.
+
+A result with several fields is one row in the order shown. Use a dynamic array
+(spill) formula or `INDEX` to select a field. All cells, including flags and enum
+codes, are numeric. An absent event has NaN for its time and a presence flag of 0;
+a present event has flag 1. Check flags before using event times. Polar day and
+night are successful results. Hourly sampling can miss two crossings within an hour.
+The callback-based `rise_transit_set` is not exposed as a worksheet function.
+
+| Excel name | Arguments (units, range) | Result | C function |
+|---|---|---|---|
+| `SKY.MEAN_OBLIQUITY` | jd_tt (TT Julian day, within 365250 days of 2451545) | obliquity, radians | `rm_sky_mean_obliquity` |
+| `SKY.NUTATION` | jd_tt | row: longitude, obliquity (radians) | `rm_sky_nutation` |
+| `SKY.ECLIPTIC_TO_EQUATORIAL` | longitude, latitude, obliquity (radians; latitude and obliquity in [-pi/2, pi/2]) | row: right_ascension, declination | `rm_sky_ecliptic_to_equatorial` |
+| `SKY.EQUATORIAL_TO_ECLIPTIC` | right_ascension, declination, obliquity (radians) | row: longitude, latitude | `rm_sky_equatorial_to_ecliptic` |
+| `SKY.EQUATORIAL_TO_HORIZONTAL` | hour_angle, declination, latitude (radians) | row: azimuth, altitude | `rm_sky_equatorial_to_horizontal` |
+| `SKY.HORIZONTAL_TO_EQUATORIAL` | azimuth, altitude, latitude (radians) | row: hour_angle, declination | `rm_sky_horizontal_to_equatorial` |
+| `SKY.PARALLACTIC_ANGLE` | hour_angle, declination, latitude (radians) | angle, radians | `rm_sky_parallactic_angle` |
+| `SKY.GREENWICH_MEAN_SIDEREAL_TIME` | jd_ut1 (UT1 Julian day, within 365250 days of 2451545) | radians in [0, 2 pi) | `rm_sky_greenwich_mean_sidereal_time` |
+| `SKY.GREENWICH_APPARENT_SIDEREAL_TIME` | jd_ut1, jd_tt | radians in [0, 2 pi) | `rm_sky_greenwich_apparent_sidereal_time` |
+| `SKY.ANGULAR_SEPARATION` | ra1, dec1, ra2, dec2 (radians; declinations in [-pi/2, pi/2]) | radians in [0, pi] | `rm_sky_angular_separation` |
+| `SKY.PRECESS_EQUATORIAL` | right_ascension, declination (radians), jd_tt_from, jd_tt_to (TT Julian days) | row: right_ascension, declination | `rm_sky_precess_equatorial` |
+| `SKY.EQUATORIAL_TO_GALACTIC` | right_ascension, declination (radians) | row: longitude, latitude | `rm_sky_equatorial_to_galactic` |
+| `SKY.GALACTIC_TO_EQUATORIAL` | longitude, latitude (radians) | row: right_ascension, declination | `rm_sky_galactic_to_equatorial` |
+| `SKY.PHASE_ANGLE` | elongation (radians, [0, pi]), sun_distance_km, moon_distance_km (km, positive) | radians | `rm_sky_phase_angle` |
+| `SKY.ILLUMINATED_FRACTION` | phase_angle (radians, [0, pi]) | fraction in [0, 1] | `rm_sky_illuminated_fraction` |
+| `SKY.BRIGHT_LIMB_ANGLE` | sun_right_ascension, sun_declination, moon_right_ascension, moon_declination (radians) | radians | `rm_sky_bright_limb_angle` |
+| `SKY.GEOCENTRIC_OBSERVER` | latitude (radians), height_m (metres) | row: rho_sin, rho_cos (Earth equatorial radii) | `rm_sky_geocentric_observer` |
+| `SKY.TOPOCENTRIC_EQUATORIAL` | right_ascension, declination (radians), distance_km (km, positive), latitude (radians), height_m (metres), local_sidereal_time (radians) | row: right_ascension, declination | `rm_sky_topocentric_equatorial` |
+| `SKY.REFRACTION_FROM_APPARENT` | altitude (radians), pressure_hpa (hPa, positive), temperature_c (degrees C) | radians | `rm_sky_refraction_from_apparent` |
+| `SKY.REFRACTION_FROM_TRUE` | altitude (radians), pressure_hpa (hPa, positive), temperature_c (degrees C) | radians | `rm_sky_refraction_from_true` |
+| `SKY.JULIAN_DAY` | year (whole, [-9999, 9999]), month (whole, [1, 12]), day (with fraction) | Julian day | `rm_sky_julian_day` |
+| `SKY.CALENDAR_DATE` | jd (Julian day) | row: year, month, day (with fraction) | `rm_sky_calendar_date` |
+| `SKY.DELTA_T` | year (decimal year) | seconds | `rm_sky_delta_t` |
+| `SKY.TT_FROM_UT1` | jd_ut1, delta_t (seconds) | TT Julian day | `rm_sky_tt_from_ut1` |
+| `SKY.UT1_FROM_TT` | jd_tt, delta_t (seconds) | UT1 Julian day | `rm_sky_ut1_from_tt` |
+| `SKY.MOON_POSITION` | jd_tt | row: longitude, latitude, distance (km), parallax, apparent_longitude, right_ascension, declination | `rm_sky_moon_position` |
+| `SKY.MOON_RISE_SET` | jd_ut1_start (UT1 Julian day of the day start), delta_t, latitude, longitude | row: rise, transit, set (UT1 Julian days), has_rise, has_transit, has_set (1 or 0) | `rm_sky_moon_rise_set` |
+| `SKY.SUN_POSITION` | jd_tt | row: true_longitude, apparent_longitude, distance (au), right_ascension, declination | `rm_sky_sun_position` |
+| `SKY.MOON_ILLUMINATION` | jd_tt | row: elongation, phase_angle (radians), illuminated_fraction | `rm_sky_moon_illumination` |
+| `SKY.NEXT_MOON_QUARTER` | jd_tt | row: quarter (0 new, 1 first, 2 full, 3 last), jd_tt | `rm_sky_next_moon_quarter` |
+| `SKY.SUN_RISE_SET` | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_sun_rise_set` |
+| `SKY.TWILIGHT` | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_twilight` |
+
+Quarter codes: 0 new Moon, 1 first quarter, 2 full Moon, 3 last quarter.
+Twilight kind: 0 civil (-6 degrees), 1 nautical (-12 degrees), 2 astronomical
+(-18 degrees). Event rows contain rise, upper transit, set (UT1 Julian days), then
+has_rise, has_transit, has_set. Moon position returns longitude, latitude, distance
+(km), parallax, apparent longitude, right ascension, declination, in that order;
+all its angular fields are radians. Sun position returns true longitude, apparent
+longitude, distance (au), right ascension, declination.
+
+## Errors
+
+| C result kind | Excel cell |
+|---|---|
+| Invalid input, including non-finite numbers and invalid integer arguments | `#NUM!` |
+| No value | `#NUM!` |
+| Other failures, including no convergence | `#VALUE!` |
+
+Excel handles argument coercion for numeric arguments before entering a UDF.
+The XLL does not expose the C error-detail struct to a cell.
+
+## Build
+
+Run from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target and wine installed:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate builds the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sky-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sky-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+It uses the reported native libraries to link `excel-xll/src/xll.c` as a shared
+library and `excel-xll/tests/harness.c` as an executable against
+`target/x86_64-pc-windows-gnu/release/libricemath_sky_capi.a`.
+The outputs are **`target/xll/ricemath_sky.xll`** and `target/xll/harness.exe`.
+No Microsoft SDK is required. XLL steps report `SKIPPED` if their prerequisites
+are missing; a skipped harness does not validate an XLL build.
+
+## Install and unblock
+
+These are **owner steps** on Windows, outside the gate:
+
+1. Copy `ricemath_sky.xll` to a trusted folder that you control.
+2. For a downloaded file, right-click the copied XLL, select **Properties**, tick
+   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
+   Windows shows Unblock only when it has marked the file as downloaded.
+3. In 64-bit Excel choose **File > Options > Add-ins**. At **Manage**, select
+   **Excel Add-ins**, choose **Go > Browse**, and select the copied XLL. Enable
+   its checkbox and select **OK**.
+4. Enter a formula such as `=SKY.JULIAN_DAY(2024,6,21)`.
+
+The add-in is never signed (D55). **Windows SmartScreen or Excel may warn about
+an unsigned add-in.** Unblock does not add a signature or override organizational
+policy. Follow the owner's local trust policy; do not disable global protections.
+To stop loading it, clear its checkbox in Excel Add-ins. Close Excel before
+replacing the XLL file.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` is the project's own declaration text from public Excel
+C API interface facts. No Microsoft SDK file is in the tree, fetched by the build,
+or needed to compile it. It declares only the parts this XLL uses, including
+`XLOPER12`, counted UTF-16 strings and the `MdCallBack12` host callback.
+The declarations are covered by the repository's **MIT OR Apache-2.0** licence;
+no Microsoft SDK code or SDK licence is incorporated.
+Compile-time size checks pin the x64 layout: 8-byte pointers, 2-byte `XCHAR`,
+32-byte `XLOPER12`, and `xltype` at offset 24. The harness also checks the size
+and type offset. These checks do not establish compatibility with 32-bit Excel.
+
+## Lint and tests
+
+The gate uses gcc with `-std=c11 -O2 -static-libgcc`, `-Werror`, include paths
+`-Icapi/include -Iexcel-xll/src`, and these warning/analyzer flags:
+
+```text
+-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
+-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
+-Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+```
+
+It runs `clang-tidy` with `excel-xll/.clang-tidy`, warnings as errors, the
+`x86_64-w64-mingw32` target, C11 and mingw system headers. It runs `cppcheck`
+with `--platform=win64 --enable=warning,style,performance,portability
+--error-exitcode=1 --inline-suppr --std=c11` on the XLL sources and tests.
+A lint exception must be local, name its check, and explain the reason:
+
+```c
+// NOLINT(<check>): <reason>
+// cppcheck-suppress <id> ; <reason>
+```
+
+The fixed gate builds the harness as one translation unit: it includes `replay.c`
+and `docs.c`. The stand-in Excel host checks registration, ABI layout, exported
+functions, integer rejection, output shapes, error mapping and equality with C
+results. It replays the generated fixtures under wine and compares numeric bits.
+No Excel installation is needed for these checks; a real Excel install remains
+an owner check.
+
+The gate generates replay results and runs the harness from the repository root:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-sky-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sky.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and
+`mshtml` so the test does not request their installers. The full gate must exit 0
+with last line `GATE GREEN`.
+
+## Example
+
+`excel-xll/tests/docs.c` calls exported UDFs from three modules: frames,
+illumination and time. It prints the following lines with 12 significant digits
+and an invalid-month `#NUM!` case, then compares them with this block.
+It checks every registered Excel id against the function table above. A missing
+document, missing id or changed example fails the harness; for an example
+mismatch it prints the first differing line with both values.
+
+<!-- expected output of the XLL harness example -->
+```text
+```
