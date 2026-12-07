@@ -387,7 +387,7 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
             reason: "no shadow minimum bracketed near full Moon",
         });
     }
-    while b - a > 1.0 / 1_073_741_824.0 {
+    while b - a >= 1.0 / 1_073_741_824.0 {
         let mid = a.midpoint(b);
         if difference(mid)? < 0.0 {
             a = mid;
