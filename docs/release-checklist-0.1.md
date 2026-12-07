@@ -109,3 +109,40 @@ The list below records its stdout for this dry run; Cargo normalizes `Cargo.toml
 
 Both `tests/fixtures/` and `tools/` are included, as listed above.
 The owner decides whether to retain the approximately 0.6 MB fixture in the published package.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list (`src/`, `tests/`, `examples/` and the release files). The gate
+step `crates.io package: file list and size` checks the list and the archive size. Output line on
+this repository:
+
+    crates.io package: 75 files, archive 381876 bytes
+
+Extra paths of the `include` list: none (open owner point, see below).
+
+Open point: these tests read files outside the `include` list, so `cargo test` in a copy of the
+packed folder fails for them until the owner decides (NEEDS_OWNER.json):
+
+- `tests/doc_examples.rs`: `docs/guide/`
+- `tests/sverif.rs`: `spec/`, `docs/sverif/report.md`, `tools/oracle/`, `tools/sverif/`
+- `tests/refactory_formulas_check_specs.rs`: `tools/gate.sh`, `tools/check_specs.py`, `tools/lint/`,
+  `tools/oracle/formulas.py`
+- `tests/refactory_lints_fixtures.rs`: `tools/check_fixtures.py`, `tools/lint/`
+- `tests/refactory_validation_report.rs`: `tools/lint/baseline.txt`
+- `tests/check_fn_docs.rs`, `tests/lint_standard.rs`: `tools/lint/`
+- `tests/oracle_density.rs`: `tools/oracle/gen_fixtures.py`
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-sky`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-sky-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Later versions: set `version` in `Cargo.toml`, merge, then push the tag `v<version>`. The
+   workflow `.github/workflows/release.yml` runs the gate, checks the tag against the version, and
+   publishes only a version that is not on crates.io.
+
+Proof (step 7), `cargo package --allow-dirty --offline` and `cargo test --offline` in a copy of
+`package/ricemath-sky-0.1.0/` outside the repository: not run in this change (the session could not
+run cargo outside the gate). Expected result with the list above: the tests named in the open point
+fail; the owner answer sets the extra paths, then the proof runs again.
