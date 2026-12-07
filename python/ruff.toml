@@ -6,3 +6,5 @@ known-first-party = ["pyrmsky"]
 [lint.per-file-ignores]
 "python/pyrmsky/_positions.py" = ["PLR0913", "PLR0917"]
 "python/pyrmsky/__init__.pyi" = ["PLR0913", "PLR0917"]
+# setup.py is the build script, not a package module.
+"python/setup.py" = ["INP001"]
