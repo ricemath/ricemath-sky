@@ -5,3 +5,4 @@ error rows), so the fact parser may have picked it from a gate that failed elsew
 find the real failing step, fix it inside the task scope (python packaging rename ricemath_sky -> pyrmsky).
 
 - run gate.sh to find the real failure.
+- 2026-12-07T20:12:05Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, .gitignore, Cargo.toml, docs/release-checklist-0.1.md, docs/worker-notes/demand-8bd2654cc3cc4bd6abed7b65e1946629.md, tools/gate.sh.
