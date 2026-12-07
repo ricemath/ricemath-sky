@@ -6,7 +6,10 @@ import json
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
+from typing import cast
 
 import pytest
 
@@ -25,17 +28,27 @@ def _check(ok: object, message: str) -> None:
         pytest.fail(message)
 
 
-def _native() -> object:
+def _native() -> ModuleType:
     return importlib.import_module("pyrmsky._native_pyo3")
 
 
-def _errors() -> object:
+def _errors() -> ModuleType:
     return importlib.import_module("pyrmsky._errors")
 
 
-def _hook(module: object, name: str) -> object:
-    """Return a private test hook (`_KINDS`, `_raise_rust_error`, `_class_for_status`)."""
-    return getattr(module, name)
+def _kinds(module: object) -> dict[int, type[Exception]]:
+    """Return the private status-to-class table `_KINDS` of the ctypes layer."""
+    return cast("dict[int, type[Exception]]", getattr(module, "_KINDS"))
+
+
+def _raise_rust_error(module: object) -> Callable[[int], object]:
+    """Return the private test hook `_raise_rust_error` of the pyo3 module."""
+    return cast("Callable[[int], object]", getattr(module, "_raise_rust_error"))
+
+
+def _class_for_status(module: object) -> Callable[[int], type[Exception]]:
+    """Return the private test hook `_class_for_status` of the pyo3 module."""
+    return cast("Callable[[int], type[Exception]]", getattr(module, "_class_for_status"))
 
 
 def test_pyo3_crate_is_outside_the_root_workspace() -> None:
@@ -108,7 +121,7 @@ def test_compiled_module_imports() -> None:
 def test_error_classes_match_the_ctypes_layer() -> None:
     """Scenario: error classes match the ctypes layer."""
     native, errors = _native(), _errors()
-    status_of = {cls.__name__: s for s, cls in _hook(errors, "_KINDS").items()}
+    status_of = {cls.__name__: s for s, cls in _kinds(errors).items()}
     for name in CLASS_NAMES:
         ours, theirs = getattr(native, name), getattr(errors, name)
         _check(
@@ -121,7 +134,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
         )
     for kind in (1, 2, 3):
         with pytest.raises(native.SkyError) as caught:
-            _hook(native, "_raise_rust_error")(kind)
+            _raise_rust_error(native)(kind)
         exc = caught.value
         _check(all(hasattr(exc, f) for f in FIELDS), "all(hasattr(exc, f) for f in FIELDS)")
         _check(exc.kind == kind, "exc.kind == kind")
@@ -136,20 +149,20 @@ def test_status_maps_to_the_same_class() -> None:
     """Scenario: status maps to the same class."""
     native, errors = _native(), _errors()
     for status in range(8):
-        ctypes_class = _hook(errors, "_KINDS").get(status, errors.SkyError)
+        ctypes_class = _kinds(errors).get(status, errors.SkyError)
         _check(
-            _hook(native, "_class_for_status")(status).__name__ == ctypes_class.__name__,
+            _class_for_status(native)(status).__name__ == ctypes_class.__name__,
             f"status {status}",
         )
-    for kind, cls in _hook(errors, "_KINDS").items():
+    for kind, cls in _kinds(errors).items():
         with pytest.raises(getattr(native, cls.__name__)) as caught:
-            _hook(native, "_raise_rust_error")(kind)
+            _raise_rust_error(native)(kind)
         _check(
             type(caught.value).__name__ == cls.__name__,
             "type(caught.value).__name__ == cls.__name__",
         )
     with pytest.raises(native.InvalidInputError) as caught:
-        _hook(native, "_raise_rust_error")(1)
+        _raise_rust_error(native)(1)
     _check(
         (caught.value.field, caught.value.position) == ("latitude", 1),
         '(caught.value.field, caught.value.position) == ("latitude", 1)',
