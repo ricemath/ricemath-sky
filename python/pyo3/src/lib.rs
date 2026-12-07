@@ -6,7 +6,11 @@
 //! ctypes layer raises for the same C status. The public functions come in a later part.
 #![forbid(unsafe_code)]
 
+use core::cell::RefCell;
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
+
+use pyo3::IntoPyObjectExt;
+use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_sky::Error;
@@ -129,6 +133,310 @@ fn raise_rust_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
     Err(to_py_err(module, &e, &["jd_utc", "latitude"])?)
 }
 
+/// Defines a Python function over a crate function of `f64` inputs. The GIL is released
+/// around the call, and the result goes through `$conv` to a Python object.
+macro_rules! math {
+    ($doc:literal, $name:ident, $path:path, $conv:expr, ($($arg:ident),+)) => {
+        #[doc = $doc]
+        #[pyfunction(pass_module)]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name(module: &Bound<'_, PyModule>, $($arg: f64),+) -> PyResult<Py<PyAny>> {
+            let py = module.py();
+            match py.detach(|| $path($($arg),+)) {
+                Ok(v) => ($conv)(v).into_py_any(py),
+                Err(e) => Err(to_py_err(module, &e, &[$(stringify!($arg)),+])?),
+            }
+        }
+    };
+}
+
+/// The value unchanged (a scalar result).
+fn scalar(v: f64) -> f64 {
+    v
+}
+
+/// The fields of a calendar date.
+fn calendar(v: ricemath_sky::CalendarDate) -> (i32, u32, f64) {
+    (v.year, v.month, v.day)
+}
+
+/// The fields of a nutation.
+fn nutation_fields(v: ricemath_sky::Nutation) -> (f64, f64) {
+    (v.longitude, v.obliquity)
+}
+
+/// The fields of an equatorial direction.
+fn equatorial(v: ricemath_sky::Equatorial) -> (f64, f64) {
+    (v.right_ascension, v.declination)
+}
+
+/// The fields of a horizontal direction.
+fn horizontal(v: ricemath_sky::Horizontal) -> (f64, f64) {
+    (v.azimuth, v.altitude)
+}
+
+/// The fields of a Sun position.
+fn sun(v: ricemath_sky::SunPosition) -> (f64, f64, f64, f64, f64) {
+    (
+        v.true_longitude,
+        v.apparent_longitude,
+        v.distance,
+        v.right_ascension,
+        v.declination,
+    )
+}
+
+/// The fields of a Moon position.
+fn moon(v: ricemath_sky::MoonPosition) -> (f64, f64, f64, f64, f64, f64, f64) {
+    (
+        v.longitude,
+        v.latitude,
+        v.distance,
+        v.parallax,
+        v.apparent_longitude,
+        v.right_ascension,
+        v.declination,
+    )
+}
+
+/// The fields of an observer position.
+fn observer(v: ricemath_sky::ObserverPosition) -> (f64, f64) {
+    (v.rho_sin, v.rho_cos)
+}
+
+/// The fields of a Moon illumination.
+fn illumination(v: ricemath_sky::MoonIllumination) -> (f64, f64, f64) {
+    (v.elongation, v.phase_angle, v.illuminated_fraction)
+}
+
+/// The quarter code (as `rm_sky_moon_quarter`) and the TT Julian day of a quarter.
+fn quarter(v: ricemath_sky::MoonQuarter) -> (i32, f64) {
+    use ricemath_sky::Quarter;
+    let code = match v.quarter {
+        Quarter::New => 0,
+        Quarter::FirstQuarter => 1,
+        Quarter::Full => 2,
+        Quarter::LastQuarter => 3,
+        _ => -1,
+    };
+    (code, v.jd_tt)
+}
+
+/// The rise, transit and set of a day, each `None` when it does not happen.
+fn events(v: ricemath_sky::DayEvents) -> (Option<f64>, Option<f64>, Option<f64>) {
+    (v.rise, v.transit, v.set)
+}
+
+/// The integer `value` of input `name` as a C integer in `[low, high)`, or the error that the
+/// ctypes layer raises for an integer outside the C type range.
+fn c_int<T: TryFrom<i64>>(
+    module: &Bound<'_, PyModule>,
+    inputs: &[&'static str],
+    name: &'static str,
+    value: i64,
+    (low, high): (i64, i64),
+) -> PyResult<T> {
+    let e = Error::InvalidInput {
+        name,
+        reason: "integer outside C type range",
+    };
+    if (low..high).contains(&value)
+        && let Ok(v) = T::try_from(value)
+    {
+        return Ok(v);
+    }
+    Err(to_py_err(module, &e, inputs)?)
+}
+
+/// The range of a C `int32_t`.
+const I32_RANGE: (i64, i64) = (-(1 << 31), 1 << 31);
+/// The range of a C `uint32_t`.
+const U32_RANGE: (i64, i64) = (0, 1 << 32);
+
+// Source module `time`.
+math! { "Calendar date of a Julian day: (year, month, day).", calendar_date, ricemath_sky::time::calendar_date, calendar, (jd) }
+math! { "Delta T for a decimal year, in seconds.", delta_t, ricemath_sky::time::delta_t, scalar, (year) }
+math! { "Julian day TT from Julian day UT1 and delta T (seconds).", tt_from_ut1, ricemath_sky::time::tt_from_ut1, scalar, (jd_ut1, delta_t) }
+math! { "Julian day UT1 from Julian day TT and delta T (seconds).", ut1_from_tt, ricemath_sky::time::ut1_from_tt, scalar, (jd_tt, delta_t) }
+
+/// Julian day of a calendar date (day with its fraction).
+#[pyfunction(pass_module)]
+#[pyo3(signature = (year, month, day))]
+fn julian_day(module: &Bound<'_, PyModule>, year: i64, month: i64, day: f64) -> PyResult<f64> {
+    let inputs = ["year", "month", "day"];
+    let y: i32 = c_int(module, &inputs, "year", year, I32_RANGE)?;
+    let m: u32 = c_int(module, &inputs, "month", month, U32_RANGE)?;
+    module
+        .py()
+        .detach(|| ricemath_sky::time::julian_day(y, m, day))
+        .or_else(|e| Err(to_py_err(module, &e, &inputs)?))
+}
+
+// Source module `frames`.
+math! { "Mean obliquity of the ecliptic at a Julian day TT, in radians.", mean_obliquity, ricemath_sky::frames::mean_obliquity, scalar, (jd_tt) }
+math! { "Nutation at a Julian day TT: (longitude, obliquity) in radians.", nutation, ricemath_sky::frames::nutation, nutation_fields, (jd_tt) }
+math! { "Ecliptic to equatorial coordinates: (right_ascension, declination).", ecliptic_to_equatorial, ricemath_sky::frames::ecliptic_to_equatorial, equatorial, (longitude, latitude, obliquity) }
+math! { "Equatorial to horizontal coordinates: (azimuth, altitude).", equatorial_to_horizontal, ricemath_sky::frames::equatorial_to_horizontal, horizontal, (hour_angle, declination, latitude) }
+math! { "Greenwich mean sidereal time at a Julian day UT1, in radians.", greenwich_mean_sidereal_time, ricemath_sky::frames::greenwich_mean_sidereal_time, scalar, (jd_ut1) }
+math! { "Greenwich apparent sidereal time from Julian days UT1 and TT, in radians.", greenwich_apparent_sidereal_time, ricemath_sky::frames::greenwich_apparent_sidereal_time, scalar, (jd_ut1, jd_tt) }
+math! { "Angular separation of two equatorial positions, in radians.", angular_separation, ricemath_sky::frames::angular_separation, scalar, (ra1, dec1, ra2, dec2) }
+
+// Source modules `sun`, `moon` and `parallax`.
+math! { "Sun position at a TT Julian day; angles in radians, distance in au.", sun_position, ricemath_sky::sun::sun_position, sun, (jd_tt) }
+math! { "Moon position at a TT Julian day; angles in radians, distance in km.", moon_position, ricemath_sky::moon::moon_position, moon, (jd_tt) }
+math! { "Observer position in equatorial radii: (rho_sin, rho_cos).", geocentric_observer, ricemath_sky::parallax::geocentric_observer, observer, (latitude, height_m) }
+math! { "Topocentric coordinates: (right_ascension, declination) in radians.", topocentric_equatorial, ricemath_sky::parallax::topocentric_equatorial, equatorial, (right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time) }
+
+// Source module `refraction`.
+math! { "Refraction in radians from an apparent altitude, pressure (hPa) and temperature (C).", refraction_from_apparent, ricemath_sky::refraction::refraction_from_apparent, scalar, (altitude, pressure_hpa, temperature_c) }
+math! { "Refraction in radians from a true altitude, pressure (hPa) and temperature (C).", refraction_from_true, ricemath_sky::refraction::refraction_from_true, scalar, (altitude, pressure_hpa, temperature_c) }
+
+// Source modules `illumination` and `phases`.
+math! { "Phase angle in radians from elongation (radians) and distances (km).", phase_angle, ricemath_sky::illumination::phase_angle, scalar, (elongation, sun_distance_km, moon_distance_km) }
+math! { "Illuminated fraction from a phase angle in radians.", illuminated_fraction, ricemath_sky::illumination::illuminated_fraction, scalar, (phase_angle) }
+math! { "Bright limb position angle from equatorial coordinates, all in radians.", bright_limb_angle, ricemath_sky::illumination::bright_limb_angle, scalar, (sun_right_ascension, sun_declination, moon_right_ascension, moon_declination) }
+math! { "Moon illumination: (elongation, phase_angle, illuminated_fraction).", moon_illumination, ricemath_sky::phases::moon_illumination, illumination, (jd_tt) }
+math! { "Next principal lunar phase after a TT Julian day: (quarter, jd_tt).", next_moon_quarter, ricemath_sky::phases::next_moon_quarter, quarter, (jd_tt) }
+
+// Source modules `sun_events`, `moon_events` and `riseset`.
+math! { "Solar events in UT1 Julian days: (rise, transit, set), each None when absent.", sun_rise_set, ricemath_sky::sun_events::sun_rise_set, events, (jd_ut1_start, delta_t, latitude, longitude) }
+math! { "Lunar events in UT1 Julian days: (rise, transit, set), each None when absent.", moon_rise_set, ricemath_sky::moon_events::moon_rise_set, events, (jd_ut1_start, delta_t, latitude, longitude) }
+
+/// Twilight events in UT1 Julian days for the kind 0 (civil), 1 (nautical) or 2 (astronomical).
+#[pyfunction(pass_module)]
+#[pyo3(signature = (jd_ut1_start, delta_t, latitude, longitude, kind))]
+fn twilight(
+    module: &Bound<'_, PyModule>,
+    jd_ut1_start: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    kind: i64,
+) -> PyResult<Py<PyAny>> {
+    use ricemath_sky::Twilight;
+    let inputs = ["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"];
+    let code: i32 = c_int(module, &inputs, "kind", kind, I32_RANGE)?;
+    let search = || {
+        let kind = match code {
+            0 => Twilight::Civil,
+            1 => Twilight::Nautical,
+            2 => Twilight::Astronomical,
+            _ => {
+                return Err(Error::InvalidInput {
+                    name: "kind",
+                    reason: "the code is not 0, 1 or 2",
+                });
+            }
+        };
+        ricemath_sky::sun_events::twilight(jd_ut1_start, delta_t, latitude, longitude, kind)
+    };
+    match module.py().detach(search) {
+        Ok(v) => events(v).into_py_any(module.py()),
+        Err(e) => Err(to_py_err(module, &e, &inputs)?),
+    }
+}
+
+/// The state that `body` returns for `jd_tt`: an object with float attributes
+/// `right_ascension`, `declination` and `standard_altitude`.
+fn body_state(body: &Bound<'_, PyAny>, jd_tt: f64) -> PyResult<ricemath_sky::BodyState> {
+    let state = body.call1((jd_tt,))?;
+    let field = |name: &str| -> PyResult<f64> {
+        state
+            .getattr(name)
+            .and_then(|v| v.extract::<f64>())
+            .map_err(|_| PyTypeError::new_err("body must return BodyState"))
+    };
+    Ok(ricemath_sky::BodyState {
+        right_ascension: field("right_ascension")?,
+        declination: field("declination")?,
+        standard_altitude: field("standard_altitude")?,
+    })
+}
+
+/// Body events in UT1 Julian days for a callable that takes a TT Julian day. The GIL is kept:
+/// the search calls `body`. The first exception of `body` is raised, with the library error
+/// as its cause.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (jd_ut1_start, delta_t, latitude, longitude, body))]
+fn rise_transit_set(
+    module: &Bound<'_, PyModule>,
+    jd_ut1_start: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    body: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = [
+        "jd_ut1_start",
+        "delta_t",
+        "latitude",
+        "longitude",
+        "body",
+        "ctx",
+    ];
+    let kept: RefCell<Option<PyErr>> = RefCell::new(None);
+    let result = ricemath_sky::riseset::rise_transit_set(
+        jd_ut1_start,
+        delta_t,
+        latitude,
+        longitude,
+        |jd_tt| {
+            body_state(body, jd_tt).map_err(|err| {
+                kept.borrow_mut().get_or_insert(err);
+                Error::InvalidInput {
+                    name: "body",
+                    reason: "the body callback returned a nonzero code",
+                }
+            })
+        },
+    );
+    match result {
+        Ok(v) => events(v).into_py_any(module.py()),
+        Err(e) => {
+            let error = to_py_err(module, &e, &inputs)?;
+            match kept.into_inner() {
+                Some(first) => {
+                    first.set_cause(module.py(), Some(error));
+                    Err(first)
+                }
+                None => Err(error),
+            }
+        }
+    }
+}
+
+/// Adds the public functions to `m`, grouped by source module.
+fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(calendar_date, m)?)?;
+    m.add_function(wrap_pyfunction!(delta_t, m)?)?;
+    m.add_function(wrap_pyfunction!(tt_from_ut1, m)?)?;
+    m.add_function(wrap_pyfunction!(ut1_from_tt, m)?)?;
+    m.add_function(wrap_pyfunction!(julian_day, m)?)?;
+    m.add_function(wrap_pyfunction!(mean_obliquity, m)?)?;
+    m.add_function(wrap_pyfunction!(nutation, m)?)?;
+    m.add_function(wrap_pyfunction!(ecliptic_to_equatorial, m)?)?;
+    m.add_function(wrap_pyfunction!(equatorial_to_horizontal, m)?)?;
+    m.add_function(wrap_pyfunction!(greenwich_mean_sidereal_time, m)?)?;
+    m.add_function(wrap_pyfunction!(greenwich_apparent_sidereal_time, m)?)?;
+    m.add_function(wrap_pyfunction!(angular_separation, m)?)?;
+    m.add_function(wrap_pyfunction!(sun_position, m)?)?;
+    m.add_function(wrap_pyfunction!(moon_position, m)?)?;
+    m.add_function(wrap_pyfunction!(geocentric_observer, m)?)?;
+    m.add_function(wrap_pyfunction!(topocentric_equatorial, m)?)?;
+    m.add_function(wrap_pyfunction!(refraction_from_apparent, m)?)?;
+    m.add_function(wrap_pyfunction!(refraction_from_true, m)?)?;
+    m.add_function(wrap_pyfunction!(phase_angle, m)?)?;
+    m.add_function(wrap_pyfunction!(illuminated_fraction, m)?)?;
+    m.add_function(wrap_pyfunction!(bright_limb_angle, m)?)?;
+    m.add_function(wrap_pyfunction!(moon_illumination, m)?)?;
+    m.add_function(wrap_pyfunction!(next_moon_quarter, m)?)?;
+    m.add_function(wrap_pyfunction!(sun_rise_set, m)?)?;
+    m.add_function(wrap_pyfunction!(moon_rise_set, m)?)?;
+    m.add_function(wrap_pyfunction!(twilight, m)?)?;
+    m.add_function(wrap_pyfunction!(rise_transit_set, m)?)?;
+    Ok(())
+}
+
 /// The module `pyrmsky._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
@@ -159,5 +467,5 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(class_for_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_rust_error, m)?)?;
-    Ok(())
+    add_functions(m)
 }
