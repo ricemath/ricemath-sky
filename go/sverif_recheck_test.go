@@ -32,7 +32,6 @@ var svFunctions = map[string]any{
 	"unix_from_jd": UnixFromJd, "ut1_from_tt": Ut1FromTt,
 }
 
-// svRun calls one operation and returns the field that the variant names; ok is false for an absent time.
 func svRun(name, variant string, a []float64) (float64, bool) {
 	fn := reflect.ValueOf(svFunctions[name])
 	in := make([]reflect.Value, fn.Type().NumIn())

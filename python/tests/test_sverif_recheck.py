@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Fresh route-O replay and boundary inventory through the ctypes binding (SVERIF F2)."""
 
+import functools
 import inspect
 import math
 import time
@@ -10,10 +11,9 @@ from pathlib import Path
 
 import ricemath_sky as sky
 
-_POINTS = Path(__file__).resolve().parents[2] / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+_POINTS = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
-_TWILIGHT = ["civil", "nautical", "astronomical"]
-_MIN_COVERED = 25
+_MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
 
 
 def _expect(condition: object, message: str) -> None:
@@ -28,7 +28,7 @@ def _raises(error: type[Exception], call: Callable[[], object]) -> Exception:
         call()
     except error as raised:
         return raised
-    raise AssertionError(f"{error.__name__} not raised")
+    raise AssertionError(error.__name__)
 
 
 def _rows() -> list[list[str]]:
@@ -44,12 +44,12 @@ def _field(name: str, variant: str, args: list[float]) -> float:
     for index in _INTEGER_ARGS.get(name, ()):
         values[index] = int(args[index])
     if name == "twilight":
-        values.append(_TWILIGHT.index(variant.split("/", 1)[0]))
+        values.append(["civil", "nautical", "astronomical"].index(variant.split("/", 1)[0]))
     if name == "rise_transit_set":
         state = sky.BodyState(*args[4:7])
         values = [*args[:4], lambda _jd: state]
     result = getattr(sky, name)(*values)
-    field = variant.split("/")[-1]
+    field = variant.rsplit("/", maxsplit=1)[-1]
     if isinstance(result, tuple):
         result = result[("month", "day").index(field)]
     value = result if isinstance(result, (int, float)) else getattr(result, field)
@@ -66,8 +66,8 @@ def test_fresh_oracle_fields_through_ctypes() -> None:
         error = abs(math.atan2(math.sin(delta), math.cos(delta))) if c[13] == "tau" else abs(delta)
         _expect(error <= float(c[12]), f"{c[0]}/{c[1]}: {got}, error {error}")
     # Absent surfaces are a limitation of this recheck, never a defect (D5.17).
-    _expect(len({c[0] for c in rows}) >= _MIN_COVERED and len(rows) > 100, f"covered {len(rows)} rows")
-    _expect(time.perf_counter() - started < 5.0, "replay took 5 s or more")
+    _expect(len({c[0] for c in rows}) >= _MIN_COVERED and len(rows) > _MIN_ROWS, "coverage")
+    _expect(time.perf_counter() - started < _TIME_LIMIT, "replay took 5 s or more")
 
 
 def test_signatures_errors_and_constants() -> None:
@@ -80,15 +80,15 @@ def test_signatures_errors_and_constants() -> None:
         "twilight": ["jd_ut1_start", "delta_t", "latitude", "longitude", "kind"],
     }
     for name, params in expected.items():
-        _expect(list(inspect.signature(getattr(sky, name)).parameters) == params, f"signature of {name}")
+        _expect(list(inspect.signature(getattr(sky, name)).parameters) == params, name)
     _expect(issubclass(sky.InvalidInputError, ValueError), "InvalidInputError base")
     _expect(issubclass(sky.NoValueError, ArithmeticError), "NoValueError base")
     _expect(issubclass(sky.LibraryNotFoundError, OSError), "LibraryNotFoundError base")
     for bad in (math.nan, math.inf, -math.inf):
         error = _raises(sky.InvalidInputError, lambda bad=bad: sky.phase_angle(0.7, bad, 1.0))
         if isinstance(error, sky.InvalidInputError):
-            _expect((error.kind, error.position, error.code) == (1, 1, 513), f"error fields {error!r}")
-            _expect(error.field == "sun_distance_km" and error.reason and error.kind_name, "error text")
+            _expect((error.kind, error.position, error.code) == (1, 1, 513), repr(error))
+            _expect(error.field == "sun_distance_km" and error.reason and error.kind_name, "text")
 
 
 def test_absent_events_are_none_and_callback_errors_propagate() -> None:
@@ -99,7 +99,9 @@ def test_absent_events_are_none_and_callback_errors_propagate() -> None:
     def failing(_jd: float) -> sky.BodyState:
         raise LookupError
 
-    _raises(LookupError, lambda: sky.rise_transit_set(2451727.5, 64.0, 0.5, 0.0, failing))
+    call = functools.partial(sky.rise_transit_set, 2451727.5, 64.0, 0.5, 0.0)
+    _raises(LookupError, lambda: call(failing))
     nan_state = sky.BodyState(math.nan, 0.0, 0.0)
-    error = _raises(sky.NoValueError, lambda: sky.rise_transit_set(2451727.5, 64.0, 0.5, 0.0, lambda _jd: nan_state))
-    _expect(isinstance(error, sky.NoValueError) and error.kind == 2 and error.reason, "NoValue fields")
+    error = _raises(sky.NoValueError, lambda: call(lambda _jd: nan_state))
+    _expect(isinstance(error, sky.NoValueError) and error.kind == _NO_VALUE, "NoValue kind")
+    _expect(isinstance(error, sky.NoValueError) and error.reason, "NoValue reason")
