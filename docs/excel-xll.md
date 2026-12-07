@@ -194,4 +194,8 @@ mismatch it prints the first differing line with both values.
 
 <!-- expected output of the XLL harness example -->
 ```text
+SKY.MEAN_OBLIQUITY(2451545) = 0.409092804222
+SKY.ILLUMINATED_FRACTION(1) = 0.770151152934
+SKY.JULIAN_DAY(2024,6,21) = 2460482.5
+SKY.JULIAN_DAY(2024,13,1) = #NUM!
 ```

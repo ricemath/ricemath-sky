@@ -1,6 +1,7 @@
 /* Documentation checks included by harness.c; all example values come from exported UDFs. */
 #define DOC_LINE_MAX 1024U
 #define DOC_EXAMPLES 4U
+typedef struct { char line[DOC_LINE_MAX]; } DocExample;
 static void docs_example(HMODULE xll, const char *name, const double *args,
                          const char *formula, char *line, size_t capacity) {
   const Row *row = replay_row(name);
@@ -25,15 +26,15 @@ static int docs_read_line(FILE *file, char *line, size_t capacity) {
   if (end < capacity) { line[end] = '\0'; }
   return 1;
 }
-static void docs_compare(FILE *file, char example[DOC_EXAMPLES][DOC_LINE_MAX]) {
+static void docs_compare(FILE *file, const DocExample example[DOC_EXAMPLES]) {
   char line[DOC_LINE_MAX] = {0};
   check(docs_read_line(file, line, sizeof line) && strcmp(line, "```text") == 0,
         "documentation example text fence", line);
   for (size_t i = 0; i < DOC_EXAMPLES; i++) {
     const int read = docs_read_line(file, line, sizeof line);
-    if (!read || strcmp(line, example[i]) != 0) {
+    if (!read || strcmp(line, example[i].line) != 0) {
       (void)printf("Documentation example line %u: expected [%s], document [%s]\n",
-                   (unsigned)(i + 1U), example[i], read ? line : "<end of file>");
+                   (unsigned)(i + 1U), example[i].line, read ? line : "<end of file>");
       check(0, "documentation example differs", "docs/excel-xll.md");
       return;
     }
@@ -42,15 +43,15 @@ static void docs_compare(FILE *file, char example[DOC_EXAMPLES][DOC_LINE_MAX]) {
         "documentation example closing fence (exactly four lines)", line);
 }
 static void check_docs(HMODULE xll) {
-  char example[DOC_EXAMPLES][DOC_LINE_MAX];
+  DocExample example[DOC_EXAMPLES];
   const double epoch[] = {2451545.0};
   const double phase[] = {1.0};
   const double date[] = {2024.0, 6.0, 21.0};
   const double bad_date[] = {2024.0, 13.0, 1.0};
-  docs_example(xll, "mean_obliquity", epoch, "SKY.MEAN_OBLIQUITY(2451545)", example[0], sizeof example[0]);
-  docs_example(xll, "illuminated_fraction", phase, "SKY.ILLUMINATED_FRACTION(1)", example[1], sizeof example[1]);
-  docs_example(xll, "julian_day", date, "SKY.JULIAN_DAY(2024,6,21)", example[2], sizeof example[2]);
-  docs_example(xll, "julian_day", bad_date, "SKY.JULIAN_DAY(2024,13,1)", example[3], sizeof example[3]);
+  docs_example(xll, "mean_obliquity", epoch, "SKY.MEAN_OBLIQUITY(2451545)", example[0].line, sizeof example[0].line);
+  docs_example(xll, "illuminated_fraction", phase, "SKY.ILLUMINATED_FRACTION(1)", example[1].line, sizeof example[1].line);
+  docs_example(xll, "julian_day", date, "SKY.JULIAN_DAY(2024,6,21)", example[2].line, sizeof example[2].line);
+  docs_example(xll, "julian_day", bad_date, "SKY.JULIAN_DAY(2024,13,1)", example[3].line, sizeof example[3].line);
   FILE *file = fopen("docs/excel-xll.md", "r");
   check(file != NULL, "documentation opens", "docs/excel-xll.md");
   if (file == NULL) { return; }
