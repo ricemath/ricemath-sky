@@ -403,6 +403,11 @@ fn finite_boundary_matrix() {
     assert_eq!(time::jd_from_unix(0.0).unwrap(), 2_440_587.5);
     assert_eq!(time::unix_from_jd(2_440_587.5).unwrap(), 0.0);
     assert!(time::jd_from_unix(f64::MAX).is_err() && time::jd_from_unix(f64::MIN).is_err());
+    boundary_scales_and_frames();
+}
+fn boundary_scales_and_frames() {
+    use core::f64::consts::FRAC_PI_2;
+    let bad = |n: &'static str| move |e: Result<(), Error>| matches!(e, Err(Error::InvalidInput { name, .. }) if name == n);
     // Delta-T and time-scale bounds (signed extremes).
     for yv in [-9_999.0_f64, 9_999.0] { assert!(delta_t(yv).is_ok()); }
     for yv in [(-9_999.0_f64).next_down(), 9_999.0_f64.next_up(), f64::MAX, f64::MIN] {
@@ -415,7 +420,6 @@ fn finite_boundary_matrix() {
         assert!((ut1_from_tt(tt, dt).unwrap() - J2000).abs() < 1e-9);
     }
     // Per-argument latitude/declination/hour-angle adjacent endpoints for the frame functions.
-    use core::f64::consts::FRAC_PI_2;
     for edge in [-FRAC_PI_2, FRAC_PI_2] {
         for x in [edge.next_down(), edge, edge.next_up()] {
             let ok = x.abs() <= FRAC_PI_2;
@@ -423,7 +427,8 @@ fn finite_boundary_matrix() {
             assert_eq!(equatorial_to_horizontal(0.3, 0.2, x).is_ok(), ok, "lat {x}");
             assert_eq!(frames::equatorial_to_galactic(0.3, x).is_ok(), ok, "gal {x}");
             assert_eq!(frames::galactic_to_equatorial(0.3, x).is_ok(), ok, "gal-inv {x}");
-            assert_eq!(frames::equatorial_to_ecliptic(0.3, x, J2000).is_ok(), ok, "ecl {x}");
+            assert_eq!(frames::equatorial_to_ecliptic(0.3, x, 0.409).is_ok(), ok, "ecl dec {x}");
+            assert_eq!(frames::equatorial_to_ecliptic(0.3, 0.2, x).is_ok(), ok, "ecl obliquity {x}");
         }
     }
     // Poles: the equatorial pole maps to the horizon altitude equal to the observer latitude.
