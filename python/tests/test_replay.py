@@ -8,8 +8,9 @@ import struct
 from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
-import pyrmsky as sky
 import pytest
+
+import pyrmsky as sky
 
 _FIELD_COUNT = 7
 _FUNCTION_COUNT = 27

@@ -13,3 +13,5 @@ if TYPE_CHECKING:
     _ = (_stub.right_ascension, _stub.declination, _stub.azimuth, _stub.altitude, _stub.jd_ut1)
     _ = (_stub.jd_tt, _stub.jd, _stub.delta_t, _stub.hour_angle, _stub.ra1, _stub.dec1)
     _ = (_stub.ra2, _stub.dec2)
+    # setuptools calls has_ext_modules; standard_altitude is a public BodyState field.
+    _ = (_stub.has_ext_modules, _stub.standard_altitude)
