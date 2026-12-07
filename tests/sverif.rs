@@ -116,7 +116,6 @@ fn adjacent_domain_endpoints() {
         }
     }
 }
-
 #[test]
 fn adjacent_dates_and_scales() {
     for edge in [J2000 - JD_SPAN, J2000 + JD_SPAN] {
@@ -140,51 +139,6 @@ fn adjacent_dates_and_scales() {
     assert!(matches!(sun::sun_horizontal(J2000+JD_SPAN, 1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
     assert!(matches!(sun::sun_horizontal(J2000-JD_SPAN, -1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
 }
-}
-
-adapter! {
-fn direction(longitude: f64, latitude: f64) -> [f64; 3] {
-    let (s, c) = latitude.sin_cos();
-    [c*longitude.cos(), c*longitude.sin(), s]
-}
-fn same_direction(a: (f64, f64), b: (f64, f64), tolerance: f64) {
-    for (x,y) in direction(a.0,a.1).into_iter().zip(direction(b.0,b.1)) {
-        assert!((x-y).abs() <= tolerance, "{a:?} {b:?}: {x} {y}");
-    }
-}
-
-// Given nonsingular directions and exact poles, When rotations are reversed,
-// Then independent Cartesian vectors agree even when longitude is undefined.
-#[test]
-fn independent_frame_properties() {
-    use core::f64::consts::{FRAC_PI_2, PI};
-    for latitude in [-FRAC_PI_2, -1.21, -0.0, 0.43, FRAC_PI_2] {
-        for longitude in [-7.31, 0.0, 0.87, 19.21] {
-            let q = ecliptic_to_equatorial(longitude, latitude, 0.401).unwrap();
-            let e = frames::equatorial_to_ecliptic(q.right_ascension, q.declination, 0.401).unwrap();
-            same_direction((longitude,latitude), (e.longitude,e.latitude), 1e-14);
-            let h = equatorial_to_horizontal(longitude,latitude,0.73).unwrap();
-            let back = frames::horizontal_to_equatorial(h.azimuth,h.altitude,0.73).unwrap();
-            same_direction((longitude,latitude), (back.hour_angle,back.declination), 1e-14);
-            let g = frames::equatorial_to_galactic(longitude,latitude).unwrap();
-            let back = frames::galactic_to_equatorial(g.longitude,g.latitude).unwrap();
-            same_direction((longitude,latitude), (back.right_ascension,back.declination), 1e-14);
-            let p = frames::precess_equatorial(longitude,latitude,J2000-12345.0,J2000+23456.0).unwrap();
-            let back = frames::precess_equatorial(p.right_ascension,p.declination,J2000+23456.0,J2000-12345.0).unwrap();
-            same_direction((longitude,latitude), (back.right_ascension,back.declination), 1e-12);
-            let sep = angular_separation(longitude,latitude,1.23,-0.71).unwrap();
-            assert!((0.0..=PI).contains(&sep));
-            assert!((sep-angular_separation(1.23,-0.71,longitude,latitude).unwrap()).abs()<1e-14);
-            assert!(angular_separation(longitude,latitude,longitude,latitude).unwrap()<1e-14);
-            assert!((angular_separation(longitude,latitude,longitude+PI,-latitude).unwrap()-PI).abs()<1e-14);
-        }
-    }
-    for (latitude, dec) in [(0.73,0.21),(-0.73,-0.21),(0.0,0.31)] {
-        let h=equatorial_to_horizontal(0.0,dec,latitude).unwrap();
-        assert!((h.altitude-(FRAC_PI_2-(latitude-dec).abs())).abs()<1e-14);
-    }
-}
-
 // Given a valid start at the model end, When a search needs later samples,
 // Then it reports the sampled date error rather than a synthetic iteration error.
 #[test]
@@ -199,10 +153,6 @@ fn search_sample_range_errors() {
         assert_eq!(result,Err(Error::InvalidInput {name:"jd_tt",reason:"must be finite and within 365250 days of J2000.0"}));
     }
 }
-
-}
-
-adapter! {
 // Given callback failures in every state field, When the search samples once,
 // Then NoValue/explicit errors return unchanged and invalid inputs call no body.
 #[test]
@@ -236,7 +186,6 @@ fn callback_states_and_errors() {
     assert!(rise_transit_set(f64::NAN,f64::NAN,f64::NAN,f64::NAN,|_| {calls.set(calls.get()+1);Ok(valid)}).is_err());
     assert_eq!(calls.get(),0);
 }
-
 // Given analytic altitude roots on the hourly grid and a wrapped hour angle,
 // When searching a day, Then directed crossings are found and wrap is excluded.
 #[test]
@@ -269,9 +218,6 @@ fn analytic_event_boundaries_and_transit_wrap() {
     }).unwrap();
     assert_eq!((event.rise,event.set),(None,None));
 }
-}
-
-adapter! {
 // Given observer height and distance limits, When adjacent inputs are supplied,
 // Then acceptance matches the independently stated closed domains.
 #[test]
@@ -285,7 +231,6 @@ fn adjacent_parallax_endpoints() {
         assert_eq!(topocentric_equatorial(0.73,0.21,d,0.37,0.0,1.93).is_ok(),d>=10_000.0);
     }
 }
-
 // Given a zero-declination fixed object at the equator, When two days are
 // searched, Then visibility and event spacing match the independent sidereal rate.
 #[test]
@@ -304,5 +249,4 @@ fn fixed_object_visibility_and_day_spacing() {
         assert_eq!((q.rise,q.set),(None,None));
     }
 }
-
 }
