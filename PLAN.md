@@ -46,10 +46,7 @@ Adjustments to the plan row and the seed brief (2026-12-01; the owner may want t
 6. Model date range: ten Julian centuries around J2000.0 (years 1000 to 3000) for every model function;
    the calendar functions take the years -9999 to 9999.
 
-Later, not in 0.1: planets (VSOP87), eclipses, transits, apsides, equinoxes and solstices, constellation
-lookup, a higher-accuracy solar series, the full lunar theory, topocentric events with refraction models of
-the caller, a comparison with Astronomy Engine or another independent package, wasm calculators, the
-Python package, other languages, the platform matrix (owner decision 2026-11-28).
+Later, not in 0.1: planets (VSOP87), transits, constellation lookup, a higher-accuracy solar series, the full lunar theory, topocentric events with refraction models of the caller, a comparison with Astronomy Engine or another independent package, other languages, the platform matrix (owner decision 2026-11-28). The categories and bindings that exist in 0.1 are listed in `docs/sverif/report.md`.
 
 ## Design points
 

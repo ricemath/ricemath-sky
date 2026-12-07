@@ -1,6 +1,8 @@
 //! The constants of the models of the crate (design point C2 of `PLAN.md`).
 
 /// The Julian day of the epoch J2000.0 (2000 January 1, 12 h TT).
+///
+/// Source: the standard definition of the epoch. Locator: none given. Read: none, no text was read for this value.
 pub const J2000: f64 = 2_451_545.0;
 
 /// The days of one Julian century.
