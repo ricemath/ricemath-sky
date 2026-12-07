@@ -451,6 +451,15 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
+step "Python: pyo3 crate python/pyo3 (fmt, clippy, build, import and pytest)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --release --all-targets -- -D warnings
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo build --offline --locked $J --manifest-path "$PYO3_MANIFEST" --release
+mkdir -p target/pyo3-site
+cp -R python/pyrmsky target/pyo3-site/
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3-site/pyrmsky/_native_pyo3.abi3.so
+PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
