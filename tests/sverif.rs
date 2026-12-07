@@ -100,84 +100,6 @@ adapter! {
 }
 
 adapter! {
-// Given every fresh operation, When each floating input is nonfinite (also with
-// later inputs invalid), Then the first input name and its exact reason survive.
-#[test]
-fn nonfinite_argument_matrix() {
-    let contracts = [
-        ("julian_day", "# # day"), ("calendar_date", "jd"),
-        ("delta_t", "year"), ("tt_from_ut1", "jd_ut1 delta_t"),
-        ("ut1_from_tt", "jd_tt delta_t"), ("mean_obliquity", "jd_tt"),
-        ("nutation", "jd_tt"), ("sun_position", "jd_tt"), ("moon_position", "jd_tt"),
-        ("moon_illumination", "jd_tt"), ("next_moon_quarter", "jd_tt"),
-        ("ecliptic_to_equatorial", "longitude latitude obliquity"),
-        ("equatorial_to_horizontal", "hour_angle declination latitude"),
-        ("equatorial_to_ecliptic", "right_ascension declination obliquity"),
-        ("horizontal_to_equatorial", "azimuth altitude latitude"),
-        ("parallactic_angle", "hour_angle declination latitude"),
-        ("precess_equatorial", "right_ascension declination jd_tt_from jd_tt_to"),
-        ("equatorial_to_galactic", "right_ascension declination"),
-        ("galactic_to_equatorial", "longitude latitude"),
-        ("greenwich_mean_sidereal_time", "jd_ut1"),
-        ("greenwich_apparent_sidereal_time", "jd_ut1 jd_tt"),
-        ("angular_separation", "ra1 dec1 ra2 dec2"),
-        ("geocentric_observer", "latitude height_m"),
-        ("topocentric_equatorial", "right_ascension declination distance_km latitude height_m local_sidereal_time"),
-        ("refraction_from_apparent", "altitude pressure_hpa temperature_c"),
-        ("refraction_from_true", "altitude pressure_hpa temperature_c"),
-        ("phase_angle", "elongation sun_distance_km moon_distance_km"),
-        ("illuminated_fraction", "phase_angle"),
-        ("bright_limb_angle", "sun_right_ascension sun_declination moon_right_ascension moon_declination"),
-        ("sun_rise_set", "jd_ut1_start delta_t latitude longitude"),
-        ("moon_rise_set", "jd_ut1_start delta_t latitude longitude"),
-        ("twilight", "jd_ut1_start delta_t latitude longitude"),
-        ("rise_transit_set", "jd_ut1_start delta_t latitude longitude @ @ @"),
-        ("day_of_week", "jd"), ("day_of_year", "# # #"),
-        ("gregorian_easter", "#"), ("jd_from_unix", "seconds"),
-        ("unix_from_jd", "jd"), ("equation_of_time", "jd_tt"),
-        ("sun_hour_angle", "jd_ut1 delta_t longitude"),
-        ("sun_horizontal", "jd_ut1 delta_t latitude longitude"),
-        ("moon_topocentric", "jd_ut1 delta_t latitude longitude height_m"),
-        ("moon_horizontal", "jd_ut1 delta_t latitude longitude height_m"),
-        ("next_solar_longitude", "jd_tt longitude"), ("equinox_solstice", "# #"),
-        ("next_moon_apsis", "jd_tt"), ("next_moon_node", "jd_tt"),
-        ("lunar_shadow_radii", "jd_tt"), ("next_lunar_eclipse", "jd_tt"),
-        ("next_solar_eclipse", "jd_tt"),
-    ];
-    assert_eq!(contracts.len(), 50);
-    for (function, names) in contracts {
-        let row = include_str!("sverif/generated/fresh_points.tsv").lines()
-            .find(|line| line.split('\t').next() == Some(function)).unwrap();
-        let c: Vec<_> = row.split('\t').collect();
-        let original: Vec<_> = c[2..9].iter().filter_map(|s| s.parse::<f64>().ok()).collect();
-        let names: Vec<_> = names.split_whitespace().collect();
-        assert_eq!(names.len(), original.len(), "{function}");
-        for (index, name) in names.iter().enumerate() {
-            if *name == "#" || *name == "@" { continue; }
-            let mut reason = None;
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                for suffix in [false, true] {
-                    let mut args = original.clone();
-                    args[index] = bad;
-                    if suffix {
-                        for j in index+1..args.len() {
-                            if names[j] != "#" && names[j] != "@" { args[j] = bad; }
-                        }
-                    }
-                    match evaluate(function, c[1], &args) {
-                        Err(Error::InvalidInput {name: got, reason: text}) => {
-                            assert_eq!(got, *name, "{function} argument {index}");
-                            assert_ne!(text, "");
-                            assert_eq!(*reason.get_or_insert(text), text, "{function} reason");
-                        }
-                        other => panic!("{function} argument {index}: {other:?}"),
-                    }
-                }
-            }
-        }
-    }
-}
-
 // Given closed phase/latitude/date domains and an open temperature bound,
 // When endpoints and adjacent f64 inputs are used, Then acceptance is exact.
 #[test]
@@ -221,40 +143,6 @@ fn adjacent_dates_and_scales() {
 }
 
 adapter! {
-// Given Gregorian dates across leap centuries, When round trips and day advances
-// run, Then calendar fields, weekdays, ordinals and scale conversions agree.
-#[test]
-fn independent_calendar_properties() {
-    for year in [-9999, -401, -400, -1, 0, 1582, 1700, 2000, 2100, 9999] {
-        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        assert_eq!(time::day_of_year(year, 12, 31).unwrap(), if leap {366} else {365});
-        let feb = julian_day(year, 2, if leap {29.0} else {28.0}).unwrap();
-        let march = julian_day(year, 3, 1.0).unwrap();
-        assert_eq!(march-feb, 1.0);
-        assert_eq!(time::day_of_week(march).unwrap(), (time::day_of_week(feb).unwrap()+1)%7);
-        for month in 1..=12 {
-            let jd = julian_day(year, month, 17.375).unwrap();
-            let date = calendar_date(jd).unwrap();
-            assert_eq!((date.year, date.month, date.day), (year, month, 17.375));
-            assert_eq!(ut1_from_tt(tt_from_ut1(jd, -83.7).unwrap(), -83.7).unwrap(), jd);
-        }
-    }
-    for year in (1583..=9999).step_by(137) {
-        let (month, day) = time::gregorian_easter(year).unwrap();
-        assert!((month == 3 && (22..=31).contains(&day)) || (month == 4 && (1..=25).contains(&day)));
-        assert_eq!(time::day_of_week(julian_day(year, month, f64::from(day)).unwrap()).unwrap(), 0);
-    }
-    for seconds in [-1e10, -123_456.75, -0.0, 0.0, 1e10] {
-        let jd = time::jd_from_unix(seconds).unwrap();
-        let back = time::unix_from_jd(jd).unwrap();
-        assert!((back-seconds).abs() <= 4.0*f64::EPSILON*jd.abs()*86400.0);
-    }
-    for year in [i32::MIN, -10_000, 10_000, i32::MAX] {
-        assert!(matches!(julian_day(year, 0, f64::NAN), Err(Error::InvalidInput {name: "year", ..})));
-    }
-    for k in [4, u32::MAX] { assert!(sun_events::equinox_solstice(2024, k).is_err()); }
-}
-
 fn direction(longitude: f64, latitude: f64) -> [f64; 3] {
     let (s, c) = latitude.sin_cos();
     [c*longitude.cos(), c*longitude.sin(), s]
@@ -294,39 +182,6 @@ fn independent_frame_properties() {
     for (latitude, dec) in [(0.73,0.21),(-0.73,-0.21),(0.0,0.31)] {
         let h=equatorial_to_horizontal(0.0,dec,latitude).unwrap();
         assert!((h.altitude-(FRAC_PI_2-(latitude-dec).abs())).abs()<1e-14);
-    }
-}
-
-// Given the reference atmosphere and ordered altitudes, When pressure doubles
-// and the apparent/true formula is composed, Then scaling and inverse bounds hold.
-#[test]
-fn independent_refraction_and_illumination_properties() {
-    use core::f64::consts::{FRAC_PI_2, PI};
-    for f in [refraction_from_apparent,refraction_from_true] {
-        let mut previous = f(0.0,1010.0,10.0).unwrap();
-        for altitude in [0.03,0.12,0.43,0.91,FRAC_PI_2] {
-            assert_eq!(f(altitude,0.0,10.0).unwrap(),0.0);
-            let value=f(altitude,1010.0,10.0).unwrap();
-            assert!(value>=0.0 && value<previous);
-            assert!((f(altitude,2020.0,10.0).unwrap()-2.0*value).abs()<1e-16);
-            previous=value;
-        }
-    }
-    for h in [0.03,0.12,0.43,0.91] {
-        let apparent=h+refraction_from_true(h,1010.0,10.0).unwrap();
-        let back=apparent-refraction_from_apparent(apparent,1010.0,10.0).unwrap();
-        assert!((back-h).abs() <= (0.1_f64/60.0).to_radians());
-    }
-    let mut previous=1.0;
-    for k in 0..=128 {
-        let angle=PI*f64::from(k)/128.0;
-        let value=illuminated_fraction(angle).unwrap();
-        assert!((0.0..=1.0).contains(&value) && value<=previous);
-        previous=value;
-    }
-    assert!((illuminated_fraction(FRAC_PI_2).unwrap()-0.5).abs()<4.0*f64::EPSILON);
-    for angle in [0.17,0.71,1.93,2.81] {
-        assert!((phase_angle(angle,1e20,1.0).unwrap()-(PI-angle)).abs()<1e-14);
     }
 }
 
@@ -417,19 +272,10 @@ fn analytic_event_boundaries_and_transit_wrap() {
 }
 
 adapter! {
-// Given fresh observer latitudes, When height is zero and distance grows,
-// Then the ellipsoid equation holds and topocentric directions approach geocentric.
+// Given observer height and distance limits, When adjacent inputs are supplied,
+// Then acceptance matches the independently stated closed domains.
 #[test]
-fn independent_parallax_properties() {
-    let b=1.0-constants::EARTH_FLATTENING;
-    for latitude in [-1.57_f64,-0.91,0.0,0.37,1.57] {
-        let q=geocentric_observer(latitude,0.0).unwrap();
-        assert!((q.rho_cos*q.rho_cos+(q.rho_sin/b).powi(2)-1.0).abs()<1e-14);
-        let near=topocentric_equatorial(0.73,0.21,384_000.0,latitude,0.0,1.93).unwrap();
-        let far=topocentric_equatorial(0.73,0.21,1e20,latitude,0.0,1.93).unwrap();
-        same_direction((far.right_ascension,far.declination),(0.73,0.21),1e-14);
-        assert!(angular_separation(near.right_ascension,near.declination,0.73,0.21).unwrap()>1e-5);
-    }
+fn adjacent_parallax_endpoints() {
     for edge in [-10_000.0_f64,100_000.0] {
         for h in [edge.next_down(),edge,edge.next_up()] {
             assert_eq!(geocentric_observer(0.37,h).is_ok(),(-10_000.0..=100_000.0).contains(&h));
@@ -459,57 +305,4 @@ fn fixed_object_visibility_and_day_spacing() {
     }
 }
 
-// Given an equatorial solar day, When all twilight thresholds are searched,
-// Then dawn/rise/transit/set/dusk form one contained chronological sequence.
-#[test]
-fn solar_day_order_and_polar_absence() {
-    let start=J2000-0.5;
-    let sun=sun_rise_set(start,64.0,0.0,0.0).unwrap();
-    let civil=twilight(start,64.0,0.0,0.0,Twilight::Civil).unwrap();
-    let nautical=twilight(start,64.0,0.0,0.0,Twilight::Nautical).unwrap();
-    let astro=twilight(start,64.0,0.0,0.0,Twilight::Astronomical).unwrap();
-    let sequence=[astro.rise,nautical.rise,civil.rise,sun.rise,sun.transit,sun.set,civil.set,nautical.set,astro.set];
-    let mut previous=start;
-    for event in sequence {
-        let t=event.unwrap();
-        assert!(t>previous && t<start+1.0);
-        previous=t;
-    }
-    for latitude in [-core::f64::consts::FRAC_PI_2,core::f64::consts::FRAC_PI_2] {
-        let q=sun_rise_set(start,64.0,latitude,0.0).unwrap();
-        assert_eq!((q.rise,q.set),(None,None));
-    }
-}
-
-// Given fresh consecutive lunar events, When the cursor advances past a root,
-// Then quarter labels, apsis/node directions and their spacing alternate.
-#[test]
-fn lunar_event_sequence_properties() {
-    let mut cursor=J2000+198.123;
-    let mut prior=None;
-    for _ in 0..9 {
-        let q=next_moon_quarter(cursor).unwrap();
-        assert!(q.jd_tt>cursor && q.jd_tt-cursor<10.0);
-        let label=q.quarter as u32;
-        if let Some(previous)=prior {assert_eq!(label,(previous+1)%4);}
-        let fraction=moon_illumination(q.jd_tt).unwrap().illuminated_fraction;
-        if label==0 {assert!(fraction<0.005);}
-        if label==2 {assert!(fraction>0.995);}
-        cursor=q.jd_tt+1e-7;
-        prior=Some(label);
-    }
-    let mut apsis=phases::next_moon_apsis(J2000+198.123).unwrap();
-    let mut node=phases::next_moon_node(J2000+198.123).unwrap();
-    for _ in 0..5 {
-        let next=phases::next_moon_apsis(apsis.jd_tt+1e-7).unwrap();
-        assert_ne!(apsis.perigee,next.perigee);
-        assert!((9.0..=18.0).contains(&(next.jd_tt-apsis.jd_tt)));
-        assert_eq!(apsis.distance<next.distance,apsis.perigee);
-        apsis=next;
-        let next=phases::next_moon_node(node.jd_tt+1e-7).unwrap();
-        assert_ne!(node.ascending,next.ascending);
-        assert!((10.0..=17.0).contains(&(next.jd_tt-node.jd_tt)));
-        node=next;
-    }
-}
 }

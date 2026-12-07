@@ -216,10 +216,13 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
   count++;
   if (!seen.has(name)) {
     for (const {index, field} of floatInputs) {
-      const invalid = [...inputs]; invalid[index] = 'NAN';
+      for (const bad of ['NAN', 'INFINITY', '-INFINITY']) for (const suffix of [false, true]) {
+      const invalid = [...inputs];
+      for (const input of floatInputs) if (input.index === index || (suffix && input.index > index)) invalid[input.index] = bad;
       const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
       const unchanged = outputs.map(x => `assert(memcmp(&saved_${x.local}, &${x.local}, sizeof ${x.local}) == 0);`).join('');
       probes.push(`{ ${declarations} ${snapshots} int32_t code = ${call(invalid)}; assert(rm_sky_error_kind(code) == 1); assert(code == ${256*(index+1)+1}); assert(detail.code == code); assert(strcmp(detail.field,"${field}") == 0); assert(detail.reason[0] != 0); ${unchanged} }`);
+    }
     }
   }
   seen.add(name);
