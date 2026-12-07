@@ -329,8 +329,8 @@ fn independent_refraction_and_illumination_properties() {
 // Discovery probe: replaced with a fixed public-call witness after execution.
 #[test]
 fn search_failure_witness() {
-    for i in 0..80 {
-        let jd=J2000+f64::from(i)*11.0;
+    for i in -100..100 {
+        let jd=J2000+f64::from(i)*3500.0;
         for (name, result) in [
             ("lunar",phases::next_lunar_eclipse(jd).map(|_| ())),
             ("solar",phases::next_solar_eclipse(jd).map(|_| ()))
@@ -340,5 +340,74 @@ fn search_failure_witness() {
             }
         }
     }
+}
+}
+
+adapter! {
+// Given callback failures in every state field, When the search samples once,
+// Then NoValue/explicit errors return unchanged and invalid inputs call no body.
+#[test]
+fn callback_states_and_errors() {
+    use core::cell::Cell;
+    use core::f64::consts::FRAC_PI_2;
+    let valid=BodyState {right_ascension:0.73,declination:0.31,standard_altitude:0.0};
+    for field in 0..3 {
+        for bad in [f64::NAN,f64::INFINITY,f64::NEG_INFINITY] {
+            let mut state=valid;
+            match field {0=>state.right_ascension=bad,1=>state.declination=bad,_=>state.standard_altitude=bad}
+            let calls=Cell::new(0);
+            let result=rise_transit_set(J2000,71.0,0.31,0.72,|tt| {
+                calls.set(calls.get()+1);
+                assert_eq!(tt,J2000+71.0/86400.0);
+                Ok(state)
+            });
+            assert_eq!(result,Err(Error::NoValue {reason:"the body state must be finite and the declination at most pi/2 in magnitude"}));
+            assert_eq!(calls.get(),1);
+        }
+    }
+    for dec in [-FRAC_PI_2.next_up(),FRAC_PI_2.next_up()] {
+        assert!(matches!(rise_transit_set(J2000,0.0,0.0,0.0,|_| Ok(BodyState {declination:dec,..valid})),Err(Error::NoValue {..})));
+    }
+    for error in [Error::InvalidInput {name:"callback",reason:"sverif invalid"},Error::NoValue {reason:"sverif absent"},Error::NoConvergence {reason:"sverif limit"}] {
+        let calls=Cell::new(0);
+        assert_eq!(rise_transit_set(J2000,0.0,0.0,0.0,|_| {calls.set(calls.get()+1);Err(error)}),Err(error));
+        assert_eq!(calls.get(),1);
+    }
+    let calls=Cell::new(0);
+    assert!(rise_transit_set(f64::NAN,f64::NAN,f64::NAN,f64::NAN,|_| {calls.set(calls.get()+1);Ok(valid)}).is_err());
+    assert_eq!(calls.get(),0);
+}
+
+// Given analytic altitude roots on the hourly grid and a wrapped hour angle,
+// When searching a day, Then directed crossings are found and wrap is excluded.
+#[test]
+fn analytic_event_boundaries_and_transit_wrap() {
+    use core::f64::consts::FRAC_PI_2;
+    for offset in [0.0,0.5,1.0] {
+        for rising in [false,true] {
+            let root=J2000+offset;
+            let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+                let g=if rising {tt-root} else {root-tt};
+                Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap(),declination:0.0,standard_altitude:FRAC_PI_2-g})
+            }).unwrap();
+            let found=if rising {event.rise} else {event.set};
+            // Initial zero has no preceding negative sample; final zero has no following negative sample.
+            let exists=if rising {offset>0.0} else {offset<1.0};
+            assert_eq!(found.is_some(),exists,"offset={offset} rising={rising}");
+            if let Some(t)=found {assert!((t-root).abs()<=1e-9);}
+        }
+    }
+    let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+        let h=-3.0-0.3*(tt-J2000);
+        Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap()-h,declination:0.0,standard_altitude:0.0})
+    }).unwrap();
+    assert_eq!(event.transit,None);
+    // Two crossings strictly inside the first hourly interval are deliberately unsampled.
+    let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+        let x=tt-J2000;
+        let g=(x-0.01)*(x-0.02);
+        Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap(),declination:0.0,standard_altitude:FRAC_PI_2-g})
+    }).unwrap();
+    assert_eq!((event.rise,event.set),(None,None));
 }
 }
