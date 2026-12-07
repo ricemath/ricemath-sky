@@ -60,7 +60,9 @@ Recheck commands and evidence:
 - Fresh C gate probe: 50 operations, 369 fields plus per-input sentinel/error checks, 4053.4 ms. Fresh wasm gate probe: 50 operations, 594 field comparisons, 389.3 ms. Both pass. Existing wasm fixture replay: 3530 rows with equal bits and 9 wrapper checks; wrapper contract probe: 49 declarations, 27 legacy members, error/polar checks pass.
 - All statement ids from dod.md are retained. Four R2 follow-up blocks have the required keys, 2-6 Given/When/Then criteria and the prescribed final TEXT pass condition. Diff against the base changes only this report, follow-ups, the two F3 regression assertions/ignores in tests/sverif.rs and the required worker note; all protected paths remain unchanged.
 - Final focused std suite: 12 passed, 0 failed, 2 explicitly ignored F3 witnesses (5.79 s total during concurrent gate/oracle work). The no_std suite has the same outcome in 4.17 s. The newly strengthened documentation witnesses take 0.00 s together when run explicitly; no new numerical test is added.
-- Oracle body comparison and final gate outcome: pending command completion.
+- Isolated-interpreter regeneration intercepted `Path.write_text` and compared in memory: all 370 reference fields, decimal digits and tolerances are identical. The recorded header says mpmath 1.3.0; the recomputation header says 1.4.1 (both dated 2026-12-07 UTC). This version metadata difference explains the initial whole-file mismatch. No generated file was written. Recorded reference SHA256: `cc5fba14e2a5f3872cfcc8f12aa03fbb97e5e612014c16ba36a4dffc632339b4`.
+- `cargo fmt --all -- --check` and focused `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` pass after the F3 test changes.
+- Full gate has passed Go cross-builds, Python (77 tests) and Perl. MATLAB execution is unverified: the gate emits `have: command not found` for its optional MATLAB checks. Final gate outcome: pending command completion.
 
 Grade B is the lowest open-finding grade. Follow-ups group F2 into boundary/property, binding and audit work, and retain F3 documentation work. The sole closed finding is F1; no source/tool limitation is promoted to agreement.
 
