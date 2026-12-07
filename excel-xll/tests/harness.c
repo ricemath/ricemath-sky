@@ -201,6 +201,21 @@ static void check_row(const Row *row, FARPROC entry) {
   check(row->reference(bad, reference) != 0, "C function rejects NaN", row->proc);
   check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input gives #NUM!", row->proc);
 }
+static void check_integer_inputs(HMODULE xll) {
+  const char *const names[] = {"julian_day", "twilight"};
+  const double invalid[] = {1.5, (double)NAN, (double)INFINITY, 4294967296.0};
+  for (size_t i = 0; i < 2U; i++) {
+    const Row *row = replay_row(names[i]);
+    FARPROC entry = row != NULL ? GetProcAddress(xll, row->proc) : NULL;
+    if (entry == NULL) { continue; }
+    double args[7]; good_arguments(row, args);
+    for (size_t j = 0; j < sizeof invalid / sizeof invalid[0]; j++) {
+      args[i == 0U ? 0 : 4] = invalid[j];
+      const XLOPER12 *result = row->invoke(entry, args);
+      check(result->xltype == xltypeErr && result->val.err == xlerrNum, "integer input rejected", names[i]);
+    }
+  }
+}
 int main(int argc, char **argv) {
   WCHAR wide[MAX_PATH];
   WCHAR full[MAX_PATH];
@@ -217,6 +232,7 @@ int main(int argc, char **argv) {
     check(open_function() == 1, "xlAutoOpen returns 1", "");
     check_registration();
     check_coverage();
+    check_integer_inputs(xll);
     replay(xll, argc > 2 ? argv[2] : NULL);
     check(free_calls == 1, "host module name freed", "");
     for (reject_registration = 1; reject_registration <= 2; reject_registration++) {
