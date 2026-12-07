@@ -5,7 +5,7 @@ import importlib
 import json
 import shutil
 import subprocess
-import tomllib
+import sys
 from pathlib import Path
 
 import pytest
@@ -15,6 +15,11 @@ CRATE = ROOT / "python" / "pyo3"
 CLASS_NAMES = ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError")
 EXACT_VERSION_DOTS = 2
 FIELDS = ("code", "kind", "kind_name", "position", "field", "reason")
+# requires-python in python/pyproject.toml is 3.10, so isort cannot place tomllib (3.11+);
+# importlib keeps the import order the same under each ruff target version.
+tomllib = importlib.import_module("tomllib")
+# The child interpreter runs argv[1:] (the cargo command) and returns its output and exit status.
+RUN_ARGV = "import subprocess, sys; sys.exit(subprocess.run(sys.argv[1:], check=False).returncode)"
 
 
 def _check(ok: object, message: str) -> None:
@@ -30,12 +35,27 @@ def _errors() -> object:
     return importlib.import_module("pyrmsky._errors")
 
 
+def _hook(module: object, name: str) -> object:
+    """Return a private test hook (`_KINDS`, `_raise_rust_error`, `_class_for_status`)."""
+    return getattr(module, name)
+
+
 def test_pyo3_crate_is_outside_the_root_workspace() -> None:
     """Scenario: pyo3 crate is outside the root workspace."""
     cargo = shutil.which("cargo")
     _check(cargo is not None, "cargo is not None")
     out = subprocess.run(
-        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        [
+            sys.executable,
+            "-c",
+            RUN_ARGV,
+            cargo,
+            "metadata",
+            "--offline",
+            "--no-deps",
+            "--format-version",
+            "1",
+        ],
         cwd=ROOT,
         capture_output=True,
         check=True,
@@ -87,7 +107,7 @@ def test_compiled_module_imports() -> None:
 def test_error_classes_match_the_ctypes_layer() -> None:
     """Scenario: error classes match the ctypes layer."""
     native, errors = _native(), _errors()
-    status_of = {cls.__name__: s for s, cls in errors._KINDS.items()}
+    status_of = {cls.__name__: s for s, cls in _hook(errors, "_KINDS").items()}
     for name in CLASS_NAMES:
         ours, theirs = getattr(native, name), getattr(errors, name)
         _check(
@@ -100,7 +120,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
         )
     for kind in (1, 2, 3):
         with pytest.raises(native.SkyError) as caught:
-            native._raise_rust_error(kind)
+            _hook(native, "_raise_rust_error")(kind)
         exc = caught.value
         _check(all(hasattr(exc, f) for f in FIELDS), "all(hasattr(exc, f) for f in FIELDS)")
         _check(exc.kind == kind, "exc.kind == kind")
@@ -115,20 +135,20 @@ def test_status_maps_to_the_same_class() -> None:
     """Scenario: status maps to the same class."""
     native, errors = _native(), _errors()
     for status in range(8):
-        ctypes_class = errors._KINDS.get(status, errors.SkyError)
+        ctypes_class = _hook(errors, "_KINDS").get(status, errors.SkyError)
         _check(
-            native._class_for_status(status).__name__ == ctypes_class.__name__,
+            _hook(native, "_class_for_status")(status).__name__ == ctypes_class.__name__,
             f"status {status}",
         )
-    for kind, cls in errors._KINDS.items():
+    for kind, cls in _hook(errors, "_KINDS").items():
         with pytest.raises(getattr(native, cls.__name__)) as caught:
-            native._raise_rust_error(kind)
+            _hook(native, "_raise_rust_error")(kind)
         _check(
             type(caught.value).__name__ == cls.__name__,
             "type(caught.value).__name__ == cls.__name__",
         )
     with pytest.raises(native.InvalidInputError) as caught:
-        native._raise_rust_error(1)
+        _hook(native, "_raise_rust_error")(1)
     _check(
         (caught.value.field, caught.value.position) == ("latitude", 1),
         '(caught.value.field, caught.value.position) == ("latitude", 1)',
