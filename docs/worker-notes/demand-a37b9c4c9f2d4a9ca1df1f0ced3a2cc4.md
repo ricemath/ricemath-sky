@@ -4,3 +4,4 @@ Review failed: prior fix changed tests/sverif.rs only. Plan: find the real cause
 (tools/oracle) so MANIFEST paths are repo-relative to tests/fixtures; keep the test fallback.
 Then run gate.
 - Cause: gen_fixtures.py main wrote the --out path into MANIFEST; fixed to tests/fixtures name, regenerated (values.tsv identical), added Rust regression test. Next: gate.
+- 2026-12-07T12:04:37Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-a37b9c4c9f2d4a9ca1df1f0ced3a2cc4.md, tests/fixtures/MANIFEST, tests/sverif.rs, tools/oracle/gen_fixtures.py.
