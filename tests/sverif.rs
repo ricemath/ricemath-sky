@@ -602,7 +602,10 @@ fn manifest_out_dir_fixture_resolves_beside_manifest() {
         "target/dense-fixtures/values.tsv",
         "/nonexistent/dense-fixtures/values.tsv",
     ] {
-        assert!(manifest_target(listed).ends_with("tests/fixtures/values.tsv"), "{listed}");
+        assert!(
+            manifest_target(listed).ends_with("tests/fixtures/values.tsv"),
+            "{listed}"
+        );
         assert_eq!(sha256_of(listed), own, "{listed}");
     }
     assert!(manifest_target("tools/oracle/formulas.py").is_file());
