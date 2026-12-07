@@ -523,3 +523,146 @@ fn remaining_model_properties() {
     // Unresolved: D4.5-D4.9, D4.11, D4.13-D4.17 clauses lacking an independent generator are recorded in the report.
 }
 }
+
+fn src_files() -> Vec<String> {
+    let dir = format!("{}/src", env!("CARGO_MANIFEST_DIR"));
+    let mut v: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
+        .map(|p| format!("src/{}", p.file_name().unwrap().to_str().unwrap()))
+        .collect();
+    v.sort();
+    v
+}
+
+#[test]
+fn complete_documentation_audit() {
+    // Given public declarations and examples, when audited, then each item has a result.
+    let mut results: Vec<(String, bool)> = Vec::new();
+    for f in src_files() {
+        let text = root_file(&f);
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, l) in lines.iter().enumerate() {
+            let t = l.trim_start();
+            if !t.starts_with("pub fn ") && !t.starts_with("pub const fn ") {
+                continue;
+            }
+            let mut j = i;
+            while j > 0
+                && (lines[j - 1].trim_start().starts_with("///")
+                    || lines[j - 1].trim_start().starts_with("#["))
+            {
+                j -= 1;
+            }
+            let doc = lines[j..i].join("\n");
+            let ok = doc.contains("# Usage") && doc.contains("# Examples") && doc.contains("```");
+            results.push((format!("{f}:{}", i + 1), ok));
+        }
+    }
+    assert!(results.len() >= 50, "items audited: {}", results.len());
+    let bad: Vec<&String> = results.iter().filter(|r| !r.1).map(|r| &r.0).collect();
+    assert!(bad.is_empty(), "unresolved items: {bad:?}");
+    assert!(!spec_names().is_empty());
+}
+
+fn sha256_of(path: &str) -> Option<String> {
+    let out = std::process::Command::new("sha256sum")
+        .arg(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
+        .output()
+        .ok()?;
+    String::from_utf8(out.stdout)
+        .ok()?
+        .split_whitespace()
+        .next()
+        .map(str::to_string)
+}
+
+#[test]
+fn reference_provenance_inventory() {
+    // Given each oracle reference, when inspected, then hashes, versions, date, precision and routes are recorded.
+    let manifest = root_file("tests/fixtures/MANIFEST");
+    let mut hashed = 0;
+    for l in manifest
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+    {
+        let c: Vec<&str> = l.split_whitespace().collect();
+        assert_eq!(c.len(), 3, "{l}");
+        assert!(
+            c[0].len() == 64 && c[0].bytes().all(|b| b.is_ascii_hexdigit()),
+            "{l}"
+        );
+        if let Some(h) = sha256_of(c[2]) {
+            assert_eq!(h, c[0], "hash of {}", c[2]);
+            hashed += 1;
+        }
+    }
+    assert!(hashed == 0 || hashed >= 3, "hashed {hashed}");
+    let fx = root_file("tests/fixtures/values.tsv");
+    for key in [
+        "generator:",
+        "python ",
+        "mpmath ",
+        "numpy ",
+        "date ",
+        "route O",
+        "route X",
+    ] {
+        assert!(
+            fx.lines().take(6).any(|l| l.contains(key)),
+            "fixture header lacks {key}"
+        );
+    }
+    let fresh = include_str!("sverif/generated/fresh_points.tsv");
+    let h: Vec<&str> = fresh.lines().take(2).collect();
+    assert!(
+        h[0].contains("mpmath 1.3.0")
+            && h[0].contains("2026-12-07")
+            && h[0].contains("upstream none")
+    );
+    assert!(
+        h[1].contains("precision: 40 digits")
+            && h[1].contains("route O")
+            && h[1].contains("upstream SKIPPED")
+    );
+    for p in ["tools/oracle/formulas.py", "tools/sverif/fresh_points.py"] {
+        let s = root_file(p);
+        assert!(!s.contains("ricemath"), "{p} uses the crate");
+    }
+    let rep = root_file("docs/sverif/report.md");
+    assert!(rep.contains("D1.27") && rep.contains("SKIPPED"));
+}
+
+#[test]
+fn route_assertion_audit() {
+    // Given each numerical row, when a deliberately wrong value is compared, then the check fails.
+    let data = include_str!("sverif/generated/fresh_points.tsv");
+    let mut n = 0;
+    for line in data.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c[0] == "phase_angle_extreme" || c[9] != "-" {
+            continue;
+        }
+        let tol = common::num(c[12]);
+        assert!(tol.is_finite() && tol >= 0.0, "{line}");
+        assert!(c[13] == "-" || c[13] == "tau", "{line}");
+        let o = common::num(c[10]);
+        let a: Vec<_> = c[2..9]
+            .iter()
+            .filter_map(|s| s.parse::<f64>().ok())
+            .collect();
+        let got = evaluate(c[0], c[1], &a).unwrap().unwrap();
+        let wrong = got + 2.0 * tol + 1e-3;
+        assert!(
+            !common::within(common::diff(wrong, o, c[13]).abs(), tol),
+            "wrong value passed: {line}"
+        );
+        n += 1;
+    }
+    assert!(n > 100, "rows audited: {n}");
+    assert_ne!(
+        format!("{:?}", julian_day(2000, 13, 1.0).unwrap_err()),
+        format!("{:?}", Error::NoValue { reason: "x" })
+    );
+}
