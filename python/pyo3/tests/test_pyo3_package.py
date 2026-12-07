@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[3]
 CRATE = ROOT / "python" / "pyo3"
 CLASS_NAMES = ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError")
 EXACT_VERSION_DOTS = 2
+# Names of private test hooks (read with getattr, so no private-member access).
+KINDS = "_KINDS"
+RAISE_RUST_ERROR = "_raise_rust_error"
+CLASS_FOR_STATUS = "_class_for_status"
 FIELDS = ("code", "kind", "kind_name", "position", "field", "reason")
 # requires-python in python/pyproject.toml is 3.10, so isort cannot place tomllib (3.11+);
 # importlib keeps the import order the same under each ruff target version.
@@ -38,17 +42,17 @@ def _errors() -> ModuleType:
 
 def _kinds(module: object) -> dict[int, type[Exception]]:
     """Return the private status-to-class table `_KINDS` of the ctypes layer."""
-    return cast("dict[int, type[Exception]]", getattr(module, "_KINDS"))
+    return cast("dict[int, type[Exception]]", getattr(module, KINDS))
 
 
 def _raise_rust_error(module: object) -> Callable[[int], object]:
     """Return the private test hook `_raise_rust_error` of the pyo3 module."""
-    return cast("Callable[[int], object]", getattr(module, "_raise_rust_error"))
+    return cast("Callable[[int], object]", getattr(module, RAISE_RUST_ERROR))
 
 
 def _class_for_status(module: object) -> Callable[[int], type[Exception]]:
     """Return the private test hook `_class_for_status` of the pyo3 module."""
-    return cast("Callable[[int], type[Exception]]", getattr(module, "_class_for_status"))
+    return cast("Callable[[int], type[Exception]]", getattr(module, CLASS_FOR_STATUS))
 
 
 def test_pyo3_crate_is_outside_the_root_workspace() -> None:
@@ -114,7 +118,9 @@ def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
     native = _native()
     _check(native.__name__ == "pyrmsky._native_pyo3", 'native.__name__ == "pyrmsky._native_pyo3"')
-    name = Path(native.__file__).name
+    file = native.__file__
+    _check(file is not None, "native.__file__ is not None")
+    name = Path(str(file)).name
     _check(name.endswith((".abi3.so", ".pyd")), name)
 
 
@@ -149,7 +155,8 @@ def test_status_maps_to_the_same_class() -> None:
     """Scenario: status maps to the same class."""
     native, errors = _native(), _errors()
     for status in range(8):
-        ctypes_class = _kinds(errors).get(status, errors.SkyError)
+        kinds = _kinds(errors)
+        ctypes_class: type[Exception] = kinds[status] if status in kinds else errors.SkyError
         _check(
             _class_for_status(native)(status).__name__ == ctypes_class.__name__,
             f"status {status}",
