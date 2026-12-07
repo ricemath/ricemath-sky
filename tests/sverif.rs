@@ -1,5 +1,6 @@
 //! Release verification with fresh independent references and contract probes.
 mod common;
+use ricemath_sky::constants::{J2000, JD_SPAN};
 use ricemath_sky::*;
 
 #[test]
@@ -95,4 +96,156 @@ adapter! {
  for row in &old.rows { assert!( row[old.col("function")] != c[0] || common::args(&old, row) != args, "duplicate: {line}" ); } functions.insert(c[0]); } assert_eq!(functions.len(), 51); }
 #[test] fn invalid_arguments_preserve_precedence() {
  for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, f64::MAX] { assert!(matches!( phase_angle(bad, -1.0, -1.0), Err(Error::InvalidInput { name: "elongation", .. }) )); } let marker = Error::NoConvergence { reason: "sverif callback", }; let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| Err(marker)); assert!(matches!( got, Err(Error::NoConvergence { reason: "sverif callback" }) )); let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| { Ok(BodyState { right_ascension: f64::NAN, declination: 0.0, standard_altitude: 0.0, }) }); assert!(matches!(got, Err(Error::NoValue { .. }))); }
+}
+
+adapter! {
+// Given closed phase/latitude/date domains and an open temperature bound,
+// When endpoints and adjacent f64 inputs are used, Then acceptance is exact.
+#[test]
+fn adjacent_domain_endpoints() {
+    use core::f64::consts::{FRAC_PI_2, PI};
+    for edge in [0.0_f64, PI] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(illuminated_fraction(x).is_ok(), (0.0..=PI).contains(&x));
+        }
+    }
+    for edge in [-FRAC_PI_2, FRAC_PI_2] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(ecliptic_to_equatorial(0.731, x, 0.409).is_ok(), x.abs() <= FRAC_PI_2);
+        }
+    }
+}
+#[test]
+fn adjacent_dates_and_scales() {
+    for edge in [J2000 - JD_SPAN, J2000 + JD_SPAN] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(sun_position(x).is_ok(), (J2000-JD_SPAN..=J2000+JD_SPAN).contains(&x));
+        }
+    }
+    for x in [(-273.0_f64).next_down(), -273.0, (-273.0_f64).next_up()] {
+        for f in [refraction_from_true, refraction_from_apparent] {
+            assert_eq!(f(0.31, 987.0, x).is_ok(), x > -273.0);
+        }
+    }
+    for edge in [-1e6_f64, 1e6] {
+        for x in [edge.next_down(), edge, edge.next_up()] {
+            assert_eq!(tt_from_ut1(J2000, x).is_ok(), x.abs() <= 1e6);
+        }
+    }
+    for x in [-0.0, 0.0, f64::from_bits(1), -f64::from_bits(1)] {
+        assert_eq!(phase_angle(0.72, x, 384_000.0).is_ok(), x > 0.0);
+    }
+    assert!(matches!(sun::sun_horizontal(J2000+JD_SPAN, 1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
+    assert!(matches!(sun::sun_horizontal(J2000-JD_SPAN, -1.0, 0.0, 0.0), Err(Error::InvalidInput {name: "jd_tt", ..})));
+}
+// Given a valid start at the model end, When a search needs later samples,
+// Then it reports the sampled date error rather than a synthetic iteration error.
+#[test]
+fn search_sample_range_errors() {
+    let end=J2000+JD_SPAN;
+    for result in [next_moon_quarter(end).map(|_| ()),
+        phases::next_moon_apsis(end).map(|_| ()),
+        phases::next_moon_node(end).map(|_| ()),
+        phases::next_lunar_eclipse(end).map(|_| ()),
+        phases::next_solar_eclipse(end).map(|_| ()),
+        sun_events::next_solar_longitude(end,0.731).map(|_| ())] {
+        assert_eq!(result,Err(Error::InvalidInput {name:"jd_tt",reason:"must be finite and within 365250 days of J2000.0"}));
+    }
+}
+// Given callback failures in every state field, When the search samples once,
+// Then NoValue/explicit errors return unchanged and invalid inputs call no body.
+#[test]
+fn callback_states_and_errors() {
+    use core::cell::Cell;
+    use core::f64::consts::FRAC_PI_2;
+    let valid=BodyState {right_ascension:0.73,declination:0.31,standard_altitude:0.0};
+    for field in 0..3 {
+        for bad in [f64::NAN,f64::INFINITY,f64::NEG_INFINITY] {
+            let mut state=valid;
+            match field {0=>state.right_ascension=bad,1=>state.declination=bad,_=>state.standard_altitude=bad}
+            let calls=Cell::new(0);
+            let result=rise_transit_set(J2000,71.0,0.31,0.72,|tt| {
+                calls.set(calls.get()+1);
+                assert_eq!(tt.to_bits(),(J2000+71.0/86400.0).to_bits());
+                Ok(state)
+            });
+            assert_eq!(result,Err(Error::NoValue {reason:"the body state must be finite and the declination at most pi/2 in magnitude"}));
+            assert_eq!(calls.get(),1);
+        }
+    }
+    for dec in [-FRAC_PI_2.next_up(),FRAC_PI_2.next_up()] {
+        assert!(matches!(rise_transit_set(J2000,0.0,0.0,0.0,|_| Ok(BodyState {declination:dec,..valid})),Err(Error::NoValue {..})));
+    }
+    for error in [Error::InvalidInput {name:"callback",reason:"sverif invalid"},Error::NoValue {reason:"sverif absent"},Error::NoConvergence {reason:"sverif limit"}] {
+        let calls=Cell::new(0);
+        assert_eq!(rise_transit_set(J2000,0.0,0.0,0.0,|_| {calls.set(calls.get()+1);Err(error)}),Err(error));
+        assert_eq!(calls.get(),1);
+    }
+    let calls=Cell::new(0);
+    assert!(rise_transit_set(f64::NAN,f64::NAN,f64::NAN,f64::NAN,|_| {calls.set(calls.get()+1);Ok(valid)}).is_err());
+    assert_eq!(calls.get(),0);
+}
+// Given analytic altitude roots on the hourly grid and a wrapped hour angle,
+// When searching a day, Then directed crossings are found and wrap is excluded.
+#[test]
+fn analytic_event_boundaries_and_transit_wrap() {
+    use core::f64::consts::FRAC_PI_2;
+    for offset in [0.0,0.5,1.0] {
+        for rising in [false,true] {
+            let root=J2000+offset;
+            let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+                let g=if rising {tt-root} else {root-tt};
+                Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap(),declination:0.0,standard_altitude:FRAC_PI_2-g})
+            }).unwrap();
+            let found=if rising {event.rise} else {event.set};
+            // Initial zero has no preceding negative sample; final zero has no following negative sample.
+            let exists=if rising {offset>0.0} else {offset<1.0};
+            assert_eq!(found.is_some(),exists,"offset={offset} rising={rising}");
+            if let Some(t)=found {assert!((t-root).abs()<=1e-9);}
+        }
+    }
+    let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+        let h=-3.0-0.3*(tt-J2000);
+        Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap()-h,declination:0.0,standard_altitude:0.0})
+    }).unwrap();
+    assert_eq!(event.transit,None);
+    // Two crossings strictly inside the first hourly interval are deliberately unsampled.
+    let event=rise_transit_set(J2000,0.0,0.0,0.0,|tt| {
+        let x=tt-J2000;
+        let g=(x-0.01)*(x-0.02);
+        Ok(BodyState {right_ascension:greenwich_apparent_sidereal_time(tt,tt).unwrap(),declination:0.0,standard_altitude:FRAC_PI_2-g})
+    }).unwrap();
+    assert_eq!((event.rise,event.set),(None,None));
+}
+// Given observer height and distance limits, When adjacent inputs are supplied,
+// Then acceptance matches the independently stated closed domains.
+#[test]
+fn adjacent_parallax_endpoints() {
+    for edge in [-10_000.0_f64,100_000.0] {
+        for h in [edge.next_down(),edge,edge.next_up()] {
+            assert_eq!(geocentric_observer(0.37,h).is_ok(),(-10_000.0..=100_000.0).contains(&h));
+        }
+    }
+    for d in [10_000.0_f64.next_down(),10_000.0,10_000.0_f64.next_up(),f64::MAX] {
+        assert_eq!(topocentric_equatorial(0.73,0.21,d,0.37,0.0,1.93).is_ok(),d>=10_000.0);
+    }
+}
+// Given a zero-declination fixed object at the equator, When two days are
+// searched, Then visibility and event spacing match the independent sidereal rate.
+#[test]
+fn fixed_object_visibility_and_day_spacing() {
+    let body=|_| Ok(BodyState {right_ascension:0.731,declination:0.0,standard_altitude:0.0});
+    let first=rise_transit_set(J2000,0.0,0.0,0.0,body).unwrap();
+    let next=rise_transit_set(J2000+1.0,0.0,0.0,0.0,body).unwrap();
+    let sidereal_day=360.0/360.985_647_366_29;
+    let visible=(first.set.unwrap()-first.rise.unwrap()).rem_euclid(sidereal_day);
+    assert!((visible-sidereal_day/2.0).abs()<1e-7);
+    for (a,b) in [(first.rise,next.rise),(first.transit,next.transit),(first.set,next.set)] {
+        assert!((b.unwrap()-a.unwrap()-sidereal_day).abs()<1e-7);
+    }
+    for dec in [-1.4,1.4] {
+        let q=rise_transit_set(J2000,0.0,1.3,0.0,|_| Ok(BodyState {declination:dec,..body(0.0).unwrap()})).unwrap();
+        assert_eq!((q.rise,q.set),(None,None));
+    }
+}
 }
