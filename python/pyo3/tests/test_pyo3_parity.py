@@ -2,6 +2,7 @@
 """Parity of the pyo3 module pyrmsky._native_pyo3 with the ctypes layer pyrmsky."""
 
 import array
+import ctypes
 import dataclasses
 import importlib
 import inspect
@@ -181,13 +182,15 @@ def test_f64_and_f32_forms_exist() -> None:
 def test_slice_inputs_use_the_buffer_protocol() -> None:
     """Scenario: slice inputs use the buffer protocol (no ctypes function takes a slice).
 
-    A buffer passed where a float is expected is refused by both layers.
+    A buffer passed where a float is expected is refused by both layers: ctypes raises
+    ctypes.ArgumentError with the text "TypeError: must be real number", pyo3 a TypeError.
     """
     native, sky = _native(), _sky()
     for value in (array.array("d", [JD]), memoryview(bytes(8)), array.array("f", [])):
         want = _error(lambda v=value: sky.mean_obliquity(v))
         got = _error(lambda v=value: native.mean_obliquity(v))
-        _check(isinstance(want, TypeError), f"ctypes raised {want!r}")
+        _check(isinstance(want, ctypes.ArgumentError), f"ctypes raised {want!r}")
+        _check("TypeError" in str(want), f"ctypes raised {want!r}")
         _check(isinstance(got, TypeError), f"pyo3 raised {got!r}")
     _check("numpy" not in sys.modules, "numpy is not imported")
 
