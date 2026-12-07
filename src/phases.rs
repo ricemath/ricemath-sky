@@ -524,7 +524,7 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
     let jd_tt = a.midpoint(b);
     let (perp, length, behind) = axis_geometry(jd_tt)?;
     let distance = perp / EARTH_EQUATORIAL_RADIUS_KM;
-    let radius = MOON_RADIUS_KM + behind * (SUN_RADIUS_KM + MOON_RADIUS_KM) / length;
+    let radius = MOON_RADIUS_KM + behind * (SUN_RADIUS_KM - MOON_RADIUS_KM) / length;
     let kind = if distance >= 1.0 || perp >= EARTH_EQUATORIAL_RADIUS_KM {
         SolarEclipseKind::Partial
     } else {
