@@ -30,8 +30,8 @@ static void docs_compare(FILE *file, char example[DOC_EXAMPLES][DOC_LINE_MAX]) {
   for (size_t i = 0; i < DOC_EXAMPLES; i++) {
     const int read = docs_read_line(file, line, sizeof line);
     if (!read || strcmp(line, example[i]) != 0) {
-      (void)printf("Documentation example line %zu: expected [%s], document [%s]\n",
-                   i + 1U, example[i], read ? line : "<end of file>");
+      (void)printf("Documentation example line %u: expected [%s], document [%s]\n",
+                   (unsigned)(i + 1U), example[i], read ? line : "<end of file>");
       check(0, "documentation example differs", "docs/excel-xll.md");
       return;
     }
