@@ -32,7 +32,7 @@ def _errors() -> object:
 def test_pyo3_crate_is_outside_the_root_workspace() -> None:
     """Scenario: pyo3 crate is outside the root workspace."""
     cargo = shutil.which("cargo")
-    _check(cargo is not None, 'cargo is not None')
+    _check(cargo is not None, "cargo is not None")
     out = subprocess.run(  # noqa: S603
         [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
         cwd=ROOT,
@@ -43,7 +43,10 @@ def test_pyo3_crate_is_outside_the_root_workspace() -> None:
     meta = json.loads(out)
     names = {p["name"] for p in meta["packages"]}
     _check("pyrmsky-pyo3" not in names, '"pyrmsky-pyo3" not in names')
-    _check(all("python/pyo3" not in m for m in meta["workspace_members"]), 'all("python/pyo3" not in m for m in meta["workspace_members"])')
+    _check(
+        all("python/pyo3" not in m for m in meta["workspace_members"]),
+        'all("python/pyo3" not in m for m in meta["workspace_members"])',
+    )
     _check((CRATE / "Cargo.lock").is_file(), '(CRATE / "Cargo.lock").is_file()')
 
 
@@ -55,11 +58,17 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
     pyo3 = crate["dependencies"]["pyo3"]
     _check(pyo3["version"].startswith("="), 'pyo3["version"].startswith("=")')
     _check(pyo3["version"].count(".") == 2, 'pyo3["version"].count(".") == 2')  # noqa: PLR2004
-    _check(set(pyo3["features"]) == {"abi3-py311", "extension-module"}, 'set(pyo3["features"]) == {"abi3-py311", "extension-module"}')
+    _check(
+        set(pyo3["features"]) == {"abi3-py311", "extension-module"},
+        'set(pyo3["features"]) == {"abi3-py311", "extension-module"}',
+    )
     deps = set(crate["dependencies"]) | set(crate.get("dev-dependencies", {}))
     _check(not any("numpy" in d for d in deps), 'not any("numpy" in d for d in deps)')
-    _check(crate["lints"] == root["workspace"]["lints"], 'crate["lints"] == root["workspace"]["lints"]')
-    _check("#![forbid(unsafe_code)]" in (CRATE / "src" / "lib.rs").read_text(encoding="utf-8"), '"#![forbid(unsafe_code)]" in (CRATE / "src" / "lib.rs").read_text(encoding="utf-8")')
+    _check(crate["lints"] == root["workspace"]["lints"], "lint tables differ from the root")
+    _check(
+        "#![forbid(unsafe_code)]" in (CRATE / "src" / "lib.rs").read_text(encoding="utf-8"),
+        '"#![forbid(unsafe_code)]" in (CRATE / "src" / "lib.rs").read_text(encoding="utf-8")',
+    )
 
 
 def test_compiled_module_imports() -> None:
@@ -76,16 +85,25 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     status_of = {cls.__name__: s for s, cls in errors._KINDS.items()}  # noqa: SLF001
     for name in CLASS_NAMES:
         ours, theirs = getattr(native, name), getattr(errors, name)
-        _check([b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__], '[b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]')
-        _check(getattr(ours, "status", None) == status_of.get(name), 'getattr(ours, "status", None) == status_of.get(name)')
+        _check(
+            [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__],
+            "[b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]",
+        )
+        _check(
+            getattr(ours, "status", None) == status_of.get(name),
+            'getattr(ours, "status", None) == status_of.get(name)',
+        )
     for kind in (1, 2, 3):
         with pytest.raises(native.SkyError) as caught:
             native._raise_rust_error(kind)  # noqa: SLF001
         exc = caught.value
-        _check(all(hasattr(exc, f) for f in FIELDS), 'all(hasattr(exc, f) for f in FIELDS)')
-        _check(exc.kind == kind, 'exc.kind == kind')
-        _check(exc.code & 255 == kind, 'exc.code & 255 == kind')
-        _check(str(exc) == f"{exc.kind_name}: {exc.field}: {exc.reason}", 'str(exc) == f"{exc.kind_name}: {exc.field}: {exc.reason}"')
+        _check(all(hasattr(exc, f) for f in FIELDS), "all(hasattr(exc, f) for f in FIELDS)")
+        _check(exc.kind == kind, "exc.kind == kind")
+        _check(exc.code & 255 == kind, "exc.code & 255 == kind")
+        _check(
+            str(exc) == f"{exc.kind_name}: {exc.field}: {exc.reason}",
+            'str(exc) == f"{exc.kind_name}: {exc.field}: {exc.reason}"',
+        )
 
 
 def test_status_maps_to_the_same_class() -> None:
@@ -93,12 +111,21 @@ def test_status_maps_to_the_same_class() -> None:
     native, errors = _native(), _errors()
     for status in range(8):
         ctypes_class = errors._KINDS.get(status, errors.SkyError)  # noqa: SLF001
-        _check(native._class_for_status(status).__name__ == ctypes_class.__name__, 'native._class_for_status(status).__name__ == ctypes_class.__name__')  # noqa: SLF001
+        _check(
+            native._class_for_status(status).__name__ == ctypes_class.__name__,  # noqa: SLF001
+            f"status {status}",
+        )
     for kind, cls in errors._KINDS.items():  # noqa: SLF001
         with pytest.raises(getattr(native, cls.__name__)) as caught:
             native._raise_rust_error(kind)  # noqa: SLF001
-        _check(type(caught.value).__name__ == cls.__name__, 'type(caught.value).__name__ == cls.__name__')
+        _check(
+            type(caught.value).__name__ == cls.__name__,
+            "type(caught.value).__name__ == cls.__name__",
+        )
     with pytest.raises(native.InvalidInputError) as caught:
         native._raise_rust_error(1)  # noqa: SLF001
-    _check((caught.value.field, caught.value.position) == ("latitude", 1), '(caught.value.field, caught.value.position) == ("latitude", 1)')
+    _check(
+        (caught.value.field, caught.value.position) == ("latitude", 1),
+        '(caught.value.field, caught.value.position) == ("latitude", 1)',
+    )
     _check(caught.value.kind_name == "invalid_input", 'caught.value.kind_name == "invalid_input"')
