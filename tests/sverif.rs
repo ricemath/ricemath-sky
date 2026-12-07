@@ -1,7 +1,7 @@
 //! Release verification with fresh independent references and contract probes.
 mod common;
-use ricemath_sky::*;
 use ricemath_sky::constants::{J2000, JD_SPAN};
+use ricemath_sky::*;
 
 #[test]
 fn fresh_oracle_points() {

@@ -25,6 +25,10 @@ def load(name: str) -> ModuleType:
 
 # Reuse the oracle's numerical context and optional mpmath dependency.
 mp = load("formulas").mp
+# The authorized oracle expressions use floor division, removed by mpmath 1.4.
+# Supply its mathematical definition locally without changing the oracle sources.
+if not hasattr(mp.mpf, "__floordiv__"):
+    mp.mpf.__floordiv__ = lambda self, other: mp.floor(self / other)
 
 def points(modules: dict[str, ModuleType], add: Callable) -> None:
     """Evaluate three dates and fresh nonsingular directions."""
