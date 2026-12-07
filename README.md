@@ -3,22 +3,23 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 04:03:25 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 109
-Commits to the 500 close: 391
+Updated: 2026-12-07 10:07:17 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 7
+Commits to the 500 close: 493
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 112 | 4 | 1 | 1 |
+| 119 | 0 | 1 | 2 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `SKY-SVERIF-FIX-R2-1-BOUNDARIES`
+- `SKY-SVERIF-4-RECHECK-2`
+- `SKY-SVERIF-FIX-R2-4-DOCUMENTATION`
 
-Last cycle close: none recorded.
+Last cycle close: dev-001 → dev-002 at 2026-12-07 04:54:08 UTC
 <!-- factory-progress:end -->
 
 Compute Sun and Moon positions, sunrise, sunset and lunar phases in Rust for engineers and scientists, using short solar and truncated lunar series, IAU 1980 obliquity and IAU 1982 sidereal time, with angles in radians and times in Julian days.
