@@ -135,6 +135,14 @@ fn public_documentation_inventory() {
             "invented locator {word}"
         );
     }
+    // F3 requires an explicit source, locator and read status on public items.
+    let lower = doc.to_ascii_lowercase();
+    assert!(
+        ["source", "locator", "read"]
+            .iter()
+            .all(|word| lower.contains(word)),
+        "F3: J2000 lacks explicit source/locator/read status: {doc}"
+    );
     // Given every spec citation, then read is none, direct or via, and a read-none locator is missing.
     for name in spec_names() {
         let text = root_file(&format!("spec/{name}.yaml"));
@@ -177,6 +185,20 @@ fn release_inventory_matches_documentation() {
         assert!(
             root_file(&format!("spec/{name}.yaml")).contains("status: implemented"),
             "{name}"
+        );
+    }
+    let plan = root_file("PLAN.md");
+    let later = plan
+        .split("Later, not in 0.1:")
+        .nth(1)
+        .unwrap()
+        .split("## Design points")
+        .next()
+        .unwrap();
+    for implemented in ["eclipses", "apsides", "equinoxes and solstices", "Python package"] {
+        assert!(
+            !later.contains(implemented),
+            "F3: PLAN excludes implemented {implemented}"
         );
     }
     let declared: Vec<&str> = specs.split(": ").nth(1).unwrap().split(", ").collect();
