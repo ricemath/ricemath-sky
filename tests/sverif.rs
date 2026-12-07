@@ -197,7 +197,12 @@ fn release_inventory_matches_documentation() {
         .split("## Design points")
         .next()
         .unwrap();
-    for implemented in ["eclipses", "apsides", "equinoxes and solstices", "Python package"] {
+    for implemented in [
+        "eclipses",
+        "apsides",
+        "equinoxes and solstices",
+        "Python package",
+    ] {
         assert!(
             !later.contains(implemented),
             "F3: PLAN excludes implemented {implemented}"
