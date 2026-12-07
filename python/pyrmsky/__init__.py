@@ -91,7 +91,9 @@ def _to_public(kind: object, value: object) -> object:
         return value
     hints = typing.get_type_hints(kind)
     values = []
-    for field, item in zip(dataclasses.fields(kind), typing.cast("tuple[object, ...]", value), strict=True):
+    for field, item in zip(
+        dataclasses.fields(kind), typing.cast("tuple[object, ...]", value), strict=True
+    ):
         hint = hints[field.name]
         is_enum = isinstance(hint, type) and issubclass(hint, enum.Enum)
         values.append(hint(item) if is_enum and item is not None else item)

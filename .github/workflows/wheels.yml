@@ -1,6 +1,8 @@
 name: wheels
-# Builds the pyrmsky platform wheels (py3-none-<platform>, C library inside) and keeps them as
-# workflow artifacts. No publish step and no secret: an upload to PyPI is a separate owner action.
+# Builds the pyrmsky platform wheels with maturin (cp311-abi3-<platform>) and keeps them as workflow
+# artifacts. Each wheel holds two layers: the compiled pyo3 module pyrmsky._native_pyo3 (in use) and
+# the ctypes layer with the C library in pyrmsky/_lib/ (the fallback). No publish step and no secret:
+# an upload to PyPI is a separate owner action.
 on:
   push:
     tags: ['v*']
@@ -15,44 +17,53 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: linux-x86_64, os: ubuntu-24.04, archs: x86_64}
-          - {name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64}
-          - {name: macos-x86_64, os: macos-13, archs: x86_64}
-          - {name: macos-arm64, os: macos-14, archs: arm64}
-          - {name: windows-amd64, os: windows-2022, archs: AMD64}
+          - {name: linux-x86_64, os: ubuntu-24.04, archs: x86_64, lib: libricemath_sky_capi.so}
+          - {name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64, lib: libricemath_sky_capi.so}
+          - {name: macos-x86_64, os: macos-13, archs: x86_64, lib: libricemath_sky_capi.dylib}
+          - {name: macos-arm64, os: macos-14, archs: arm64, lib: libricemath_sky_capi.dylib}
+          - {name: windows-amd64, os: windows-2022, archs: AMD64, lib: ricemath_sky_capi.dll}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      # The cibuildwheel and upload-artifact commit hashes below were written offline: check each
-      # against its tag before the first run.
-      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3 (hash to check)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          # One build per platform: the wheel is py3-none-<platform>, valid for every CPython 3.10+.
-          CIBW_BUILD: 'cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64'
-          CIBW_ARCHS: ${{ matrix.archs }}
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
-            sh -s -- -y --profile minimal --default-toolchain 1.100.1 &&
-            . "$HOME/.cargo/env" &&
+          python-version: '3.12'
+      # Outside Linux the C library builds on the runner; on Linux it builds in the manylinux
+      # container (before-script-linux below), so that it links against the container's glibc.
+      - name: C library for the ctypes layer (macOS, Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
+          cargo build --release --locked -p ricemath-sky-capi
+          mkdir -p python/pyrmsky/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmsky/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: build
+          working-directory: python
+          args: --release --locked --out ../wheelhouse --manifest-path pyo3/Cargo.toml
+          manylinux: auto
+          rust-toolchain: 1.100.1
+          before-script-linux: >-
+            cd .. &&
             cargo build --release --locked -p ricemath-sky-capi &&
-            cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > target/fixture_results.tsv
-          CIBW_BEFORE_ALL_MACOS: >-
-            rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1 &&
-            cargo build --release --locked -p ricemath-sky-capi &&
-            cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > target/fixture_results.tsv
-          CIBW_BEFORE_ALL_WINDOWS: >-
-            rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1 &&
-            cargo build --release --locked -p ricemath-sky-capi &&
-            cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > target/fixture_results.tsv
-          CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH" RICEMATH_SKY_RESULTS=/project/target/fixture_results.tsv'
-          CIBW_ENVIRONMENT_MACOS: 'MACOSX_DEPLOYMENT_TARGET=11.0 RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"'
-          CIBW_ENVIRONMENT_WINDOWS: 'RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"'
-          CIBW_TEST_REQUIRES: pytest
-          # cibuildwheel runs the test from a folder outside the checkout, with the wheel installed.
-          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2 (hash to check)
+            mkdir -p python/pyrmsky/_lib &&
+            cp target/release/libricemath_sky_capi.so python/pyrmsky/_lib/
+      # The installed wheel must use the compiled module and replay the fixtures bit for bit.
+      - name: Install the wheel and replay
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
+          cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > fixture_results.tsv
+          python -m venv wheel-venv
+          if [ "$RUNNER_OS" = Windows ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest
+          "$py" -m pip install --no-deps --no-index wheelhouse/*.whl
+          mkdir wheel-run && cd wheel-run
+          test "$("../$py" -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3
+          RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" PYRMSKY_EXPECT_BACKEND=pyo3 \
+            "../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
