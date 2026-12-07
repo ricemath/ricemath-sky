@@ -43,12 +43,13 @@ func svCamel(s string) string {
 
 func svConvert(t reflect.Type, v float64) reflect.Value {
 	out := reflect.New(t).Elem()
-	switch t.Kind() { //nolint:exhaustive // only the parameter kinds of the API occur; the default panics
-	case reflect.Float64:
+	k := t.Kind()
+	switch {
+	case k == reflect.Float64:
 		out.SetFloat(v)
-	case reflect.Int32, reflect.Int:
+	case k == reflect.Int32 || k == reflect.Int:
 		out.SetInt(int64(v))
-	case reflect.Uint32:
+	case k == reflect.Uint32:
 		out.SetUint(uint64(v))
 	default:
 		panic("unsupported parameter " + t.String())
@@ -57,24 +58,25 @@ func svConvert(t reflect.Type, v float64) reflect.Value {
 }
 
 func svNumber(v reflect.Value, field string) (float64, bool) {
-	switch v.Kind() { //nolint:exhaustive // only the result kinds of the API occur; the code after panics
-	case reflect.Float64:
+	k := v.Kind()
+	switch {
+	case k == reflect.Float64:
 		return v.Float(), true
-	case reflect.Int, reflect.Int32, reflect.Int64:
+	case k == reflect.Int || k == reflect.Int32 || k == reflect.Int64:
 		return float64(v.Int()), true
-	case reflect.Uint32:
+	case k == reflect.Uint32:
 		return float64(v.Uint()), true
-	case reflect.Bool:
+	case k == reflect.Bool:
 		if v.Bool() {
 			return 1, true
 		}
 		return 0, true
-	case reflect.Pointer:
+	case k == reflect.Pointer:
 		if v.IsNil() {
 			return 0, false
 		}
 		return v.Elem().Float(), true
-	case reflect.Struct:
+	case k == reflect.Struct:
 		f := v.FieldByName(svCamel(field))
 		if !f.IsValid() {
 			panic("missing field " + field + " of " + v.Type().String())
