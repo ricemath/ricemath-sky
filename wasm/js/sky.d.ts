@@ -36,7 +36,8 @@ export class SkyError extends Error {
   reason: string;
   cause?: unknown;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sky>;
+/** With no argument, loads `sky.wasm` packaged next to `sky.js`. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sky>;
 export interface Sky {
   f64: F64;
   version: string;

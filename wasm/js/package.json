@@ -1,11 +1,14 @@
 {
   "name": "@ricemath/sky",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-sky WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-sky WebAssembly module.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./sky.js",
   "types": "./sky.d.ts",
-  "exports": { ".": { "types": "./sky.d.ts", "default": "./sky.js" } }
+  "exports": { ".": { "types": "./sky.d.ts", "default": "./sky.js" } },
+  "files": ["sky.js", "sky.d.ts", "sky.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-sky-rust.git", "directory": "wasm/js" },
+  "engines": { "node": ">=22" }
 }
