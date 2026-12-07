@@ -376,6 +376,29 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  mkdir -p target/wheels target/wheel-run
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsky-0.1.0-py3-none-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmsky-0.1.0-py3-none-*.whl, found: $wheels"
+  case $wheels in *-any.whl) fail "wheel is not platform specific: $wheels" ;; esac
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmsky/_lib/.*ricemath_sky_capi' || fail "wheel has no pyrmsky/_lib/ C library: $wheels"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
+  (
+    cd target/wheel-run
+    unset RICEMATH_SKY_LIB PYTHONPATH
+    venv="$(cd ../wheel-venv && pwd)"
+    case $(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.__file__)') in
+      "$venv"/*) ;;
+      *) fail "pyrmsky was not imported from the wheel virtual environment" ;;
+    esac
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do

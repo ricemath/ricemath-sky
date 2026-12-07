@@ -82,6 +82,7 @@ test('gate prerequisite names match the block', () => {
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
   assert.deepEqual(skipped, [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    '  echo "SKIPPED: setuptools or wheel is not installed"',
     '  echo "SKIPPED: node or excel/tools/addin.mjs missing"',
     '    echo "SKIPPED: @types/node missing (Excel test types)"',
     '  echo "SKIPPED: tsc missing"',
