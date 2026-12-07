@@ -52,7 +52,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     native = sys.modules.get("pyrmsky._native_pyo3")
     _check(sky.BACKEND == "pyo3", 'sky.BACKEND == "pyo3"')
     _check(native is not None, "native is not None")
-    _check(native is sky._PYO3, "native is sky._PYO3")  # noqa: SLF001 - the module in use
+    _check(native is sky._PYO3, "native is sky._PYO3")
     _check(
         re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)),
         're.search(r"_native_pyo3\\.(abi3\\.so|pyd)$", str(native.__fil',
@@ -62,13 +62,17 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Scenario: fallback to the ctypes layer."""
-    out = subprocess.run(  # noqa: S603 - this interpreter with a fixed script
-        [sys.executable, "-c", BLOCKED_IMPORT],
-        capture_output=True,
-        check=True,
-        text=True,
-        timeout=50,
-    ).stdout.strip().split(maxsplit=2)
+    out = (
+        subprocess.run(
+            [sys.executable, "-c", BLOCKED_IMPORT],
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=50,
+        )
+        .stdout.strip()
+        .split(maxsplit=2)
+    )
     _check(out == ["ctypes", "False", "[]"], 'out == ["ctypes", "False", "[]"]')
 
 
@@ -77,10 +81,10 @@ def test_public_names_match_in_both_layers() -> None:
     for name in sky.__all__:
         public = getattr(sky, name)
         if inspect.isfunction(public):
-            ctypes_function = sky._backend_function("ctypes", name)  # noqa: SLF001
+            ctypes_function = sky._backend_function("ctypes", name)
             _check(inspect.signature(public) == inspect.signature(ctypes_function), name)
     for name in ERRORS:
-        ctypes_error = getattr(sky._errors, name)  # noqa: SLF001 - the ctypes error class
+        ctypes_error = getattr(sky._errors, name)
         _check(getattr(sky, name).__name__ == ctypes_error.__name__, name)
     _check(
         issubclass(sky.InvalidInputError, (sky.SkyError, ValueError)),

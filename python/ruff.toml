@@ -11,3 +11,9 @@ known-first-party = ["pyrmsky"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.
 "python/pyo3/tests/test_pyo3_package.py" = ["INP001"]
 "python/pyo3/tests/test_pyo3_parity.py" = ["INP001"]
+# The layer tests reach the private layer chooser and the ctypes layer on purpose.
+"python/tests/test_replay.py" = ["SLF001"]
+# The wheel test also runs this interpreter with a fixed script (S603).
+"python/tests/test_pyo3_wheel.py" = ["SLF001", "S603"]
+# _public and _ctypes_public return a class or a function.
+"python/pyrmsky/__init__.py" = ["ANN401"]

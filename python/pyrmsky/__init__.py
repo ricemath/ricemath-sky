@@ -69,7 +69,7 @@ __all__ = [
 ]
 
 
-def _ctypes_public(name: str) -> typing.Any:  # noqa: ANN401 - a class or a function
+def _ctypes_public(name: str) -> typing.Any:
     """Return the public object that a ctypes binding module made at import time."""
     for module in (_time_frames, _positions, _events):
         if name in vars(module):
@@ -134,7 +134,7 @@ if _PYO3 is not None:
     )
 
 
-def _public(name: str) -> typing.Any:  # noqa: ANN401 - a class or a function
+def _public(name: str) -> typing.Any:
     """Return the public object of the layer in use: a pyo3 wrapper for each function."""
     found = _ctypes_public(name)
     if _PYO3 is not None and isinstance(found, types.FunctionType):

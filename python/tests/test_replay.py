@@ -164,8 +164,8 @@ BACKENDS = ("ctypes", "pyo3")
 
 def error_classes() -> tuple[type[Exception], ...]:
     """Return the SkyError classes of both layers (the pyo3 one only when it is importable)."""
-    native = sky._load_pyo3()  # noqa: SLF001 - the test reaches the layer chooser on purpose
-    classes: list[type[Exception]] = [sky.SkyError, sky._errors.SkyError]  # noqa: SLF001
+    native = sky._load_pyo3()
+    classes: list[type[Exception]] = [sky.SkyError, sky._errors.SkyError]
     if native is not None:
         classes.append(native.SkyError)
     return tuple(classes)
@@ -180,7 +180,7 @@ def replay_row(row: ReplayRow, backend: str | None = None) -> str | None:
         return "unknown function"
     function, decode, encode = FUNCTIONS[row.name]
     if backend is not None:
-        function = sky._backend_function(backend, row.name)  # noqa: SLF001 - per-layer replay
+        function = sky._backend_function(backend, row.name)
     try:
         result = function(*decode(from_bits(row.arguments)))
     except error_classes() as error:
@@ -200,7 +200,7 @@ def test_fixture_rows_replay(backend: str) -> None:
     The fixture results are f64 bit patterns. Neither layer has an f32 form (python/pyo3 parity test
     test_f64_and_f32_forms_exist), so the f32 replay is the same f64 call path, checked bit for bit.
     """
-    if backend == "pyo3" and sky._load_pyo3() is None:  # noqa: SLF001 - the layer chooser
+    if backend == "pyo3" and sky._load_pyo3() is None:
         if os.environ.get("PYRMSKY_EXPECT_BACKEND") == "pyo3":
             pytest.fail("PYRMSKY_EXPECT_BACKEND=pyo3 but pyrmsky._native_pyo3 cannot be imported")
         pytest.skip("pyrmsky._native_pyo3 is not built here; the gate wheel step runs this case")
