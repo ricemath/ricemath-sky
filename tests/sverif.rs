@@ -167,7 +167,7 @@ fn nonfinite_argument_matrix() {
                     match evaluate(function, c[1], &args) {
                         Err(Error::InvalidInput {name: got, reason: text}) => {
                             assert_eq!(got, *name, "{function} argument {index}");
-                            assert!(!text.is_empty());
+                            assert_ne!(text, "");
                             assert_eq!(*reason.get_or_insert(text), text, "{function} reason");
                         }
                         other => panic!("{function} argument {index}: {other:?}"),
@@ -193,6 +193,10 @@ fn adjacent_domain_endpoints() {
             assert_eq!(ecliptic_to_equatorial(0.731, x, 0.409).is_ok(), x.abs() <= FRAC_PI_2);
         }
     }
+}
+
+#[test]
+fn adjacent_dates_and_scales() {
     for edge in [J2000 - JD_SPAN, J2000 + JD_SPAN] {
         for x in [edge.next_down(), edge, edge.next_up()] {
             assert_eq!(sun_position(x).is_ok(), (J2000-JD_SPAN..=J2000+JD_SPAN).contains(&x));
@@ -358,7 +362,7 @@ fn callback_states_and_errors() {
             let calls=Cell::new(0);
             let result=rise_transit_set(J2000,71.0,0.31,0.72,|tt| {
                 calls.set(calls.get()+1);
-                assert_eq!(tt,J2000+71.0/86400.0);
+                assert_eq!(tt.to_bits(),(J2000+71.0/86400.0).to_bits());
                 Ok(state)
             });
             assert_eq!(result,Err(Error::NoValue {reason:"the body state must be finite and the declination at most pi/2 in magnitude"}));
