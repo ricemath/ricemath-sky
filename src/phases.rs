@@ -192,7 +192,7 @@ pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
         let mut b = a + 1.0;
         let gb = residual(b, target)?;
         if ga < 0.0 && gb >= 0.0 {
-            while b - a > 1.0 / 1_073_741_824.0 {
+            while b - a >= 1.0 / 1_073_741_824.0 {
                 let mid = a.midpoint(b);
                 if residual(mid, target)? < 0.0 {
                     a = mid;
