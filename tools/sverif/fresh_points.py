@@ -171,6 +171,32 @@ def rowsink(add: Callable, row: list[str]) -> None:
     """Forward event values; missing crossings are reported separately."""
     assert row[9] == "-", "fresh equatorial cases must contain all three events"
     add(row[0], [float(v) for v in row[2:9] if v != "-"], {row[1]: mp.mpf(row[10])}, float(row[12]))
+def boundary_points(modules: dict[str, ModuleType], add: Callable) -> None:
+    """Evaluate exact f64 join neighbors and singular directions independently."""
+    fm = modules["gen_fixtures"].fm
+    for join in (1900.0, 1920.0, 1941.0, 1961.0, 1986.0, 2005.0, 2050.0, 2150.0):
+        for year in (math.nextafter(join, -math.inf), math.nextafter(join, math.inf)):
+            value = fm.delta_t_o(mp.mpf(year))
+            add("delta_t", [year], {"value": value}, 1e-12 * max(abs(float(value)), 100))
+    for edge in (0.0, math.pi):
+        for angle in (edge, math.nextafter(edge, math.pi / 2)):
+            add("illuminated_fraction", [angle], {"value": mp.cos(mp.mpf(angle) / 2)**2}, 4e-16)
+            add("phase_angle", [angle, 149123457.0, 384127.0],
+                {"value": fm.phase_angle_o(mp.mpf(angle), mp.mpf(149123457), mp.mpf(384127))})
+    for edge in (-math.pi / 2, math.pi / 2):
+        for latitude in (edge, math.nextafter(edge, 0.0)):
+            inputs = [0.731, latitude, 0.401]
+            add("ecliptic_to_equatorial", inputs, dict(zip(
+                ["right_ascension", "declination"], fm.ecl_to_eq_o(*map(mp.mpf, inputs)),
+                strict=True)), 1e-14)
+    for edge in (-2 * math.pi / 180, math.pi / 2):
+        for altitude in (edge, math.nextafter(edge, 0.0)):
+            for name, oracle in (("refraction_from_apparent", fm.refraction_apparent_o),
+                ("refraction_from_true", fm.refraction_true_o)):
+                value = oracle(mp.mpf(altitude), mp.mpf(987.3), mp.mpf(7.1))
+                add(name, [altitude, 987.3, 7.1], {"value": value},
+                    1e-17 + 64 * modules["gen_fixtures"].EPS * abs(float(value)))
+
 def main() -> None:
     """Write float64 references and reject input collisions with the seed fixture."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -195,6 +221,7 @@ def main() -> None:
                          *["-"] * (7 - len(inputs)), "-", format(float(value), ".17g"),
                          mp.nstr(value, 40), str(bound), period, "-"])
     points(modules, add)
+    boundary_points(modules, add)
     for year in (1899.875, 1900.125, 1919.875, 1920.125, 1940.875, 1941.125, 1960.875, 1961.125,
         1985.875, 1986.125, 2004.875, 2005.125, 2049.875, 2050.125, 2149.875, 2150.125):
         value = fm.delta_t_o(mp.mpf(year))
