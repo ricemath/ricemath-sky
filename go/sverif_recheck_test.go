@@ -74,7 +74,7 @@ func svNumber(v reflect.Value, field string) (float64, bool) {
 			return 0, false
 		}
 		return v.Elem().Float(), true
-	case k == reflect.Struct:
+	case "struct":
 		f := v.FieldByName(svCamel(field))
 		if !f.IsValid() {
 			panic("missing field " + field + " of " + v.Type().String())
