@@ -109,3 +109,42 @@ The list below records its stdout for this dry run; Cargo normalizes `Cargo.toml
 
 Both `tests/fixtures/` and `tools/` are included, as listed above.
 The owner decides whether to retain the approximately 0.6 MB fixture in the published package.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list (`src/`, `tests/`, `examples/` and the release files). The gate
+step `crates.io package: file list and size` checks the list and the archive size. Output line on
+this repository:
+
+    crates.io package: 67 files, archive 361519 bytes
+
+Extra paths of the `include` list: none (`EXTRA = ()` in the gate step). The tests of the crate's
+functions read only files under `tests/` (`tests/data/`, `tests/fixtures/`, `tests/sverif/generated/`).
+
+Left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
+functions, not the tests of the repository). Each is a `"!/tests/<file>.rs"` entry at the end of
+`include`; the test files stay in the repository and the gate runs them:
+
+- `tests/doc_examples.rs`: reads `docs/guide/`.
+- `tests/sverif.rs`: reads `spec/`, `docs/sverif/report.md`, `tools/oracle/`, `tools/sverif/`.
+- `tests/refactory_formulas_check_specs.rs`: reads `tools/gate.sh`, `tools/check_specs.py`,
+  `tools/lint/`, `tools/oracle/formulas.py`.
+- `tests/refactory_lints_fixtures.rs`: reads `tools/check_fixtures.py`, `tools/lint/`.
+- `tests/refactory_validation_report.rs`: `include_str!` of `tools/lint/baseline.txt` (no build).
+- `tests/check_fn_docs.rs`, `tests/lint_standard.rs`: run scripts under `tools/lint/`.
+- `tests/oracle_density.rs`: runs `tools/oracle/gen_fixtures.py`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-sky`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-sky-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Later versions: set `version` in `Cargo.toml`, merge, then push the tag `v<version>`. The
+   workflow `.github/workflows/release.yml` runs the gate, checks the tag against the version, and
+   publishes only a version that is not on crates.io.
+
+Proof (step 7), `cargo package --allow-dirty --offline` and `cargo test --offline` in a copy of
+`package/ricemath-sky-0.1.0/` outside the repository: not run yet (the authoring session could not
+run cargo outside the gate). Last lines: to be filled when the proof runs. The tests left in the
+package read only files under `src/` and `tests/`.
