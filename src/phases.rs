@@ -247,7 +247,7 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
         let gb = value(b)?;
         if (ga < 0.0 && gb >= 0.0) || (ga > 0.0 && gb <= 0.0) {
             let rising = ga < 0.0;
-            while b - a >= 1.0 / 1_073_741_824.0 {
+            while b - a > 1.0 / 1_073_741_824.0 {
                 let mid = a.midpoint(b);
                 if (value(mid)? < 0.0) == rising {
                     a = mid;
