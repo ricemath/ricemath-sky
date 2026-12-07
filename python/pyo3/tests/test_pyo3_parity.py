@@ -94,7 +94,7 @@ def _plain(value: object) -> object:
 def _error(call: Callable[[], object]) -> BaseException:
     try:
         call()
-    except Exception as error:  # noqa: BLE001 - the test compares any error of both layers.
+    except (ArithmeticError, ValueError, TypeError, RuntimeError, ctypes.ArgumentError) as error:
         return error
     pytest.fail("no error raised")
 
