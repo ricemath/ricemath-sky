@@ -9,4 +9,5 @@ known-first-party = ["pyrmsky"]
 # setup.py is the build script, not a package module.
 "python/setup.py" = ["INP001"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.
-"python/pyo3/tests/test_pyo3_package.py" = ["INP001"]
+# S603: it runs `cargo metadata`; SLF001: it checks the private test hooks of both layers.
+"python/pyo3/tests/test_pyo3_package.py" = ["INP001", "S603", "SLF001"]
