@@ -101,7 +101,11 @@ fn eclipse_bisections_stop_at_two_ulps() {
         assert_eq!(q.quarter, Quarter::Full);
         assert_eq!(q.jd_tt.to_bits() % 2, 0);
         let again = next_lunar_eclipse(s).unwrap();
-        assert!(is_odd_offset(again.jd_tt, q.jd_tt - 0.25), "lunar {}", again.jd_tt);
+        assert!(
+            is_odd_offset(again.jd_tt, q.jd_tt - 0.25),
+            "lunar {}",
+            again.jd_tt
+        );
         start = e.jd_tt;
 
         let e = next_solar_eclipse(solar_start).unwrap();
@@ -111,7 +115,11 @@ fn eclipse_bisections_stop_at_two_ulps() {
         assert_eq!(q.quarter, Quarter::New);
         assert_eq!(q.jd_tt.to_bits() % 2, 0);
         let again = next_solar_eclipse(s).unwrap();
-        assert!(is_odd_offset(again.jd_tt, q.jd_tt - 0.25), "solar {}", again.jd_tt);
+        assert!(
+            is_odd_offset(again.jd_tt, q.jd_tt - 0.25),
+            "solar {}",
+            again.jd_tt
+        );
         solar_start = e.jd_tt;
     }
 }
@@ -171,7 +179,12 @@ fn central_eclipse_kind_follows_the_disk_sizes_at_the_surface() {
         }
         close += u32::from((ratio - 1.0).abs() < 0.015);
         let total = ratio > 1.0;
-        assert_eq!(e.kind == SolarEclipseKind::Total, total, "{} {ratio}", e.jd_tt);
+        assert_eq!(
+            e.kind == SolarEclipseKind::Total,
+            total,
+            "{} {ratio}",
+            e.jd_tt
+        );
         seen[usize::from(total)] += 1;
     }
     assert!(seen[0] > 0 && seen[1] > 0 && close > 0, "{seen:?} {close}");
