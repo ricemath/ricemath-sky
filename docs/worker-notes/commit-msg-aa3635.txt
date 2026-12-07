@@ -1,6 +1,3 @@
-SKY-SVERIF-FIX-R2-2-BINDINGS: fix ruff findings in sverif ctypes test
-
-Add the shebang and executable mode the peer python/tests files use
-(clears INP001) and join the import block (clears I001).
+SKY-SVERIF-FIX-R2-2-BINDINGS: record green gate in worker notes
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
