@@ -97,3 +97,61 @@ adapter! {
 #[test] fn invalid_arguments_preserve_precedence() {
  for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, f64::MAX] { assert!(matches!( phase_angle(bad, -1.0, -1.0), Err(Error::InvalidInput { name: "elongation", .. }) )); } let marker = Error::NoConvergence { reason: "sverif callback", }; let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| Err(marker)); assert!(matches!( got, Err(Error::NoConvergence { reason: "sverif callback" }) )); let got = rise_transit_set(2_451_743.375, 0.0, 0.3, 0.2, |_| { Ok(BodyState { right_ascension: f64::NAN, declination: 0.0, standard_altitude: 0.0, }) }); assert!(matches!(got, Err(Error::NoValue { .. }))); }
 }
+
+fn root_file(path: &str) -> String {
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+}
+
+fn spec_names() -> Vec<String> {
+    let dir = format!("{}/spec", env!("CARGO_MANIFEST_DIR"));
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .map(|p| p.file_stem().unwrap().to_str().unwrap().to_string())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn public_documentation_inventory() {
+    // Given J2000, when its documentation is read, then unit and scale are stated and no locator is invented.
+    let src = root_file("src/constants.rs");
+    let before: Vec<&str> = src.lines().take_while(|l| !l.starts_with("pub const J2000")).collect();
+    let doc = before.iter().rev().take_while(|l| l.starts_with("///")).copied().collect::<Vec<_>>().join(" ");
+    assert!(doc.contains("Julian day") && doc.contains("TT"), "{doc}");
+    for word in ["eq.", "§", "doi", "page", "table"] {
+        assert!(!doc.to_lowercase().contains(word), "invented locator {word}");
+    }
+    // Given every spec citation, then read is none, direct or via, and a read-none locator is missing.
+    for name in spec_names() {
+        let text = root_file(&format!("spec/{name}.yaml"));
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, l) in lines.iter().enumerate() {
+            if let Some(read) = l.trim().strip_prefix("read:") {
+                assert!(["none", "direct", "via"].contains(&read.trim()), "{name}");
+                if read.trim() == "none" {
+                    let loc = lines[..i].iter().rev().find(|x| x.trim().starts_with("locator:")).unwrap();
+                    assert_eq!(loc.trim().replace('"', ""), "locator: missing", "{name}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn release_inventory_matches_documentation() {
+    // Given the declared inventory, when compared with spec files and binding folders, then they agree.
+    let report = root_file("docs/sverif/report.md");
+    let line = |p: &str| report.lines().find(|l| l.starts_with(p)).unwrap().trim_end_matches('.').to_string();
+    let specs = line("- Implemented spec categories:");
+    let bindings = line("- Binding directories present:");
+    for name in spec_names() {
+        assert!(root_file(&format!("spec/{name}.yaml")).contains("status: implemented"), "{name}");
+    }
+    let declared: Vec<&str> = specs.split(": ").nth(1).unwrap().split(", ").collect();
+    assert_eq!(spec_names(), declared);
+    for dir in bindings.split(": ").nth(1).unwrap().split(", ") {
+        assert!(std::path::Path::new(&format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"))).is_dir(), "{dir}");
+    }
+}
