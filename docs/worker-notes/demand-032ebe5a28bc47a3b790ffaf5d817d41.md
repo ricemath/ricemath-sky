@@ -13,3 +13,4 @@ Scale phase_angle distances by the larger; un-ignore F1 test.
 - 2026-12-07T01:22:58Z launcher: no commit for 60 s; 800 s elapsed. Files changed so far: docs/worker-notes/demand-032ebe5a28bc47a3b790ffaf5d817d41.md, src/illumination.rs, tests/sverif.rs.
 - 2026-12-07T01:23:58Z launcher: no commit for 60 s; 860 s elapsed. Files changed so far: docs/worker-notes/demand-032ebe5a28bc47a3b790ffaf5d817d41.md, src/illumination.rs, tests/sverif.rs.
 - 2026-12-07T01:25:00Z launcher: no commit for 60 s; 922 s elapsed. Files changed so far: docs/worker-notes/demand-032ebe5a28bc47a3b790ffaf5d817d41.md, src/illumination.rs, tests/sverif.rs.
+Final: gate green.
