@@ -1,7 +1,0 @@
-SKY-PYTHON-WHEEL-PYRMSKY: gate green after dev-002 merge; notes
-
-The full gate ends with GATE GREEN on the merged head. The reported f64
-fixtures line is the normal summary of wasm/tests/f64-fixtures.mjs, which
-exits 0. Its error count is the number of expected error rows.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
