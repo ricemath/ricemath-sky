@@ -48,8 +48,9 @@ func statusError(code C.int32_t, d *C.rm_sky_error_detail) error {
 }
 
 func call[T any](r *C.call_result) (v T, err error) {
-	if statusErr := statusError(r.code, &r.detail); statusErr != nil {
-		return v, statusErr
+	err = statusError(r.code, &r.detail)
+	if err != nil {
+		return v, err
 	}
 	switch out := any(&v).(type) {
 	case *float64:
