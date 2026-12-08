@@ -18,6 +18,10 @@ restored, as the fallback of the row says.
 | Location | Mutation | Test |
 |---|---|---|
 | phases.rs 527:59 (greatest_solar) | `+` to `-` | `phases::tests::solar_touch_agrees_with_exact_cone_near_the_limit` (three new Moons with a penumbral margin of 6 to 8 km; the mutant reduces the radius by about 8.8 km) |
+| phases.rs 533:82 (greatest_solar) | `-` to `+` | `phases::tests::solar_kind_is_annular_for_off_centre_eclipses_near_the_limit` |
+| phases.rs 533:82 (greatest_solar) | `-` to `/` | The same test. |
+| phases.rs 533:89 (greatest_solar) | `*` to `+` | The same test. |
+| phases.rs 533:89 (greatest_solar) | `*` to `/` | The same test. |
 
 ## Equivalent
 
@@ -50,10 +54,6 @@ restored, as the fallback of the row says.
 | Location | Mutation | Reason |
 |---|---|---|
 | phases.rs 376:41 (shadow_separation) | `+` to `-` | `wrap_tau(x - pi)` differs from `wrap_tau(x + pi)` only by the rounding of a `2 pi` shift; no exact reference has that precision. |
-| phases.rs 533:82 (greatest_solar) | `-` to `+` | Hand-tested: survives. The near point moves by about `perp^2 / R`; no central eclipse of the 30-year scan is that close to the total or annular limit. |
-| phases.rs 533:82 (greatest_solar) | `-` to `/` | Not hand-tested in this session: the near point moves to the geocentre plane (about 1.7 % in disk ratio); `solar_kind_agrees_with_exact_disk_sizes` checks central eclipses with a ratio within 1 % of 1 and is expected to kill it. |
-| phases.rs 533:89 (greatest_solar) | `*` to `+` | Not hand-tested: `sqrt(R^2 - 2 perp)` is about `R`, as if the axis passed through the geocentre; expected to be killed by the same test for an off-centre near-limit eclipse. |
-| phases.rs 533:89 (greatest_solar) | `*` to `/` | Not hand-tested: `sqrt(R^2 - 1)` is about `R`; the same as above. |
 
 ## Timeouts (test run over 120 s)
 
@@ -73,7 +73,7 @@ restored, as the fallback of the row says.
 | phases.rs 439:30 (next_lunar_eclipse) | `+` to `-` | No limit: the cursor moves back and the same quarter is found again by the inner `loop`. |
 | phases.rs 516:13 (greatest_solar) | `-` to `+` | No limit: the same bisection `while`. |
 | phases.rs 516:13 (greatest_solar) | `-` to `/` | No limit: the same bisection `while`. |
-| sun.rs 85:25 (sun_position) | `+` to `*` | Not traced in this session; the slow run comes from a search loop that calls `sun_position`. |
-| sun.rs 98:33 (sun_position) | `-` to `/` | Not traced in this session; the same as above. |
+| sun.rs 85:25 (sun_position) | `+` to `*` | No iteration count: the Sun longitude moves hundreds of times too fast, and the inner `loop` of `next_lunar_eclipse` and of `next_solar_eclipse` ends only on the wanted quarter or an error (the bisections and `for` searches are limited). |
+| sun.rs 98:33 (sun_position) | `-` to `/` | No iteration count: the apparent longitude is scaled by about 176, with the same effect on the same two inner `loop`s. |
 | sun_events.rs 214:21 (next_solar_longitude) | `-` to `+` | No limit: the bisection `while` ends only on the width. |
 | sun_events.rs 214:21 (next_solar_longitude) | `-` to `/` | No limit: the same bisection `while`. |
