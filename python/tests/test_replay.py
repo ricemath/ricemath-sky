@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-import pyrmsky as sky
+import pyrmathsky as sky
 
 _FIELD_COUNT = 7
 _FUNCTION_COUNT = 27
@@ -203,9 +203,11 @@ def test_fixture_rows_replay(backend: str) -> None:
     test_f64_and_f32_forms_exist), so the f32 replay is the same f64 call path, checked bit for bit.
     """
     if backend == "pyo3" and _PACKAGE["_load_pyo3"]() is None:
-        if os.environ.get("PYRMSKY_EXPECT_BACKEND") == "pyo3":
-            pytest.fail("PYRMSKY_EXPECT_BACKEND=pyo3 but pyrmsky._native_pyo3 cannot be imported")
-        pytest.skip("pyrmsky._native_pyo3 is not built here; the gate wheel step runs this case")
+        if os.environ.get("PYRMATHSKY_EXPECT_BACKEND") == "pyo3":
+            pytest.fail(
+                "PYRMATHSKY_EXPECT_BACKEND=pyo3 but pyrmathsky._native_pyo3 cannot be imported",
+            )
+        pytest.skip("pyrmathsky._native_pyo3 is not built here; the gate wheel step runs this case")
     rows, _ = load_rows()
     differences = []
     for row in rows:

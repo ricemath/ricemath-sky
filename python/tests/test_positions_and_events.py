@@ -10,7 +10,7 @@ from typing import cast
 
 import pytest
 
-import pyrmsky as sky
+import pyrmathsky as sky
 
 _CALLBACK_CODE = 1281
 

@@ -188,6 +188,11 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so that this file does not name it; the match is case-sensitive.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --no-cache --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -434,28 +439,28 @@ cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_r
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build (maturin, pyo3 + ctypes layers), install and replay"
 if command -v maturin >/dev/null 2>&1; then
-  mkdir -p target/wheels target/wheel-run python/pyrmsky/_lib
+  mkdir -p target/wheels target/wheel-run python/pyrmathsky/_lib
   find target/wheels -maxdepth 1 -name '*.whl' -delete
   # The ctypes layer of the wheel carries the C library (python/.gitignore keeps it out of git).
-  cp target/release/libricemath_sky_capi.so python/pyrmsky/_lib/
+  cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
   CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
     --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsky-0.1.0-cp311-abi3-*.whl' | sort)
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmsky-0.1.0-cp311-abi3-*.whl, found: $wheels"
-  python3 -m zipfile -l "$wheels" | grep -q 'pyrmsky/_native_pyo3\.abi3\.so' || fail "wheel has no pyrmsky/_native_pyo3.abi3.so: $wheels"
-  python3 -m zipfile -l "$wheels" | grep -q 'pyrmsky/_lib/.*ricemath_sky_capi' || fail "wheel has no pyrmsky/_lib/ C library: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.0-cp311-abi3-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmathsky/_lib/.*ricemath_sky_capi' || fail "wheel has no pyrmathsky/_lib/ C library: $wheels"
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
   (
     cd target/wheel-run
     unset RICEMATH_SKY_LIB PYTHONPATH
     venv="$(cd ../wheel-venv && pwd)"
-    case $(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.__file__)') in
+    case $(../wheel-venv/bin/python -c 'import pyrmathsky; print(pyrmathsky.__file__)') in
       "$venv"/*) ;;
-      *) fail "pyrmsky was not imported from the wheel virtual environment" ;;
+      *) fail "pyrmathsky was not imported from the wheel virtual environment" ;;
     esac
-    [ "$(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmsky._native_pyo3"
-    PYRMSKY_WHEEL="$OLDPWD/$wheels" PYRMSKY_EXPECT_BACKEND=pyo3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    [ "$(../wheel-venv/bin/python -c 'import pyrmathsky; print(pyrmathsky.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmathsky._native_pyo3"
+    PYRMATHSKY_WHEEL="$OLDPWD/$wheels" PYRMATHSKY_EXPECT_BACKEND=pyo3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else
@@ -467,8 +472,8 @@ cargo fmt --manifest-path "$PYO3_MANIFEST" --check
 CARGO_TARGET_DIR="$PWD/target/pyo3" cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --release --all-targets -- -D warnings
 CARGO_TARGET_DIR="$PWD/target/pyo3" cargo build --offline --locked $J --manifest-path "$PYO3_MANIFEST" --release
 mkdir -p target/pyo3-site
-cp -R python/pyrmsky target/pyo3-site/
-cp target/pyo3/release/lib_native_pyo3.so target/pyo3-site/pyrmsky/_native_pyo3.abi3.so
+cp -R python/pyrmathsky target/pyo3-site/
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3-site/pyrmathsky/_native_pyo3.abi3.so
 PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
 step "Perl: perl -c and podchecker (perl/)"

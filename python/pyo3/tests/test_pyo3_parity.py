@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Parity of the pyo3 module pyrmsky._native_pyo3 with the ctypes layer pyrmsky."""
+"""Parity of the pyo3 module pyrmathsky._native_pyo3 with the ctypes layer pyrmathsky."""
 
 import array
 import ctypes
@@ -72,11 +72,11 @@ def _check(ok: object, message: str) -> None:
 
 
 def _native() -> ModuleType:
-    return importlib.import_module("pyrmsky._native_pyo3")
+    return importlib.import_module("pyrmathsky._native_pyo3")
 
 
 def _sky() -> ModuleType:
-    return importlib.import_module("pyrmsky")
+    return importlib.import_module("pyrmathsky")
 
 
 def _public_functions() -> list[str]:
@@ -186,7 +186,7 @@ def test_slice_inputs_use_the_buffer_protocol() -> None:
     ctypes.ArgumentError with the text "TypeError: must be real number", pyo3 a TypeError.
     """
     native = _native()
-    # pyrmsky prefers the pyo3 module when it is installed, so ask for the ctypes layer itself.
+    # pyrmathsky prefers the pyo3 module when it is installed, so ask for the ctypes layer itself.
     # The module namespace gives the test hook without a private member access.
     backend_function = vars(_sky())["_backend_function"]
     ctypes_mean_obliquity = backend_function("ctypes", "mean_obliquity")
@@ -234,7 +234,7 @@ def test_stubs_match_the_compiled_module() -> None:
     """Scenario: stubs match the compiled module (mypy.stubtest, skipped without mypy)."""
     pytest.importorskip("mypy")
     result = subprocess.run(
-        [sys.executable, "-m", "mypy.stubtest", "pyrmsky._native_pyo3"],
+        [sys.executable, "-m", "mypy.stubtest", "pyrmathsky._native_pyo3"],
         capture_output=True,
         text=True,
         check=False,
