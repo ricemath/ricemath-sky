@@ -1,10 +1,12 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pytest"]
+# ///
 """Check the package readme that PyPI shows."""
 
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -18,7 +20,10 @@ def readme() -> str:
     return (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
-def test_example_prints_the_documented_output() -> None:
+def test_example_prints_the_documented_output(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     """Given the readme, its first Python block prints the text block after it."""
     found = re.search(
         r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$",
@@ -28,15 +33,12 @@ def test_example_prints_the_documented_output() -> None:
     if found is None:
         pytest.fail("python/README.md needs a python block and then a text block")
     code, expected = found.groups()
-    actual = subprocess.run(
-        [sys.executable, "-c", code],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    if actual.stdout != expected:
-        pytest.fail(f"Readme example printed {actual.stdout!r}, not {expected!r}")
+    script = tmp_path / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
+    runpy.run_path(str(script), run_name="__main__")
+    actual = capsys.readouterr().out
+    if actual != expected:
+        pytest.fail(f"Readme example printed {actual!r}, not {expected!r}")
 
 
 def test_project_metadata_names_the_readme() -> None:
