@@ -10,9 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 import pyrmsky as sky
+import pytest
 
 
 def test_public_stub() -> None:
