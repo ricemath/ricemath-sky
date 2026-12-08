@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Build the pyrmsky platform wheel with the ricemath-sky C library inside."""
+"""Build the pyrmathsky platform wheel with the ricemath-sky C library inside."""
 
 import os
 import shutil
@@ -26,14 +26,14 @@ def library_name() -> str:
 
 
 class BuildWithLibrary(build_py):
-    """Build the C library with cargo and copy it into the build copy of pyrmsky/_lib/."""
+    """Build the C library with cargo and copy it into the build copy of pyrmathsky/_lib/."""
 
     def run(self) -> None:
         """Run cargo in the repository root, then copy the shared library."""
         super().run()
         cargo = shutil.which("cargo")
         if cargo is None:
-            message = "cargo is required to build the pyrmsky wheel"
+            message = "cargo is required to build the pyrmathsky wheel"
             raise RuntimeError(message)
         manifest = str(ROOT / "Cargo.toml")
         flags = ["--release", "--locked", "--manifest-path", manifest]
@@ -44,7 +44,7 @@ class BuildWithLibrary(build_py):
         if not library.is_file():
             message = f"cargo did not produce {library}"
             raise FileNotFoundError(message)
-        destination = Path(self.build_lib) / "pyrmsky" / "_lib"
+        destination = Path(self.build_lib) / "pyrmathsky" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(library, destination / library.name)
 
@@ -72,7 +72,7 @@ for _name in LICENCES:
 setup(
     distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
-    # Keep the build copy of pyrmsky out of python/: a second pyrmsky tree there
+    # Keep the build copy of pyrmathsky out of python/: a second pyrmathsky tree there
     # makes linters that scan python/ see a duplicate module.
     options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
 )

@@ -33,11 +33,11 @@ def _check(ok: object, message: str) -> None:
 
 
 def _native() -> ModuleType:
-    return importlib.import_module("pyrmsky._native_pyo3")
+    return importlib.import_module("pyrmathsky._native_pyo3")
 
 
 def _errors() -> ModuleType:
-    return importlib.import_module("pyrmsky._errors")
+    return importlib.import_module("pyrmathsky._errors")
 
 
 def _kinds(module: object) -> dict[int, type[Exception]]:
@@ -81,7 +81,7 @@ def test_pyo3_crate_is_outside_the_root_workspace() -> None:
     ).stdout
     meta = json.loads(out)
     names = {p["name"] for p in meta["packages"]}
-    _check("pyrmsky-pyo3" not in names, '"pyrmsky-pyo3" not in names')
+    _check("pyrmathsky-pyo3" not in names, '"pyrmathsky-pyo3" not in names')
     _check(
         all("python/pyo3" not in m for m in meta["workspace_members"]),
         'all("python/pyo3" not in m for m in meta["workspace_members"])',
@@ -117,7 +117,7 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
 def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
     native = _native()
-    _check(native.__name__ == "pyrmsky._native_pyo3", 'native.__name__ == "pyrmsky._native_pyo3"')
+    _check(native.__name__ == "pyrmathsky._native_pyo3", 'native.__name__ == "pyrmathsky._native_pyo3"')
     file = native.__file__
     _check(file is not None, "native.__file__ is not None")
     name = Path(str(file)).name

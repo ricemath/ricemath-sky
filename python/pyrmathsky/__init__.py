@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """ricemath-sky for Python: the compiled pyo3 module, otherwise the ctypes layer.
 
-``import pyrmsky`` uses ``pyrmsky._native_pyo3`` when that compiled module can be imported (the
+``import pyrmathsky`` uses ``pyrmathsky._native_pyo3`` when that compiled module can be imported (the
 wheel holds it), and otherwise the standard-library ctypes layer over the C library. ``BACKEND``
 names the layer in use. Both layers give the same public names, signatures, results and errors.
 """
@@ -78,9 +78,9 @@ def _ctypes_public(name: str) -> object:
 
 
 def _load_pyo3() -> ModuleType | None:
-    """Return the compiled module pyrmsky._native_pyo3, or None when it cannot be imported."""
+    """Return the compiled module pyrmathsky._native_pyo3, or None when it cannot be imported."""
     try:
-        return importlib.import_module("pyrmsky._native_pyo3")
+        return importlib.import_module("pyrmathsky._native_pyo3")
     except ImportError:
         return None
 

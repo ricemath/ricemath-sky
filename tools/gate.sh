@@ -455,7 +455,7 @@ if command -v maturin >/dev/null 2>&1; then
       *) fail "pyrmsky was not imported from the wheel virtual environment" ;;
     esac
     [ "$(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmsky._native_pyo3"
-    PYRMSKY_WHEEL="$OLDPWD/$wheels" PYRMSKY_EXPECT_BACKEND=pyo3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    PYRMATHSKY_WHEEL="$OLDPWD/$wheels" PYRMATHSKY_EXPECT_BACKEND=pyo3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else

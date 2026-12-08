@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmsky._native_pyo3`.
+//! The pyo3 extension module `pyrmathsky._native_pyo3`.
 //!
 //! This part holds the exception classes. They have the names, bases, fields and status
-//! numbers of `python/pyrmsky/_errors.py`, and a Rust [`Error`] maps to the class that the
+//! numbers of `python/pyrmathsky/_errors.py`, and a Rust [`Error`] maps to the class that the
 //! ctypes layer raises for the same C status. The public functions come in a later part.
 #![forbid(unsafe_code)]
 
@@ -72,7 +72,7 @@ fn make_class<'py>(
     status: Option<i32>,
 ) -> PyResult<Bound<'py, PyAny>> {
     let body = PyDict::new(py);
-    body.set_item("__module__", "pyrmsky._native_pyo3")?;
+    body.set_item("__module__", "pyrmathsky._native_pyo3")?;
     if let Some(s) = status {
         body.set_item("status", s)?;
     }
@@ -437,7 +437,7 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     Ok(())
 }
 
-/// The module `pyrmsky._native_pyo3`.
+/// The module `pyrmathsky._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {

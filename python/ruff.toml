@@ -1,11 +1,11 @@
 extend = "../tools/lint/ruff.toml"
 
 [lint.isort]
-known-first-party = ["pyrmsky"]
+known-first-party = ["pyrmathsky"]
 
 [lint.per-file-ignores]
-"**/pyrmsky/_positions.py" = ["PLR0913", "PLR0917"]
-"**/pyrmsky/__init__.pyi" = ["PLR0913", "PLR0917"]
+"**/pyrmathsky/_positions.py" = ["PLR0913", "PLR0917"]
+"**/pyrmathsky/__init__.pyi" = ["PLR0913", "PLR0917"]
 # setup.py is the build script, not a package module.
 "**/setup.py" = ["INP001"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.
@@ -17,4 +17,4 @@ known-first-party = ["pyrmsky"]
 # The wheel test also runs this interpreter with a fixed script (S603).
 "**/tests/test_pyo3_wheel.py" = ["SLF001", "S603"]
 # _public and _ctypes_public return a class or a function.
-"**/pyrmsky/__init__.py" = ["ANN401"]
+"**/pyrmathsky/__init__.py" = ["ANN401"]

@@ -61,7 +61,7 @@ jobs:
           "$py" -m pip install --no-deps --no-index wheelhouse/*.whl
           mkdir wheel-run && cd wheel-run
           test "$("../$py" -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3
-          RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" PYRMSKY_EXPECT_BACKEND=pyo3 \
+          RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" PYRMATHSKY_EXPECT_BACKEND=pyo3 \
             "../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

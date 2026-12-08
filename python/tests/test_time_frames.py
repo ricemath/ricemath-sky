@@ -8,7 +8,7 @@ from dataclasses import astuple
 
 import pytest
 
-import pyrmsky as sky
+import pyrmathsky as sky
 
 # Hex patterns captured from one direct Rust core run, not Python or ctypes.
 _BITS = """

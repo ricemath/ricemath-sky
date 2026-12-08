@@ -56,16 +56,16 @@ def _check(ok: object, message: str) -> None:
 
 
 def _wheel() -> Path:
-    path = os.environ.get("PYRMSKY_WHEEL")
+    path = os.environ.get("PYRMATHSKY_WHEEL")
     if not path:
-        pytest.skip("PYRMSKY_WHEEL is not set; the gate wheel step sets it")
+        pytest.skip("PYRMATHSKY_WHEEL is not set; the gate wheel step sets it")
     return Path(path)
 
 
 def test_installed_wheel_uses_the_compiled_module() -> None:
     """Scenario: installed wheel uses the compiled module."""
-    if os.environ.get("PYRMSKY_EXPECT_BACKEND") != "pyo3":
-        pytest.skip("not the installed wheel; the gate wheel step sets PYRMSKY_EXPECT_BACKEND")
+    if os.environ.get("PYRMATHSKY_EXPECT_BACKEND") != "pyo3":
+        pytest.skip("not the installed wheel; the gate wheel step sets PYRMATHSKY_EXPECT_BACKEND")
     native = sys.modules.get("pyrmsky._native_pyo3")
     _check(sky.BACKEND == "pyo3", 'sky.BACKEND == "pyo3"')
     _check(native is not None, "native is not None")
