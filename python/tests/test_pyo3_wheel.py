@@ -151,7 +151,11 @@ def test_wheel_workflow_has_no_publish_step_and_no_secret() -> None:
     build, publish = text.split("\n  publish:\n", 1)
     _check("pypa/gh-action-pypi-publish@" not in build, "upload action only in publish job")
     _check(
-        re.search(r"^\s*-?\s*uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v", publish, re.MULTILINE),
+        re.search(
+            r"^\s*-?\s*uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v",
+            publish,
+            re.MULTILINE,
+        ),
         "publish job uses pinned pypa/gh-action-pypi-publish",
     )
     _check("id-token" not in build, "no id-token outside publish job")
