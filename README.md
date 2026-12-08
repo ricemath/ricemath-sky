@@ -165,7 +165,7 @@ No one compared the results with an independent astronomy package.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python, the package `pyrmsky` with 27 functions.
+The repository of this crate also contains a binding over the C library for Python, the package `pyrmathsky` with 27 functions.
 Status: partial.
 See [docs/python.md](docs/python.md).
 
