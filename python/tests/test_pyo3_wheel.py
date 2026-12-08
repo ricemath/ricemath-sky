@@ -144,8 +144,18 @@ def test_wheel_workflow_has_no_publish_step_and_no_secret() -> None:
         're.findall(r"\\(name: ([\\w-]+),", text) == PLATFORMS',
     )
     _check("secrets." not in text, '"secrets." not in text')
-    for word in ("publish", "twine", "pypi-publish", "maturin upload"):
+    for word in ("twine", "maturin upload"):
         _check(not re.search(rf"^\s*(-\s*)?(uses|run|command):.*{word}", text, re.MULTILINE), word)
+    # The only upload is the publish job: PyPI trusted publishing, pinned, id-token only there.
+    _check("\njobs:\n" in text, '"\\njobs:\\n" in text')
+    build, publish = text.split("\n  publish:\n", 1)
+    _check("pypa/gh-action-pypi-publish@" not in build, "upload action only in publish job")
+    _check(
+        re.search(r"^\s*-?\s*uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v", publish, re.MULTILINE),
+        "publish job uses pinned pypa/gh-action-pypi-publish",
+    )
+    _check("id-token" not in build, "no id-token outside publish job")
+    _check("id-token: write" in publish, "publish job has id-token: write")
 
 
 def test_docs_name_the_compiled_module() -> None:
