@@ -530,7 +530,7 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
     } else {
         // Nearest point where the axis meets the sphere, measured from the Moon.
         let near = behind
-            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM - perp / perp);
+            - libm::sqrt(EARTH_EQUATORIAL_RADIUS_KM * EARTH_EQUATORIAL_RADIUS_KM - perp * perp);
         if MOON_RADIUS_KM * (near + length) > SUN_RADIUS_KM * near {
             SolarEclipseKind::Total
         } else {
@@ -765,6 +765,17 @@ mod tests {
         for start in [2_305_136.5, 2_722_640.5, 2_117_617.5] {
             let (margin, _) = check_solar(new_after(start));
             assert!(margin > 0.5 && margin < 10.0, "{start}: margin {margin} km");
+        }
+    }
+
+    #[test]
+    fn solar_kind_is_annular_for_off_centre_eclipses_near_the_limit() {
+        // Given central eclipses far from the Earth centre with disks of almost equal size,
+        // when greatest_solar runs, then the kind is annular, as the exact disk sizes say.
+        // The surface point is farther from the Moon here than one Earth radius suggests.
+        for start in [2_401_815.5, 2_411_885.5, 2_463_357.5] {
+            let (_, ratio) = check_solar(new_after(start));
+            assert!(ratio.is_some_and(|r| r > 0.99 && r < 1.0), "{start}: {ratio:?}");
         }
     }
 }
