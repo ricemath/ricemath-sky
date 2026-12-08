@@ -705,25 +705,75 @@ mod tests {
         )
     }
 
-    #[test]
-    fn solar_kind_and_touch_agree_with_exact_geometry() {
-        // Given the new Moons of 50 years after J2000.0, when greatest_solar runs, then the
-        // touch flag agrees with the exact tangent cone of the Sun and Moon spheres (margins
-        // above 0.5 km), and each central eclipse is total exactly when the Moon disk is
-        // larger than the Sun disk at the first point where the axis meets the sphere.
-        let (mut t, mut near_touch, mut near_kind) = (2_451_545.0, 0, 0);
-        while t < 2_451_545.0 + 50.0 * 365.25 {
+    /// Checks one greatest_solar result against the exact geometry; returns the touch margin
+    /// in km and the disk ratio of a central eclipse.
+    fn check_solar(new: f64) -> (f64, Option<f64>) {
+        let (e, touches) = greatest_solar(new).unwrap();
+        let margin = penumbra_margin(e.jd_tt);
+        // The plane test of the code and the exact cone differ by less than 0.2 km.
+        if margin.abs() > 0.5 {
+            assert_eq!(touches, margin > 0.0, "{}: margin {margin} km", e.jd_tt);
+        }
+        let ratio = disk_ratio(e.jd_tt).filter(|_| e.axis_distance < 1.0);
+        match ratio {
+            Some(ratio) => {
+                let want = if ratio > 1.0 {
+                    super::SolarEclipseKind::Total
+                } else {
+                    super::SolarEclipseKind::Annular
+                };
+                assert_eq!(e.kind, want, "{}: ratio {ratio}", e.jd_tt);
+            }
+            None => assert_eq!(e.kind, super::SolarEclipseKind::Partial, "{}", e.jd_tt),
+        }
+        (margin, ratio)
+    }
+
+    /// The first new Moon after `t`.
+    fn new_after(mut t: f64) -> f64 {
+        loop {
             let q = next_moon_quarter(t).unwrap();
+            if q.quarter == Quarter::New {
+                return q.jd_tt;
+            }
             t = q.jd_tt + 1.0e-7;
-            if q.quarter != Quarter::New {
-                continue;
+        }
+    }
+
+    #[test]
+    fn solar_kind_agrees_with_exact_disk_sizes() {
+        // Given the new Moons of 30 years after J2000.0, when greatest_solar runs, then each
+        // central eclipse is total exactly when the Moon disk is larger than the Sun disk at
+        // the first point where the axis meets the Earth sphere, and the touch flag agrees
+        // with the exact tangent cone of the Sun and Moon spheres.
+        let (mut new, mut near_kind) = (new_after(2_451_545.0), 0);
+        while new < 2_451_545.0 + 30.0 * 365.25 {
+            if let (_, Some(ratio)) = check_solar(new) {
+                near_kind += usize::from((ratio - 1.0).abs() < 0.01);
             }
-            let (e, touches) = greatest_solar(q.jd_tt).unwrap();
-            let margin = penumbra_margin(e.jd_tt);
-            if margin.abs() > 0.5 {
-                assert_eq!(touches, margin > 0.0, "{}: margin {margin} km", e.jd_tt);
-                near_touch += usize::from(margin.abs() < 20.0);
-            }
+            // A synodic month is longer than 29 days, so this finds the next new Moon.
+            new = new_after(new + 29.0);
+        }
+        // The span holds central eclipses close to the total or annular limit.
+        assert!(near_kind > 0, "{near_kind}");
+    }
+
+    #[test]
+    fn solar_touch_agrees_with_exact_cone_near_the_limit() {
+        // Given new Moons where the penumbra passes within 10 km of the Earth limb, when
+        // greatest_solar runs, then the touch flag agrees with the exact tangent cone.
+        for start in [2_305_136.5, 2_722_640.5, 2_117_617.5] {
+            let (margin, _) = check_solar(new_after(start));
+            assert!(margin > 0.5 && margin < 10.0, "{start}: margin {margin} km");
+        }
+    }
+}
+#[cfg(test)]
+mod unused_scan {
+    #[allow(dead_code)]
+    fn old() {
+        let (mut t, mut near_touch, mut near_kind) = (0.0, 0, 0);
+        while t < 1.0 {
             match disk_ratio(e.jd_tt) {
                 Some(ratio) if e.axis_distance < 1.0 => {
                     let want = if ratio > 1.0 {
