@@ -775,7 +775,10 @@ mod tests {
         // The surface point is farther from the Moon here than one Earth radius suggests.
         for start in [2_401_815.5, 2_411_885.5, 2_463_357.5] {
             let (_, ratio) = check_solar(new_after(start));
-            assert!(ratio.is_some_and(|r| r > 0.99 && r < 1.0), "{start}: {ratio:?}");
+            assert!(
+                ratio.is_some_and(|r| r > 0.99 && r < 1.0),
+                "{start}: {ratio:?}"
+            );
         }
     }
 }
