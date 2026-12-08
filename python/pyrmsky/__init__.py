@@ -107,7 +107,7 @@ def _to_public(kind: object, value: object) -> object:
 
 def _pyo3_function(native: ModuleType, name: str) -> Callable[..., object]:
     """Wrap one pyo3 function with the ctypes signature and dataclass results."""
-    ctypes_function = _ctypes_public(name)
+    ctypes_function = typing.cast("Callable[..., object]", _ctypes_public(name))
     native_function = getattr(native, name)
     kind = typing.get_type_hints(ctypes_function).get("return")
 
