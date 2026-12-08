@@ -1,4 +1,4 @@
-Mutants not caught before this row: 27; killed by this row: 1; listed as equivalent: 21; not killed and not equivalent: 5.
+Mutants not caught before this row: 27; killed by this row: 5; listed as equivalent: 21; not killed and not equivalent: 1.
 
 # Mutants of `src/phases.rs`, `src/sun_events.rs`, `src/illumination.rs` and `src/sun.rs`
 
@@ -10,7 +10,7 @@ Moon spheres (half angle `asin((R_sun + R_moon) / length)`). The near-limit star
 by a one-time scan of the model range with that exact geometry; they are inputs, not reference values.
 
 The `cargo mutants` command of the row was not allowed to run in this session. Each mutant below
-was judged by its code; the killed one was made by hand, the named test failed, and the file was
+was judged by its code; each killed one was made by hand, the named test failed, and the file was
 restored, as the fallback of the row says.
 
 ## Killed
