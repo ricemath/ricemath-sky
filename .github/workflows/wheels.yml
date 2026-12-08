@@ -1,7 +1,7 @@
 name: wheels
-# Builds the pyrmsky platform wheels with maturin (cp311-abi3-<platform>) and keeps them as workflow
-# artifacts. Each wheel holds two layers: the compiled pyo3 module pyrmsky._native_pyo3 (in use) and
-# the ctypes layer with the C library in pyrmsky/_lib/ (the fallback). No publish step and no secret:
+# Builds the pyrmathsky platform wheels with maturin (cp311-abi3-<platform>) and keeps them as workflow
+# artifacts. Each wheel holds two layers: the compiled pyo3 module pyrmathsky._native_pyo3 (in use) and
+# the ctypes layer with the C library in pyrmathsky/_lib/ (the fallback). No publish step and no secret:
 # an upload to PyPI is a separate owner action.
 on:
   push:
@@ -35,8 +35,8 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
           cargo build --release --locked -p ricemath-sky-capi
-          mkdir -p python/pyrmsky/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmsky/_lib/
+          mkdir -p python/pyrmathsky/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathsky/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           command: build
@@ -47,8 +47,8 @@ jobs:
           before-script-linux: >-
             cd .. &&
             cargo build --release --locked -p ricemath-sky-capi &&
-            mkdir -p python/pyrmsky/_lib &&
-            cp target/release/libricemath_sky_capi.so python/pyrmsky/_lib/
+            mkdir -p python/pyrmathsky/_lib &&
+            cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
       # The installed wheel must use the compiled module and replay the fixtures bit for bit.
       - name: Install the wheel and replay
         shell: bash
@@ -60,7 +60,7 @@ jobs:
           "$py" -m pip install pytest
           "$py" -m pip install --no-deps --no-index wheelhouse/*.whl
           mkdir wheel-run && cd wheel-run
-          test "$("../$py" -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3
+          test "$("../$py" -c 'import pyrmathsky; print(pyrmathsky.BACKEND)')" = pyo3
           RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" PYRMATHSKY_EXPECT_BACKEND=pyo3 \
             "../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

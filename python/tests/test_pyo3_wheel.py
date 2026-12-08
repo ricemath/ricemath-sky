@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""The pyrmsky wheel: compiled pyo3 module in use, ctypes fallback, packaging, workflow and docs."""
+"""The pyrmathsky wheel: compiled pyo3 module in use, ctypes fallback, packaging, workflow and docs."""
 
 import asyncio
 import inspect
@@ -13,23 +13,23 @@ from pathlib import Path
 
 import pytest
 
-import pyrmsky as sky
+import pyrmathsky as sky
 
 PYTHON = Path(__file__).resolve().parents[1]
 REPO = PYTHON.parent
 PLATFORMS = ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64"]
 ERRORS = ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError")
-# A child process that blocks pyrmsky._native_pyo3, imports pyrmsky and prints what it sees.
+# A child process that blocks pyrmathsky._native_pyo3, imports pyrmathsky and prints what it sees.
 BLOCKED_IMPORT = """
 import importlib.abc, sys
 class Block(importlib.abc.MetaPathFinder):
     def find_spec(self, name, path=None, target=None):
-        if name == "pyrmsky._native_pyo3":
+        if name == "pyrmathsky._native_pyo3":
             raise ImportError(name)
 sys.meta_path.insert(0, Block())
-import pyrmsky
-missing = [n for n in pyrmsky.__all__ if not hasattr(pyrmsky, n)]
-print(pyrmsky.BACKEND, "pyrmsky._native_pyo3" in sys.modules, missing)
+import pyrmathsky
+missing = [n for n in pyrmathsky.__all__ if not hasattr(pyrmathsky, n)]
+print(pyrmathsky.BACKEND, "pyrmathsky._native_pyo3" in sys.modules, missing)
 """
 # The package namespace, so the test reaches the internal layer helpers by name.
 PACKAGE = vars(sky)
@@ -66,7 +66,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     """Scenario: installed wheel uses the compiled module."""
     if os.environ.get("PYRMATHSKY_EXPECT_BACKEND") != "pyo3":
         pytest.skip("not the installed wheel; the gate wheel step sets PYRMATHSKY_EXPECT_BACKEND")
-    native = sys.modules.get("pyrmsky._native_pyo3")
+    native = sys.modules.get("pyrmathsky._native_pyo3")
     _check(sky.BACKEND == "pyo3", 'sky.BACKEND == "pyo3"')
     _check(native is not None, "native is not None")
     _check(native is PACKAGE["_PYO3"], "native is sky._PYO3")
@@ -105,14 +105,14 @@ def test_wheel_holds_both_layers() -> None:
     names = zipfile.ZipFile(wheel).namelist()
     _check("-abi3-" in wheel.name, '"-abi3-" in wheel.name')
     _check(
-        [n for n in names if re.fullmatch(r"pyrmsky/_native_pyo3\.(abi3\.so|pyd)", n)],
-        '[n for n in names if re.fullmatch(r"pyrmsky/_native_pyo3\\.(a',
+        [n for n in names if re.fullmatch(r"pyrmathsky/_native_pyo3\.(abi3\.so|pyd)", n)],
+        '[n for n in names if re.fullmatch(r"pyrmathsky/_native_pyo3\\.(a',
     )
     for name in ("__init__.py", "_native.py", "_errors.py", "_events.py", "_positions.py"):
-        _check(f"pyrmsky/{name}" in names, name)
+        _check(f"pyrmathsky/{name}" in names, name)
     _check(
-        [n for n in names if re.fullmatch(r"pyrmsky/_lib/\w*ricemath_sky_capi\.\w+", n)],
-        '[n for n in names if re.fullmatch(r"pyrmsky/_lib/\\w*ricemath',
+        [n for n in names if re.fullmatch(r"pyrmathsky/_lib/\w*ricemath_sky_capi\.\w+", n)],
+        '[n for n in names if re.fullmatch(r"pyrmathsky/_lib/\\w*ricemath',
     )
 
 
@@ -126,8 +126,8 @@ def test_pyproject_builds_with_maturin() -> None:
     maturin = data["tool"]["maturin"]
     _check(maturin["bindings"] == "pyo3", 'maturin["bindings"] == "pyo3"')
     _check(
-        maturin["module-name"] == "pyrmsky._native_pyo3",
-        'maturin["module-name"] == "pyrmsky._native_pyo3"',
+        maturin["module-name"] == "pyrmathsky._native_pyo3",
+        'maturin["module-name"] == "pyrmathsky._native_pyo3"',
     )
     _check("pyo3/abi3-py311" in maturin["features"], '"pyo3/abi3-py311" in maturin["features"]')
     cargo = (PYTHON / maturin["manifest-path"]).read_text(encoding="utf-8")
@@ -152,8 +152,8 @@ def test_docs_name_the_compiled_module() -> None:
     """Scenario: docs name the compiled module."""
     text = (REPO / "docs" / "python.md").read_text(encoding="utf-8")
     _check(
-        "The wheel uses the compiled pyo3 module `pyrmsky._native_pyo3`" in text,
-        '"The wheel uses the compiled pyo3 module `pyrmsky._native_py',
+        "The wheel uses the compiled pyo3 module `pyrmathsky._native_pyo3`" in text,
+        '"The wheel uses the compiled pyo3 module `pyrmathsky._native_py',
     )
     _check(
         re.search(r"^## ctypes vs pyo3 call overhead$", text, re.MULTILINE),
