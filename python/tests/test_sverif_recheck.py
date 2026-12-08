@@ -9,7 +9,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmsky as sky
+import pyrmathsky as sky
 
 _POINTS = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import pyrmsky as sky
+import pyrmathsky as sky
 
 ROOT = Path(__file__).resolve().parents[2]
 

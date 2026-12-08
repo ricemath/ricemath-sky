@@ -595,3 +595,51 @@ pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error> {
         reason: "no solar eclipse among eight new Moons",
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Quarter, greatest_eclipse, greatest_solar, next_moon_quarter};
+    use crate::error::Error;
+
+    /// The first principal phase of the given kind after J2000.0.
+    fn first(kind: Quarter) -> f64 {
+        let mut t = 2_451_545.0;
+        loop {
+            let q = next_moon_quarter(t).unwrap();
+            if q.quarter == kind {
+                return q.jd_tt;
+            }
+            t = q.jd_tt + 1.0e-7;
+        }
+    }
+
+    #[test]
+    fn lunar_bracket_without_a_minimum_is_rejected() {
+        // Given a centre two days before or after a full Moon, when the greatest eclipse is
+        // searched in +/- 0.25 day, then the separation does not turn there and the result is
+        // NoConvergence (the bracket test rejects one end that has the wrong sign).
+        let full = first(Quarter::Full);
+        for centre in [full - 2.0, full + 2.0] {
+            assert!(matches!(
+                greatest_eclipse(centre),
+                Err(Error::NoConvergence { .. })
+            ));
+        }
+        assert!(greatest_eclipse(full).is_ok());
+    }
+
+    #[test]
+    fn solar_bracket_without_a_minimum_is_rejected() {
+        // Given a centre two days before or after a new Moon, when the greatest solar eclipse
+        // is searched in +/- 0.25 day, then the axis distance does not turn there and the
+        // result is NoConvergence.
+        let new = first(Quarter::New);
+        for centre in [new - 2.0, new + 2.0] {
+            assert!(matches!(
+                greatest_solar(centre),
+                Err(Error::NoConvergence { .. })
+            ));
+        }
+        assert!(greatest_solar(new).is_ok());
+    }
+}

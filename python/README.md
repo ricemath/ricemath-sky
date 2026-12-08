@@ -1,16 +1,16 @@
-# pyrmsky
+# pyrmathsky
 
 Python package of ricemath-sky: Sun and Moon positions, rise, transit and set, twilight, Moon
 phases, time scales and frame conversions. The numerical work runs in the Rust core through its
-C library, which the platform wheel holds in `pyrmsky/_lib/`. The package uses ctypes and the
+C library, which the platform wheel holds in `pyrmathsky/_lib/`. The package uses ctypes and the
 Python standard library only.
 
 ```sh
-pip install pyrmsky
+pip install pyrmathsky
 ```
 
 ```python
-import pyrmsky as sky
+import pyrmathsky as sky
 ```
 
 See `docs/python.md` in the source repository for the API.

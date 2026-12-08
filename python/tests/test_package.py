@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-import pyrmsky as sky
+import pyrmathsky as sky
 
 
 def test_public_stub() -> None:
@@ -35,7 +35,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Fail import for a missing explicit path despite the present fallback."""
     missing = tmp_path / "missing-library"
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmsky"],
+        [sys.executable, "-c", "import pyrmathsky"],
         env=os.environ | {"RICEMATH_SKY_LIB": str(missing)},
         capture_output=True,
         text=True,

@@ -1,9 +1,9 @@
 [package]
-name = "pyrmsky-pyo3"
+name = "pyrmathsky-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "pyo3 extension module pyrmsky._native_pyo3 over the ricemath-sky crate."
+description = "pyo3 extension module pyrmathsky._native_pyo3 over the ricemath-sky crate."
 license = "MIT OR Apache-2.0"
 publish = false
 

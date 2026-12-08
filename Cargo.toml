@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-sky"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Astronomy in Rust: Sun and Moon positions, sunrise, sunset, twilight, lunar phases, Julian days and IAU sidereal time. f64, no_std, no allocation."
@@ -18,9 +18,6 @@ include = [
     "!/tests/refactory_lints_fixtures.rs", "!/tests/refactory_validation_report.rs",
     "!/tests/sverif.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_sky"
 
