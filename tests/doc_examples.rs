@@ -6,8 +6,9 @@ fn readme_covers_root_functions_and_sections() {
     let readme = include_str!("../README.md");
     let mut remaining = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute sunrise",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
         "## Handle errors and inputs",
         "## Accuracy and validation",

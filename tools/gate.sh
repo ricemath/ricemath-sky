@@ -486,8 +486,10 @@ if command -v maturin >/dev/null 2>&1; then
     --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
   wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.0-cp311-abi3-*.whl' | sort)
   [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.0-cp311-abi3-*.whl, found: $wheels"
-  python3 -m zipfile -l "$wheels" | grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"
-  python3 -m zipfile -l "$wheels" | grep -q 'pyrmathsky/_lib/.*ricemath_sky_capi' || fail "wheel has no pyrmathsky/_lib/ C library: $wheels"
+  # Read the whole list first: with pipefail, an early exit of "grep -q" in a pipe breaks the writer.
+  listing=$(python3 -m zipfile -l "$wheels")
+  grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' <<<"$listing" || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"
+  grep -q 'pyrmathsky/_lib/.*ricemath_sky_capi' <<<"$listing" || fail "wheel has no pyrmathsky/_lib/ C library: $wheels"
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
   (
