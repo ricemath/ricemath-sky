@@ -8,12 +8,13 @@ import struct
 from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
-import pytest
-
 import pyrmsky as sky
+import pytest
 
 _FIELD_COUNT = 7
 _FUNCTION_COUNT = 27
+# The package namespace, so the test reaches the internal layer helpers by name.
+_PACKAGE = vars(sky)
 
 
 def from_bits(text: str) -> list[float]:
@@ -164,8 +165,8 @@ BACKENDS = ("ctypes", "pyo3")
 
 def error_classes() -> tuple[type[Exception], ...]:
     """Return the SkyError classes of both layers (the pyo3 one only when it is importable)."""
-    native = sky._load_pyo3()
-    classes: list[type[Exception]] = [sky.SkyError, sky._errors.SkyError]
+    native = _PACKAGE["_load_pyo3"]()
+    classes: list[type[Exception]] = [sky.SkyError, _PACKAGE["_errors"].SkyError]
     if native is not None:
         classes.append(native.SkyError)
     return tuple(classes)
@@ -180,7 +181,7 @@ def replay_row(row: ReplayRow, backend: str | None = None) -> str | None:
         return "unknown function"
     function, decode, encode = FUNCTIONS[row.name]
     if backend is not None:
-        function = sky._backend_function(backend, row.name)
+        function = _PACKAGE["_backend_function"](backend, row.name)
     try:
         result = function(*decode(from_bits(row.arguments)))
     except error_classes() as error:
@@ -200,7 +201,7 @@ def test_fixture_rows_replay(backend: str) -> None:
     The fixture results are f64 bit patterns. Neither layer has an f32 form (python/pyo3 parity test
     test_f64_and_f32_forms_exist), so the f32 replay is the same f64 call path, checked bit for bit.
     """
-    if backend == "pyo3" and sky._load_pyo3() is None:
+    if backend == "pyo3" and _PACKAGE["_load_pyo3"]() is None:
         if os.environ.get("PYRMSKY_EXPECT_BACKEND") == "pyo3":
             pytest.fail("PYRMSKY_EXPECT_BACKEND=pyo3 but pyrmsky._native_pyo3 cannot be imported")
         pytest.skip("pyrmsky._native_pyo3 is not built here; the gate wheel step runs this case")

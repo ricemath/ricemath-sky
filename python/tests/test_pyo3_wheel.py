@@ -11,9 +11,8 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pytest
-
 import pyrmsky as sky
+import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
 REPO = PYTHON.parent
