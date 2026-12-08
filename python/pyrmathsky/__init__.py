@@ -3,7 +3,8 @@
 
 ``import pyrmathsky`` uses ``pyrmathsky._native_pyo3`` when that compiled module can be imported
 (the wheel holds it), and otherwise the standard-library ctypes layer over the C library.
-``BACKEND`` names the layer in use. Both layers give the same public names, signatures, results and errors.
+``BACKEND`` names the layer in use. Both layers give the same public names, signatures, results
+and errors.
 """
 
 import dataclasses
