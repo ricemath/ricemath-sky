@@ -10,7 +10,7 @@ type BodyState struct{ RightAscension, Declination, StandardAltitude float64 }
 // absent. RiseTransitSet bisects hourly sign crossings and returns errors separately.
 type DayEvents struct{ Rise, Transit, Set *float64 }
 
-func eventPlace(t, dt, lat, lon float64, body func(float64) (BodyState, error)) (float64, float64, error) {
+func eventPlace(t, dt, lat, lon float64, body func(float64) (BodyState, error)) (altitude, hourAngle float64, err error) {
 	tt := t + dt/SecondsPerDay
 	s, e := body(tt)
 	if e != nil {

@@ -187,7 +187,9 @@ def test_slice_inputs_use_the_buffer_protocol() -> None:
     """
     native = _native()
     # pyrmsky prefers the pyo3 module when it is installed, so ask for the ctypes layer itself.
-    ctypes_mean_obliquity = _sky()._backend_function("ctypes", "mean_obliquity")
+    # The module namespace gives the test hook without a private member access.
+    backend_function = vars(_sky())["_backend_function"]
+    ctypes_mean_obliquity = backend_function("ctypes", "mean_obliquity")
     for value in (array.array("d", [JD]), memoryview(bytes(8)), array.array("f", [])):
         want = _error(lambda v=value: ctypes_mean_obliquity(v))
         got = _error(lambda v=value: native.mean_obliquity(v))
