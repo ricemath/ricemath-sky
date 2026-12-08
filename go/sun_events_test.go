@@ -108,7 +108,7 @@ func TestNextSolarLongitudeAfterStartAndAtTarget(t *testing.T) {
 	checkPort(t, errorMatches(err, "InvalidInput:jd_tt"), err)
 }
 
-func solarTestDay(month uint32, day, latitude float64) (float64, float64, float64) {
+func solarTestDay(month uint32, day, latitude float64) (start, deltaT, lat float64) {
 	return must(JulianDay(2024, month, day)), must(DeltaT(2024)), latitude * math.Pi / 180
 }
 

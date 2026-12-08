@@ -60,11 +60,11 @@ func TestDayOfWeekDayOfYearGregorianEasterJdFromUnixReplay(t *testing.T) {
 	table := must(fixture.Read("../tests/data/calendar.tsv"))
 	// This table has a commented header; the reader places its first data row in Columns.
 	rows := append([][]string{table.Columns}, table.Rows...)
-	errors := 0
+	errorRows := 0
 	for _, c := range rows {
 		v, d, e := calendarCall(c)
 		if c[4] != "-" {
-			errors++
+			errorRows++
 			checkPort(t, errorMatches(e, c[4]), c, e)
 			continue
 		}
@@ -76,6 +76,6 @@ func TestDayOfWeekDayOfYearGregorianEasterJdFromUnixReplay(t *testing.T) {
 			checkPort(t, c[i] == "-" || float64(d) == num(c[i]), c, d)
 		}
 	}
-	t.Logf("calendar: rows=%d errorRows=%d", len(rows), errors)
+	t.Logf("calendar: rows=%d errorRows=%d", len(rows), errorRows)
 	checkPort(t, len(rows) == 186, len(rows))
 }
