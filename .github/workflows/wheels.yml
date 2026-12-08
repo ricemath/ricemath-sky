@@ -69,7 +69,7 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
-  # Runs only for a py-v* tag. The only job with id-token: write (PyPI trusted publishing, no token).
+  # Runs only for a py-v* tag. The only job that asks for an OIDC token (PyPI trusted publishing, no token).
   publish:
     name: publish to PyPI
     needs: wheels
