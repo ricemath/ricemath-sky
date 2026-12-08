@@ -228,7 +228,11 @@ const compileObject = (source, object) => new Promise((resolve, reject) => execF
 const header = readFileSync('capi/include/ricemath_sky.h', 'utf8');
 const seen = new Set();
 const probes = ['#include "ricemath_sky.h"', '#include <assert.h>', '#include <math.h>', '#include <string.h>',
-  'static int32_t body(void *ctx, double tt, rm_sky_body_state *out) { assert(isfinite(tt)); *out = *(rm_sky_body_state *)ctx; return 0; }',
+  'static int32_t body(void *ctx, double tt, rm_sky_body_state *out) { assert(isfinite(tt)); *out = *(rm_sky_body_state *)ctx; return 0; }\n' +
+  // Shared checks keep each generated probe small, so the C compile stays inside the time limit.
+  'static void ok(int32_t code, const rm_sky_error_detail *d, double got, double want, double tol, int tau) { double delta = got - want; assert(code == 0); assert(d->code == 0 && d->field[0] == 0 && d->reason[0] == 0); assert(isfinite(got)); assert((tau ? fabs(atan2(sin(delta), cos(delta))) : fabs(delta)) <= tol); }\n' +
+  'static void err(int32_t code, int32_t want, const rm_sky_error_detail *d, const char *field) { assert(rm_sky_error_kind(code) == 1); assert(code == want); assert(d->code == code); assert(strcmp(d->field, field) == 0); assert(d->reason[0] != 0); }\n' +
+  'static void same(const void *a, const void *b, size_t n) { assert(memcmp(a, b, n) == 0); }',
   'int main(void) {'];
 let count = 0;
 for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8').split('\n')) {
@@ -265,7 +269,7 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
   const call = values => `rm_sky_${name}(${[...values, ...outputs.map(x => `&${x.local}`), '&detail'].join(',')})`;
   const field = variant.split('/').at(-1);
   const value = outputs.length === 1 ? (outputs[0].type.startsWith('rm_sky_') ? `out.${field}` : 'out') : field;
-  probes.push(`{ ${declarations} assert(${call(inputs)} == 0); assert(detail.code == 0 && detail.field[0] == 0 && detail.reason[0] == 0); double got = (double)(${value}); double delta = got - (${c[10]}); assert(isfinite(got)); assert(${c[13] === 'tau' ? 'fabs(atan2(sin(delta),cos(delta)))' : 'fabs(delta)'} <= (${c[12]})); }`);
+  probes.push(`{ ${declarations} int32_t code = ${call(inputs)}; ok(code, &detail, (double)(${value}), (${c[10]}), (${c[12]}), ${c[13] === 'tau' ? 1 : 0}); }`);
   count++;
   if (!seen.has(name)) {
     for (const {index, field} of floatInputs) {
@@ -273,8 +277,8 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
         const invalid = [...inputs];
         for (const input of floatInputs) if (input.index === index || (suffix && input.index > index)) invalid[input.index] = bad;
         const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
-        const unchanged = outputs.map(x => `assert(memcmp(&saved_${x.local}, &${x.local}, sizeof ${x.local}) == 0);`).join('');
-        probes.push(`{ ${declarations} ${snapshots} int32_t code = ${call(invalid)}; assert(rm_sky_error_kind(code) == 1); assert(code == ${256*(index+1)+1}); assert(detail.code == code); assert(strcmp(detail.field,"${field}") == 0); assert(detail.reason[0] != 0); ${unchanged} }`);
+        const unchanged = outputs.map(x => `same(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
+        probes.push(`{ ${declarations} ${snapshots} int32_t code = ${call(invalid)}; err(code, ${256*(index+1)+1}, &detail, "${field}"); ${unchanged} }`);
       }
     }
   }
@@ -291,7 +295,7 @@ let mainSource = "";
 for (let k = 0; k < parts; k++) {
   const chunk = bodies.slice(k * per, (k + 1) * per);
   if (!chunk.length) continue;
-  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\nint sverif_part_${k}(void) {\n(void)body;\n${chunk.join('\n')}\nreturn 0; }\n`);
+  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\nint sverif_part_${k}(void) {\n(void)body; (void)ok; (void)err; (void)same;\n${chunk.join('\n')}\nreturn 0; }\n`);
   mainSource += `int sverif_part_${k}(void);\n`;
   objects.push(`target/capi/sverif-fresh-${k}.o`);
   compiles.push(compileObject(`target/capi/sverif-fresh-${k}.c`, `target/capi/sverif-fresh-${k}.o`));

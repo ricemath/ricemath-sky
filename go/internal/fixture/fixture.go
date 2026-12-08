@@ -18,12 +18,16 @@ type Table struct {
 }
 
 // Read skips comment lines and rejects rows with inconsistent field counts.
-func Read(path string) (*Table, error) {
+func Read(path string) (result *Table, err error) {
 	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() { _ = file.Close() }()
+	defer func() {
+		if closeErr := file.Close(); closeErr != nil && err == nil {
+			result, err = nil, fmt.Errorf("close fixture: %w", closeErr)
+		}
+	}()
 	table := &Table{}
 	scanner := bufio.NewScanner(file)
 	for line := 1; scanner.Scan(); line++ {

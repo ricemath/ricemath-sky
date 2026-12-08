@@ -102,7 +102,8 @@ func TestFixtureAgreement(t *testing.T) {
 			tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
 			total, equal := 0, 0
 			for i := 0; i < len(agreementFunctions); i += 3 {
-				name := agreementFunctions[i].(string)
+				name, ok := agreementFunctions[i].(string)
+				require(t, ok, "function name is not a string at", i)
 				cgoFn, pureFn := agreementFunctions[i+1], agreementFunctions[i+2]
 				rows := 0
 				for _, row := range tab.Rows {
@@ -142,15 +143,16 @@ func TestFixtureAgreement(t *testing.T) {
 func benchmark(b *testing.B, name string, f func([]float64) error) {
 	tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
 	for _, row := range tab.Rows {
-		if row[tab.Col("function")] == name && row[tab.Col("error")] == "-" {
-			a := rowArgs(tab, row)
-			var err error
-			for b.Loop() {
-				err = f(a)
-			}
-			require(b, err == nil, err)
-			return
+		if row[tab.Col("function")] != name || row[tab.Col("error")] != "-" {
+			continue
 		}
+		a := rowArgs(tab, row)
+		var err error
+		for b.Loop() {
+			err = f(a)
+		}
+		require(b, err == nil, err)
+		return
 	}
 	b.Fatal("no good fixture row")
 }

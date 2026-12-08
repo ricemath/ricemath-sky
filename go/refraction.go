@@ -19,7 +19,7 @@ func scaledRefractionRadians(rawArcmin, pressureHpa, temperatureC float64) float
 // times (pressureHpa/1010)*(283/(273+temperatureC)), converted from arcminutes to radians.
 // h is altitude in degrees; the tangent takes radians. Subtract the result from apparent altitude to obtain true altitude.
 // InvalidInputError checks altitude (finite radians in [-2 degrees, pi/2]), pressure_hpa (finite hPa, at least 0), then temperature_c (finite Celsius, above -273).
-func RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
+func RefractionFromApparent(altitude, pressureHpa, temperatureC float64) (float64, error) {
 	if err := checkRefractionInputs(altitude, pressureHpa, temperatureC); err != nil {
 		return 0, err
 	}
@@ -33,7 +33,7 @@ func RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC 
 // times (pressureHpa/1010)*(283/(273+temperatureC)), converted from arcminutes to radians.
 // h is altitude in degrees; the tangent takes radians. Add the result to true altitude to obtain apparent altitude.
 // InvalidInputError checks altitude (finite radians in [-2 degrees, pi/2]), pressure_hpa (finite hPa, at least 0), then temperature_c (finite Celsius, above -273).
-func RefractionFromTrue(altitude float64, pressureHpa float64, temperatureC float64) (float64, error) {
+func RefractionFromTrue(altitude, pressureHpa, temperatureC float64) (float64, error) {
 	if err := checkRefractionInputs(altitude, pressureHpa, temperatureC); err != nil {
 		return 0, err
 	}

@@ -69,7 +69,7 @@ __all__ = [
 ]
 
 
-def _ctypes_public(name: str) -> typing.Any:
+def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
     for module in (_time_frames, _positions, _events):
         if name in vars(module):
@@ -107,7 +107,7 @@ def _to_public(kind: object, value: object) -> object:
 
 def _pyo3_function(native: ModuleType, name: str) -> Callable[..., object]:
     """Wrap one pyo3 function with the ctypes signature and dataclass results."""
-    ctypes_function = _ctypes_public(name)
+    ctypes_function = typing.cast("Callable[..., object]", _ctypes_public(name))
     native_function = getattr(native, name)
     kind = typing.get_type_hints(ctypes_function).get("return")
 
@@ -121,7 +121,7 @@ def _pyo3_function(native: ModuleType, name: str) -> Callable[..., object]:
 def _backend_function(backend: str, name: str) -> Callable[..., object]:
     """Return public function ``name`` of ``backend`` ("ctypes" or "pyo3"); tests use it."""
     if backend == "ctypes":
-        return _ctypes_public(name)
+        return typing.cast("Callable[..., object]", _ctypes_public(name))
     native = _load_pyo3()
     if backend != "pyo3" or native is None:
         raise LookupError(backend)
@@ -137,7 +137,7 @@ if _PYO3 is not None:
     )
 
 
-def _public(name: str) -> typing.Any:
+def _public(name: str) -> object:
     """Return the public object of the layer in use: a pyo3 wrapper for each function."""
     found = _ctypes_public(name)
     if _PYO3 is not None and isinstance(found, types.FunctionType):
