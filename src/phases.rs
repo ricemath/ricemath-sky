@@ -642,4 +642,123 @@ mod tests {
         }
         assert!(greatest_solar(new).is_ok());
     }
+
+    /// Geocentric Sun and Moon vectors in km (ecliptic of date, Sun on the ecliptic).
+    fn sun_and_moon(t: f64) -> ([f64; 3], [f64; 3]) {
+        let moon = super::moon_position(t).unwrap();
+        let sun = super::sun_position(t).unwrap();
+        let rs = sun.distance * super::ASTRONOMICAL_UNIT_KM;
+        let (lon, lat) = (moon.apparent_longitude, moon.latitude);
+        (
+            [
+                rs * libm::cos(sun.apparent_longitude),
+                rs * libm::sin(sun.apparent_longitude),
+                0.0,
+            ],
+            [
+                moon.distance * libm::cos(lat) * libm::cos(lon),
+                moon.distance * libm::cos(lat) * libm::sin(lon),
+                moon.distance * libm::sin(lat),
+            ],
+        )
+    }
+
+    fn norm(v: [f64; 3]) -> f64 {
+        libm::hypot(libm::hypot(v[0], v[1]), v[2])
+    }
+
+    /// Margin of the exact tangent-cone test: positive when the penumbral cone meets the Earth
+    /// sphere, in km.
+    fn penumbra_margin(t: f64) -> f64 {
+        let (s, m) = sun_and_moon(t);
+        let w = [m[0] - s[0], m[1] - s[1], m[2] - s[2]];
+        let length = norm(w);
+        let d = [w[0] / length, w[1] / length, w[2] / length];
+        let along = m[0] * d[0] + m[1] * d[1] + m[2] * d[2];
+        let perp = libm::sqrt((norm(m) - along) * (norm(m) + along));
+        // Outer tangent lines of the Sun and Moon spheres open with the half angle alpha.
+        let sin_a = (super::SUN_RADIUS_KM + super::MOON_RADIUS_KM) / length;
+        let cos_a = libm::sqrt(1.0 - sin_a * sin_a);
+        let cone = super::MOON_RADIUS_KM / cos_a - along * sin_a / cos_a;
+        cone + super::EARTH_EQUATORIAL_RADIUS_KM / cos_a - perp
+    }
+
+    /// Moon angular radius over Sun angular radius at the first point where the shadow axis
+    /// meets the Earth sphere, or `None` when the axis misses the sphere.
+    fn disk_ratio(t: f64) -> Option<f64> {
+        let (s, m) = sun_and_moon(t);
+        let w = [m[0] - s[0], m[1] - s[1], m[2] - s[2]];
+        let length = norm(w);
+        let d = [w[0] / length, w[1] / length, w[2] / length];
+        let along = m[0] * d[0] + m[1] * d[1] + m[2] * d[2];
+        let r = super::EARTH_EQUATORIAL_RADIUS_KM;
+        let disc = along * along - (norm(m) * norm(m) - r * r);
+        if disc <= 0.0 {
+            return None;
+        }
+        let k = -along - libm::sqrt(disc);
+        let x = [m[0] + k * d[0], m[1] + k * d[1], m[2] + k * d[2]];
+        let to_moon = norm([m[0] - x[0], m[1] - x[1], m[2] - x[2]]);
+        let to_sun = norm([s[0] - x[0], s[1] - x[1], s[2] - x[2]]);
+        Some(
+            libm::asin(super::MOON_RADIUS_KM / to_moon) / libm::asin(super::SUN_RADIUS_KM / to_sun),
+        )
+    }
+
+    #[test]
+    fn solar_kind_and_touch_agree_with_exact_geometry() {
+        // Given the new Moons of 50 years after J2000.0, when greatest_solar runs, then the
+        // touch flag agrees with the exact tangent cone of the Sun and Moon spheres (margins
+        // above 0.5 km), and each central eclipse is total exactly when the Moon disk is
+        // larger than the Sun disk at the first point where the axis meets the sphere.
+        let (mut t, mut near_touch, mut near_kind) = (2_451_545.0, 0, 0);
+        while t < 2_451_545.0 + 50.0 * 365.25 {
+            let q = next_moon_quarter(t).unwrap();
+            t = q.jd_tt + 1.0e-7;
+            if q.quarter != Quarter::New {
+                continue;
+            }
+            let (e, touches) = greatest_solar(q.jd_tt).unwrap();
+            let margin = penumbra_margin(e.jd_tt);
+            if margin.abs() > 0.5 {
+                assert_eq!(touches, margin > 0.0, "{}: margin {margin} km", e.jd_tt);
+                near_touch += usize::from(margin.abs() < 20.0);
+            }
+            match disk_ratio(e.jd_tt) {
+                Some(ratio) if e.axis_distance < 1.0 => {
+                    let want = if ratio > 1.0 {
+                        super::SolarEclipseKind::Total
+                    } else {
+                        super::SolarEclipseKind::Annular
+                    };
+                    assert_eq!(e.kind, want, "{}: ratio {ratio}", e.jd_tt);
+                    near_kind += usize::from((ratio - 1.0).abs() < 0.01);
+                }
+                _ => assert_eq!(e.kind, super::SolarEclipseKind::Partial, "{}", e.jd_tt),
+            }
+        }
+        // The span holds eclipses close to both limits, so a shifted limit changes a result.
+        assert!(near_touch > 0 && near_kind > 0, "{near_touch} {near_kind}");
+    }
+
+    #[test]
+    fn zz_find_near() {
+        let mut t = 2_451_545.0 - 365_000.0;
+        while t < 2_451_545.0 + 364_000.0 {
+            let q = next_moon_quarter(t).unwrap();
+            if q.quarter != Quarter::New {
+                t = q.jd_tt + 1.0e-7;
+                continue;
+            }
+            t = q.jd_tt + 29.0;
+            if penumbra_margin(q.jd_tt).abs() > 4000.0 {
+                continue;
+            }
+            let (e, touches) = greatest_solar(q.jd_tt).unwrap();
+            let margin = penumbra_margin(e.jd_tt);
+            if margin.abs() < 15.0 {
+                println!("NEAR {} {} {margin} {touches}", q.jd_tt, e.jd_tt);
+            }
+        }
+    }
 }
