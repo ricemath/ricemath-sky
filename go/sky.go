@@ -1,7 +1,7 @@
 // Package sky ports the Rust crate ricemath-sky in this repository for practical astronomy.
 // Angles are radians; right ascension, azimuth and sidereal time are in [0, 2 pi).
 // Times are Julian days, with TT or UT1 named in the argument; delta T is seconds.
-// Distances are kilometres (Moon and observer) or astronomical units (Sun).
+// Distances are kilometers (Moon and observer) or astronomical units (Sun).
 // Longitudes are positive eastward.
 package sky
 
@@ -23,11 +23,11 @@ const (
 	JDCalendarMin float64 = -1_930_999.5
 	// JDCalendarEnd is the exclusive calendar limit, 10000 January 1, 0 h.
 	JDCalendarEnd float64 = 5_373_484.5
-	// EarthEquatorialRadiusKm is the Earth's equatorial radius in kilometres.
+	// EarthEquatorialRadiusKm is the Earth's equatorial radius in kilometers.
 	EarthEquatorialRadiusKm float64 = 6_378.14
 	// EarthFlattening is the flattening of the model's Earth ellipsoid.
 	EarthFlattening float64 = 1.0 / 298.257
-	// AstronomicalUnitKm is one astronomical unit in kilometres.
+	// AstronomicalUnitKm is one astronomical unit in kilometers.
 	AstronomicalUnitKm float64 = 149_597_870.7
 	// SunRiseSetAltitude is the standard solar rise/set altitude in radians.
 	SunRiseSetAltitude float64 = float64(-50.0/60.0) * (float64(math.Pi) / 180.0)

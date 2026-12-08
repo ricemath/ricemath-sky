@@ -2,10 +2,10 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The pyrmsky wheel: compiled pyo3 module in use, ctypes fallback, packaging, workflow and docs."""
 
+import asyncio
 import inspect
 import os
 import re
-import subprocess
 import sys
 import tomllib
 import zipfile
@@ -31,6 +31,23 @@ import pyrmsky
 missing = [n for n in pyrmsky.__all__ if not hasattr(pyrmsky, n)]
 print(pyrmsky.BACKEND, "pyrmsky._native_pyo3" in sys.modules, missing)
 """
+# The package namespace, so the test reaches the internal layer helpers by name.
+PACKAGE = vars(sky)
+
+
+async def _blocked_import_output() -> str:
+    """Run BLOCKED_IMPORT in a child interpreter (fixed argv, no shell) and return its stdout."""
+    child = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-c",
+        BLOCKED_IMPORT,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await asyncio.wait_for(child.communicate(), timeout=50)
+    if child.returncode != 0:
+        pytest.fail(f"child exit {child.returncode}: {stderr.decode()}")
+    return stdout.decode()
 
 
 def _check(ok: object, message: str) -> None:
@@ -52,7 +69,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     native = sys.modules.get("pyrmsky._native_pyo3")
     _check(sky.BACKEND == "pyo3", 'sky.BACKEND == "pyo3"')
     _check(native is not None, "native is not None")
-    _check(native is sky._PYO3, "native is sky._PYO3")
+    _check(native is PACKAGE["_PYO3"], "native is sky._PYO3")
     _check(
         re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)),
         're.search(r"_native_pyo3\\.(abi3\\.so|pyd)$", str(native.__fil',
@@ -62,17 +79,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Scenario: fallback to the ctypes layer."""
-    out = (
-        subprocess.run(
-            [sys.executable, "-c", BLOCKED_IMPORT],
-            capture_output=True,
-            check=True,
-            text=True,
-            timeout=50,
-        )
-        .stdout.strip()
-        .split(maxsplit=2)
-    )
+    out = asyncio.run(_blocked_import_output()).strip().split(maxsplit=2)
     _check(out == ["ctypes", "False", "[]"], 'out == ["ctypes", "False", "[]"]')
 
 
@@ -81,10 +88,10 @@ def test_public_names_match_in_both_layers() -> None:
     for name in sky.__all__:
         public = getattr(sky, name)
         if inspect.isfunction(public):
-            ctypes_function = sky._backend_function("ctypes", name)
+            ctypes_function = PACKAGE["_backend_function"]("ctypes", name)
             _check(inspect.signature(public) == inspect.signature(ctypes_function), name)
     for name in ERRORS:
-        ctypes_error = getattr(sky._errors, name)
+        ctypes_error = getattr(PACKAGE["_errors"], name)
         _check(getattr(sky, name).__name__ == ctypes_error.__name__, name)
     _check(
         issubclass(sky.InvalidInputError, (sky.SkyError, ValueError)),
