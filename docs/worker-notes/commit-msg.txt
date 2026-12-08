@@ -1,0 +1,6 @@
+SKY-CAPI-MUTANTS-12-QUARTER-CODE: list quarter_code mutant as equivalent
+
+The surviving `_ => -1` mutant in quarter_code is unreachable, because all four
+Quarter variants are matched by name. Record the copy_text TIMEOUT loop analysis.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
