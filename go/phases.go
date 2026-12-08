@@ -12,7 +12,7 @@ type (
 		Quarter Quarter
 		JdTt    float64
 	}
-	// MoonApsis holds a distance extremum in kilometres at TT JdTt; Perigee selects the minimum; no error state.
+	// MoonApsis holds a distance extremum in kilometers at TT JdTt; Perigee selects the minimum; no error state.
 	MoonApsis struct {
 		Perigee        bool
 		JdTt, Distance float64
@@ -64,7 +64,7 @@ const (
 	moonRadiusKm                           = 1737.4
 )
 
-// String returns the phase name, or Unknown for an unrecognised value; it cannot fail.
+// String returns the phase name, or Unknown for an unrecognized value; it cannot fail.
 func (q Quarter) String() string {
 	return phaseName(int(q), "New", "FirstQuarter", "Full", "LastQuarter")
 }
@@ -180,7 +180,7 @@ func phaseScan(a, step float64, steps int, value func(float64) (float64, error),
 	return 0, false, &NoConvergenceError{"no lunar event bracketed within the scan limit"}
 }
 
-// NextMoonApsis scans 80 quarter-days for d(t+2^-7)-d(t-2^-7)=0 after TT jdTt; Distance is kilometres. InvalidInputError names jd_tt for invalid dates/samples; position errors propagate; NoConvergenceError means no bracket.
+// NextMoonApsis scans 80 quarter-days for d(t+2^-7)-d(t-2^-7)=0 after TT jdTt; Distance is kilometers. InvalidInputError names jd_tt for invalid dates/samples; position errors propagate; NoConvergenceError means no bracket.
 func NextMoonApsis(jdTt float64) (MoonApsis, error) {
 	if err := checkJd("jd_tt", jdTt); err != nil {
 		return MoonApsis{}, err
