@@ -117,7 +117,10 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
 def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
     native = _native()
-    _check(native.__name__ == "pyrmathsky._native_pyo3", 'native.__name__ == "pyrmathsky._native_pyo3"')
+    _check(
+        native.__name__ == "pyrmathsky._native_pyo3",
+        'native.__name__ == "pyrmathsky._native_pyo3"',
+    )
     file = native.__file__
     _check(file is not None, "native.__file__ is not None")
     name = Path(str(file)).name

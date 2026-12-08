@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """ricemath-sky for Python: the compiled pyo3 module, otherwise the ctypes layer.
 
-``import pyrmathsky`` uses ``pyrmathsky._native_pyo3`` when that compiled module can be imported (the
-wheel holds it), and otherwise the standard-library ctypes layer over the C library. ``BACKEND``
-names the layer in use. Both layers give the same public names, signatures, results and errors.
+``import pyrmathsky`` uses ``pyrmathsky._native_pyo3`` when that compiled module can be imported
+(the wheel holds it), and otherwise the standard-library ctypes layer over the C library.
+``BACKEND`` names the layer in use. Both layers give the same public names, signatures, results and errors.
 """
 
 import dataclasses

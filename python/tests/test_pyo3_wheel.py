@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""The pyrmathsky wheel: compiled pyo3 module in use, ctypes fallback, packaging, workflow and docs."""
+"""The pyrmathsky wheel: pyo3 module in use, ctypes fallback, packaging, workflow and docs."""
 
 import asyncio
 import inspect

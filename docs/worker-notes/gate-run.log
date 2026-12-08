@@ -512,3 +512,219 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/lunar_eclipse.rs (target/debug/build/ricemath-sky/1305f3417b61a97d/out/lunar_eclipse-1305f3417b61a97d)
 
 running 2 tests
+test lunar_eclipse_geometry_and_sequence ... ok
+test replay_lunar_eclipse ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.29s
+
+     Running tests/moon.rs (target/debug/build/ricemath-sky/9dc6ab8c88ac7077/out/moon-9dc6ab8c88ac7077)
+
+running 7 tests
+test distance_over_2024 ... ok
+test latitude_within_five_point_four_degrees ... ok
+test longitude_rises_ten_to_sixteen_degrees_per_day ... ok
+test parallax_matches_asin_of_radius_over_distance ... ok
+test rejects_jd_outside_the_model_span ... ok
+test replay_moon_position ... ok
+test common::helpers_are_live ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/moon_apsides.rs (target/debug/build/ricemath-sky/7fa69c7c1cea26fe/out/moon_apsides-7fa69c7c1cea26fe)
+
+running 3 tests
+test events_alternate ... ok
+test common::helpers_are_live ... ok
+test replay_moon_events ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/moon_events.rs (target/debug/build/ricemath-sky/f5c0f1893e803732/out/moon_events-f5c0f1893e803732)
+
+running 5 tests
+test common::helpers_are_live ... ok
+test rise_transit_set_of_one_pass_are_ordered ... ok
+test some_day_of_january_has_no_moonrise ... ok
+test transit_comes_later_each_day ... ok
+test replay_moon_rise_set ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/moon_local.rs (target/debug/build/ricemath-sky/90231c9fa80e1885/out/moon_local-90231c9fa80e1885)
+
+running 1 test
+test replay_moon_local ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/mutants_1_phases.rs (target/debug/build/ricemath-sky/465ac5530a84cc22/out/mutants_1_phases-465ac5530a84cc22)
+
+running 7 tests
+test eclipse_minimum_is_a_true_minimum ... ok
+test apsides_alternate_and_match_the_distance_slope ... ok
+test nodes_alternate_and_latitude_changes_sign ... ok
+test quarter_is_found_to_the_bisection_width ... ok
+test searches_past_the_model_range_fail_with_invalid_input ... ok
+test lunar_eclipse_scan_keeps_kind_and_magnitude_consistent ... ok
+test solar_eclipse_scan_keeps_every_kind_and_the_penumbra_limit ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/mutants_2_riseset_sun_events.rs (target/debug/build/ricemath-sky/41d87bb0a04a6b90/out/mutants_2_riseset_sun_events-41d87bb0a04a6b90)
+
+running 5 tests
+test constant_threshold_has_no_set_or_transit ... ok
+test exactly_half_turn_jump_is_not_upper_transit ... ok
+test large_hour_angle_jump_is_not_upper_transit ... ok
+test solar_exact_midpoint_root_uses_strict_sign_and_width ... ok
+test zero_altitude_at_left_endpoint_is_not_a_rise ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_phases.rs (target/debug/build/ricemath-sky/f9464cfd4d0c2125/out/mutants_3_phases-f9464cfd4d0c2125)
+
+running 5 tests
+test eclipse_bisections_stop_at_two_ulps ... ok
+test node_and_apsis_bisection_stop_at_two_ulps ... ok
+test quarter_bisection_stops_at_two_ulps ... ok
+test start_has_an_even_mantissa ... ok
+test central_eclipse_kind_follows_the_disk_sizes_at_the_surface ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.53s
+
+     Running tests/mutants_4_sun_events_sun.rs (target/debug/build/ricemath-sky/bec075bc91a5023b/out/mutants_4_sun_events_sun-bec075bc91a5023b)
+
+running 3 tests
+test daily_longitude_step_is_small_over_model_range ... ok
+test equation_of_time_is_far_from_pi_over_model_range ... ok
+test next_crossing_over_model_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_5_phases_illumination.rs (target/debug/build/ricemath-sky/cdcef36a9d074c4a/out/mutants_5_phases_illumination-cdcef36a9d074c4a)
+
+running 5 tests
+test far_sun_and_near_moon_scale_by_the_larger_distance ... ok
+test ordinary_distances_keep_the_unscaled_arithmetic ... ok
+test scale_exactly_at_the_lower_limit_is_not_scaled ... ok
+test scale_exactly_at_the_upper_limit_is_not_scaled ... ok
+test tiny_distances_are_scaled_up ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-sky/f4f8bed99880f9a9/out/oracle_density-f4f8bed99880f9a9)
+
+running 1 test
+test density_preserves_points_and_rejects_fixture_destinations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/parallax.rs (target/debug/build/ricemath-sky/2318c1c1ffc98f7c/out/parallax-2318c1c1ffc98f7c)
+
+running 7 tests
+test far_body_keeps_its_direction ... ok
+test height_zero_lies_on_the_ellipsoid ... ok
+test moon_declination_shift_is_under_1_1_degrees ... ok
+test replay_geocentric_observer ... ok
+test common::helpers_are_live ... ok
+test replay_topocentric_equatorial ... ok
+test zenith_object_keeps_its_direction ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/phases.rs (target/debug/build/ricemath-sky/a9a8b804364dc0cf/out/phases-a9a8b804364dc0cf)
+
+running 7 tests
+test new_and_full_illumination_and_synodic_month ... ok
+test next_quarter_within_eight_days ... ok
+test quarters_follow_cyclically ... ok
+test common::helpers_are_live ... ok
+test replay_moon_illumination ... ok
+test searches_just_before_each_quarter ... ok
+test replay_next_moon_quarter ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/precession.rs (target/debug/build/ricemath-sky/cd76ce80f9d2ae56/out/precession-cd76ce80f9d2ae56)
+
+running 4 tests
+test galactic_pole_and_inverse ... ok
+test precession_round_trip_and_identity ... ok
+test replay_precession ... ok
+test replay_galactic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/refactory_formulas_check_specs.rs (target/debug/build/ricemath-sky/1fa90db952c68f24/out/refactory_formulas_check_specs-1fa90db952c68f24)
+
+running 5 tests
+test cleared_files_leave_the_lint_baselines ... ok
+test cleared_files_pass_ruff_standard_v1 ... ok
+test cleared_files_test_handles_missing_ruff ... ok
+test gate_python_lint_does_not_require_a_writable_ruff_cache ... FAILED
+test lint_checker_does_not_require_a_writable_ruff_cache ... ok
+
+failures:
+
+---- gate_python_lint_does_not_require_a_writable_ruff_cache stdout ----
+
+thread 'gate_python_lint_does_not_require_a_writable_ruff_cache' (3264202) panicked at tests/refactory_formulas_check_specs.rs:144:9:
+gate Python lint failed:
+E501 Line too long (104 > 100)
+   --> python/pyo3/tests/test_pyo3_package.py:120:101
+    |
+118 |     """Scenario: compiled module imports."""
+119 |     native = _native()
+120 |     _check(native.__name__ == "pyrmathsky._native_pyo3", 'native.__name__ == "pyrmathsky._native_pyo3"')
+    |                                                                                                     ^^^^
+121 |     file = native.__file__
+122 |     _check(file is not None, "native.__file__ is not None")
+    |
+
+E501 Line too long (101 > 100)
+ --> python/pyrmathsky/__init__.py:4:101
+  |
+2 | """ricemath-sky for Python: the compiled pyo3 module, otherwise the ctypes layer.
+3 |
+4 | ``import pyrmathsky`` uses ``pyrmathsky._native_pyo3`` when that compiled module can be imported (the
+  |                                                                                                     ^
+5 | wheel holds it), and otherwise the standard-library ctypes layer over the C library. ``BACKEND``
+6 | names the layer in use. Both layers give the same public names, signatures, results and errors.
+  |
+
+E501 Line too long (103 > 100)
+ --> python/tests/test_pyo3_wheel.py:3:101
+  |
+1 | #!/usr/bin/env python3
+2 | # Copyright (c) 2026 Kevin J. Rice
+3 | """The pyrmathsky wheel: compiled pyo3 module in use, ctypes fallback, packaging, workflow and docs."""
+  |                                                                                                     ^^^
+4 |
+5 | import asyncio
+  |
+
+E501 Line too long (104 > 100)
+   --> python/tests/test_replay.py:207:101
+    |
+205 |     if backend == "pyo3" and _PACKAGE["_load_pyo3"]() is None:
+206 |         if os.environ.get("PYRMATHSKY_EXPECT_BACKEND") == "pyo3":
+207 |             pytest.fail("PYRMATHSKY_EXPECT_BACKEND=pyo3 but pyrmathsky._native_pyo3 cannot be imported")
+    |                                                                                                     ^^^^
+208 |         pytest.skip("pyrmathsky._native_pyo3 is not built here; the gate wheel step runs this case")
+209 |     rows, _ = load_rows()
+    |
+
+Found 4 errors.
+
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gate_python_lint_does_not_require_a_writable_ruff_cache
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p ricemath-sky --test refactory_formulas_check_specs`
