@@ -8,8 +8,9 @@ from dataclasses import astuple
 from pathlib import Path
 from typing import cast
 
-import pyrmsky as sky
 import pytest
+
+import pyrmsky as sky
 
 _CALLBACK_CODE = 1281
 
