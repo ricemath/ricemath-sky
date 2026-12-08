@@ -4,3 +4,4 @@ Why: find the cause, run the gate, fix only what this task allows.
 Found: gate.sh:445 zipfile|grep -q race under pipefail (false failure). Fixed both checks; next: full gate.
 - 2026-12-08T17:46:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-eaaca10cf4194c2fa7772a8d732ceb53.md, tools/gate.sh.
 - 2026-12-08T17:47:21Z launcher: no commit for 61 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-eaaca10cf4194c2fa7772a8d732ceb53.md, tools/gate.sh.
+- 2026-12-08T17:48:22Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-eaaca10cf4194c2fa7772a8d732ceb53.md, tools/gate.sh.
