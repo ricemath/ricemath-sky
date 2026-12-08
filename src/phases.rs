@@ -705,7 +705,7 @@ mod tests {
         )
     }
 
-    /// Checks one greatest_solar result against the exact geometry; returns the touch margin
+    /// Checks one `greatest_solar` result against the exact geometry; returns the touch margin
     /// in km and the disk ratio of a central eclipse.
     fn check_solar(new: f64) -> (f64, Option<f64>) {
         let (e, touches) = greatest_solar(new).unwrap();
