@@ -1,0 +1,39 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmsky"
+version = "0.1.0"
+description = "Sun, Moon, time and frame astronomy from the ricemath-sky Rust C library: a compiled pyo3 module, with a ctypes fallback."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-sky-rust"
+
+# The wheel holds two layers: the pyo3 extension pyrmsky._native_pyo3 (abi3, CPython 3.11+, the
+# layer in use) and the ctypes layer pyrmsky/*.py with the C library in pyrmsky/_lib/ (the fallback).
+# The build copies the C library into pyrmsky/_lib/ first (tools/gate.sh, .github/workflows/wheels.yml).
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmsky._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+features = ["pyo3/abi3-py311"]
+include = [{ path = "pyrmsky/_lib/*", format = "wheel" }]
+exclude = ["pyrmsky/**/__pycache__/**"]

@@ -7,11 +7,11 @@ import "math"
 type Twilight int
 
 const (
-	// TwilightCivil selects a solar centre 6 degrees below the horizon.
+	// TwilightCivil selects a solar center 6 degrees below the horizon.
 	TwilightCivil Twilight = iota
-	// TwilightNautical selects a solar centre 12 degrees below the horizon.
+	// TwilightNautical selects a solar center 12 degrees below the horizon.
 	TwilightNautical
-	// TwilightAstronomical selects a solar centre 18 degrees below the horizon.
+	// TwilightAstronomical selects a solar center 18 degrees below the horizon.
 	TwilightAstronomical
 )
 

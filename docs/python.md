@@ -4,15 +4,60 @@
 
 Parts 1 to 4 of the Python binding are done: package and time/frame functions,
 positions and events, native fixture replay, and thread tests with this checked
-example. The package is not published. No wheel is available.
+example. The package is named `pyrmsky`. The build uses maturin and makes
+abi3 platform wheels (`cp311-abi3-<platform>`, CPython 3.11 and later).
+The wheel uses the compiled pyo3 module `pyrmsky._native_pyo3`. The wheel also
+holds the ctypes layer and the C library in `pyrmsky/_lib/`. When
+`pyrmsky._native_pyo3` cannot be imported, `import pyrmsky` uses the ctypes
+layer; the public names, signatures and error classes are the same.
+`pyrmsky.BACKEND` is `"pyo3"` or `"ctypes"`.
+
+## Install
+
+```sh
+pip install pyrmsky
+```
+
+```python
+import pyrmsky
+```
+
+The wheel holds the C library, so an installed package needs no Rust
+toolchain and no `RICEMATH_SKY_LIB`. To build the wheel from this checkout
+(requires the Rust toolchain and maturin; copy the C library to
+`python/pyrmsky/_lib/` first, as `tools/gate.sh` does):
+
+```sh
+maturin build --release --manifest-path python/pyo3/Cargo.toml --out target/wheels
+```
+
+The package loads the shared library in this order: the path in
+`RICEMATH_SKY_LIB`, then `_lib/` next to `pyrmsky/_native.py` (installed
+wheel), then `target/release/` of this checkout.
 
 ## Why ctypes
 
-`python/ricemath_sky` is pure Python over the C library, using ctypes and the
+`python/pyrmsky` is pure Python over the C library, using ctypes and the
 Python standard library only. Users need a compatible shared C library, but no
 compiler to import and call the package once that library is built. Building
 the library from this checkout requires the Rust toolchain. The binding adds
 no astronomy formulas; numerical work runs in the Rust core through C.
+
+## ctypes vs pyo3 call overhead
+
+Time per call, measured with `timeit` (best of 5 runs of 200000 calls),
+CPython 3.14, Linux x86_64, release build:
+
+| Function | ctypes | pyo3 |
+| --- | --- | --- |
+| `delta_t(2000.5)` (float in, float out) | 8.1 µs | 0.8 µs |
+| `sun_position(2451545.0)` (returns a record) | 12.9 µs | 31.4 µs |
+
+For a function with float arguments and a float result, the pyo3 module
+removes most of the ctypes call overhead. For a function that returns a
+record, the current pyo3 path converts the native result into the public
+dataclass in Python, and that conversion costs more than the ctypes call.
+The numerical results are the same bits in both layers.
 
 ## Setup
 
@@ -38,8 +83,8 @@ import path. A missing or unloadable library raises `LibraryNotFoundError`.
 
 ## API
 
-Import with `import ricemath_sky as sky`. Function arguments have the names and
-order in the [type stub](../python/ricemath_sky/__init__.pyi); the Python layer
+Import with `import pyrmsky as sky`. Function arguments have the names and
+order in the [type stub](../python/pyrmsky/__init__.pyi); the Python layer
 manages C output pointers and per-call error detail. See the [C API](c-api.md)
 and [function guides](guide/index.md) for domains and model limits.
 

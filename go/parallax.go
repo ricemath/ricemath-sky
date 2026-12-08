@@ -32,7 +32,7 @@ func observerPosition(latitude, heightM float64) ObserverPosition {
 // GeocentricObserver returns rho*sin(phiPrime) = (1-f) sin(u) + h sin(latitude)
 // and rho*cos(phiPrime) = cos(u) + h cos(latitude), in Earth equatorial radii.
 // Here u = atan2((1-f) sin(latitude), cos(latitude)), h = heightM/(1000 a).
-// InvalidInputError checks latitude (finite radians in [-pi/2, pi/2]), then height_m (finite metres in [-10000, 100000]).
+// InvalidInputError checks latitude (finite radians in [-pi/2, pi/2]), then height_m (finite meters in [-10000, 100000]).
 func GeocentricObserver(latitude float64, heightM float64) (ObserverPosition, error) {
 	if err := firstError(checkLatitude("latitude", latitude), checkObserverHeight(heightM)); err != nil {
 		return ObserverPosition{}, err
@@ -45,7 +45,7 @@ func GeocentricObserver(latitude float64, heightM float64) (ObserverPosition, er
 // It returns (localSiderealTime-atan2(y,x), atan2(z,hypot(x,y))) in radians, with right ascension wrapped to [0, 2 pi).
 // InvalidInputError checks right_ascension (finite radians), declination (finite radians in [-pi/2, pi/2]),
 // distance_km (finite, at least 10000 km), latitude (finite radians in [-pi/2, pi/2]),
-// height_m (finite metres in [-10000, 100000]), then local_sidereal_time (finite radians).
+// height_m (finite meters in [-10000, 100000]), then local_sidereal_time (finite radians).
 func TopocentricEquatorial(rightAscension float64, declination float64, distanceKm float64, latitude float64, heightM float64, localSiderealTime float64) (Equatorial, error) {
 	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkParallaxDistance(distanceKm), checkLatitude("latitude", latitude), checkObserverHeight(heightM), checkFinite("local_sidereal_time", localSiderealTime)); err != nil {
 		return Equatorial{}, err

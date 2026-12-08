@@ -12,7 +12,7 @@ func sunMeanLongitude(t float64) float64 {
 	return float64(36000.76983*t) + 280.46646 + float64(float64(0.0003032*t)*t)
 }
 
-// NewSunPosition evaluates the equation-of-the-centre series: with T in Julian centuries from J2000, true longitude = fmod(L0,360)+C, distance = 1.000001018(1-e^2)/(1+e cos(M+C)),
+// NewSunPosition evaluates the equation-of-the-center series: with T in Julian centuries from J2000, true longitude = fmod(L0,360)+C, distance = 1.000001018(1-e^2)/(1+e cos(M+C)),
 // apparent longitude = true - 0.00569 - 0.00478 sin(Omega). Angles are radians, distance is astronomical units. InvalidInputError "jd_tt" when not finite or more than 365250
 // days from J2000.0.
 func NewSunPosition(jdTt float64) (SunPosition, error) {
@@ -69,7 +69,7 @@ func EquationOfTime(jdTt float64) (float64, error) {
 
 // SunHourAngle returns the local apparent hour angle of the Sun, westward in [0, 2 pi) radians; zero is upper transit. jdUt1 is UT1 days, deltaT is TT-UT1 seconds, longitude
 // is east-positive radians. InvalidInputError, in order: jd_ut1, delta_t, longitude, then the converted jd_tt.
-func SunHourAngle(jdUt1 float64, deltaT float64, longitude float64) (float64, error) {
+func SunHourAngle(jdUt1, deltaT, longitude float64) (float64, error) {
 	if err := firstError(checkJd("jd_ut1", jdUt1), checkDeltaT("delta_t", deltaT), checkFinite("longitude", longitude)); err != nil {
 		return 0, err
 	}
@@ -87,7 +87,7 @@ func SunHourAngle(jdUt1 float64, deltaT float64, longitude float64) (float64, er
 
 // SunHorizontal returns the geocentric azimuth (north through east) and altitude of the Sun in radians, without parallax or refraction. InvalidInputError, in order: jd_ut1,
 // delta_t, latitude, longitude, then the converted jd_tt.
-func SunHorizontal(jdUt1 float64, deltaT float64, latitude float64, longitude float64) (Horizontal, error) {
+func SunHorizontal(jdUt1, deltaT, latitude, longitude float64) (Horizontal, error) {
 	if err := firstError(checkJd("jd_ut1", jdUt1), checkDeltaT("delta_t", deltaT), checkLatitude("latitude", latitude), checkFinite("longitude", longitude)); err != nil {
 		return Horizontal{}, err
 	}

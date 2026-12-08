@@ -11,7 +11,7 @@ func checkPositiveDistance(name string, v float64) error {
 }
 
 // PhaseAngle returns atan2(R sin(psi), Delta - R cos(psi)) in radians in [0, pi].
-// InvalidInputError checks elongation (finite radians in [0, pi]), then sun_distance_km and moon_distance_km (finite, positive kilometres).
+// InvalidInputError checks elongation (finite radians in [0, pi]), then sun_distance_km and moon_distance_km (finite, positive kilometers).
 func PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64) (float64, error) {
 	if err := firstError(checkZeroPi("elongation", elongation), checkPositiveDistance("sun_distance_km", sunDistanceKm), checkPositiveDistance("moon_distance_km", moonDistanceKm)); err != nil {
 		return 0, err

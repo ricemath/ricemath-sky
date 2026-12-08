@@ -47,7 +47,11 @@ func svRun(name, variant string, a []float64) (float64, bool) {
 	}
 	out := fn.Call(in)
 	if err := out[len(out)-1]; !err.IsNil() {
-		panic(name + ": " + err.Interface().(error).Error())
+		failure, ok := err.Interface().(error)
+		if !ok {
+			panic(name + ": last result is not an error")
+		}
+		panic(name + ": " + failure.Error())
 	}
 	field := strings.ReplaceAll(variant[strings.LastIndex(variant, "/")+1:], "_", "")
 	value := out[0]
@@ -113,7 +117,8 @@ func TestSverifErrorsAndAbsentEventsPureGo(t *testing.T) {
 		t.Errorf("polar day: %+v %v", ev, err)
 	}
 	marker := errors.New("callback failure")
-	if _, err := RiseTransitSet(2451727.5, 64, 0.5, 0, func(float64) (BodyState, error) { return BodyState{}, marker }); !errors.Is(err, marker) {
+	_, err = RiseTransitSet(2451727.5, 64, 0.5, 0, func(float64) (BodyState, error) { return BodyState{}, marker })
+	if !errors.Is(err, marker) {
 		t.Errorf("callback error lost: %v", err)
 	}
 	_, err = RiseTransitSet(2451727.5, 64, 0.5, 0, func(float64) (BodyState, error) { return BodyState{RightAscension: math.NaN()}, nil })

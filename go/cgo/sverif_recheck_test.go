@@ -23,7 +23,9 @@ func TestSverifFreshOracleFieldsCgo(t *testing.T) {
 	start := time.Now()
 	table := map[string]any{"rise_transit_set": RiseTransitSet}
 	for i := 0; i+2 < len(agreementFunctions); i += 3 {
-		table[agreementFunctions[i].(string)] = agreementFunctions[i+1]
+		name, ok := agreementFunctions[i].(string)
+		require(t, ok, "function name is not a string at", i)
+		table[name] = agreementFunctions[i+1]
 	}
 	data := must(os.ReadFile("../../tests/sverif/generated/fresh_points.tsv"))
 	covered, absent := map[string]bool{}, map[string]bool{}
@@ -68,7 +70,8 @@ func TestSverifErrorsAndAbsentEventsCgo(t *testing.T) {
 		t.Errorf("polar day: %+v %v", ev, err)
 	}
 	marker := errors.New("callback failure")
-	if _, err := RiseTransitSet(2451727.5, 64, 0.5, 0, func(float64) (sky.BodyState, error) { return sky.BodyState{}, marker }); !errors.Is(err, marker) {
+	_, err = RiseTransitSet(2451727.5, 64, 0.5, 0, func(float64) (sky.BodyState, error) { return sky.BodyState{}, marker })
+	if !errors.Is(err, marker) {
 		t.Errorf("callback error lost: %v", err)
 	}
 	_, err = RiseTransitSet(2451727.5, 64, 0.5, 0, func(float64) (sky.BodyState, error) { return sky.BodyState{RightAscension: math.NaN()}, nil })

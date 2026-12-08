@@ -47,8 +47,9 @@ func statusError(code C.int32_t, d *C.rm_sky_error_detail) error {
 	}
 }
 
-func call[T any](r C.call_result) (v T, err error) {
-	if err = statusError(r.code, &r.detail); err != nil {
+func call[T any](r *C.call_result) (v T, err error) {
+	err = statusError(r.code, &r.detail)
+	if err != nil {
 		return v, err
 	}
 	switch out := any(&v).(type) {
@@ -87,28 +88,37 @@ func optional(v C.double, present C.int32_t) *float64 {
 }
 
 func bind1[T any](fn C.fn1) func(float64) (T, error) {
-	return func(a0 float64) (T, error) { return call[T](C.invoke1(fn, C.double(a0))) }
+	return func(a0 float64) (T, error) {
+		result := C.invoke1(fn, C.double(a0))
+		return call[T](&result)
+	}
 }
 
 func bind2[T any](fn C.fn2) func(float64, float64) (T, error) {
-	return func(a0, a1 float64) (T, error) { return call[T](C.invoke2(fn, C.double(a0), C.double(a1))) }
+	return func(a0, a1 float64) (T, error) {
+		result := C.invoke2(fn, C.double(a0), C.double(a1))
+		return call[T](&result)
+	}
 }
 
 func bind3[T any](fn C.fn3) func(float64, float64, float64) (T, error) {
 	return func(a0, a1, a2 float64) (T, error) {
-		return call[T](C.invoke3(fn, C.double(a0), C.double(a1), C.double(a2)))
+		result := C.invoke3(fn, C.double(a0), C.double(a1), C.double(a2))
+		return call[T](&result)
 	}
 }
 
 func bind4[T any](fn C.fn4) func(float64, float64, float64, float64) (T, error) {
 	return func(a0, a1, a2, a3 float64) (T, error) {
-		return call[T](C.invoke4(fn, C.double(a0), C.double(a1), C.double(a2), C.double(a3)))
+		result := C.invoke4(fn, C.double(a0), C.double(a1), C.double(a2), C.double(a3))
+		return call[T](&result)
 	}
 }
 
 func bind6[T any](fn C.fn6) func(float64, float64, float64, float64, float64, float64) (T, error) {
 	return func(a0, a1, a2, a3, a4, a5 float64) (T, error) {
-		return call[T](C.invoke6(fn, C.double(a0), C.double(a1), C.double(a2), C.double(a3), C.double(a4), C.double(a5)))
+		result := C.invoke6(fn, C.double(a0), C.double(a1), C.double(a2), C.double(a3), C.double(a4), C.double(a5))
+		return call[T](&result)
 	}
 }
 
@@ -142,12 +152,14 @@ var (
 
 // NewTwilight calls Rust; see sky.NewTwilight.
 func NewTwilight(a, b, c, d float64, e sky.Twilight) (sky.DayEvents, error) {
-	return call[sky.DayEvents](C.skycgo_twilight(C.double(a), C.double(b), C.double(c), C.double(d), C.int32_t(e)))
+	result := C.skycgo_twilight(C.double(a), C.double(b), C.double(c), C.double(d), C.int32_t(e))
+	return call[sky.DayEvents](&result)
 }
 
 // JulianDay calls Rust; see sky.JulianDay.
 func JulianDay(a int32, b uint32, c float64) (float64, error) {
-	return call[float64](C.skycgo_julian_day(C.int32_t(a), C.uint32_t(b), C.double(c)))
+	result := C.skycgo_julian_day(C.int32_t(a), C.uint32_t(b), C.double(c))
+	return call[float64](&result)
 }
 
 // RiseTransitSet searches a UT1 day using a Go body callback receiving TT days.
@@ -163,5 +175,5 @@ func RiseTransitSet(jdUt1Start, deltaT, latitude, longitude float64, body func(f
 	if state.err != nil {
 		return sky.DayEvents{}, state.err
 	}
-	return call[sky.DayEvents](r)
+	return call[sky.DayEvents](&r)
 }

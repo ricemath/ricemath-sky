@@ -30,8 +30,8 @@ func JulianDay(year int32, month uint32, day float64) (float64, error) {
 	if e := firstError(inputCheck("year", year >= -9999 && year <= 9999, "must be in -9999 ..= 9999"), inputCheck("month", month >= 1 && month <= 12, "must be in 1 ..= 12")); e != nil {
 		return 0, e
 	}
-	last := float64(daysInMonth(year, month))
-	if e := inputCheck("day", day >= 1 && day < last+1, "must be finite, at least 1 and below the days of the month plus 1"); e != nil {
+	limit := float64(daysInMonth(year, month)) + 1
+	if e := inputCheck("day", day >= 1 && day < limit, "must be finite, at least 1 and below the days of the month plus 1"); e != nil {
 		return 0, e
 	}
 	whole := int32(math.Floor(day))
@@ -133,7 +133,7 @@ func DayOfYear(year int32, month, day uint32) (uint32, error) {
 
 // GregorianEaster returns month and day of Easter Sunday by integer Gregorian
 // computus. InvalidInputError names year outside 1583..9999; outputs are calendar units.
-func GregorianEaster(year int32) (uint32, uint32, error) {
+func GregorianEaster(year int32) (month, day uint32, err error) {
 	if e := inputCheck("year", year >= 1583 && year <= 9999, "must be in 1583 ..= 9999"); e != nil {
 		return 0, 0, e
 	}

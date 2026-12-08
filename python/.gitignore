@@ -1,0 +1,2 @@
+# The C library that the wheel build copies in (see pyproject.toml).
+/pyrmsky/_lib/

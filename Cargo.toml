@@ -9,20 +9,18 @@ readme = "README.md"
 keywords = ["astronomy", "sunrise", "moon-phase", "sidereal-time", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-sky-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/check_fn_docs.rs", "!/tests/doc_examples.rs", "!/tests/lint_standard.rs",
+    "!/tests/oracle_density.rs", "!/tests/refactory_formulas_check_specs.rs",
+    "!/tests/refactory_lints_fixtures.rs", "!/tests/refactory_validation_report.rs",
+    "!/tests/sverif.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_sky"
 
@@ -41,6 +39,7 @@ workspace = true
 # Lint standard v1 (ricemathplan file 29, section 1.3). Rows do not change these tables.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

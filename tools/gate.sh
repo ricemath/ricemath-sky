@@ -103,6 +103,58 @@ except (OSError, ValueError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY
 
+step "crates.io package: file list and size"
+python3 -I <<'PY'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that a test or the build reads.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+try:
+    result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                            capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cargo package --list cannot run: {error}")
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not (path in ALLOWED or path in EXTRA or path.startswith(FOLDERS)
+            or any(path.startswith(f"{extra.rstrip('/')}/") for extra in EXTRA)):
+        fail(f"path is not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path is not in the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT} bytes")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -176,7 +228,11 @@ const compileObject = (source, object) => new Promise((resolve, reject) => execF
 const header = readFileSync('capi/include/ricemath_sky.h', 'utf8');
 const seen = new Set();
 const probes = ['#include "ricemath_sky.h"', '#include <assert.h>', '#include <math.h>', '#include <string.h>',
-  'static int32_t body(void *ctx, double tt, rm_sky_body_state *out) { assert(isfinite(tt)); *out = *(rm_sky_body_state *)ctx; return 0; }',
+  'static int32_t body(void *ctx, double tt, rm_sky_body_state *out) { assert(isfinite(tt)); *out = *(rm_sky_body_state *)ctx; return 0; }\n' +
+  // Shared checks keep each generated probe small, so the C compile stays inside the time limit.
+  'static void ok(int32_t code, const rm_sky_error_detail *d, double got, double want, double tol, int tau) { double delta = got - want; assert(code == 0); assert(d->code == 0 && d->field[0] == 0 && d->reason[0] == 0); assert(isfinite(got)); assert((tau ? fabs(atan2(sin(delta), cos(delta))) : fabs(delta)) <= tol); }\n' +
+  'static void err(int32_t code, int32_t want, const rm_sky_error_detail *d, const char *field) { assert(rm_sky_error_kind(code) == 1); assert(code == want); assert(d->code == code); assert(strcmp(d->field, field) == 0); assert(d->reason[0] != 0); }\n' +
+  'static void same(const void *a, const void *b, size_t n) { assert(memcmp(a, b, n) == 0); }',
   'int main(void) {'];
 let count = 0;
 for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8').split('\n')) {
@@ -213,7 +269,7 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
   const call = values => `rm_sky_${name}(${[...values, ...outputs.map(x => `&${x.local}`), '&detail'].join(',')})`;
   const field = variant.split('/').at(-1);
   const value = outputs.length === 1 ? (outputs[0].type.startsWith('rm_sky_') ? `out.${field}` : 'out') : field;
-  probes.push(`{ ${declarations} assert(${call(inputs)} == 0); assert(detail.code == 0 && detail.field[0] == 0 && detail.reason[0] == 0); double got = (double)(${value}); double delta = got - (${c[10]}); assert(isfinite(got)); assert(${c[13] === 'tau' ? 'fabs(atan2(sin(delta),cos(delta)))' : 'fabs(delta)'} <= (${c[12]})); }`);
+  probes.push(`{ ${declarations} int32_t code = ${call(inputs)}; ok(code, &detail, (double)(${value}), (${c[10]}), (${c[12]}), ${c[13] === 'tau' ? 1 : 0}); }`);
   count++;
   if (!seen.has(name)) {
     for (const {index, field} of floatInputs) {
@@ -221,8 +277,8 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
         const invalid = [...inputs];
         for (const input of floatInputs) if (input.index === index || (suffix && input.index > index)) invalid[input.index] = bad;
         const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
-        const unchanged = outputs.map(x => `assert(memcmp(&saved_${x.local}, &${x.local}, sizeof ${x.local}) == 0);`).join('');
-        probes.push(`{ ${declarations} ${snapshots} int32_t code = ${call(invalid)}; assert(rm_sky_error_kind(code) == 1); assert(code == ${256*(index+1)+1}); assert(detail.code == code); assert(strcmp(detail.field,"${field}") == 0); assert(detail.reason[0] != 0); ${unchanged} }`);
+        const unchanged = outputs.map(x => `same(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
+        probes.push(`{ ${declarations} ${snapshots} int32_t code = ${call(invalid)}; err(code, ${256*(index+1)+1}, &detail, "${field}"); ${unchanged} }`);
       }
     }
   }
@@ -239,7 +295,7 @@ let mainSource = "";
 for (let k = 0; k < parts; k++) {
   const chunk = bodies.slice(k * per, (k + 1) * per);
   if (!chunk.length) continue;
-  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\nint sverif_part_${k}(void) {\n(void)body;\n${chunk.join('\n')}\nreturn 0; }\n`);
+  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\nint sverif_part_${k}(void) {\n(void)body; (void)ok; (void)err; (void)same;\n${chunk.join('\n')}\nreturn 0; }\n`);
   mainSource += `int sverif_part_${k}(void);\n`;
   objects.push(`target/capi/sverif-fresh-${k}.o`);
   compiles.push(compileObject(`target/capi/sverif-fresh-${k}.c`, `target/capi/sverif-fresh-${k}.o`));
@@ -376,6 +432,44 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build (maturin, pyo3 + ctypes layers), install and replay"
+if command -v maturin >/dev/null 2>&1; then
+  mkdir -p target/wheels target/wheel-run python/pyrmsky/_lib
+  find target/wheels -maxdepth 1 -name '*.whl' -delete
+  # The ctypes layer of the wheel carries the C library (python/.gitignore keeps it out of git).
+  cp target/release/libricemath_sky_capi.so python/pyrmsky/_lib/
+  CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
+    --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmsky-0.1.0-cp311-abi3-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmsky-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmsky/_native_pyo3\.abi3\.so' || fail "wheel has no pyrmsky/_native_pyo3.abi3.so: $wheels"
+  python3 -m zipfile -l "$wheels" | grep -q 'pyrmsky/_lib/.*ricemath_sky_capi' || fail "wheel has no pyrmsky/_lib/ C library: $wheels"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$wheels"
+  (
+    cd target/wheel-run
+    unset RICEMATH_SKY_LIB PYTHONPATH
+    venv="$(cd ../wheel-venv && pwd)"
+    case $(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.__file__)') in
+      "$venv"/*) ;;
+      *) fail "pyrmsky was not imported from the wheel virtual environment" ;;
+    esac
+    [ "$(../wheel-venv/bin/python -c 'import pyrmsky; print(pyrmsky.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmsky._native_pyo3"
+    PYRMSKY_WHEEL="$OLDPWD/$wheels" PYRMSKY_EXPECT_BACKEND=pyo3 PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  )
+else
+  echo "SKIPPED: maturin is not installed"
+fi
+step "Python: pyo3 crate python/pyo3 (fmt, clippy, build, import and pytest)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --release --all-targets -- -D warnings
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo build --offline --locked $J --manifest-path "$PYO3_MANIFEST" --release
+mkdir -p target/pyo3-site
+cp -R python/pyrmsky target/pyo3-site/
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3-site/pyrmsky/_native_pyo3.abi3.so
+PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
