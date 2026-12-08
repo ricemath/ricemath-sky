@@ -1,5 +1,48 @@
 # Python
 
+## Install
+
+```sh
+pip install pyrmathsky
+```
+
+```python
+import pyrmathsky
+```
+
+The package needs CPython 3.11 or later.
+The wheels are for these platforms:
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and arm64
+- Windows x86_64 (AMD64)
+
+The wheel holds the C library and has no runtime dependency.
+An installed package needs no Rust toolchain and no `RICEMATH_SKY_LIB`.
+
+### Build from source
+
+You need the Rust toolchain and maturin.
+These commands are for Linux.
+Run them from the repository root.
+They build the C library, copy it into the package and build the wheel.
+
+```sh
+cargo build --release -p ricemath-sky-capi
+mkdir -p python/pyrmathsky/_lib
+cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
+maturin build --release --manifest-path python/pyo3/Cargo.toml --out target/wheels
+```
+
+On macOS, copy `libricemath_sky_capi.dylib`.
+On Windows, copy `ricemath_sky_capi.dll`.
+
+The package loads the shared library from the first of these locations:
+
+1. The path in `RICEMATH_SKY_LIB`.
+2. `_lib/` next to `pyrmathsky/_native.py` (installed wheel).
+3. `target/release/` of the repository.
+
 ## Status
 
 Parts 1 to 4 of the Python binding are done: package and time/frame functions,
@@ -11,29 +54,6 @@ holds the ctypes layer and the C library in `pyrmathsky/_lib/`. When
 `pyrmathsky._native_pyo3` cannot be imported, `import pyrmathsky` uses the ctypes
 layer; the public names, signatures and error classes are the same.
 `pyrmathsky.BACKEND` is `"pyo3"` or `"ctypes"`.
-
-## Install
-
-```sh
-pip install pyrmathsky
-```
-
-```python
-import pyrmathsky
-```
-
-The wheel holds the C library, so an installed package needs no Rust
-toolchain and no `RICEMATH_SKY_LIB`. To build the wheel from this checkout
-(requires the Rust toolchain and maturin; copy the C library to
-`python/pyrmathsky/_lib/` first, as `tools/gate.sh` does):
-
-```sh
-maturin build --release --manifest-path python/pyo3/Cargo.toml --out target/wheels
-```
-
-The package loads the shared library in this order: the path in
-`RICEMATH_SKY_LIB`, then `_lib/` next to `pyrmathsky/_native.py` (installed
-wheel), then `target/release/` of this checkout.
 
 ## Why ctypes
 
