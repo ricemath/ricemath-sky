@@ -1,11 +1,11 @@
 name: wheels
-# Builds the pyrmathsky platform wheels with maturin (cp311-abi3-<platform>) and keeps them as workflow
-# artifacts. Each wheel holds two layers: the compiled pyo3 module pyrmathsky._native_pyo3 (in use) and
-# the ctypes layer with the C library in pyrmathsky/_lib/ (the fallback). No publish step and no secret:
-# an upload to PyPI is a separate owner action.
+# It builds the wheels and publishes them on a `py-v*` tag. Each wheel is a maturin build (cp311-abi3-<platform>)
+# and holds two layers: the compiled pyo3 module pyrmathsky._native_pyo3 (in use) and the ctypes layer with
+# the C library in pyrmathsky/_lib/ (the fallback). The publish job uses PyPI trusted publishing: no token and
+# no secret. See docs/python-release.md.
 on:
   push:
-    tags: ['v*']
+    tags: ['py-v*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -68,3 +68,45 @@ jobs:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
           if-no-files-found: error
+
+  # Runs only for a py-v* tag. The only job that asks for an OIDC token (PyPI trusted publishing, no token).
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathsky
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: check that the version of python/pyproject.toml equals the tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#py-v}"
+          ver=$(grep -m1 '^version = ' python/pyproject.toml | sed 's/^version = "\(.*\)"$/\1/')
+          if [ "$ver" != "$tag" ]; then
+            echo "python/pyproject.toml version $ver does not match tag py-v$tag" >&2
+            exit 1
+          fi
+      - name: check that every file in dist is a pyrmathsky file
+        shell: bash
+        run: |
+          test -n "$(ls dist)" || { echo "no files in dist" >&2; exit 1; }
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              pyrmathsky-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist
