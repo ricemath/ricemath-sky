@@ -620,7 +620,10 @@ mod tests {
         // NoConvergence (the bracket test rejects one end that has the wrong sign).
         let full = first(Quarter::Full);
         for centre in [full - 2.0, full + 2.0] {
-            assert!(matches!(greatest_eclipse(centre), Err(Error::NoConvergence { .. })));
+            assert!(matches!(
+                greatest_eclipse(centre),
+                Err(Error::NoConvergence { .. })
+            ));
         }
         assert!(greatest_eclipse(full).is_ok());
     }
@@ -632,7 +635,10 @@ mod tests {
         // result is NoConvergence.
         let new = first(Quarter::New);
         for centre in [new - 2.0, new + 2.0] {
-            assert!(matches!(greatest_solar(centre), Err(Error::NoConvergence { .. })));
+            assert!(matches!(
+                greatest_solar(centre),
+                Err(Error::NoConvergence { .. })
+            ));
         }
         assert!(greatest_solar(new).is_ok());
     }

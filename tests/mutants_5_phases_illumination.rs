@@ -22,7 +22,11 @@ fn ordinary_distances_keep_the_unscaled_arithmetic() {
     // then the phase angle is exactly pi / 2 (no scaling of the distances).
     for e in ELONGATIONS {
         for sun in [3.0, 7.0, 11.0, 13.0, 149_597_870.7, 384_400.0, 1.0e50] {
-            assert_eq!(zero_denominator(e, sun).to_bits(), FRAC_PI_2.to_bits(), "e {e} sun {sun}");
+            assert_eq!(
+                zero_denominator(e, sun).to_bits(),
+                FRAC_PI_2.to_bits(),
+                "e {e} sun {sun}"
+            );
         }
     }
 }
@@ -32,7 +36,11 @@ fn scale_exactly_at_the_upper_limit_is_not_scaled() {
     // Given the larger distance exactly 1e100, when the denominator is exactly zero,
     // then the phase angle is exactly pi / 2: the limit itself is not scaled.
     for e in ELONGATIONS {
-        assert_eq!(zero_denominator(e, 1.0e100).to_bits(), FRAC_PI_2.to_bits(), "e {e}");
+        assert_eq!(
+            zero_denominator(e, 1.0e100).to_bits(),
+            FRAC_PI_2.to_bits(),
+            "e {e}"
+        );
     }
 }
 
@@ -41,7 +49,11 @@ fn scale_exactly_at_the_lower_limit_is_not_scaled() {
     // Given the larger distance exactly 1e-100, when the denominator is exactly zero,
     // then the phase angle is exactly pi / 2: the limit itself is not scaled.
     for e in ELONGATIONS {
-        assert_eq!(zero_denominator(e, 1.0e-100).to_bits(), FRAC_PI_2.to_bits(), "e {e}");
+        assert_eq!(
+            zero_denominator(e, 1.0e-100).to_bits(),
+            FRAC_PI_2.to_bits(),
+            "e {e}"
+        );
     }
 }
 
