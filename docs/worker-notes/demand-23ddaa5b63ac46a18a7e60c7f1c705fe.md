@@ -1,2 +1,3 @@
 - Plan: fix .github/workflows/npm.yml (tag publish in env npm, dry-run on dispatch, pinned shas), add tools/check_npm_workflow.py, wire into tools/gate.sh, raise sverif budget 5s->15s.
 - Scope limited to the four listed files; gate must end GATE GREEN.
+- 2026-12-09T11:23:52Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, README.md, docs/wasm.md, docs/worker-notes/demand-23ddaa5b63ac46a18a7e60c7f1c705fe.md, go/sverif_recheck_test.go, tests/readme_for_users.rs, tools/gate.sh, wasm/js/README.md, wasm/js/package.json, wasm/tests/package.mjs, wasm/tests/readme.mjs.
