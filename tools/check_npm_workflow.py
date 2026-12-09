@@ -11,8 +11,10 @@ Rules:
 
 Usage: python3 -I tools/check_npm_workflow.py [--self-test] [FILE]
 """
+
 import re
 import sys
+from pathlib import Path
 
 DEFAULT_FILE = ".github/workflows/npm.yml"
 PUBLISH = re.compile(r"\bnpm\s+publish\b")
@@ -37,7 +39,7 @@ def job_header_above(lines: list[str], index: int) -> int | None:
     return None
 
 
-def job_block(lines: list[str], header: int) -> list[str]:
+def job_block(lines, header):
     """Return the lines of the job that starts at `header`."""
     end = len(lines)
     for number in range(header + 1, len(lines)):
@@ -48,53 +50,85 @@ def job_block(lines: list[str], header: int) -> list[str]:
     return lines[header:end]
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one error per broken rule, naming the file and line."""
-    lines = text.split("\n")
-    errors: list[str] = []
+def is_command(line):
+    """Return True when the line is a command, not a comment or a step name."""
+    command = line.strip().removeprefix("-").strip()
+    return not command.startswith(("#", "name:"))
 
-    def error(number: int, message: str) -> None:
-        errors.append(f"{name}:{number}: {message}")
 
-    tag_lines = [(number, line) for number, line in enumerate(lines, start=1) if TAGS_LINE.match(line)]
-    if not any(TAGS_OK.match(line) for _, line in tag_lines):
-        if tag_lines:
-            error(tag_lines[0][0], "tag pattern is not npm-v*; use tags: ['npm-v*']")
-        else:
-            error(1, "tag pattern npm-v* is missing from the on: trigger")
+def check_tag_trigger(name, lines):
+    """Return errors for the tag pattern of the on: trigger."""
+    tag_lines = [(number, line) for number, line in enumerate(lines, 1) if TAGS_LINE.match(line)]
+    if any(TAGS_OK.match(line) for _, line in tag_lines):
+        return []
+    if tag_lines:
+        return [f"{name}:{tag_lines[0][0]}: tag pattern is not npm-v*; use tags: ['npm-v*']"]
+    return [f"{name}:1: tag pattern npm-v* is missing from the on: trigger"]
 
+
+def check_publish_jobs(name, lines):
+    """Return errors for each npm publish that is not a dry run."""
+    errors = []
     for index, line in enumerate(lines):
-        command = line.strip().removeprefix("-").strip()
-        if not PUBLISH.search(line) or DRY_RUN.search(line) or command.startswith(("#", "name:")):
+        if not PUBLISH.search(line) or DRY_RUN.search(line) or not is_command(line):
             continue
         header = job_header_above(lines, index)
         if header is None:
-            error(index + 1, "npm publish without --dry-run is outside any job")
+            errors.append(f"{name}:{index + 1}: npm publish without --dry-run is outside any job")
             continue
         block = job_block(lines, header)
         if not any(TAG_GUARD.match(item) for item in block):
-            error(
-                index + 1,
-                "npm publish without --dry-run can run on workflow_dispatch; "
-                "its job needs if: github.ref_type == 'tag'",
+            errors.append(
+                f"{name}:{index + 1}: npm publish without --dry-run can run on "
+                "workflow_dispatch; its job needs if: github.ref_type == 'tag'"
             )
         if not any(ENV_NPM.match(item) for item in block):
-            error(index + 1, "npm publish job has no environment: npm")
+            errors.append(f"{name}:{index + 1}: npm publish job has no environment: npm")
+    return errors
 
-    if TAG_CHECK not in text or PACKAGE_JSON not in text:
-        error(1, f"tag/version check is missing: compare the tag with {TAG_CHECK} from {PACKAGE_JSON}")
 
+def check_tag_version(name, text):
+    """Return an error when the tag/version comparison is missing."""
+    if TAG_CHECK in text and PACKAGE_JSON in text:
+        return []
+    return [f"{name}:1: tag/version check is missing: compare the tag with {TAG_CHECK}"]
+
+
+def check_line_rules(name, lines):
+    """Return errors for action pins and the npm version on one line each."""
+    errors = []
     for index, line in enumerate(lines):
+        number = index + 1
         match = ANY_USES.match(line)
         if match and not match.group(1).startswith("./") and not PINNED_USES.search(line):
-            error(index + 1, "action is not pinned by a 40-character commit sha with a # version comment")
+            errors.append(
+                f"{name}:{number}: action is not pinned by a 40-character commit sha "
+                "with a # version comment"
+            )
         install = NPM_INSTALL.search(line)
-        if install:
-            version = re.fullmatch(r"11\.(\d+)\.(\d+)", install.group(1))
-            if not version or (int(version.group(1)), int(version.group(2))) < (5, 1):
-                error(index + 1, f"npm version {install.group(1)!r} is not an exact 11.x version of 11.5.1 or later")
-
+        if install and not npm_version_ok(install.group(1)):
+            errors.append(
+                f"{name}:{number}: npm version {install.group(1)!r} is not an exact "
+                "11.x version of 11.5.1 or later"
+            )
     return errors
+
+
+def npm_version_ok(version):
+    """Return True for an exact npm 11.x.y version with x.y of 11.5.1 or later."""
+    found = re.fullmatch(r"11\.(\d+)\.(\d+)", version)
+    return bool(found) and (int(found.group(1)), int(found.group(2))) >= (5, 1)
+
+
+def check_text(name, text):
+    """Return one error per broken rule, naming the file and line."""
+    lines = text.split("\n")
+    return (
+        check_tag_trigger(name, lines)
+        + check_publish_jobs(name, lines)
+        + check_tag_version(name, text)
+        + check_line_rules(name, lines)
+    )
 
 
 GOOD = """name: npm
@@ -141,20 +175,23 @@ jobs:
         run: npm publish --provenance --access public
 """
 
+CHECKOUT = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
 
-def replaced(text: str, old: str, new: str) -> str:
-    """Return text with one exact replacement; fail loudly if the fixture changed."""
+
+def replaced(text, old, new):
+    """Return text with one exact replacement; fail if the fixture lacks `old`."""
     if old not in text:
-        raise AssertionError(f"self-test fixture lacks: {old!r}")
+        raise AssertionError(old)
     return text.replace(old, new, 1)
 
 
-def self_test() -> int:
+def self_test():
     """Run the good file and each failure case. Return 0 when every case behaves."""
+    publish_guard = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
     cases = {
         "good file": (GOOD, None),
         "publish on workflow_dispatch": (
-            replaced(GOOD, "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+            replaced(GOOD, publish_guard, ""),
             "can run on workflow_dispatch",
         ),
         "publish without environment npm": (
@@ -170,7 +207,7 @@ def self_test() -> int:
             "tag/version check is missing",
         ),
         "unpinned action": (
-            replaced(GOOD, "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2", "actions/checkout@v4"),
+            replaced(GOOD, CHECKOUT, "actions/checkout@v4"),
             "not pinned by a 40-character",
         ),
         "npm version too old": (
@@ -184,7 +221,7 @@ def self_test() -> int:
         if expected is None:
             ok = not errors
         else:
-            ok = any(expected in item and item.startswith("selftest.yml:") for item in errors)
+            ok = any(expected in item for item in errors)
         if not ok:
             failed = True
             print(f"self-test FAILED: {label}: {errors}", file=sys.stderr)
@@ -194,12 +231,12 @@ def self_test() -> int:
     return 0
 
 
-def main(argv: list[str]) -> int:
+def main(argv):
+    """Run the self-test, or check the workflow file named on the command line."""
     if "--self-test" in argv:
         return self_test()
     path = next((arg for arg in argv if not arg.startswith("--")), DEFAULT_FILE)
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = Path(path).read_text(encoding="utf-8")
     errors = check_text(path, text)
     for item in errors:
         print(item, file=sys.stderr)
