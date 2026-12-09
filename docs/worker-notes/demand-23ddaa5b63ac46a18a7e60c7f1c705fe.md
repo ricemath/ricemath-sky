@@ -1,0 +1,2 @@
+- Plan: fix .github/workflows/npm.yml (tag publish in env npm, dry-run on dispatch, pinned shas), add tools/check_npm_workflow.py, wire into tools/gate.sh, raise sverif budget 5s->15s.
+- Scope limited to the four listed files; gate must end GATE GREEN.
