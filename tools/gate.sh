@@ -76,6 +76,10 @@ if (existsSync(folder)) {
 if (invalid) process.exit(1);
 JS
 
+step "npm.yml: tag-only publish in environment npm, manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* tag trigger and the PyPI publish job"
 node --input-type=module <<'JS'
 import { readFileSync } from 'node:fs';

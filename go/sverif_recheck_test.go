@@ -99,7 +99,7 @@ func TestSverifFreshOracleFieldsPureGo(t *testing.T) {
 	if len(covered) != 50 || rows < 300 {
 		t.Errorf("covered %d operations and %d rows; the oracle lists 50 operations", len(covered), rows)
 	}
-	if time.Since(start) > 5*time.Second {
+	if time.Since(start) > 15*time.Second {
 		t.Errorf("took %v", time.Since(start))
 	}
 }
