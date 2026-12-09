@@ -8,7 +8,7 @@ use Exporter 'import';
 use Math::RiceMath::Sky::Error;
 use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 # Public function table: name, C symbol, argument names, result ('double' or a record layout).
 my @TABLE = (

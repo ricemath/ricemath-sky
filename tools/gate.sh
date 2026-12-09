@@ -161,6 +161,21 @@ except (OSError, ValueError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY
 
+step "Python package version equals the crate version"
+python3 -I <<'PY'
+import pathlib
+import sys
+import tomllib
+
+try:
+    crate = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    python = tomllib.loads(pathlib.Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+except (OSError, ValueError, KeyError) as error:
+    sys.exit(f"gate: ERROR: package versions: {error!r}")
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+PY
+
 step "crates.io package: file list and size"
 python3 -I <<'PY'
 import os
@@ -503,8 +518,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
   CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
     --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.0-cp311-abi3-*.whl' | sort)
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.1-cp311-abi3-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.1-cp311-abi3-*.whl, found: $wheels"
   # Read the whole list first: with pipefail, an early exit of "grep -q" in a pipe breaks the writer.
   listing=$(python3 -m zipfile -l "$wheels")
   grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' <<<"$listing" || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"
