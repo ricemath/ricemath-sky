@@ -39,7 +39,7 @@ def job_header_above(lines: list[str], index: int) -> int | None:
     return None
 
 
-def job_block(lines, header):
+def job_block(lines: list[str], header: int) -> list[str]:
     """Return the lines of the job that starts at `header`."""
     end = len(lines)
     for number in range(header + 1, len(lines)):
@@ -50,13 +50,13 @@ def job_block(lines, header):
     return lines[header:end]
 
 
-def is_command(line):
+def is_command(line: str) -> bool:
     """Return True when the line is a command, not a comment or a step name."""
     command = line.strip().removeprefix("-").strip()
     return not command.startswith(("#", "name:"))
 
 
-def check_tag_trigger(name, lines):
+def check_tag_trigger(name: str, lines: list[str]) -> list[str]:
     """Return errors for the tag pattern of the on: trigger."""
     tag_lines = [(number, line) for number, line in enumerate(lines, 1) if TAGS_LINE.match(line)]
     if any(TAGS_OK.match(line) for _, line in tag_lines):
@@ -66,7 +66,7 @@ def check_tag_trigger(name, lines):
     return [f"{name}:1: tag pattern npm-v* is missing from the on: trigger"]
 
 
-def check_publish_jobs(name, lines):
+def check_publish_jobs(name: str, lines: list[str]) -> list[str]:
     """Return errors for each npm publish that is not a dry run."""
     errors = []
     for index, line in enumerate(lines):
@@ -87,14 +87,14 @@ def check_publish_jobs(name, lines):
     return errors
 
 
-def check_tag_version(name, text):
+def check_tag_version(name: str, text: str) -> list[str]:
     """Return an error when the tag/version comparison is missing."""
     if TAG_CHECK in text and PACKAGE_JSON in text:
         return []
     return [f"{name}:1: tag/version check is missing: compare the tag with {TAG_CHECK}"]
 
 
-def check_line_rules(name, lines):
+def check_line_rules(name: str, lines: list[str]) -> list[str]:
     """Return errors for action pins and the npm version on one line each."""
     errors = []
     for index, line in enumerate(lines):
@@ -114,13 +114,13 @@ def check_line_rules(name, lines):
     return errors
 
 
-def npm_version_ok(version):
+def npm_version_ok(version: str) -> bool:
     """Return True for an exact npm 11.x.y version with x.y of 11.5.1 or later."""
     found = re.fullmatch(r"11\.(\d+)\.(\d+)", version)
     return bool(found) and (int(found.group(1)), int(found.group(2))) >= (5, 1)
 
 
-def check_text(name, text):
+def check_text(name: str, text: str) -> list[str]:
     """Return one error per broken rule, naming the file and line."""
     lines = text.split("\n")
     return (
@@ -178,14 +178,14 @@ jobs:
 CHECKOUT = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
 
 
-def replaced(text, old, new):
+def replaced(text: str, old: str, new: str) -> str:
     """Return text with one exact replacement; fail if the fixture lacks `old`."""
     if old not in text:
         raise AssertionError(old)
     return text.replace(old, new, 1)
 
 
-def self_test():
+def self_test() -> int:
     """Run the good file and each failure case. Return 0 when every case behaves."""
     publish_guard = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
     cases = {
@@ -218,10 +218,7 @@ def self_test():
     failed = False
     for label, (text, expected) in cases.items():
         errors = check_text("selftest.yml", text)
-        if expected is None:
-            ok = not errors
-        else:
-            ok = any(expected in item for item in errors)
+        ok = not errors if expected is None else any(expected in item for item in errors)
         if not ok:
             failed = True
             print(f"self-test FAILED: {label}: {errors}", file=sys.stderr)
@@ -231,7 +228,7 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run the self-test, or check the workflow file named on the command line."""
     if "--self-test" in argv:
         return self_test()
