@@ -642,4 +642,143 @@ mod tests {
         }
         assert!(greatest_solar(new).is_ok());
     }
+
+    /// Geocentric Sun and Moon vectors in km (ecliptic of date, Sun on the ecliptic).
+    fn sun_and_moon(t: f64) -> ([f64; 3], [f64; 3]) {
+        let moon = super::moon_position(t).unwrap();
+        let sun = super::sun_position(t).unwrap();
+        let rs = sun.distance * super::ASTRONOMICAL_UNIT_KM;
+        let (lon, lat) = (moon.apparent_longitude, moon.latitude);
+        (
+            [
+                rs * libm::cos(sun.apparent_longitude),
+                rs * libm::sin(sun.apparent_longitude),
+                0.0,
+            ],
+            [
+                moon.distance * libm::cos(lat) * libm::cos(lon),
+                moon.distance * libm::cos(lat) * libm::sin(lon),
+                moon.distance * libm::sin(lat),
+            ],
+        )
+    }
+
+    fn norm(v: [f64; 3]) -> f64 {
+        libm::hypot(libm::hypot(v[0], v[1]), v[2])
+    }
+
+    /// Margin of the exact tangent-cone test: positive when the penumbral cone meets the Earth
+    /// sphere, in km.
+    fn penumbra_margin(t: f64) -> f64 {
+        let (s, m) = sun_and_moon(t);
+        let w = [m[0] - s[0], m[1] - s[1], m[2] - s[2]];
+        let length = norm(w);
+        let d = [w[0] / length, w[1] / length, w[2] / length];
+        let along = m[0] * d[0] + m[1] * d[1] + m[2] * d[2];
+        let perp = libm::sqrt((norm(m) - along) * (norm(m) + along));
+        // Outer tangent lines of the Sun and Moon spheres open with the half angle alpha.
+        let sin_a = (super::SUN_RADIUS_KM + super::MOON_RADIUS_KM) / length;
+        let cos_a = libm::sqrt(1.0 - sin_a * sin_a);
+        let cone = super::MOON_RADIUS_KM / cos_a - along * sin_a / cos_a;
+        cone + super::EARTH_EQUATORIAL_RADIUS_KM / cos_a - perp
+    }
+
+    /// Moon angular radius over Sun angular radius at the first point where the shadow axis
+    /// meets the Earth sphere, or `None` when the axis misses the sphere.
+    fn disk_ratio(t: f64) -> Option<f64> {
+        let (s, m) = sun_and_moon(t);
+        let w = [m[0] - s[0], m[1] - s[1], m[2] - s[2]];
+        let length = norm(w);
+        let d = [w[0] / length, w[1] / length, w[2] / length];
+        let along = m[0] * d[0] + m[1] * d[1] + m[2] * d[2];
+        let r = super::EARTH_EQUATORIAL_RADIUS_KM;
+        let disc = along * along - (norm(m) * norm(m) - r * r);
+        if disc <= 0.0 {
+            return None;
+        }
+        let k = -along - libm::sqrt(disc);
+        let x = [m[0] + k * d[0], m[1] + k * d[1], m[2] + k * d[2]];
+        let to_moon = norm([m[0] - x[0], m[1] - x[1], m[2] - x[2]]);
+        let to_sun = norm([s[0] - x[0], s[1] - x[1], s[2] - x[2]]);
+        Some(
+            libm::asin(super::MOON_RADIUS_KM / to_moon) / libm::asin(super::SUN_RADIUS_KM / to_sun),
+        )
+    }
+
+    /// Checks one `greatest_solar` result against the exact geometry; returns the touch margin
+    /// in km and the disk ratio of a central eclipse.
+    fn check_solar(new: f64) -> (f64, Option<f64>) {
+        let (e, touches) = greatest_solar(new).unwrap();
+        let margin = penumbra_margin(e.jd_tt);
+        // The plane test of the code and the exact cone differ by less than 0.2 km.
+        if margin.abs() > 0.5 {
+            assert_eq!(touches, margin > 0.0, "{}: margin {margin} km", e.jd_tt);
+        }
+        let ratio = disk_ratio(e.jd_tt).filter(|_| e.axis_distance < 1.0);
+        match ratio {
+            Some(ratio) => {
+                let want = if ratio > 1.0 {
+                    super::SolarEclipseKind::Total
+                } else {
+                    super::SolarEclipseKind::Annular
+                };
+                assert_eq!(e.kind, want, "{}: ratio {ratio}", e.jd_tt);
+            }
+            None => assert_eq!(e.kind, super::SolarEclipseKind::Partial, "{}", e.jd_tt),
+        }
+        (margin, ratio)
+    }
+
+    /// The first new Moon after `t`.
+    fn new_after(mut t: f64) -> f64 {
+        loop {
+            let q = next_moon_quarter(t).unwrap();
+            if q.quarter == Quarter::New {
+                return q.jd_tt;
+            }
+            t = q.jd_tt + 1.0e-7;
+        }
+    }
+
+    #[test]
+    fn solar_kind_agrees_with_exact_disk_sizes() {
+        // Given the new Moons of 30 years after J2000.0, when greatest_solar runs, then each
+        // central eclipse is total exactly when the Moon disk is larger than the Sun disk at
+        // the first point where the axis meets the Earth sphere, and the touch flag agrees
+        // with the exact tangent cone of the Sun and Moon spheres.
+        let (mut new, mut near_kind) = (new_after(2_451_545.0), 0);
+        while new < 2_451_545.0 + 30.0 * 365.25 {
+            if let (_, Some(ratio)) = check_solar(new) {
+                near_kind += usize::from((ratio - 1.0).abs() < 0.01);
+            }
+            // A synodic month is longer than 29 days, so this finds the next new Moon.
+            new = new_after(new + 29.0);
+        }
+        // The span holds central eclipses close to the total or annular limit.
+        assert!(near_kind > 0, "{near_kind}");
+    }
+
+    #[test]
+    fn solar_touch_agrees_with_exact_cone_near_the_limit() {
+        // Given new Moons where the penumbra passes within 10 km of the Earth limb, when
+        // greatest_solar runs, then the touch flag agrees with the exact tangent cone.
+        for start in [2_305_136.5, 2_722_640.5, 2_117_617.5] {
+            let (margin, _) = check_solar(new_after(start));
+            assert!(margin > 0.5 && margin < 10.0, "{start}: margin {margin} km");
+        }
+    }
+
+    #[test]
+    fn solar_kind_is_annular_for_off_centre_eclipses_near_the_limit() {
+        // Given central eclipses far from the Earth centre with disks of almost equal size,
+        // when greatest_solar runs, then the kind is annular, as the exact disk sizes say.
+        // The surface point is farther from the Moon here than one Earth radius suggests.
+        for start in [2_401_815.5, 2_411_885.5, 2_463_357.5] {
+            let (_, ratio) = check_solar(new_after(start));
+            assert!(
+                ratio.is_some_and(|r| r > 0.99 && r < 1.0),
+                "{start}: {ratio:?}"
+            );
+        }
+    }
 }

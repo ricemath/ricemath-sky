@@ -37,6 +37,25 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "workflow files name no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'JS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+let invalid = false;
+if (existsSync(folder)) {
+  for (const name of readdirSync(folder).filter((name) => name.endsWith('.yml'))) {
+    const lines = readFileSync(`${folder}/${name}`, 'utf8').split('\n');
+    for (const [index, line] of lines.entries()) {
+      if (/\bmacos-1[34]\b/.test(line)) {
+        console.error(`gate: ERROR: ${folder}/${name}:${index + 1}: retired runner macos-13 or macos-14; use macos-15-intel or macos-15`);
+        invalid = true;
+      }
+    }
+  }
+}
+if (invalid) process.exit(1);
+JS
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -55,6 +74,45 @@ if (existsSync(folder)) {
   }
 }
 if (invalid) process.exit(1);
+JS
+
+step "wheels.yml: py-v* tag trigger and the PyPI publish job"
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+const file = '.github/workflows/wheels.yml';
+const text = readFileSync(file, 'utf8');
+const lines = text.split('\n');
+const errors = [];
+const need = (ok, message) => { if (!ok) errors.push(`${file}: ${message}`); };
+
+need(/^\s*tags:\s*\['py-v\*'\]\s*$/m.test(text), "trigger must be tags ['py-v*']");
+need(!/['"]?v\*['"]?\s*[\],]/.test(text.replace(/'py-v\*'/g, '')), 'a v* tag trigger must not remain');
+need(/^\s*workflow_dispatch:\s*$/m.test(text), 'workflow_dispatch trigger is missing');
+
+const start = lines.findIndex((line) => /^  publish:\s*$/.test(line));
+need(start >= 0, 'job publish is missing');
+let end = lines.length;
+for (let i = start + 1; start >= 0 && i < lines.length; i++) {
+  if (/^  \S/.test(lines[i])) { end = i; break; }
+}
+const block = start >= 0 ? lines.slice(start, end).join('\n') : '';
+need(/^    needs:\s*(\[?\s*wheels\s*\]?)\s*$/m.test(block), 'publish must need the build job wheels');
+need(/^    if:\s*startsWith\(github\.ref, 'refs\/tags\/py-v'\)\s*$/m.test(block), "publish must run only when github.ref starts with refs/tags/py-v");
+need(/^    runs-on:\s*ubuntu-24\.04\s*$/m.test(block), 'publish must run on ubuntu-24.04');
+need(/^      name:\s*pypi\s*$/m.test(block), 'publish environment must be pypi');
+need(/^      url:\s*https:\/\/pypi\.org\/p\/pyrmathsky\s*$/m.test(block), 'publish environment url must be https://pypi.org/p/pyrmathsky');
+need(/pyproject\.toml/.test(block) && /GITHUB_REF_NAME#py-v/.test(block), 'publish must check the pyproject version against the tag');
+need(/pattern:\s*wheels-\*/.test(block) && /merge-multiple:\s*true/.test(block), 'publish must download the wheels-* artifacts merged');
+need(/pyrmathsky-\*\)/.test(block), 'publish must check that every dist file starts with pyrmathsky-');
+need(/^\s*-?\s*uses:\s*pypa\/gh-action-pypi-publish@[0-9a-f]{40} # \S/m.test(block), 'publish must use pypa/gh-action-pypi-publish');
+need(/^\s*packages-dir:\s*dist\s*$/m.test(block), 'publish must set packages-dir: dist');
+need(/^      id-token:\s*write\s*$/m.test(block), 'publish must have id-token: write');
+const idTokenLines = lines.flatMap((line, index) => (/id-token\s*:/.test(line) ? [index] : []));
+need(idTokenLines.length === 1 && idTokenLines[0] >= start && idTokenLines[0] < end, 'id-token may only be set in publish');
+if (errors.length) {
+  for (const message of errors) console.error(`gate: ERROR: ${message}`);
+  process.exit(1);
+}
 JS
 
 step "release files: CITATION.cff and .zenodo.json"
@@ -101,6 +159,21 @@ try:
             ".zenodo.json creator orcid must be an empty string")
 except (OSError, ValueError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
+PY
+
+step "Python package version equals the crate version"
+python3 -I <<'PY'
+import pathlib
+import sys
+import tomllib
+
+try:
+    crate = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    python = tomllib.loads(pathlib.Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+except (OSError, ValueError, KeyError) as error:
+    sys.exit(f"gate: ERROR: package versions: {error!r}")
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
 PY
 
 step "crates.io package: file list and size"
@@ -157,6 +230,10 @@ PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+
+step "GitHub Actions pins: no old publish pin, every uses sha is 40 hex (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
@@ -445,8 +522,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
   CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
     --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.0-cp311-abi3-*.whl' | sort)
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.0-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.1-cp311-abi3-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.1-cp311-abi3-*.whl, found: $wheels"
   # Read the whole list first: with pipefail, an early exit of "grep -q" in a pipe breaks the writer.
   listing=$(python3 -m zipfile -l "$wheels")
   grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' <<<"$listing" || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"

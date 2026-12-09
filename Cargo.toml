@@ -18,6 +18,9 @@ include = [
     "!/tests/refactory_lints_fixtures.rs", "!/tests/refactory_validation_report.rs",
     "!/tests/sverif.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_sky"
 
