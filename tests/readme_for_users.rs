@@ -67,8 +67,11 @@ fn readme_lists_other_languages_after_the_example() {
         assert!(found.is_some(), "missing or out of order: {title}");
         remaining = found.map_or("", |parts| parts.1);
         let section = remaining.split("\n### ").next().unwrap_or_default();
+        let released = title == "WebAssembly and JavaScript"
+            && section.contains("\nStatus: complete, published on npm.\n");
         assert!(
-            section.contains("\nStatus: complete, not yet published.\n")
+            released
+                || section.contains("\nStatus: complete, not yet published.\n")
                 || section.contains("\nStatus: partial.\n"),
             "{title}: status"
         );
