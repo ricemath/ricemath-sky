@@ -24,9 +24,9 @@ import { load } from '@ricemath/sky';
 
 const sky = await load();
 const jd = sky.julianDay(2024, 6, 21);
-console.log(jd); // prints: PENDING
-console.log(sky.deltaT(2024.5).toFixed(3)); // prints: PENDING
-console.log(sky.sunPosition(jd).distance.toFixed(6)); // prints: PENDING
+console.log(jd); // prints: 2460482.5
+console.log(sky.deltaT(2024.5).toFixed(3)); // prints: 74.168
+console.log(sky.sunPosition(jd).distance.toFixed(6)); // prints: 1.016242
 ```
 
 ## Example (browser)
