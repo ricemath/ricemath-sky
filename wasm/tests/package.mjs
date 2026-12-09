@@ -42,6 +42,13 @@ test('npm package @ricemath/sky: pack, install, load() with no argument and load
   const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
   assert.equal(pkg.version, /^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1], 'package.json version equals Cargo.toml version');
   assert.ok(!('private' in pkg), 'package.json has no private key');
+  const repoUrl = /^repository\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+  assert.ok(repoUrl, 'Cargo.toml has a repository field');
+  assert.equal(pkg.repository?.url, 'git+' + repoUrl + '.git', 'package.json repository.url is "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json repository.directory is wasm/js');
+  assert.ok(typeof pkg.homepage === 'string' && pkg.homepage.startsWith(repoUrl), 'package.json homepage starts with the Cargo.toml repository');
+  assert.ok(typeof pkg.bugs?.url === 'string' && pkg.bugs.url.startsWith(repoUrl), 'package.json bugs.url starts with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json keywords is a non-empty list');
 
   const tmp = mkdtempSync(join(tmpdir(), 'ricemath-sky-npm-'));
   try {
@@ -56,6 +63,8 @@ test('npm package @ricemath/sky: pack, install, load() with no argument and load
     assert.deepEqual([...allowed].filter(f => !files.includes(f)), [], 'tarball has every file of the files list');
 
     const tarball = join(tmp, packed[0].filename);
+    const tarText = execFileSync('tar', ['-xzOf', tarball], { timeout: 10000, maxBuffer: 1 << 28 });
+    assert.ok(!tarText.includes('ricemath-sky-rust'), 'no file of the packed tarball contains the text "ricemath-sky-rust"');
     const app = join(tmp, 'app');
     mkdirSync(app);
     writeFileSync(join(app, 'package.json'), '{"name":"sky-package-test","private":true,"type":"module"}\n');
