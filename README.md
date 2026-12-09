@@ -26,6 +26,14 @@ ricemath-sky = "0.1"
 
 For `no_std`, disable the default `std` feature: `ricemath-sky = { version = "0.1", default-features = false }`.
 
+For JavaScript (Node 22 or later, and browsers), install the npm package:
+
+```sh
+npm install @ricemath/sky
+```
+
+See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 This example calculates sunrise, solar noon and sunset at Greenwich.
@@ -178,7 +186,8 @@ See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over the C library for Node and browsers, with the bits of the native build.
-Status: complete, not yet published.
+Install it with `npm install @ricemath/sky`.
+Status: complete, published on npm.
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go
