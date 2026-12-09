@@ -1,14 +1,14 @@
 name: npm
 # Publishes @ricemath/sky with npm trusted publishing (OIDC). No token secret is used.
+# A tag npm-v<version> publishes. A manual run (workflow_dispatch) only runs a dry run.
 on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -20,8 +20,8 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
-        run: npm install -g npm@11
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
       - run: bash wasm/build-npm.sh
       - name: Replay the recorded results through the wrapper
         run: |
@@ -30,6 +30,43 @@ jobs:
           node wasm/tests/replay.mjs wasm/js/sky.wasm < target/wasm/fixture_results.tsv
       - name: Package test
         run: node --test wasm/tests/package.mjs
+      - name: Dry run of the npm publish (manual run only, never publishes)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: wasm/js
+        run: npm publish --dry-run --access public
+      - name: Keep the package for the publish job
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+      - name: Check the tag against the package version
+        run: |
+          version=$(node -p "require('./wasm/js/package.json').version")
+          if [ "$GITHUB_REF_NAME" != "npm-v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match npm-v$version from wasm/js/package.json" >&2
+            exit 1
+          fi
       - name: Publish
         working-directory: wasm/js
-        run: npm publish --access public
+        run: npm publish --provenance --access public
