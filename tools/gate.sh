@@ -37,6 +37,25 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "workflow files name no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'JS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+let invalid = false;
+if (existsSync(folder)) {
+  for (const name of readdirSync(folder).filter((name) => name.endsWith('.yml'))) {
+    const lines = readFileSync(`${folder}/${name}`, 'utf8').split('\n');
+    for (const [index, line] of lines.entries()) {
+      if (/\bmacos-1[34]\b/.test(line)) {
+        console.error(`gate: ERROR: ${folder}/${name}:${index + 1}: retired runner macos-13 or macos-14; use macos-15-intel or macos-15`);
+        invalid = true;
+      }
+    }
+  }
+}
+if (invalid) process.exit(1);
+JS
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
