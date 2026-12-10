@@ -58,9 +58,11 @@ def unsafe_cd(command: str) -> bool:
             depth += 1
         elif char == ")":
             depth = max(depth - 1, 0)
-        elif depth == 0 and plain[index:index + 2] == "cd" and (index == 0 or plain[index - 1] in " \t&|;(") \
-                and plain[index + 2:index + 3] in ("", " ", "\t"):
-            return True
+        elif depth == 0 and plain[index:index + 2] == "cd":
+            before_ok = index == 0 or plain[index - 1] in " \t&|;("
+            after_ok = plain[index + 2:index + 3] in ("", " ", "\t")
+            if before_ok and after_ok:
+                return True
     return False
 
 
@@ -73,11 +75,15 @@ def check_text(text: str) -> list[str]:
             continue
         command = " ".join(block_lines(lines, number))
         if unsafe_cd(command):
-            errors.append(f"line {number + 1}: before-script-linux changes the directory with cd outside a subshell")
+            errors.append(
+                f"line {number + 1}: before-script-linux changes the directory with cd "
+                "outside a subshell"
+            )
     return errors
 
 
 def self_test() -> None:
+    """Assert the rule on a bare cd, a cd in a subshell and a cd inside quotes."""
     bad = "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n            cd .. &&\n            make\n"
     good = (
         "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n"
