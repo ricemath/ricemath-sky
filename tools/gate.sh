@@ -76,6 +76,10 @@ if (existsSync(folder)) {
 if (invalid) process.exit(1);
 JS
 
+step "npm.yml: tag-only publish in environment npm, manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* tag trigger and the PyPI publish job"
 node --input-type=module <<'JS'
 import { readFileSync } from 'node:fs';
@@ -417,6 +421,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_sky_wasm.wasm target/wasm/rice
 node wasm/tests/check-types.mjs target/wasm/ricemath_sky_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_sky_wasm.wasm < target/wasm/fixture_results.tsv
+CARGO_OFFLINE=1 node --test wasm/tests/readme.mjs
 
 step "SVERIF F2: fresh independent oracle through wasm F64 and Sky"
 node --input-type=module <<'JS'

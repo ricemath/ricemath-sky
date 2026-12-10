@@ -1,6 +1,7 @@
 # WebAssembly module and JavaScript wrapper
 
-`wasm/` exposes a plain C ABI over the C library, without wasm-bindgen, wasm-pack or npm.
+`wasm/` exposes a plain C ABI over the C library, without wasm-bindgen or wasm-pack.
+The module build does not use npm.
 One instance serves one thread; a Rust panic is a WebAssembly trap.
 
 ## Status
@@ -13,6 +14,19 @@ One instance serves one thread; a Rust panic is a WebAssembly trap.
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | done |
 
+## Install from npm
+
+Install the package:
+
+```sh
+npm install @ricemath/sky
+```
+
+Use Node 22 or later.
+The package is an ES module.
+See the [npm page](https://www.npmjs.com/package/@ricemath/sky).
+To build the module from source, use the next section.
+
 ## Build
 
 Add the target once (an owner step; the gate does not install it):
@@ -23,7 +37,7 @@ cargo build --release --target wasm32-unknown-unknown -p ricemath-sky-wasm
 ```
 
 The module is `target/wasm32-unknown-unknown/release/ricemath_sky_wasm.wasm`.
-No wasm-bindgen, no wasm-pack and no npm is used.
+The build uses no wasm-bindgen, no wasm-pack and no npm.
 
 ## Module ABI
 
