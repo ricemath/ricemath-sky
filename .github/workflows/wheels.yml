@@ -37,6 +37,13 @@ jobs:
           cargo build --release --locked -p ricemath-sky-capi
           mkdir -p python/pyrmathsky/_lib
           cp "target/release/${{ matrix.lib }}" python/pyrmathsky/_lib/
+      # The fixture results come before the container step. The maturin container runs as root and would
+      # leave target/release owned by root, so no cargo command may run after PyO3/maturin-action.
+      - name: Rust fixture results
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
+          cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > fixture_results.tsv
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           command: build
@@ -56,8 +63,6 @@ jobs:
       - name: Install the wheel and replay
         shell: bash
         run: |
-          rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
-          cargo run --release --locked --quiet -p ricemath-sky-wasm --example fixture_results > fixture_results.tsv
           python -m venv wheel-venv
           if [ "$RUNNER_OS" = Windows ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
           "$py" -m pip install pytest
