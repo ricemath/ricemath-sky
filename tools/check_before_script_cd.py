@@ -84,7 +84,8 @@ def check_text(text: str) -> list[str]:
 
 def self_test() -> None:
     """Assert the rule on a bare cd, a cd in a subshell and a cd inside quotes."""
-    bad = "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n            cd .. &&\n            make\n"
+    head = "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n"
+    bad = head + "            cd .. &&\n            make\n"
     good = (
         "jobs:\n  b:\n    steps:\n      - with:\n          before-script-linux: >-\n"
         "            (\n            cd .. &&\n            make\n            )\n"
@@ -97,6 +98,7 @@ def self_test() -> None:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test or check the given workflow files and return the exit status."""
     if argv[:1] == ["--self-test"]:
         self_test()
         return 0
