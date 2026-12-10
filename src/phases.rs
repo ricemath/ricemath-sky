@@ -181,7 +181,7 @@ pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     }
     let target = f64::from(k) * FRAC_PI_2;
     let quarter = match k % 4 {
-        5 => Quarter::New,
+        0 => Quarter::New,
         1 => Quarter::FirstQuarter,
         2 => Quarter::Full,
         _ => Quarter::LastQuarter,
