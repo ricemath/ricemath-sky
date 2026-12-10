@@ -79,6 +79,8 @@ JS
 step "npm.yml: tag-only publish in environment npm, manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+python3 -I tools/check_before_script_cd.py --self-test
+python3 -I tools/check_before_script_cd.py
 
 step "wheels.yml: py-v* tag trigger and the PyPI publish job"
 node --input-type=module <<'JS'

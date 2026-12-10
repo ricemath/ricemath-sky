@@ -17,7 +17,6 @@ import sys
 from pathlib import Path
 
 KEY = re.compile(r"^(\s*)before-script-linux:\s*(.*)$")
-CD_WORD = re.compile(r"(?:^|[\s&|;(])cd(?=\s|$)")
 
 
 def block_lines(lines: list[str], key_index: int) -> list[str]:
