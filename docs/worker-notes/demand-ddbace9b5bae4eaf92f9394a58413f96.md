@@ -1,1 +1,0 @@
-- Plan: add ':!docs/planning/' pathspec to gate.sh line 276 only; verify step passes and old prefix outside planning still fails.
