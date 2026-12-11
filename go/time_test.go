@@ -38,7 +38,7 @@ func TestCalendarDateReplayTime(t *testing.T) {
 	}
 }
 
-func calendarCall(c []string) (float64, uint32, error) {
+func calendarCall(c []string) (value float64, extra uint32, err error) {
 	switch c[0] {
 	case "day_of_week":
 		v, e := DayOfWeek(num(c[1]))
