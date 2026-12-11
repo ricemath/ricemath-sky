@@ -119,7 +119,7 @@ func moonLocal(jdUt1, deltaT, latitude, longitude, heightM float64) (tt, lst flo
 // MoonTopocentric returns the apparent topocentric right ascension [0, 2 pi) and declination of the Moon, radians, without refraction. jdUt1 is UT1 days, deltaT is
 // TT-UT1 seconds, latitude and longitude (east positive) are radians, heightM meters. InvalidInputError, in order: jd_ut1, delta_t, latitude, longitude, height_m, then
 // the converted jd_tt; errors of NewMoonPosition propagate.
-func MoonTopocentric(jdUt1 float64, deltaT float64, latitude float64, longitude float64, heightM float64) (Equatorial, error) {
+func MoonTopocentric(jdUt1, deltaT, latitude, longitude, heightM float64) (Equatorial, error) {
 	tt, lst, err := moonLocal(jdUt1, deltaT, latitude, longitude, heightM)
 	if err != nil {
 		return Equatorial{}, err
@@ -133,7 +133,7 @@ func MoonTopocentric(jdUt1 float64, deltaT float64, latitude float64, longitude 
 
 // MoonHorizontal returns the topocentric azimuth (north through east, [0, 2 pi)) and altitude of the Moon in radians, without refraction. Inputs, units and errors follow
 // MoonTopocentric.
-func MoonHorizontal(jdUt1 float64, deltaT float64, latitude float64, longitude float64, heightM float64) (Horizontal, error) {
+func MoonHorizontal(jdUt1, deltaT, latitude, longitude, heightM float64) (Horizontal, error) {
 	q, err := MoonTopocentric(jdUt1, deltaT, latitude, longitude, heightM)
 	if err != nil {
 		return Horizontal{}, err

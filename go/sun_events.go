@@ -37,7 +37,7 @@ func sunBody(jdTt, standardAltitude float64) (BodyState, error) {
 // Missing crossings are nil. InvalidInputError checks jd_ut1_start, delta_t,
 // latitude and longitude in order. Solar model and search errors propagate,
 // including sampled dates outside the model range and NoValueError for invalid states.
-func SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (DayEvents, error) {
+func SunRiseSet(jdUt1Start, deltaT, latitude, longitude float64) (DayEvents, error) {
 	return RiseTransitSet(jdUt1Start, deltaT, latitude, longitude, func(jdTt float64) (BodyState, error) {
 		return sunBody(jdTt, SunRiseSetAltitude)
 	})
@@ -50,7 +50,7 @@ func SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude 
 // latitude and longitude in order; an invalid kind is rejected before searching.
 // Solar model and search errors propagate, including out-of-range sampled dates
 // and NoValueError for invalid states.
-func NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, kind Twilight) (DayEvents, error) {
+func NewTwilight(jdUt1Start, deltaT, latitude, longitude float64, kind Twilight) (DayEvents, error) {
 	if kind < TwilightCivil || kind > TwilightAstronomical {
 		return DayEvents{}, firstError(
 			checkJd("jd_ut1_start", jdUt1Start),
@@ -84,7 +84,7 @@ func solarResidual(jdTt, target float64) (float64, error) {
 // residual in (-pi,pi] with up to 370 daily samples and bisects to 2^-30 day.
 // InvalidInputError checks jd_tt in the model range, then finite longitude;
 // sample errors propagate. NoConvergenceError means no crossing was bracketed.
-func NextSolarLongitude(jdTt float64, longitude float64) (float64, error) {
+func NextSolarLongitude(jdTt, longitude float64) (float64, error) {
 	if err := firstError(checkJd("jd_tt", jdTt), checkFinite("longitude", longitude)); err != nil {
 		return 0, err
 	}
