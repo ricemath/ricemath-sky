@@ -259,7 +259,7 @@ def run_ruff(root: pathlib.Path, paths: list[str]) -> subprocess.CompletedProces
     if ruff is None or not paths:
         return None
     # Validation must also work when the inherited cache path is not writable.
-    return subprocess.run(
+    return subprocess.run(  # noqa: S603 - fixed argv, ruff path from shutil.which
         [
             ruff,
             "check",

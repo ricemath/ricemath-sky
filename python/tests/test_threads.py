@@ -7,10 +7,9 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from time import monotonic
 
+import pyrmathsky as sky
 import pytest
 from test_replay import FUNCTIONS, ReplayRow, from_bits, load_rows
-
-import pyrmathsky as sky
 
 _MAX_SECONDS = 20.0
 
