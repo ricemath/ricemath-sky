@@ -11,11 +11,16 @@ fn lunar_eclipse_search_is_strictly_after_the_start() {
     // Given the first lunar eclipse after J2000.0, when the search starts at its exact time,
     // then the answer is a later eclipse.
     let mut start = J2000;
-    for _ in 0..4 {
+    for _ in 0..40 {
         let e = next_lunar_eclipse(start).unwrap();
         assert!(e.jd_tt > start);
+        assert!(e.penumbral_magnitude > 0.0);
         let again = next_lunar_eclipse(e.jd_tt).unwrap();
         assert!(again.jd_tt > e.jd_tt);
+        assert!(again.penumbral_magnitude > 0.0);
+        // Also start just before the eclipse: the same eclipse must be found again.
+        let before = next_lunar_eclipse(e.jd_tt - 1.0e-6).unwrap();
+        assert!((before.jd_tt - e.jd_tt).abs() < 1.0e-5);
         start = e.jd_tt;
     }
 }
