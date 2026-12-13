@@ -44,7 +44,7 @@ def root_functions(lib_text):
     """Names of the public functions that src/lib.rs re-exports at the crate root."""
     names = []
     for block in re.findall(r"^pub use ([^;]*);", lib_text, re.M):
-        for word in re.findall(r"(?<![A-Za-z_0-9:])[a-z][a-z_0-9]*(?![A-Za-z_0-9:])", block):
+        for word in re.findall(r"(?<![A-Za-z_0-9])[a-z][a-z_0-9]*(?![A-Za-z_0-9:])", block):
             names.append(word)
     return names
 
