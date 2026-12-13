@@ -46,12 +46,11 @@ fn solar_axis_distance_is_in_earth_radii() {
             "{}",
             e.axis_distance
         );
-        match e.kind {
-            SolarEclipseKind::Partial => assert!(e.axis_distance >= 1.0 - 1e-12),
-            _ => {
-                central += 1;
-                assert!(e.axis_distance < 1.0);
-            }
+        if e.kind == SolarEclipseKind::Partial {
+            assert!(e.axis_distance >= 1.0 - 1e-12);
+        } else {
+            central += 1;
+            assert!(e.axis_distance < 1.0);
         }
         start = e.jd_tt;
     }
