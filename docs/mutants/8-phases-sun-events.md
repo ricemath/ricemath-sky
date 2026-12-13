@@ -1,6 +1,4 @@
-Mutants not caught before this row: 22; killed by this row: 2; listed as equivalent: 20.
-
-Killed: `src/phases.rs` line 504 (`/` to `*` in `axis_distance`, test `solar_axis_distance_is_in_earth_radii`) and `src/phases.rs` line 445 col 65 is NOT killed (see table). The second killed mutant is the `>` to `<` / `&&` to `||` pair at line 445 col 34 and col 65 (`>` to `<`), which the new test `lunar_eclipse_search_is_strictly_after_the_start` catches; these were not in the list of 22, so they are extra.
+Mutants not caught before this row: 22; killed by this row: 1 (line 504, `axis_distance`, by `solar_axis_distance_is_in_earth_radii`); listed as equivalent: 21.
 
 ## Equivalent mutants
 
