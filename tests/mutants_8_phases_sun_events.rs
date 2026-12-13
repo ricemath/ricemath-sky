@@ -1,8 +1,6 @@
 //! Tests that pin boundary behaviour of the phase and eclipse searches.
 
-use ricemath_sky::phases::{
-    SolarEclipseKind, next_lunar_eclipse, next_solar_eclipse,
-};
+use ricemath_sky::phases::{SolarEclipseKind, next_lunar_eclipse, next_solar_eclipse};
 
 const J2000: f64 = 2_451_545.0;
 
@@ -43,7 +41,11 @@ fn solar_axis_distance_is_in_earth_radii() {
     let mut central = 0;
     for _ in 0..12 {
         let e = next_solar_eclipse(start).unwrap();
-        assert!(e.axis_distance >= 0.0 && e.axis_distance < 2.0, "{}", e.axis_distance);
+        assert!(
+            e.axis_distance >= 0.0 && e.axis_distance < 2.0,
+            "{}",
+            e.axis_distance
+        );
         match e.kind {
             SolarEclipseKind::Partial => assert!(e.axis_distance >= 1.0 - 1e-12),
             _ => {
