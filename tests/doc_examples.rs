@@ -1,5 +1,23 @@
 //! Runnable README and guide examples, with coverage of their documented contracts.
 
+use std::cell::RefCell;
+
+thread_local! {
+    /// Text that the README examples print. The test `readme_examples_print_their_shown_result` reads it.
+    static SHOWN: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+/// Capture the printed lines of an example, so a test can compare them with the README.
+macro_rules! println {
+    ($($arg:tt)*) => {
+        SHOWN.with(|shown| {
+            let mut shown = shown.borrow_mut();
+            shown.push_str(&format!($($arg)*));
+            shown.push('\n');
+        })
+    };
+}
+
 /// Given root exports, when the README is read, then every function has an index row.
 #[test]
 fn readme_covers_root_functions_and_sections() {
@@ -7,12 +25,14 @@ fn readme_covers_root_functions_and_sections() {
     let mut remaining = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and inputs",
-        "## Accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         remaining = remaining.split_once(heading).unwrap().1;
     }
@@ -41,6 +61,271 @@ fn readme_sunrise_block_1() {
     assert!(start <= sunrise && sunrise < noon);
     assert!(noon < sunset && sunset <= start + 1.0);
     // Each event is a UT1 Julian day; an absent event is None.
+}
+
+/// Given an invalid month, when the call runs, then the error text shows what to correct.
+#[test]
+fn readme_sunrise_block_2() {
+    use ricemath_sky::julian_day;
+    match julian_day(2024, 13, 1.0) {
+        Ok(jd) => println!("{jd}"),
+        Err(error) => println!("{error}"),
+    }
+}
+
+/// Given a date, when `julian_day` runs, then it prints the Julian day.
+#[test]
+fn readme_sunrise_block_3() {
+    use ricemath_sky::julian_day;
+    println!("{:?}", julian_day(2024, 3, 20.0));
+}
+
+/// Given a Julian day, when `calendar_date` runs, then it prints the date.
+#[test]
+fn readme_sunrise_block_4() {
+    use ricemath_sky::calendar_date;
+    println!("{:?}", calendar_date(2_460_389.5));
+}
+
+/// Given a year, when `delta_t` runs, then it prints delta T in seconds.
+#[test]
+fn readme_sunrise_block_5() {
+    use ricemath_sky::delta_t;
+    println!("{:?}", delta_t(2024.2));
+}
+
+/// Given a UT1 day, when `tt_from_ut1` runs, then it prints the TT day.
+#[test]
+fn readme_sunrise_block_6() {
+    use ricemath_sky::tt_from_ut1;
+    println!("{:?}", tt_from_ut1(2_460_389.5, 69.2));
+}
+
+/// Given a TT day, when `ut1_from_tt` runs, then it prints the UT1 day.
+#[test]
+fn readme_sunrise_block_7() {
+    use ricemath_sky::ut1_from_tt;
+    println!("{:?}", ut1_from_tt(2_460_389.5, 69.2));
+}
+
+/// Given a TT day, when `mean_obliquity` runs, then it prints the tilt in radians.
+#[test]
+fn readme_sunrise_block_8() {
+    use ricemath_sky::mean_obliquity;
+    println!("{:?}", mean_obliquity(2_460_389.5));
+}
+
+/// Given a TT day, when `nutation` runs, then it prints both corrections.
+#[test]
+fn readme_sunrise_block_9() {
+    use ricemath_sky::nutation;
+    println!("{:?}", nutation(2_460_389.5));
+}
+
+/// Given an ecliptic point, when `ecliptic_to_equatorial` runs, then it prints RA and declination.
+#[test]
+fn readme_sunrise_block_10() {
+    use ricemath_sky::ecliptic_to_equatorial;
+    println!("{:?}", ecliptic_to_equatorial(1.0, 0.1, 0.4091));
+}
+
+/// Given a body and a place, when `equatorial_to_horizontal` runs, then it prints azimuth and altitude.
+#[test]
+fn readme_sunrise_block_11() {
+    use ricemath_sky::equatorial_to_horizontal;
+    println!("{:?}", equatorial_to_horizontal(0.5, 0.2, 0.9));
+}
+
+/// Given a UT1 day, when `greenwich_mean_sidereal_time` runs, then it prints the angle.
+#[test]
+fn readme_sunrise_block_12() {
+    use ricemath_sky::greenwich_mean_sidereal_time;
+    println!("{:?}", greenwich_mean_sidereal_time(2_460_389.5));
+}
+
+/// Given UT1 and TT days, when `greenwich_apparent_sidereal_time` runs, then it prints the angle.
+#[test]
+fn readme_sunrise_block_13() {
+    use ricemath_sky::greenwich_apparent_sidereal_time;
+    println!("{:?}", greenwich_apparent_sidereal_time(2_460_389.5, 2_460_389.500_8));
+}
+
+/// Given two points, when `angular_separation` runs, then it prints the angle between them.
+#[test]
+fn readme_sunrise_block_14() {
+    use ricemath_sky::angular_separation;
+    println!("{:?}", angular_separation(0.0, 0.0, 0.5, 0.5));
+}
+
+/// Given a TT day, when `sun_position` runs, then it prints the Sun position.
+#[test]
+fn readme_sunrise_block_15() {
+    use ricemath_sky::sun_position;
+    println!("{:?}", sun_position(2_460_389.5));
+}
+
+/// Given a TT day, when `moon_position` runs, then it prints the Moon position.
+#[test]
+fn readme_sunrise_block_16() {
+    use ricemath_sky::moon_position;
+    println!("{:?}", moon_position(2_460_389.5));
+}
+
+/// Given a latitude and a height, when `geocentric_observer` runs, then it prints both components.
+#[test]
+fn readme_sunrise_block_17() {
+    use ricemath_sky::geocentric_observer;
+    println!("{:?}", geocentric_observer(0.9, 100.0));
+}
+
+/// Given a near body and an observer, when `topocentric_equatorial` runs, then it prints RA and declination.
+#[test]
+fn readme_sunrise_block_18() {
+    use ricemath_sky::topocentric_equatorial;
+    println!("{:?}", topocentric_equatorial(1.0, 0.1, 384_400.0, 0.9, 100.0, 2.0));
+}
+
+/// Given an apparent altitude, when `refraction_from_apparent` runs, then it prints the correction.
+#[test]
+fn readme_sunrise_block_19() {
+    use ricemath_sky::refraction_from_apparent;
+    println!("{:?}", refraction_from_apparent(0.1, 1010.0, 10.0));
+}
+
+/// Given a true altitude, when `refraction_from_true` runs, then it prints the correction.
+#[test]
+fn readme_sunrise_block_20() {
+    use ricemath_sky::refraction_from_true;
+    println!("{:?}", refraction_from_true(0.1, 1010.0, 10.0));
+}
+
+/// Given a fixed star, when `rise_transit_set` runs, then it prints the events of the day.
+#[test]
+fn readme_sunrise_block_21() {
+    use ricemath_sky::{BodyState, rise_transit_set};
+    let star = |_jd_tt: f64| {
+        Ok(BodyState { right_ascension: 1.0, declination: 0.2, standard_altitude: 0.0 })
+    };
+    println!("{:?}", rise_transit_set(2_460_389.5, 69.2, 0.9, 0.0, star));
+}
+
+/// Given Greenwich, when `sun_rise_set` runs, then it prints sunrise, noon and sunset.
+#[test]
+fn readme_sunrise_block_22() {
+    use ricemath_sky::sun_rise_set;
+    println!("{:?}", sun_rise_set(2_460_389.5, 69.2, 0.9, 0.0));
+}
+
+/// Given Greenwich, when `twilight` runs, then it prints dawn, noon and dusk.
+#[test]
+fn readme_sunrise_block_23() {
+    use ricemath_sky::{Twilight, twilight};
+    println!("{:?}", twilight(2_460_389.5, 69.2, 0.9, 0.0, Twilight::Civil));
+}
+
+/// Given Greenwich, when `moon_rise_set` runs, then it prints moonrise, transit and moonset.
+#[test]
+fn readme_sunrise_block_24() {
+    use ricemath_sky::moon_rise_set;
+    println!("{:?}", moon_rise_set(2_460_389.5, 69.2, 0.9, 0.0));
+}
+
+/// Given an elongation and two distances, when `phase_angle` runs, then it prints the angle.
+#[test]
+fn readme_sunrise_block_25() {
+    use ricemath_sky::phase_angle;
+    println!("{:?}", phase_angle(2.0, 149_597_870.7, 384_400.0));
+}
+
+/// Given a phase angle, when `illuminated_fraction` runs, then it prints the lit fraction.
+#[test]
+fn readme_sunrise_block_26() {
+    use ricemath_sky::illuminated_fraction;
+    println!("{:?}", illuminated_fraction(1.0));
+}
+
+/// Given Sun and Moon positions, when `bright_limb_angle` runs, then it prints the angle.
+#[test]
+fn readme_sunrise_block_27() {
+    use ricemath_sky::bright_limb_angle;
+    println!("{:?}", bright_limb_angle(1.0, 0.1, 1.5, 0.2));
+}
+
+/// Given a TT day, when `moon_illumination` runs, then it prints the three values.
+#[test]
+fn readme_sunrise_block_28() {
+    use ricemath_sky::moon_illumination;
+    println!("{:?}", moon_illumination(2_460_389.5));
+}
+
+/// Given a TT day, when `next_moon_quarter` runs, then it prints the next quarter.
+#[test]
+fn readme_sunrise_block_29() {
+    use ricemath_sky::next_moon_quarter;
+    println!("{:?}", next_moon_quarter(2_460_389.5));
+}
+
+/// Given README examples, when each one runs, then its printed text equals the block after it.
+#[test]
+fn readme_examples_print_their_shown_result() {
+    let readme = include_str!("../README.md");
+    let runs: [fn(); 28] = [
+        readme_sunrise_block_2, readme_sunrise_block_3, readme_sunrise_block_4,
+        readme_sunrise_block_5, readme_sunrise_block_6, readme_sunrise_block_7,
+        readme_sunrise_block_8, readme_sunrise_block_9, readme_sunrise_block_10,
+        readme_sunrise_block_11, readme_sunrise_block_12, readme_sunrise_block_13,
+        readme_sunrise_block_14, readme_sunrise_block_15, readme_sunrise_block_16,
+        readme_sunrise_block_17, readme_sunrise_block_18, readme_sunrise_block_19,
+        readme_sunrise_block_20, readme_sunrise_block_21, readme_sunrise_block_22,
+        readme_sunrise_block_23, readme_sunrise_block_24, readme_sunrise_block_25,
+        readme_sunrise_block_26, readme_sunrise_block_27, readme_sunrise_block_28,
+        readme_sunrise_block_29,
+    ];
+    let mut blocks = readme.split("```rust\n").skip(1);
+    blocks.next();
+    let mut report = String::new();
+    for (index, run) in runs.iter().enumerate() {
+        let after = blocks.next().unwrap().split_once("```\n").unwrap().1;
+        let shown = after.strip_prefix("\n```text\n").unwrap().split_once("```").unwrap().0;
+        SHOWN.with(|text| text.borrow_mut().clear());
+        run();
+        let printed = SHOWN.with(|text| text.borrow().clone());
+        if printed != shown {
+            report.push_str(&format!("block {}:\n{printed}\n", index + 2));
+        }
+    }
+    assert!(report.is_empty(), "README output differs from the run:\n{report}");
+}
+
+/// Given the public functions, when README is read, then each has a section with all its parts.
+#[test]
+fn readme_has_a_full_section_for_each_function() {
+    let readme = include_str!("../README.md");
+    let root = include_str!("../src/lib.rs");
+    for export in root.split("pub use ").skip(1) {
+        let names = export.split(';').next().unwrap().split_once("::").unwrap().1;
+        for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
+            if !name.chars().next().is_some_and(char::is_lowercase) {
+                continue;
+            }
+            let heading = format!("\n### `{name}`\n");
+            let section = readme.split_once(&heading).expect(name).1;
+            let section = section.split("\n### ").next().unwrap();
+            let section = section.split("\n## ").next().unwrap();
+            for part in [
+                "- **In plain words:**",
+                "- **Call:**",
+                "- **Inputs:**",
+                "- **Result:**",
+                "- **Errors:**",
+                "- **Example:**",
+                "- **Method:**",
+            ] {
+                assert!(section.contains(part), "{name}: {part}");
+            }
+            assert!(readme.contains(&format!("](#{name})")), "{name}: index link");
+        }
+    }
 }
 
 /// Given guide blocks, when compared with runnable tests, then their bodies match exactly.
@@ -108,6 +393,9 @@ fn documentation_links_resolve() {
         let page = std::fs::read_to_string(&path).unwrap();
         for link in page.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
+            if target.starts_with("https://") {
+                continue;
+            }
             let file = target.split('#').next().unwrap();
             let resolved = if file.is_empty() {
                 path.clone()
