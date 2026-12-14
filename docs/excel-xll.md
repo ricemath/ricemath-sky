@@ -1,5 +1,9 @@
 # Excel XLL
 
+The main Excel page, with a plain-language section for every function, is
+[docs/excel.md](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md).
+This page keeps the install steps and the technical text of the XLL.
+
 ## Status
 
 The native add-in in `excel-xll/` supports **64-bit Excel for Windows only**.
