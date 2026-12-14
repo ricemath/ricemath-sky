@@ -55,7 +55,7 @@ func TestConstantsMatchTheRust(t *testing.T) {
 	if len(matches) != 10 || len(values) != 10 {
 		t.Fatal("expected ten constants")
 	}
-	number := regexp.MustCompile(`[0-9]+(?:\.[0-9]+)?`)
+	number := regexp.MustCompile(`\d+(?:\.\d+)?`)
 	for _, match := range matches {
 		name := string(match[1])
 		expr := strings.ReplaceAll(string(match[2]), "_", "")
