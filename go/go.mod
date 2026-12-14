@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-sky-rust/go
+module ricemath.com/sky
 
 go 1.24

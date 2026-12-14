@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 type (

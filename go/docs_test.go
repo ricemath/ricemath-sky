@@ -12,7 +12,7 @@ import (
 
 // Given marked examples, when read alongside the document, then code and output agree.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := string(must(os.ReadFile("../docs/go.md")))
+	document := string(repoFile(t, "docs/go.md"))
 	source := string(must(os.ReadFile("example_test.go")))
 	pattern := regexp.MustCompile(`(?s)// docs:start\n(.*?)\s*// docs:end\n\s*// Output:\n((?:[\t ]*//[^\n]*\n)+)`)
 	matches := pattern.FindAllStringSubmatch(source, -1)
@@ -53,7 +53,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // Given the Rust-to-Go coverage map, when reading the document, then every function is named.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := string(must(os.ReadFile("../docs/go.md")))
+	document := string(repoFile(t, "docs/go.md"))
 	file := must(parser.ParseFile(token.NewFileSet(), "sun_events_test.go", nil, 0))
 	count := 0
 	for _, decl := range file.Decls {

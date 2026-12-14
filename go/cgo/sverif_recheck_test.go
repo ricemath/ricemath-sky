@@ -1,18 +1,17 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package skycgo
 
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	sky "github.com/ricemath/ricemath-sky-rust/go"
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	sky "ricemath.com/sky"
+	"ricemath.com/sky/internal/fixture"
 )
 
 // SVERIF F2 (D5.5, D5.13-D5.17): fresh route-O replay through the cgo surface (27 declared operations).
@@ -27,7 +26,7 @@ func TestSverifFreshOracleFieldsCgo(t *testing.T) {
 		require(t, ok, "function name is not a string at", i)
 		table[name] = agreementFunctions[i+1]
 	}
-	data := must(os.ReadFile("../../tests/sverif/generated/fresh_points.tsv"))
+	data := repoFile(t, "tests/sverif/generated/fresh_points.tsv")
 	covered, absent := map[string]bool{}, map[string]bool{}
 	rows := 0
 	for _, line := range strings.Split(string(data), "\n") {

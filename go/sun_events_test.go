@@ -1,20 +1,19 @@
 package sky
 
 import (
+	"io/fs"
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 // Given values.tsv, when solar day events are replayed, then values, absences and named errors match.
 func TestSunRiseSetNewTwilightReplay(t *testing.T) {
-	table := must(fixture.Read("../tests/fixtures/values.tsv"))
+	table := must(fixture.Read("testdata/fixtures/values.tsv"))
 	for _, tc := range []struct {
 		name                 string
 		rows, errors, absent int
@@ -51,7 +50,7 @@ func TestSunRiseSetNewTwilightReplay(t *testing.T) {
 
 // Given seasons.tsv, when both solar longitude searches replay, then all 215 oracle and error rows pass.
 func TestEquinoxSolsticeNextSolarLongitudeReplaySeasons(t *testing.T) {
-	table := must(fixture.Read("../tests/data/seasons.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/seasons.tsv")))
 	rows, errorRows := 0, 0
 	for _, name := range []string{"equinox_solstice", "next_solar_longitude"} {
 		r, f := replay(table, name, func(_ string, a []float64) (*float64, error) {
@@ -222,7 +221,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)(?:\(|<)`)
 	for _, module := range []string{"frames", "illumination", "moon", "moon_events", "parallax", "phases", "refraction", "riseset", "sun", "sun_events", "time"} {
-		source := string(must(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
+		source := string(must(fs.ReadFile(repoDir(t, "src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			names[match[1]] = true

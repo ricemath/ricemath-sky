@@ -23,12 +23,12 @@ func TestReadmeExamples(t *testing.T) {
 	for i, match := range matches {
 		code, want := match[1], match[2]
 		if !strings.HasPrefix(code, "package main") {
-			code = "package main\n\nimport (\n\t\"fmt\"\n\n\tsky \"github.com/ricemath/ricemath-sky-rust/go\"\n)\n\nfunc main() {\n" +
+			code = "package main\n\nimport (\n\t\"fmt\"\n\n\tsky \"ricemath.com/sky\"\n)\n\nfunc main() {\n" +
 				indent(code) + "}\n"
 		}
 		dir := t.TempDir()
-		gomod := "module example\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-sky-rust/go v0.0.0\n\n" +
-			"replace github.com/ricemath/ricemath-sky-rust/go => " + here + "\n"
+		gomod := "module example\n\ngo 1.24\n\nrequire ricemath.com/sky v0.0.0\n\n" +
+			"replace ricemath.com/sky => " + here + "\n"
 		root, err := os.OpenRoot(dir)
 		if err != nil {
 			t.Fatal(err)
