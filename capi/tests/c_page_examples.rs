@@ -154,21 +154,41 @@ fn page_examples_print_the_text_on_the_page() {
 #[test]
 fn page_has_a_section_for_each_function() {
     let names = [
-        "julian_day", "calendar_date", "delta_t", "tt_from_ut1", "ut1_from_tt",
-        "mean_obliquity", "nutation", "ecliptic_to_equatorial", "equatorial_to_horizontal",
-        "greenwich_mean_sidereal_time", "greenwich_apparent_sidereal_time",
-        "angular_separation", "sun_position", "moon_position", "geocentric_observer",
-        "topocentric_equatorial", "refraction_from_apparent", "refraction_from_true",
-        "rise_transit_set", "sun_rise_set", "twilight", "moon_rise_set", "phase_angle",
-        "illuminated_fraction", "bright_limb_angle", "moon_illumination", "next_moon_quarter",
+        "julian_day",
+        "calendar_date",
+        "delta_t",
+        "tt_from_ut1",
+        "ut1_from_tt",
+        "mean_obliquity",
+        "nutation",
+        "ecliptic_to_equatorial",
+        "equatorial_to_horizontal",
+        "greenwich_mean_sidereal_time",
+        "greenwich_apparent_sidereal_time",
+        "angular_separation",
+        "sun_position",
+        "moon_position",
+        "geocentric_observer",
+        "topocentric_equatorial",
+        "refraction_from_apparent",
+        "refraction_from_true",
+        "rise_transit_set",
+        "sun_rise_set",
+        "twilight",
+        "moon_rise_set",
+        "phase_angle",
+        "illuminated_fraction",
+        "bright_limb_angle",
+        "moon_illumination",
+        "next_moon_quarter",
     ];
     let page = page();
     for name in names {
         let start = page.find(&format!("\n### `{name}`\n"));
         assert!(start.is_some(), "{name}: no section");
         let section = start.and_then(|s| page.get(s + 1..)).unwrap_or_default();
-        let section = section.split("\n### ").nth(0).unwrap_or_default();
-        let section = section.split("\n## ").nth(0).unwrap_or_default();
+        let section = section.split("\n### ").next().unwrap_or_default();
+        let section = section.split("\n## ").next().unwrap_or_default();
         for part in [
             "- **In plain words:**",
             "- **Call:**",
