@@ -29,6 +29,8 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
             shared: ricemath_sky_capi.dll
+    env:
+      PYTHON: ${{ matrix.os == 'windows-latest' && 'python' || 'python3' }}
     defaults:
       run:
         shell: bash
@@ -46,7 +48,7 @@ jobs:
           TARGET: ${{ matrix.target }}
           SHARED: ${{ matrix.shared }}
         run: |
-          python3 - <<'PY'
+          "$PYTHON" - <<'PY'
           import os
           import pathlib
           import shutil
@@ -92,7 +94,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
-          python3 - <<'PY'
+          "$PYTHON" - <<'PY'
           import gzip
           import os
           import pathlib
