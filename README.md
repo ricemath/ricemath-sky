@@ -476,7 +476,10 @@ This table is the index. Each name links to its section.
 
   ```rust
   use ricemath_sky::greenwich_apparent_sidereal_time;
-  println!("{:?}", greenwich_apparent_sidereal_time(2_460_389.5, 2_460_389.500_8));
+  println!(
+      "{:?}",
+      greenwich_apparent_sidereal_time(2_460_389.5, 2_460_389.500_8)
+  );
   ```
 
   ```text
