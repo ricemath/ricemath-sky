@@ -52,6 +52,48 @@ cargo rustc --release -p ricemath-sky-capi --lib --crate-type staticlib --no-def
 
 This library holds a panic handler. Firmware must link only one Rust static library. The archive is in `target/thumbv7em-none-eabihf/release/`.
 
+## Prebuilt archives
+
+Download the C archives from [GitHub Releases](https://github.com/ricemath/ricemath-sky/releases).
+The workflow builds archives for these targets:
+
+| Target | System | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux x86_64 (Ubuntu 24.04) | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux ARM64 (Ubuntu 24.04) | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows x86_64 | `.zip` |
+
+The name is `ricemath-sky-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-sky-capi-<version>-<target>.zip`.
+Each archive has a directory with the same name, without the archive suffix.
+It contains `include/ricemath_sky.h`, the libraries in `lib/`, and the licence files.
+Windows includes the DLL, its import library, and the static library.
+Linux and macOS include shared and static libraries.
+The Linux libraries need a system compatible with Ubuntu 24.04.
+
+Download `SHA256SUMS.txt` from the same release.
+Put it in the directory with the archives.
+To check all five archives, run:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+If you download only one archive, select its line from `SHA256SUMS.txt` before you run the check.
+Each checked archive must show `OK`.
+Do not use an archive if its check fails.
+Extract the archive after the check.
+Use the header and libraries from the same archive.
+
+A `v<version>` or `c-v<version>` tag uploads the archives to its GitHub Release.
+The tag must match the versions in `Cargo.toml` and `capi/Cargo.toml`.
+A manual workflow run builds archives for inspection.
+It does not create or update a release.
+The workflow fixes the Rust version and uses `Cargo.lock`.
+Archive entries use fixed order, permissions, and timestamps.
+
 ## Quick start
 
 This program gets a result. It finds sunrise and sunset at Greenwich on 21 June 2024.
