@@ -66,6 +66,35 @@ if ( defined $cargo_version ) {
     is( $plain, $cargo_version, '$VERSION equals the Cargo.toml version' );
 }
 
+my $repository = File::Spec->catdir( $root, File::Spec->updir );
+my $workflow   = File::Spec->catfile( $repository, '.github', 'workflows', 'cpan.yml' );
+if ( -f $workflow ) {
+    pass('CPAN workflow exists in the repository checkout');
+    open my $wfh, '<', $workflow or croak "CPAN workflow: $!";
+    my $yaml = do { local $/ = undef; <$wfh> };
+    close $wfh or croak "CPAN workflow close: $!";
+    like(
+        $yaml,
+        qr/tags:\s*\[[^\]]*'v\*'[^\]]*'perl-v\*'[^\]]*\]/msx,
+        'workflow runs for version tags'
+    );
+    like( $yaml, qr/^\s*workflow_dispatch:\s*$/msx,  'workflow supports manual test runs' );
+    like( $yaml, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
+    like( $yaml, qr/fastapi[.]metacpan[.]org/msx,    'publish checks MetaCPAN for duplicates' );
+    like( $yaml, qr/if:.*github[.]event_name\s*==\s*'push'/msx,      'upload requires a tag push' );
+    like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'/msx, 'upload accepts v tags' );
+    like(
+        $yaml,
+        qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/msx,
+        'upload accepts perl-v tags'
+    );
+    like(
+        $yaml,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx,
+        'publish uploads with PAUSE credentials'
+    );
+}
+
 done_testing;
 
 1;

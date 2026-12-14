@@ -16,7 +16,19 @@ The library is a model, not a perfect copy of the sky. The Sun is correct to abo
 
 ## Install
 
-The module is not on CPAN. It is in this repository, so you build it from a checkout. You need:
+Install the C library before you install the Perl module. Download a prebuilt library from the
+[release page](https://github.com/ricemath/ricemath-sky/releases). Set `RICEMATH_SKY_LIB` to its
+absolute path, or install the library in a system library path.
+
+Install the Perl module from CPAN:
+
+```sh
+cpanm Math::RiceMath::Sky
+```
+
+See the [CPAN module page](https://metacpan.org/pod/Math::RiceMath::Sky) for release details.
+
+You can also build the module from a checkout. You need:
 
 - Perl 5.020 or later.
 - The Perl module `FFI::Platypus` 2.00 or later. It lets Perl call a shared library. Install it with your package manager or with `cpanm FFI::Platypus`.
