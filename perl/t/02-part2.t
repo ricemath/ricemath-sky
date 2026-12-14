@@ -215,7 +215,10 @@ for my $case (@cases) {
     local $ENV{RICEMATH_SKY_LIB} = File::Spec->catfile( $FindBin::Bin, 'absent-library' );
     my $error = dies { Math::RiceMath::Sky::FFI::library_path() };
     isa_ok( $error, ['Math::RiceMath::Sky::Error::LibraryNotFound'] );
-    like( "$error", qr/absent-library.*target.*release/msx, 'both library search places named' );
+    like(
+        "$error", qr/RICEMATH_SKY_LIB.*absent-library.*libricemath_sky_capi.*releases/msx,
+        'variable, path, file name and release URL named'
+    );
 }
 {
     local $ENV{RICEMATH_SKY_LIB} = undef;
