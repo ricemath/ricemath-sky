@@ -11,3 +11,5 @@ Pinned action comment formatting now matches the gate's SHA-and-version check. N
 The corrected workflow path now resolves; one assertion omitted the YAML colon after workflow_dispatch and failed.
 Fixed the assertion to match the actual key, and rerun focused checks now.
 - 2026-12-14T21:42:21Z launcher: no commit for 60 s; 277 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-fb76e1d1409a4ebdb55b1ca46f5448d4.md, perl/t/00-dist.t.
+The full gate reached Rust docs tests and rejected README's relative docs/perl.md link; changed it to an absolute GitHub link.
+I will rerun the README test and workflow assertions, then attempt the gate once more to record remaining environment blockers.
