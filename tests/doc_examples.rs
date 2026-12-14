@@ -1,6 +1,6 @@
 //! Runnable README and guide examples, with coverage of their documented contracts.
 
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     /// Text that the README examples print. The test `readme_examples_print_their_shown_result` reads it.
@@ -314,7 +314,7 @@ fn readme_examples_print_their_shown_result() {
         readme_sunrise_block_29,
     ];
     let mut blocks = example_blocks(readme).into_iter().skip(1);
-    let mut report = String::new();
+    let mut report: Vec<String> = Vec::new();
     for (index, run) in runs.iter().enumerate() {
         let after = blocks.next().unwrap().split_once("```\n").unwrap().1;
         let after = after.trim_start().strip_prefix("```text\n").unwrap();
@@ -324,12 +324,13 @@ fn readme_examples_print_their_shown_result() {
         run();
         let printed = SHOWN.with(|text| text.borrow().clone());
         if printed != shown {
-            report.push_str(&format!("block {}:\n{printed}\n", index + 2));
+            report.push(format!("block {}:\n{printed}", index + 2));
         }
     }
     assert!(
         report.is_empty(),
-        "README output differs from the run:\n{report}"
+        "README output differs from the run:\n{}",
+        report.join("\n")
     );
 }
 
