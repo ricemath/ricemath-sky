@@ -10,7 +10,7 @@ use std::process::Command;
 
 /// Return the text of the page.
 fn page() -> String {
-    std::fs::read_to_string(root().join("target/capi/draft.md")).unwrap_or_default()
+    std::fs::read_to_string(root().join("docs/c-api.md")).unwrap_or_default()
 }
 
 /// A pair of blocks from the page: a C source and its expected output.
@@ -24,18 +24,21 @@ struct Pair {
 fn blocks(page: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut current: Option<(String, String)> = None;
+    let mut indent = 0;
     for line in page.lines() {
+        let text = line.trim_start();
         match current.as_mut() {
             None => {
-                if let Some(lang) = line.strip_prefix("```") {
+                if let Some(lang) = text.strip_prefix("```") {
+                    indent = line.len() - text.len();
                     current = Some((lang.trim().to_string(), String::new()));
                 }
             }
             Some(block) => {
-                if line == "```" {
+                if text == "```" {
                     out.extend(current.take());
                 } else {
-                    block.1.push_str(line);
+                    block.1.push_str(line.get(indent..).unwrap_or(text));
                     block.1.push('\n');
                 }
             }
@@ -114,7 +117,6 @@ fn compile_and_run(dir: &Path, name: &str, source: &str) -> Result<String, Strin
 fn run_all() -> Result<usize, String> {
     let dir = root().join("target/capi/page-examples");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let print = true;
     let all = pairs(&page());
     let mut count = 0;
     for (index, pair) in all.iter().enumerate() {
@@ -127,16 +129,7 @@ fn run_all() -> Result<usize, String> {
             )
         };
         let actual = compile_and_run(&dir, &format!("example_{index}"), &source)?;
-        if print {
-            let mut file = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(dir.join("all.out"))
-                .map_err(|e| e.to_string())?;
-            std::io::Write::write_all(&mut file, format!("=== {index}\n{actual}").as_bytes())
-                .map_err(|e| e.to_string())?;
-        }
-        if !print && actual.trim_end() != pair.expected.trim_end() {
+        if actual.trim_end() != pair.expected.trim_end() {
             return Err(format!(
                 "example {index} differs.\nPage:\n{}\nActual:\n{actual}\nSource:\n{}",
                 pair.expected, pair.source

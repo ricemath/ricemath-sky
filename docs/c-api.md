@@ -200,7 +200,7 @@ Each example is a short C function. It needs the two lines `#include "ricemath_s
 
 - **Errors:** kind 1 (`invalid_input`) when `jd` is not a number, or it is outside the years -9999 to 9999. Correct `jd`.
 
-- **Example:** the Julian day 2460482.75 is 18:00 on 21 June 2024, and the day shows .25 of 21... as a fraction of the day count from midnight.
+- **Example:** the Julian day 2460482.75 is 6 hours after 0 h on 21 June 2024. The `day` field is 21.25, which is 21 days and a quarter of a day.
 
   ```c
   static void example(void) {
@@ -1306,13 +1306,6 @@ Newest first. These notes list what a user of the C library can see. The [full c
 
 If you find a fault or have a question, open an issue: [issues page](https://github.com/ricemath/ricemath-sky/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 These notes are for maintainers.
@@ -1322,3 +1315,10 @@ These notes are for maintainers.
 - The C99 header `capi/include/ricemath_sky.h` is generated from the boundary by `python3 -I tools/gen_capi.py`. The gate checks that it is current.
 - Function names are `rm_sky_<function>`. The generic event function also takes `ctx` after `body`. The three helpers `rm_sky_error_kind`, `rm_sky_error_kind_name` and `rm_sky_version` have no `out` or `detail` argument.
 - The gate compiles `capi/examples/example.c` with the static and the shared library and compares the run with the output above. The test `capi/tests/c_page_examples.rs` compiles and runs each `c` example of this page and compares it with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
