@@ -12,9 +12,11 @@ Example: you want to know when the Sun sets in Denver on a given day. You call `
 
 The library is a model, not a perfect copy of the sky. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds. That is good enough for planning, for display and for teaching.
 
-In Go, the library is the package `sky`. It is plain Go code. It uses only the Go standard library and has no other dependency.
+In Go, the library is the package `sky`. It is a port of the Rust crate in this repository. It is plain Go code. It uses only the Go standard library and has no other dependency.
 
 ## Install
+
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/sky.svg)](https://pkg.go.dev/ricemath.com/sky)
 
 - **Go version:** Go 1.24 or newer.
 - **Platforms:** any platform that Go supports. The package is pure Go. It is built for Linux (amd64, arm64 and s390x), macOS (arm64), Windows (amd64) and WebAssembly (`js/wasm`).
