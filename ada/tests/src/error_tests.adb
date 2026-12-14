@@ -169,6 +169,20 @@ package body Error_Tests is
       Bad := True;
       R := Run (Data, "test");
       Assert (R.Failures = 5, "wrong callbacks must fail every check");
+      Bad := False;
+      Data.Rows.Clear;
+      Add_Line (Data, "test" & Tab & "-" & Tab & "0.25" & Tab & "0.25" &
+                Tab & "-" & Tab & "0.5", 6);
+      Add_Line (Data, "test" & Tab & "-" & Tab & "nan" & Tab & "1" &
+                Tab & "tau" & Tab & "-", 7);
+      R := Run (Data, "test");
+      Assert (R.Failures = 1 and then R.Worst = 1.0, "bounds and NaN");
+      Data.Rows.Clear;
+      Add_Line (Data, "test" & Tab & "-" & Tab &
+                Long_Float'Image (2.0 * 3.141592653589793) & Tab & "0" &
+                Tab & "tau" & Tab & "-", 8);
+      R := Run (Data, "test");
+      Assert (R.Failures = 0, "one turn must wrap to zero");
    end Test_Replay;
 
    overriding
