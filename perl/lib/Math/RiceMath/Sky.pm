@@ -270,8 +270,7 @@ Then install the Perl module:
 
 The Perl distribution does not contain the C library.
 Library names are C<libricemath_sky_capi.so> on Linux,
-C<libricemath_sky_capi.dylib> on macOS, and C<ricemath_sky_capi.dll> or
-C<libricemath_sky_capi.dll> on Windows.
+C<libricemath_sky_capi.dylib> on macOS, and C<ricemath_sky_capi.dll> or C<libricemath_sky_capi.dll> on Windows.
 A missing library throws C<Math::RiceMath::Sky::Error::LibraryNotFound>.
 
 =head1 EXPORTS
@@ -304,10 +303,7 @@ Examples assume that you import the named function.
 
 Tells you how far apart two points on the sky are, as an angle. Call: C<angular_separation( $ra1, $dec1, $ra2, $dec2 )>.
 
-C<ra1> (number, rad): right ascensions of the two points, in radians. Any finite number.
-C<ra2> (number, rad): right ascensions of the two points, in radians. Any finite number.
-C<dec1> (number, rad): declinations of the two points, in radians. From -pi/2 to pi/2.
-C<dec2> (number, rad): declinations of the two points, in radians. From -pi/2 to pi/2.
+C<ra1> (number, rad): right ascensions of the two points, in radians. Any finite number. C<ra2> (number, rad): right ascensions of the two points, in radians. Any finite number. C<dec1> (number, rad): declinations of the two points, in radians. From -pi/2 to pi/2. C<dec2> (number, rad): declinations of the two points, in radians. From -pi/2 to pi/2.
 
 Returns a number: the angle between the two points, in radians, from 0 to pi.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -318,9 +314,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Changes a place on the sky from ecliptic coordinates to right ascension and declination. Call: C<ecliptic_to_equatorial( $longitude, $latitude, $obliquity )>.
 
-C<longitude> (number, rad): ecliptic longitude, in radians. Any finite number.
-C<latitude> (number, rad): ecliptic latitude, in radians. From -pi/2 to pi/2.
-C<obliquity> (number, rad): tilt of the axis, in radians. From -pi/2 to pi/2. Use C<mean_obliquity>.
+C<longitude> (number, rad): ecliptic longitude, in radians. Any finite number. C<latitude> (number, rad): ecliptic latitude, in radians. From -pi/2 to pi/2. C<obliquity> (number, rad): tilt of the axis, in radians. From -pi/2 to pi/2. Use C<mean_obliquity>.
 
 Returns a hash reference with C<right_ascension> (0 up to 2 pi) and C<declination>, in radians.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -332,9 +326,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Tells you where in your own sky a body is: its compass direction and its height above the horizon. Call: C<equatorial_to_horizontal( $hour_angle, $declination, $latitude )>.
 
-C<hour_angle> (number, rad): hour angle of the body, in radians. Any finite number.
-C<declination> (number, rad): declination of the body, in radians. From -pi/2 to pi/2.
-C<latitude> (number, rad): latitude of the observer, in radians. From -pi/2 to pi/2.
+C<hour_angle> (number, rad): hour angle of the body, in radians. Any finite number. C<declination> (number, rad): declination of the body, in radians. From -pi/2 to pi/2. C<latitude> (number, rad): latitude of the observer, in radians. From -pi/2 to pi/2.
 
 Returns a hash reference with C<azimuth> (0 up to 2 pi, from the north to the east) and C<altitude>, in radians.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -346,8 +338,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Tells you the star time at Greenwich with the wobble of the axis included. Call: C<greenwich_apparent_sidereal_time( $jd_ut1, $jd_tt )>.
 
-C<jd_ut1> (number, days): Julian day in UT1, in days. Within 365250 days of J2000.0.
-C<jd_tt> (number, days): the same instant in TT, in days. Within 365250 days of J2000.0.
+C<jd_ut1> (number, days): Julian day in UT1, in days. Within 365250 days of J2000.0. C<jd_tt> (number, days): the same instant in TT, in days. Within 365250 days of J2000.0.
 
 Returns a number: the apparent sidereal time at Greenwich, in radians, from 0 up to 2 pi.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -392,10 +383,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Tells you which way the lit edge of the Moon points in the sky. Call: C<bright_limb_angle( $sun_right_ascension, $sun_declination, $moon_right_ascension, $moon_declination )>.
 
-C<sun_right_ascension> (number, rad): right ascension of the Sun, in radians. none
-C<sun_declination> (number, rad): declination of the Sun, in radians. From -pi/2 to pi/2.
-C<moon_right_ascension> (number, rad): right ascension of the Moon, in radians. none
-C<moon_declination> (number, rad): declination of the Moon, in radians. From -pi/2 to pi/2.
+C<sun_right_ascension> (number, rad): right ascension of the Sun, in radians. Any finite number. C<sun_declination> (number, rad): declination of the Sun, in radians. From -pi/2 to pi/2. C<moon_right_ascension> (number, rad): right ascension of the Moon, in radians. Any finite number. C<moon_declination> (number, rad): declination of the Moon, in radians. From -pi/2 to pi/2.
 
 Returns a number: the angle of the lit edge, in radians. It is measured from the north point of the Moon to the east.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -417,9 +405,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Tells you the angle Sun-Moon-Earth, seen from the Moon. Call: C<phase_angle( $elongation, $sun_distance_km, $moon_distance_km )>.
 
-C<elongation> (number, rad): angle between the Sun and the Moon in the sky, in radians. From 0 to pi.
-C<sun_distance_km> (number, km): distance from the Earth to the Sun, in kilometres. Above 0.
-C<moon_distance_km> (number, km): distance from the Earth to the Moon, in kilometres. Above 0.
+C<elongation> (number, rad): angle between the Sun and the Moon in the sky, in radians. From 0 to pi. C<sun_distance_km> (number, km): distance from the Earth to the Sun, in kilometres. Above 0. C<moon_distance_km> (number, km): distance from the Earth to the Moon, in kilometres. Above 0.
 
 Returns a number: the phase angle, in radians, from 0 to pi.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -442,10 +428,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. Call: C<moon_rise_set( $jd_ut1_start, $delta_t, $latitude, $longitude )>.
 
-C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0.
-C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
-C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2.
-C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
+C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
 
 Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). A missing event has flag 0 and the time NaN.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
@@ -457,8 +440,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<N
 
 Tells you where an observer stands, as seen from the centre of the Earth. Call: C<geocentric_observer( $latitude, $height_m )>.
 
-C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2.
-C<height_m> (number, m): height above sea level, in metres. From -10000 to 100000.
+C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<height_m> (number, m): height above the reference ellipsoid, in metres. From -10000 to 100000.
 
 Returns a hash reference with C<rho_sin> and C<rho_cos>. They are lengths in units of the equatorial radius of the Earth.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -470,12 +452,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. Call: C<topocentric_equatorial( $right_ascension, $declination, $distance_km, $latitude, $height_m, $local_sidereal_time )>.
 
-C<right_ascension> (number, rad): right ascension seen from the centre of the Earth, in radians. none
-C<declination> (number, rad): declination seen from the centre of the Earth, in radians. From -pi/2 to pi/2.
-C<distance_km> (number, km): distance of the body, in kilometres. It must be above 0.
-C<latitude> (number, rad): geodetic latitude of the observer, in radians. From -pi/2 to pi/2.
-C<height_m> (number, m): height of the observer, in metres. From -10000 to 100000.
-C<local_sidereal_time> (number, rad): sidereal time at the observer, in radians. none
+C<right_ascension> (number, rad): right ascension seen from the centre of the Earth, in radians. Any finite number. C<declination> (number, rad): declination seen from the centre of the Earth, in radians. From -pi/2 to pi/2. C<distance_km> (number, km): distance of the body, in kilometres. It must be above 0. C<latitude> (number, rad): geodetic latitude of the observer, in radians. From -pi/2 to pi/2. C<height_m> (number, m): height of the observer, in metres. From -10000 to 100000. C<local_sidereal_time> (number, rad): sidereal time at the observer, in radians. Any finite number.
 
 Returns a hash reference with the new C<right_ascension> and C<declination>, in radians.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -497,7 +474,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 =head2 next_moon_quarter
 
-Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.. Call: C<next_moon_quarter( $jd_tt )>.
+Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens. Call: C<next_moon_quarter( $jd_tt )>.
 
 C<jd_tt> (number, days): Julian day in TT, in days. Within 365250 days of J2000.0. The search needs up to ten more days inside that range.
 
@@ -511,11 +488,9 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<N
 
 Tells you how much the air lifts a body that you see at a given height. Call: C<refraction_from_apparent( $altitude, $pressure_hpa, $temperature_c )>.
 
-C<altitude> (number, rad): the height that you see above the horizon, in radians. From -2 degrees to pi/2.
-C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more.
-C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
+C<altitude> (number, rad): the height that you see above the horizon, in radians. From -2 degrees to pi/2. C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more. C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
 
-Returns a number: the lift by the air, in radians.
+Returns a number: the lift by the air, in radians. Subtract it from apparent altitude to get true altitude.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", refraction_from_apparent( 0.1, 1010.0, 10.0 );
@@ -524,11 +499,9 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Tells you how much the air lifts a body at a given true height. Call: C<refraction_from_true( $altitude, $pressure_hpa, $temperature_c )>.
 
-C<altitude> (number, rad): the true height above the horizon, in radians. From -2 degrees to pi/2.
-C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more.
-C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
+C<altitude> (number, rad): the true height above the horizon, in radians. From -2 degrees to pi/2. C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more. C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
 
-Returns a number: the lift by the air, in radians.
+Returns a number: the lift by the air, in radians. Add it to true altitude to get apparent altitude.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", refraction_from_true( 0.1, 1010.0, 10.0 );
@@ -537,11 +510,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Finds when any body rises, crosses the meridian and sets in one day at one place. Call: C<rise_transit_set( $jd_ut1_start, $delta_t, $latitude, $longitude, $body )>.
 
-C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0.
-C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
-C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2.
-C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
-C<body> (code reference, none): Function that gets a TT Julian day and returns the list C<(right_ascension, declination, standard_altitude)> in radians. It must return three finite numbers, with a declination of at most pi/2 in size.
+C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size. C<body> (code reference): Function that gets a TT Julian day and returns the list C<(right_ascension, declination, standard_altitude)> in radians. It must return three finite numbers, with a declination of at most pi/2 in size.
 
 Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). An event that does not happen that day has flag 0 and the time NaN. This is not an error.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. A malformed body list fails the search. Callback exceptions are thrown again unchanged after C returns. C<NoValue> reports an invalid body state.
@@ -564,12 +533,9 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 =head2 sun_rise_set
 
-Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.. Call: C<sun_rise_set( $jd_ut1_start, $delta_t, $latitude, $longitude )>.
+Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place. Call: C<sun_rise_set( $jd_ut1_start, $delta_t, $latitude, $longitude )>.
 
-C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0.
-C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
-C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2.
-C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
+C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
 
 Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). Near the poles, in polar day or night, C<rise> and C<set> can have flag 0 and the time NaN.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
@@ -581,11 +547,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<N
 
 Tells you when the sky becomes light in the morning and dark in the evening. Call: C<twilight( $jd_ut1_start, $delta_t, $latitude, $longitude, $kind )>.
 
-C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0.
-C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
-C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2.
-C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
-C<kind> (integer, none): Kind of twilight. 0 civil (Sun 6 degrees below the horizon), 1 nautical (12 degrees) or 2 astronomical (18 degrees).
+C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size. C<kind> (integer): Kind of twilight. 0 civil (Sun 6 degrees below the horizon), 1 nautical (12 degrees) or 2 astronomical (18 degrees).
 
 Returns a hash reference with the same keys as C<sun_rise_set>. C<rise> is dawn, C<transit> is solar noon and C<set> is dusk. A missing event has flag 0 and the time NaN.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
@@ -620,9 +582,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Turns a calendar date into a Julian day number. Call: C<julian_day( $year, $month, $fractional )>.
 
-C<year> (integer, none): whole number, from -9999 to 9999. Year 0 is 1 BC.
-C<month> (integer, none): whole number, from 1 to 12. none
-C<day> (number, none): day of the month, with the fraction of the day after the decimal point (0.5 is noon). From 1 up to, but not including, the number of days in the month plus 1.
+C<year> (integer): whole number, from -9999 to 9999. Year 0 is 1 BC. C<month> (integer): whole number, from 1 to 12. Any finite number. C<day> (number, days): day of the month, with the fraction of the day after the decimal point (0.5 is noon). From 1 up to, but not including, the number of days in the month plus 1.
 
 Returns a number: the Julian day, as a number of days. It has the same time scale as the date that you gave.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -633,8 +593,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). Call: C<tt_from_ut1( $jd_ut1, $delta_t )>.
 
-C<jd_ut1> (number, days): Julian day in UT1, in days. none
-C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
+C<jd_ut1> (number, days): Julian day in UT1, in days. Any finite number. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
 
 Returns a number: the Julian day in TT, in days.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -645,8 +604,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). Call: C<ut1_from_tt( $jd_tt, $delta_t )>.
 
-C<jd_tt> (number, days): Julian day in TT, in days. none
-C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
+C<jd_tt> (number, days): Julian day in TT, in days. Any finite number. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
 
 Returns a number: the Julian day in UT1, in days.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
@@ -946,14 +904,9 @@ The loader cannot find the shared library. Check C<RICEMATH_SKY_LIB>.
 =back
 
 All classes inherit the methods of L<Math::RiceMath::Sky::Error>.
-C<new(%fields)> creates an object. C<throw(%fields)> throws one.
-C<status> is the C status code. C<kind> is its low byte.
-C<kind_name> is its text name. C<field> names the core input.
-C<reason> explains the error. C<position> is the zero-based C argument
+C<new(%fields)> creates an object. C<throw(%fields)> throws one. C<status> is the C status code. C<kind> is its low byte. C<kind_name> is its text name. C<field> names the core input. C<reason> explains the error. C<position> is the zero-based C argument
 position, or C<undef>. C<message> gives the text used for string conversion.
-C<kind_name_of($kind)> is a class method that gives a kind name.
-C<expected>, C<found> and C<index> are optional integers.
-C<expected_value> and C<found_value> are optional floating-point values.
+C<kind_name_of($kind)> is a class method that gives a kind name. C<expected>, C<found> and C<index> are optional integers. C<expected_value> and C<found_value> are optional floating-point values.
 These five methods return C<undef> unless their presence bits are set.
 Current core errors supply no optional numeric values.
 Loader errors have C<kind_name> and C<reason>, without a C status or position.
@@ -981,8 +934,7 @@ The binding passes scalars to FFI::Platypus. It does not parse decimal strings
 with extra precision or check integer types before the FFI conversion.
 Use numeric scalars for real values. Do not use arbitrary text as a number.
 Give exact whole numbers for C<year>, C<month>, C<kind> and C<k> where required.
-C<delta_t> accepts a fractional year. C<day_of_year> needs an integer C<day>.
-C<julian_day> accepts a fractional C<day>. Integer inputs use signed or unsigned
+C<delta_t> accepts a fractional year. C<day_of_year> needs an integer C<day>. C<julian_day> accepts a fractional C<day>. Integer inputs use signed or unsigned
 32-bit C types. Stay within the documented domains before conversion.
 Integer result codes and flags are whole numbers. Flags are 0 or 1.
 
