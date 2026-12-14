@@ -219,7 +219,9 @@ for my $case (@cases) {
         like( "$error", qr/\Q$part\E/msx, "message names $part" );
     }
 }
-{
+SKIP: {
+    skip 'repository checkout required', 1
+        if !-d File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir, 'target', 'release' );
     local $ENV{RICEMATH_SKY_LIB} = undef;
     ok( -f Math::RiceMath::Sky::FFI::library_path(), 'repository fallback locates library' );
 }
