@@ -1,11 +1,28 @@
-# C API
+# ricemath-sky, for C
 
-`capi/` is a thin, stateless C layer over the Rust crate. It has no formulas of
-its own: each numerical result has the bits of the Rust result. The core allocates
-nothing and forbids unsafe code; the C library uses unsafe code at the boundary.
-The library is not published.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link
+`ricemath-sky` is a library of astronomy math. A library is a set of ready-made functions that a program can call. You give it a date, a place on Earth, or the position of a star. It gives you back an answer that you can use in your own program.
+
+The library answers everyday questions about the sky. When does the Sun rise at my house? When does it get dark? Is the Moon full tonight? How high is the Moon above the horizon right now?
+
+Weather apps, garden planners, photo planners, boat and hiking tools, and school projects use questions like these. The library reads no data file and needs no network. It is small, and it gives the same answer on every computer.
+
+Example: you want to know when the Sun sets in Denver on a given day. You call `sun_rise_set` with the day, the latitude and the longitude of Denver. It gives you the time of sunrise, solar noon and sunset.
+
+The library is a model, not a perfect copy of the sky. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds. That is good enough for planning, for display and for teaching.
+
+This page is for the C language. The C library is a thin layer over the Rust crate. It gives the same numbers as the crate, bit for bit. The header also works in C++.
+
+Quick links: [Install](#install), [Quick start](#quick-start), [Functions](#functions), [Errors](#errors), [Number types](#number-types), [Accuracy](#accuracy).
+
+## Install
+
+The C library is in this repository. It is in no package registry. You build it from a checkout of the repository.
+
+- **You need:** a C99 compiler (`cc`), a Rust toolchain (Rust 1.85 or newer) and `cargo`.
+- **Platforms:** Linux is tested. The library also builds as a static library for the microcontroller target `thumbv7em-none-eabihf`, without `std`.
+- **Import line:** `#include "ricemath_sky.h"`. The header is `capi/include/ricemath_sky.h`.
 
 From the repository root, build the static and shared host libraries:
 
@@ -33,62 +50,1106 @@ With the Rust target installed, build a microcontroller static library without `
 cargo rustc --release -p ricemath-sky-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
 ```
 
-This library holds a panic handler; firmware must link only one Rust static library.
-The archive is in `target/thumbv7em-none-eabihf/release/`.
-The C99 header `capi/include/ricemath_sky.h` is generated from the boundary by
-`python3 -I tools/gen_capi.py`; the gate checks that it is current.
+This library holds a panic handler. Firmware must link only one Rust static library. The archive is in `target/thumbv7em-none-eabihf/release/`.
 
-## Names, types and units
+## Quick start
 
-Functions are named `rm_sky_<function>`. Arguments follow the Rust function's
-order, then `out`, then `detail`. The generic event function also takes `ctx`
-after `body`. All real inputs and outputs are `double` (`f64`), as in the crate.
-The three helpers `rm_sky_error_kind`, `rm_sky_error_kind_name` and `rm_sky_version`
-have no `out` or `detail` argument.
+This program gets a result. It finds sunrise and sunset at Greenwich on 21 June 2024.
 
-Angles are radians; right ascension, azimuth and sidereal time are in `[0, 2*pi)`.
-Latitude-type coordinates are in `[-pi/2, pi/2]`. Times are Julian days in the
-scale named by the argument: TT or UT1, not UTC. Delta T means TT minus UT1 in
-seconds. See the [Rust input rules](../README.md#handle-errors-and-inputs) for domains
-and the stated model's limits. All structs have C layout; fields below are in order.
+```c
+#include "ricemath_sky.h"
+#include <stdio.h>
 
-| Struct | Fields and units |
-|---|---|
-| `rm_sky_equatorial` | `right_ascension`, `declination`: rad |
-| `rm_sky_horizontal` | `azimuth`, `altitude`: rad |
-| `rm_sky_nutation_values` | `longitude`, `obliquity`: rad |
-| `rm_sky_calendar_date_values` | `year`: int32 astronomical year (year 0 exists); `month`: uint32, 1–12; `day`: fractional day of month, days |
-| `rm_sky_sun_position_values` | `true_longitude`, `apparent_longitude`: rad; `distance`: au; `right_ascension`, `declination`: rad |
-| `rm_sky_moon_position_values` | `longitude`, `latitude`: rad; `distance`: km; `parallax`, `apparent_longitude`, `right_ascension`, `declination`: rad |
-| `rm_sky_observer_position` | `rho_sin`, `rho_cos`: equatorial radii (distance from equator plane and polar axis) |
-| `rm_sky_moon_illumination_values` | `elongation`, `phase_angle`: rad; `illuminated_fraction`: dimensionless |
-| `rm_sky_moon_quarter` | `quarter`: int32 code below (dimensionless; -1 for an unknown quarter); `jd_tt`: TT days |
-| `rm_sky_body_state` | `right_ascension`, `declination`, `standard_altitude`: rad |
-| `rm_sky_day_events` | `rise`, `transit`, `set`: UT1 days; `has_rise`, `has_transit`, `has_set`: int32 flags, 0 or 1 |
-| `rm_sky_error_detail` | Status, presence bits, optional numbers and text; layout below |
+int main(void) {
+    double jd = 0.0;
+    rm_sky_day_events sun = {0};
+    const double latitude = 51.48 * (3.141592653589793 / 180.0);
+    if (rm_sky_julian_day(2024, 6, 21.0, &jd, NULL) != 0) { return 1; }
+    if (rm_sky_sun_rise_set(jd, 74.17, latitude, 0.0, &sun, NULL) != 0) { return 1; }
+    (void)printf("sunrise %.6f\nsunset %.6f\n", sun.rise, sun.set);
+    return 0;
+}
+```
 
-An absent event has `has_* = 0` and its time is NaN. A present event has flag 1.
-An absent rise or set is a successful call, including polar day and night.
-Transit is upper transit. Searches use hourly samples over one UT1 day; two
-crossings within an hour can be missed.
+It prints times as UT1 Julian days:
 
-| Rust enum | C constant | Code | Meaning |
-|---|---|---|---|
-| Quarter | `RM_SKY_QUARTER_NEW` | 0 | New Moon |
-| Quarter | `RM_SKY_QUARTER_FIRST_QUARTER` | 1 | First quarter |
-| Quarter | `RM_SKY_QUARTER_FULL` | 2 | Full Moon |
-| Quarter | `RM_SKY_QUARTER_LAST_QUARTER` | 3 | Last quarter |
-| Twilight | `RM_SKY_TWILIGHT_CIVIL` | 0 | Sun at -6 degrees |
-| Twilight | `RM_SKY_TWILIGHT_NAUTICAL` | 1 | Sun at -12 degrees |
-| Twilight | `RM_SKY_TWILIGHT_ASTRONOMICAL` | 2 | Sun at -18 degrees |
+```output
+sunrise 2460482.654743
+sunset 2460483.347923
+```
 
-## The 50 functions
+This program shows an error. Month 13 does not exist. The call gives a status code, and `detail` says which input was wrong.
 
-All names in this table have prefix `rm_sky_`. Arguments list inputs only;
-append a pointer to the result as `out` and an optional error detail pointer.
-Unless specified otherwise, numerical inputs are doubles, angles are radians,
-`jd_tt` is TT days, `jd_ut1` and `jd_ut1_start` are UT1 days, and `delta_t` is seconds.
-Result struct fields use the units in the preceding table.
+```c
+#include "ricemath_sky.h"
+#include <stdio.h>
+
+int main(void) {
+    double jd = 0.0;
+    rm_sky_error_detail detail = {0};
+    int32_t code = rm_sky_julian_day(2024, 13, 1.0, &jd, &detail);
+    if (code != 0) {
+        (void)printf("code %d, kind %s, argument %d\n", (int)code,
+                     rm_sky_error_kind_name(code), (int)code / 256 - 1);
+        (void)printf("field %s: %s\n", detail.field, detail.reason);
+    }
+    return 0;
+}
+```
+
+It prints:
+
+```output
+code 513, kind invalid_input, argument 1
+field month: must be in 1 ..= 12
+```
+
+The complete C99 program [capi/examples/example.c](https://github.com/ricemath/ricemath-sky/blob/main/capi/examples/example.c) computes midsummer events at Greenwich and prints the detail of an invalid month. The gate compiles it with both the static and the shared library. It compares each run with this output, which the program printed:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+julian_day 2460482.500000000
+delta_t 74.167962250
+tt_from_ut1 2460482.500858426
+sun_position 1.5732137487582 0.409079942063666 1.01624172756435
+sun_rise 2460482.654742879
+sun_transit 2460483.001340760
+sun_set 2460483.347923171
+twilight_rise none
+twilight_transit 2460483.001340760
+twilight_set none
+next_moon_quarter 2 2460483.548077075
+error 513 1 invalid_input 1 month
+```
+
+## Functions
+
+All names have the prefix `rm_sky_`. The section of each function is under its short name, such as `julian_day`. The C name is `rm_sky_julian_day`.
+
+Rules for all functions:
+
+- Each function returns an `int32_t` status. 0 means success. Read [Errors](#errors) for the other values.
+- The arguments are the inputs, in the order of the Rust function. Then comes `out`, a pointer to the result. Then comes `detail`, a pointer to an error record. `detail` can be null.
+- `out` must not be null. On failure, `out` is not changed.
+- Angles are radians. Times are Julian days in the scale that the argument name gives: TT or UT1, not UTC. Delta T is TT minus UT1, in seconds.
+- Every number must be finite. Most time inputs must be within 365250 days of J2000.0 (Julian day 2451545.0).
+
+Index of the sections:
+
+- Time: [`julian_day`](#julian_day), [`calendar_date`](#calendar_date), [`delta_t`](#delta_t), [`tt_from_ut1`](#tt_from_ut1), [`ut1_from_tt`](#ut1_from_tt)
+- Frames: [`mean_obliquity`](#mean_obliquity), [`nutation`](#nutation), [`ecliptic_to_equatorial`](#ecliptic_to_equatorial), [`equatorial_to_horizontal`](#equatorial_to_horizontal), [`greenwich_mean_sidereal_time`](#greenwich_mean_sidereal_time), [`greenwich_apparent_sidereal_time`](#greenwich_apparent_sidereal_time), [`angular_separation`](#angular_separation)
+- Positions: [`sun_position`](#sun_position), [`moon_position`](#moon_position)
+- Observer and atmosphere: [`geocentric_observer`](#geocentric_observer), [`topocentric_equatorial`](#topocentric_equatorial), [`refraction_from_apparent`](#refraction_from_apparent), [`refraction_from_true`](#refraction_from_true)
+- Events: [`rise_transit_set`](#rise_transit_set), [`sun_rise_set`](#sun_rise_set), [`twilight`](#twilight), [`moon_rise_set`](#moon_rise_set)
+- Illumination and phases: [`phase_angle`](#phase_angle), [`illuminated_fraction`](#illuminated_fraction), [`bright_limb_angle`](#bright_limb_angle), [`moon_illumination`](#moon_illumination), [`next_moon_quarter`](#next_moon_quarter)
+- More C functions: the [table of all 50 functions](#all-50-functions) lists 23 more.
+
+Each example is a short C function. It needs the two lines `#include "ricemath_sky.h"` and `#include <stdio.h>` at the top. The test of this page compiles each example, runs it, and compares its output with the text under it.
+
+### `julian_day`
+
+- **In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
+
+- **Call:** `int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `year` | `int32_t` | years | astronomical year (year 0 is 1 BC) | -9999 to 9999 |
+  | `month` | `uint32_t` | none | month number | 1 to 12 |
+  | `day` | `double` | days | day of the month, with the fraction of the day (0.5 is noon) | from 1 up to, but not including, the days in the month plus 1 |
+  | `out` | `double *` | days | receives the Julian day | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the Julian day, a `double`, in days. It has the same time scale as the date that you gave.
+
+- **Errors:** kind 1 (`invalid_input`) when the year is outside -9999 to 9999 (correct `year`), the month is outside 1 to 12 (correct `month`), or the day is not a number or is outside the days of that month (correct `day`). A `year` or `month` that does not fit the C type also gives kind 1.
+
+- **Example:** noon on 21 June 2024.
+
+  ```c
+  static void example(void) {
+      double jd = 0.0;
+      if (rm_sky_julian_day(2024, 6, 21.5, &jd, NULL) != 0) { return; }
+      (void)printf("%.1f\n", jd);
+  }
+  ```
+
+  ```output
+  2460483.0
+  ```
+
+- **Method:** It counts the days with the rules of the Gregorian calendar, which the library also uses for years before 1582.
+
+### `calendar_date`
+
+- **In plain words:** Turns a Julian day number back into a calendar date. You need it to show a result to a person.
+
+- **Call:** `int32_t rm_sky_calendar_date(double jd, rm_sky_calendar_date_values *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd` | `double` | days | Julian day | must give a year from -9999 to 9999 |
+  | `out` | `rm_sky_calendar_date_values *` | see Result | receives the date | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_calendar_date_values` with `year` (`int32_t`, astronomical year), `month` (`uint32_t`, 1 to 12) and `day` (`double`, days, with the fraction of the day).
+
+- **Errors:** kind 1 (`invalid_input`) when `jd` is not a number, or it is outside the years -9999 to 9999. Correct `jd`.
+
+- **Example:** the Julian day 2460482.75 is 6 hours after 0 h on 21 June 2024. The `day` field is 21.25, which is 21 days and a quarter of a day.
+
+  ```c
+  static void example(void) {
+      rm_sky_calendar_date_values date = {0};
+      if (rm_sky_calendar_date(2460482.75, &date, NULL) != 0) { return; }
+      (void)printf("%d-%02u-%.2f\n", (int)date.year, date.month, date.day);
+  }
+  ```
+
+  ```output
+  2024-06-21.25
+  ```
+
+- **Method:** It reverses the day count of `julian_day`.
+
+### `delta_t`
+
+- **In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
+
+- **Call:** `int32_t rm_sky_delta_t(double year, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `year` | `double` | years | year with a fraction (2026.5 is the middle of 2026) | -9999 to 9999 |
+  | `out` | `double *` | seconds | receives Delta T | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is Delta T, a `double`, in seconds (TT minus UT1).
+
+- **Errors:** kind 1 (`invalid_input`) when `year` is not a number, or it is outside -9999 to 9999. Correct `year`.
+
+- **Example:** Delta T in the middle of 2024.
+
+  ```c
+  static void example(void) {
+      double seconds = 0.0;
+      if (rm_sky_delta_t(2024.5, &seconds, NULL) != 0) { return; }
+      (void)printf("%.3f s\n", seconds);
+  }
+  ```
+
+  ```output
+  74.168 s
+  ```
+
+- **Method:** It uses a fixed rule that is stated in the crate documentation. It is an estimate, and it is less sure for years far from today.
+
+### `tt_from_ut1`
+
+- **In plain words:** Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). You need it when you have a clock time and a function asks for TT.
+
+- **Call:** `int32_t rm_sky_tt_from_ut1(double jd_ut1, double delta_t, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_ut1` | `double` | days | Julian day in UT1 | finite |
+  | `delta_t` | `double` | seconds | TT minus UT1 | at most 1000000 in size |
+  | `out` | `double *` | days | receives the Julian day in TT | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the Julian day in TT, a `double`, in days.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_ut1` is not a number (correct `jd_ut1`), or `delta_t` is not a number or is larger than 1000000 seconds in size (correct `delta_t`).
+
+- **Example:** TT for 0 h UT1 on 21 June 2024.
+
+  ```c
+  static void example(void) {
+      double tt = 0.0;
+      if (rm_sky_tt_from_ut1(2460482.5, 74.168, &tt, NULL) != 0) { return; }
+      (void)printf("%.9f\n", tt);
+  }
+  ```
+
+  ```output
+  2460482.500858426
+  ```
+
+- **Method:** It adds `delta_t`, changed to days, to the Julian day.
+
+### `ut1_from_tt`
+
+- **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
+
+- **Call:** `int32_t rm_sky_ut1_from_tt(double jd_tt, double delta_t, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_tt` | `double` | days | Julian day in TT | finite |
+  | `delta_t` | `double` | seconds | TT minus UT1 | at most 1000000 in size |
+  | `out` | `double *` | days | receives the Julian day in UT1 | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the Julian day in UT1, a `double`, in days.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_tt` is not a number (correct `jd_tt`), or `delta_t` is not a number or is larger than 1000000 seconds in size (correct `delta_t`).
+
+- **Example:** the reverse of the `tt_from_ut1` example.
+
+  ```c
+  static void example(void) {
+      double ut1 = 0.0;
+      if (rm_sky_ut1_from_tt(2460482.500858426, 74.168, &ut1, NULL) != 0) { return; }
+      (void)printf("%.9f\n", ut1);
+  }
+  ```
+
+  ```output
+  2460482.500000000
+  ```
+
+- **Method:** It subtracts `delta_t`, changed to days, from the Julian day.
+
+### `mean_obliquity`
+
+- **In plain words:** Tells you the tilt of the Earth's axis at a given time. You need it to change between ecliptic and equatorial coordinates.
+
+- **Call:** `int32_t rm_sky_mean_obliquity(double jd_tt, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_tt` | `double` | days | Julian day in TT | within 365250 days of J2000.0 |
+  | `out` | `double *` | radians | receives the tilt | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the mean tilt of the axis, a `double`, in radians. It is about 0.409 radians.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct `jd_tt`.
+
+- **Example:** the tilt on 21 June 2024.
+
+  ```c
+  static void example(void) {
+      double obliquity = 0.0;
+      if (rm_sky_mean_obliquity(2460482.5, &obliquity, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", obliquity);
+  }
+  ```
+
+  ```output
+  0.409037267 rad
+  ```
+
+- **Method:** It evaluates a polynomial in time that gives the slow change of the tilt.
+
+### `nutation`
+
+- **In plain words:** Tells you how much the Earth's axis wobbles at a given time. You need it when you want sky positions that are exact to a few arcseconds.
+
+- **Call:** `int32_t rm_sky_nutation(double jd_tt, rm_sky_nutation_values *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_tt` | `double` | days | Julian day in TT | within 365250 days of J2000.0 |
+  | `out` | `rm_sky_nutation_values *` | see Result | receives the wobble | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_nutation_values` with `longitude` and `obliquity`, both `double`, small angles in radians.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct `jd_tt`.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      rm_sky_nutation_values n = {0};
+      if (rm_sky_nutation(2460482.5, &n, NULL) != 0) { return; }
+      (void)printf("longitude %.9f rad, obliquity %.9f rad\n", n.longitude, n.obliquity);
+  }
+  ```
+
+  ```output
+  longitude -0.000016967 rad, obliquity 0.000040034 rad
+  ```
+
+- **Method:** It adds the terms of a short series of the wobble.
+
+### `ecliptic_to_equatorial`
+
+- **In plain words:** Changes a place on the sky from ecliptic coordinates to right ascension and declination. You need it when a position comes as a longitude along the Sun's path.
+
+- **Call:** `int32_t rm_sky_ecliptic_to_equatorial(double longitude, double latitude, double obliquity, rm_sky_equatorial *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `longitude` | `double` | radians | ecliptic longitude | any finite number |
+  | `latitude` | `double` | radians | ecliptic latitude | -pi/2 to pi/2 |
+  | `obliquity` | `double` | radians | tilt of the axis; use `mean_obliquity` | -pi/2 to pi/2 |
+  | `out` | `rm_sky_equatorial *` | see Result | receives the position | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_equatorial` with `right_ascension` (0 up to 2 pi) and `declination`, both `double`, in radians.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `obliquity` is outside -pi/2 to pi/2. Correct the input that `field` names.
+
+- **Example:** the point at ecliptic longitude 90 degrees, on the ecliptic.
+
+  ```c
+  static void example(void) {
+      rm_sky_equatorial eq = {0};
+      const double deg = 3.141592653589793 / 180.0;
+      if (rm_sky_ecliptic_to_equatorial(90.0 * deg, 0.0, 23.4393 * deg, &eq, NULL) != 0) { return; }
+      (void)printf("ra %.6f rad, dec %.6f rad\n", eq.right_ascension, eq.declination);
+  }
+  ```
+
+  ```output
+  ra 1.570796 rad, dec 0.409093 rad
+  ```
+
+- **Method:** It turns the coordinates about the axis by the angle of the tilt.
+
+### `equatorial_to_horizontal`
+
+- **In plain words:** Tells you where in your own sky a body is: its compass direction and its height above the horizon. You need it to point a telescope or to know if a body is up.
+
+- **Call:** `int32_t rm_sky_equatorial_to_horizontal(double hour_angle, double declination, double latitude, rm_sky_horizontal *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hour_angle` | `double` | radians | hour angle of the body | any finite number |
+  | `declination` | `double` | radians | declination of the body | -pi/2 to pi/2 |
+  | `latitude` | `double` | radians | latitude of the observer | -pi/2 to pi/2 |
+  | `out` | `rm_sky_horizontal *` | see Result | receives the direction | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_horizontal` with `azimuth` (0 up to 2 pi, from the north to the east) and `altitude`, both `double`, in radians.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, or `declination` or `latitude` is outside -pi/2 to pi/2. Correct the input that `field` names.
+
+- **Example:** a body with declination 20 degrees, on the meridian, seen at latitude 51.48 degrees. It is due south, so the azimuth is pi.
+
+  ```c
+  static void example(void) {
+      rm_sky_horizontal h = {0};
+      const double deg = 3.141592653589793 / 180.0;
+      if (rm_sky_equatorial_to_horizontal(0.0, 20.0 * deg, 51.48 * deg, &h, NULL) != 0) { return; }
+      (void)printf("azimuth %.6f rad, altitude %.6f rad\n", h.azimuth, h.altitude);
+  }
+  ```
+
+  ```output
+  azimuth 3.141593 rad, altitude 1.021367 rad
+  ```
+
+- **Method:** It turns the equatorial coordinates into the local frame of the observer with spherical trigonometry.
+
+### `greenwich_mean_sidereal_time`
+
+- **In plain words:** Tells you which part of the sky is on the meridian at Greenwich, in star time. You need it to find the hour angle of a body.
+
+- **Call:** `int32_t rm_sky_greenwich_mean_sidereal_time(double jd_ut1, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_ut1` | `double` | days | Julian day in UT1 | within 365250 days of J2000.0 |
+  | `out` | `double *` | radians | receives the sidereal time | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the mean sidereal time at Greenwich, a `double`, in radians, from 0 up to 2 pi.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_ut1` is not a number, or it is more than 365250 days from J2000.0. Correct `jd_ut1`.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      double angle = 0.0;
+      if (rm_sky_greenwich_mean_sidereal_time(2460482.5, &angle, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", angle);
+  }
+  ```
+
+  ```output
+  4.706873353 rad
+  ```
+
+- **Method:** It evaluates a polynomial in time that gives the angle of the Earth.
+
+### `greenwich_apparent_sidereal_time`
+
+- **In plain words:** Tells you the star time at Greenwich with the wobble of the axis included. Use it when you need the most exact answer.
+
+- **Call:** `int32_t rm_sky_greenwich_apparent_sidereal_time(double jd_ut1, double jd_tt, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_ut1` | `double` | days | Julian day in UT1 | within 365250 days of J2000.0 |
+  | `jd_tt` | `double` | days | the same instant in TT | within 365250 days of J2000.0 |
+  | `out` | `double *` | radians | receives the sidereal time | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the apparent sidereal time at Greenwich, a `double`, in radians, from 0 up to 2 pi.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_ut1` or `jd_tt` is not a number, or is more than 365250 days from J2000.0. Correct the input that `field` names.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      double angle = 0.0;
+      if (rm_sky_greenwich_apparent_sidereal_time(2460482.5, 2460482.500858426, &angle, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", angle);
+  }
+  ```
+
+  ```output
+  4.706857786 rad
+  ```
+
+- **Method:** It adds the effect of the nutation to the mean sidereal time.
+
+### `angular_separation`
+
+- **In plain words:** Tells you how far apart two points on the sky are, as an angle. You need it to ask if two bodies are close.
+
+- **Call:** `int32_t rm_sky_angular_separation(double ra1, double dec1, double ra2, double dec2, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ra1`, `ra2` | `double` | radians | right ascensions of the two points | any finite number |
+  | `dec1`, `dec2` | `double` | radians | declinations of the two points | -pi/2 to pi/2 |
+  | `out` | `double *` | radians | receives the angle | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the angle between the two points, a `double`, in radians, from 0 to pi.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, or a declination is outside -pi/2 to pi/2. Correct the input that `field` names.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      double angle = 0.0;
+      if (rm_sky_angular_separation(0.0, 0.0, 1.0, 0.5, &angle, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", angle);
+  }
+  ```
+
+  ```output
+  1.076786745 rad
+  ```
+
+- **Method:** It uses a formula of spherical trigonometry that stays exact for very small angles.
+
+### `sun_position`
+
+- **In plain words:** Tells you where the Sun is on the sky at a given time. You need it for sunrise, shadows and solar panels.
+
+- **Call:** `int32_t rm_sky_sun_position(double jd_tt, rm_sky_sun_position_values *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_tt` | `double` | days | Julian day in TT | within 365250 days of J2000.0 |
+  | `out` | `rm_sky_sun_position_values *` | see Result | receives the position | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_sun_position_values` with `true_longitude`, `apparent_longitude`, `distance` (in astronomical units), `right_ascension` and `declination`, all `double`. Angles are in radians. The error is about 0.01 degree.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct `jd_tt`.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      rm_sky_sun_position_values sun = {0};
+      if (rm_sky_sun_position(2460482.500858426, &sun, NULL) != 0) { return; }
+      (void)printf("true_longitude %.6f\napparent_longitude %.6f\ndistance %.6f\n",
+                   sun.true_longitude, sun.apparent_longitude, sun.distance);
+      (void)printf("right_ascension %.6f\ndeclination %.6f\n", sun.right_ascension, sun.declination);
+  }
+  ```
+
+  ```output
+  true_longitude 1.573131
+  apparent_longitude 1.573014
+  distance 1.016242
+  right_ascension 1.573214
+  declination 0.409080
+  ```
+
+- **Method:** It sums a short series for the orbit of the Earth and corrects the result for the wobble and for the speed of light.
+
+### `moon_position`
+
+- **In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
+
+- **Call:** `int32_t rm_sky_moon_position(double jd_tt, rm_sky_moon_position_values *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_tt` | `double` | days | Julian day in TT | within 365250 days of J2000.0 |
+  | `out` | `rm_sky_moon_position_values *` | see Result | receives the position | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_moon_position_values` with ecliptic `longitude`, `latitude` and `apparent_longitude`, `right_ascension`, `declination`, `parallax` (all in radians) and `distance` (in kilometres). All fields are `double`. The error is about 10 arcseconds.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct `jd_tt`.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      rm_sky_moon_position_values moon = {0};
+      if (rm_sky_moon_position(2460482.500858426, &moon, NULL) != 0) { return; }
+      (void)printf("longitude %.6f\nlatitude %.6f\ndistance %.3f\nparallax %.6f\n",
+                   moon.longitude, moon.latitude, moon.distance, moon.parallax);
+      (void)printf("apparent_longitude %.6f\nright_ascension %.6f\ndeclination %.6f\n",
+                   moon.apparent_longitude, moon.right_ascension, moon.declination);
+  }
+  ```
+
+  ```output
+  longitude 4.486935
+  latitude -0.079229
+  distance 384401.311
+  parallax 0.016593
+  apparent_longitude 4.486918
+  right_ascension 4.458817
+  declination -0.476975
+  ```
+
+- **Method:** It sums the terms of a shortened lunar series.
+
+### `geocentric_observer`
+
+- **In plain words:** Tells you where an observer stands, as seen from the centre of the Earth. The Earth is a little flat, so this takes more than the latitude. You need it before `topocentric_equatorial`.
+
+- **Call:** `int32_t rm_sky_geocentric_observer(double latitude, double height_m, rm_sky_observer_position *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `latitude` | `double` | radians | geodetic latitude | -pi/2 to pi/2 |
+  | `height_m` | `double` | metres | height above sea level | -10000 to 100000 |
+  | `out` | `rm_sky_observer_position *` | see Result | receives the position | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_observer_position` with `rho_sin` and `rho_cos`, both `double`. They are lengths in units of the equatorial radius of the Earth.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `height_m` is outside -10000 to 100000. Correct the input that `field` names.
+
+- **Example:** latitude 0.8984 radians (51.5 degrees), 100 metres high.
+
+  ```c
+  static void example(void) {
+      rm_sky_observer_position p = {0};
+      if (rm_sky_geocentric_observer(0.8984, 100.0, &p, NULL) != 0) { return; }
+      (void)printf("rho_sin %.6f\nrho_cos %.6f\n", p.rho_sin, p.rho_cos);
+  }
+  ```
+
+  ```output
+  rho_sin 0.778703
+  rho_cos 0.624152
+  ```
+
+- **Method:** It uses the flattened shape of the Earth to find the distances from the equator plane and from the polar axis.
+
+### `topocentric_equatorial`
+
+- **In plain words:** Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. You need it when a body is close enough that your position matters.
+
+- **Call:** `int32_t rm_sky_topocentric_equatorial(double right_ascension, double declination, double distance_km, double latitude, double height_m, double local_sidereal_time, rm_sky_equatorial *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `right_ascension` | `double` | radians | right ascension seen from the centre of the Earth | finite |
+  | `declination` | `double` | radians | declination seen from the centre of the Earth | -pi/2 to pi/2 |
+  | `distance_km` | `double` | kilometres | distance of the body | above 0 |
+  | `latitude` | `double` | radians | geodetic latitude of the observer | -pi/2 to pi/2 |
+  | `height_m` | `double` | metres | height of the observer | -10000 to 100000 |
+  | `local_sidereal_time` | `double` | radians | sidereal time at the observer | finite |
+  | `out` | `rm_sky_equatorial *` | see Result | receives the position | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_equatorial` with the new `right_ascension` and `declination`, both `double`, in radians.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number or is outside its range. The error names the first input that fails in `field`. Correct that input.
+
+- **Example:** the Moon at 384400 km seen from latitude 0.8984 radians.
+
+  ```c
+  static void example(void) {
+      rm_sky_equatorial eq = {0};
+      if (rm_sky_topocentric_equatorial(1.0, 0.2, 384400.0, 0.8984, 100.0, 2.0, &eq, NULL) != 0) { return; }
+      (void)printf("ra %.6f rad, dec %.6f rad\n", eq.right_ascension, eq.declination);
+  }
+  ```
+
+  ```output
+  ra 0.991057 rad, dec 0.188348 rad
+  ```
+
+- **Method:** It subtracts the parallax shift that the position of the observer causes.
+
+### `refraction_from_apparent`
+
+- **In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
+
+- **Call:** `int32_t rm_sky_refraction_from_apparent(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `altitude` | `double` | radians | the height that you see above the horizon | -2 degrees to pi/2 |
+  | `pressure_hpa` | `double` | hectopascals | air pressure | zero or more |
+  | `temperature_c` | `double` | degrees Celsius | air temperature | above -273 |
+  | `out` | `double *` | radians | receives the lift by the air | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the lift by the air, a `double`, in radians.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. Correct the input that `field` names.
+
+- **Example:** a body that you see at 0.1 radians, in 1010 hPa and 10 degrees Celsius.
+
+  ```c
+  static void example(void) {
+      double lift = 0.0;
+      if (rm_sky_refraction_from_apparent(0.1, 1010.0, 10.0, &lift, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", lift);
+  }
+  ```
+
+  ```output
+  0.002572561 rad
+  ```
+
+- **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
+
+### `refraction_from_true`
+
+- **In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
+
+- **Call:** `int32_t rm_sky_refraction_from_true(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `altitude` | `double` | radians | the true height above the horizon | -2 degrees to pi/2 |
+  | `pressure_hpa` | `double` | hectopascals | air pressure | zero or more |
+  | `temperature_c` | `double` | degrees Celsius | air temperature | above -273 |
+  | `out` | `double *` | radians | receives the lift by the air | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the lift by the air, a `double`, in radians.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. Correct the input that `field` names.
+
+- **Example:** a body at the true height of 0.1 radians, in 1010 hPa and 10 degrees Celsius.
+
+  ```c
+  static void example(void) {
+      double lift = 0.0;
+      if (rm_sky_refraction_from_true(0.1, 1010.0, 10.0, &lift, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", lift);
+  }
+  ```
+
+  ```output
+  0.002533446 rad
+  ```
+
+- **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
+
+### `rise_transit_set`
+
+- **In plain words:** Finds when any body rises, crosses the meridian and sets in one day at one place. You need it for a body that the library has no ready function for. You give the body as a small function.
+
+- **Call:** `int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_ut1_start` | `double` | days | start of the day, as a UT1 Julian day | within 365250 days of J2000.0 |
+  | `delta_t` | `double` | seconds | TT minus UT1 | at most 1000000 in size |
+  | `latitude` | `double` | radians | geodetic latitude | -pi/2 to pi/2 |
+  | `longitude` | `double` | radians | longitude, east is positive | at most 2 pi in size |
+  | `body` | `rm_sky_body_fn` | none | callback that gives the state of the body for a TT time | not null |
+  | `ctx` | `void *` | none | passed unchanged to `body` | null is allowed |
+  | `out` | `rm_sky_day_events *` | see Result | receives the events | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+  The callback has this type. It runs on the calling thread. It writes a complete `rm_sky_body_state` (`right_ascension`, `declination` and `standard_altitude`, all radians) and returns 0 on success. It must not unwind across the C boundary. It must not keep the `out` pointer. Its context must stay valid for the call.
+
+  ```c
+  int32_t body(void *ctx, double jd_tt, rm_sky_body_state *out);
+  ```
+
+- **Result:** a `rm_sky_day_events` with `rise`, `transit` and `set` (`double`, UT1 days) and the flags `has_rise`, `has_transit` and `has_set` (`int32_t`, 0 or 1). An event that does not happen that day has flag 0 and its time is NaN. That is not an error.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number or is outside its range (correct the input that `field` names). Kind 1 at argument 4 (code 1281) when `body` returns a value that is not 0; make the callback return 0. Kind 1 also when `body` gives a value that is not finite or a declination above pi/2 in size. Kind 4 (`null_pointer`) when `body` or `out` is null.
+
+- **Example:** a fixed star at declination 0.2 radians. The context passes the declination to the callback.
+
+  ```c
+  static int32_t star(void *ctx, double jd_tt, rm_sky_body_state *out) {
+      (void)jd_tt;
+      out->right_ascension = 1.0;
+      out->declination = *(const double *)ctx;
+      out->standard_altitude = -0.0145;
+      return 0;
+  }
+
+  static void example(void) {
+      double declination = 0.2;
+      rm_sky_day_events e = {0};
+      if (rm_sky_rise_transit_set(2460482.5, 74.168, 0.8984, 0.0, star, &declination, &e, NULL) != 0) { return; }
+      (void)printf("rise %.6f\ntransit %.6f\nset %.6f\n", e.rise, e.transit, e.set);
+  }
+  ```
+
+  ```output
+  rise 2460482.614825
+  transit 2460482.908916
+  set 2460483.203006
+  ```
+
+- **Method:** It samples the height of the body through the day and refines each crossing of the standard altitude. The samples are one hour apart, so two crossings within an hour can be missed.
+
+### `sun_rise_set`
+
+- **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
+
+- **Call:** `int32_t rm_sky_sun_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_ut1_start` | `double` | days | start of the day, as a UT1 Julian day | within 365250 days of J2000.0 |
+  | `delta_t` | `double` | seconds | TT minus UT1 | at most 1000000 in size |
+  | `latitude` | `double` | radians | geodetic latitude | -pi/2 to pi/2 |
+  | `longitude` | `double` | radians | longitude, east is positive | at most 2 pi in size |
+  | `out` | `rm_sky_day_events *` | see Result | receives the events | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_day_events` with `rise`, `transit` and `set` as UT1 Julian days, and the flags `has_rise`, `has_transit` and `has_set`. Near the poles, in polar day or night, the rise and set flags can be 0. Then the time is NaN.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number or is outside its range (correct the input that `field` names). Kind 2 (`no_value`) when the Sun position has no value.
+
+- **Example:** the Sun at Greenwich, on 21 June 2024.
+
+  ```c
+  static void example(void) {
+      rm_sky_day_events e = {0};
+      if (rm_sky_sun_rise_set(2460482.5, 74.168, 0.8984, 0.0, &e, NULL) != 0) { return; }
+      (void)printf("rise %.6f\ntransit %.6f\nset %.6f\n", e.rise, e.transit, e.set);
+  }
+  ```
+
+  ```output
+  rise 2460482.654764
+  transit 2460483.001341
+  set 2460483.347902
+  ```
+
+- **Method:** It calls `rise_transit_set` with the Sun and the standard altitude of -50 arcminutes.
+
+### `twilight`
+
+- **In plain words:** Tells you when the sky becomes light in the morning and dark in the evening. You choose how dark: civil, nautical or astronomical.
+
+- **Call:** `int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_ut1_start` | `double` | days | start of the day, as a UT1 Julian day | within 365250 days of J2000.0 |
+  | `delta_t` | `double` | seconds | TT minus UT1 | at most 1000000 in size |
+  | `latitude` | `double` | radians | geodetic latitude | -pi/2 to pi/2 |
+  | `longitude` | `double` | radians | longitude, east is positive | at most 2 pi in size |
+  | `kind` | `int32_t` | code | `RM_SKY_TWILIGHT_CIVIL` (0, Sun 6 degrees below the horizon), `RM_SKY_TWILIGHT_NAUTICAL` (1, 12 degrees) or `RM_SKY_TWILIGHT_ASTRONOMICAL` (2, 18 degrees) | 0, 1 or 2 |
+  | `out` | `rm_sky_day_events *` | see Result | receives the events | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_day_events`. `rise` is dawn, `transit` is solar noon and `set` is dusk. A missing event has its flag at 0 and its time is NaN.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number or is outside its range, or `kind` is not 0, 1 or 2 (correct the input that `field` names). Kind 2 (`no_value`) when the Sun position has no value.
+
+- **Example:** civil twilight at Greenwich, on 21 June 2024.
+
+  ```c
+  static void example(void) {
+      rm_sky_day_events e = {0};
+      if (rm_sky_twilight(2460482.5, 74.168, 0.8984, 0.0, RM_SKY_TWILIGHT_CIVIL, &e, NULL) != 0) { return; }
+      (void)printf("dawn %.6f\nnoon %.6f\ndusk %.6f\n", e.rise, e.transit, e.set);
+  }
+  ```
+
+  ```output
+  dawn 2460482.621638
+  noon 2460483.001341
+  dusk 2460483.381022
+  ```
+
+- **Method:** It calls `rise_transit_set` with the Sun, at the depression that you chose.
+
+### `moon_rise_set`
+
+- **In plain words:** Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. The Moon can rise late, so a day can have no moonrise.
+
+- **Call:** `int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_ut1_start` | `double` | days | start of the day, as a UT1 Julian day | within 365250 days of J2000.0 |
+  | `delta_t` | `double` | seconds | TT minus UT1 | at most 1000000 in size |
+  | `latitude` | `double` | radians | geodetic latitude | -pi/2 to pi/2 |
+  | `longitude` | `double` | radians | longitude, east is positive | at most 2 pi in size |
+  | `out` | `rm_sky_day_events *` | see Result | receives the events | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_day_events` with `rise`, `transit` and `set` and the flags `has_rise`, `has_transit` and `has_set`. A missing event has its flag at 0 and its time is NaN.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number or is outside its range, or the Moon state is not finite. Correct the input that `field` names.
+
+- **Example:** the Moon at Greenwich, on 21 June 2024. The Moon sets first and then rises later in the same UT1 day, so `set` is before `rise`.
+
+  ```c
+  static void example(void) {
+      rm_sky_day_events e = {0};
+      if (rm_sky_moon_rise_set(2460482.5, 74.168, 0.8984, 0.0, &e, NULL) != 0) { return; }
+      (void)printf("has_rise %d rise %.6f\nhas_set %d set %.6f\n", (int)e.has_rise, e.rise, (int)e.has_set, e.set);
+  }
+  ```
+
+  ```output
+  has_rise 1 rise 2460483.363382
+  has_set 1 set 2460482.600080
+  ```
+
+- **Method:** It calls `rise_transit_set` with the position of the Moon.
+
+### `phase_angle`
+
+- **In plain words:** Tells you the angle Sun-Moon-Earth, seen from the Moon. It is small when the Moon looks full and large when it looks new.
+
+- **Call:** `int32_t rm_sky_phase_angle(double elongation, double sun_distance_km, double moon_distance_km, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `elongation` | `double` | radians | angle between the Sun and the Moon in the sky | 0 to pi |
+  | `sun_distance_km` | `double` | kilometres | distance from the Earth to the Sun | above 0 |
+  | `moon_distance_km` | `double` | kilometres | distance from the Earth to the Moon | above 0 |
+  | `out` | `double *` | radians | receives the phase angle | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the phase angle, a `double`, in radians, from 0 to pi.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, `elongation` is outside 0 to pi, or a distance is not above 0. Correct the input that `field` names.
+
+- **Example:** a Moon that is 0.5 radians from the Sun is nearly new, so the phase angle is large.
+
+  ```c
+  static void example(void) {
+      double angle = 0.0;
+      if (rm_sky_phase_angle(0.5, 149597870.7, 384400.0, &angle, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", angle);
+  }
+  ```
+
+  ```output
+  2.640357960 rad
+  ```
+
+- **Method:** It solves the triangle Earth-Moon-Sun.
+
+### `illuminated_fraction`
+
+- **In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
+
+- **Call:** `int32_t rm_sky_illuminated_fraction(double phase_angle, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `phase_angle` | `double` | radians | phase angle | 0 to pi |
+  | `out` | `double *` | none | receives the lit fraction | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the lit fraction, a `double`, from 0 to 1.
+
+- **Errors:** kind 1 (`invalid_input`) when `phase_angle` is not a number, or it is outside 0 to pi. Correct `phase_angle`.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      double fraction = 0.0;
+      if (rm_sky_illuminated_fraction(1.0, &fraction, NULL) != 0) { return; }
+      (void)printf("%.9f\n", fraction);
+  }
+  ```
+
+  ```output
+  0.770151153
+  ```
+
+- **Method:** It evaluates (1 + cos of the phase angle) divided by 2.
+
+### `bright_limb_angle`
+
+- **In plain words:** Tells you which way the lit edge of the Moon points in the sky. You need it to draw the Moon with the right tilt.
+
+- **Call:** `int32_t rm_sky_bright_limb_angle(double sun_right_ascension, double sun_declination, double moon_right_ascension, double moon_declination, double *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sun_right_ascension` | `double` | radians | right ascension of the Sun | finite |
+  | `sun_declination` | `double` | radians | declination of the Sun | -pi/2 to pi/2 |
+  | `moon_right_ascension` | `double` | radians | right ascension of the Moon | finite |
+  | `moon_declination` | `double` | radians | declination of the Moon | -pi/2 to pi/2 |
+  | `out` | `double *` | radians | receives the angle of the lit edge | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** `*out` is the angle of the lit edge, a `double`, in radians. It is measured from the north point of the Moon to the east.
+
+- **Errors:** kind 1 (`invalid_input`) when an input is not a number, or a declination is outside -pi/2 to pi/2. Correct the input that `field` names.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      double angle = 0.0;
+      if (rm_sky_bright_limb_angle(1.5, 0.4, 1.0, 0.2, &angle, NULL) != 0) { return; }
+      (void)printf("%.9f rad\n", angle);
+  }
+  ```
+
+  ```output
+  1.106641584 rad
+  ```
+
+- **Method:** It uses a formula of spherical trigonometry on the positions of the Sun and the Moon.
+
+### `moon_illumination`
+
+- **In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
+
+- **Call:** `int32_t rm_sky_moon_illumination(double jd_tt, rm_sky_moon_illumination_values *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_tt` | `double` | days | Julian day in TT | within 365250 days of J2000.0 |
+  | `out` | `rm_sky_moon_illumination_values *` | see Result | receives the phase data | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_moon_illumination_values` with `elongation`, `phase_angle` (both in radians) and `illuminated_fraction` (from 0 to 1). All fields are `double`.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct `jd_tt`.
+
+- **Example:**
+
+  ```c
+  static void example(void) {
+      rm_sky_moon_illumination_values m = {0};
+      if (rm_sky_moon_illumination(2460482.500858426, &m, NULL) != 0) { return; }
+      (void)printf("elongation %.6f\nphase_angle %.6f\nilluminated_fraction %.6f\n",
+                   m.elongation, m.phase_angle, m.illuminated_fraction);
+  }
+  ```
+
+  ```output
+  elongation 2.900739
+  phase_angle 0.240252
+  illuminated_fraction 0.985639
+  ```
+
+- **Method:** It finds the Sun and the Moon with `sun_position` and `moon_position`, then it finds the phase from the angle between them.
+
+### `next_moon_quarter`
+
+- **In plain words:** Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.
+
+- **Call:** `int32_t rm_sky_next_moon_quarter(double jd_tt, rm_sky_moon_quarter *out, rm_sky_error_detail *detail);`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `jd_tt` | `double` | days | Julian day in TT | within 365250 days of J2000.0; the search needs up to ten more days inside that range |
+  | `out` | `rm_sky_moon_quarter *` | see Result | receives the quarter | not null |
+  | `detail` | `rm_sky_error_detail *` | none | receives error detail | null is allowed |
+
+- **Result:** a `rm_sky_moon_quarter` with `quarter` (`int32_t` code: `RM_SKY_QUARTER_NEW` 0, `RM_SKY_QUARTER_FIRST_QUARTER` 1, `RM_SKY_QUARTER_FULL` 2, `RM_SKY_QUARTER_LAST_QUARTER` 3; -1 for an unknown quarter) and `jd_tt` (`double`), the time of the event in TT days.
+
+- **Errors:** kind 1 (`invalid_input`) when `jd_tt` is not a number, or the search leaves the range (correct `jd_tt`). Kind 3 (`no_convergence`) or kind 2 (`no_value`) when the search finds no quarter in ten days.
+
+- **Example:** code 2 is a full Moon.
+
+  ```c
+  static void example(void) {
+      rm_sky_moon_quarter q = {0};
+      if (rm_sky_next_moon_quarter(2460482.500858426, &q, NULL) != 0) { return; }
+      (void)printf("quarter %d at %.6f\n", (int)q.quarter, q.jd_tt);
+  }
+  ```
+
+  ```output
+  quarter 2 at 2460483.548077
+  ```
+
+- **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
+
+### All 50 functions
+
+The C library has 50 functions. The 27 above have their own sections. This table lists all of them. Arguments list inputs only. Append a pointer to the result as `out` and an optional error detail pointer. Unless the table says otherwise, numerical inputs are doubles, angles are radians, `jd_tt` is TT days, `jd_ut1` and `jd_ut1_start` are UT1 days, and `delta_t` is seconds. Result struct fields use the units in [Number types](#number-types).
 
 | Module | Function | Inputs in order | Result through `out` |
 |---|---|---|---|
@@ -137,29 +1198,13 @@ Result struct fields use the units in the preceding table.
 | sun_events | `next_solar_longitude` | `jd_tt`, `longitude` | double, TT days |
 | sun_events | `equinox_solstice` | `year` (int32), `k` (uint32: 0 March, 1 June, 2 September, 3 December) | double, TT days |
 
-Lunar eclipse kinds use `RM_SKY_LUNAR_ECLIPSE_*`; solar eclipse kinds use
-`RM_SKY_SOLAR_ECLIPSE_*`.
+Lunar eclipse kinds use `RM_SKY_LUNAR_ECLIPSE_*`. Solar eclipse kinds use `RM_SKY_SOLAR_ECLIPSE_*`. The header also declares more functions that the table does not list; read `capi/include/ricemath_sky.h`.
 
-For `rm_sky_rise_transit_set`, supply a callback of type:
+## Errors
 
-```c
-int32_t body(void *ctx, double jd_tt, rm_sky_body_state *out);
-```
+Every function that can fail returns an `int32_t` status. 0 (`RM_SKY_OK`) means success. Any other value is an error. The status is `kind + 256 * (position + 1)` when a C argument is identified. The position is zero-based and counts `out`. A code with no position is the kind alone.
 
-`rm_sky_body_fn` is a pointer to such a function. It runs on the calling thread,
-receives `ctx` unchanged (null is allowed), writes a complete body state and returns
-0 on success. Any nonzero return stops the search with code 1281 (invalid input at
-C argument position 4, `body`). The callback must not unwind across the C boundary
-or retain the temporary `out` pointer. Its context must remain valid for the call.
-
-## Status and error details
-
-Every fallible function returns int32 status: 0 (`RM_SKY_OK`) on success, otherwise
-`kind + 256 * (position + 1)` when a C argument is identified. Positions are
-zero-based, including `out`; a code with no position is the kind alone.
-For example, month 13 gives 513: kind 1 at position 1.
-For a positioned error, `code / 256 - 1` gives the position; do not use it for
-unpositioned errors. `rm_sky_error_kind(code)` returns `code & 255`.
+For example, month 13 gives 513: kind 1 at position 1. For a positioned error, `code / 256 - 1` gives the position. Do not use it for an error with no position. `rm_sky_error_kind(code)` returns `code & 255`.
 
 | Kind | Constant | `rm_sky_error_kind_name(code)` |
 |---|---|---|
@@ -170,16 +1215,18 @@ unpositioned errors. `rm_sky_error_kind(code)` returns `code & 255`.
 | 5 | `RM_SKY_PANIC` | `panic` |
 | 6 | `RM_SKY_UNKNOWN_ERROR` | `unknown_error` |
 
-The name helper returns `ok` for 0 and `unknown` for an unrecognized kind.
-`rm_sky_version(void)` returns the crate version string. Both string helpers return
-static, zero-terminated text: do not modify or free it.
+- **Kind 1, `invalid_input`:** an input is not a number or is outside its limits. Correct the input that `field` names.
+- **Kind 2, `no_value`:** the math has no answer for these inputs.
+- **Kind 3, `no_convergence`:** a search did not end. Try other inputs.
+- **Kind 4, `null_pointer`:** `out` or the body callback is null. Pass a valid pointer. A null `detail` is never an error.
+- **Kind 5, `panic`:** an internal Rust panic was caught. Report it as a bug.
+- **Kind 6, `unknown_error`:** an error that the C layer does not know. Report it as a bug.
 
-`detail` is caller-owned, null is allowed, and the library writes the whole struct
-once per call. On success every byte is zero. On failure `code` is the returned
-status, `field` is the core input name, and `reason` is the core reason or a fixed
-C layer text (for example, `the pointer is null`). The status identifies the C
-argument; `field` can name an input internal to the core. Strings are UTF-8,
-zero-terminated and truncated at a character boundary to fit their arrays.
+The name helper returns `ok` for 0 and `unknown` for an unrecognized kind. `rm_sky_version(void)` returns the crate version string. Both string helpers return static, zero-terminated text. Do not modify or free it.
+
+### The error detail
+
+`detail` is caller-owned. Null is allowed. The library writes the whole struct once per call. On success every byte is zero. On failure `code` is the returned status, `field` is the core input name, and `reason` is the core reason or a fixed C layer text (for example, `the pointer is null`). The status identifies the C argument. `field` can name an input internal to the core. Strings are UTF-8, zero-terminated and truncated at a character boundary to fit their arrays.
 
 `rm_sky_error_detail` has size 208 bytes on every target:
 
@@ -195,45 +1242,83 @@ zero-terminated and truncated at a character boundary to fit their arrays.
 | `field` | char[32] core input name | 48 |
 | `reason` | char[128] explanation | 80 |
 
-Presence bits are `RM_SKY_DETAIL_EXPECTED` (1), `RM_SKY_DETAIL_FOUND` (2),
-`RM_SKY_DETAIL_INDEX` (4), `RM_SKY_DETAIL_EXPECTED_VALUE` (8), and
-`RM_SKY_DETAIL_FOUND_VALUE` (16). This library gives no numeric error values:
-`set` is always 0 and all optional numeric fields are zero.
+Presence bits are `RM_SKY_DETAIL_EXPECTED` (1), `RM_SKY_DETAIL_FOUND` (2), `RM_SKY_DETAIL_INDEX` (4), `RM_SKY_DETAIL_EXPECTED_VALUE` (8), and `RM_SKY_DETAIL_FOUND_VALUE` (16). This library gives no numeric error values: `set` is always 0 and all optional numeric fields are zero.
 
-## Outputs, pointers, panics and threads
+### Pointers, panics and threads
 
-The library checks null pointers, converts inputs, calls the core, writes `out`
-only on success, writes `detail`, then returns the status. On failure, `out`
-is unchanged. A null `out` or body callback gives kind 4 with its C argument
-position; a null `detail` is never an error. Other non-null pointers must be
-valid, aligned and writable for their types; the library cannot validate them.
-`detail` must not overlap any other argument; overlap is not checked.
+The library checks null pointers, converts inputs, calls the core, writes `out` only on success, writes `detail`, then returns the status. On failure, `out` is unchanged. A null `out` or body callback gives kind 4 with its C argument position. A null `detail` is never an error. Other non-null pointers must be valid, aligned and writable for their types. The library cannot check this. `detail` must not overlap any other argument. The library does not check overlap.
 
-Each call in progress needs its own detail struct. There is no stored error state;
-calls can run concurrently on any thread. Callers synchronize shared outputs and
-callback contexts. With `std`, an unwinding internal Rust panic is caught and
-returns kind 5. Abort panics cannot be caught. Without `std`, there is no unwind
-catch; the microcontroller panic handler loops. Callbacks must never unwind.
+Each call in progress needs its own detail struct. There is no stored error state. Calls can run at the same time on any thread. Callers synchronize shared outputs and callback contexts. With `std`, an unwinding internal Rust panic is caught and returns kind 5. Abort panics cannot be caught. Without `std`, there is no unwind catch, and the microcontroller panic handler loops. Callbacks must never unwind.
 
-## Example
+## Number types
 
-The complete C99 program is [capi/examples/example.c](../capi/examples/example.c).
-It computes midsummer events at Greenwich and prints an invalid month's detail.
-The gate compiles it with both static and shared libraries and compares each run
-with the following output, captured from the program:
+All real inputs and outputs are `double`. The library has no single-precision (`float`) function. Counts and codes use `int32_t` and `uint32_t`. All structs have C layout. The fields are listed in order.
 
-<!-- expected output of capi/examples/example.c -->
-```text
-julian_day 2460482.500000000
-delta_t 74.167962250
-tt_from_ut1 2460482.500858426
-sun_position 1.5732137487582 0.409079942063666 1.01624172756435
-sun_rise 2460482.654742879
-sun_transit 2460483.001340760
-sun_set 2460483.347923171
-twilight_rise none
-twilight_transit 2460483.001340760
-twilight_set none
-next_moon_quarter 2 2460483.548077075
-error 513 1 invalid_input 1 month
-```
+Angles are radians. Right ascension, azimuth and sidereal time are in `[0, 2*pi)`. Latitude-type coordinates are in `[-pi/2, pi/2]`. Times are Julian days in the scale that the argument names: TT or UT1, not UTC. Delta T means TT minus UT1, in seconds.
+
+| Struct | Fields and units |
+|---|---|
+| `rm_sky_equatorial` | `right_ascension`, `declination`: rad |
+| `rm_sky_horizontal` | `azimuth`, `altitude`: rad |
+| `rm_sky_nutation_values` | `longitude`, `obliquity`: rad |
+| `rm_sky_calendar_date_values` | `year`: int32 astronomical year (year 0 exists); `month`: uint32, 1–12; `day`: fractional day of month, days |
+| `rm_sky_sun_position_values` | `true_longitude`, `apparent_longitude`: rad; `distance`: au; `right_ascension`, `declination`: rad |
+| `rm_sky_moon_position_values` | `longitude`, `latitude`: rad; `distance`: km; `parallax`, `apparent_longitude`, `right_ascension`, `declination`: rad |
+| `rm_sky_observer_position` | `rho_sin`, `rho_cos`: equatorial radii (distance from equator plane and polar axis) |
+| `rm_sky_moon_illumination_values` | `elongation`, `phase_angle`: rad; `illuminated_fraction`: dimensionless |
+| `rm_sky_moon_quarter` | `quarter`: int32 code below (dimensionless; -1 for an unknown quarter); `jd_tt`: TT days |
+| `rm_sky_body_state` | `right_ascension`, `declination`, `standard_altitude`: rad |
+| `rm_sky_day_events` | `rise`, `transit`, `set`: UT1 days; `has_rise`, `has_transit`, `has_set`: int32 flags, 0 or 1 |
+| `rm_sky_error_detail` | Status, presence bits, optional numbers and text; layout in [Errors](#errors) |
+
+An absent event has `has_* = 0` and its time is NaN. A present event has flag 1. An absent rise or set is a successful call, including polar day and night. Transit is upper transit. Searches use hourly samples over one UT1 day. Two crossings within an hour can be missed.
+
+| Group | C constant | Code | Meaning |
+|---|---|---|---|
+| Quarter | `RM_SKY_QUARTER_NEW` | 0 | New Moon |
+| Quarter | `RM_SKY_QUARTER_FIRST_QUARTER` | 1 | First quarter |
+| Quarter | `RM_SKY_QUARTER_FULL` | 2 | Full Moon |
+| Quarter | `RM_SKY_QUARTER_LAST_QUARTER` | 3 | Last quarter |
+| Twilight | `RM_SKY_TWILIGHT_CIVIL` | 0 | Sun at -6 degrees |
+| Twilight | `RM_SKY_TWILIGHT_NAUTICAL` | 1 | Sun at -12 degrees |
+| Twilight | `RM_SKY_TWILIGHT_ASTRONOMICAL` | 2 | Sun at -18 degrees |
+
+## Accuracy
+
+The library is a model of the sky. It is not a perfect copy.
+
+- The Sun is correct to about 0.01 degree.
+- The Moon is correct to about 10 arcseconds.
+- Delta T is an estimate. It is less sure for years far from today.
+- Rise and set searches use hourly samples over one UT1 day. Two crossings within an hour can be missed.
+- Every C function gives the same bits as the Rust function of the same name. The tests of the C library replay the results of the Rust library and compare each bit.
+
+## Release notes
+
+Newest first. These notes list what a user of the C library can see. The [full change list](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) is in CHANGELOG.md.
+
+- **Unreleased:**
+  - C library: a static and a shared library with a header file. Build it from a checkout of the repository. It is in no package registry.
+  - Plain-language pages for every function.
+- **Rust crate 0.1.1 and 0.1.0 (2026-12-08):** the 27 functions that the C library wraps. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds. The library does not read an ephemeris file.
+
+## Help
+
+If you find a fault or have a question, open an issue: [issues page](https://github.com/ricemath/ricemath-sky/issues).
+
+## Technical notes
+
+These notes are for maintainers.
+
+- `capi/` is a thin, stateless C layer over the Rust crate. It has no formulas of its own. Each numerical result has the bits of the Rust result.
+- The core allocates nothing and forbids unsafe code. The C library uses unsafe code at the boundary.
+- The C99 header `capi/include/ricemath_sky.h` is generated from the boundary by `python3 -I tools/gen_capi.py`. The gate checks that it is current.
+- Function names are `rm_sky_<function>`. The generic event function also takes `ctx` after `body`. The three helpers `rm_sky_error_kind`, `rm_sky_error_kind_name` and `rm_sky_version` have no `out` or `detail` argument.
+- The gate compiles `capi/examples/example.c` with the static and the shared library and compares the run with the output above. The test `capi/tests/c_page_examples.rs` compiles and runs each `c` example of this page and compares it with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
