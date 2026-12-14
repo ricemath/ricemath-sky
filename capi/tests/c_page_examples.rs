@@ -128,11 +128,13 @@ fn run_all() -> Result<usize, String> {
         };
         let actual = compile_and_run(&dir, &format!("example_{index}"), &source)?;
         if print {
-            std::io::Write::write_all(
-                &mut std::io::stdout(),
-                format!("=== {index}\n{actual}").as_bytes(),
-            )
-            .map_err(|e| e.to_string())?;
+            let mut file = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(dir.join("all.out"))
+                .map_err(|e| e.to_string())?;
+            std::io::Write::write_all(&mut file, format!("=== {index}\n{actual}").as_bytes())
+                .map_err(|e| e.to_string())?;
         }
         if !print && actual.trim_end() != pair.expected.trim_end() {
             return Err(format!(
