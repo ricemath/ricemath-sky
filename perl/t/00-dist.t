@@ -9,7 +9,7 @@ use File::Spec ();
 use FindBin    ();
 use version    ();
 
-my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
+my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
 
 # Files that a build or an unpacked tarball adds: they are never in MANIFEST.
 sub is_generated {

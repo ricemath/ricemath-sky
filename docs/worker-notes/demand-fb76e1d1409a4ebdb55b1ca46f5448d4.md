@@ -1,3 +1,8 @@
 I will add the CPAN tag workflow, install instructions, and a repository-only workflow test.
 I will keep edits within the task file set and preserve the Perl distribution checks.
 I will run focused Perl checks, then tools/gate.sh if the focused checks permit.
+Added CPAN install details and the README Perl install pointer; added workflow assertions to perl/t/00-dist.t.
+Created the tag workflow with test artifact handoff, version checks, MetaCPAN lookup, and protected publish job.
+Next I will run the Perl distribution tests and format/lint checks, then the gate.
+The first MANIFEST update command had a quoting error and made no change. MANIFEST does not list files outside perl/.
+I will now run the repository-only Perl test and style checks; the workflow test may expose YAML/regex adjustments.
