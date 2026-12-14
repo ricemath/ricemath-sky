@@ -13,6 +13,26 @@ from pathlib import Path
 import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
+SECTIONS = [
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+]
+FUNCTION_PARTS = (
+    "**In plain words:**",
+    "**Call:**",
+    "**Inputs:**",
+    "**Result:**",
+    "**Errors:**",
+    "**Example:**",
+    "**Method:**",
+)
+PAIR = re.compile(r"^```python\n(.*?)^```\n\n```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 
 
 def readme() -> str:
@@ -20,25 +40,53 @@ def readme() -> str:
     return (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
-def test_example_prints_the_documented_output(
+def public_functions() -> list[str]:
+    """Return the names of the functions in the type stub."""
+    stub = (PYTHON / "pyrmathsky" / "__init__.pyi").read_text(encoding="utf-8")
+    return re.findall(r"^def ([a-z]\w*)\(", stub, re.MULTILINE)
+
+
+def test_sections_are_in_the_new_order() -> None:
+    """Given the readme, its level 2 headers are in the order of the task."""
+    headers = re.findall(r"^## (.*)$", readme(), re.MULTILINE)
+    if headers != SECTIONS:
+        pytest.fail(f"Sections are {headers}, not {SECTIONS}")
+    if not readme().startswith("# pyrmathsky\n\n**Languages:**"):
+        pytest.fail("The page needs the title and then the Languages line")
+
+
+def test_each_function_has_a_full_section() -> None:
+    """Given the type stub, each public function has a section with the seven parts."""
+    text = readme()
+    names = public_functions()
+    if len(names) != 27:
+        pytest.fail(f"The stub has {len(names)} functions, not 27")
+    for name in names:
+        found = re.search(rf"^### `{name}`\n(.*?)(?=^#{{2,3}} |\Z)", text, re.MULTILINE | re.DOTALL)
+        if found is None:
+            pytest.fail(f"No section for {name}")
+        missing = [part for part in FUNCTION_PARTS if part not in found.group(1)]
+        if missing:
+            pytest.fail(f"{name} lacks {missing}")
+        if f"(#{name})" not in text:
+            pytest.fail(f"The index has no link to {name}")
+
+
+def test_examples_print_the_documented_output(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Given the readme, its first Python block prints the text block after it."""
-    found = re.search(
-        r"^```python\n(.*?)^```$.*?^```text\n(.*?)^```$",
-        readme(),
-        re.MULTILINE | re.DOTALL,
-    )
-    if found is None:
-        pytest.fail("python/README.md needs a python block and then a text block")
-    code, expected = found.groups()
-    script = tmp_path / "readme_example.py"
-    script.write_text(code, encoding="utf-8")
-    runpy.run_path(str(script), run_name="__main__")
-    actual = capsys.readouterr().out
-    if actual != expected:
-        pytest.fail(f"Readme example printed {actual!r}, not {expected!r}")
+    """Given the readme, each python block that a text block follows prints that text block."""
+    pairs = PAIR.findall(readme())
+    if len(pairs) < 29:
+        pytest.fail(f"Found {len(pairs)} examples, fewer than 29")
+    for index, (code, expected) in enumerate(pairs):
+        script = tmp_path / f"readme_example_{index}.py"
+        script.write_text(code, encoding="utf-8")
+        runpy.run_path(str(script), run_name="__main__")
+        actual = capsys.readouterr().out
+        if actual != expected:
+            pytest.fail(f"Example {index} printed {actual!r}, not {expected!r}")
 
 
 def test_project_metadata_names_the_readme() -> None:
@@ -47,22 +95,35 @@ def test_project_metadata_names_the_readme() -> None:
     project = tomllib.loads(text)["project"]
     if project["readme"] != "README.md":
         pytest.fail('pyproject.toml needs readme = "README.md"')
-    missing = {"Homepage", "Documentation", "Repository", "Issues"} - set(project["urls"])
+    missing = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} - set(
+        project["urls"]
+    )
     if missing:
         pytest.fail(f"Missing project links: {sorted(missing)}")
+    if len(project["description"]) > 120:
+        pytest.fail("The description is longer than 120 characters")
+    if not project["keywords"]:
+        pytest.fail("pyproject.toml needs keywords")
 
 
 def test_readme_links_are_absolute() -> None:
-    """Given the readme, every link target starts with https://."""
+    """Given the readme, every link target starts with https:// or is a # link in the page."""
     text = readme()
     targets = re.findall(r"\]\(([^)]*)\)", text)
     targets += re.findall(r"^\[[^\]]+\]:\s*(\S+)", text, re.MULTILINE)
     targets += re.findall(r"(?:href|src)=[\"']([^\"']*)", text)
     if not targets:
         pytest.fail("python/README.md has no link")
-    relative = [target for target in targets if not target.startswith("https://")]
+    relative = [t for t in targets if not (t.startswith(("https://", "#")))]
     if relative:
         pytest.fail(f"Links that PyPI cannot resolve: {relative}")
+    anchors = {
+        re.sub(r"[^a-z0-9_ -]", "", h.lower()).replace(" ", "-")
+        for h in re.findall(r"^#{1,4} (.*)$", text, re.MULTILINE)
+    }
+    broken = [t for t in targets if t.startswith("#") and t[1:] not in anchors]
+    if broken:
+        pytest.fail(f"In-page links with no header: {broken}")
 
 
 def test_readme_has_no_repository_work_text() -> None:
@@ -71,3 +132,6 @@ def test_readme_has_no_repository_work_text() -> None:
     found = [word for word in ("factory-progress", "dev-0", "owner", "path/to/") if word in text]
     if found:
         pytest.fail(f"python/README.md holds: {found}")
+    hidden = [word for word in ("ctypes", "pyo3") if word in text]
+    if hidden:
+        pytest.fail(f"python/README.md holds implementation words: {hidden}")

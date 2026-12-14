@@ -124,6 +124,7 @@ Each function takes plain Python numbers and returns a number or a small result 
 ### `julian_day`
 
 - **In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
+
 - **Call:** `julian_day(year: int, month: int, day: float) -> float`
 - **Inputs:**
 
@@ -158,6 +159,7 @@ print(sky.julian_day(2024, 3, 20.5))
 ### `calendar_date`
 
 - **In plain words:** Turns a Julian day number back into a calendar date. You need it to show a result to a person.
+
 - **Call:** `calendar_date(jd: float) -> CalendarDate`
 - **Inputs:**
 
@@ -191,6 +193,7 @@ print(d.year, d.month, d.day)
 ### `delta_t`
 
 - **In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
+
 - **Call:** `delta_t(year: float) -> float`
 - **Inputs:**
 
@@ -218,11 +221,12 @@ print(f'{sky.delta_t(2024.0):.2f} s')
 73.87 s
 ```
 
-- **Method:** It uses a fixed rule that is stated in the crate documentation. It is an estimate, and it is less sure for years far from today.
+- **Method:** It uses a fixed rule that is stated in the library documentation. It is an estimate, and it is less sure for years far from today.
 
 ### `tt_from_ut1`
 
 - **In plain words:** Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). You need it when you have a clock time and a function asks for TT.
+
 - **Call:** `tt_from_ut1(jd_ut1: float, delta_t: float) -> float`
 - **Inputs:**
 
@@ -256,6 +260,7 @@ print(f'{sky.tt_from_ut1(2460389.5, 69.2):.6f}')
 ### `ut1_from_tt`
 
 - **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
+
 - **Call:** `ut1_from_tt(jd_tt: float, delta_t: float) -> float`
 - **Inputs:**
 
@@ -289,6 +294,7 @@ print(f'{sky.ut1_from_tt(2460389.5, 69.2):.6f}')
 ### `mean_obliquity`
 
 - **In plain words:** Tells you the tilt of the Earth's axis at a given time. You need it to change between ecliptic and equatorial coordinates.
+
 - **Call:** `mean_obliquity(jd_tt: float) -> float`
 - **Inputs:**
 
@@ -321,6 +327,7 @@ print(f'{math.degrees(sky.mean_obliquity(2460389.5)):.4f} degrees')
 ### `nutation`
 
 - **In plain words:** Tells you how much the Earth's axis wobbles at a given time. You need it when you want sky positions that are exact to a few arcseconds.
+
 - **Call:** `nutation(jd_tt: float) -> Nutation`
 - **Inputs:**
 
@@ -354,6 +361,7 @@ print(f'{n.longitude:.8f} {n.obliquity:.8f}')
 ### `ecliptic_to_equatorial`
 
 - **In plain words:** Changes a place on the sky from ecliptic coordinates to right ascension and declination. You need it when a position comes as a longitude along the Sun's path.
+
 - **Call:** `ecliptic_to_equatorial(longitude: float, latitude: float, obliquity: float) -> Equatorial`
 - **Inputs:**
 
@@ -390,6 +398,7 @@ print(f'{q.right_ascension:.6f} {q.declination:.6f}')
 ### `equatorial_to_horizontal`
 
 - **In plain words:** Tells you where in your own sky a body is: its compass direction and its height above the horizon. You need it to point a telescope or to know if a body is up.
+
 - **Call:** `equatorial_to_horizontal(hour_angle: float, declination: float, latitude: float) -> Horizontal`
 - **Inputs:**
 
@@ -425,6 +434,7 @@ print(f'{h.azimuth:.6f} {h.altitude:.6f}')
 ### `greenwich_mean_sidereal_time`
 
 - **In plain words:** Tells you which part of the sky is on the meridian at Greenwich, in star time. You need it to find the hour angle of a body.
+
 - **Call:** `greenwich_mean_sidereal_time(jd_ut1: float) -> float`
 - **Inputs:**
 
@@ -457,6 +467,7 @@ print(f'{sky.greenwich_mean_sidereal_time(2460389.5):.6f}')
 ### `greenwich_apparent_sidereal_time`
 
 - **In plain words:** Tells you the star time at Greenwich with the wobble of the axis included. Use it when you need the most exact answer.
+
 - **Call:** `greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float`
 - **Inputs:**
 
@@ -490,6 +501,7 @@ print(f'{sky.greenwich_apparent_sidereal_time(2460389.5, 2460389.5008):.6f}')
 ### `angular_separation`
 
 - **In plain words:** Tells you how far apart two points on the sky are, as an angle. You need it to ask if two bodies are close.
+
 - **Call:** `angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> float`
 - **Inputs:**
 
@@ -526,6 +538,7 @@ print(f'{math.degrees(d):.1f} degrees')
 ### `sun_position`
 
 - **In plain words:** Tells you where the Sun is on the sky at a given time. You need it for sunrise, shadows and solar panels.
+
 - **Call:** `sun_position(jd_tt: float) -> SunPosition`
 - **Inputs:**
 
@@ -559,6 +572,7 @@ print(f'{s.apparent_longitude:.6f} {s.distance:.6f} {s.declination:.6f}')
 ### `moon_position`
 
 - **In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
+
 - **Call:** `moon_position(jd_tt: float) -> MoonPosition`
 - **Inputs:**
 
@@ -592,6 +606,7 @@ print(f'{m.apparent_longitude:.6f} {m.distance:.1f} {m.declination:.6f}')
 ### `geocentric_observer`
 
 - **In plain words:** Tells you where an observer stands, as seen from the centre of the Earth. The Earth is a little flat, so this takes more than the latitude. You need it before `topocentric_equatorial`.
+
 - **Call:** `geocentric_observer(latitude: float, height_m: float) -> ObserverPosition`
 - **Inputs:**
 
@@ -626,6 +641,7 @@ print(f'{o.rho_sin:.6f} {o.rho_cos:.6f}')
 ### `topocentric_equatorial`
 
 - **In plain words:** Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. You need it when a body is close enough that your position matters.
+
 - **Call:** `topocentric_equatorial(right_ascension: float, declination: float, distance_km: float, latitude: float, height_m: float, local_sidereal_time: float) -> Equatorial`
 - **Inputs:**
 
@@ -664,6 +680,7 @@ print(f'{t.right_ascension:.6f} {t.declination:.6f}')
 ### `refraction_from_apparent`
 
 - **In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
+
 - **Call:** `refraction_from_apparent(altitude: float, pressure_hpa: float, temperature_c: float) -> float`
 - **Inputs:**
 
@@ -699,6 +716,7 @@ print(f'{math.degrees(r) * 60:.2f} arcminutes')
 ### `refraction_from_true`
 
 - **In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
+
 - **Call:** `refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float`
 - **Inputs:**
 
@@ -734,6 +752,7 @@ print(f'{math.degrees(r) * 60:.2f} arcminutes')
 ### `phase_angle`
 
 - **In plain words:** Tells you the angle Sun-Moon-Earth, seen from the Moon. It is small when the Moon looks full and large when it looks new.
+
 - **Call:** `phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float`
 - **Inputs:**
 
@@ -769,6 +788,7 @@ print(f'{math.degrees(i):.2f} degrees')
 ### `illuminated_fraction`
 
 - **In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
+
 - **Call:** `illuminated_fraction(phase_angle: float) -> float`
 - **Inputs:**
 
@@ -801,6 +821,7 @@ print(f'{sky.illuminated_fraction(math.radians(90.0)):.3f}')
 ### `bright_limb_angle`
 
 - **In plain words:** Tells you which way the lit edge of the Moon points in the sky. You need it to draw the Moon with the right tilt.
+
 - **Call:** `bright_limb_angle(sun_right_ascension: float, sun_declination: float, moon_right_ascension: float, moon_declination: float) -> float`
 - **Inputs:**
 
@@ -837,6 +858,7 @@ print(f'{math.degrees(a):.2f} degrees')
 ### `moon_illumination`
 
 - **In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
+
 - **Call:** `moon_illumination(jd_tt: float) -> MoonIllumination`
 - **Inputs:**
 
@@ -870,6 +892,7 @@ print(f'{m.elongation:.4f} {m.phase_angle:.4f} {m.illuminated_fraction:.4f}')
 ### `next_moon_quarter`
 
 - **In plain words:** Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.
+
 - **Call:** `next_moon_quarter(jd_tt: float) -> MoonQuarter`
 - **Inputs:**
 
@@ -904,6 +927,7 @@ FULL 2460394.7931
 ### `sun_rise_set`
 
 - **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
+
 - **Call:** `sun_rise_set(jd_ut1_start: float, delta_t: float, latitude: float, longitude: float) -> DayEvents`
 - **Inputs:**
 
@@ -945,6 +969,7 @@ set 18.23 h UT1
 ### `moon_rise_set`
 
 - **In plain words:** Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. The Moon can rise late, so a day can have no moonrise.
+
 - **Call:** `moon_rise_set(jd_ut1_start: float, delta_t: float, latitude: float, longitude: float) -> DayEvents`
 - **Inputs:**
 
@@ -986,6 +1011,7 @@ set 4.92 h UT1
 ### `twilight`
 
 - **In plain words:** Tells you when the sky becomes light in the morning and dark in the evening. You choose how dark: civil, nautical or astronomical.
+
 - **Call:** `twilight(jd_ut1_start: float, delta_t: float, latitude: float, longitude: float, kind: Twilight | int) -> DayEvents`
 - **Inputs:**
 
@@ -1028,6 +1054,7 @@ set 18.79 h UT1
 ### `rise_transit_set`
 
 - **In plain words:** Finds when any body rises, crosses the meridian and sets in one day at one place. You need it for a body that the library has no ready function for. You give the body as a small function.
+
 - **Call:** `rise_transit_set(jd_ut1_start: float, delta_t: float, latitude: float, longitude: float, body: Callable[[float], BodyState]) -> DayEvents`
 - **Inputs:**
 
