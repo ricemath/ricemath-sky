@@ -6,3 +6,5 @@ Created the tag workflow with test artifact handoff, version checks, MetaCPAN lo
 Next I will run the Perl distribution tests and format/lint checks, then the gate.
 The first MANIFEST update command had a quoting error and made no change. MANIFEST does not list files outside perl/.
 I will now run the repository-only Perl test and style checks; the workflow test may expose YAML/regex adjustments.
+The initial workflow test showed that its prior root path was perl/; corrected it to the repository root.
+Pinned action comment formatting now matches the gate's SHA-and-version check. Next: rerun the workflow test and documentation test.
