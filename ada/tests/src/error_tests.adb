@@ -151,6 +151,8 @@ package body Error_Tests is
       function Run is new Replay (Call);
       R : Report;
       Tab : constant Character := ASCII.HT;
+      package Float_Text is new Ada.Text_IO.Float_IO (Long_Float);
+      Tau_Text : String (1 .. 40);
    begin
       Add_Line (Data, "function" & Tab & "error" & Tab & "o" & Tab &
                 "tol" & Tab & "period" & Tab & "x", 1);
@@ -178,8 +180,8 @@ package body Error_Tests is
       R := Run (Data, "test");
       Assert (R.Failures = 1 and then R.Worst = 1.0, "bounds and NaN");
       Data.Rows.Clear;
-      Add_Line (Data, "test" & Tab & "-" & Tab &
-                Long_Float'Image (2.0 * 3.141592653589793) & Tab & "0" &
+      Float_Text.Put (Tau_Text, 2.0 * 3.141592653589793, Aft => 17, Exp => 0);
+      Add_Line (Data, "test" & Tab & "-" & Tab & Tau_Text & Tab & "0" &
                 Tab & "tau" & Tab & "-", 8);
       R := Run (Data, "test");
       Assert (R.Failures = 0, "one turn must wrap to zero");
