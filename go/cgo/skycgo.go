@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package skycgo
 
@@ -27,7 +27,7 @@ import (
 	"fmt"
 	"runtime/cgo"
 
-	sky "github.com/ricemath/ricemath-sky-rust/go"
+	sky "ricemath.com/sky"
 )
 
 func statusError(code C.int32_t, d *C.rm_sky_error_detail) error {

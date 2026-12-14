@@ -3,17 +3,16 @@ package sky
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 // Given values.tsv, when moon_position is replayed, then values and named errors match.
 func TestNewMoonPositionReplay(t *testing.T) {
-	r, f := replay(must(fixture.Read("../tests/fixtures/values.tsv")), "moon_position", replayFunction(NewMoonPosition))
+	r, f := replay(must(fixture.Read("testdata/fixtures/values.tsv")), "moon_position", replayFunction(NewMoonPosition))
 	finish(t, f)
 	t.Logf("moon_position: %+v", r)
 	checkPort(t, r.rows == 308 && r.errorRows == 28 && r.absentRows == 0, r)
@@ -21,7 +20,7 @@ func TestNewMoonPositionReplay(t *testing.T) {
 
 // Given generated moon_local.tsv, when both lunar local functions run, then O/X values and named errors match.
 func TestMoonTopocentricMoonHorizontalReplay(t *testing.T) {
-	data := must(os.ReadFile("../tests/data/moon_local.tsv"))
+	data := repoFile(t, "tests/data/moon_local.tsv")
 	rows := map[string]int{}
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {

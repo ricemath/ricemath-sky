@@ -5,12 +5,12 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 // Given values.tsv, when sun_position is replayed, then values and named errors match.
 func TestNewSunPositionReplay(t *testing.T) {
-	r, f := replay(must(fixture.Read("../tests/fixtures/values.tsv")), "sun_position", replayFunction(NewSunPosition))
+	r, f := replay(must(fixture.Read("testdata/fixtures/values.tsv")), "sun_position", replayFunction(NewSunPosition))
 	finish(t, f)
 	t.Logf("sun_position: %+v", r)
 	checkPort(t, r.rows == 220 && r.errorRows == 20 && r.absentRows == 0, r)
@@ -27,7 +27,7 @@ func TestNewSunPositionRejectsNonFiniteJd(t *testing.T) {
 
 // Given sun_local.tsv, when the three local functions are replayed, then values and named errors match.
 func TestSunHorizontalEquationOfTimeReplay(t *testing.T) {
-	table := must(fixture.Read("../tests/data/sun_local.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/sun_local.tsv")))
 	for _, c := range []struct {
 		name string
 		f    replayCall

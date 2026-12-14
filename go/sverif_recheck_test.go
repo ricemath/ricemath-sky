@@ -3,7 +3,6 @@ package sky
 import (
 	"errors"
 	"math"
-	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -75,7 +74,7 @@ func svRun(name, variant string, a []float64) (float64, bool) {
 
 func TestSverifFreshOracleFieldsPureGo(t *testing.T) {
 	start := time.Now()
-	data := must(os.ReadFile("../tests/sverif/generated/fresh_points.tsv"))
+	data := repoFile(t, "tests/sverif/generated/fresh_points.tsv")
 	covered := map[string]bool{}
 	rows := 0
 	for _, line := range strings.Split(string(data), "\n") {

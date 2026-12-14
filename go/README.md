@@ -29,15 +29,15 @@ git clone https://github.com/ricemath/ricemath-sky.git
 Step 2. In the `go.mod` file of your program, add these lines. Replace `/absolute/path/to/ricemath-sky` with the path of your checkout:
 
 ```gomod
-require github.com/ricemath/ricemath-sky-rust/go v0.0.0
+require ricemath.com/sky v0.0.0
 
-replace github.com/ricemath/ricemath-sky-rust/go => /absolute/path/to/ricemath-sky/go
+replace ricemath.com/sky => /absolute/path/to/ricemath-sky/go
 ```
 
 Step 3. Import the package in your code:
 
 ```go
-import sky "github.com/ricemath/ricemath-sky-rust/go"
+import sky "ricemath.com/sky"
 ```
 
 ## Quick start
@@ -50,7 +50,7 @@ package main
 import (
 	"fmt"
 
-	sky "github.com/ricemath/ricemath-sky-rust/go"
+	sky "ricemath.com/sky"
 )
 
 func main() {
@@ -83,7 +83,7 @@ import (
 	"errors"
 	"fmt"
 
-	sky "github.com/ricemath/ricemath-sky-rust/go"
+	sky "ricemath.com/sky"
 )
 
 func main() {
