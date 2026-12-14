@@ -374,6 +374,49 @@ test('Given the CI workflow, when read, then push and PR run setup, prerequisite
   assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
 });
 
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+// Tools that the setup installs, mapped to a text that the setup must hold. The rest are in the runner image.
+const installed = {
+  'clang-tidy': 'clang-tidy',
+  cppcheck: 'cppcheck',
+  gofumpt: 'mvdan.cc/gofumpt@v',
+  goimports: 'golang.org/x/tools/cmd/goimports@v',
+  'golangci-lint': 'golangci-lint@v',
+  perlcritic: 'libperl-critic-perl',
+  perltidy: 'perltidy',
+  ruff: 'ruff==',
+  staticcheck: 'staticcheck@v',
+  tsc: 'typescript@',
+};
+const inImage = 'c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' ');
+
+function missingTools(text) {
+  return tools.filter((tool) => !inImage.includes(tool) && !text.includes(installed[tool] ?? `no entry for ${tool}`));
+}
+
+test('Given every tool of the gate block, when the setup is read, then each is installed or in the runner image', () => {
+  assert.deepEqual(missingTools(setup), []);
+});
+
+test('Given a tool name that is removed from the setup, when the check runs, then it fails and names the tool', () => {
+  const without = setup.replace(/^.*ruff==.*$/m, '');
+  assert.deepEqual(missingTools(without), ['ruff']);
+});
+
+test('Given every Cargo.lock of the repository, when the setup is read, then it fetches each one', () => {
+  const list = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' });
+  assert.equal(list.status, 0, list.stderr);
+  const locks = list.stdout.split('\n').filter(Boolean);
+  assert.ok(locks.includes('python/pyo3/Cargo.lock'));
+  for (const lock of locks) {
+    const dir = lock.slice(0, -'Cargo.lock'.length);
+    const ok = dir === ''
+      ? /^cargo fetch --locked$/m.test(setup)
+      : setup.includes(`cargo fetch --locked --manifest-path ${dir}Cargo.toml`);
+    assert.ok(ok, `setup does not fetch ${lock}`);
+  }
+});
+
 test('Given an unpinned uses line, when the pin step runs, then it fails', () => {
   const folder = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
   try {
