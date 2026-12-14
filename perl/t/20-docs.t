@@ -21,7 +21,7 @@ sub read_text {
 
 my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $example  = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
-my ($code)   = $document =~ / ^```perl\n (.*?) ^```\s*$ /gmsx;
+my ($code)   = $document =~ / ^```perl\n (package[ ]main;.*?) ^```\s*$ /msx;
 is( $code, read_text($example), 'Perl block equals the example script' );
 
 my $marker         = '<!-- expected output of perl/examples/example.pl -->';
@@ -41,7 +41,23 @@ for my $index ( 0 .. $last_index ) {
     is( $actual_lines[$index], $expected_lines[$index], 'example output line ' . ( $index + 1 ) );
 }
 for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
-    like( $document, qr/^\|\s*`\Q$name\E`\s*\|/msx, "API table documents $name" );
+    like( $document, qr/^\|\s*\[?`\Q$name\E`/msx, "API table documents $name" );
+}
+
+# Every example block of the page (a perl block directly followed by a text block) is run;
+# its output must equal the text block.
+my $body  = qr/(?:(?!```)[^\n]*\n)*/msx;
+my $fence = qr/^```/msx;
+my @pairs = $document =~ /$fence perl\n ($body) $fence \n\n $fence text\n ($body) $fence/gmsx;
+cmp_ok( scalar(@pairs), q{>=}, 29, 'page has the example blocks' );
+my $block_number = 0;
+while ( my ( $source, $want ) = splice @pairs, 0, 2 ) {
+    $block_number++;
+    open my $pipe, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), '-e', $source
+        or croak "run block $block_number: $!";
+    my $got = do { local $/ = undef; <$pipe> };
+    ok( close($pipe), "example block $block_number exits successfully" );
+    is( $got, $want, "example block $block_number output equals the page" );
 }
 
 done_testing;
