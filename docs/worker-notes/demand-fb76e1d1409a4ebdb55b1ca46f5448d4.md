@@ -15,3 +15,5 @@ The full gate reached Rust docs tests and rejected README's relative docs/perl.m
 I will rerun the README test and workflow assertions, then attempt the gate once more to record remaining environment blockers.
 - 2026-12-14T21:43:56Z launcher: no commit for 60 s; 372 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-fb76e1d1409a4ebdb55b1ca46f5448d4.md, perl/t/00-dist.t.
 - 2026-12-14T21:44:59Z launcher: no commit for 60 s; 435 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-fb76e1d1409a4ebdb55b1ca46f5448d4.md, perl/t/00-dist.t.
+The second gate passed Rust tests/docs, C checks, and wasm build/replay, then failed in the Node README test because npm's cache under /home/kevin/.npm is read-only.
+Perl::Critic and FFI::Platypus are absent, so Perl lint/docs checks also cannot run here. I will review diff and record the final status.
