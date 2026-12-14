@@ -15,3 +15,6 @@ Next I will set XDG_CACHE_HOME under /tmp as well and rerun the full gate.
 - 2026-12-14T22:09:12Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-09be4fd8fd344a658ae835eecbcc218a.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
 - 2026-12-14T22:10:13Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-09be4fd8fd344a658ae835eecbcc218a.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
 - 2026-12-14T22:11:13Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-09be4fd8fd344a658ae835eecbcc218a.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
+The CPAN tarball tests initially exposed that the repository-only workflow assertion ran outside a checkout; I guarded it on the workflow file's presence.
+The adjusted repository test passes, and the unpacked tarball passes all applicable tests with the built C library.
+The prior full gate stopped at git archive; a direct archive check now succeeds, so I will make one final full gate run.
