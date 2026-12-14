@@ -67,9 +67,9 @@ await test("every example block equals the replayed cell value", async (): Promi
       /^(?:- )?\*\*(?:Error e|E)xample:\*\* `=SKY\.([A-Z_0-9]+)\(([^)]*)\)`\n\n```text\n(.*)\n```$/gm,
     ),
   ];
-  const { functions } = JSON.parse(
-    await readFile(at("../generated/functions.json"), "utf8"),
-  ) as { functions: { id: string }[] };
+  const { functions } = JSON.parse(await readFile(at("../generated/functions.json"), "utf8")) as {
+    functions: { id: string }[];
+  };
   assert.ok(found.length >= functions.length, "an id has no example");
   const withExample = new Set(found.map((match) => match[1]));
   for (const { id } of functions) {
