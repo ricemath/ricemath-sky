@@ -48,7 +48,7 @@ for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
 # its output must equal the text block.
 my $body  = qr/(?:(?!```)[^\n]*\n)*/msx;
 my $fence = qr/^```/msx;
-my @pairs = $document =~ /$fence perl\n ($body) $fence \n\n $fence text\n ($body) $fence/msx;
+my @pairs = $document =~ /$fence perl\n ($body) $fence \n\n $fence text\n ($body) $fence/gmsx;
 cmp_ok( scalar(@pairs), q{>=}, 29, 'page has the example blocks' );
 my $block_number = 0;
 while ( my ( $source, $want ) = splice @pairs, 0, 2 ) {
