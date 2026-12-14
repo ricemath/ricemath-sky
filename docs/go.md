@@ -1,6 +1,6 @@
 # Go package
 
-`go/` is a pure Go port of every public function of the Rust crate, with package name `sky`. It uses the Go standard library only. It is not published.
+`go/` is a pure Go port of every public function of the Rust crate, with package name `sky`. It uses the Go standard library only. Install it from the module proxy.
 
 ## Status
 
