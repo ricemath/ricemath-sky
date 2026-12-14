@@ -124,10 +124,58 @@ package body Error_Tests is
       Assert (Optional_Number ("0").Present, "present zero");
    end Test_Numbers;
 
+   --  Given replay rows, when callbacks vary, then each route rejects errors.
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      Data : Table;
+      Bad  : Boolean := False;
+      function Call (Row : Fields.Vector) return Outcome is
+         Text : constant String := Field (Row, Column (Data, "error"));
+      begin
+         if Bad then
+            return (Fault => (Kind => Ok),
+                    Result => (Present => True, Value => 99.0));
+         elsif Text = "Absent" then
+            return (Fault => (Kind => Ok), Result => (Present => False));
+         elsif Text = "NoValue" then
+            return (Fault => No_Value_Error ("test"),
+                    Result => (Present => False));
+         elsif Text = "InvalidInput:arg" then
+            return (Fault => Invalid ("arg", "test"),
+                    Result => (Present => False));
+         end if;
+         return (Fault => (Kind => Ok),
+                 Result => (Present => True, Value => 0.0));
+      end Call;
+      function Run is new Replay (Call);
+      R : Report;
+      Tab : constant Character := ASCII.HT;
+   begin
+      Add_Line (Data, "function" & Tab & "error" & Tab & "o" & Tab &
+                "tol" & Tab & "period" & Tab & "x", 1);
+      Add_Line (Data, "test" & Tab & "-" & Tab & "0" & Tab & "0" & Tab &
+                "tau" & Tab & "0", 2);
+      Add_Line (Data, "test" & Tab & "Absent" & Tab & "-" & Tab & "-" &
+                Tab & "-" & Tab & "-", 3);
+      Add_Line (Data, "test" & Tab & "NoValue" & Tab & "-" & Tab & "-" &
+                Tab & "-" & Tab & "-", 4);
+      Add_Line (Data, "test" & Tab & "InvalidInput:arg" & Tab & "-" & Tab &
+                "-" & Tab & "-" & Tab & "-", 5);
+      R := Run (Data, "test");
+      Assert (R.Rows = 4 and then R.Failures = 0, "correct replay");
+      Assert (R.Error_Rows = 2 and then R.Absent_Rows = 1, "error counts");
+      Assert (R.X_Rows = 1 and then R.Worst = 0.0, "route X counts");
+      Bad := True;
+      R := Run (Data, "test");
+      Assert (R.Failures = 5, "wrong callbacks must fail every check");
+   end Test_Replay;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Replay'Access, "replay guards");
       Register_Routine (T, Test_Fixture'Access, "fixture row count");
       Register_Routine
         (T, Test_Bad_Row'Access, "bad row line and empty fields");

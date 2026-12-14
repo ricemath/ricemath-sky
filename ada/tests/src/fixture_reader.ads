@@ -1,5 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
+with Ricemath_Sky;
 
 --  Read the shared tables without changing their fields.
 package Fixture_Reader
@@ -34,4 +35,19 @@ is
    end record;
 
    function Optional_Number (Text : String) return Optional_Value;
+
+   type Outcome is record
+      Fault  : Ricemath_Sky.Error;
+      Result : Optional_Value;
+   end record;
+
+   type Report is record
+      Rows, Error_Rows, Absent_Rows, X_Rows, Failures : Natural := 0;
+      Worst : Long_Float := 0.0;
+   end record;
+
+   --  The routes O and X use the bounds in tests/common/mod.rs.
+   generic
+      with function Call (Row : Fields.Vector) return Outcome;
+   function Replay (Data : Table; Function_Name : String) return Report;
 end Fixture_Reader;
