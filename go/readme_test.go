@@ -14,10 +14,10 @@ import (
 // then its printed output equals the text block.
 func TestReadmeExamples(t *testing.T) {
 	page := string(must(os.ReadFile("README.md")))
-	pattern := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```\n")
+	pattern := regexp.MustCompile("```go\n([^`]*)```\n\n(?:It prints:\n\n)?```text\n([^`]*)```\n")
 	matches := pattern.FindAllStringSubmatch(page, -1)
-	if len(matches) < 28 {
-		t.Fatalf("expected at least 28 examples, got %d", len(matches))
+	if len(matches) < 29 {
+		t.Fatalf("expected at least 29 examples, got %d", len(matches))
 	}
 	here := must(filepath.Abs("."))
 	for i, match := range matches {
