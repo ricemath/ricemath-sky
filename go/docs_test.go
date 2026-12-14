@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -182,12 +183,26 @@ func documentRoot(t *testing.T) *os.Root {
 	return root
 }
 
+// readDocument reads a file through the confined module root.
+func readDocument(t *testing.T, root *os.Root, path string) []byte {
+	t.Helper()
+	file := must(root.Open(path))
+	data, err := io.ReadAll(file)
+	if closeErr := file.Close(); closeErr != nil {
+		t.Fatal(closeErr)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
 // Given the documents of go/, when their links are read, then each is relative to a file or absolute https.
 func TestDocumentLinks(t *testing.T) {
 	root := documentRoot(t)
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, match := range link.FindAllStringSubmatch(string(must(root.ReadFile(name))), -1) {
+		for _, match := range link.FindAllStringSubmatch(string(readDocument(t, root, name)), -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
@@ -236,7 +251,7 @@ func TestNoReplaceLine(t *testing.T) {
 		if strings.HasSuffix(path, "_test.go") || (!strings.HasSuffix(path, ".md") && !strings.HasSuffix(path, ".go")) {
 			return nil
 		}
-		text := string(must(root.ReadFile(path)))
+		text := string(readDocument(t, root, path))
 		for _, word := range banned {
 			if strings.Contains(text, word) {
 				t.Errorf("%s names %q", path, word)
