@@ -659,7 +659,10 @@ This table is the index. Each name links to its section.
 
   ```rust
   use ricemath_sky::topocentric_equatorial;
-  println!("{:?}", topocentric_equatorial(1.0, 0.1, 384_400.0, 0.9, 100.0, 2.0));
+  println!(
+      "{:?}",
+      topocentric_equatorial(1.0, 0.1, 384_400.0, 0.9, 100.0, 2.0)
+  );
   ```
 
   ```text
@@ -778,7 +781,11 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
   ```rust
   use ricemath_sky::{BodyState, rise_transit_set};
   let star = |_jd_tt: f64| {
-      Ok(BodyState { right_ascension: 1.0, declination: 0.2, standard_altitude: 0.0 })
+      Ok(BodyState {
+          right_ascension: 1.0,
+          declination: 0.2,
+          standard_altitude: 0.0,
+      })
   };
   println!("{:?}", rise_transit_set(2_460_389.5, 69.2, 0.9, 0.0, star));
   ```
@@ -849,7 +856,10 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 
   ```rust
   use ricemath_sky::{Twilight, twilight};
-  println!("{:?}", twilight(2_460_389.5, 69.2, 0.9, 0.0, Twilight::Civil));
+  println!(
+      "{:?}",
+      twilight(2_460_389.5, 69.2, 0.9, 0.0, Twilight::Civil)
+  );
   ```
 
   ```text
