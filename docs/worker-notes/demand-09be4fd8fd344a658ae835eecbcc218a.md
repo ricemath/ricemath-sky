@@ -3,3 +3,4 @@ I will add the CPAN workflow, install guidance, and the named repository-only wo
 I will run focused Perl checks and the project gate if the offline dependencies are available.
 The merged checkout already has the workflow, docs, and workflow assertions; focused docs testing failed because no local C library was built first.
 Next I will build the C library and rerun the Perl tests with RICEMATH_SKY_LIB set, then run the gate.
+- 2026-12-14T22:02:08Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-09be4fd8fd344a658ae835eecbcc218a.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
