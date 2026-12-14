@@ -9,6 +9,10 @@ use Carp       qw(croak);
 use lib "$FindBin::Bin/lib";
 use Replay ();
 
+# Given a standalone tarball and no reference path, nothing can be replayed.
+plan( skip_all => 'repository checkout required for the replay reference' )
+    if !-e "$FindBin::Bin/../../.git" && !defined $ENV{RICEMATH_SKY_RESULTS};
+
 # Given no reference path, loading must fail and identify the missing variable.
 {
     local $ENV{RICEMATH_SKY_RESULTS} = undef;

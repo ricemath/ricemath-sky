@@ -8,8 +8,8 @@ use File::Basename ();
 use File::Spec     ();
 use Math::RiceMath::Sky::Error;
 
-our $VERSION   = '0.1.1';
-our @EXPORT_OK = qw(ffi library_path record_class fields_of);
+our $VERSION   = 'v0.1.1';
+our @EXPORT_OK = qw(ffi library_path library_names find_library record_class fields_of);
 
 my $DOUBLE = 'double';
 my %LAYOUT = (
@@ -70,17 +70,80 @@ sub fields_of {
     return map { $pairs[ 2 * $_ + 1 ] } 0 .. $#pairs / 2;
 }
 
+my $RELEASES = 'https://github.com/ricemath/ricemath-sky/releases';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_sky_capi.dll libricemath_sky_capi.dll) if $os eq 'MSWin32';
+    return 'libricemath_sky_capi.dylib'                       if $os eq 'darwin';
+    return 'libricemath_sky_capi.so';
+}
+
+sub _first_file {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if !defined $dir || !length $dir;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _from_alien {
+    my @files = eval {
+        require Alien::RiceMath;
+        Alien::RiceMath->dynamic_libs;
+    };
+    my ($found) = grep { defined && -f } @files;
+    return $found;
+}
+
+sub _from_check_lib {
+    my $found = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_sky_capi' );
+    };
+    return $found && -f $found ? $found : undef;
+}
+
+sub _system_dirs {
+    my ($os) = @_;
+    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
+    my @dirs = map { split /\Q$sep\E/msx, $ENV{$_} // q{} } qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    push @dirs, split /\Q$sep\E/msx, $ENV{PATH} // q{} if $os eq 'MSWin32';
+    return ( @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+}
+
+sub find_library {
+    my ($os) = @_;
+    $os //= $^O;
+    my @names = library_names($os);
+    my $env   = $ENV{RICEMATH_SKY_LIB};
+    return -f $env ? $env : undef if defined $env && length $env;
+    my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Sky) ) } @INC;
+    my $here  = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
+    my $root  = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
+    return _from_alien() // _first_file( \@share, \@names ) // _from_check_lib()
+        // _first_file( [ _system_dirs($os) ],                                \@names )
+        // _first_file( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+}
+
 sub library_path {
-    my $lib  = 'libricemath_sky_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' );
-    my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
-    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
-    my $env  = $ENV{RICEMATH_SKY_LIB};
-    my $dflt = File::Spec->catfile( $root, 'target', 'release', $lib );
-    return $env if defined $env && length $env && -f $env;
-    return $dflt if -f $dflt && !( defined $env && length $env );
+    my $found = find_library();
+    return $found if defined $found;
+    my $env = $ENV{RICEMATH_SKY_LIB};
+    my $why
+        = defined $env && length $env
+        ? "RICEMATH_SKY_LIB points to a missing file: $env"
+        : 'RICEMATH_SKY_LIB is not set';
     Math::RiceMath::Sky::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason    => "RICEMATH_SKY_LIB=" . ( $env // q{(unset)} ) . "; fallback=$dflt",
+        reason    => "$why; library file "
+            . join( ' or ', library_names() )
+            . " not found; get a prebuilt archive at $RELEASES",
     );
     return;
 }
@@ -124,12 +187,26 @@ FFI::Platypus loads on the first call of C<ffi>.
 
 =head1 FUNCTIONS
 
+=head2 library_names
+
+The library file names for a platform name (default C<$^O>). Windows gives
+C<ricemath_sky_capi.dll> and C<libricemath_sky_capi.dll>. macOS gives
+C<libricemath_sky_capi.dylib>. Other systems give C<libricemath_sky_capi.so>.
+
+=head2 find_library
+
+The first library file found, or undef. The order is: C<RICEMATH_SKY_LIB>
+(alone, when set), optional C<Alien::RiceMath>, the share directory
+F<auto/share/dist/Math-RiceMath-Sky> in C<@INC>, optional C<FFI::CheckLib>,
+the library path variables and standard directories, and last
+F<target/release> under the repository root.
+
 =head2 library_path
 
-The library file: the path in C<RICEMATH_SKY_LIB>, else
-F<target/release/libricemath_sky_capi.so> (C<.dylib> on macOS) under the
-repository root. It throws C<Math::RiceMath::Sky::Error::LibraryNotFound>
-that names both places when neither exists.
+The result of C<find_library>. It throws
+C<Math::RiceMath::Sky::Error::LibraryNotFound> when there is none. The message
+names C<RICEMATH_SKY_LIB>, the file name and the release page
+L<https://github.com/ricemath/ricemath-sky/releases>.
 
 =head2 ffi
 
