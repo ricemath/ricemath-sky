@@ -1,0 +1,1 @@
+Plan: rebuild wasm/js/README.md from docs/pages/functions.md with a generator (in /tmp), real example outputs from node on the built wasm; test in wasm/tests/readme.mjs runs every example. Start 09:09
