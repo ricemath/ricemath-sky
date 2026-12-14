@@ -127,7 +127,8 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 		}
 		last = at
 	}
-	for _, want := range []string{"go get ricemath.com/sky@latest", "[CHANGELOG.md](CHANGELOG.md)",
+	for _, want := range []string{"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/sky.svg)](https://pkg.go.dev/ricemath.com/sky)",
+		"a port of the Rust crate", "go get ricemath.com/sky@latest", "[CHANGELOG.md](CHANGELOG.md)",
 		"[LICENSE-MIT](LICENSE-MIT)", "[LICENSE-APACHE](LICENSE-APACHE)", "https://pkg.go.dev/ricemath.com/sky"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("README.md missing %q", want)
