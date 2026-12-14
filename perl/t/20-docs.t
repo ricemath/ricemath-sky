@@ -41,7 +41,21 @@ for my $index ( 0 .. $last_index ) {
     is( $actual_lines[$index], $expected_lines[$index], 'example output line ' . ( $index + 1 ) );
 }
 for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
-    like( $document, qr/^\|\s*`\Q$name\E`\s*\|/msx, "API table documents $name" );
+    like( $document, qr/^\|\s*\[?`\Q$name\E`/msx, "API table documents $name" );
+}
+
+# Every example block of the page (a perl block directly followed by a text block) is run;
+# its output must equal the text block.
+my @pairs = $document =~ / ^```perl\n (.*?) ^```\n\n ```text\n (.*?) ^``` /gmsx;
+cmp_ok( scalar(@pairs), q{>=}, 29, 'page has the example blocks' );
+my $block_number = 0;
+while ( my ( $source, $want ) = splice @pairs, 0, 2 ) {
+    $block_number++;
+    open my $pipe, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), '-e', $source
+        or croak "run block $block_number: $!";
+    my $got = do { local $/ = undef; <$pipe> };
+    ok( close($pipe), "example block $block_number exits successfully" );
+    is( $got, $want, "example block $block_number output equals the page" );
 }
 
 done_testing;
