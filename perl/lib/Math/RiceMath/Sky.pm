@@ -490,7 +490,7 @@ Tells you how much the air lifts a body that you see at a given height. Call: C<
 
 C<altitude> (number, rad): the height that you see above the horizon, in radians. From -2 degrees to pi/2. C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more. C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
 
-Returns a number: the lift by the air, in radians. Subtract it from apparent altitude to get true altitude.
+Returns a number: the lift by the air, in radians. Subtract it from apparent altitude to get true altitude. The correction is clipped to zero at the zenith.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", refraction_from_apparent( 0.1, 1010.0, 10.0 );
@@ -501,7 +501,7 @@ Tells you how much the air lifts a body at a given true height. Call: C<refracti
 
 C<altitude> (number, rad): the true height above the horizon, in radians. From -2 degrees to pi/2. C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more. C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
 
-Returns a number: the lift by the air, in radians. Add it to true altitude to get apparent altitude.
+Returns a number: the lift by the air, in radians. Add it to true altitude to get apparent altitude. The correction is clipped to zero at the zenith.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", refraction_from_true( 0.1, 1010.0, 10.0 );
@@ -569,7 +569,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 =head2 delta_t
 
-Tells you how much the Earth's turning differs from a perfect clock in a given year. Call: C<delta_t( $decimal )>.
+Tells you how much the Earth's turning differs from a perfect clock in a given year. Call: C<delta_t( $year )>.
 
 C<year> (number, years): year with a fraction (2026.5 is the middle of 2026). From -9999 to 9999.
 
@@ -580,9 +580,9 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
 =head2 julian_day
 
-Turns a calendar date into a Julian day number. Call: C<julian_day( $year, $month, $fractional )>.
+Turns a calendar date into a Julian day number. Call: C<julian_day( $year, $month, $day )>.
 
-C<year> (integer): whole number, from -9999 to 9999. Year 0 is 1 BC. C<month> (integer): whole number, from 1 to 12. Any finite number. C<day> (number, days): day of the month, with the fraction of the day after the decimal point (0.5 is noon). From 1 up to, but not including, the number of days in the month plus 1.
+C<year> (integer): whole number, from -9999 to 9999. Year 0 is 1 BC. C<month> (integer): whole number, from 1 to 12. C<day> (number, days): day of the month, with the fraction of the day after the decimal point (0.5 is noon). From 1 up to, but not including, the number of days in the month plus 1.
 
 Returns a number: the Julian day, as a number of days. It has the same time scale as the date that you gave.
 Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
