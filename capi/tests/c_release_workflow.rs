@@ -105,7 +105,9 @@ fn workflow_check_rejects_manual_release_and_unpinned_actions() -> Result<(), st
         let Some((action, _)) = line.split_once('@') else {
             return Err(std::io::Error::other("action has no revision"));
         };
-        assert!(!pinned_actions(&source.replace(line, &format!("{action}@v1"))));
+        assert!(!pinned_actions(
+            &source.replace(line, &format!("{action}@v1"))
+        ));
         assert!(!pinned_actions(&source.replace(line, action)));
     }
     Ok(())
