@@ -29,10 +29,23 @@ func TestReadmeExamples(t *testing.T) {
 		dir := t.TempDir()
 		gomod := "module example\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-sky-rust/go v0.0.0\n\n" +
 			"replace github.com/ricemath/ricemath-sky-rust/go => " + here + "\n"
-		if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o600); err != nil {
+		root, err := os.OpenRoot(dir)
+		if err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
+		for name, text := range map[string]string{"go.mod": gomod, "main.go": code} {
+			file, err := root.Create(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := file.WriteString(text); err != nil {
+				t.Fatal(err)
+			}
+			if err := file.Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := root.Close(); err != nil {
 			t.Fatal(err)
 		}
 		cmd := exec.Command("go", "run", ".")
