@@ -1,5 +1,4 @@
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 
 package body Constants_Tests is
 
@@ -46,9 +45,9 @@ package body Constants_Tests is
    procedure Register_Tests (T : in out Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Constants'Access, "public constants");
+        (T, Test_Constants'Unrestricted_Access, "public constants");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Rise_Set_Altitude'Access, "rise and set altitude");
+        (T, Test_Rise_Set_Altitude'Unrestricted_Access, "rise set");
    end Register_Tests;
 
    overriding

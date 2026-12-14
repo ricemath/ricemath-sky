@@ -10,7 +10,7 @@ project Ricemath_Sky is
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
-         "-ffp-contract=off", "-O1", "-gnaty");
+         "-ffp-contract=off", "-O1", "-gnaty", "-gnaty-s");
    end Compiler;
 
    package Check is

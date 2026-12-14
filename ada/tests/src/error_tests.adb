@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Sky;
 
 package body Error_Tests is
@@ -38,7 +37,7 @@ package body Error_Tests is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Version = Cargo_Version, "Version is not the Cargo.toml version");
+      Assert (Version = Cargo_Version, "Version differs from Cargo.toml");
    end Test_Version;
 
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -76,7 +75,7 @@ package body Error_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Version'Access, "version equals Cargo.toml");
-      Register_Routine (T, Test_Texts'Access, "error texts equal Rust Display");
+      Register_Routine (T, Test_Texts'Access, "error texts equal Rust");
       Register_Routine (T, Test_Kinds'Access, "error kinds and edge cases");
    end Register_Tests;
 
