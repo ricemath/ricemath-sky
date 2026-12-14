@@ -148,7 +148,10 @@ fn readme_sunrise_block_12() {
 #[test]
 fn readme_sunrise_block_13() {
     use ricemath_sky::greenwich_apparent_sidereal_time;
-    println!("{:?}", greenwich_apparent_sidereal_time(2_460_389.5, 2_460_389.500_8));
+    println!(
+        "{:?}",
+        greenwich_apparent_sidereal_time(2_460_389.5, 2_460_389.500_8)
+    );
 }
 
 /// Given two points, when `angular_separation` runs, then it prints the angle between them.
@@ -183,7 +186,10 @@ fn readme_sunrise_block_17() {
 #[test]
 fn readme_sunrise_block_18() {
     use ricemath_sky::topocentric_equatorial;
-    println!("{:?}", topocentric_equatorial(1.0, 0.1, 384_400.0, 0.9, 100.0, 2.0));
+    println!(
+        "{:?}",
+        topocentric_equatorial(1.0, 0.1, 384_400.0, 0.9, 100.0, 2.0)
+    );
 }
 
 /// Given an apparent altitude, when `refraction_from_apparent` runs, then it prints the correction.
@@ -205,7 +211,11 @@ fn readme_sunrise_block_20() {
 fn readme_sunrise_block_21() {
     use ricemath_sky::{BodyState, rise_transit_set};
     let star = |_jd_tt: f64| {
-        Ok(BodyState { right_ascension: 1.0, declination: 0.2, standard_altitude: 0.0 })
+        Ok(BodyState {
+            right_ascension: 1.0,
+            declination: 0.2,
+            standard_altitude: 0.0,
+        })
     };
     println!("{:?}", rise_transit_set(2_460_389.5, 69.2, 0.9, 0.0, star));
 }
@@ -221,7 +231,10 @@ fn readme_sunrise_block_22() {
 #[test]
 fn readme_sunrise_block_23() {
     use ricemath_sky::{Twilight, twilight};
-    println!("{:?}", twilight(2_460_389.5, 69.2, 0.9, 0.0, Twilight::Civil));
+    println!(
+        "{:?}",
+        twilight(2_460_389.5, 69.2, 0.9, 0.0, Twilight::Civil)
+    );
 }
 
 /// Given Greenwich, when `moon_rise_set` runs, then it prints moonrise, transit and moonset.
@@ -271,15 +284,33 @@ fn readme_sunrise_block_29() {
 fn readme_examples_print_their_shown_result() {
     let readme = include_str!("../README.md");
     let runs: [fn(); 28] = [
-        readme_sunrise_block_2, readme_sunrise_block_3, readme_sunrise_block_4,
-        readme_sunrise_block_5, readme_sunrise_block_6, readme_sunrise_block_7,
-        readme_sunrise_block_8, readme_sunrise_block_9, readme_sunrise_block_10,
-        readme_sunrise_block_11, readme_sunrise_block_12, readme_sunrise_block_13,
-        readme_sunrise_block_14, readme_sunrise_block_15, readme_sunrise_block_16,
-        readme_sunrise_block_17, readme_sunrise_block_18, readme_sunrise_block_19,
-        readme_sunrise_block_20, readme_sunrise_block_21, readme_sunrise_block_22,
-        readme_sunrise_block_23, readme_sunrise_block_24, readme_sunrise_block_25,
-        readme_sunrise_block_26, readme_sunrise_block_27, readme_sunrise_block_28,
+        readme_sunrise_block_2,
+        readme_sunrise_block_3,
+        readme_sunrise_block_4,
+        readme_sunrise_block_5,
+        readme_sunrise_block_6,
+        readme_sunrise_block_7,
+        readme_sunrise_block_8,
+        readme_sunrise_block_9,
+        readme_sunrise_block_10,
+        readme_sunrise_block_11,
+        readme_sunrise_block_12,
+        readme_sunrise_block_13,
+        readme_sunrise_block_14,
+        readme_sunrise_block_15,
+        readme_sunrise_block_16,
+        readme_sunrise_block_17,
+        readme_sunrise_block_18,
+        readme_sunrise_block_19,
+        readme_sunrise_block_20,
+        readme_sunrise_block_21,
+        readme_sunrise_block_22,
+        readme_sunrise_block_23,
+        readme_sunrise_block_24,
+        readme_sunrise_block_25,
+        readme_sunrise_block_26,
+        readme_sunrise_block_27,
+        readme_sunrise_block_28,
         readme_sunrise_block_29,
     ];
     let mut blocks = example_blocks(readme).into_iter().skip(1);
@@ -296,7 +327,10 @@ fn readme_examples_print_their_shown_result() {
             report.push_str(&format!("block {}:\n{printed}\n", index + 2));
         }
     }
-    assert!(report.is_empty(), "README output differs from the run:\n{report}");
+    assert!(
+        report.is_empty(),
+        "README output differs from the run:\n{report}"
+    );
 }
 
 /// Given the public functions, when README is read, then each has a section with all its parts.
@@ -305,7 +339,13 @@ fn readme_has_a_full_section_for_each_function() {
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
     for export in root.split("pub use ").skip(1) {
-        let names = export.split(';').next().unwrap().split_once("::").unwrap().1;
+        let names = export
+            .split(';')
+            .next()
+            .unwrap()
+            .split_once("::")
+            .unwrap()
+            .1;
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
             if !name.chars().next().is_some_and(char::is_lowercase) {
                 continue;
@@ -325,7 +365,10 @@ fn readme_has_a_full_section_for_each_function() {
             ] {
                 assert!(section.contains(part), "{name}: {part}");
             }
-            assert!(readme.contains(&format!("](#{name})")), "{name}: index link");
+            assert!(
+                readme.contains(&format!("](#{name})")),
+                "{name}: index link"
+            );
         }
     }
 }
@@ -371,7 +414,13 @@ fn dedent(block: &str) -> String {
     let nested = block.starts_with("  ");
     block
         .lines()
-        .map(|line| if nested { line.strip_prefix("  ").unwrap_or(line) } else { line })
+        .map(|line| {
+            if nested {
+                line.strip_prefix("  ").unwrap_or(line)
+            } else {
+                line
+            }
+        })
         .collect::<Vec<_>>()
         .join("\n")
         + if block.ends_with('\n') { "\n" } else { "" }

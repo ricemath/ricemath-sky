@@ -40,7 +40,9 @@ fn readme_sections_are_in_order() {
         assert!(found.is_some(), "missing or out of order: {heading}");
         remaining = found.map_or("", |parts| parts.1);
     }
-    assert!(remaining.contains("cargo add ricemath-sky") || README.contains("cargo add ricemath-sky"));
+    assert!(
+        remaining.contains("cargo add ricemath-sky") || README.contains("cargo add ricemath-sky")
+    );
     assert!(README.ends_with("<!-- user-page -->\n"));
 }
 
@@ -71,11 +73,26 @@ fn readme_has_release_notes_footer_and_no_progress_table() {
         .expect("release notes");
     assert!(notes.contains("0.1.1 (2026-12-08)"));
     assert!(notes.contains("0.1.0 (2026-12-08)"));
-    assert!(notes.find("0.1.1").unwrap() < notes.find("0.1.0").unwrap(), "newest first");
-    for text in ["justanyone.com", "Copyright (c) 2026 Kevin J. Rice", "MIT licence", "Apache Licence 2.0"] {
+    assert!(
+        notes.find("0.1.1").unwrap() < notes.find("0.1.0").unwrap(),
+        "newest first"
+    );
+    for text in [
+        "justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice",
+        "MIT licence",
+        "Apache Licence 2.0",
+    ] {
         assert!(README.contains(text), "{text}");
     }
-    for text in ["## Other languages", "not yet published", "Status: ", "route O", "route X", "fixture"] {
+    for text in [
+        "## Other languages",
+        "not yet published",
+        "Status: ",
+        "route O",
+        "route X",
+        "fixture",
+    ] {
         assert!(!README.contains(text), "{text}");
     }
 }
