@@ -129,7 +129,8 @@ package body Error_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Fixture'Access, "fixture row count");
-      Register_Routine (T, Test_Bad_Row'Access, "bad row line and empty fields");
+      Register_Routine
+        (T, Test_Bad_Row'Access, "bad row line and empty fields");
       Register_Routine (T, Test_Numbers'Access, "fixture numbers");
       Register_Routine (T, Test_Version'Access, "version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Access, "error texts equal Rust");
