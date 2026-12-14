@@ -8,7 +8,12 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const PAGE: &str = include_str!("../../docs/c-api.md");
+/// Return the text of the page. The variable `C_PAGE_FILE` names another file, to draft examples.
+fn page() -> String {
+    let path = std::env::var_os("C_PAGE_FILE")
+        .map_or_else(|| root().join("docs/c-api.md"), PathBuf::from);
+    std::fs::read_to_string(path).unwrap_or_default()
+}
 
 /// A pair of blocks from the page: a C source and its expected output.
 #[derive(Debug)]
@@ -112,7 +117,7 @@ fn run_all() -> Result<usize, String> {
     let dir = root().join("target/capi/page-examples");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let print = std::env::var_os("C_PAGE_PRINT").is_some();
-    let all = pairs(PAGE);
+    let all = pairs(&page());
     let mut count = 0;
     for (index, pair) in all.iter().enumerate() {
         let source = if pair.source.contains("int main(") {
@@ -164,10 +169,11 @@ fn page_has_a_section_for_each_function() {
         "rise_transit_set", "sun_rise_set", "twilight", "moon_rise_set", "phase_angle",
         "illuminated_fraction", "bright_limb_angle", "moon_illumination", "next_moon_quarter",
     ];
+    let page = page();
     for name in names {
-        let start = PAGE.find(&format!("\n### `{name}`\n"));
+        let start = page.find(&format!("\n### `{name}`\n"));
         assert!(start.is_some(), "{name}: no section");
-        let section = start.and_then(|s| PAGE.get(s + 1..)).unwrap_or_default();
+        let section = start.and_then(|s| page.get(s + 1..)).unwrap_or_default();
         let section = section.split("\n### ").nth(0).unwrap_or_default();
         let section = section.split("\n## ").nth(0).unwrap_or_default();
         for part in [
