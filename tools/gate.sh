@@ -606,6 +606,16 @@ cargo build --offline --locked $J --release -p ricemath-sky-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+PERL_SA_SRC=$(mktemp -d)
+PERL_SA_RUN=$(mktemp -d)
+cp -R perl/. "$PERL_SA_SRC/"
+(cd "$PERL_SA_SRC" && perl Makefile.PL && make distcheck && make dist && make distmeta)
+test -s "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.1.tar.gz" || fail "Math-RiceMath-Sky-v0.1.1.tar.gz was not made"
+tar -xzf "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.1.tar.gz" -C "$PERL_SA_RUN"
+PERL_SA_LIB="$PWD/target/release/libricemath_sky_capi.so"
+test -f "$PERL_SA_LIB" || fail "built C library is missing: $PERL_SA_LIB"
+(cd "$PERL_SA_RUN/Math-RiceMath-Sky-v0.1.1" && perl Makefile.PL && RICEMATH_SKY_LIB="$PERL_SA_LIB" make test)
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS

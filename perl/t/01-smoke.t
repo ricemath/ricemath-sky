@@ -2,6 +2,7 @@ package main;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use File::Spec               ();
 use File::Temp               qw(tempdir);
@@ -24,19 +25,16 @@ is( [ library_names('linux') ],  ['libricemath_sky_capi.so'],    'Linux name' );
     my $error = dies { library_path() };
     isa_ok( $error, ['Math::RiceMath::Sky::Error::LibraryNotFound'], 'error class' );
     like( "$error", qr/RICEMATH_SKY_LIB/msx, 'message names RICEMATH_SKY_LIB' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-sky/releases}msx,
-        'message names the release page'
-    );
+    my $url = 'https://github.com/ricemath/ricemath-sky/releases';
+    ok( index( "$error", $url ) >= 0, 'message names the release page' );
 }
 
 # Given RICEMATH_SKY_LIB with an existing file, that file is the library.
 {
     my $dir  = tempdir( 'ricemath-smoke-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
     my $file = File::Spec->catfile( $dir, 'libricemath_sky_capi.so' );
-    open my $fh, '>', $file or die "create $file: $!";
-    close $fh or die "close $file: $!";
+    open my $fh, '>', $file or croak "create $file: $!";
+    close $fh or croak "close $file: $!";
     local $ENV{RICEMATH_SKY_LIB} = $file;
     is( find_library(), $file, 'an existing RICEMATH_SKY_LIB wins' );
 }
