@@ -49,9 +49,9 @@ func eccentricityWeight(e float64, solar int) float64 {
 
 func sinDeg(d float64) float64 { return math.Sin(degToRad(d)) }
 
-func (a moonArgs) longitudeDistanceSums() (float64, float64) {
+func (a moonArgs) longitudeDistanceSums() (longitude, distance float64) {
 	var l, r float64
-	for _, k := range moonLongitudeDistance {
+	for _, k := range &moonLongitudeDistance {
 		angle := a.termAngle(k[0], k[1], k[2], k[3])
 		w := eccentricityWeight(a.eccentricity, k[1])
 		l += float64(float64(k[4])*w) * math.Sin(angle)
@@ -63,7 +63,7 @@ func (a moonArgs) longitudeDistanceSums() (float64, float64) {
 
 func (a moonArgs) latitudeSum() float64 {
 	var s float64
-	for _, k := range moonLatitude {
+	for _, k := range &moonLatitude {
 		angle := a.termAngle(k[0], k[1], k[2], k[3])
 		s += float64(float64(k[4])*eccentricityWeight(a.eccentricity, k[1])) * math.Sin(angle)
 	}

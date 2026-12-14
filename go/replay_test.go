@@ -72,9 +72,7 @@ func errorMatches(err error, want string) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-func replay(table *fixture.Table, function string, f replayCall) (report, []string) {
-	var r report
-	var failures []string
+func replay(table *fixture.Table, function string, f replayCall) (r report, failures []string) {
 	for _, row := range table.Rows {
 		col := func(name string) string { return row[table.Col(name)] }
 		if col("function") != function {

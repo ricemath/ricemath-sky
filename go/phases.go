@@ -160,7 +160,7 @@ func lunarDistance(t float64) (float64, error) { m, err := NewMoonPosition(t); r
 
 func lunarLatitude(t float64) (float64, error) { m, err := NewMoonPosition(t); return m.Latitude, err }
 
-func phaseScan(a, step float64, steps int, value func(float64) (float64, error), risingOnly bool) (float64, bool, error) {
+func phaseScan(a, step float64, steps int, value func(float64) (float64, error), risingOnly bool) (jd float64, rising bool, err error) {
 	ga, err := value(a)
 	if err != nil {
 		return 0, false, err
@@ -200,7 +200,7 @@ func NextMoonNode(jdTt float64) (MoonNode, error) {
 }
 
 // LunarShadowRadii returns 1.02*(lunar+solar parallax -/+ solar semidiameter) in radians at TT jdTt. Solar semidiameter is 959.63/r_au arcsec; InvalidInputError names jd_tt for invalid dates; position errors propagate.
-func LunarShadowRadii(jdTt float64) (float64, float64, error) {
+func LunarShadowRadii(jdTt float64) (lower, upper float64, err error) {
 	m, s, err := phaseBodies(jdTt)
 	if err != nil {
 		return 0, 0, err
@@ -287,7 +287,7 @@ func phaseDot(a, b [3]float64) float64 {
 	return float64(a[0]*b[0]) + float64(a[1]*b[1]) + float64(a[2]*b[2])
 }
 
-func axisGeometry(jdTt float64) (float64, float64, float64, error) {
+func axisGeometry(jdTt float64) (miss, axisLength, axisAlong float64, err error) {
 	m, s, err := phaseBodies(jdTt)
 	rs := s.Distance * AstronomicalUnitKm
 	sl, scl := math.Sin(s.ApparentLongitude), math.Cos(s.ApparentLongitude)

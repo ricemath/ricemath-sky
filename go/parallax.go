@@ -11,7 +11,7 @@ type ObserverPosition struct {
 }
 
 func checkObserverHeight(heightM float64) error {
-	return inputCheck("height_m", heightM >= -10000 && heightM <= 100000, "must be finite and in [-10000, 100000] metres")
+	return inputCheck("height_m", heightM >= -10000 && heightM <= 100000, "must be finite and in [-10000, 100000] meters")
 }
 
 func checkParallaxDistance(distanceKm float64) error {
