@@ -109,201 +109,215 @@ All angles are in radians. A Julian day is a count of days with a fraction for t
 
 | Function | Call | Result |
 |---|---|---|
-| [`AngularSeparation`](#angularseparation) | `sky.AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64)` | `float64` |
-| [`EclipticToEquatorial`](#ecliptictoequatorial) | `sky.EclipticToEquatorial(longitude float64, latitude float64, obliquity float64)` | `Equatorial` |
-| [`EquatorialToHorizontal`](#equatorialtohorizontal) | `sky.EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64)` | `Horizontal` |
-| [`GreenwichApparentSiderealTime`](#greenwichapparentsiderealtime) | `sky.GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64)` | `float64` |
-| [`GreenwichMeanSiderealTime`](#greenwichmeansiderealtime) | `sky.GreenwichMeanSiderealTime(jdUt1 float64)` | `float64` |
+| [`JulianDay`](#julianday) | `sky.JulianDay(year int32, month uint32, day float64)` | `float64` |
+| [`NewCalendarDate`](#newcalendardate) | `sky.NewCalendarDate(jd float64)` | `CalendarDate` |
+| [`DeltaT`](#deltat) | `sky.DeltaT(year float64)` | `float64` |
+| [`TtFromUt1`](#ttfromut1) | `sky.TtFromUt1(jdUt1 float64, deltaT float64)` | `float64` |
+| [`Ut1FromTt`](#ut1fromtt) | `sky.Ut1FromTt(jdTt float64, deltaT float64)` | `float64` |
 | [`MeanObliquity`](#meanobliquity) | `sky.MeanObliquity(jdTt float64)` | `float64` |
 | [`NewNutation`](#newnutation) | `sky.NewNutation(jdTt float64)` | `Nutation` |
-| [`BrightLimbAngle`](#brightlimbangle) | `sky.BrightLimbAngle(sunRightAscension float64, sunDeclination float64, moonRightAscension float64, moonDeclination float64)` | `float64` |
-| [`IlluminatedFraction`](#illuminatedfraction) | `sky.IlluminatedFraction(phaseAngle float64)` | `float64` |
-| [`PhaseAngle`](#phaseangle) | `sky.PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64)` | `float64` |
+| [`EclipticToEquatorial`](#ecliptictoequatorial) | `sky.EclipticToEquatorial(longitude float64, latitude float64, obliquity float64)` | `Equatorial` |
+| [`EquatorialToHorizontal`](#equatorialtohorizontal) | `sky.EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64)` | `Horizontal` |
+| [`GreenwichMeanSiderealTime`](#greenwichmeansiderealtime) | `sky.GreenwichMeanSiderealTime(jdUt1 float64)` | `float64` |
+| [`GreenwichApparentSiderealTime`](#greenwichapparentsiderealtime) | `sky.GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64)` | `float64` |
+| [`AngularSeparation`](#angularseparation) | `sky.AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64)` | `float64` |
+| [`NewSunPosition`](#newsunposition) | `sky.NewSunPosition(jdTt float64)` | `SunPosition` |
 | [`NewMoonPosition`](#newmoonposition) | `sky.NewMoonPosition(jdTt float64)` | `MoonPosition` |
-| [`MoonRiseSet`](#moonriseset) | `sky.MoonRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64)` | `DayEvents` |
 | [`GeocentricObserver`](#geocentricobserver) | `sky.GeocentricObserver(latitude float64, heightM float64)` | `ObserverPosition` |
 | [`TopocentricEquatorial`](#topocentricequatorial) | `sky.TopocentricEquatorial(rightAscension float64, declination float64, distanceKm float64, latitude float64, heightM float64, localSiderealTime float64)` | `Equatorial` |
-| [`NewMoonIllumination`](#newmoonillumination) | `sky.NewMoonIllumination(jdTt float64)` | `MoonIllumination` |
-| [`NextMoonQuarter`](#nextmoonquarter) | `sky.NextMoonQuarter(jdTt float64)` | `MoonQuarter` |
 | [`RefractionFromApparent`](#refractionfromapparent) | `sky.RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC float64)` | `float64` |
 | [`RefractionFromTrue`](#refractionfromtrue) | `sky.RefractionFromTrue(altitude float64, pressureHpa float64, temperatureC float64)` | `float64` |
 | [`RiseTransitSet`](#risetransitset) | `sky.RiseTransitSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, body func(float64) (BodyState, error))` | `DayEvents` |
-| [`NewSunPosition`](#newsunposition) | `sky.NewSunPosition(jdTt float64)` | `SunPosition` |
 | [`SunRiseSet`](#sunriseset) | `sky.SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64)` | `DayEvents` |
 | [`NewTwilight`](#newtwilight) | `sky.NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, kind Twilight)` | `DayEvents` |
-| [`NewCalendarDate`](#newcalendardate) | `sky.NewCalendarDate(jd float64)` | `CalendarDate` |
-| [`DeltaT`](#deltat) | `sky.DeltaT(year float64)` | `float64` |
-| [`JulianDay`](#julianday) | `sky.JulianDay(year int32, month uint32, day float64)` | `float64` |
-| [`TtFromUt1`](#ttfromut1) | `sky.TtFromUt1(jdUt1 float64, deltaT float64)` | `float64` |
-| [`Ut1FromTt`](#ut1fromtt) | `sky.Ut1FromTt(jdTt float64, deltaT float64)` | `float64` |
+| [`MoonRiseSet`](#moonriseset) | `sky.MoonRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64)` | `DayEvents` |
+| [`PhaseAngle`](#phaseangle) | `sky.PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64)` | `float64` |
+| [`IlluminatedFraction`](#illuminatedfraction) | `sky.IlluminatedFraction(phaseAngle float64)` | `float64` |
+| [`BrightLimbAngle`](#brightlimbangle) | `sky.BrightLimbAngle(sunRightAscension float64, sunDeclination float64, moonRightAscension float64, moonDeclination float64)` | `float64` |
+| [`NewMoonIllumination`](#newmoonillumination) | `sky.NewMoonIllumination(jdTt float64)` | `MoonIllumination` |
+| [`NextMoonQuarter`](#nextmoonquarter) | `sky.NextMoonQuarter(jdTt float64)` | `MoonQuarter` |
 
-### `AngularSeparation`
+### `JulianDay`
 
-- **In plain words:** Tells you how far apart two points on the sky are, as an angle. You need it to ask if two bodies are close.
-- **Call:** `sky.AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (float64, error)`
+**In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
 
-- **Inputs:**
+**Call:** `sky.JulianDay(year int32, month uint32, day float64) (float64, error)`
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra1` | `float64` | rad | right ascensions of the two points, in radians. | Any finite number. |
-| `dec1` | `float64` | rad | declinations of the two points, in radians. | From -pi/2 to pi/2. |
-| `ra2` | `float64` | rad | right ascensions of the two points, in radians. | Any finite number. |
-| `dec2` | `float64` | rad | declinations of the two points, in radians. | From -pi/2 to pi/2. |
-
-- **Result:** `float64`. the angle between the two points, in radians, from 0 to pi.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, or a declination is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `AngularSeparation` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-d, err := sky.AngularSeparation(0.0, 0.0, 1.0, 0.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("%.10g rad\n", d)
-```
-
-```text
-1 rad
-```
-
-- **Method:** It uses a formula of spherical trigonometry that stays exact for very small angles.
-
-### `EclipticToEquatorial`
-
-- **In plain words:** Changes a place on the sky from ecliptic coordinates to right ascension and declination. You need it when a position comes as a longitude along the Sun's path.
-- **Call:** `sky.EclipticToEquatorial(longitude float64, latitude float64, obliquity float64) (Equatorial, error)`
-
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `longitude` | `float64` | rad | ecliptic longitude, in radians. | Any finite number. |
-| `latitude` | `float64` | rad | ecliptic latitude, in radians. | From -pi/2 to pi/2. |
-| `obliquity` | `float64` | rad | tilt of the axis, in radians. | From -pi/2 to pi/2. Use `MeanObliquity`. |
+| `year` | `int32` | year | whole number, from -9999 to 9999. | Year 0 is 1 BC. |
+| `month` | `uint32` | none | whole number, from 1 to 12. | any finite value |
+| `day` | `float64` | days | day of the month, with the fraction of the day after the decimal point (0.5 is noon). | From 1 up to, but not including, the number of days in the month plus 1. |
 
-- **Result:** `Equatorial`. an `Equatorial` with `RightAscension` (0 up to 2 pi) and `Declination`, in radians.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Latitude` is outside -pi/2 to pi/2, or `Obliquity` is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `EclipticToEquatorial` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `float64`. the Julian day, as a number of days. It has the same time scale as the date that you gave.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: the year is outside -9999 to 9999, the month is outside 1 to 12, or the day is not a number or is outside the days of that month. What you must correct: give each input inside the limits above, then call `JulianDay` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-eq, err := sky.EclipticToEquatorial(1.0, 0.1, 0.4090928)
+jd, err := sky.JulianDay(2000, 1, 1.5)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("RA %.8g rad, Dec %.8g rad\n", eq.RightAscension, eq.Declination)
+fmt.Printf("%.1f\n", jd)
 ```
 
 ```text
-RA 0.93502396 rad, Dec 0.43856544 rad
+2451545.0
 ```
 
-- **Method:** It turns the coordinates about the axis by the angle of the tilt.
+**Method:** It counts the days with the rules of the Gregorian calendar, which the library also uses for years before 1582.
 
-### `EquatorialToHorizontal`
+### `NewCalendarDate`
 
-- **In plain words:** Tells you where in your own sky a body is: its compass direction and its height above the horizon. You need it to point a telescope or to know if a body is up.
-- **Call:** `sky.EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64) (Horizontal, error)`
+**In plain words:** Turns a Julian day number back into a calendar date. You need it to show a result to a person.
 
-- **Inputs:**
+**Call:** `sky.NewCalendarDate(jd float64) (CalendarDate, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hourAngle` | `float64` | rad | hour angle of the body, in radians. | Any finite number. |
-| `declination` | `float64` | rad | declination of the body, in radians. | From -pi/2 to pi/2. |
-| `latitude` | `float64` | rad | latitude of the observer, in radians. | From -pi/2 to pi/2. |
+| `jd` | `float64` | days | Julian day, in days. | It must give a year from -9999 to 9999. |
 
-- **Result:** `Horizontal`. a `Horizontal` with `Azimuth` (0 up to 2 pi, from the north to the east) and `Altitude`, in radians.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, or `Declination` or `Latitude` is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `EquatorialToHorizontal` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `CalendarDate`. a `CalendarDate` with `Year`, `Month` and `Day`. The day has the fraction of the day.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `Jd` is not a number, or it is outside the years -9999 to 9999. What you must correct: give each input inside the limits above, then call `NewCalendarDate` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-h, err := sky.EquatorialToHorizontal(0.5, 0.3, 0.8)
+date, err := sky.NewCalendarDate(2451545.0)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("azimuth %.8g rad, altitude %.8g rad\n", h.Azimuth, h.Altitude)
+fmt.Printf("%d-%02d, day %.1f\n", date.Year, date.Month, date.Day)
 ```
 
 ```text
-azimuth 4.0000634 rad, altitude 0.92082776 rad
+2000-01, day 1.5
 ```
 
-- **Method:** It turns the equatorial coordinates into the local frame of the observer with spherical trigonometry.
+**Method:** It reverses the day count of `JulianDay`.
 
-### `GreenwichApparentSiderealTime`
+### `DeltaT`
 
-- **In plain words:** Tells you the star time at Greenwich with the wobble of the axis included. Use it when you need the most exact answer.
-- **Call:** `sky.GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error)`
+**In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
 
-- **Inputs:**
+**Call:** `sky.DeltaT(year float64) (float64, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `jdUt1` | `float64` | days | Julian day in UT1, in days. | Within 365250 days of J2000.0. |
-| `jdTt` | `float64` | days | the same instant in TT, in days. | Within 365250 days of J2000.0. |
+| `year` | `float64` | year | year with a fraction (2026.5 is the middle of 2026). | From -9999 to 9999. |
 
-- **Result:** `float64`. the apparent sidereal time at Greenwich, in radians, from 0 up to 2 pi.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdUt1` or `JdTt` is not a number, or is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `GreenwichApparentSiderealTime` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `float64`. Delta T, in seconds (TT minus UT1).
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `Year` is not a number, or it is outside -9999 to 9999. What you must correct: give each input inside the limits above, then call `DeltaT` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-t, err := sky.GreenwichApparentSiderealTime(2451545.0, 2451545.000743)
+dt, err := sky.DeltaT(2000.0)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("%.10g rad\n", t)
+fmt.Printf("%.4f s\n", dt)
 ```
 
 ```text
-4.894898799 rad
+63.8600 s
 ```
 
-- **Method:** It adds the effect of the nutation to the mean sidereal time.
+**Method:** It uses a fixed rule that is stated in the crate documentation. It is an estimate, and it is less sure for years far from today.
 
-### `GreenwichMeanSiderealTime`
+### `TtFromUt1`
 
-- **In plain words:** Tells you which part of the sky is on the meridian at Greenwich, in star time. You need it to find the hour angle of a body.
-- **Call:** `sky.GreenwichMeanSiderealTime(jdUt1 float64) (float64, error)`
+**In plain words:** Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). You need it when you have a clock time and a function asks for TT.
 
-- **Inputs:**
+**Call:** `sky.TtFromUt1(jdUt1 float64, deltaT float64) (float64, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `jdUt1` | `float64` | days | Julian day in UT1, in days. | Within 365250 days of J2000.0. |
+| `jdUt1` | `float64` | days | Julian day in UT1, in days. | any finite value |
+| `deltaT` | `float64` | s | TT minus UT1, in seconds. | At most 1000000 in size. |
 
-- **Result:** `float64`. the mean sidereal time at Greenwich, in radians, from 0 up to 2 pi.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdUt1` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `GreenwichMeanSiderealTime` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `float64`. the Julian day in TT, in days.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdUt1` is not a number, or `DeltaT` is not a number or is larger than 1000000 seconds in size. What you must correct: give each input inside the limits above, then call `TtFromUt1` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-t, err := sky.GreenwichMeanSiderealTime(2451545.0)
+tt, err := sky.TtFromUt1(2451545.0, 64.0)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("%.10g rad\n", t)
+fmt.Printf("%.6f\n", tt)
 ```
 
 ```text
-4.894961213 rad
+2451545.000741
 ```
 
-- **Method:** It evaluates a polynomial in time that gives the angle of the Earth.
+**Method:** It adds `DeltaT`, changed to days, to the Julian day.
+
+### `Ut1FromTt`
+
+**In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
+
+**Call:** `sky.Ut1FromTt(jdTt float64, deltaT float64) (float64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jdTt` | `float64` | days | Julian day in TT, in days. | any finite value |
+| `deltaT` | `float64` | s | TT minus UT1, in seconds. | At most 1000000 in size. |
+
+**Result:** `float64`. the Julian day in UT1, in days.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or `DeltaT` is not a number or is larger than 1000000 seconds in size. What you must correct: give each input inside the limits above, then call `Ut1FromTt` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+ut1, err := sky.Ut1FromTt(2451545.0, 64.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", ut1)
+```
+
+```text
+2451544.999259
+```
+
+**Method:** It subtracts `DeltaT`, changed to days, from the Julian day.
 
 ### `MeanObliquity`
 
-- **In plain words:** Tells you the tilt of the Earth's axis at a given time. You need it to change between ecliptic and equatorial coordinates.
-- **Call:** `sky.MeanObliquity(jdTt float64) (float64, error)`
+**In plain words:** Tells you the tilt of the Earth's axis at a given time. You need it to change between ecliptic and equatorial coordinates.
 
-- **Inputs:**
+**Call:** `sky.MeanObliquity(jdTt float64) (float64, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. |
 
-- **Result:** `float64`. the mean tilt of the axis, in radians. It is about 0.409 radians.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `MeanObliquity` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `float64`. the mean tilt of the axis, in radians. It is about 0.409 radians.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `MeanObliquity` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 angle, err := sky.MeanObliquity(2451545.0)
@@ -317,22 +331,25 @@ fmt.Printf("%.10g rad\n", angle)
 0.4090928042 rad
 ```
 
-- **Method:** It evaluates a polynomial in time that gives the slow change of the tilt.
+**Method:** It evaluates a polynomial in time that gives the slow change of the tilt.
 
 ### `NewNutation`
 
-- **In plain words:** Tells you how much the Earth's axis wobbles at a given time. You need it when you want sky positions that are exact to a few arcseconds.
-- **Call:** `sky.NewNutation(jdTt float64) (Nutation, error)`
+**In plain words:** Tells you how much the Earth's axis wobbles at a given time. You need it when you want sky positions that are exact to a few arcseconds.
 
-- **Inputs:**
+**Call:** `sky.NewNutation(jdTt float64) (Nutation, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. |
 
-- **Result:** `Nutation`. a `Nutation` with `Longitude` and `Obliquity`, both small angles in radians.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewNutation` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `Nutation`. a `Nutation` with `Longitude` and `Obliquity`, both small angles in radians.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewNutation` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 n, err := sky.NewNutation(2451545.0)
@@ -346,114 +363,225 @@ fmt.Printf("longitude %.8g rad, obliquity %.8g rad\n", n.Longitude, n.Obliquity)
 longitude -6.8025938e-05 rad, obliquity -2.7931899e-05 rad
 ```
 
-- **Method:** It adds the terms of a short series of the wobble.
+**Method:** It adds the terms of a short series of the wobble.
 
-### `BrightLimbAngle`
+### `EclipticToEquatorial`
 
-- **In plain words:** Tells you which way the lit edge of the Moon points in the sky. You need it to draw the Moon with the right tilt.
-- **Call:** `sky.BrightLimbAngle(sunRightAscension float64, sunDeclination float64, moonRightAscension float64, moonDeclination float64) (float64, error)`
+**In plain words:** Changes a place on the sky from ecliptic coordinates to right ascension and declination. You need it when a position comes as a longitude along the Sun's path.
 
-- **Inputs:**
+**Call:** `sky.EclipticToEquatorial(longitude float64, latitude float64, obliquity float64) (Equatorial, error)`
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sunRightAscension` | `float64` | rad | right ascension of the Sun, in radians. | any finite value |
-| `sunDeclination` | `float64` | rad | declination of the Sun, in radians. | From -pi/2 to pi/2. |
-| `moonRightAscension` | `float64` | rad | right ascension of the Moon, in radians. | any finite value |
-| `moonDeclination` | `float64` | rad | declination of the Moon, in radians. | From -pi/2 to pi/2. |
-
-- **Result:** `float64`. the angle of the lit edge, in radians. It is measured from the north point of the Moon to the east.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, or a declination is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `BrightLimbAngle` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-a, err := sky.BrightLimbAngle(1.0, 0.2, 1.3, 0.1)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("%.8g rad\n", a)
-```
-
-```text
-5.0577515 rad
-```
-
-- **Method:** It uses a formula of spherical trigonometry on the positions of the Sun and the Moon.
-
-### `IlluminatedFraction`
-
-- **In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
-- **Call:** `sky.IlluminatedFraction(phaseAngle float64) (float64, error)`
-
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `phaseAngle` | `float64` | rad | phase angle, in radians. | From 0 to pi. |
+| `longitude` | `float64` | rad | ecliptic longitude, in radians. | Any finite number. |
+| `latitude` | `float64` | rad | ecliptic latitude, in radians. | From -pi/2 to pi/2. |
+| `obliquity` | `float64` | rad | tilt of the axis, in radians. | From -pi/2 to pi/2. Use `MeanObliquity`. |
 
-- **Result:** `float64`. the lit fraction, from 0 to 1.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `PhaseAngle` is not a number, or it is outside 0 to pi. What you must correct: give each input inside the limits above, then call `IlluminatedFraction` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `Equatorial`. an `Equatorial` with `RightAscension` (0 up to 2 pi) and `Declination`, in radians.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Latitude` is outside -pi/2 to pi/2, or `Obliquity` is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `EclipticToEquatorial` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-f, err := sky.IlluminatedFraction(1.5707963)
+eq, err := sky.EclipticToEquatorial(1.0, 0.1, 0.4090928)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("%.6f\n", f)
+fmt.Printf("RA %.8g rad, Dec %.8g rad\n", eq.RightAscension, eq.Declination)
 ```
 
 ```text
-0.500000
+RA 0.93502396 rad, Dec 0.43856544 rad
 ```
 
-- **Method:** It evaluates (1 + cos of the phase angle) divided by 2.
+**Method:** It turns the coordinates about the axis by the angle of the tilt.
 
-### `PhaseAngle`
+### `EquatorialToHorizontal`
 
-- **In plain words:** Tells you the angle Sun-Moon-Earth, seen from the Moon. It is small when the Moon looks full and large when it looks new.
-- **Call:** `sky.PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64) (float64, error)`
+**In plain words:** Tells you where in your own sky a body is: its compass direction and its height above the horizon. You need it to point a telescope or to know if a body is up.
 
-- **Inputs:**
+**Call:** `sky.EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64) (Horizontal, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `elongation` | `float64` | rad | angle between the Sun and the Moon in the sky, in radians. | From 0 to pi. |
-| `sunDistanceKm` | `float64` | m | distance from the Earth to the Sun, in kilometres. | Above 0. |
-| `moonDistanceKm` | `float64` | m | distance from the Earth to the Moon, in kilometres. | Above 0. |
+| `hourAngle` | `float64` | rad | hour angle of the body, in radians. | Any finite number. |
+| `declination` | `float64` | rad | declination of the body, in radians. | From -pi/2 to pi/2. |
+| `latitude` | `float64` | rad | latitude of the observer, in radians. | From -pi/2 to pi/2. |
 
-- **Result:** `float64`. the phase angle, in radians, from 0 to pi.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Elongation` is outside 0 to pi, or a distance is not above 0. What you must correct: give each input inside the limits above, then call `PhaseAngle` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `Horizontal`. a `Horizontal` with `Azimuth` (0 up to 2 pi, from the north to the east) and `Altitude`, in radians.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, or `Declination` or `Latitude` is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `EquatorialToHorizontal` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-a, err := sky.PhaseAngle(1e-08, 147100000.0, 356500.0)
+h, err := sky.EquatorialToHorizontal(0.5, 0.3, 0.8)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("%.10g rad\n", a)
+fmt.Printf("azimuth %.8g rad, altitude %.8g rad\n", h.Azimuth, h.Altitude)
 ```
 
 ```text
-3.141592644 rad
+azimuth 4.0000634 rad, altitude 0.92082776 rad
 ```
 
-- **Method:** It solves the triangle Earth-Moon-Sun.
+**Method:** It turns the equatorial coordinates into the local frame of the observer with spherical trigonometry.
 
-### `NewMoonPosition`
+### `GreenwichMeanSiderealTime`
 
-- **In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
-- **Call:** `sky.NewMoonPosition(jdTt float64) (MoonPosition, error)`
+**In plain words:** Tells you which part of the sky is on the meridian at Greenwich, in star time. You need it to find the hour angle of a body.
 
-- **Inputs:**
+**Call:** `sky.GreenwichMeanSiderealTime(jdUt1 float64) (float64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jdUt1` | `float64` | days | Julian day in UT1, in days. | Within 365250 days of J2000.0. |
+
+**Result:** `float64`. the mean sidereal time at Greenwich, in radians, from 0 up to 2 pi.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdUt1` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `GreenwichMeanSiderealTime` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+t, err := sky.GreenwichMeanSiderealTime(2451545.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g rad\n", t)
+```
+
+```text
+4.894961213 rad
+```
+
+**Method:** It evaluates a polynomial in time that gives the angle of the Earth.
+
+### `GreenwichApparentSiderealTime`
+
+**In plain words:** Tells you the star time at Greenwich with the wobble of the axis included. Use it when you need the most exact answer.
+
+**Call:** `sky.GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jdUt1` | `float64` | days | Julian day in UT1, in days. | Within 365250 days of J2000.0. |
+| `jdTt` | `float64` | days | the same instant in TT, in days. | Within 365250 days of J2000.0. |
+
+**Result:** `float64`. the apparent sidereal time at Greenwich, in radians, from 0 up to 2 pi.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdUt1` or `JdTt` is not a number, or is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `GreenwichApparentSiderealTime` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+t, err := sky.GreenwichApparentSiderealTime(2451545.0, 2451545.000743)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g rad\n", t)
+```
+
+```text
+4.894898799 rad
+```
+
+**Method:** It adds the effect of the nutation to the mean sidereal time.
+
+### `AngularSeparation`
+
+**In plain words:** Tells you how far apart two points on the sky are, as an angle. You need it to ask if two bodies are close.
+
+**Call:** `sky.AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (float64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ra1` | `float64` | rad | right ascensions of the two points, in radians. | Any finite number. |
+| `dec1` | `float64` | rad | declinations of the two points, in radians. | From -pi/2 to pi/2. |
+| `ra2` | `float64` | rad | right ascensions of the two points, in radians. | Any finite number. |
+| `dec2` | `float64` | rad | declinations of the two points, in radians. | From -pi/2 to pi/2. |
+
+**Result:** `float64`. the angle between the two points, in radians, from 0 to pi.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, or a declination is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `AngularSeparation` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+d, err := sky.AngularSeparation(0.0, 0.0, 1.0, 0.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g rad\n", d)
+```
+
+```text
+1 rad
+```
+
+**Method:** It uses a formula of spherical trigonometry that stays exact for very small angles.
+
+### `NewSunPosition`
+
+**In plain words:** Tells you where the Sun is on the sky at a given time. You need it for sunrise, shadows and solar panels.
+
+**Call:** `sky.NewSunPosition(jdTt float64) (SunPosition, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. |
 
-- **Result:** `MoonPosition`. a `MoonPosition` with ecliptic `Longitude`, `Latitude` and `ApparentLongitude`, `RightAscension`, `Declination`, `Parallax` (all in radians) and `Distance` (in kilometres). The error is about 10 arcseconds.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewMoonPosition` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `SunPosition`. a `SunPosition` with `TrueLongitude`, `ApparentLongitude`, `Distance` (in astronomical units), `RightAscension` and `Declination`. Angles are in radians. The error is about 0.01 degree.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewSunPosition` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+sun, err := sky.NewSunPosition(2451545.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("apparent longitude %.8g rad, distance %.8g au\n", sun.ApparentLongitude, sun.Distance)
+```
+
+```text
+apparent longitude 4.8934242 rad, distance 0.98330843 au
+```
+
+**Method:** It sums a short series for the orbit of the Earth and corrects the result for the wobble and for the speed of light.
+
+### `NewMoonPosition`
+
+**In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
+
+**Call:** `sky.NewMoonPosition(jdTt float64) (MoonPosition, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. |
+
+**Result:** `MoonPosition`. a `MoonPosition` with ecliptic `Longitude`, `Latitude` and `ApparentLongitude`, `RightAscension`, `Declination`, `Parallax` (all in radians) and `Distance` (in kilometres). The error is about 10 arcseconds.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewMoonPosition` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 moon, err := sky.NewMoonPosition(2451545.0)
@@ -467,57 +595,26 @@ fmt.Printf("longitude %.8g rad, distance %.8g km\n", moon.Longitude, moon.Distan
 longitude 3.8976468 rad, distance 402444.81 km
 ```
 
-- **Method:** It sums the terms of a shortened lunar series.
-
-### `MoonRiseSet`
-
-- **In plain words:** Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. The Moon can rise late, so a day can have no moonrise.
-- **Call:** `sky.MoonRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (DayEvents, error)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jdUt1Start` | `float64` | days | start of the day, as a UT1 Julian day. | Within 365250 days of J2000.0. |
-| `deltaT` | `float64` | s | TT minus UT1, in seconds. | At most 1000000 in size. |
-| `latitude` | `float64` | rad | geodetic latitude, in radians. | From -pi/2 to pi/2. |
-| `longitude` | `float64` | rad | longitude, in radians. | East is positive. At most 2 pi in size. |
-
-- **Result:** `DayEvents`. a `DayEvents` with `Rise`, `Transit` and `Set`. A missing event is `nil`.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range, or the Moon state is not finite. What you must correct: give each input inside the limits above, then call `MoonRiseSet` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-ev, err := sky.MoonRiseSet(2451544.5, 64.0, 0.7, 0.0)
-if err != nil {
-	panic(err)
-}
-if ev.Rise != nil && ev.Set != nil {
-	fmt.Printf("rise %.4f, set %.4f UT1\n", *ev.Rise, *ev.Set)
-}
-```
-
-```text
-rise 2451544.5997, set 2451545.0639 UT1
-```
-
-- **Method:** It calls `RiseTransitSet` with the position of the Moon.
+**Method:** It sums the terms of a shortened lunar series.
 
 ### `GeocentricObserver`
 
-- **In plain words:** Tells you where an observer stands, as seen from the centre of the Earth. The Earth is a little flat, so this takes more than the latitude. You need it before `topocentric_equatorial`.
-- **Call:** `sky.GeocentricObserver(latitude float64, heightM float64) (ObserverPosition, error)`
+**In plain words:** Tells you where an observer stands, as seen from the centre of the Earth. The Earth is a little flat, so this takes more than the latitude. You need it before `topocentric_equatorial`.
 
-- **Inputs:**
+**Call:** `sky.GeocentricObserver(latitude float64, heightM float64) (ObserverPosition, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `latitude` | `float64` | rad | geodetic latitude, in radians. | From -pi/2 to pi/2. |
 | `heightM` | `float64` | m | height above sea level, in metres. | From -10000 to 100000. |
 
-- **Result:** `ObserverPosition`. an `ObserverPosition` with `RhoSin` and `RhoCos`. They are lengths in units of the equatorial radius of the Earth.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Latitude` is outside -pi/2 to pi/2, or `HeightM` is outside -10000 to 100000. What you must correct: give each input inside the limits above, then call `GeocentricObserver` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `ObserverPosition`. an `ObserverPosition` with `RhoSin` and `RhoCos`. They are lengths in units of the equatorial radius of the Earth.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Latitude` is outside -pi/2 to pi/2, or `HeightM` is outside -10000 to 100000. What you must correct: give each input inside the limits above, then call `GeocentricObserver` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 o, err := sky.GeocentricObserver(0.8, 100.0)
@@ -531,14 +628,15 @@ fmt.Printf("rhoSin %.8g, rhoCos %.8g\n", o.RhoSin, o.RhoCos)
 rhoSin 0.71379561, rhoCos 0.69792079
 ```
 
-- **Method:** It uses the flattened shape of the Earth to find the distances from the equator plane and from the polar axis.
+**Method:** It uses the flattened shape of the Earth to find the distances from the equator plane and from the polar axis.
 
 ### `TopocentricEquatorial`
 
-- **In plain words:** Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. You need it when a body is close enough that your position matters.
-- **Call:** `sky.TopocentricEquatorial(rightAscension float64, declination float64, distanceKm float64, latitude float64, heightM float64, localSiderealTime float64) (Equatorial, error)`
+**In plain words:** Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. You need it when a body is close enough that your position matters.
 
-- **Inputs:**
+**Call:** `sky.TopocentricEquatorial(rightAscension float64, declination float64, distanceKm float64, latitude float64, heightM float64, localSiderealTime float64) (Equatorial, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -549,9 +647,11 @@ rhoSin 0.71379561, rhoCos 0.69792079
 | `heightM` | `float64` | m | height of the observer, in metres. | From -10000 to 100000. |
 | `localSiderealTime` | `float64` | rad | sidereal time at the observer, in radians. | any finite value |
 
-- **Result:** `Equatorial`. an `Equatorial` with the new `RightAscension` and `Declination`, in radians.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number or is outside its range. The error names the first input that fails. What you must correct: give each input inside the limits above, then call `TopocentricEquatorial` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `Equatorial`. an `Equatorial` with the new `RightAscension` and `Declination`, in radians.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number or is outside its range. The error names the first input that fails. What you must correct: give each input inside the limits above, then call `TopocentricEquatorial` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 eq, err := sky.TopocentricEquatorial(1.0, 0.2, 384400.0, 0.8, 100.0, 1.2)
@@ -565,72 +665,15 @@ fmt.Printf("RA %.8g rad, Dec %.8g rad\n", eq.RightAscension, eq.Declination)
 RA 0.99762508 rad, Dec 0.19051924 rad
 ```
 
-- **Method:** It subtracts the parallax shift that the position of the observer causes.
-
-### `NewMoonIllumination`
-
-- **In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
-- **Call:** `sky.NewMoonIllumination(jdTt float64) (MoonIllumination, error)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. |
-
-- **Result:** `MoonIllumination`. a `MoonIllumination` with `Elongation`, `PhaseAngle` (both in radians) and `IlluminatedFraction` (from 0 to 1).
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewMoonIllumination` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-m, err := sky.NewMoonIllumination(2451545.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("elongation %.6g rad, fraction %.6g\n", m.Elongation, m.IlluminatedFraction)
-```
-
-```text
-elongation 0.998481 rad, fraction 0.230179
-```
-
-- **Method:** It finds the Sun and the Moon with `SunPosition` and `MoonPosition`, then it finds the phase from the angle between them.
-
-### `NextMoonQuarter`
-
-- **In plain words:** Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.
-- **Call:** `sky.NextMoonQuarter(jdTt float64) (MoonQuarter, error)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. The search needs up to ten more days inside that range. |
-
-- **Result:** `MoonQuarter`. a `MoonQuarter` with `Quarter` (`QuarterNew`, `QuarterFirstQuarter`, `QuarterFull` or `QuarterLastQuarter`) and `JdTt`, the time of the event in TT.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoConvergence` (type `*NoConvergenceError`). Cause: `JdTt` is not a number, the search leaves the range, or the search finds no quarter in ten days. What you must correct: give each input inside the limits above, then call `NextMoonQuarter` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-q, err := sky.NextMoonQuarter(2451545.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("%v at %.4f TT\n", q.Quarter, q.JdTt)
-```
-
-```text
-New at 2451550.2603 TT
-```
-
-- **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
+**Method:** It subtracts the parallax shift that the position of the observer causes.
 
 ### `RefractionFromApparent`
 
-- **In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
-- **Call:** `sky.RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC float64) (float64, error)`
+**In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
 
-- **Inputs:**
+**Call:** `sky.RefractionFromApparent(altitude float64, pressureHpa float64, temperatureC float64) (float64, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -638,9 +681,11 @@ New at 2451550.2603 TT
 | `pressureHpa` | `float64` | none | air pressure, in hectopascals. | Zero or more. |
 | `temperatureC` | `float64` | deg C | air temperature, in degrees Celsius. | Above -273. |
 
-- **Result:** `float64`. the lift by the air, in radians.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Altitude` is outside its range, `PressureHpa` is below 0, or `TemperatureC` is not above -273. What you must correct: give each input inside the limits above, then call `RefractionFromApparent` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `float64`. the lift by the air, in radians.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Altitude` is outside its range, `PressureHpa` is below 0, or `TemperatureC` is not above -273. What you must correct: give each input inside the limits above, then call `RefractionFromApparent` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 r, err := sky.RefractionFromApparent(0.2, 1010.0, 10.0)
@@ -654,14 +699,15 @@ fmt.Printf("%.8g rad\n", r)
 0.0013779689 rad
 ```
 
-- **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
+**Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
 
 ### `RefractionFromTrue`
 
-- **In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
-- **Call:** `sky.RefractionFromTrue(altitude float64, pressureHpa float64, temperatureC float64) (float64, error)`
+**In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
 
-- **Inputs:**
+**Call:** `sky.RefractionFromTrue(altitude float64, pressureHpa float64, temperatureC float64) (float64, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -669,9 +715,11 @@ fmt.Printf("%.8g rad\n", r)
 | `pressureHpa` | `float64` | none | air pressure, in hectopascals. | Zero or more. |
 | `temperatureC` | `float64` | deg C | air temperature, in degrees Celsius. | Above -273. |
 
-- **Result:** `float64`. the lift by the air, in radians.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Altitude` is outside its range, `PressureHpa` is below 0, or `TemperatureC` is not above -273. What you must correct: give each input inside the limits above, then call `RefractionFromTrue` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `float64`. the lift by the air, in radians.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Altitude` is outside its range, `PressureHpa` is below 0, or `TemperatureC` is not above -273. What you must correct: give each input inside the limits above, then call `RefractionFromTrue` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 r, err := sky.RefractionFromTrue(0.2, 1010.0, 10.0)
@@ -685,14 +733,15 @@ fmt.Printf("%.8g rad\n", r)
 0.0013862769 rad
 ```
 
-- **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
+**Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
 
 ### `RiseTransitSet`
 
-- **In plain words:** Finds when any body rises, crosses the meridian and sets in one day at one place. You need it for a body that the library has no ready function for. You give the body as a small function.
-- **Call:** `sky.RiseTransitSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, body func(float64) (BodyState, error)) (DayEvents, error)`
+**In plain words:** Finds when any body rises, crosses the meridian and sets in one day at one place. You need it for a body that the library has no ready function for. You give the body as a small function.
 
-- **Inputs:**
+**Call:** `sky.RiseTransitSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, body func(float64) (BodyState, error)) (DayEvents, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -702,9 +751,11 @@ fmt.Printf("%.8g rad\n", r)
 | `longitude` | `float64` | rad | longitude, in radians. | East is positive. At most 2 pi in size. |
 | `body` | `func(float64) (BodyState, error)` | none | a function that gives a `BodyState` (right ascension, declination and the standard altitude of the event) for a TT time. | any finite value |
 
-- **Result:** `DayEvents`. a `DayEvents` with `Rise`, `Transit` and `Set`. Each is a time or `nil` when the event does not happen that day. `nil` is not an error.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range. It also fails when `Body` gives a value that is not finite or a declination above pi/2 in size, or when `Body` itself fails. What you must correct: give each input inside the limits above, then call `RiseTransitSet` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `DayEvents`. a `DayEvents` with `Rise`, `Transit` and `Set`. Each is a time or `nil` when the event does not happen that day. `nil` is not an error.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range. It also fails when `Body` gives a value that is not finite or a declination above pi/2 in size, or when `Body` itself fails. What you must correct: give each input inside the limits above, then call `RiseTransitSet` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 body := func(float64) (sky.BodyState, error) {
@@ -723,43 +774,15 @@ if ev.Rise != nil {
 rise 2451545.1281 UT1
 ```
 
-- **Method:** It samples the height of the body through the day and refines each crossing of the standard altitude.
-
-### `NewSunPosition`
-
-- **In plain words:** Tells you where the Sun is on the sky at a given time. You need it for sunrise, shadows and solar panels.
-- **Call:** `sky.NewSunPosition(jdTt float64) (SunPosition, error)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. |
-
-- **Result:** `SunPosition`. a `SunPosition` with `TrueLongitude`, `ApparentLongitude`, `Distance` (in astronomical units), `RightAscension` and `Declination`. Angles are in radians. The error is about 0.01 degree.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewSunPosition` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-sun, err := sky.NewSunPosition(2451545.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("apparent longitude %.8g rad, distance %.8g au\n", sun.ApparentLongitude, sun.Distance)
-```
-
-```text
-apparent longitude 4.8934242 rad, distance 0.98330843 au
-```
-
-- **Method:** It sums a short series for the orbit of the Earth and corrects the result for the wobble and for the speed of light.
+**Method:** It samples the height of the body through the day and refines each crossing of the standard altitude.
 
 ### `SunRiseSet`
 
-- **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
-- **Call:** `sky.SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (DayEvents, error)`
+**In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
 
-- **Inputs:**
+**Call:** `sky.SunRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (DayEvents, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -768,9 +791,11 @@ apparent longitude 4.8934242 rad, distance 0.98330843 au
 | `latitude` | `float64` | rad | geodetic latitude, in radians. | From -pi/2 to pi/2. |
 | `longitude` | `float64` | rad | longitude, in radians. | East is positive. At most 2 pi in size. |
 
-- **Result:** `DayEvents`. a `DayEvents` with `Rise`, `Transit` and `Set` as UT1 Julian days. Near the poles, in polar day or night, `Rise` and `Set` can be `nil`.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range, or the Sun position has no value. What you must correct: give each input inside the limits above, then call `SunRiseSet` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `DayEvents`. a `DayEvents` with `Rise`, `Transit` and `Set` as UT1 Julian days. Near the poles, in polar day or night, `Rise` and `Set` can be `nil`.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range, or the Sun position has no value. What you must correct: give each input inside the limits above, then call `SunRiseSet` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 ev, err := sky.SunRiseSet(2451544.5, 64.0, 0.7, 0.0)
@@ -786,14 +811,15 @@ if ev.Rise != nil && ev.Set != nil {
 rise 2451544.8071, set 2451545.1976 UT1
 ```
 
-- **Method:** It calls `RiseTransitSet` with the Sun and the standard altitude of -50 arcminutes.
+**Method:** It calls `RiseTransitSet` with the Sun and the standard altitude of -50 arcminutes.
 
 ### `NewTwilight`
 
-- **In plain words:** Tells you when the sky becomes light in the morning and dark in the evening. You choose how dark: civil, nautical or astronomical.
-- **Call:** `sky.NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, kind Twilight) (DayEvents, error)`
+**In plain words:** Tells you when the sky becomes light in the morning and dark in the evening. You choose how dark: civil, nautical or astronomical.
 
-- **Inputs:**
+**Call:** `sky.NewTwilight(jdUt1Start float64, deltaT float64, latitude float64, longitude float64, kind Twilight) (DayEvents, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -803,9 +829,11 @@ rise 2451544.8071, set 2451545.1976 UT1
 | `longitude` | `float64` | rad | longitude, in radians. | East is positive. At most 2 pi in size. |
 | `kind` | `Twilight` | none | `TwilightCivil` (Sun 6 degrees below the horizon), `TwilightNautical` (12 degrees) or `TwilightAstronomical` (18 degrees). | any finite value |
 
-- **Result:** `DayEvents`. a `DayEvents`. `Rise` is dawn, `Transit` is solar noon and `Set` is dusk. A missing event is `nil`.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range, or the Sun position has no value. What you must correct: give each input inside the limits above, then call `NewTwilight` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `DayEvents`. a `DayEvents`. `Rise` is dawn, `Transit` is solar noon and `Set` is dusk. A missing event is `nil`.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range, or the Sun position has no value. What you must correct: give each input inside the limits above, then call `NewTwilight` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
 ev, err := sky.NewTwilight(2451544.5, 64.0, 0.7, 0.0, sky.TwilightCivil)
@@ -821,156 +849,209 @@ if ev.Rise != nil && ev.Set != nil {
 dawn 2451544.7859, dusk 2451545.2188 UT1
 ```
 
-- **Method:** It calls `RiseTransitSet` with the Sun, at the depression that you chose.
+**Method:** It calls `RiseTransitSet` with the Sun, at the depression that you chose.
 
-### `NewCalendarDate`
+### `MoonRiseSet`
 
-- **In plain words:** Turns a Julian day number back into a calendar date. You need it to show a result to a person.
-- **Call:** `sky.NewCalendarDate(jd float64) (CalendarDate, error)`
+**In plain words:** Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. The Moon can rise late, so a day can have no moonrise.
 
-- **Inputs:**
+**Call:** `sky.MoonRiseSet(jdUt1Start float64, deltaT float64, latitude float64, longitude float64) (DayEvents, error)`
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jd` | `float64` | days | Julian day, in days. | It must give a year from -9999 to 9999. |
-
-- **Result:** `CalendarDate`. a `CalendarDate` with `Year`, `Month` and `Day`. The day has the fraction of the day.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `Jd` is not a number, or it is outside the years -9999 to 9999. What you must correct: give each input inside the limits above, then call `NewCalendarDate` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-date, err := sky.NewCalendarDate(2451545.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("%d-%02d, day %.1f\n", date.Year, date.Month, date.Day)
-```
-
-```text
-2000-01, day 1.5
-```
-
-- **Method:** It reverses the day count of `JulianDay`.
-
-### `DeltaT`
-
-- **In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
-- **Call:** `sky.DeltaT(year float64) (float64, error)`
-
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `year` | `float64` | year | year with a fraction (2026.5 is the middle of 2026). | From -9999 to 9999. |
-
-- **Result:** `float64`. Delta T, in seconds (TT minus UT1).
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `Year` is not a number, or it is outside -9999 to 9999. What you must correct: give each input inside the limits above, then call `DeltaT` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-dt, err := sky.DeltaT(2000.0)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("%.4f s\n", dt)
-```
-
-```text
-63.8600 s
-```
-
-- **Method:** It uses a fixed rule that is stated in the crate documentation. It is an estimate, and it is less sure for years far from today.
-
-### `JulianDay`
-
-- **In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
-- **Call:** `sky.JulianDay(year int32, month uint32, day float64) (float64, error)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `year` | `int32` | year | whole number, from -9999 to 9999. | Year 0 is 1 BC. |
-| `month` | `uint32` | none | whole number, from 1 to 12. | any finite value |
-| `day` | `float64` | days | day of the month, with the fraction of the day after the decimal point (0.5 is noon). | From 1 up to, but not including, the number of days in the month plus 1. |
-
-- **Result:** `float64`. the Julian day, as a number of days. It has the same time scale as the date that you gave.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: the year is outside -9999 to 9999, the month is outside 1 to 12, or the day is not a number or is outside the days of that month. What you must correct: give each input inside the limits above, then call `JulianDay` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
-
-```go
-jd, err := sky.JulianDay(2000, 1, 1.5)
-if err != nil {
-	panic(err)
-}
-fmt.Printf("%.1f\n", jd)
-```
-
-```text
-2451545.0
-```
-
-- **Method:** It counts the days with the rules of the Gregorian calendar, which the library also uses for years before 1582.
-
-### `TtFromUt1`
-
-- **In plain words:** Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). You need it when you have a clock time and a function asks for TT.
-- **Call:** `sky.TtFromUt1(jdUt1 float64, deltaT float64) (float64, error)`
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jdUt1` | `float64` | days | Julian day in UT1, in days. | any finite value |
+| `jdUt1Start` | `float64` | days | start of the day, as a UT1 Julian day. | Within 365250 days of J2000.0. |
 | `deltaT` | `float64` | s | TT minus UT1, in seconds. | At most 1000000 in size. |
+| `latitude` | `float64` | rad | geodetic latitude, in radians. | From -pi/2 to pi/2. |
+| `longitude` | `float64` | rad | longitude, in radians. | East is positive. At most 2 pi in size. |
 
-- **Result:** `float64`. the Julian day in TT, in days.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdUt1` is not a number, or `DeltaT` is not a number or is larger than 1000000 seconds in size. What you must correct: give each input inside the limits above, then call `TtFromUt1` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `DayEvents`. a `DayEvents` with `Rise`, `Transit` and `Set`. A missing event is `nil`.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoValue` (type `*NoValueError`). Cause: an input is not a number or is outside its range, or the Moon state is not finite. What you must correct: give each input inside the limits above, then call `MoonRiseSet` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-tt, err := sky.TtFromUt1(2451545.0, 64.0)
+ev, err := sky.MoonRiseSet(2451544.5, 64.0, 0.7, 0.0)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("%.6f\n", tt)
+if ev.Rise != nil && ev.Set != nil {
+	fmt.Printf("rise %.4f, set %.4f UT1\n", *ev.Rise, *ev.Set)
+}
 ```
 
 ```text
-2451545.000741
+rise 2451544.5997, set 2451545.0639 UT1
 ```
 
-- **Method:** It adds `DeltaT`, changed to days, to the Julian day.
+**Method:** It calls `RiseTransitSet` with the position of the Moon.
 
-### `Ut1FromTt`
+### `PhaseAngle`
 
-- **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
-- **Call:** `sky.Ut1FromTt(jdTt float64, deltaT float64) (float64, error)`
+**In plain words:** Tells you the angle Sun-Moon-Earth, seen from the Moon. It is small when the Moon looks full and large when it looks new.
 
-- **Inputs:**
+**Call:** `sky.PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64) (float64, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `jdTt` | `float64` | days | Julian day in TT, in days. | any finite value |
-| `deltaT` | `float64` | s | TT minus UT1, in seconds. | At most 1000000 in size. |
+| `elongation` | `float64` | rad | angle between the Sun and the Moon in the sky, in radians. | From 0 to pi. |
+| `sunDistanceKm` | `float64` | m | distance from the Earth to the Sun, in kilometres. | Above 0. |
+| `moonDistanceKm` | `float64` | m | distance from the Earth to the Moon, in kilometres. | Above 0. |
 
-- **Result:** `float64`. the Julian day in UT1, in days.
-- **Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or `DeltaT` is not a number or is larger than 1000000 seconds in size. What you must correct: give each input inside the limits above, then call `Ut1FromTt` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
-- **Example:**
+**Result:** `float64`. the phase angle, in radians, from 0 to pi.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, `Elongation` is outside 0 to pi, or a distance is not above 0. What you must correct: give each input inside the limits above, then call `PhaseAngle` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
 
 ```go
-ut1, err := sky.Ut1FromTt(2451545.0, 64.0)
+a, err := sky.PhaseAngle(1e-08, 147100000.0, 356500.0)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("%.6f\n", ut1)
+fmt.Printf("%.10g rad\n", a)
 ```
 
 ```text
-2451544.999259
+3.141592644 rad
 ```
 
-- **Method:** It subtracts `DeltaT`, changed to days, from the Julian day.
+**Method:** It solves the triangle Earth-Moon-Sun.
+
+### `IlluminatedFraction`
+
+**In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
+
+**Call:** `sky.IlluminatedFraction(phaseAngle float64) (float64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `phaseAngle` | `float64` | rad | phase angle, in radians. | From 0 to pi. |
+
+**Result:** `float64`. the lit fraction, from 0 to 1.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `PhaseAngle` is not a number, or it is outside 0 to pi. What you must correct: give each input inside the limits above, then call `IlluminatedFraction` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+f, err := sky.IlluminatedFraction(1.5707963)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f\n", f)
+```
+
+```text
+0.500000
+```
+
+**Method:** It evaluates (1 + cos of the phase angle) divided by 2.
+
+### `BrightLimbAngle`
+
+**In plain words:** Tells you which way the lit edge of the Moon points in the sky. You need it to draw the Moon with the right tilt.
+
+**Call:** `sky.BrightLimbAngle(sunRightAscension float64, sunDeclination float64, moonRightAscension float64, moonDeclination float64) (float64, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sunRightAscension` | `float64` | rad | right ascension of the Sun, in radians. | any finite value |
+| `sunDeclination` | `float64` | rad | declination of the Sun, in radians. | From -pi/2 to pi/2. |
+| `moonRightAscension` | `float64` | rad | right ascension of the Moon, in radians. | any finite value |
+| `moonDeclination` | `float64` | rad | declination of the Moon, in radians. | From -pi/2 to pi/2. |
+
+**Result:** `float64`. the angle of the lit edge, in radians. It is measured from the north point of the Moon to the east.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: an input is not a number, or a declination is outside -pi/2 to pi/2. What you must correct: give each input inside the limits above, then call `BrightLimbAngle` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+a, err := sky.BrightLimbAngle(1.0, 0.2, 1.3, 0.1)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.8g rad\n", a)
+```
+
+```text
+5.0577515 rad
+```
+
+**Method:** It uses a formula of spherical trigonometry on the positions of the Sun and the Moon.
+
+### `NewMoonIllumination`
+
+**In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
+
+**Call:** `sky.NewMoonIllumination(jdTt float64) (MoonIllumination, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. |
+
+**Result:** `MoonIllumination`. a `MoonIllumination` with `Elongation`, `PhaseAngle` (both in radians) and `IlluminatedFraction` (from 0 to 1).
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`). Cause: `JdTt` is not a number, or it is more than 365250 days from J2000.0. What you must correct: give each input inside the limits above, then call `NewMoonIllumination` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+m, err := sky.NewMoonIllumination(2451545.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("elongation %.6g rad, fraction %.6g\n", m.Elongation, m.IlluminatedFraction)
+```
+
+```text
+elongation 0.998481 rad, fraction 0.230179
+```
+
+**Method:** It finds the Sun and the Moon with `SunPosition` and `MoonPosition`, then it finds the phase from the angle between them.
+
+### `NextMoonQuarter`
+
+**In plain words:** Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.
+
+**Call:** `sky.NextMoonQuarter(jdTt float64) (MoonQuarter, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jdTt` | `float64` | days | Julian day in TT, in days. | Within 365250 days of J2000.0. The search needs up to ten more days inside that range. |
+
+**Result:** `MoonQuarter`. a `MoonQuarter` with `Quarter` (`QuarterNew`, `QuarterFirstQuarter`, `QuarterFull` or `QuarterLastQuarter`) and `JdTt`, the time of the event in TT.
+
+**Errors:** `ErrInvalidInput` (type `*InvalidInputError`) and `ErrNoConvergence` (type `*NoConvergenceError`). Cause: `JdTt` is not a number, the search leaves the range, or the search finds no quarter in ten days. What you must correct: give each input inside the limits above, then call `NextMoonQuarter` again. Test the error with `errors.Is(err, sky.ErrInvalidInput)`, or read `Name` and `Reason` with `errors.As`.
+
+**Example:**
+
+```go
+q, err := sky.NextMoonQuarter(2451545.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%v at %.4f TT\n", q.Quarter, q.JdTt)
+```
+
+```text
+New at 2451550.2603 TT
+```
+
+**Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
 
 ### Other functions
 
