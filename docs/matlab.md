@@ -180,6 +180,7 @@ The table is the index. Each name links to its section.
 ### `angular_separation`
 
 - **In plain words:** Tells you how far apart two points on the sky are, as an angle. You need it to ask if two bodies are close.
+
 - **Call:** `ricemath.sky.angular_separation(ra1, dec1, ra2, dec2)`
 - **Inputs:**
 
@@ -192,8 +193,8 @@ The table is the index. Each name links to its section.
 
 - **Result:** scalar double: angle between the two bodies, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, or a declination is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, or a declination is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -213,6 +214,7 @@ out: 0.139205156204
 ### `bright_limb_angle`
 
 - **In plain words:** Tells you which way the lit edge of the Moon points in the sky. You need it to draw the Moon with the right tilt.
+
 - **Call:** `ricemath.sky.bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination)`
 - **Inputs:**
 
@@ -225,8 +227,8 @@ out: 0.139205156204
 
 - **Result:** scalar double: direction of the bright edge of the Moon, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, or a declination is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, or a declination is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -246,6 +248,7 @@ out: 4.70168570595
 ### `calendar_date`
 
 - **In plain words:** Turns a Julian day number back into a calendar date. You need it to show a result to a person.
+
 - **Call:** `ricemath.sky.calendar_date(jd)`
 - **Inputs:**
 
@@ -258,8 +261,8 @@ out: 4.70168570595
   - `month`: none
   - `day`: none
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd` is not a number, or it is outside the years -9999 to 9999. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd` is not a number, or it is outside the years -9999 to 9999. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -283,6 +286,7 @@ day: 21
 ### `day_of_week`
 
 - **In plain words:** Tells you the day of the week for a Julian day. You need it to print a weekday name.
+
 - **Call:** `ricemath.sky.day_of_week(jd)`
 - **Inputs:**
 
@@ -292,8 +296,8 @@ day: 21
 
 - **Result:** scalar double: day of the week, 0 for Sunday to 6 for Saturday.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -313,6 +317,7 @@ out: 4
 ### `day_of_year`
 
 - **In plain words:** Tells you the number of a day inside its year. January 1 is day 1.
+
 - **Call:** `ricemath.sky.day_of_year(year, month, day)`
 - **Inputs:**
 
@@ -324,8 +329,8 @@ out: 4
 
 - **Result:** scalar double: ordinal day of the year, 1 to 366.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -345,6 +350,7 @@ out: 80
 ### `delta_t`
 
 - **In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
+
 - **Call:** `ricemath.sky.delta_t(year)`
 - **Inputs:**
 
@@ -354,8 +360,8 @@ out: 80
 
 - **Result:** scalar double: TT minus UT1, seconds.
 - **Errors:**
-- `ricemath:sky:invalid_input` when `year` is not a number, or it is outside -9999 to 9999. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `year` is not a number, or it is outside -9999 to 9999. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -375,6 +381,7 @@ out: 74.16796225
 ### `ecliptic_to_equatorial`
 
 - **In plain words:** Changes a place on the sky from ecliptic coordinates to right ascension and declination. You need it when a position comes as a longitude along the Sun's path.
+
 - **Call:** `ricemath.sky.ecliptic_to_equatorial(longitude, latitude, obliquity)`
 - **Inputs:**
 
@@ -388,8 +395,8 @@ out: 74.16796225
   - `right_ascension`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `obliquity` is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `obliquity` is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -411,6 +418,7 @@ declination: 0.438490769919
 ### `equation_of_time`
 
 - **In plain words:** Gives the difference between the time of a sundial and the time of a clock that runs at an even rate.
+
 - **Call:** `ricemath.sky.equation_of_time(jd_tt)`
 - **Inputs:**
 
@@ -420,8 +428,8 @@ declination: 0.438490769919
 
 - **Result:** scalar double: apparent minus mean solar time, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -441,6 +449,7 @@ out: -0.0319157276562
 ### `equatorial_to_ecliptic`
 
 - **In plain words:** Turns a place on the sky from right ascension and declination into ecliptic longitude and latitude.
+
 - **Call:** `ricemath.sky.equatorial_to_ecliptic(right_ascension, declination, obliquity)`
 - **Inputs:**
 
@@ -454,8 +463,8 @@ out: -0.0319157276562
   - `longitude`: radians
   - `latitude`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -477,6 +486,7 @@ latitude: -0.24378290293
 ### `equatorial_to_galactic`
 
 - **In plain words:** Turns right ascension and declination into galactic longitude and latitude, the coordinates of the Milky Way.
+
 - **Call:** `ricemath.sky.equatorial_to_galactic(right_ascension, declination)`
 - **Inputs:**
 
@@ -489,8 +499,8 @@ latitude: -0.24378290293
   - `longitude`: radians
   - `latitude`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -512,6 +522,7 @@ latitude: -0.561221009538
 ### `equatorial_to_horizontal`
 
 - **In plain words:** Tells you where in your own sky a body is: its compass direction and its height above the horizon. You need it to point a telescope or to know if a body is up.
+
 - **Call:** `ricemath.sky.equatorial_to_horizontal(hour_angle, declination, latitude)`
 - **Inputs:**
 
@@ -525,8 +536,8 @@ latitude: -0.561221009538
   - `azimuth`: radians
   - `altitude`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, or `declination` or `latitude` is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, or `declination` or `latitude` is outside -pi/2 to pi/2. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -548,6 +559,7 @@ altitude: 0.904019130032
 ### `equinox_solstice`
 
 - **In plain words:** Finds the time of the March or September equinox or of the June or December solstice in a given year.
+
 - **Call:** `ricemath.sky.equinox_solstice(year, k)`
 - **Inputs:**
 
@@ -558,8 +570,8 @@ altitude: 0.904019130032
 
 - **Result:** scalar double: time of the event, TT Julian days.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -579,6 +591,7 @@ out: 2460389.62797
 ### `galactic_to_equatorial`
 
 - **In plain words:** Turns galactic longitude and latitude into right ascension and declination.
+
 - **Call:** `ricemath.sky.galactic_to_equatorial(longitude, latitude)`
 - **Inputs:**
 
@@ -591,8 +604,8 @@ out: 2460389.62797
   - `right_ascension`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -614,6 +627,7 @@ declination: 0.467233701469
 ### `geocentric_observer`
 
 - **In plain words:** Tells you where an observer stands, as seen from the centre of the Earth. The Earth is a little flat, so this takes more than the latitude. You need it before `topocentric_equatorial`.
+
 - **Call:** `ricemath.sky.geocentric_observer(latitude, height_m)`
 - **Inputs:**
 
@@ -626,8 +640,8 @@ declination: 0.467233701469
   - `rho_sin`: radians
   - `rho_cos`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `height_m` is outside -10000 to 100000. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `height_m` is outside -10000 to 100000. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -649,6 +663,7 @@ rho_cos: 0.766098744978
 ### `greenwich_apparent_sidereal_time`
 
 - **In plain words:** Tells you the star time at Greenwich with the wobble of the axis included. Use it when you need the most exact answer.
+
 - **Call:** `ricemath.sky.greenwich_apparent_sidereal_time(jd_ut1, jd_tt)`
 - **Inputs:**
 
@@ -659,8 +674,8 @@ rho_cos: 0.766098744978
 
 - **Result:** scalar double: apparent sidereal time at Greenwich, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_ut1` or `jd_tt` is not a number, or is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_ut1` or `jd_tt` is not a number, or is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -680,6 +695,7 @@ out: 1.54909929359
 ### `greenwich_mean_sidereal_time`
 
 - **In plain words:** Tells you which part of the sky is on the meridian at Greenwich, in star time. You need it to find the hour angle of a body.
+
 - **Call:** `ricemath.sky.greenwich_mean_sidereal_time(jd_ut1)`
 - **Inputs:**
 
@@ -689,8 +705,8 @@ out: 1.54909929359
 
 - **Result:** scalar double: mean sidereal time at Greenwich, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_ut1` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_ut1` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -710,6 +726,7 @@ out: 1.54911947357
 ### `gregorian_easter`
 
 - **In plain words:** Finds the month and the day of Easter Sunday in a given year, by the Gregorian calendar.
+
 - **Call:** `ricemath.sky.gregorian_easter(year)`
 - **Inputs:**
 
@@ -721,8 +738,8 @@ out: 1.54911947357
   - `month`: none
   - `day`: none
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -744,6 +761,7 @@ day: 31
 ### `horizontal_to_equatorial`
 
 - **In plain words:** Turns azimuth and altitude into hour angle and declination, for a given latitude.
+
 - **Call:** `ricemath.sky.horizontal_to_equatorial(azimuth, altitude, latitude)`
 - **Inputs:**
 
@@ -757,8 +775,8 @@ day: 31
   - `hour_angle`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -780,6 +798,7 @@ declination: 0.736247264269
 ### `illuminated_fraction`
 
 - **In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
+
 - **Call:** `ricemath.sky.illuminated_fraction(phase_angle)`
 - **Inputs:**
 
@@ -789,8 +808,8 @@ declination: 0.736247264269
 
 - **Result:** scalar double: lit fraction of the disc, 0 to 1.
 - **Errors:**
-- `ricemath:sky:invalid_input` when `phase_angle` is not a number, or it is outside 0 to pi. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `phase_angle` is not a number, or it is outside 0 to pi. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -810,6 +829,7 @@ out: 0.770151152934
 ### `jd_from_unix`
 
 - **In plain words:** Turns Unix time, in seconds, into a Julian day. You need it to use a computer clock with the other functions.
+
 - **Call:** `ricemath.sky.jd_from_unix(seconds)`
 - **Inputs:**
 
@@ -819,8 +839,8 @@ out: 0.770151152934
 
 - **Result:** scalar double: Julian day.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -840,6 +860,7 @@ out: 2460379.16667
 ### `julian_day`
 
 - **In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
+
 - **Call:** `ricemath.sky.julian_day(year, month, day)`
 - **Inputs:**
 
@@ -851,8 +872,8 @@ out: 2460379.16667
 
 - **Result:** scalar double: Julian day, in days.
 - **Errors:**
-- `ricemath:sky:invalid_input` when the year is outside -9999 to 9999, the month is outside 1 to 12, or the day is not a number or is outside the days of that month. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when the year is outside -9999 to 9999, the month is outside 1 to 12, or the day is not a number or is outside the days of that month. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -872,6 +893,7 @@ out: 2460390
 ### `lunar_shadow_radii`
 
 - **In plain words:** Gives the sizes of the Earth shadow at the distance of the Moon: the dark inner part (umbra) and the pale outer part (penumbra).
+
 - **Call:** `ricemath.sky.lunar_shadow_radii(jd_tt)`
 - **Inputs:**
 
@@ -883,8 +905,8 @@ out: 2460390
   - `umbra`: radians
   - `penumbra`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -906,6 +928,7 @@ penumbra: 0.0209810702176
 ### `mean_obliquity`
 
 - **In plain words:** Tells you the tilt of the Earth's axis at a given time. You need it to change between ecliptic and equatorial coordinates.
+
 - **Call:** `ricemath.sky.mean_obliquity(jd_tt)`
 - **Inputs:**
 
@@ -915,8 +938,8 @@ penumbra: 0.0209810702176
 
 - **Result:** scalar double: mean tilt of the Earth's axis, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -936,6 +959,7 @@ out: 0.409037841549
 ### `moon_horizontal`
 
 - **In plain words:** Finds the azimuth and altitude of the Moon for a place and a time. You need it to point at the Moon.
+
 - **Call:** `ricemath.sky.moon_horizontal(jd_ut1, delta_t, latitude, longitude, height_m)`
 - **Inputs:**
 
@@ -951,8 +975,8 @@ out: 0.409037841549
   - `azimuth`: radians
   - `altitude`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -974,6 +998,7 @@ altitude: -0.394230262149
 ### `moon_illumination`
 
 - **In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
+
 - **Call:** `ricemath.sky.moon_illumination(jd_tt)`
 - **Inputs:**
 
@@ -986,8 +1011,8 @@ altitude: -0.394230262149
   - `phase_angle`: radians
   - `illuminated_fraction`: fraction, 0 to 1
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1011,6 +1036,7 @@ illuminated_fraction: 0.806942232874
 ### `moon_position`
 
 - **In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
+
 - **Call:** `ricemath.sky.moon_position(jd_tt)`
 - **Inputs:**
 
@@ -1027,8 +1053,8 @@ illuminated_fraction: 0.806942232874
   - `right_ascension`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1060,6 +1086,7 @@ declination: 0.39946696817
 ### `moon_rise_set`
 
 - **In plain words:** Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. The Moon can rise late, so a day can have no moonrise.
+
 - **Call:** `ricemath.sky.moon_rise_set(jd_ut1_start, delta_t, latitude, longitude)`
 - **Inputs:**
 
@@ -1078,8 +1105,8 @@ declination: 0.39946696817
   - `has_transit`: none (1 when the event happens, 0 when it does not)
   - `has_set`: none (1 when the event happens, 0 when it does not)
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the Moon state is not finite. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the Moon state is not finite. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1109,6 +1136,7 @@ has_set: 1
 ### `moon_topocentric`
 
 - **In plain words:** Finds where the Moon is on the sky as you see it from your place on the ground. You need it for the true place of the Moon for one observer.
+
 - **Call:** `ricemath.sky.moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m)`
 - **Inputs:**
 
@@ -1124,8 +1152,8 @@ has_set: 1
   - `right_ascension`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1147,6 +1175,7 @@ declination: 0.36990404592
 ### `next_lunar_eclipse`
 
 - **In plain words:** Finds the next eclipse of the Moon after a given time, its kind and its size.
+
 - **Call:** `ricemath.sky.next_lunar_eclipse(jd_tt)`
 - **Inputs:**
 
@@ -1161,8 +1190,8 @@ declination: 0.36990404592
   - `umbral_magnitude`: lunar diameters
   - `penumbral_magnitude`: lunar diameters
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1190,6 +1219,7 @@ penumbral_magnitude: 0.98550640109
 ### `next_moon_apsis`
 
 - **In plain words:** Finds the next time the Moon is closest to the Earth (perigee) or farthest (apogee), and how far it is.
+
 - **Call:** `ricemath.sky.next_moon_apsis(jd_tt)`
 - **Inputs:**
 
@@ -1202,8 +1232,8 @@ penumbral_magnitude: 0.98550640109
   - `jd_tt`: TT Julian days
   - `distance`: km
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1227,6 +1257,7 @@ distance: 406295.230112
 ### `next_moon_node`
 
 - **In plain words:** Finds the next time the Moon crosses the plane of the Earth orbit, and tells if it goes north.
+
 - **Call:** `ricemath.sky.next_moon_node(jd_tt)`
 - **Inputs:**
 
@@ -1238,8 +1269,8 @@ distance: 406295.230112
   - `ascending`: none (1 ascending node, 0 descending)
   - `jd_tt`: TT Julian days
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1261,6 +1292,7 @@ jd_tt: 2460395.67285
 ### `next_moon_quarter`
 
 - **In plain words:** Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.
+
 - **Call:** `ricemath.sky.next_moon_quarter(jd_tt)`
 - **Inputs:**
 
@@ -1272,8 +1304,8 @@ jd_tt: 2460395.67285
   - `quarter`: none (0 new, 1 first quarter, 2 full, 3 last quarter)
   - `jd_tt`: TT Julian days
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_tt` is not a number, the search leaves the range, or the search finds no quarter in ten days. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_tt` is not a number, the search leaves the range, or the search finds no quarter in ten days. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1295,6 +1327,7 @@ jd_tt: 2460394.79307
 ### `next_solar_eclipse`
 
 - **In plain words:** Finds the next eclipse of the Sun after a given time and its kind.
+
 - **Call:** `ricemath.sky.next_solar_eclipse(jd_tt)`
 - **Inputs:**
 
@@ -1307,8 +1340,8 @@ jd_tt: 2460394.79307
   - `jd_tt`: TT Julian days
   - `axis_distance`: Earth equatorial radii
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1332,6 +1365,7 @@ axis_distance: 0.34367498599
 ### `next_solar_longitude`
 
 - **In plain words:** Finds the next time the Sun reaches a given longitude on the ecliptic. You need it for the start of a season or a solar term.
+
 - **Call:** `ricemath.sky.next_solar_longitude(jd_tt, longitude)`
 - **Inputs:**
 
@@ -1342,8 +1376,8 @@ axis_distance: 0.34367498599
 
 - **Result:** scalar double: time of the event, TT Julian days.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1363,6 +1397,7 @@ out: 2460448.23125
 ### `nutation`
 
 - **In plain words:** Tells you how much the Earth's axis wobbles at a given time. You need it when you want sky positions that are exact to a few arcseconds.
+
 - **Call:** `ricemath.sky.nutation(jd_tt)`
 - **Inputs:**
 
@@ -1374,8 +1409,8 @@ out: 2460448.23125
   - `longitude`: radians
   - `obliquity`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1397,6 +1432,7 @@ obliquity: 4.4935088397e-05
 ### `parallactic_angle`
 
 - **In plain words:** Gives the angle between the direction to the north pole of the sky and the direction to the zenith, at a body. You need it to turn a camera or a telescope.
+
 - **Call:** `ricemath.sky.parallactic_angle(hour_angle, declination, latitude)`
 - **Inputs:**
 
@@ -1408,8 +1444,8 @@ obliquity: 4.4935088397e-05
 
 - **Result:** scalar double: parallactic angle, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1429,6 +1465,7 @@ out: 0.634659194959
 ### `phase_angle`
 
 - **In plain words:** Tells you the angle Sun-Moon-Earth, seen from the Moon. It is small when the Moon looks full and large when it looks new.
+
 - **Call:** `ricemath.sky.phase_angle(elongation, sun_distance_km, moon_distance_km)`
 - **Inputs:**
 
@@ -1440,8 +1477,8 @@ out: 0.634659194959
 
 - **Result:** scalar double: phase angle, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, `elongation` is outside 0 to pi, or a distance is not above 0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, `elongation` is outside 0 to pi, or a distance is not above 0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1461,6 +1498,7 @@ out: 2.13942744471
 ### `precess_equatorial`
 
 - **In plain words:** Moves a star position from one date to another to account for the slow turn of the Earth's axis (precession).
+
 - **Call:** `ricemath.sky.precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to)`
 - **Inputs:**
 
@@ -1475,8 +1513,8 @@ out: 2.13942744471
   - `right_ascension`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1498,6 +1536,7 @@ declination: 0.201265573793
 ### `refraction_from_apparent`
 
 - **In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
+
 - **Call:** `ricemath.sky.refraction_from_apparent(altitude, pressure_hpa, temperature_c)`
 - **Inputs:**
 
@@ -1509,8 +1548,8 @@ declination: 0.201265573793
 
 - **Result:** scalar double: refraction correction, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1530,6 +1569,7 @@ out: 0.00257256110383
 ### `refraction_from_true`
 
 - **In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
+
 - **Call:** `ricemath.sky.refraction_from_true(altitude, pressure_hpa, temperature_c)`
 - **Inputs:**
 
@@ -1541,8 +1581,8 @@ out: 0.00257256110383
 
 - **Result:** scalar double: refraction correction, radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1562,6 +1602,7 @@ out: 0.00253344568644
 ### `rise_transit_set`
 
 - **In plain words:** Finds when any body rises, crosses the meridian and sets in one day at one place. You need it for a body that the library has no ready function for. You give the body as a small function.
+
 - **Call:** `ricemath.sky.rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body)`
 - **Inputs:**
 
@@ -1578,8 +1619,8 @@ out: 0.00253344568644
   - `out`: radians
   The function `body` receives a scalar TT Julian day. It returns three real scalars. The event search uses hourly samples, so two crossings inside one hour can be missed.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside its range. It also fails when `body` gives a value that is not finite or a declination above pi/2 in size, or when `body` itself fails. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside its range. It also fails when `body` gives a value that is not finite or a declination above pi/2 in size, or when `body` itself fails. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1610,6 +1651,7 @@ has_set: 1
 ### `sun_horizontal`
 
 - **In plain words:** Finds the azimuth and altitude of the Sun for a place and a time. You need it to know how high the Sun is.
+
 - **Call:** `ricemath.sky.sun_horizontal(jd_ut1, delta_t, latitude, longitude)`
 - **Inputs:**
 
@@ -1624,8 +1666,8 @@ has_set: 1
   - `azimuth`: radians
   - `altitude`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1647,6 +1689,7 @@ altitude: 0.835656499126
 ### `sun_hour_angle`
 
 - **In plain words:** Gives the hour angle of the Sun for a time and a longitude. It is zero at solar noon.
+
 - **Call:** `ricemath.sky.sun_hour_angle(jd_ut1, delta_t, longitude)`
 - **Inputs:**
 
@@ -1658,8 +1701,8 @@ altitude: 0.835656499126
 
 - **Result:** scalar double: hour angle of the Sun, westward, 0 to 2 pi radians.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1679,6 +1722,7 @@ out: 6.02237585888
 ### `sun_position`
 
 - **In plain words:** Tells you where the Sun is on the sky at a given time. You need it for sunrise, shadows and solar panels.
+
 - **Call:** `ricemath.sky.sun_position(jd_tt)`
 - **Inputs:**
 
@@ -1693,8 +1737,8 @@ out: 6.02237585888
   - `right_ascension`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1722,6 +1766,7 @@ declination: 0.00256614258246
 ### `sun_rise_set`
 
 - **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
+
 - **Call:** `ricemath.sky.sun_rise_set(jd_ut1_start, delta_t, latitude, longitude)`
 - **Inputs:**
 
@@ -1740,8 +1785,8 @@ declination: 0.00256614258246
   - `has_transit`: none (1 when the event happens, 0 when it does not)
   - `has_set`: none (1 when the event happens, 0 when it does not)
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the Sun position has no value. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the Sun position has no value. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1771,6 +1816,7 @@ has_set: 1
 ### `topocentric_equatorial`
 
 - **In plain words:** Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. You need it when a body is close enough that your position matters.
+
 - **Call:** `ricemath.sky.topocentric_equatorial(right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time)`
 - **Inputs:**
 
@@ -1787,8 +1833,8 @@ has_set: 1
   - `right_ascension`: radians
   - `declination`: radians
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside its range. The error names the first input that fails. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside its range. The error names the first input that fails. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1810,6 +1856,7 @@ declination: 0.191681174247
 ### `tt_from_ut1`
 
 - **In plain words:** Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). You need it when you have a clock time and a function asks for TT.
+
 - **Call:** `ricemath.sky.tt_from_ut1(jd_ut1, delta_t)`
 - **Inputs:**
 
@@ -1820,8 +1867,8 @@ declination: 0.191681174247
 
 - **Result:** scalar double: TT Julian day.
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_ut1` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_ut1` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1841,6 +1888,7 @@ out: 2460390.0008
 ### `twilight`
 
 - **In plain words:** Tells you when the sky becomes light in the morning and dark in the evening. You choose how dark: civil, nautical or astronomical.
+
 - **Call:** `ricemath.sky.twilight(jd_ut1_start, delta_t, latitude, longitude, kind)`
 - **Inputs:**
 
@@ -1860,8 +1908,8 @@ out: 2460390.0008
   - `has_transit`: none (1 when the event happens, 0 when it does not)
   - `has_set`: none (1 when the event happens, 0 when it does not)
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the Sun position has no value. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the Sun position has no value. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1891,6 +1939,7 @@ has_set: 1
 ### `unix_from_jd`
 
 - **In plain words:** Turns a Julian day into Unix time, in seconds. You need it to give a result to a computer clock.
+
 - **Call:** `ricemath.sky.unix_from_jd(jd)`
 - **Inputs:**
 
@@ -1900,8 +1949,8 @@ has_set: 1
 
 - **Result:** scalar double: Unix seconds.
 - **Errors:**
-- `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside the limits in the table. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1921,6 +1970,7 @@ out: 1710979200
 ### `ut1_from_tt`
 
 - **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
+
 - **Call:** `ricemath.sky.ut1_from_tt(jd_tt, delta_t)`
 - **Inputs:**
 
@@ -1931,8 +1981,8 @@ out: 1710979200
 
 - **Result:** scalar double: UT1 Julian day.
 - **Errors:**
-- `ricemath:sky:invalid_input` when `jd_tt` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
-  Catch it with `try ... catch e`, then test `e.identifier`.
+  - `ricemath:sky:invalid_input` when `jd_tt` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. It is also thrown when the input shapes cannot broadcast together or when an input has a wrong type (for example complex, sparse or text). Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+    Catch it with `try ... catch e`, then test `e.identifier`.
 - **Example:**
 
 ```matlab
@@ -1952,6 +2002,7 @@ out: 2460389.9992
 ### `version`
 
 - **In plain words:** Gives the version text of the library. You need it to report which build you use.
+
 - **Call:** `ricemath.sky.version()`
 - **Inputs:**
 
@@ -1959,7 +2010,7 @@ None. The function takes no input.
 
 - **Result:** character vector: the version of the library.
 - **Errors:**
-- None. The function takes no input and does not fail.
+  - None. The function takes no input and does not fail.
 - **Example:**
 
 ```matlab
