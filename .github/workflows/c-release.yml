@@ -52,9 +52,9 @@ jobs:
           import os
           import pathlib
           import shutil
-          import tomllib
 
-          version = tomllib.loads(pathlib.Path('capi/Cargo.toml').read_text())['package']['version']
+          manifest = pathlib.Path('capi/Cargo.toml').read_text().splitlines()
+          version = next(line.split('"')[1] for line in manifest if line.startswith('version = "'))
           target = os.environ['TARGET']
           package = f'ricemath-sky-capi-{version}-{target}'
           root = pathlib.Path('stage') / package
