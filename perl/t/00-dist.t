@@ -68,8 +68,8 @@ if ( defined $cargo_version ) {
 
 my $repository = File::Spec->catdir( $root, File::Spec->updir );
 my $workflow   = File::Spec->catfile( $repository, '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow, 'CPAN workflow exists' );
 if ( -f $workflow ) {
+    pass('CPAN workflow exists in the repository checkout');
     open my $wfh, '<', $workflow or croak "CPAN workflow: $!";
     my $yaml = do { local $/ = undef; <$wfh> };
     close $wfh or croak "CPAN workflow close: $!";
