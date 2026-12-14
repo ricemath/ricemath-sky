@@ -9,6 +9,8 @@ use FindBin    ();
 use Math::RiceMath::Sky;
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $root, '.git' );
 
 sub read_text {
     my ($path) = @_;
