@@ -53,7 +53,7 @@ await test("the document names every function id", async (): Promise<void> => {
   }
 });
 
-await test("every example block of the page equals the replayed cell value", async (): Promise<void> => {
+await test("every example block equals the replayed cell value", async (): Promise<void> => {
   const { load } = await import("../../wasm/js/sky.js");
   const { setEngine } = await import("../src/engine.ts");
   const sky = (await import("../src/functions.ts")) as unknown as Record<
@@ -63,7 +63,9 @@ await test("every example block of the page equals the replayed cell value", asy
   setEngine(await load(await readFile(wasmPath)));
   const digits = (value: number): string => String(Number(value.toPrecision(12)));
   const found = [
-    ...doc.matchAll(/^(?:- )?\*\*(?:Error e|E)xample:\*\* `=SKY\.([A-Z_0-9]+)\(([^)]*)\)`\n\n```text\n(.*)\n```$/gm),
+    ...doc.matchAll(
+      /^(?:- )?\*\*(?:Error e|E)xample:\*\* `=SKY\.([A-Z_0-9]+)\(([^)]*)\)`\n\n```text\n(.*)\n```$/gm,
+    ),
   ];
   const { functions } = JSON.parse(
     await readFile(at("../generated/functions.json"), "utf8"),
