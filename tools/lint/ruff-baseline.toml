@@ -2,4 +2,3 @@ extend = "ruff.toml"
 
 # Findings of ruff that the seed did not fix, per file. This table only shrinks.
 [lint.extend-per-file-ignores]
-"tools/lint/check_lints.py" = ["S603"]
