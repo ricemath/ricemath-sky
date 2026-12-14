@@ -1,4 +1,6 @@
 with Ada.Strings.Fixed;
+with Ada.Exceptions;
+with Fixture_Reader;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Sky;
@@ -70,10 +72,65 @@ package body Error_Tests is
       Assert (Error_Text (Invalid ("", "")) = "invalid input : ", "empty");
    end Test_Kinds;
 
+   --  Given the shared fixture, when read, then its count equals the Go test.
+   procedure Test_Fixture (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Table : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("../tests/fixtures/values.tsv");
+   begin
+      Assert (Natural (Table.Rows.Length) = 3484, "Go reader row count");
+      Assert (Fixture_Reader.Column (Table, "function") = 1, "first column");
+      Assert (Fixture_Reader.Column (Table, "x") = 15, "last column");
+      Assert (Fixture_Reader.Column (Table, "missing") = 0, "missing column");
+      Assert
+        (Fixture_Reader.Field (Table.Rows.First_Element, 1) = "julian_day",
+         "first function");
+   end Test_Fixture;
+
+   --  Given bad input, when parsed, then the error names the physical line.
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Table : Fixture_Reader.Table;
+      Raised : Boolean := False;
+   begin
+      Fixture_Reader.Add_Line (Table, "# comment", 1);
+      Fixture_Reader.Add_Line (Table, "a" & ASCII.HT & "b", 2);
+      begin
+         Fixture_Reader.Add_Line (Table, "one", 3);
+      exception
+         when E : Fixture_Reader.Parse_Error =>
+            Raised := Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 3") > 0;
+      end;
+      Assert (Raised, "bad row must name line 3");
+      Fixture_Reader.Add_Line (Table, ASCII.HT & "", 4);
+      Assert
+        (Fixture_Reader.Field (Table.Rows.First_Element, 1) = ""
+         and then Fixture_Reader.Field (Table.Rows.First_Element, 2) = "",
+         "empty fields must remain present");
+   end Test_Bad_Row;
+
+   --  Given special numbers, when parsed, then their IEEE values survive.
+   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      Nan : constant Long_Float := Number ("nan");
+   begin
+      Assert (Nan /= Nan, "NaN");
+      Assert (Number ("inf") > Long_Float'Last, "positive infinity");
+      Assert (Number ("-inf") < Long_Float'First, "negative infinity");
+      Assert (Number ("1.25") = 1.25, "decimal value");
+      Assert (not Optional_Number ("-").Present, "absent value");
+      Assert (Optional_Number ("0").Present, "present zero");
+   end Test_Numbers;
+
    overriding
    procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Fixture'Access, "fixture row count");
+      Register_Routine (T, Test_Bad_Row'Access, "bad row line and empty fields");
+      Register_Routine (T, Test_Numbers'Access, "fixture numbers");
       Register_Routine (T, Test_Version'Access, "version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Access, "error texts equal Rust");
       Register_Routine (T, Test_Kinds'Access, "error kinds and edge cases");
