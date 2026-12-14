@@ -21,7 +21,7 @@ sub read_text {
 
 my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $example  = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
-my ($code)   = $document =~ / ^```perl\n (.*?) ^```\s*$ /gmsx;
+my ($code)   = $document =~ / ^```perl\n (package[ ]main;.*?) ^```\s*$ /msx;
 is( $code, read_text($example), 'Perl block equals the example script' );
 
 my $marker         = '<!-- expected output of perl/examples/example.pl -->';
