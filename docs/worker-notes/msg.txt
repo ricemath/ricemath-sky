@@ -1,0 +1,7 @@
+SKY-PAGES-6-GO: go/readme_test.go runs the examples of go/README.md
+
+The page was already complete and passes tools/check_pages.py. The test file
+that the page names did not exist. TestReadmeExamples now runs 29 examples and
+compares each output with its text block. The gate is green.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
