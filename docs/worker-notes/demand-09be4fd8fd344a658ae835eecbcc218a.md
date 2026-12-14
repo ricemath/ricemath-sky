@@ -12,3 +12,4 @@ I will rerun the gate with npm's cache directed to /tmp, keeping package operati
 The npm cache adjustment worked; this gate pass then stopped at staticcheck's default read-only cache.
 Next I will set XDG_CACHE_HOME under /tmp as well and rerun the full gate.
 - 2026-12-14T22:08:11Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-09be4fd8fd344a658ae835eecbcc218a.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
+- 2026-12-14T22:09:12Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-09be4fd8fd344a658ae835eecbcc218a.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
