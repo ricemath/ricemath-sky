@@ -126,10 +126,8 @@ sub find_library {
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Sky) ) } @INC;
     my $here  = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
     my $root  = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
-    return _from_alien()
-        // _first_file( \@share, \@names )
-        // _from_check_lib()
-        // _first_file( [ _system_dirs($os) ], \@names )
+    return _from_alien() // _first_file( \@share, \@names ) // _from_check_lib()
+        // _first_file( [ _system_dirs($os) ],                                \@names )
         // _first_file( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
 }
 
