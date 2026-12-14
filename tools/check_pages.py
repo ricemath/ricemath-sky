@@ -102,7 +102,7 @@ def check_page(text: str, funcs: list[str], plains: dict[str, str | None]) -> li
     ):
         if not ok:
             faults.append(message)
-    body = text.split(TECH)[0]
+    body = text.split(TECH, maxsplit=1)[0]
     faults += [f"banned text: {word}" for word in BANNED if word in body]
     left: set[str] = set()
     for line in re.findall(r"^Not in this language: *(.*)$", text, re.MULTILINE):
