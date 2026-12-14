@@ -167,11 +167,27 @@ func TestReadmeHoldsFirstExample(t *testing.T) {
 	}
 }
 
+// documentRoot confines document reads and link checks to the module folder.
+func documentRoot(t *testing.T) *os.Root {
+	t.Helper()
+	root, err := os.OpenRoot(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return root
+}
+
 // Given the documents of go/, when their links are read, then each is relative to a file or absolute https.
 func TestDocumentLinks(t *testing.T) {
+	root := documentRoot(t)
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, match := range link.FindAllStringSubmatch(string(must(os.ReadFile(name))), -1) {
+		for _, match := range link.FindAllStringSubmatch(string(must(root.ReadFile(name))), -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
@@ -181,7 +197,7 @@ func TestDocumentLinks(t *testing.T) {
 				continue
 			}
 			path, _, _ := strings.Cut(target, "#")
-			if _, err := os.Stat(path); err != nil {
+			if _, err := root.Stat(path); err != nil {
 				t.Errorf("%s: link %q: %v", name, target, err)
 			}
 		}
@@ -205,6 +221,7 @@ func TestChangelogTopVersion(t *testing.T) {
 
 // Given the files of go/, when they are read, then none names a replace line for this module.
 func TestNoReplaceLine(t *testing.T) {
+	root := documentRoot(t)
 	banned := []string{"replace " + "ricemath.com/sky", "github.com/ricemath/ricemath-sky-" + "rust/go"}
 	err := filepath.WalkDir(".", func(path string, entry os.DirEntry, err error) error {
 		if err != nil {
@@ -216,10 +233,10 @@ func TestNoReplaceLine(t *testing.T) {
 			}
 			return nil
 		}
-		if strings.HasSuffix(path, "_test.go") || !(strings.HasSuffix(path, ".md") || strings.HasSuffix(path, ".go")) {
+		if strings.HasSuffix(path, "_test.go") || (!strings.HasSuffix(path, ".md") && !strings.HasSuffix(path, ".go")) {
 			return nil
 		}
-		text := string(must(os.ReadFile(path)))
+		text := string(must(root.ReadFile(path)))
 		for _, word := range banned {
 			if strings.Contains(text, word) {
 				t.Errorf("%s names %q", path, word)
