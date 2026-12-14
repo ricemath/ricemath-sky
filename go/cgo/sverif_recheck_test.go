@@ -5,7 +5,6 @@ package skycgo
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
