@@ -220,7 +220,8 @@ for my $case (@cases) {
     }
 }
 SKIP: {
-    my $release = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2, 'target', 'release' );
+    my $release
+        = File::Spec->catdir( $FindBin::Bin, ( File::Spec->updir ) x 2, 'target', 'release' );
     skip 'repository checkout required', 1 if !-d $release;
     local $ENV{RICEMATH_SKY_LIB} = undef;
     ok( -f Math::RiceMath::Sky::FFI::library_path(), 'repository fallback locates library' );
