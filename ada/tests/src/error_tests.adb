@@ -5,7 +5,9 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Sky;
 
-package body Error_Tests is
+package body Error_Tests
+  with SPARK_Mode => Off  --  Tests compare IEEE floating values.
+is
 
    use AUnit.Assertions;
    use Ricemath_Sky;
