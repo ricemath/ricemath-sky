@@ -42,7 +42,8 @@ fn readme_covers_root_functions_and_sections() {
         let names = declaration.split_once("::").unwrap().1;
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
             if name.chars().next().is_some_and(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "{name}");
+                let row = format!("| [`{name}`](#{name}) |");
+                assert!(readme.contains(&row), "{name}");
             }
         }
     }
@@ -281,12 +282,13 @@ fn readme_examples_print_their_shown_result() {
         readme_sunrise_block_26, readme_sunrise_block_27, readme_sunrise_block_28,
         readme_sunrise_block_29,
     ];
-    let mut blocks = readme.split("```rust\n").skip(1);
-    blocks.next();
+    let mut blocks = example_blocks(readme).into_iter().skip(1);
     let mut report = String::new();
     for (index, run) in runs.iter().enumerate() {
         let after = blocks.next().unwrap().split_once("```\n").unwrap().1;
-        let shown = after.strip_prefix("\n```text\n").unwrap().split_once("```").unwrap().0;
+        let after = after.trim_start().strip_prefix("```text\n").unwrap();
+        let shown = dedent(after.split_once("```").unwrap().0);
+        let shown = shown.as_str();
         SHOWN.with(|text| text.borrow_mut().clear());
         run();
         let printed = SHOWN.with(|text| text.borrow().clone());
@@ -340,9 +342,10 @@ fn guides_match_runnable_examples() {
         } else {
             stem.replace('-', "_")
         };
-        for (index, example) in page.split("```rust\n").skip(1).enumerate() {
+        for (index, example) in example_blocks(&page).into_iter().enumerate() {
             let name = format!("{prefix}_block_{}", index + 1);
-            let (body, _) = example.split_once("```").unwrap();
+            let body = dedent(example.split_once("```").unwrap().0);
+            let body = body.as_str();
             let test = tests.split_once(&format!("fn {name}() {{\n")).unwrap().1;
             let test_body = test.split_once("\n}").unwrap().0;
             let unindented = test_body
@@ -353,6 +356,25 @@ fn guides_match_runnable_examples() {
             assert_eq!(body.trim_end(), unindented, "{name}: example drift");
         }
     }
+}
+
+/// The text after each Rust fence of a page. A block that starts with `pub fn` shows a call form, not an example.
+fn example_blocks(page: &str) -> Vec<&str> {
+    page.split("```rust\n")
+        .skip(1)
+        .filter(|block| !block.trim_start().starts_with("pub fn "))
+        .collect()
+}
+
+/// Remove the two spaces of indent from every line when the first line has them (a block in a list).
+fn dedent(block: &str) -> String {
+    let nested = block.starts_with("  ");
+    block
+        .lines()
+        .map(|line| if nested { line.strip_prefix("  ").unwrap_or(line) } else { line })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + if block.ends_with('\n') { "\n" } else { "" }
 }
 
 fn documentation_pages() -> Vec<std::path::PathBuf> {
