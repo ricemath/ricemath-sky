@@ -1,3 +1,4 @@
 Start: README already has 1217 lines from prior work; check structure vs task, run gate/test, fix gaps.
 Page+pyproject appear complete; running tools/gate.sh to verify.
 - 2026-12-14T09:19:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-97b18fdbaa36458aae3df5ece7a79bc6.md.
+Fixed ruff errors; rerunning gate.
