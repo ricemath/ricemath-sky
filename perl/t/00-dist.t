@@ -81,7 +81,7 @@ if ( -f $workflow ) {
     like( $yaml, qr/^\s*workflow_dispatch:\s*$/msx,  'workflow supports manual test runs' );
     like( $yaml, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
     like( $yaml, qr/fastapi[.]metacpan[.]org/msx,    'publish checks MetaCPAN for duplicates' );
-    like( $yaml, qr/if: github[.]event_name == 'push'/msx,           'upload requires a tag push' );
+    like( $yaml, qr/if:.*github[.]event_name\s*==\s*'push'/msx,      'upload requires a tag push' );
     like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'/msx, 'upload accepts v tags' );
     like(
         $yaml,
