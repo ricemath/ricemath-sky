@@ -32,7 +32,10 @@ FUNCTION_PARTS = (
     "**Example:**",
     "**Method:**",
 )
-PAIR = re.compile(r"^```python\n(.*?)^```\n\n```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+PAIR = re.compile(
+    r"^```python\n((?:(?!```).*\n)*)```\n\n```text\n((?:(?!```).*\n)*)```$",
+    re.MULTILINE,
+)
 
 
 def readme() -> str:
