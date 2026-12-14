@@ -28,6 +28,14 @@ function test_docs()
     for index = 1:numel(names)
         assert(~isempty(strfind(document, ['ricemath.sky.' names{index} '('])), ...
                ['Undocumented function: ' names{index}]);
+        assert(~isempty(strfind(document, sprintf('### `%s`', names{index}))), ...
+               ['No section for function: ' names{index}]);
+    end
+    examples = regexp(document, ...
+        '```matlab\n([^`]*)```\n\nPrinted result:\n\n```text\n([^`]*)```', 'tokens');
+    assert(numel(examples) >= numel(names) + 2, 'Every function needs a run example');
+    for index = 1:numel(examples)
+        compare_lines(examples{index}{2}, evalc(examples{index}{1}));
     end
 end
 
