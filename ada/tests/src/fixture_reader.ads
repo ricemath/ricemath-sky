@@ -4,7 +4,7 @@ with Ricemath_Sky;
 
 --  Read the shared tables without changing their fields.
 package Fixture_Reader
-  with SPARK_Mode => Off  --  Test data uses containers and IEEE special values.
+  with SPARK_Mode => Off  --  Test data uses containers and IEEE values.
 is
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
    use type Fields.Vector;

@@ -101,4 +101,97 @@ package body Fixture_Reader is
       return (Present => True, Value => Number (Text));
    end Optional_Number;
 
+   function Difference
+     (Y, O : Long_Float; Period : String) return Long_Float
+   is
+      Pi  : constant Long_Float := 3.141592653589793;
+      Tau : constant Long_Float := 2.0 * Pi;
+      D   : constant Long_Float := Y - O;
+      R   : Long_Float;
+   begin
+      if Period /= "tau" then
+         return D;
+      end if;
+      R := Long_Float'Remainder (D, Tau);
+      --  Convert the nearest remainder to Rust's Euclidean remainder.
+      if D > 0.0 and then R < 0.0 then
+         R := R + Tau;
+      elsif D < 0.0 and then R > 0.0 then
+         R := R - Tau;
+      end if;
+      if R < 0.0 then
+         R := R + Tau;
+      end if;
+      if R > Pi then
+         R := R - Tau;
+      end if;
+      return R;
+   end Difference;
+
+   procedure Check_Row
+     (Data : Table; Row : Fields.Vector; Got : Outcome; Counts : in out Report)
+   is
+      use Ricemath_Sky;
+      function Col (Name : String) return String
+      is (Field (Row, Column (Data, Name)));
+      procedure Check (Condition : Boolean) is
+      begin
+         if not Condition then
+            Counts.Failures := Counts.Failures + 1;
+         end if;
+      end Check;
+      Want : constant String := Col ("error");
+      Good : Boolean := False;
+      O, Tol, D : Long_Float;
+      X : Optional_Value;
+   begin
+      if Want = "Absent" then
+         Counts.Absent_Rows := Counts.Absent_Rows + 1;
+         Check (Got.Fault.Kind = Ok and then not Got.Result.Present);
+      elsif Want /= "-" then
+         Counts.Error_Rows := Counts.Error_Rows + 1;
+         if Want'Length > 13 and then
+           Want (Want'First .. Want'First + 12) = "InvalidInput:"
+         then
+            Good := Got.Fault.Kind = Invalid_Input and then
+              Image (Got.Fault.Name) = Want (Want'First + 13 .. Want'Last);
+         else
+            Good := Want = "NoValue" and then Got.Fault.Kind = No_Value;
+         end if;
+         Check (Good);
+      elsif Got.Fault.Kind /= Ok or else not Got.Result.Present then
+         Check (False);
+      else
+         O := Number (Col ("o"));
+         Tol := Number (Col ("tol"));
+         D := abs Difference (Got.Result.Value, O, Col ("period"));
+         if Tol > 0.0 then
+            Counts.Worst := Long_Float'Max (Counts.Worst, D / Tol);
+         end if;
+         Check (D <= Tol);
+         X := Optional_Number (Col ("x"));
+         if X.Present then
+            Counts.X_Rows := Counts.X_Rows + 1;
+            Check (abs Difference (Got.Result.Value, X.Value, Col ("period"))
+                   <= Tol + abs Difference (X.Value, O, Col ("period")));
+         end if;
+      end if;
+   end Check_Row;
+
+   function Replay (Data : Table; Function_Name : String) return Report is
+      Counts : Report;
+      Cf : constant Positive := Column (Data, "function");
+   begin
+      for Row of Data.Rows loop
+         if Field (Row, Cf) = Function_Name then
+            Counts.Rows := Counts.Rows + 1;
+            Check_Row (Data, Row, Call (Row), Counts);
+         end if;
+      end loop;
+      if Counts.Rows = 0 then
+         raise Parse_Error with "no fixture rows for " & Function_Name;
+      end if;
+      return Counts;
+   end Replay;
+
 end Fixture_Reader;
