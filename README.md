@@ -44,6 +44,7 @@ ricemath-sky = "0.1"
 - Platforms: the crate has no platform code, so it builds for every target that Rust supports.
 - `no_std`: turn off the default `std` feature: `ricemath-sky = { version = "0.1", default-features = false }`.
 - Import: functions are at the crate root. Use `use ricemath_sky::{julian_day, sun_rise_set};`.
+- Go: run `go get ricemath.com/sky@latest`. The package page is https://pkg.go.dev/ricemath.com/sky.
 
 ## Quick start
 

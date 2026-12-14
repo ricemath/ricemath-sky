@@ -1,6 +1,6 @@
 # Go package
 
-`go/` is a pure Go port of every public function of the Rust crate, with package name `sky`. It uses the Go standard library only. It is not published.
+`go/` is a pure Go port of every public function of the Rust crate, with package name `sky`. It uses the Go standard library only. Install it from the module proxy.
 
 ## Status
 
@@ -20,13 +20,13 @@
 
 Use Go 1.24 or newer. The module path is `ricemath.com/sky`; import it as package `sky` with `import "ricemath.com/sky"`.
 
-Until publication, use a local clone. In your application's `go.mod`, add the following lines, replacing `/absolute/path/to/ricemath-sky-rust/go` with the clone's `go/` directory:
+Install the package from the module proxy:
 
-```gomod
-require ricemath.com/sky v0.0.0
-
-replace ricemath.com/sky => /absolute/path/to/ricemath-sky-rust/go
+```sh
+go get ricemath.com/sky@latest
 ```
+
+See [go/README.md](../go/README.md) for the user page and [go/INSTALL.md](../go/INSTALL.md) for more ways to install.
 
 ## API
 

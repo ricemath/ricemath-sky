@@ -12,35 +12,57 @@ Example: you want to know when the Sun sets in Denver on a given day. You call `
 
 The library is a model, not a perfect copy of the sky. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds. That is good enough for planning, for display and for teaching.
 
-In Go, the library is the package `sky`. It is plain Go code. It uses only the Go standard library and has no other dependency.
+In Go, the library is the package `sky`. It is a port of the Rust crate in this repository. It is plain Go code. It uses only the Go standard library and has no other dependency.
 
 ## Install
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/sky.svg)](https://pkg.go.dev/ricemath.com/sky)
+
 - **Go version:** Go 1.24 or newer.
 - **Platforms:** any platform that Go supports. The package is pure Go. It is built for Linux (amd64, arm64 and s390x), macOS (arm64), Windows (amd64) and WebAssembly (`js/wasm`).
-- **Release state:** the Go package is not released yet, so `go get` does not work. Use a checkout of the repository.
+- **Needs:** no cgo, no C compiler and no other Go module.
 
-Step 1. Get the repository:
+Get the package:
 
 ```sh
-git clone https://github.com/ricemath/ricemath-sky.git
+go get ricemath.com/sky@latest
 ```
 
-Step 2. In the `go.mod` file of your program, add these lines. Replace `/absolute/path/to/ricemath-sky` with the path of your checkout:
+For a fixed version, use `go get ricemath.com/sky@v<version>`. The file [INSTALL.md](INSTALL.md) has more ways to install.
 
-```gomod
-require ricemath.com/sky v0.0.0
-
-replace ricemath.com/sky => /absolute/path/to/ricemath-sky/go
-```
-
-Step 3. Import the package in your code:
+Import the package in your code:
 
 ```go
 import sky "ricemath.com/sky"
 ```
 
 ## Quick start
+
+This program is the first checked example of the package. It finds the mean obliquity of the ecliptic at J2000:
+
+```go
+package main
+
+import (
+	"fmt"
+
+	sky "ricemath.com/sky"
+)
+
+func main() {
+	angle, err := sky.MeanObliquity(2451545.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("mean obliquity %.10g rad\n", angle)
+}
+```
+
+It prints:
+
+```text
+mean obliquity 0.4090928042 rad
+```
 
 This program gets a result. It turns a calendar date into a Julian day and then finds the Sun distance:
 
@@ -1117,15 +1139,21 @@ Each function that can fail returns an `error` as its last value. The error is o
 
 ## Release notes
 
+Versions: a release is the git tag `go/v<version>`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version 0 makes no promise of stability. See [CHANGELOG.md](CHANGELOG.md).
+
 Newest first. These are the changes that a user of Go can see. The [full list](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) has all languages.
 
-- **Unreleased:** the Go package exists. It has the 27 functions of the library and more. Build it from a checkout of the repository. It is in no package registry.
+- **0.1.1:** the first Go release. It has the 27 functions of the library and more. Install it with `go get ricemath.com/sky@latest`.
 - **Unreleased:** a plain-language page for every function.
 - The 27 functions are the same as in the Rust crate `ricemath-sky` 0.1.0 and 0.1.1 (2026-12-08).
 
 ## Help
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-sky/issues).
+
+Documentation: https://pkg.go.dev/ricemath.com/sky and the [Go page](https://github.com/ricemath/ricemath-sky/blob/HEAD/docs/go.md).
+
+Licence: MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
 ## Technical notes
 
