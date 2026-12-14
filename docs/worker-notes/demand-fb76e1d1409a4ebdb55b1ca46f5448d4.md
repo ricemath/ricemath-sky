@@ -8,3 +8,5 @@ The first MANIFEST update command had a quoting error and made no change. MANIFE
 I will now run the repository-only Perl test and style checks; the workflow test may expose YAML/regex adjustments.
 The initial workflow test showed that its prior root path was perl/; corrected it to the repository root.
 Pinned action comment formatting now matches the gate's SHA-and-version check. Next: rerun the workflow test and documentation test.
+The corrected workflow path now resolves; one assertion omitted the YAML colon after workflow_dispatch and failed.
+Fixed the assertion to match the actual key, and rerun focused checks now.
