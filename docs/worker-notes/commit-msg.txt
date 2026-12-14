@@ -1,0 +1,8 @@
+docs/c-api.md: user page for C with a section for each function
+
+Install, quick start, 27 function sections, errors, number types, accuracy,
+release notes and help. Technical notes are at the end.
+New test capi/tests/c_page_examples.rs compiles and runs each C example of the page
+and compares its output with the page.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
