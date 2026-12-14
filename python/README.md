@@ -214,7 +214,7 @@ import math
 
 import pyrmathsky as sky
 
-print(f'{sky.delta_t(2024.0):.2f} s')
+print(f"{sky.delta_t(2024.0):.2f} s")
 ```
 
 ```text
@@ -248,7 +248,7 @@ import math
 
 import pyrmathsky as sky
 
-print(f'{sky.tt_from_ut1(2460389.5, 69.2):.6f}')
+print(f"{sky.tt_from_ut1(2460389.5, 69.2):.6f}")
 ```
 
 ```text
@@ -282,7 +282,7 @@ import math
 
 import pyrmathsky as sky
 
-print(f'{sky.ut1_from_tt(2460389.5, 69.2):.6f}')
+print(f"{sky.ut1_from_tt(2460389.5, 69.2):.6f}")
 ```
 
 ```text
@@ -315,7 +315,7 @@ import math
 
 import pyrmathsky as sky
 
-print(f'{math.degrees(sky.mean_obliquity(2460389.5)):.4f} degrees')
+print(f"{math.degrees(sky.mean_obliquity(2460389.5)):.4f} degrees")
 ```
 
 ```text
@@ -349,7 +349,7 @@ import math
 import pyrmathsky as sky
 
 n = sky.nutation(2460389.5)
-print(f'{n.longitude:.8f} {n.obliquity:.8f}')
+print(f"{n.longitude:.8f} {n.obliquity:.8f}")
 ```
 
 ```text
@@ -386,7 +386,7 @@ import pyrmathsky as sky
 
 eps = sky.mean_obliquity(2460389.5)
 q = sky.ecliptic_to_equatorial(math.radians(90.0), 0.0, eps)
-print(f'{q.right_ascension:.6f} {q.declination:.6f}')
+print(f"{q.right_ascension:.6f} {q.declination:.6f}")
 ```
 
 ```text
@@ -422,7 +422,7 @@ import math
 import pyrmathsky as sky
 
 h = sky.equatorial_to_horizontal(math.radians(30.0), math.radians(20.0), math.radians(51.48))
-print(f'{h.azimuth:.6f} {h.altitude:.6f}')
+print(f"{h.azimuth:.6f} {h.altitude:.6f}")
 ```
 
 ```text
@@ -455,7 +455,7 @@ import math
 
 import pyrmathsky as sky
 
-print(f'{sky.greenwich_mean_sidereal_time(2460389.5):.6f}')
+print(f"{sky.greenwich_mean_sidereal_time(2460389.5):.6f}")
 ```
 
 ```text
@@ -489,7 +489,7 @@ import math
 
 import pyrmathsky as sky
 
-print(f'{sky.greenwich_apparent_sidereal_time(2460389.5, 2460389.5008):.6f}')
+print(f"{sky.greenwich_apparent_sidereal_time(2460389.5, 2460389.5008):.6f}")
 ```
 
 ```text
@@ -526,7 +526,7 @@ import math
 import pyrmathsky as sky
 
 d = sky.angular_separation(0.0, 0.0, math.radians(90.0), 0.0)
-print(f'{math.degrees(d):.1f} degrees')
+print(f"{math.degrees(d):.1f} degrees")
 ```
 
 ```text
@@ -560,7 +560,7 @@ import math
 import pyrmathsky as sky
 
 s = sky.sun_position(2460389.5)
-print(f'{s.apparent_longitude:.6f} {s.distance:.6f} {s.declination:.6f}')
+print(f"{s.apparent_longitude:.6f} {s.distance:.6f} {s.declination:.6f}")
 ```
 
 ```text
@@ -594,7 +594,7 @@ import math
 import pyrmathsky as sky
 
 m = sky.moon_position(2460389.5)
-print(f'{m.apparent_longitude:.6f} {m.distance:.1f} {m.declination:.6f}')
+print(f"{m.apparent_longitude:.6f} {m.distance:.1f} {m.declination:.6f}")
 ```
 
 ```text
@@ -629,7 +629,7 @@ import math
 import pyrmathsky as sky
 
 o = sky.geocentric_observer(math.radians(51.48), 100.0)
-print(f'{o.rho_sin:.6f} {o.rho_cos:.6f}')
+print(f"{o.rho_sin:.6f} {o.rho_cos:.6f}")
 ```
 
 ```text
@@ -668,7 +668,7 @@ import math
 import pyrmathsky as sky
 
 t = sky.topocentric_equatorial(1.0, 0.2, 384400.0, math.radians(51.48), 100.0, 0.5)
-print(f'{t.right_ascension:.6f} {t.declination:.6f}')
+print(f"{t.right_ascension:.6f} {t.declination:.6f}")
 ```
 
 ```text
@@ -704,7 +704,7 @@ import math
 import pyrmathsky as sky
 
 r = sky.refraction_from_apparent(math.radians(10.0), 1010.0, 10.0)
-print(f'{math.degrees(r) * 60:.2f} arcminutes')
+print(f"{math.degrees(r) * 60:.2f} arcminutes")
 ```
 
 ```text
@@ -740,7 +740,7 @@ import math
 import pyrmathsky as sky
 
 r = sky.refraction_from_true(math.radians(10.0), 1010.0, 10.0)
-print(f'{math.degrees(r) * 60:.2f} arcminutes')
+print(f"{math.degrees(r) * 60:.2f} arcminutes")
 ```
 
 ```text
@@ -776,7 +776,7 @@ import math
 import pyrmathsky as sky
 
 i = sky.phase_angle(math.radians(90.0), 149597870.7, 384400.0)
-print(f'{math.degrees(i):.2f} degrees')
+print(f"{math.degrees(i):.2f} degrees")
 ```
 
 ```text
@@ -809,7 +809,7 @@ import math
 
 import pyrmathsky as sky
 
-print(f'{sky.illuminated_fraction(math.radians(90.0)):.3f}')
+print(f"{sky.illuminated_fraction(math.radians(90.0)):.3f}")
 ```
 
 ```text
@@ -846,7 +846,7 @@ import math
 import pyrmathsky as sky
 
 a = sky.bright_limb_angle(0.0, 0.0, math.radians(90.0), math.radians(10.0))
-print(f'{math.degrees(a):.2f} degrees')
+print(f"{math.degrees(a):.2f} degrees")
 ```
 
 ```text
@@ -880,7 +880,7 @@ import math
 import pyrmathsky as sky
 
 m = sky.moon_illumination(2460389.5)
-print(f'{m.elongation:.4f} {m.phase_angle:.4f} {m.illuminated_fraction:.4f}')
+print(f"{m.elongation:.4f} {m.phase_angle:.4f} {m.illuminated_fraction:.4f}")
 ```
 
 ```text
@@ -915,7 +915,7 @@ import math
 import pyrmathsky as sky
 
 q = sky.next_moon_quarter(2460389.5)
-print(q.quarter.name, f'{q.jd_tt:.4f}')
+print(q.quarter.name, f"{q.jd_tt:.4f}")
 ```
 
 ```text
@@ -954,8 +954,8 @@ import pyrmathsky as sky
 
 start = sky.julian_day(2024, 3, 20.0)
 e = sky.sun_rise_set(start, sky.delta_t(2024.0), math.radians(51.48), 0.0)
-for name, jd in (('rise', e.rise), ('transit', e.transit), ('set', e.set)):
-    print(name, 'none' if jd is None else f'{(jd - start) * 24:.2f} h UT1')
+for name, jd in (("rise", e.rise), ("transit", e.transit), ("set", e.set)):
+    print(name, "none" if jd is None else f"{(jd - start) * 24:.2f} h UT1")
 ```
 
 ```text
@@ -996,8 +996,8 @@ import pyrmathsky as sky
 
 start = sky.julian_day(2024, 3, 20.0)
 e = sky.moon_rise_set(start, sky.delta_t(2024.0), math.radians(51.48), 0.0)
-for name, jd in (('rise', e.rise), ('transit', e.transit), ('set', e.set)):
-    print(name, 'none' if jd is None else f'{(jd - start) * 24:.2f} h UT1')
+for name, jd in (("rise", e.rise), ("transit", e.transit), ("set", e.set)):
+    print(name, "none" if jd is None else f"{(jd - start) * 24:.2f} h UT1")
 ```
 
 ```text
@@ -1039,8 +1039,8 @@ import pyrmathsky as sky
 
 start = sky.julian_day(2024, 3, 20.0)
 e = sky.twilight(start, sky.delta_t(2024.0), math.radians(51.48), 0.0, sky.Twilight.CIVIL)
-for name, jd in (('rise', e.rise), ('transit', e.transit), ('set', e.set)):
-    print(name, 'none' if jd is None else f'{(jd - start) * 24:.2f} h UT1')
+for name, jd in (("rise", e.rise), ("transit", e.transit), ("set", e.set)):
+    print(name, "none" if jd is None else f"{(jd - start) * 24:.2f} h UT1")
 ```
 
 ```text
@@ -1079,6 +1079,7 @@ import math
 
 import pyrmathsky as sky
 
+
 def sun_state(jd_tt):
     s = sky.sun_position(jd_tt)
     return sky.BodyState(s.right_ascension, s.declination, math.radians(-50 / 60))
@@ -1086,8 +1087,8 @@ def sun_state(jd_tt):
 
 start = sky.julian_day(2024, 3, 20.0)
 e = sky.rise_transit_set(start, sky.delta_t(2024.0), math.radians(51.48), 0.0, sun_state)
-for name, jd in (('rise', e.rise), ('transit', e.transit), ('set', e.set)):
-    print(name, 'none' if jd is None else f'{(jd - start) * 24:.2f} h UT1')
+for name, jd in (("rise", e.rise), ("transit", e.transit), ("set", e.set)):
+    print(name, "none" if jd is None else f"{(jd - start) * 24:.2f} h UT1")
 ```
 
 ```text

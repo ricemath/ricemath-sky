@@ -12,6 +12,9 @@ from pathlib import Path
 
 import pytest
 
+FUNCTION_COUNT = 27
+MIN_EXAMPLES = 29
+MAX_DESCRIPTION = 120
 PYTHON = Path(__file__).resolve().parents[1]
 SECTIONS = [
     "Install",
@@ -62,8 +65,8 @@ def test_each_function_has_a_full_section() -> None:
     """Given the type stub, each public function has a section with the seven parts."""
     text = readme()
     names = public_functions()
-    if len(names) != 27:
-        pytest.fail(f"The stub has {len(names)} functions, not 27")
+    if len(names) != FUNCTION_COUNT:
+        pytest.fail(f"The stub has {len(names)} functions, not {FUNCTION_COUNT}")
     for name in names:
         found = re.search(rf"^### `{name}`\n(.*?)(?=^#{{2,3}} |\Z)", text, re.MULTILINE | re.DOTALL)
         if found is None:
@@ -81,8 +84,8 @@ def test_examples_print_the_documented_output(
 ) -> None:
     """Given the readme, each python block that a text block follows prints that text block."""
     pairs = PAIR.findall(readme())
-    if len(pairs) < 29:
-        pytest.fail(f"Found {len(pairs)} examples, fewer than 29")
+    if len(pairs) < MIN_EXAMPLES:
+        pytest.fail(f"Found {len(pairs)} examples, fewer than {MIN_EXAMPLES}")
     for index, (code, expected) in enumerate(pairs):
         script = tmp_path / f"readme_example_{index}.py"
         script.write_text(code, encoding="utf-8")
@@ -99,11 +102,11 @@ def test_project_metadata_names_the_readme() -> None:
     if project["readme"] != "README.md":
         pytest.fail('pyproject.toml needs readme = "README.md"')
     missing = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} - set(
-        project["urls"]
+        project["urls"],
     )
     if missing:
         pytest.fail(f"Missing project links: {sorted(missing)}")
-    if len(project["description"]) > 120:
+    if len(project["description"]) > MAX_DESCRIPTION:
         pytest.fail("The description is longer than 120 characters")
     if not project["keywords"]:
         pytest.fail("pyproject.toml needs keywords")
