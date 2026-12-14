@@ -1,3 +1,5 @@
 I will inspect the Perl distribution conventions and existing release workflow patterns.
 I will add the CPAN workflow, install guidance, and the named repository-only workflow test.
 I will run focused Perl checks and the project gate if the offline dependencies are available.
+The merged checkout already has the workflow, docs, and workflow assertions; focused docs testing failed because no local C library was built first.
+Next I will build the C library and rerun the Perl tests with RICEMATH_SKY_LIB set, then run the gate.
