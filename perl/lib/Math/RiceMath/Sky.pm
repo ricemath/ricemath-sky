@@ -224,7 +224,8 @@ for my $row (@TABLE) {
 1;
 
 __END__
- =head1 NAME
+
+=head1 NAME
 
 Math::RiceMath::Sky - astronomy calculations for time, coordinates, the Sun and Moon, and sky events
 
