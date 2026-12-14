@@ -46,7 +46,9 @@ for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
 
 # Every example block of the page (a perl block directly followed by a text block) is run;
 # its output must equal the text block.
-my @pairs = $document =~ / ^```perl\n ((?:(?!```)[^\n]*\n)*) ^```\n\n ```text\n ((?:(?!```)[^\n]*\n)*) ^``` /gmsx;
+my $body  = qr/(?:(?!```)[^\n]*\n)*/msx;
+my $fence = qr/^```/msx;
+my @pairs = $document =~ /$fence perl\n ($body) $fence \n\n $fence text\n ($body) $fence/msx;
 cmp_ok( scalar(@pairs), q{>=}, 29, 'page has the example blocks' );
 my $block_number = 0;
 while ( my ( $source, $want ) = splice @pairs, 0, 2 ) {
