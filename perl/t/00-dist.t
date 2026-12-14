@@ -11,6 +11,14 @@ use version    ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
+# Files that a build or an unpacked tarball adds: they are never in MANIFEST.
+sub is_generated {
+    my ($rel) = @_;
+    return 1 if $rel =~ m{\A(?:blib/|MYMETA[.]|META[.](?:yml|json)\z)}msx;
+    return 1 if grep { $rel eq $_ } qw(Makefile Makefile.old pm_to_blib);
+    return 0;
+}
+
 my %on_disk;
 File::Find::find(
     {   no_chdir => 1,
@@ -18,9 +26,7 @@ File::Find::find(
             return if -d $_;
             my $rel = File::Spec->abs2rel( $_, $root );
             $rel =~ s{\\}{/}gmsx;
-            return
-                if $rel
-                =~ m{ \A (?: META[.](?:yml|json) | MYMETA[.].* | Makefile(?:[.]old)? | pm_to_blib | blib/.* ) \z }msx;
+            return if is_generated($rel);
             $on_disk{$rel} = 1;
         },
     },
@@ -30,10 +36,10 @@ File::Find::find(
 open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
 my %listed;
 while ( my $line = <$fh> ) {
-    $line =~ s/\s+\z//msx;
+    $line         =~ s/\s+\z//msx;
     next if $line !~ /\S/msx;
-    next if $line =~ m{ \A (?: META[.](?:yml|json) | MYMETA[.].* ) (?: \s | \z ) }msx;
-    $line =~ s/\s+.*//msx;
+    $line         =~ s/\s.*//msx;
+    next if is_generated($line);
     $listed{$line} = 1;
 }
 close $fh;
