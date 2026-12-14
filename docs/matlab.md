@@ -199,13 +199,13 @@ The table is the index. Each name links to its section.
 
 ```matlab
 r = ricemath.sky.angular_separation(1, 0.2, 1.1, 0.3);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 0.139205156204
+0.139205156204
 ```
 
 - **Method:** It uses a formula of spherical trigonometry that stays exact for very small angles.
@@ -233,13 +233,13 @@ out: 0.139205156204
 
 ```matlab
 r = ricemath.sky.bright_limb_angle(0.5, 0.1, 1.5, 0.2);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 4.70168570595
+4.70168570595
 ```
 
 - **Method:** It uses a formula of spherical trigonometry on the positions of the Sun and the Moon.
@@ -302,13 +302,13 @@ day: 21
 
 ```matlab
 r = ricemath.sky.day_of_week(2460390.5);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 4
+4
 ```
 
 - **Method:** It takes the whole number of days of the Julian day and counts modulo 7.
@@ -335,13 +335,13 @@ out: 4
 
 ```matlab
 r = ricemath.sky.day_of_year(2024, 3, 20);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 80
+80
 ```
 
 - **Method:** It adds the lengths of the earlier months, with the Gregorian leap-year rule.
@@ -366,13 +366,13 @@ out: 80
 
 ```matlab
 r = ricemath.sky.delta_t(2024.5);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 74.16796225
+74.16796225
 ```
 
 - **Method:** It uses a fixed rule that is stated in the crate documentation. It is an estimate, and it is less sure for years far from today.
@@ -434,13 +434,13 @@ declination: 0.438490769919
 
 ```matlab
 r = ricemath.sky.equation_of_time(2460390);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: -0.0319157276562
+-0.0319157276562
 ```
 
 - **Method:** It takes the difference between the mean longitude and the right ascension of the Sun.
@@ -576,13 +576,13 @@ altitude: 0.904019130032
 
 ```matlab
 r = ricemath.sky.equinox_solstice(2024, 0);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 2460389.62797
+2460389.62797
 ```
 
 - **Method:** It uses a series for the mean event time and a correction series.
@@ -680,13 +680,13 @@ rho_cos: 0.766098744978
 
 ```matlab
 r = ricemath.sky.greenwich_apparent_sidereal_time(2460390.25, 2460390.2507);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 1.54909929359
+1.54909929359
 ```
 
 - **Method:** It adds the effect of the nutation to the mean sidereal time.
@@ -711,13 +711,13 @@ out: 1.54909929359
 
 ```matlab
 r = ricemath.sky.greenwich_mean_sidereal_time(2460390.25);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 1.54911947357
+1.54911947357
 ```
 
 - **Method:** It evaluates a polynomial in time that gives the angle of the Earth.
@@ -814,13 +814,13 @@ declination: 0.736247264269
 
 ```matlab
 r = ricemath.sky.illuminated_fraction(1.0);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 0.770151152934
+0.770151152934
 ```
 
 - **Method:** It evaluates (1 + cos of the phase angle) divided by 2.
@@ -845,13 +845,13 @@ out: 0.770151152934
 
 ```matlab
 r = ricemath.sky.jd_from_unix(1710000000);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 2460379.16667
+2460379.16667
 ```
 
 - **Method:** It adds the Julian day of 1970-01-01 to the seconds divided by 86400.
@@ -878,13 +878,13 @@ out: 2460379.16667
 
 ```matlab
 r = ricemath.sky.julian_day(2024, 3, 20.5);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 2460390
+2460390
 ```
 
 - **Method:** It counts the days with the rules of the Gregorian calendar, which the library also uses for years before 1582.
@@ -944,13 +944,13 @@ penumbra: 0.0209810702176
 
 ```matlab
 r = ricemath.sky.mean_obliquity(2460390);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 0.409037841549
+0.409037841549
 ```
 
 - **Method:** It evaluates a polynomial in time that gives the slow change of the tilt.
@@ -1382,13 +1382,13 @@ axis_distance: 0.34367498599
 
 ```matlab
 r = ricemath.sky.next_solar_longitude(2460390, 1.0);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 2460448.23125
+2460448.23125
 ```
 
 - **Method:** It steps forward in time and refines the crossing of the apparent solar longitude.
@@ -1450,13 +1450,13 @@ obliquity: 4.4935088397e-05
 
 ```matlab
 r = ricemath.sky.parallactic_angle(0.5, 0.2, 0.7);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 0.634659194959
+0.634659194959
 ```
 
 - **Method:** It uses the spherical triangle of the pole, the zenith and the body.
@@ -1483,13 +1483,13 @@ out: 0.634659194959
 
 ```matlab
 r = ricemath.sky.phase_angle(1.0, 149597870.7, 384400);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 2.13942744471
+2.13942744471
 ```
 
 - **Method:** It solves the triangle Earth-Moon-Sun.
@@ -1554,13 +1554,13 @@ declination: 0.201265573793
 
 ```matlab
 r = ricemath.sky.refraction_from_apparent(0.1, 1010, 10);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 0.00257256110383
+0.00257256110383
 ```
 
 - **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
@@ -1587,13 +1587,13 @@ out: 0.00257256110383
 
 ```matlab
 r = ricemath.sky.refraction_from_true(0.1, 1010, 10);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 0.00253344568644
+0.00253344568644
 ```
 
 - **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
@@ -1707,13 +1707,13 @@ altitude: 0.835656499126
 
 ```matlab
 r = ricemath.sky.sun_hour_angle(2460390.25, 69, -1.8);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 6.02237585888
+6.02237585888
 ```
 
 - **Method:** It takes the local apparent sidereal time minus the right ascension of the Sun.
@@ -1873,13 +1873,13 @@ declination: 0.191681174247
 
 ```matlab
 r = ricemath.sky.tt_from_ut1(2460390, 69);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 2460390.0008
+2460390.0008
 ```
 
 - **Method:** It adds `delta_t`, changed to days, to the Julian day.
@@ -1955,13 +1955,13 @@ has_set: 1
 
 ```matlab
 r = ricemath.sky.unix_from_jd(2460390.5);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 1710979200
+1710979200
 ```
 
 - **Method:** It reverses the formula of `jd_from_unix`.
@@ -1987,13 +1987,13 @@ out: 1710979200
 
 ```matlab
 r = ricemath.sky.ut1_from_tt(2460390, 69);
-fprintf('out: %.12g\n', r.out);
+fprintf('%.12g\n', r);
 ```
 
 Printed result:
 
 ```text
-out: 2460389.9992
+2460389.9992
 ```
 
 - **Method:** It subtracts `delta_t`, changed to days, from the Julian day.
