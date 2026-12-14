@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 // phaseReplay supports the enum and boolean fields absent from the scalar replay helper.
@@ -48,7 +48,7 @@ func TestMoonIlluminationMoonQuarterMoonApsisMoonNodeLunarEclipseSolarEclipseRep
 		{"data/solar_eclipse.tsv", "next_solar_eclipse", NextSolarEclipse, 81, 6},
 	} {
 		t.Run(c.function, func(t *testing.T) {
-			r, failures := replay(must(fixture.Read("../tests/"+c.file)), c.function, phaseReplay(c.fn))
+			r, failures := replay(must(fixture.Read(tablePath(t, c.file))), c.function, phaseReplay(c.fn))
 			finish(t, failures)
 			t.Logf("%s: %+v", c.function, r)
 			checkPort(t, r.rows == c.rows && r.errorRows == c.errors && r.absentRows == 0, r)

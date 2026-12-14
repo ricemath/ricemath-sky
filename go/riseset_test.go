@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 func fixedBody(ra, dec, alt float64) func(float64) (BodyState, error) {
@@ -14,7 +14,7 @@ func fixedBody(ra, dec, alt float64) func(float64) (BodyState, error) {
 
 // Given generated event rows, when searched, then values, absent events and named errors match.
 func TestDayEventsReplayRiseTransitSet(t *testing.T) {
-	r, f := replay(must(fixture.Read("../tests/fixtures/values.tsv")), "rise_transit_set", func(v string, a []float64) (*float64, error) {
+	r, f := replay(must(fixture.Read("testdata/fixtures/values.tsv")), "rise_transit_set", func(v string, a []float64) (*float64, error) {
 		e, err := RiseTransitSet(a[0], a[1], a[2], a[3], fixedBody(a[4], a[5], a[6]))
 		return map[string]*float64{"rise": e.Rise, "transit": e.Transit, "set": e.Set}[v], err
 	})
