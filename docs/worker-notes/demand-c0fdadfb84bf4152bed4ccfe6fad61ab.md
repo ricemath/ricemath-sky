@@ -1,0 +1,1 @@
+Plan: rewrite docs/excel.md via a throwaway generator (in /tmp) from functions.md plain words + functions.json; real example values from running example harness; keep install/technical text under Technical notes; add link in excel-xll.md; update docs.test.ts to run per-function examples. Offline.
