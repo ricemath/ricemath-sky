@@ -12,8 +12,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const js = join(root, 'wasm/js');
 const readme = readFileSync(join(js, 'README.md'), 'utf8');
 
-const SECTIONS = ['# @ricemath/sky', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/sky, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 /** Level 1 and 2 headings outside code blocks, in page order. */
 function headings(text) {
@@ -30,7 +30,7 @@ function linkProblems(text) {
     const where = `line ${index + 1}: ${line}`;
     if (line.includes('ricemath-sky-rust')) problems.push(`old repository name, ${where}`);
     const targets = [...line.matchAll(LINK)].map(match => match.slice(1).find(group => group !== undefined) ?? '');
-    if (targets.some(target => !target.startsWith('https://'))) problems.push(`link without https://, ${where}`);
+    if (targets.some(target => !target.startsWith('https://') && !target.startsWith('#'))) problems.push(`link without https://, ${where}`);
   });
   return problems;
 }
@@ -51,25 +51,57 @@ test('the link check fails on a bad line and names it', () => {
   }
 });
 
-test('the first Node example runs on the built package and prints the commented output', { timeout: 60000 }, () => {
-  const section = readme.split('\n## Example (Node)\n')[1]?.split('\n## ')[0] ?? '';
+/** Builds the module, packs it and installs it in a temporary folder. Returns the folder. */
+function installPackage() {
+  execFileSync('bash', [join(root, 'wasm/build-npm.sh')], { stdio: 'pipe', timeout: 55000 });
+  const tmp = mkdtempSync(join(tmpdir(), 'ricemath-sky-readme-'));
+  const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', tmp],
+    { cwd: js, encoding: 'utf8', timeout: 30000 }));
+  const installed = join(tmp, 'node_modules/@ricemath/sky');
+  mkdirSync(installed, { recursive: true });
+  execFileSync('tar', ['-xzf', join(tmp, packed[0].filename), '-C', installed, '--strip-components=1'], { timeout: 10000 });
+  return tmp;
+}
+
+/** Each function section: its name, the js example block and the text block after it. */
+function functionExamples(text) {
+  const body = text.split('\n## Functions\n')[1]?.split('\n## Errors\n')[0] ?? '';
+  return body.split(/^### `/m).slice(1).map(part => {
+    const found = /^([A-Za-z0-9]+)`[\s\S]*?```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/.exec(part);
+    return found ? { name: found[1], code: found[2], expected: found[3].trimEnd() } : { name: part.split('`')[0] };
+  });
+}
+
+test('the Node example and every function example run on the built package and print the page output', { timeout: 120000 }, () => {
+  const section = readme.split('\n### Node\n')[1]?.split('\n##')[0] ?? '';
   const code = /^```js\n([\s\S]*?)^```$/m.exec(section)?.[1];
-  assert.ok(code, '## Example (Node) has a js code block');
+  assert.ok(code, '### Node has a js code block');
   const expected = [...code.matchAll(/\/\/ prints: (.*)$/gm)].map(match => match[1]);
   assert.ok(expected.length > 0, 'the example states its output');
   assert.equal(expected.length, code.match(/console\.log\(/g)?.length, 'each console.log states its output');
 
-  execFileSync('bash', [join(root, 'wasm/build-npm.sh')], { stdio: 'pipe', timeout: 55000 });
-  const tmp = mkdtempSync(join(tmpdir(), 'ricemath-sky-readme-'));
+  const errorSection = readme.split('\n### An error\n')[1]?.split('\n### ')[0] ?? '';
+  const errorCode = /^```js\n([\s\S]*?)^```$/m.exec(errorSection)?.[1];
+  const errorExpected = /^```text\n([\s\S]*?)^```$/m.exec(errorSection)?.[1].trimEnd();
+  assert.ok(errorCode && errorExpected, '### An error has a program and its output');
+
+  const examples = functionExamples(readme);
+  assert.ok(examples.length >= 27, 'each function has a section');
+  for (const example of examples) assert.ok(example.code, `${example.name}: js block and text block`);
+  const prelude = "import { load, SkyError, KIND, QUARTER, TWILIGHT } from '@ricemath/sky';\nconst sky = await load();\n";
+  const all = prelude + examples.map((example, index) => `console.log('@@${index}');\n{\n${example.code}}\n`).join('');
+
+  const tmp = installPackage();
   try {
-    const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', tmp],
-      { cwd: js, encoding: 'utf8', timeout: 30000 }));
-    const installed = join(tmp, 'node_modules/@ricemath/sky');
-    mkdirSync(installed, { recursive: true });
-    execFileSync('tar', ['-xzf', join(tmp, packed[0].filename), '-C', installed, '--strip-components=1'], { timeout: 10000 });
-    writeFileSync(join(tmp, 'example.mjs'), code);
-    const output = execFileSync(process.execPath, ['example.mjs'], { cwd: tmp, encoding: 'utf8', timeout: 10000 });
-    assert.deepEqual(output.trimEnd().split('\n'), expected);
+    const run = (file, source) => {
+      writeFileSync(join(tmp, file), source);
+      return execFileSync(process.execPath, [file], { cwd: tmp, encoding: 'utf8', timeout: 20000 });
+    };
+    assert.deepEqual(run('example.mjs', code).trimEnd().split('\n'), expected);
+    assert.equal(run('error.mjs', errorCode).trimEnd(), errorExpected);
+    const outputs = run('functions.mjs', all).split(/^@@\d+\n/m).slice(1);
+    assert.equal(outputs.length, examples.length);
+    examples.forEach((example, index) => assert.equal(outputs[index].trimEnd(), example.expected, example.name));
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
