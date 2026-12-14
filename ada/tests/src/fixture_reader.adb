@@ -112,6 +112,9 @@ package body Fixture_Reader is
       if Period /= "tau" then
          return D;
       end if;
+      if D /= D or else abs D > Long_Float'Last then
+         return Number ("nan");
+      end if;
       R := Long_Float'Remainder (D, Tau);
       --  Convert the nearest remainder to Rust's Euclidean remainder.
       if D > 0.0 and then R < 0.0 then
