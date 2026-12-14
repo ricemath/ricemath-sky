@@ -6,8 +6,9 @@ import math
 import struct
 from dataclasses import astuple
 
-import pyrmathsky as sky
 import pytest
+
+import pyrmathsky as sky
 
 # Hex patterns captured from one direct Rust core run, not Python or ctypes.
 _BITS = """
