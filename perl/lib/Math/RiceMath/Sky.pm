@@ -305,8 +305,7 @@ Tells you how far apart two points on the sky are, as an angle. Call: C<angular_
 
 C<ra1> (number, rad): right ascensions of the two points, in radians. Any finite number. C<ra2> (number, rad): right ascensions of the two points, in radians. Any finite number. C<dec1> (number, rad): declinations of the two points, in radians. From -pi/2 to pi/2. C<dec2> (number, rad): declinations of the two points, in radians. From -pi/2 to pi/2.
 
-Returns a number: the angle between the two points, in radians, from 0 to pi.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the angle between the two points, in radians, from 0 to pi. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", angular_separation( 1.0, 0.2, 1.1, 0.3 );
 
@@ -316,8 +315,7 @@ Changes a place on the sky from ecliptic coordinates to right ascension and decl
 
 C<longitude> (number, rad): ecliptic longitude, in radians. Any finite number. C<latitude> (number, rad): ecliptic latitude, in radians. From -pi/2 to pi/2. C<obliquity> (number, rad): tilt of the axis, in radians. From -pi/2 to pi/2. Use C<mean_obliquity>.
 
-Returns a hash reference with C<right_ascension> (0 up to 2 pi) and C<declination>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<right_ascension> (0 up to 2 pi) and C<declination>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $e = ecliptic_to_equatorial( 1.0, 0.1, 0.409 );
     printf "%.6f %.6f rad\n", @{$e}{qw(right_ascension declination)};
@@ -328,8 +326,7 @@ Tells you where in your own sky a body is: its compass direction and its height 
 
 C<hour_angle> (number, rad): hour angle of the body, in radians. Any finite number. C<declination> (number, rad): declination of the body, in radians. From -pi/2 to pi/2. C<latitude> (number, rad): latitude of the observer, in radians. From -pi/2 to pi/2.
 
-Returns a hash reference with C<azimuth> (0 up to 2 pi, from the north to the east) and C<altitude>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<azimuth> (0 up to 2 pi, from the north to the east) and C<altitude>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $h = equatorial_to_horizontal( 0.5, 0.2, 0.9 );
     printf "%.6f %.6f rad\n", @{$h}{qw(azimuth altitude)};
@@ -340,8 +337,7 @@ Tells you the star time at Greenwich with the wobble of the axis included. Call:
 
 C<jd_ut1> (number, days): Julian day in UT1, in days. Within 365250 days of J2000.0. C<jd_tt> (number, days): the same instant in TT, in days. Within 365250 days of J2000.0.
 
-Returns a number: the apparent sidereal time at Greenwich, in radians, from 0 up to 2 pi.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the apparent sidereal time at Greenwich, in radians, from 0 up to 2 pi. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", greenwich_apparent_sidereal_time( 2460389.5, 2460389.5 + 69.0 / 86400 );
 
@@ -351,8 +347,7 @@ Tells you which part of the sky is on the meridian at Greenwich, in star time. C
 
 C<jd_ut1> (number, days): Julian day in UT1, in days. Within 365250 days of J2000.0.
 
-Returns a number: the mean sidereal time at Greenwich, in radians, from 0 up to 2 pi.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the mean sidereal time at Greenwich, in radians, from 0 up to 2 pi. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", greenwich_mean_sidereal_time(2460389.5);
 
@@ -362,8 +357,7 @@ Tells you the tilt of the Earth's axis at a given time. Call: C<mean_obliquity( 
 
 C<jd_tt> (number, days): Julian day in TT, in days. Within 365250 days of J2000.0.
 
-Returns a number: the mean tilt of the axis, in radians. It is about 0.409 radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the mean tilt of the axis, in radians. It is about 0.409 radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", mean_obliquity(2460389.5);
 
@@ -373,8 +367,7 @@ Tells you how much the Earth's axis wobbles at a given time. Call: C<nutation( $
 
 C<jd_tt> (number, days): Julian day in TT, in days. Within 365250 days of J2000.0.
 
-Returns a hash reference with C<longitude> and C<obliquity>, both small angles in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<longitude> and C<obliquity>, both small angles in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $n = nutation(2460389.5);
     printf "%.8f %.8f rad\n", @{$n}{qw(longitude obliquity)};
@@ -385,8 +378,7 @@ Tells you which way the lit edge of the Moon points in the sky. Call: C<bright_l
 
 C<sun_right_ascension> (number, rad): right ascension of the Sun, in radians. Any finite number. C<sun_declination> (number, rad): declination of the Sun, in radians. From -pi/2 to pi/2. C<moon_right_ascension> (number, rad): right ascension of the Moon, in radians. Any finite number. C<moon_declination> (number, rad): declination of the Moon, in radians. From -pi/2 to pi/2.
 
-Returns a number: the angle of the lit edge, in radians. It is measured from the north point of the Moon to the east.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the angle of the lit edge, in radians. It is measured from the north point of the Moon to the east. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", bright_limb_angle( 1.0, 0.2, 1.5, 0.1 );
 
@@ -396,8 +388,7 @@ Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). Ca
 
 C<phase_angle> (number, rad): phase angle, in radians. From 0 to pi.
 
-Returns a number: the lit fraction, from 0 to 1.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the lit fraction, from 0 to 1. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f\n", illuminated_fraction(1.0);
 
@@ -407,8 +398,7 @@ Tells you the angle Sun-Moon-Earth, seen from the Moon. Call: C<phase_angle( $el
 
 C<elongation> (number, rad): angle between the Sun and the Moon in the sky, in radians. From 0 to pi. C<sun_distance_km> (number, km): distance from the Earth to the Sun, in kilometres. Above 0. C<moon_distance_km> (number, km): distance from the Earth to the Moon, in kilometres. Above 0.
 
-Returns a number: the phase angle, in radians, from 0 to pi.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the phase angle, in radians, from 0 to pi. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", phase_angle( 1.0, 149597870.7, 384400.0 );
 
@@ -418,8 +408,7 @@ Tells you where the Moon is on the sky at a given time, and how far away it is. 
 
 C<jd_tt> (number, days): Julian day in TT, in days. Within 365250 days of J2000.0.
 
-Returns a hash reference with ecliptic C<longitude>, C<latitude> and C<apparent_longitude>, C<right_ascension>, C<declination>, C<parallax> (all in radians) and C<distance> (in kilometres). The error is about 10 arcseconds.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with ecliptic C<longitude>, C<latitude> and C<apparent_longitude>, C<right_ascension>, C<declination>, C<parallax> (all in radians) and C<distance> (in kilometres). The error is about 10 arcseconds. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $m = moon_position(2460389.5);
     printf "%.1f km\n", $m->{distance};
@@ -430,8 +419,7 @@ Tells you when the Moon rises, when it is highest and when it sets on a given da
 
 C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
 
-Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). A missing event has flag 0 and the time NaN.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
+Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). A missing event has flag 0 and the time NaN. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
 
     my $e = moon_rise_set( 2460389.5, 69.0, 0.9, 0.0 );
     printf "%d %d %d\n", @{$e}{qw(has_rise has_transit has_set)};
@@ -442,8 +430,7 @@ Tells you where an observer stands, as seen from the centre of the Earth. Call: 
 
 C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<height_m> (number, m): height above the reference ellipsoid, in metres. From -10000 to 100000.
 
-Returns a hash reference with C<rho_sin> and C<rho_cos>. They are lengths in units of the equatorial radius of the Earth.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<rho_sin> and C<rho_cos>. They are lengths in units of the equatorial radius of the Earth. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $o = geocentric_observer( 0.9, 100.0 );
     printf "%.6f %.6f\n", @{$o}{qw(rho_sin rho_cos)};
@@ -454,8 +441,7 @@ Tells you where a near body, such as the Moon, appears from your place, and not 
 
 C<right_ascension> (number, rad): right ascension seen from the centre of the Earth, in radians. Any finite number. C<declination> (number, rad): declination seen from the centre of the Earth, in radians. From -pi/2 to pi/2. C<distance_km> (number, km): distance of the body, in kilometres. It must be above 0. C<latitude> (number, rad): geodetic latitude of the observer, in radians. From -pi/2 to pi/2. C<height_m> (number, m): height of the observer, in metres. From -10000 to 100000. C<local_sidereal_time> (number, rad): sidereal time at the observer, in radians. Any finite number.
 
-Returns a hash reference with the new C<right_ascension> and C<declination>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with the new C<right_ascension> and C<declination>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $t = topocentric_equatorial( 1.0, 0.2, 384400.0, 0.9, 100.0, 0.5 );
     printf "%.6f %.6f rad\n", @{$t}{qw(right_ascension declination)};
@@ -466,8 +452,7 @@ Tells you how lit the Moon is at a given time. Call: C<moon_illumination( $jd_tt
 
 C<jd_tt> (number, days): Julian day in TT, in days. Within 365250 days of J2000.0.
 
-Returns a hash reference with C<elongation>, C<phase_angle> (both in radians) and C<illuminated_fraction> (from 0 to 1).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<elongation>, C<phase_angle> (both in radians) and C<illuminated_fraction> (from 0 to 1). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $m = moon_illumination(2460389.5);
     printf "%.6f\n", $m->{illuminated_fraction};
@@ -478,8 +463,7 @@ Tells you the next new Moon, first quarter, full Moon or last quarter after a gi
 
 C<jd_tt> (number, days): Julian day in TT, in days. Within 365250 days of J2000.0. The search needs up to ten more days inside that range.
 
-Returns a hash reference with C<quarter> (integer: 0 new, 1 first quarter, 2 full, 3 last quarter) and C<jd_tt> (TT Julian day, in days).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoConvergence> reports no crossing in ten days. Sampled times must stay in the model range.
+Returns a hash reference with C<quarter> (integer: 0 new, 1 first quarter, 2 full, 3 last quarter) and C<jd_tt> (TT Julian day, in days). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoConvergence> reports no crossing in ten days. Sampled times must stay in the model range.
 
     my $q = next_moon_quarter(2460389.5);
     printf "%d %.4f\n", @{$q}{qw(quarter jd_tt)};
@@ -490,8 +474,7 @@ Tells you how much the air lifts a body that you see at a given height. Call: C<
 
 C<altitude> (number, rad): the height that you see above the horizon, in radians. From -2 degrees to pi/2. C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more. C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
 
-Returns a number: the lift by the air, in radians. Subtract it from apparent altitude to get true altitude. The correction is clipped to zero at the zenith.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the lift by the air, in radians. Subtract it from apparent altitude to get true altitude. The correction is clipped to zero at the zenith. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", refraction_from_apparent( 0.1, 1010.0, 10.0 );
 
@@ -501,8 +484,7 @@ Tells you how much the air lifts a body at a given true height. Call: C<refracti
 
 C<altitude> (number, rad): the true height above the horizon, in radians. From -2 degrees to pi/2. C<pressure_hpa> (number, hPa): air pressure, in hectopascals. Zero or more. C<temperature_c> (number, deg C): air temperature, in degrees Celsius. Above -273.
 
-Returns a number: the lift by the air, in radians. Add it to true altitude to get apparent altitude. The correction is clipped to zero at the zenith.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the lift by the air, in radians. Add it to true altitude to get apparent altitude. The correction is clipped to zero at the zenith. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.6f rad\n", refraction_from_true( 0.1, 1010.0, 10.0 );
 
@@ -512,8 +494,7 @@ Finds when any body rises, crosses the meridian and sets in one day at one place
 
 C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size. C<body> (code reference): Function that gets a TT Julian day and returns the list C<(right_ascension, declination, standard_altitude)> in radians. It must return three finite numbers, with a declination of at most pi/2 in size.
 
-Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). An event that does not happen that day has flag 0 and the time NaN. This is not an error.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. A malformed body list fails the search. Callback exceptions are thrown again unchanged after C returns. C<NoValue> reports an invalid body state.
+Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). An event that does not happen that day has flag 0 and the time NaN. This is not an error. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. A malformed body list fails the search. Callback exceptions are thrown again unchanged after C returns. C<NoValue> reports an invalid body state.
 
     my $body = sub { return ( 0.5, 0.2, -0.0145 ) };
     my $e = rise_transit_set( 2460389.5, 69.0, 0.9, 0.0, $body );
@@ -525,8 +506,7 @@ Tells you where the Sun is on the sky at a given time. Call: C<sun_position( $jd
 
 C<jd_tt> (number, days): Julian day in TT, in days. Within 365250 days of J2000.0.
 
-Returns a hash reference with C<true_longitude>, C<apparent_longitude>, C<distance> (in astronomical units), C<right_ascension> and C<declination>. Angles are in radians. The error is about 0.01 degree.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<true_longitude>, C<apparent_longitude>, C<distance> (in astronomical units), C<right_ascension> and C<declination>. Angles are in radians. The error is about 0.01 degree. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $s = sun_position(2460389.5);
     printf "%.6f au\n", $s->{distance};
@@ -537,8 +517,7 @@ Tells you when the Sun rises, when it is highest and when it sets on a given day
 
 C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size.
 
-Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). Near the poles, in polar day or night, C<rise> and C<set> can have flag 0 and the time NaN.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
+Returns a hash reference with C<rise>, C<transit> and C<set> (UT1 Julian days, in days) and the flags C<has_rise>, C<has_transit> and C<has_set> (1 or 0). Near the poles, in polar day or night, C<rise> and C<set> can have flag 0 and the time NaN. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
 
     my $e = sun_rise_set( 2460389.5, 69.0, 0.9, 0.0 );
     printf "%.6f\n", $e->{rise};
@@ -549,8 +528,7 @@ Tells you when the sky becomes light in the morning and dark in the evening. Cal
 
 C<jd_ut1_start> (number, days): start of the day, as a UT1 Julian day. Within 365250 days of J2000.0. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size. C<latitude> (number, rad): geodetic latitude, in radians. From -pi/2 to pi/2. C<longitude> (number, rad): longitude, in radians. East is positive. At most 2 pi in size. C<kind> (integer): Kind of twilight. 0 civil (Sun 6 degrees below the horizon), 1 nautical (12 degrees) or 2 astronomical (18 degrees).
 
-Returns a hash reference with the same keys as C<sun_rise_set>. C<rise> is dawn, C<transit> is solar noon and C<set> is dusk. A missing event has flag 0 and the time NaN.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
+Returns a hash reference with the same keys as C<sun_rise_set>. C<rise> is dawn, C<transit> is solar noon and C<set> is dusk. A missing event has flag 0 and the time NaN. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. C<NoValue> reports an invalid body state.
 
     my $e = twilight( 2460389.5, 69.0, 0.9, 0.0, 0 );
     printf "%.6f %.6f\n", @{$e}{qw(rise set)};
@@ -561,8 +539,7 @@ Turns a Julian day number back into a calendar date. Call: C<calendar_date( $jd 
 
 C<jd> (number, days): Julian day, in days. It must give a year from -9999 to 9999.
 
-Returns a hash reference with C<year>, C<month> and C<day>. The day has the fraction of the day.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<year>, C<month> and C<day>. The day has the fraction of the day. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $d = calendar_date(2460389.5);
     printf "%d-%02d-%.1f\n", @{$d}{qw(year month day)};
@@ -573,8 +550,7 @@ Tells you how much the Earth's turning differs from a perfect clock in a given y
 
 C<year> (number, years): year with a fraction (2026.5 is the middle of 2026). From -9999 to 9999.
 
-Returns a number: Delta T, in seconds (TT minus UT1).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: Delta T, in seconds (TT minus UT1). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.2f s\n", delta_t(2024.0);
 
@@ -584,8 +560,7 @@ Turns a calendar date into a Julian day number. Call: C<julian_day( $year, $mont
 
 C<year> (integer): whole number, from -9999 to 9999. Year 0 is 1 BC. C<month> (integer): whole number, from 1 to 12. C<day> (number, days): day of the month, with the fraction of the day after the decimal point (0.5 is noon). From 1 up to, but not including, the number of days in the month plus 1.
 
-Returns a number: the Julian day, as a number of days. It has the same time scale as the date that you gave.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the Julian day, as a number of days. It has the same time scale as the date that you gave. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.1f\n", julian_day( 2024, 3, 20.0 );
 
@@ -595,8 +570,7 @@ Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). Call: 
 
 C<jd_ut1> (number, days): Julian day in UT1, in days. Any finite number. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
 
-Returns a number: the Julian day in TT, in days.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the Julian day in TT, in days. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.8f\n", tt_from_ut1( 2460389.5, 69.0 );
 
@@ -606,8 +580,7 @@ Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). Call: 
 
 C<jd_tt> (number, days): Julian day in TT, in days. Any finite number. C<delta_t> (number, s): TT minus UT1, in seconds. At most 1000000 in size.
 
-Returns a number: the Julian day in UT1, in days.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number: the Julian day in UT1, in days. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     printf "%.8f\n", ut1_from_tt( 2460389.5, 69.0 );
 
@@ -616,8 +589,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the weekday. Call: C<day_of_week($jd)>.
 
 Julian day in calendar years -9999 through 9999.
-Returns an integer from 0 (Sunday) through 6 (Saturday).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns an integer from 0 (Sunday) through 6 (Saturday). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = day_of_week(2460389.5);
     print $value, "\n";
@@ -627,8 +599,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the ordinal day of a Gregorian date. Call: C<day_of_year($year, $month, $day)>.
 
 Integer year -9999 through 9999, month 1 through 12, and a valid integer day of that month.
-Returns an integer from 1 through 366.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns an integer from 1 through 366. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = day_of_year(2024, 3, 20);
     print $value, "\n";
@@ -638,8 +609,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds Gregorian Easter Sunday. Call: C<gregorian_easter($year)>.
 
 Integer year 1583 through 9999.
-Returns a hash reference with integer C<month> and C<day>.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with integer C<month> and C<day>. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = gregorian_easter(2024);
     print $value->{month}, "\n";
@@ -649,8 +619,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Converts Unix seconds to a Julian day. Call: C<jd_from_unix($seconds)>.
 
 Seconds since 1970-01-01 midnight, excluding leap seconds. The result must be in calendar years -9999 through 9999. This is not TT.
-Returns a number in Julian days.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number in Julian days. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = jd_from_unix(0);
     print $value, "\n";
@@ -660,8 +629,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Converts a Julian day to Unix seconds. Call: C<unix_from_jd($jd)>.
 
 Julian day on the Unix calendar scale, excluding leap seconds, in calendar years -9999 through 9999. This is not TT.
-Returns a number in seconds since 1970-01-01 midnight.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number in seconds since 1970-01-01 midnight. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = unix_from_jd(2440587.5);
     print $value, "\n";
@@ -671,8 +639,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Converts equatorial coordinates to ecliptic coordinates. Call: C<equatorial_to_ecliptic($right_ascension, $declination, $obliquity)>.
 
 Right ascension is any finite angle. Declination and obliquity are in C<[-pi/2, pi/2]>.
-Returns a hash reference with C<longitude> in C<[0, 2*pi)> and C<latitude>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<longitude> in C<[0, 2*pi)> and C<latitude>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = equatorial_to_ecliptic(1.0, 0.1, 0.409);
     print $value->{longitude}, "\n";
@@ -682,8 +649,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Converts a local direction to hour angle and declination. Call: C<horizontal_to_equatorial($azimuth, $altitude, $latitude)>.
 
 Azimuth is any finite angle. Altitude and geodetic latitude are in C<[-pi/2, pi/2]>.
-Returns a hash reference with C<hour_angle> in C<[0, 2*pi)> and C<declination>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<hour_angle> in C<[0, 2*pi)> and C<declination>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = horizontal_to_equatorial(1.0, 0.5, 0.9);
     print $value->{hour_angle}, "\n";
@@ -693,8 +659,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the angle between the celestial and local vertical directions. Call: C<parallactic_angle($hour_angle, $declination, $latitude)>.
 
 Hour angle is any finite angle, positive westward. Declination and geodetic latitude are in C<[-pi/2, pi/2]>.
-Returns a number in radians from atan2, in C<[-pi, pi]>.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number in radians from atan2, in C<[-pi, pi]>. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = parallactic_angle(0.5, 0.2, 0.9);
     print $value, "\n";
@@ -704,8 +669,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Moves mean equatorial coordinates between epochs. Call: C<precess_equatorial($right_ascension, $declination, $jd_tt_from, $jd_tt_to)>.
 
 Right ascension is finite. Declination is in C<[-pi/2, pi/2]>. Both TT epochs must be in the model range.
-Returns a hash reference with C<right_ascension> and C<declination>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<right_ascension> and C<declination>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = precess_equatorial(1.0, 0.1, 2451545.0, 2455197.5);
     print $value->{right_ascension}, "\n";
@@ -715,8 +679,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Converts J2000 equatorial coordinates to Galactic coordinates. Call: C<equatorial_to_galactic($right_ascension, $declination)>.
 
 Right ascension is finite. Declination is in C<[-pi/2, pi/2]>.
-Returns a hash reference with C<longitude> in C<[0, 2*pi)> and C<latitude>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<longitude> in C<[0, 2*pi)> and C<latitude>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = equatorial_to_galactic(1.0, 0.1);
     print $value->{longitude}, "\n";
@@ -726,8 +689,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Converts Galactic coordinates to J2000 equatorial coordinates. Call: C<galactic_to_equatorial($longitude, $latitude)>.
 
 Longitude is finite. Latitude is in C<[-pi/2, pi/2]>.
-Returns a hash reference with C<right_ascension> and C<declination>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<right_ascension> and C<declination>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = galactic_to_equatorial(1.0, 0.1);
     print $value->{right_ascension}, "\n";
@@ -737,8 +699,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds apparent minus mean solar time. Call: C<equation_of_time($jd_tt)>.
 
 TT Julian day in the model range.
-Returns a number in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = equation_of_time(2460389.5);
     print $value, "\n";
@@ -748,8 +709,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the westward Sun hour angle. Call: C<sun_hour_angle($jd_ut1, $delta_t, $longitude)>.
 
 UT1 Julian day and converted TT must be in the model range. Delta T has magnitude at most 1000000 seconds. East longitude is any finite angle.
-Returns a number in radians in C<[0, 2*pi)>.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a number in radians in C<[0, 2*pi)>. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = sun_hour_angle(2460389.5, 69.0, 0.0);
     print $value, "\n";
@@ -759,8 +719,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the Sun direction above a local horizon without refraction. Call: C<sun_horizontal($jd_ut1, $delta_t, $latitude, $longitude)>.
 
 UT1 Julian day and converted TT must be in the model range. Delta T has magnitude at most 1000000 seconds. Latitude is in C<[-pi/2, pi/2]>. East longitude is any finite angle.
-Returns a hash reference with C<azimuth> and C<altitude>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<azimuth> and C<altitude>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = sun_horizontal(2460389.5, 69.0, 0.9, 0.0);
     print $value->{altitude}, "\n";
@@ -770,8 +729,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the Moon direction from an observer on Earth. Call: C<moon_topocentric($jd_ut1, $delta_t, $latitude, $longitude, $height_m)>.
 
 UT1 Julian day and converted TT must be in the model range. Delta T has magnitude at most 1000000 seconds. Latitude is in C<[-pi/2, pi/2]>. East longitude is finite. Ellipsoid height is -10000 through 100000 metres.
-Returns a hash reference with C<right_ascension> and C<declination>, in radians, without refraction.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<right_ascension> and C<declination>, in radians, without refraction. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = moon_topocentric(2460389.5, 69.0, 0.9, 0.0, 100.0);
     print $value->{right_ascension}, "\n";
@@ -781,8 +739,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the Moon direction above a local horizon without refraction. Call: C<moon_horizontal($jd_ut1, $delta_t, $latitude, $longitude, $height_m)>.
 
 Inputs and limits are those of L</moon_topocentric>.
-Returns a hash reference with C<azimuth> and C<altitude>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<azimuth> and C<altitude>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = moon_horizontal(2460389.5, 69.0, 0.9, 0.0, 100.0);
     print $value->{altitude}, "\n";
@@ -792,8 +749,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds the next lunar perigee or apogee. Call: C<next_moon_apsis($jd_tt)>.
 
 TT Julian day in the model range. Leave room for up to 20 days of scanning and distance samples on both sides of a time.
-Returns a hash reference with C<perigee> (1 for perigee, 0 for apogee), C<jd_tt> (TT days), and C<distance> (km).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
+Returns a hash reference with C<perigee> (1 for perigee, 0 for apogee), C<jd_tt> (TT days), and C<distance> (km). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     my $value = next_moon_apsis(2451545.0);
     print $value->{jd_tt}, "\n";
@@ -803,8 +759,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Thr
 Finds the next lunar crossing of the ecliptic. Call: C<next_moon_node($jd_tt)>.
 
 TT Julian day in the model range. Leave room for up to 16 days of scanning.
-Returns a hash reference with C<ascending> (1 northward, 0 southward) and C<jd_tt> (TT days).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
+Returns a hash reference with C<ascending> (1 northward, 0 southward) and C<jd_tt> (TT days). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     my $value = next_moon_node(2451545.0);
     print $value->{jd_tt}, "\n";
@@ -814,8 +769,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Thr
 Finds the Earth shadow radii at the lunar distance. Call: C<lunar_shadow_radii($jd_tt)>.
 
 TT Julian day in the model range.
-Returns a hash reference with C<umbra> and C<penumbra>, in radians.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
+Returns a hash reference with C<umbra> and C<penumbra>, in radians. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 
     my $value = lunar_shadow_radii(2451545.0);
     print $value->{umbra}, "\n";
@@ -825,8 +779,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits.
 Finds greatest eclipse for the next lunar eclipse. Call: C<next_lunar_eclipse($jd_tt)>.
 
 TT Julian day in the model range. All samples must stay in range. The search checks at most eight subsequent full Moons.
-Returns a hash reference with C<kind> (0 penumbral, 1 partial, 2 total), C<jd_tt> (TT days), C<separation> (rad), C<umbral_magnitude> and C<penumbral_magnitude> (lunar diameters).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
+Returns a hash reference with C<kind> (0 penumbral, 1 partial, 2 total), C<jd_tt> (TT days), C<separation> (rad), C<umbral_magnitude> and C<penumbral_magnitude> (lunar diameters). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     my $value = next_lunar_eclipse(2451545.0);
     print $value->{jd_tt}, "\n";
@@ -836,8 +789,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Thr
 Finds greatest eclipse for the next solar eclipse. Call: C<next_solar_eclipse($jd_tt)>.
 
 TT Julian day in the model range. All samples must stay in range. The search checks at most eight subsequent new Moons.
-Returns a hash reference with C<kind> (0 partial, 1 annular, 2 total), C<jd_tt> (TT days), and C<axis_distance> (Earth equatorial radii).
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
+Returns a hash reference with C<kind> (0 partial, 1 annular, 2 total), C<jd_tt> (TT days), and C<axis_distance> (Earth equatorial radii). Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     my $value = next_solar_eclipse(2451545.0);
     print $value->{jd_tt}, "\n";
@@ -847,8 +799,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Thr
 Finds the first later crossing of an apparent solar longitude. Call: C<next_solar_longitude($jd_tt, $longitude)>.
 
 TT Julian day in the model range. Longitude is any finite angle and wraps by full turns. Leave room for up to 370 daily samples within the range.
-Returns a number in TT Julian days, strictly after the start.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
+Returns a number in TT Julian days, strictly after the start. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     my $value = next_solar_longitude(2451545.0, 0.0);
     print $value, "\n";
@@ -858,8 +809,7 @@ Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Thr
 Finds a seasonal event in a Gregorian year. Call: C<equinox_solstice($year, $k)>.
 
 Integer year -9999 through 9999. Integer C<k> is 0 March, 1 June, 2 September, or 3 December. The solar search must stay in the model range.
-Returns a number in TT Julian days.
-Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
+Returns a number in TT Julian days. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     my $value = equinox_solstice(2024, 0);
     print $value, "\n";
