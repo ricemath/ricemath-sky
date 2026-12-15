@@ -1,5 +1,7 @@
 //! The phase angle, the illuminated fraction and the position angle of the bright limb of the Moon.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! The phase angle is the angle at the Moon between the directions of the Sun and of the Earth.
 //! The illuminated fraction is `cos(i / 2)^2`: the form `(1 + cos i) / 2` cancels when `i` is
 //! near `pi` (design point C7 of `PLAN.md`). The position angle of the bright limb is measured
@@ -29,6 +31,8 @@ fn check_distance(name: &'static str, v: f64) -> Result<(), Error> {
 }
 
 /// The phase angle of the Moon, radians in `[0, pi]`:
+///
+/// Citation: source: none read (see `spec/illumination.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// i = atan2(R sin(psi), Delta - R cos(psi))
@@ -91,6 +95,8 @@ pub fn phase_angle(
 
 /// The illuminated fraction of the disc, from 0 at a new Moon to 1 at a full Moon:
 ///
+/// Citation: source: none read (see `spec/illumination.yaml`); locator: missing; read: none.
+///
 /// ```text
 /// k = cos(i / 2)^2
 /// ```
@@ -131,6 +137,8 @@ pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
 }
 
 /// The position angle of the bright limb, radians in `[0, 2 pi)`, from the north towards the east:
+///
+/// Citation: source: none read (see `spec/illumination.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// chi = atan2(cos(d0) sin(a0 - a), sin(d0) cos(d) - cos(d0) sin(d) cos(a0 - a))

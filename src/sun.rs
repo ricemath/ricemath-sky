@@ -1,6 +1,8 @@
 //! The position of the Sun: true and apparent ecliptic longitude, distance, and apparent
 //! right ascension and declination.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! The model is a short series (the equation of the centre through `sin 3M`), about 0.01
 //! degree in longitude for the years 1900 to 2100. Angles are radians. A longitude or a
 //! right ascension is in `[0, 2 pi)`. The distance is in astronomical units.
@@ -17,21 +19,35 @@ use crate::math::{deg_to_rad, wrap_tau};
 use crate::time::tt_from_ut1;
 
 /// The position of the Sun at a TT Julian day (geocentric, equinox of the date).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SunPosition {
     /// The true (geometric) ecliptic longitude, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub true_longitude: f64,
     /// The apparent ecliptic longitude (aberration and nutation), radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub apparent_longitude: f64,
     /// The distance from the Earth, astronomical units.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub distance: f64,
     /// The apparent right ascension, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub right_ascension: f64,
     /// The apparent declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: f64,
 }
 
 /// The position of the Sun at a TT Julian day `jd_tt` (geocentric, equinox of the date).
+///
+/// Citation: source: none read (see `spec/sun.yaml`); locator: missing; read: none.
 ///
 /// With `T = (jd_tt - 2451545) / 36525` and the series in degrees:
 ///
@@ -123,6 +139,8 @@ pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
 /// ```
 /// # See also
 /// [`sun_hour_angle`] gives local apparent solar time.
+///
+/// Citation: source: none read (see `spec/sun_local.yaml`); locator: missing; read: none.
 pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
     let sun = sun_position(jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
@@ -149,6 +167,8 @@ pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
 /// ```
 /// # See also
 /// [`sun_horizontal`] rotates into the observer's horizon frame.
+///
+/// Citation: source: none read (see `spec/sun_local.yaml`); locator: missing; read: none.
 pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error> {
     check_jd("jd_ut1", jd_ut1)?;
     check_delta_t("delta_t", delta_t)?;
@@ -175,6 +195,8 @@ pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, 
 /// ```
 /// # See also
 /// [`sun_hour_angle`] supplies the local hour angle.
+///
+/// Citation: source: none read (see `spec/sun_local.yaml`); locator: missing; read: none.
 pub fn sun_horizontal(
     jd_ut1: f64,
     delta_t: f64,

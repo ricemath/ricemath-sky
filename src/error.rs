@@ -1,5 +1,7 @@
 //! The error type of every function, and the shared input checks.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! Design point C3 (`PLAN.md`). The checks are crate-internal. A function checks its inputs
 //! first, in the order of its arguments, and computes nothing before they pass. The first
 //! input that fails is the name in the error.
@@ -10,27 +12,43 @@ use core::fmt;
 use crate::constants::{J2000, JD_SPAN};
 
 /// Why a function gave no value.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
     /// An input is not valid: NaN, infinite, or outside its domain (for example a latitude
     /// above `pi / 2`, a month 13, or a date outside the accepted range).
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     InvalidInput {
         /// The name of the argument, as in the signature (for example `"jd_tt"`,
         /// `"latitude"`, `"month"`).
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         name: &'static str,
         /// What is wrong.
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         reason: &'static str,
     },
     /// The inputs are valid, but the quantity has no finite value there (for example a body
     /// function of a search that gives a non-finite position).
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     NoValue {
         /// Why.
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         reason: &'static str,
     },
     /// An iteration did not meet its stop rule within its step limit.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     NoConvergence {
         /// Which iteration.
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         reason: &'static str,
     },
 }

@@ -1,5 +1,7 @@
 //! Sunrise, solar transit and sunset, and civil, nautical and astronomical twilight.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! Both searches call [`crate::riseset::rise_transit_set`] with the apparent place of the Sun
 //! from [`crate::sun::sun_position`]. Sunrise uses [`crate::constants::SUN_RISE_SET_ALTITUDE`]
 //! (`-50` arcminutes). Twilight uses a depression of 6, 12 or 18 degrees. For twilight,
@@ -15,14 +17,22 @@ use crate::sun::sun_position;
 use crate::time::julian_day;
 
 /// The kind of twilight: the depression of the centre of the Sun below the horizon.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Twilight {
     /// 6 degrees.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Civil,
     /// 12 degrees.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Nautical,
     /// 18 degrees.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Astronomical,
 }
 
@@ -37,6 +47,8 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
 }
 
 /// Sunrise, upper transit and sunset in the UT1 day that starts at `jd_ut1_start`.
+///
+/// Citation: source: none read (see `spec/sun_events.yaml`); locator: missing; read: none.
 ///
 /// [`crate::riseset::rise_transit_set`] is called with the apparent Sun:
 ///
@@ -105,6 +117,8 @@ pub fn sun_rise_set(
 }
 
 /// Dawn, solar noon and dusk of one twilight in the UT1 day that starts at `jd_ut1_start`.
+///
+/// Citation: source: none read (see `spec/sun_events.yaml`); locator: missing; read: none.
 ///
 /// [`crate::riseset::rise_transit_set`] is called with the apparent Sun. The standard
 /// altitude is the depression of [`Twilight`], in degrees times `pi / 180`: `-6` (civil),
@@ -182,6 +196,8 @@ fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// Finds the first subsequent TT crossing of `longitude`, reduced to `[0, 2 pi)`.
 /// Daily samples (at most 370) bracket the wrapped residual; bisection stops at `2^-30` day.
 ///
+/// Citation: source: none read (see `spec/seasons.yaml`); locator: missing; read: none.
+///
 /// # Usage
 ///
 /// Pass a finite TT Julian day within 365250 days of J2000.0 and a finite longitude
@@ -231,6 +247,8 @@ pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
 
 /// Returns March, June, September or December's seasonal TT event (`k = 0..=3`).
 /// Searches from day 1 of month `3 + 3 k` for apparent longitude `k pi / 2`.
+///
+/// Citation: source: none read (see `spec/seasons.yaml`); locator: missing; read: none.
 ///
 /// # Usage
 ///

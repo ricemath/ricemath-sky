@@ -46,10 +46,15 @@ Adjustments to the plan row and the seed brief (2026-12-01; the owner may want t
 6. Model date range: ten Julian centuries around J2000.0 (years 1000 to 3000) for every model function;
    the calendar functions take the years -9999 to 9999.
 
-Later, not in 0.1: planets (VSOP87), eclipses, transits, apsides, equinoxes and solstices, constellation
-lookup, a higher-accuracy solar series, the full lunar theory, topocentric events with refraction models of
-the caller, a comparison with Astronomy Engine or another independent package, wasm calculators, the
-Python package, other languages, the platform matrix (owner decision 2026-11-28).
+Added to the scope above by later rows, and present in the tree (the specs in `spec/` are all
+`status: implemented`): calendar helpers, inverse frame transforms, precession and galactic coordinates,
+local Sun and Moon places, lunar and solar eclipses, lunar apsides and nodes, equinoxes and solstices.
+Bindings present: the C library (`capi/`), WebAssembly (`wasm/`), Go (`go/`), Perl (`perl/`),
+MATLAB/Octave (`matlab/`), Excel (`excel/`, `excel-xll/`) and Python (`python/`).
+
+Later, not in 0.1: planets (VSOP87), planetary transits, constellation lookup, a higher-accuracy solar
+series, the full lunar theory, topocentric events with refraction models of the caller, a comparison with
+Astronomy Engine or another independent package, the platform matrix (owner decision 2026-11-28).
 
 ## Design points
 

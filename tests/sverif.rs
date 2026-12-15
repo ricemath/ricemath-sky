@@ -113,9 +113,69 @@ fn spec_names() -> Vec<String> {
     names
 }
 
+/// The public items of one source file (items, fields and enum variants with their fields),
+/// each with its doc comment.
+fn public_docs(src: &str) -> Vec<(String, String)> {
+    let lines: Vec<&str> = src
+        .lines()
+        .take_while(|l| !l.starts_with("#[cfg(test)]"))
+        .collect();
+    let mut in_enum = false;
+    let mut doc = String::new();
+    let mut out = Vec::new();
+    for line in lines {
+        let s = line.trim();
+        let indent = line.len() - line.trim_start().len();
+        if let Some(text) = s.strip_prefix("///") {
+            doc.push_str(text);
+            continue;
+        }
+        if s.starts_with("#[") || s.starts_with("reason") || s.starts_with(")]") {
+            continue;
+        }
+        in_enum = in_enum && line != "}";
+        let first = s.chars().next().unwrap_or(' ');
+        let variant = in_enum
+            && ((indent == 4 && first.is_ascii_uppercase())
+                || (indent == 8 && first.is_ascii_lowercase() && s.contains(": ")));
+        let public = s.starts_with("pub ") && !s.starts_with("pub use ");
+        if variant || (public && !s.starts_with("pub mod ")) {
+            out.push((s.to_string(), doc.clone()));
+        }
+        in_enum = in_enum || s.starts_with("pub enum ");
+        doc.clear();
+    }
+    out
+}
+
 #[test]
-#[ignore = "F3: public J2000 documentation lacks explicit source/locator/read status"]
 fn public_documentation_inventory() {
+    // Given every public item of src/, when its documentation is read, then it has a citation
+    // with source, locator and read status, and no locator is invented.
+    let mut items = 0;
+    for entry in std::fs::read_dir(format!("{}/src", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+        let file = entry.unwrap().file_name().into_string().unwrap();
+        let text = root_file(&format!("src/{file}"));
+        for (item, doc) in public_docs(&text) {
+            assert!(
+                doc.contains("Citation: source: ") && doc.contains("locator: missing; read: none."),
+                "F3: {file}: {item} lacks a citation: {doc}"
+            );
+            items += 1;
+        }
+        for line in text.lines().filter(|l| l.contains("locator:")) {
+            assert!(
+                line.ends_with("locator: missing; read: none."),
+                "{file}: {line}"
+            );
+        }
+        let head: String = text.lines().filter(|l| l.starts_with("//!")).collect();
+        assert!(
+            head.contains("Citation: source: "),
+            "{file}: module citation"
+        );
+    }
+    assert!(items > 100, "{items}");
     // Given J2000, when its documentation is read, then unit and scale are stated and no locator is invented.
     let src = root_file("src/constants.rs");
     let before: Vec<&str> = src
@@ -169,7 +229,6 @@ fn public_documentation_inventory() {
 }
 
 #[test]
-#[ignore = "F3: PLAN later-work exclusions contradict implemented release categories"]
 fn release_inventory_matches_documentation() {
     // Given the declared inventory, when compared with spec files and binding folders, then they agree.
     let report = root_file("docs/sverif/report.md");

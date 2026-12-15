@@ -1,5 +1,7 @@
 //! Moonrise, lunar transit and moonset.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! The search is [`crate::riseset::rise_transit_set`] with the apparent right ascension and
 //! declination of [`crate::moon::moon_position`]. The standard altitude is
 //! `0.7275 parallax - 0.5667 degree`, with the parallax of the same position, so it changes
@@ -23,6 +25,8 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 }
 
 /// Moonrise, lunar upper transit and moonset in the UT1 day that starts at `jd_ut1_start`.
+///
+/// Citation: source: none read (see `spec/moon_events.yaml`); locator: missing; read: none.
 ///
 /// [`crate::riseset::rise_transit_set`] is called with the apparent Moon:
 ///

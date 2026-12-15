@@ -1,5 +1,7 @@
 //! Atmospheric refraction, in radians, from the apparent altitude and from the true altitude.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! Bennett's cotangent form ([`refraction_from_apparent`]) is the refraction for an altitude
 //! that already includes it. Saemundsson's form ([`refraction_from_true`]) is the refraction
 //! for an airless altitude. Both are multiplied by the pressure and temperature factor
@@ -43,6 +45,8 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
 }
 
 /// The atmospheric refraction in radians for an apparent altitude: Bennett's cotangent form.
+///
+/// Citation: source: none read (see `spec/refraction.yaml`); locator: missing; read: none.
 ///
 /// With `h` the altitude in degrees and
 /// `k = (pressure_hpa / 1010) * (283 / (273 + temperature_c))`:
@@ -108,6 +112,8 @@ pub fn refraction_from_apparent(
 
 /// The atmospheric refraction in radians for a true (airless) altitude: Saemundsson's
 /// cotangent form.
+///
+/// Citation: source: none read (see `spec/refraction.yaml`); locator: missing; read: none.
 ///
 /// With `h` the altitude in degrees and
 /// `k = (pressure_hpa / 1010) * (283 / (273 + temperature_c))`:
