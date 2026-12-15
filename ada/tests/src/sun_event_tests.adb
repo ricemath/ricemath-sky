@@ -68,12 +68,21 @@ package body Sun_Event_Tests is
         Fixtures.Read ("../tests/fixtures/values.tsv");
       Counts : Fixtures.Report;
       First_Bad : Natural := 0;
+      Rows, Errors, Absent : array (Boolean) of Natural := [others => 0];
    begin
       for R of Tab.Rows loop
          declare
             Fn : constant String := Fixtures.Field (Tab, R, "function");
+            Want : constant String := Fixtures.Field (Tab, R, "error");
+            Is_Sun : constant Boolean := Fn = "sun_rise_set";
          begin
-            if Fn = "sun_rise_set" or Fn = "twilight" then
+            if Is_Sun or Fn = "twilight" then
+               Rows (Is_Sun) := Rows (Is_Sun) + 1;
+               if Want = "Absent" then
+                  Absent (Is_Sun) := Absent (Is_Sun) + 1;
+               elsif Want /= "-" then
+                  Errors (Is_Sun) := Errors (Is_Sun) + 1;
+               end if;
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
                if Counts.Failed > 0 and First_Bad = 0 then
                   First_Bad := R.Line;
@@ -81,7 +90,12 @@ package body Sun_Event_Tests is
             end if;
          end;
       end loop;
-      Assert (Counts.Rows = 444, "sun event row coverage");
+      Assert (Rows (True) = 117 and Rows (False) = 327,
+              "sunrise and twilight row coverage");
+      Assert (Errors (True) = 12 and Errors (False) = 12,
+              "sunrise and twilight error coverage");
+      Assert (Absent (True) = 28 and Absent (False) = 76,
+              "sunrise and twilight absent coverage");
       Assert (Counts.Failed = 0, "event failures" & Counts.Failed'Image
         & "; first line" & First_Bad'Image);
    end Replay;
