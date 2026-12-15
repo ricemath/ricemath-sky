@@ -15,3 +15,4 @@ Gate retry passed Rust, C and wasm checks and Go lint; waiting for the remaining
 Gate passed standalone Go, Python, wheel and pyo3 tests; Perl checks are running. Final Ada build and 8 AUnit tests pass.
 - 2026-12-15T03:34:08Z launcher: no commit for 60 s; 816 s elapsed. Files changed so far: ada/src/ricemath_sky-math.adb, ada/src/ricemath_sky-math.ads, ada/src/ricemath_sky-types.ads, ada/tests/src/fixtures.adb, ada/tests/src/fixtures.ads, ada/tests/src/support_tests.adb, ada/tests/src/support_tests.ads, ada/tests/src/test_main.adb, ada/tests/src/test_suite.adb, docs/worker-notes/demand-8be4c6dc70734e3ea2da24c2cbb6ad82.md.
 Finished: Ada code is within budget and all 8 AUnit tests pass. Gate reached Wine, blocked by read-only /run/user/1000 even with a writable runtime directory; gnatcheck is unavailable.
+Final verification: marked the error helper No_Return, removed two unreachable returns, and rebuilt; all 8 AUnit tests pass and the net change meets 400 lines.

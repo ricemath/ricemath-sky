@@ -4,7 +4,7 @@ with Ricemath_Sky.Math;
 package body Fixtures is
    use type Ricemath_Sky.Error_Kind;
    package Math is new Ricemath_Sky.Math (Long_Float);
-   procedure Bad (Line : Positive; Why : String) is
+   procedure Bad (Line : Positive; Why : String) with No_Return is
    begin
       raise Fixture_Error with "fixture line" & Line'Image & ": " & Why;
    end Bad;
@@ -63,7 +63,6 @@ package body Fixtures is
          end if;
       end loop;
       Bad (R.Line, "no column " & Name);
-      return "";
    end Field;
    function Parse (Text : String; Line : Positive := 1) return Number is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
@@ -77,7 +76,6 @@ package body Fixtures is
    exception
       when Constraint_Error =>
          Bad (Line, "bad number " & Text);
-         return (Kind => Missing, Data => 0.0);
    end Parse;
    function Difference
      (Y, O : Long_Float; Period : String) return Long_Float
