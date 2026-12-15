@@ -2,8 +2,14 @@ package sky
 
 import (
 	"errors"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"math"
+	"path/filepath"
 	"reflect"
+	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -126,5 +132,124 @@ func TestSverifErrorsAndAbsentEventsPureGo(t *testing.T) {
 	}
 	if _, err := NewTwilight(2451727.5, 64, 0.5, 0, Twilight(9)); err == nil {
 		t.Error("twilight kind 9 accepted")
+	}
+}
+
+// svRust reads every public Rust function (argument names and Result value type) and struct field list.
+func svRust(t *testing.T) (map[string][2]string, map[string]string) {
+	t.Helper()
+	repoFile(t, "src/lib.rs") // skips or fails here when the repository is not present
+	files, err := filepath.Glob("../src/*.rs")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no Rust sources: %v", err)
+	}
+	fn := regexp.MustCompile(`(?ms)^pub (?:const )?fn (\w+)(?:<[^(]*>)?\((.*?)\)\s*->\s*Result<(.*?), Error>`)
+	st := regexp.MustCompile(`(?ms)^pub struct (\w+) \{(.*?)^\}`)
+	arg := regexp.MustCompile(`(?:^|,)\s*(\w+)\s*:`)
+	field := regexp.MustCompile(`(?m)^\s*pub (\w+):`)
+	functions, structs := map[string][2]string{}, map[string]string{}
+	names := func(re *regexp.Regexp, text string) string {
+		matches := re.FindAllStringSubmatch(text, -1)
+		out := make([]string, 0, len(matches))
+		for _, m := range matches {
+			out = append(out, strings.ReplaceAll(m[1], "_", ""))
+		}
+		return strings.ToLower(strings.Join(out, " "))
+	}
+	for _, file := range files {
+		text := string(repoFile(t, "src/"+filepath.Base(file)))
+		for _, m := range fn.FindAllStringSubmatch(text, -1) {
+			functions[m[1]] = [2]string{names(arg, m[2]), m[3]}
+		}
+		for _, m := range st.FindAllStringSubmatch(text, -1) {
+			structs[m[1]] = names(field, m[2])
+		}
+	}
+	return functions, structs
+}
+
+// svParameters returns the declared parameter names of each exported function of this package.
+func svParameters(t *testing.T) map[string]string {
+	t.Helper()
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		tree, err := parser.ParseFile(token.NewFileSet(), file, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, decl := range tree.Decls {
+			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv == nil && f.Name.IsExported() {
+				var names []string
+				for _, group := range f.Type.Params.List {
+					for _, n := range group.Names {
+						names = append(names, n.Name)
+					}
+				}
+				out[f.Name.Name] = strings.ToLower(strings.Join(names, " "))
+			}
+		}
+	}
+	return out
+}
+
+// Units are part of the names (Km, M, Hpa, C, jdTt, jdUt1): equal names are equal units.
+func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
+	start := time.Now()
+	rust, structs := svRust(t)
+	params := svParameters(t)
+	if len(rust) != 50 || len(svFunctions) != 50 {
+		t.Fatalf("%d Rust and %d Go operations", len(rust), len(svFunctions))
+	}
+	for name, want := range rust {
+		fn := reflect.ValueOf(svFunctions[name])
+		if fn.Kind() != reflect.Func {
+			t.Errorf("%s: not declared", name)
+			continue
+		}
+		full := runtime.FuncForPC(fn.Pointer()).Name()
+		if got := params[full[strings.LastIndex(full, ".")+1:]]; got != want[0] {
+			t.Errorf("%s: arguments %q want %q", name, got, want[0])
+		}
+		var results []string
+		for i := range fn.Type().NumOut() - 1 {
+			results = append(results, fn.Type().Out(i).Name())
+		}
+		shape := strings.Join(results, ", ")
+		switch result := want[1]; result {
+		case "f64":
+			if shape != "float64" {
+				t.Errorf("%s: result %s", name, shape)
+			}
+		case "u32":
+			if shape != "uint32" {
+				t.Errorf("%s: result %s", name, shape)
+			}
+		case "(u32, u32)", "(f64, f64)":
+			if len(results) != 2 || results[0] != results[1] {
+				t.Errorf("%s: result %s", name, shape)
+			}
+		default:
+			if shape != result {
+				t.Errorf("%s: result %s want %s", name, shape, result)
+				continue
+			}
+			var fields []string
+			for i := range fn.Type().Out(0).NumField() {
+				fields = append(fields, strings.ToLower(fn.Type().Out(0).Field(i).Name))
+			}
+			if got := strings.Join(fields, " "); got != structs[result] {
+				t.Errorf("%s: fields %q want %q", name, got, structs[result])
+			}
+		}
+	}
+	if time.Since(start) > 5*time.Second {
+		t.Errorf("took %v", time.Since(start))
 	}
 }
