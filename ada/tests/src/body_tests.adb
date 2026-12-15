@@ -154,7 +154,7 @@ package body Body_Tests is
       Start : constant Real := Tm.Julian_Day (2024, 1, 1.0).Value;
       Dt : constant Real := Tm.Delta_T (2024.0).Value;
       Latitude : constant Real := Real (51.48 * Sky.Pi_64 / 180.0);
-      Previous, Delay : Real := 0.0;
+      Previous, Lag : Real := 0.0;
       Missing : Boolean := False;
       Passes : Natural := 0;
       V : Sky.Day_Events;
@@ -165,8 +165,8 @@ package body Body_Tests is
          if D < 10 then
             Assert (V.Transit.Present, "no transit");
             if D > 0 and Real'Digits > 10 then
-               Delay := (V.Transit.Jd - Previous - 1.0) * 24.0;
-               Assert (Delay in 0.6 .. 1.2, "transit delay");
+               Lag := (V.Transit.Jd - Previous - 1.0) * 24.0;
+               Assert (Lag in 0.6 .. 1.2, "transit delay");
             end if;
             Previous := V.Transit.Jd;
          end if;
