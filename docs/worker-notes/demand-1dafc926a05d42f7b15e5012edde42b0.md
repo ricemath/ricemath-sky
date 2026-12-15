@@ -23,3 +23,4 @@ Final review kept f64 pass ordering strictly identical to Rust and strengthened 
 The final gate uses temporary caches for all known analyzers. Await the gate and final assertion-only AUnit rebuild; no further implementation changes are planned.
 Final AUnit verification passes all 72 tests in 2.79 seconds with strict f64 event ordering and large-longitude range checks. The full gate rerun continues with temporary caches.
 The gate passed wasm and Go lint with the temporary analyzer caches and reached Go race tests. The two read-only-cache failures are resolved without repository configuration changes.
+Go race-test compilation is still in progress; the gate reports no new failure. Ada validation is complete. Keep waiting for the required full-gate result.
