@@ -3,6 +3,8 @@ with Support_Tests;
 with Error_Tests;
 with Frames_Tests;
 with Sky_Tests;
+with Time_Tests;
+with Riseset_Tests;
 with Ricemath_Sky.Types;
 
 package body Test_Suite is
