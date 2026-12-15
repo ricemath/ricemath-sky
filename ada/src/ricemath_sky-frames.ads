@@ -9,6 +9,9 @@ package Ricemath_Sky.Frames
   with SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
+   type Error_List is array (Positive range <>) of Error;
+   --  Checks have no side effects. Return the first failure or Ok.
+   function First (Es : Error_List) return Error;
    --  Shared input checks; return the named error or Ok.
    function Check_Jd (Name : String; Jd : Real) return Error;
    function Check_Finite (Name : String; V : Real) return Error;

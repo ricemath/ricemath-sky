@@ -18,7 +18,6 @@ is
    function Wrap_Tau (X : Real) return Real is (M.Wrap_Tau (X));
    function Deg (X : Long_Float) return Real is (M.Deg_To_Rad (C (X)));
 
-   type Error_List is array (Positive range <>) of Error;
 
    --  The first error of the list, or Ok. The checks have no side effect.
    function First (Es : Error_List) return Error is
