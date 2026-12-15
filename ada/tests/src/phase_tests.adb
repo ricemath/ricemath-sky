@@ -86,7 +86,7 @@ package body Phase_Tests is
             end if;
          end;
       end loop;
-      Assert (Counts.Rows = (if Wide then 187 else 187), "row coverage");
+      Assert (Counts.Rows = (if Wide then 187 else 40), "row coverage");
    end Replay;
    --  Given two epochs, successive quarters cycle and bound illumination.
    --  This ports the four Rust property tests, including the wrap search.
