@@ -263,5 +263,12 @@ X 23 ricemath_sky-types.ads
 58R9 Nutation 18|132r27[17|5]
 59*7 Longitude{17|4F9} 18|142r62[17|5]
 60*7 Obliquity{17|4F9} 18|144r63[17|5]
-68R9 Moon_Position 17|8r51[5] 18|
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 392 bytes)
+68R9 Moon_Position 17|8r51[5] 18|133r18[17|5]
+69*7 Longitude{17|4F9} 18|137m12[17|5] 142r48[17|5]
+70*7 Latitude{17|4F9} 18|138m12[17|5] 144r37[17|5]
+71*7 Distance{17|4F9} 18|139m12[17|5] 141r48[17|5] 180r67[17|5]
+72*7 Parallax{17|4F9} 18|140m12[17|5]
+73*7 Apparent_Longitude{17|4F9} 18|142m12[17|5] 144r15[17|5]
+74*7 Right_Ascension{17|4F9} 18|148m12[17|5] 180r21[17|5]
+75*7 Declination{17|4F9} 18|149m12[17|5] 180r46[17|5]
+
