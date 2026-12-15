@@ -32,7 +32,7 @@ RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_ATTRIBUTES
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U sun_event_tests%b	sun_event_tests.adb	2717aabd NE OO PK GE
+U sun_event_tests%b	sun_event_tests.adb	b08ccdf1 NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
 Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
@@ -143,7 +143,7 @@ D ricemath_sky-types.ads  20261215093742 7b0fd936 ricemath_sky.types%s
 D sky_tests.ads		20261215093742 1b1843cd sky_tests%s
 D sky_tests.adb		20261215093742 c04f9d6f sky_tests%b
 D sun_event_tests.ads	20261215093903 b6e5c163 sun_event_tests%s
-D sun_event_tests.adb	20261215094207 e236ab54 sun_event_tests%b
+D sun_event_tests.adb	20261215094535 75adcc18 sun_event_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
