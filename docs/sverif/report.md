@@ -84,4 +84,61 @@ Recheck 2 (2026-12-07, base efe41ec0235983743ccc0cd4534c7050c7941111, after SKY-
 - Findings: F1 stays CLOSED. F2 OPEN, B (incomplete proof; no reproduced wrong result). F3 OPEN, B (two ignored failing tests). No code defect was found or repaired in this row.
 - Follow-ups: docs/sverif/followups.md lists four R3 rows (documentation, boundaries, bindings, audit).
 
+## D5.7 crosswalk
+
+Status of each D1 function per present binding, read from that binding's declarations. No function is marked deferred: open-row ownership is unverified (no task-id access), and `missing` is not by itself a finding (D5.7, D5.17).
+
+| function | C | wasm F64 | wasm Sky | Go | cgo | ctypes | pyo3 | Perl | MATLAB | Excel | Excel XLL |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `angular_separation` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `bright_limb_angle` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `calendar_date` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `day_of_week` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `day_of_year` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `delta_t` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `ecliptic_to_equatorial` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `equation_of_time` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `equatorial_to_ecliptic` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
+| `equatorial_to_galactic` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
+| `equatorial_to_horizontal` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `equinox_solstice` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `galactic_to_equatorial` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
+| `geocentric_observer` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `greenwich_apparent_sidereal_time` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `greenwich_mean_sidereal_time` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `gregorian_easter` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `horizontal_to_equatorial` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
+| `illuminated_fraction` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `jd_from_unix` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `julian_day` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `lunar_shadow_radii` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `mean_obliquity` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `moon_horizontal` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `moon_illumination` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `moon_position` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `moon_rise_set` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `moon_topocentric` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `next_lunar_eclipse` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `next_moon_apsis` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `next_moon_node` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `next_moon_quarter` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `next_solar_eclipse` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `next_solar_longitude` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `nutation` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `parallactic_angle` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
+| `phase_angle` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `precess_equatorial` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
+| `refraction_from_apparent` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `refraction_from_true` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `rise_transit_set` | exposed | missing | exposed | exposed | exposed | exposed | exposed | missing | exposed | missing | missing |
+| `sun_horizontal` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `sun_hour_angle` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `sun_position` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `sun_rise_set` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `topocentric_equatorial` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `tt_from_ut1` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `twilight` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `unix_from_jd` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `ut1_from_tt` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+
 SVERIF: B 2026-12-07 efe41ec0235983743ccc0cd4534c7050c7941111
