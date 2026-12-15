@@ -44,9 +44,9 @@ package body Sun_Event_Tests is
       if Fn = "sun_rise_set" then
          G := E.Sun_Rise_Set (A (1), A (2), A (3), A (4));
       else
-         if Ada.Strings.Fixed.Index (V, "nautical/") = 1 then
+         if Ada.Strings.Fixed.Index (V, "nautical/") > 0 then
             Kind := Sky.Nautical;
-         elsif Ada.Strings.Fixed.Index (V, "astronomical/") = 1 then
+         elsif Ada.Strings.Fixed.Index (V, "astronomical/") > 0 then
             Kind := Sky.Astronomical;
          end if;
          G := E.Twilight (A (1), A (2), A (3), A (4), Kind);
