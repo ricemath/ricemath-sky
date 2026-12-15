@@ -18,3 +18,4 @@ The Go race-detector stage is still running without a reported failure. All earl
 The gate remains in Go race-detector tests without a reported failure. No further edits are pending; I will continue through the remaining checks.
 Go race-detector tests passed. The gate is now checking Go cross builds before the remaining Python, Perl, MATLAB, Excel, and XLL stages.
 Go cross-platform builds are still running with the new cache and no reported failure. The gate remains unchanged apart from restoring the MATLAB tool lookups.
+Cross-platform builds continue without a reported error. I am checking process activity and retaining the full gate run rather than narrowing validation.
