@@ -27,10 +27,10 @@ U ricemath_sky.time%s	ricemath_sky-time.ads	5e37baa7 BN EE NE OO PK GE
 W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
 W ricemath_sky.types%s	ricemath_sky-types.ads	ricemath_sky-types.ali
 
-D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
-D ricemath_sky-time.ads	20261215060435 3ecde5bd ricemath_sky.time%s
-D ricemath_sky-time.adb	20261215052550 89a0f231 ricemath_sky.time%b
-D ricemath_sky-types.ads  20261215052550 7b0fd936 ricemath_sky.types%s
+D ricemath_sky.ads	20261215072418 1bf5862c ricemath_sky%s
+D ricemath_sky-time.ads	20261215072418 3ecde5bd ricemath_sky.time%s
+D ricemath_sky-time.adb	20261215072418 89a0f231 ricemath_sky.time%b
+D ricemath_sky-types.ads  20261215072418 7b0fd936 ricemath_sky.types%s
 D system.ads		20250523110204 14286b0f system%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s

@@ -87,6 +87,23 @@ package body Body_Tests is
            (M.Moon_Topocentric (A (1), A (2), A (3), A (4), A (5)))
          else Out_Event (E.Moon_Rise_Set (A (1), A (2), A (3), A (4))));
    end Call;
+   --  Given an out-of-range converted TT, local functions return jd_tt.
+   --  This also proves that the argument checks precede the TT check.
+   procedure Boundary_Errors
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Last : constant Real := Sky.J2000 + Sky.Jd_Span;
+      function Is_Tt (G : Ricemath_Sky.Error) return Boolean is
+        (Ricemath_Sky.Image (G.Name) = "jd_tt");
+      Q : constant M.F.Equatorial_Results.Result :=
+        M.Moon_Topocentric (Last, 86400.0, 0.0, 0.0, 0.0);
+      H : constant S.F.Horizontal_Results.Result :=
+        S.Sun_Horizontal (Last, 86400.0, 0.0, 0.0);
+   begin
+      Assert (not Q.Ok and then Is_Tt (Q.Fault), "lunar TT boundary");
+      Assert (not H.Ok and then Is_Tt (H.Fault), "solar TT boundary");
+   end Boundary_Errors;
    function Replay_File (Path : String; Expected : Natural) return Natural is
       Tab : Fixtures.Table := Fixtures.Read (Path);
       Counts : Fixtures.Report;
@@ -250,6 +267,8 @@ package body Body_Tests is
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Boundary_Errors'Unrestricted_Access,
+                        "converted TT errors");
       Register_Routine (T, Local_Properties'Unrestricted_Access,
                         "local geometry and annual equation of time");
       Register_Routine (T, Properties'Unrestricted_Access, "body properties");
