@@ -582,7 +582,6 @@ fn files_under(dir: &str, suffix: &str) -> Vec<String> {
             found.push(path);
         }
     }
-    found.sort();
     found
 }
 
@@ -605,11 +604,8 @@ fn declared_name(binding: &str, line: &str) -> Option<String> {
         "matlab" => "function ",
         _ => "X(",
     };
-    let line = if binding == "rust" {
-        line.trim_start()
-    } else {
-        line
-    };
+    let trimmed = line.trim_start();
+    let line = if binding == "rust" { trimmed } else { line };
     let mut rest = prefixes.split('|').find_map(|p| line.strip_prefix(p))?;
     if binding == "matlab" {
         rest = rest.rsplit('=').next()?.trim();
@@ -673,8 +669,7 @@ fn missing_aspects(doc: &str) -> Vec<&'static str> {
     .collect()
 }
 
-/// Every public declaration of the crate and of each binding: units, ranges and examples are
-/// present, or the report lists the item as unresolved.
+/// Each public declaration shows units, ranges and examples, or the report lists it.
 fn binding_documentation_audit() {
     let report = root_file("docs/sverif/report.md");
     let sources: [(&str, Vec<String>); 9] = [
@@ -690,8 +685,7 @@ fn binding_documentation_audit() {
     ];
     let mut unlisted = Vec::new();
     for (binding, files) in sources {
-        let mut unresolved: std::collections::BTreeMap<&str, std::collections::BTreeSet<String>> =
-            std::collections::BTreeMap::new();
+        let mut unresolved = std::collections::BTreeMap::<_, std::collections::BTreeSet<_>>::new();
         let mut items = 0;
         for file in files {
             let text = root_file(&file);
@@ -714,16 +708,12 @@ fn binding_documentation_audit() {
                 .find_map(|l| l.strip_prefix(&prefix))
                 .map_or_else(Vec::new, |l| l.split(", ").collect());
             if names.iter().any(|n| !listed.contains(&n.as_str())) {
-                let all: Vec<_> = names.into_iter().collect();
-                unlisted.push(format!("{prefix}{}", all.join(", ")));
+                unlisted.push(prefix + &Vec::from_iter(names).join(", "));
             }
         }
     }
-    assert!(
-        unlisted.is_empty(),
-        "list these in the report:\n{}",
-        unlisted.join("\n")
-    );
+    let list = unlisted.join("\n");
+    assert!(list.is_empty(), "list these in the report:\n{list}");
 }
 
 /// Resolve a MANIFEST path: absolute as is, else under the crate root; a listed fixture that is
@@ -878,22 +868,6 @@ fn generator_source_hashes(report: &str, first: &str, second: &str) {
     assert!(root_file("tools/oracle/formulas.py").contains("mp.mp.dps = 40"));
 }
 
-/// The number of assertions and the loosest `1e-N` bound of a test file.
-fn assertions(path: &str) -> (usize, i32) {
-    let text = root_file(path);
-    let count = ["assert!(", "assert_eq!(", "assert_ne!("]
-        .iter()
-        .map(|m| text.matches(m).count())
-        .sum();
-    let loosest = text
-        .split("1e-")
-        .skip(1)
-        .filter_map(|s| identifier(s).parse::<i32>().ok())
-        .min()
-        .unwrap_or(0);
-    (count, loosest)
-}
-
 /// No assertion of the inventory is removed and no listed file gets a looser `1e-N` bound.
 fn assertion_inventory(report: &str) {
     let cells = report_cells(report, "assertions");
@@ -902,7 +876,12 @@ fn assertion_inventory(report: &str) {
         let [file, count, bound] = cell.split(' ').collect::<Vec<_>>()[..] else {
             panic!("bad inventory cell: {cell}");
         };
-        let (n, loosest) = assertions(file);
+        let text = root_file(file);
+        let macros = ["assert!(", "assert_eq!(", "assert_ne!("];
+        let n: usize = macros.iter().map(|m| text.matches(m).count()).sum();
+        let bounds = text.split("1e-").skip(1);
+        let loosest = bounds.filter_map(|s| identifier(s).parse::<i32>().ok()).min();
+        let loosest = loosest.unwrap_or(0);
         assert!(n >= count.parse().unwrap(), "{file}: assertions removed");
         assert!(loosest >= bound.parse().unwrap(), "{file}: looser bound");
     }
@@ -953,9 +932,8 @@ where
     payload.downcast_ref::<String>().unwrap().clone()
 }
 
-/// For each function and field of the fixture, the shared replay rejects a wrong value of that
-/// field alone (route O and, where the row has an `x`, route X) and a wrong error kind.
-/// The right values come from the fixture itself, in memory: no crate call, no fixture edit.
+/// The shared replay rejects a wrong value of each fixture field alone (route O, and X where
+/// present) and a wrong error kind. Right values come from the fixture, in memory.
 fn route_x_field_mutations() {
     use std::collections::{BTreeMap, BTreeSet, HashMap};
     let t = common::Table::read();
@@ -1040,8 +1018,7 @@ fn route_x_field_mutations() {
 /// A route P predicate over two output fields and the right values of those fields.
 type RoundTrip<'a> = (&'a dyn Fn(f64, f64) -> bool, f64, f64);
 
-/// Route P predicates of the frame round trips, each output field mutated alone. The other route P
-/// assertions are inline in their test files and are listed as unresolved in the report.
+/// Route P frame round trips, each output field mutated alone; the report lists the rest.
 fn route_p_field_mutations() {
     let near = |a: f64, b: f64| common::diff(a, b, "tau").abs() < 1e-6;
     let (ra, dec, lat, eps) = (1.25, 0.4, 0.7, 0.409);
