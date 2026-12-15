@@ -20,3 +20,4 @@ Go race-detector tests passed. The gate is now checking Go cross builds before t
 Go cross-platform builds are still running with the new cache and no reported failure. The gate remains unchanged apart from restoring the MATLAB tool lookups.
 Cross-platform builds continue without a reported error. I am checking process activity and retaining the full gate run rather than narrowing validation.
 Go cross builds passed, but standalone Go setup failed because git archive did not produce a valid tar stream. I am checking the archive command directly to identify an environment failure before any source change.
+The archive command produces a valid tar when redirected to a file, but its binary pipe reproducibly fails in this execution environment. Changed standalone Go setup to materialize the same archive in its existing temporary directory before extracting; all validation remains enabled.
