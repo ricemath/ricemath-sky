@@ -7,3 +7,4 @@ All five targeted MATLAB regression checks pass, including propagation of each l
 The Ada AUnit harness passes all eight tests, including reader/math/replay. The gate has reached no_std tests with no failures; no fixture, numerical implementation, lint table, or timeout has changed.
 The gate passed fresh C verification and wasm replay, then npm pack failed because the home cache is read-only. I will rerun with npm_config_cache under target; this changes only the execution environment.
 The second full gate run uses a writable npm cache. All 62 prerequisite tests pass in that run; fixture checks and lint pass again, and the Rust suite is progressing without failures.
+The second gate has passed the validation report comparison and reached no_std tests. The remaining language checks are still pending; no new failure has appeared.
