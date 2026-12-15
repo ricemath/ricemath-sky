@@ -17,3 +17,4 @@ The second gate passed npm and stopped on staticcheck's read-only cache. The fin
 The final gate is running with writable caches. The completed Ada validation remains 86/88, with both failures caused by the unchanged Float Julian-day requirement.
 The final gate continues without a code failure so far. The recorded owner question recommends option 3, Long_Float-only event searches; no task-plan change has been made.
 The final gate reached Go lint with writable caches. Ada validation and the owner question are complete; I am waiting only to record the final gate result before stopping.
+The final gate is still running; the Ada precision blocker and owner recommendation are unchanged.
