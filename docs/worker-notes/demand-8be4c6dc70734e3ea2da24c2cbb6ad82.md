@@ -2,3 +2,4 @@ I will inspect the Ada fixture reader, replay helper, and tests against the repo
 I will reduce the existing change to the 400-line budget while retaining observable coverage.
 I will run focused Ada checks and the declared project gate before handing in the work.
 - 2026-12-15T03:22:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/src/ricemath_sky-math.adb, ada/src/ricemath_sky-math.ads, ada/src/ricemath_sky-types.ads, ada/tests/src/fixtures.adb, ada/tests/src/fixtures.ads, ada/tests/src/support_tests.adb, ada/tests/src/support_tests.ads, ada/tests/src/test_main.adb, ada/tests/src/test_suite.adb, docs/worker-notes/demand-8be4c6dc70734e3ea2da24c2cbb6ad82.md.
+Consolidated float checks through a generic test and shared fixture setup; reducing parser duplication next.

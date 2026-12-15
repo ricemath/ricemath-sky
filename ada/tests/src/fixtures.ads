@@ -1,7 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ricemath_Sky;
-
 --  Test support for the shared TSV format. Specials stay tagged so validity
 --  checks do not reject NaN inputs before a core function can inspect them.
 package Fixtures
@@ -20,9 +19,7 @@ is
    end record;
    procedure Append_Line (T : in out Table; Text : String; Line : Positive);
    function Read (Path : String) return Table;
-   function Col (T : Table; Name : String) return Natural;
    function Field (T : Table; R : Row; Name : String) return String;
-
    type Number_Kind is
      (Finite, Not_A_Number, Positive_Infinity, Negative_Infinity, Missing);
    type Number is record
@@ -32,7 +29,6 @@ is
    function Parse (Text : String; Line : Positive := 1) return Number;
    type Numbers is array (Positive range <>) of Number;
    function Args (T : Table; R : Row) return Numbers;
-
    type Outcome is record
       Value : Number;
       Fault : Ricemath_Sky.Error;

@@ -2,16 +2,13 @@ with Ada.Characters.Handling;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ricemath_Sky.Math;
-
 package body Fixtures is
    use type Ricemath_Sky.Error_Kind;
    package Math is new Ricemath_Sky.Math (Long_Float);
-
    procedure Bad (Line : Positive; Why : String) is
    begin
       raise Fixture_Error with "fixture line" & Line'Image & ": " & Why;
    end Bad;
-
    procedure Append_Line (T : in out Table; Text : String; Line : Positive) is
       Fields : Strings.Vector;
       Start : Positive := Text'First;
@@ -38,7 +35,6 @@ package body Fixtures is
          T.Rows.Append (Row'(Fields, Line));
       end if;
    end Append_Line;
-
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       T : Table;
@@ -61,45 +57,30 @@ package body Fixtures is
          end if;
          raise;
    end Read;
-
-   function Col (T : Table; Name : String) return Natural is
+   function Field (T : Table; R : Row; Name : String) return String is
    begin
       for I in T.Columns.First_Index .. T.Columns.Last_Index loop
          if T.Columns.Element (I) = Name then
-            return I;
+            return R.Fields.Element (I);
          end if;
       end loop;
-      return 0;
-   end Col;
-
-   function Field (T : Table; R : Row; Name : String) return String is
-      Index : constant Natural := Col (T, Name);
-   begin
-      if Index = 0 then
-         Bad (R.Line, "no column " & Name);
-      end if;
-      return R.Fields.Element (Index);
+      Bad (R.Line, "no column " & Name);
+      return "";
    end Field;
-
    function Parse (Text : String; Line : Positive := 1) return Number is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      if Lower = "-" then
-         return (Kind => Missing, Data => 0.0);
-      elsif Lower = "nan" then
-         return (Kind => Not_A_Number, Data => 0.0);
-      elsif Lower = "inf" or else Lower = "+inf" then
-         return (Kind => Positive_Infinity, Data => 0.0);
-      elsif Lower = "-inf" then
-         return (Kind => Negative_Infinity, Data => 0.0);
-      end if;
-      return (Kind => Finite, Data => Long_Float'Value (Text));
+      return
+        (if Lower = "-" then (Missing, 0.0)
+         elsif Lower = "nan" then (Not_A_Number, 0.0)
+         elsif Lower = "inf" or Lower = "+inf" then (Positive_Infinity, 0.0)
+         elsif Lower = "-inf" then (Negative_Infinity, 0.0)
+         else (Finite, Long_Float'Value (Text)));
    exception
       when Constraint_Error =>
          Bad (Line, "bad number " & Text);
          return (Kind => Missing, Data => 0.0);
    end Parse;
-
    function Args (T : Table; R : Row) return Numbers is
       Result : Numbers (1 .. 7);
       Count : Natural := 0;
@@ -118,7 +99,6 @@ package body Fixtures is
       end loop;
       return Result (1 .. Count);
    end Args;
-
    function Difference
      (Y, O : Long_Float; Period : String) return Long_Float
    is
@@ -134,7 +114,6 @@ package body Fixtures is
       end if;
       return D;
    end Difference;
-
    function Error_Matches (Got : Ricemath_Sky.Error; Want : String)
       return Boolean
    is
@@ -149,7 +128,6 @@ package body Fixtures is
       end if;
       return Want = "NoValue" and then Got.Kind = Ricemath_Sky.No_Value;
    end Error_Matches;
-
    procedure Check_Row
      (T : Table; R : Row; Got : Outcome; Counts : in out Report)
    is
@@ -194,7 +172,6 @@ package body Fixtures is
          Counts.Failed := Counts.Failed + 1;
       end if;
    end Check_Row;
-
    function Replay
      (T : Table; Func : String;
       Call : not null access function (T : Table; R : Row) return Outcome)

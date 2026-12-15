@@ -1,5 +1,4 @@
 with AUnit.Test_Cases;
-
 package Support_Tests
   with SPARK_Mode => Off  --  tests compare float results
 is

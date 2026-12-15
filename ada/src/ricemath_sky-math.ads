@@ -1,5 +1,4 @@
 with Ada.Numerics.Generic_Elementary_Functions;
-
 --  Float operations used by the core. Math functions use the Ada runtime.
 generic
    type Real is digits <>;

@@ -5,14 +5,12 @@ is
    Tau_64 : constant Long_Float := 2.0 * Pi_64;
    Radians_64 : constant Long_Float := Pi_64 / 180.0;
    Tau : constant Real := Real (Tau_64);
-
    function Fma_32 (X, Y, Z : Float) return Float
      with Import, Convention => Intrinsic, External_Name => "__builtin_fmaf";
    function Fma_64 (X, Y, Z : Long_Float) return Long_Float
      with Import, Convention => Intrinsic, External_Name => "__builtin_fma";
    function Fma_Extended (X, Y, Z : Long_Long_Float) return Long_Long_Float
      with Import, Convention => Intrinsic, External_Name => "__builtin_fmal";
-
    function Fma (X, Y, Z : Real) return Real is
    begin
       if Real'Digits <= Float'Digits then
@@ -24,7 +22,6 @@ is
            (Long_Long_Float (X), Long_Long_Float (Y), Long_Long_Float (Z)));
       end if;
    end Fma;
-
    function Atan2 (Y, X : Real) return Real is
    begin
       if X = 0.0 and then Y = 0.0 then
@@ -35,7 +32,6 @@ is
       end if;
       return Elementary.Arctan (Y, X);
    end Atan2;
-
    function Modulo (X, Y : Real) return Real is
       R : Real := Real'Remainder (X, Y);
    begin
@@ -44,7 +40,6 @@ is
       end if;
       return R;
    end Modulo;
-
    function Hypot (X, Y : Real) return Real is
       A : constant Real := Real'Max (abs X, abs Y);
       B : constant Real := Real'Min (abs X, abs Y);
@@ -54,10 +49,8 @@ is
       end if;
       return A * Sqrt (1.0 + (B / A) * (B / A));
    end Hypot;
-
    function Deg_To_Rad (X : Real) return Real is
      (Modulo (X, Real (360.0)) * Real (Radians_64));
-
    function Wrap_Tau (X : Real) return Real is
       R : Real := Modulo (X, Tau);
    begin
