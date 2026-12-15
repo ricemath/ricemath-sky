@@ -23,3 +23,4 @@ Go cross builds passed, but standalone Go setup failed because git archive did n
 The archive command produces a valid tar when redirected to a file, but its binary pipe reproducibly fails in this execution environment. Changed standalone Go setup to materialize the same archive in its existing temporary directory before extracting; all validation remains enabled.
 Added a focused archive regression that extracts using the gate setup and compares the Go module and fixture-reader source. A full gate run is in progress with warm writable caches and the archive setup fix.
 The standalone Go archive regression passed in 306 ms and preserved both checked files exactly. The full gate has passed workspace tests and validation report comparison again and is in no_std checks.
+The latest gate passed fresh C verification in 3357.0 ms and has reached Go lint. Its five-second C verification limit is unchanged; the archive regression passes separately.
