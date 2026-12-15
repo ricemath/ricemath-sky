@@ -9,3 +9,5 @@ Scheduling regression check: the previous code fails at peak concurrency five; u
 The full gate has passed prerequisite checks, fixture integrity, linting, and initial Rust tests. No Ada implementation changes were needed.
 Full gate continues through Rust and C API tests; all results received so far pass. The only source change remains the two-job C compiler batching.
 Full workspace tests and validation-report comparison passed; the gate is running the no_std tests next.
+no_std host tests passed; documentation and target builds are progressing in the full gate.
+Full gate passed the formerly failing C check in 2530.9 ms, then npm pack failed because its default cache is read-only. Rerunning with npm_config_cache under target/; no cache configuration is saved.
