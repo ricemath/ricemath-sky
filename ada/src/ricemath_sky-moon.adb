@@ -8,6 +8,11 @@ is
    package Tm is new Ricemath_Sky.Time (Real, Sky);
    package P is new Ricemath_Sky.Parallax (Real, Sky);
    function C (X : Long_Float) return Real is (Real (X));
+   function Check_Ut1 (Jd : Real) return Error is
+     (if Jd = Jd and then abs Jd <= Real'Last
+         and then abs (Jd - Sky.J2000) <= Sky.Jd_Span
+      then (Kind => Ok) else Invalid
+        ("jd_ut1", "must be finite and within 365250 days of J2000.0"));
    function Sin (X : Real) return Real renames M.Elementary.Sin;
    function Cos (X : Real) return Real renames M.Elementary.Cos;
    function Sin_Deg (X : Real) return Real is (Sin (M.Deg_To_Rad (X)));
@@ -228,11 +233,14 @@ is
      (Jd_Ut1, Delta_T, Latitude, Longitude, Height_M : Real)
       return F.Equatorial_Results.Result
    is
+      Jd_Error : constant Error := Check_Ut1 (Jd_Ut1);
       Tt : constant Tm.Real_Results.Result := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T);
       Observer : constant P.Observer_Results.Result :=
         P.Geocentric_Observer (Latitude, Height_M);
    begin
-      if not Tt.Ok then
+      if Jd_Error.Kind /= Ok then
+         return (Ok => False, Fault => Jd_Error);
+      elsif not Tt.Ok then
          return (Ok => False, Fault => Tt.Fault);
       elsif not Observer.Ok
         and then Image (Observer.Fault.Name) = "latitude"

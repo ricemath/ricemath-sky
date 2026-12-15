@@ -6,6 +6,11 @@ is
    package M is new Ricemath_Sky.Math (Real);
    package Tm is new Ricemath_Sky.Time (Real, Sky);
    function C (X : Long_Float) return Real is (Real (X));
+   function Check_Ut1 (Jd : Real) return Error is
+     (if Jd = Jd and then abs Jd <= Real'Last
+         and then abs (Jd - Sky.J2000) <= Sky.Jd_Span
+      then (Kind => Ok) else Invalid
+        ("jd_ut1", "must be finite and within 365250 days of J2000.0"));
    function Sin (X : Real) return Real renames M.Elementary.Sin;
    function Cos (X : Real) return Real renames M.Elementary.Cos;
    function Mean_Longitude (T : Real) return Real is
@@ -73,9 +78,12 @@ is
    function Sun_Hour_Angle (Jd_Ut1, Delta_T, Longitude : Real)
       return F.Real_Results.Result
    is
+      Jd_Error : constant Error := Check_Ut1 (Jd_Ut1);
       Tt : constant Tm.Real_Results.Result := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T);
    begin
-      if not Tt.Ok then
+      if Jd_Error.Kind /= Ok then
+         return (Ok => False, Fault => Jd_Error);
+      elsif not Tt.Ok then
          return (Ok => False, Fault => Tt.Fault);
       elsif Longitude /= Longitude or else abs Longitude > Real'Last then
          return (Ok => False, Fault => Invalid ("longitude", "must be finite"));
@@ -95,11 +103,14 @@ is
    function Sun_Horizontal (Jd_Ut1, Delta_T, Latitude, Longitude : Real)
       return F.Horizontal_Results.Result
    is
+      Jd_Error : constant Error := Check_Ut1 (Jd_Ut1);
       Tt : constant Tm.Real_Results.Result := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T);
       Lat : constant F.Horizontal_Results.Result :=
         F.Equatorial_To_Horizontal (0.0, 0.0, Latitude);
    begin
-      if not Tt.Ok then
+      if Jd_Error.Kind /= Ok then
+         return (Ok => False, Fault => Jd_Error);
+      elsif not Tt.Ok then
          return (Ok => False, Fault => Tt.Fault);
       elsif not Lat.Ok then
          return (Ok => False, Fault => Lat.Fault);
