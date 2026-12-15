@@ -137,7 +137,7 @@ D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
 D body_tests.ads	20261215052716 4fcd5de0 body_tests%s
-D body_tests.adb	20261215053327 424786eb body_tests%b
+D body_tests.adb	20261215053344 424786eb body_tests%b
 D constants_tests.ads	20261215052550 f1fa4755 constants_tests%s
 D constants_tests.adb	20261215052550 a4af1ee0 constants_tests%b
 D error_tests.ads	20261215052550 34beac0a error_tests%s
@@ -164,7 +164,7 @@ D ricemath_sky-parallax.adb  20261215052550 b700fed0 ricemath_sky.parallax%b
 D ricemath_sky-refraction.ads  20261215052550 28402878 ricemath_sky.refraction%s
 D ricemath_sky-refraction.adb  20261215052550 a45fd1d2 ricemath_sky.refraction%b
 D ricemath_sky-riseset.ads  20261215052550 7d5510cb ricemath_sky.riseset%s
-D ricemath_sky-riseset.adb  20261215052550 8d94feba ricemath_sky.riseset%b
+D ricemath_sky-riseset.adb  20261215053550 ee4ba2e8 ricemath_sky.riseset%b
 D ricemath_sky-sun.ads	20261215052817 46ffad7b ricemath_sky.sun%s
 D ricemath_sky-sun.adb	20261215053327 8132a86d ricemath_sky.sun%b
 D ricemath_sky-time.ads	20261215052550 a6a1d1ff ricemath_sky.time%s
