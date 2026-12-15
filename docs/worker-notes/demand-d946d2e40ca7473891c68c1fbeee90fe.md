@@ -22,3 +22,4 @@ The final gate is still running; the Ada precision blocker and owner recommendat
 The final gate is still running; the Ada precision blocker and owner recommendation are unchanged.
 The final gate is still running; the Ada precision blocker and owner recommendation are unchanged.
 The final gate is still running; the Ada precision blocker and owner recommendation are unchanged.
+The gate is checking the remaining language ports. Ada build/tests and the owner precision question are complete.
