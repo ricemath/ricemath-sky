@@ -2,18 +2,26 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Fresh route-O replay and boundary inventory through the ctypes binding (SVERIF F2)."""
 
+import ast
+import ctypes
+import dataclasses
 import functools
 import inspect
 import math
+import re
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pyrmathsky as sky
+import pytest
+from pyrmathsky import _errors, _native
 
-_POINTS = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+_ROOT = Path(__file__).resolve().parents[2]
+_POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
+_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 50, 27, 3
 
 
 def _expect(condition: object, message: str) -> None:
@@ -56,6 +64,28 @@ def _field(name: str, variant: str, args: list[float]) -> float:
     return math.nan if value is None else float(value)
 
 
+def _rust_functions() -> dict[str, tuple[list[str], str]]:
+    """Map each public Rust function to its argument names and Result value type."""
+    pattern = re.compile(
+        r"^pub (?:const )?fn (\w+)(?:<[^(]*>)?\((.*?)\)\s*->\s*Result<(.*?), Error>",
+        re.MULTILINE | re.DOTALL,
+    )
+    found = {}
+    for path in sorted((_ROOT / "src").glob("*.rs")):
+        for name, params, result in pattern.findall(path.read_text()):
+            found[name] = (re.findall(r"(?:^|,)\s*(\w+)\s*:", params), result)
+    return found
+
+
+def _rust_fields(struct: str) -> list[str]:
+    """Return the field names of one public Rust struct, in declaration order."""
+    for path in sorted((_ROOT / "src").glob("*.rs")):
+        body = re.search(rf"^pub struct {struct} \{{(.*?)^\}}", path.read_text(), re.M | re.S)
+        if body:
+            return re.findall(r"^\s*pub (\w+):", body[1], re.MULTILINE)
+    raise AssertionError(struct)
+
+
 def test_fresh_oracle_fields_through_ctypes() -> None:
     """Given fresh O tuples, when replayed by ctypes, then each field is within its bound."""
     started = time.perf_counter()
@@ -68,6 +98,66 @@ def test_fresh_oracle_fields_through_ctypes() -> None:
     # Absent surfaces are a limitation of this recheck, never a defect (D5.17).
     _expect(len({c[0] for c in rows}) >= _MIN_COVERED and len(rows) > _MIN_ROWS, "coverage")
     _expect(time.perf_counter() - started < _TIME_LIMIT, "replay took 5 s or more")
+
+
+def test_every_declared_operation_matches_names_order_and_shapes() -> None:
+    """Given each ctypes operation, then argument names, order and result fields match.
+
+    Units are part of the names (_km, _m, _hpa, _c, jd_tt, jd_ut1): equal names, equal units.
+    """
+    started = time.perf_counter()
+    rust = _rust_functions()
+    _expect(len(rust) == _FUNCTION_COUNT, f"{len(rust)} Rust functions")
+    tree = ast.parse((_ROOT / "python/pyrmathsky/__init__.pyi").read_text())
+    stubs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    _expect(set(stubs) <= set(rust) and len(stubs) == _PYTHON_COUNT, "declared operations")
+    lines = [line.split() for line in _native.FUNCTIONS.split(";")]
+    table = {c[0]: c[1 : c.index(">")] for c in lines if ">" in c}
+    _expect(set(table) == set(stubs), "ctypes table operations")
+    for name, stub in stubs.items():
+        params, result = rust[name]
+        declared = [a.arg for a in stub.args.args]
+        _expect(declared == params, f"{name} stub arguments {declared}")
+        _expect(list(inspect.signature(getattr(sky, name)).parameters) == params, name)
+        abi = [p.split(":")[0] for p in table[name] if p != "ctx:p"]
+        _expect(abi == params, f"{name} ctypes arguments {abi}")
+        returns = ast.unparse(stub.returns) if stub.returns else ""
+        _expect(returns == ("float" if result == "f64" else result), f"{name} returns {returns}")
+        if result != "f64":
+            fields = [f.name for f in dataclasses.fields(getattr(sky, result))]
+            _expect(fields == _rust_fields(result), f"{name} fields {fields}")
+    _expect(time.perf_counter() - started < _TIME_LIMIT, "inventory took 5 s or more")
+
+
+def test_crosswalk_lists_every_function_and_ctypes_status() -> None:
+    """Given the D5.7 crosswalk, then each function has the true ctypes status."""
+    report = (_ROOT / "docs/sverif/report.md").read_text()
+    lines = report.split("## D5.7 crosswalk", 1)[1].splitlines()
+    header = next(line for line in lines if line.startswith("| function"))
+    columns = [c.strip() for c in header.strip("|").split("|")]
+    rows = [[c.strip() for c in line.strip("|").split("|")] for line in lines if line[:3] == "| `"]
+    _expect([r[0].strip("`") for r in rows] == sorted(_rust_functions()), "crosswalk functions")
+    for row in rows:
+        _expect(len(row) == len(columns), row[0])
+        _expect(set(row[1:]) <= {"exposed", "missing", "deferred"}, row[0])
+        status = "exposed" if hasattr(sky, row[0].strip("`")) else "missing"
+        _expect(row[columns.index("ctypes")] == status, f"{row[0]} ctypes {status}")
+
+
+def test_missing_library_path_raises_library_not_found(tmp_path: Path) -> None:
+    """Given a library path that does not exist, then loading raises LibraryNotFoundError."""
+    absent = tmp_path / "no-such-library.so"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("RICEMATH_SKY_LIB", str(absent))
+        error = _raises(sky.LibraryNotFoundError, _native.load)
+    _expect(str(absent) in str(error) and isinstance(error.__cause__, OSError), str(error))
+
+
+def test_no_convergence_status_maps_to_its_class() -> None:
+    """Given C status 3, then the ctypes check raises NoConvergenceError."""
+    detail: ctypes.Structure = _native.TYPES["error_detail"]()
+    error = _raises(sky.NoConvergenceError, lambda: _errors.check(_NO_CONVERGENCE, detail))
+    _expect(getattr(error, "kind_name", "") == "no_convergence", repr(error))
 
 
 def test_signatures_errors_and_constants() -> None:
