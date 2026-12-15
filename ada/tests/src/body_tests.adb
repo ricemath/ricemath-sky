@@ -234,5 +234,35 @@ package body Body_Tests is
            H.Value.Azimuth >= 0.0 and then H.Value.Azimuth < 2.0 * Pi
            and then abs H.Value.Altitude <= Pi / 2.0, "local bounds");
          Hour := S.Sun_Hour_Angle (Jd, 0.0, 0.0).Value;
-         Sh := 
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1532 bytes)
+         Sh := S.Sun_Horizontal (Jd, 0.0, 0.5, -Hour);
+         Periodic := S.Sun_Horizontal (Jd, 0.0, 0.5, 2.0 * Pi - Hour);
+         if Real'Digits > 10 then
+            Assert (abs Math.Elementary.Sin (Sh.Value.Azimuth) < 1.0E-12
+              and abs (Sh.Value.Azimuth - Periodic.Value.Azimuth) < 1.0E-12
+              and abs (Sh.Value.Altitude - Periodic.Value.Altitude)
+                < 1.0E-12, "solar meridian and periodicity");
+         end if;
+      end loop;
+      for D in 0 .. 364 loop
+         Eq_Time := S.Equation_Of_Time (2_461_041.5 + Real (D)).Value;
+         Assert (abs Eq_Time < 0.0745, "annual equation of time bounds");
+         Total := Total + Eq_Time;
+      end loop;
+      Assert (abs (Total / 365.0) < 0.0002, "annual equation of time mean");
+   end Local_Properties;
+   overriding procedure Register_Tests (T : in out Test) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Local_Properties'Unrestricted_Access,
+                        "local geometry and annual equation of time");
+      Register_Routine (T, Properties'Unrestricted_Access, "body properties");
+      Register_Routine (T, Events'Unrestricted_Access,
+                        "lunar event properties");
+      Register_Routine (T, Replay'Unrestricted_Access, "body fixture replay");
+   end Register_Tests;
+   overriding function Name (T : Test) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Bodies, digits" & Integer'Image (Real'Digits));
+   end Name;
+end Body_Tests;
