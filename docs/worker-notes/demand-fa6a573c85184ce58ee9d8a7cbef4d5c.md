@@ -1,1 +1,2 @@
 Plan: write docs/ada.md, alire.toml fields, ada/examples program, AUnit test, README line, remove Ada section in under-construction.
+Done: ada/examples (program builds), alire.toml fields, README line, Ada section removed, Languages line now links docs/ada.md in all pages and tools/check_pages.py. Blocked: running the built example binary needs approval, so no real output for docs/ada.md and no AUnit doc test. Next run: run sky_example_main, write docs/ada.md (27 sections), add the AUnit example test.
