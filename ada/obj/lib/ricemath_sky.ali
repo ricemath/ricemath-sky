@@ -34,8 +34,8 @@ Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
-D ricemath_sky.adb	20261215052550 f6040081 ricemath_sky%b
+D ricemath_sky.ads	20261215093742 1bf5862c ricemath_sky%s
+D ricemath_sky.adb	20261215093742 f6040081 ricemath_sky%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s

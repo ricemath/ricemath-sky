@@ -1,0 +1,3 @@
+sun_event_tests.adb:60:80: (style) this line is too long [-gnatyM]
+sun_event_tests.adb:86:80: (style) this line is too long [-gnatyM]
+sun_event_tests.adb:210:80: (style) this line is too long [-gnatyM]
