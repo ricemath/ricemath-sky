@@ -33,3 +33,4 @@ Latest C verification passed in 3213.1 ms, with all original checks and five-sec
 Go analysis passed again with zero issues; race tests are running in the latest gate attempt.
 Go race tests and cross-builds passed; the standalone Go archive check is now running with valid archive extraction.
 Standalone Go check passed; Python package tests passed (98 passed, 3 skipped). The gate is building/testing the wheel.
+Python wheel checks passed; the gate is checking the separate PyO3 crate and its import tests.
