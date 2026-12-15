@@ -25,3 +25,4 @@ Go race tests remain in progress with no failures reported; continuing to wait f
 Still waiting on the existing Go race-test stage; no new errors or changes.
 Go race tests and benchmarks passed; the full gate is cross-building Go for its platform matrix.
 Go cross-build matrix remains in progress with no errors; continuing the required gate.
+Go race tests and cross-builds passed. The Git shim did not provide a valid archive stream; verified the system Git read-only archive directly and will use it only for that gate operation.
