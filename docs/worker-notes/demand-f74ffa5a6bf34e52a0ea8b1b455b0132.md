@@ -11,3 +11,4 @@ The second gate has passed the validation report comparison and reached no_std t
 Fresh C verification passed in 1978.7 ms and wasm checks passed. Go staticcheck then failed on its read-only home cache; the next gate run directs XDG, Go, and npm caches under target to fit the sandbox.
 The third gate run has passed prerequisites, fixture checks, and lint with caches in writable paths. It is running Rust tests; no source change beyond the confirmed MATLAB dispatch fix is justified by current results.
 The third gate continues through workspace tests without a new failure. I am leaving all checks enabled and waiting for the complete result.
+The third gate passed workspace tests, validation report comparison, no_std checks, documentation, and fresh C verification (3181.2 ms). WebAssembly checks are now running before Go lint with the writable caches.
