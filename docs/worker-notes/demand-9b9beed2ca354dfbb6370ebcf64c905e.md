@@ -19,3 +19,4 @@ The gate rerun with all affected caches redirected to temporary directories is p
 The third gate run has passed the default suites and is progressing through no_std tests with no failures. I am continuing to the cache-sensitive Go lint stage and the final gate result.
 The redirected caches fixed Go linting: staticcheck/golangci-lint completed with zero issues. The gate has moved on to Go race tests and benchmarks; all earlier stages remain green.
 Go race tests passed for the main sky and cgo packages; the gate is continuing through the remaining language checks. No further cache or code failures have appeared.
+Go linting, race tests, benchmarks and cross builds passed. The gate stopped at its existing git-archive extraction for the standalone Go module; I am checking the archive output to identify whether this is another runner limitation.
