@@ -64,18 +64,18 @@ D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
 D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_sky.ads	20261215072418 1bf5862c ricemath_sky%s
-D ricemath_sky-frames.ads  20261215072418 b0887d98 ricemath_sky.frames%s
-D ricemath_sky-frames.adb  20261215072418 0bddd59e ricemath_sky.frames%b
-D ricemath_sky-math.ads	20261215072418 1dd9afb0 ricemath_sky.math%s
-D ricemath_sky-math.adb	20261215072418 918cb71b ricemath_sky.math%b
-D ricemath_sky-moon.ads	20261215072418 4d997d5d ricemath_sky.moon%s
-D ricemath_sky-moon.adb	20261215072418 24de6fe1 ricemath_sky.moon%b
-D ricemath_sky-parallax.ads  20261215072418 2ae3019f ricemath_sky.parallax%s
-D ricemath_sky-parallax.adb  20261215072418 b700fed0 ricemath_sky.parallax%b
-D ricemath_sky-time.ads	20261215072418 3ecde5bd ricemath_sky.time%s
-D ricemath_sky-time.adb	20261215072418 89a0f231 ricemath_sky.time%b
-D ricemath_sky-types.ads  20261215072418 7b0fd936 ricemath_sky.types%s
+D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
+D ricemath_sky-frames.ads  20261215060435 b0887d98 ricemath_sky.frames%s
+D ricemath_sky-frames.adb  20261215060805 0bddd59e ricemath_sky.frames%b
+D ricemath_sky-math.ads	20261215052550 1dd9afb0 ricemath_sky.math%s
+D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
+D ricemath_sky-moon.ads	20261215060433 4d997d5d ricemath_sky.moon%s
+D ricemath_sky-moon.adb	20261215060436 24de6fe1 ricemath_sky.moon%b
+D ricemath_sky-parallax.ads  20261215052550 2ae3019f ricemath_sky.parallax%s
+D ricemath_sky-parallax.adb  20261215052550 b700fed0 ricemath_sky.parallax%b
+D ricemath_sky-time.ads	20261215060435 3ecde5bd ricemath_sky.time%s
+D ricemath_sky-time.adb	20261215052550 89a0f231 ricemath_sky.time%b
+D ricemath_sky-types.ads  20261215052550 7b0fd936 ricemath_sky.types%s
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
@@ -263,12 +263,5 @@ X 23 ricemath_sky-types.ads
 58R9 Nutation 18|132r27[17|5]
 59*7 Longitude{17|4F9} 18|142r62[17|5]
 60*7 Obliquity{17|4F9} 18|144r63[17|5]
-68R9 Moon_Position 17|8r51[5] 18|133r18[17|5]
-69*7 Longitude{17|4F9} 18|137m12[17|5] 142r48[17|5]
-70*7 Latitude{17|4F9} 18|138m12[17|5] 144r37[17|5]
-71*7 Distance{17|4F9} 18|139m12[17|5] 141r48[17|5] 180r67[17|5]
-72*7 Parallax{17|4F9} 18|140m12[17|5]
-73*7 Apparent_Longitude{17|4F9} 18|142m12[17|5] 144r15[17|5]
-74*7 Right_Ascension{17|4F9} 18|148m12[17|5] 180r21[17|5]
-75*7 Declination{17|4F9} 18|149m12[17|5] 180r46[17|5]
-
+68R9 Moon_Position 17|8r51[5] 18|
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 392 bytes)

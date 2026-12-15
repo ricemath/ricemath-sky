@@ -7,3 +7,4 @@ Added converted-TT boundary regression checks before changing implementation. Ex
 Baseline: all f64 body rows pass; Float fails 5100 rows and strict event ordering. Earlier Float time replay fails at delta_t line 404; fixed-body replay has no representable success row. Keep oracle files unchanged.
 Separated f32 body replay (exact inputs, 2% scaled relative bound) from strict f64. Added representable f32 lunar event properties, corrected predecessor replay assertions, and rebuilt the AUnit suite.
 The first edited build found Exact was private to the earlier test body. Added a local exact-input helper and moved build output to /tmp. The full project gate is running.
+Restored tracked build artifacts to their starting revision. New builds use /tmp only. The gate has passed its initial lints and is running the Rust tests; Ada rebuild is in progress.
