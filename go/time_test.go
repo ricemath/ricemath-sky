@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 func checkPort(t *testing.T, ok bool, context ...any) {
@@ -16,7 +16,7 @@ func checkPort(t *testing.T, ok bool, context ...any) {
 
 // Given generated time rows, when replayed, then values and named errors match O and X.
 func TestCalendarDateReplayTime(t *testing.T) {
-	table := must(fixture.Read("../tests/fixtures/values.tsv"))
+	table := must(fixture.Read("testdata/fixtures/values.tsv"))
 	calls := map[string]replayCall{
 		"julian_day": func(_ string, a []float64) (*float64, error) {
 			v, e := JulianDay(intArg(a[0]), uintArg(a[1]), a[2])
@@ -38,7 +38,7 @@ func TestCalendarDateReplayTime(t *testing.T) {
 	}
 }
 
-func calendarCall(c []string) (float64, uint32, error) {
+func calendarCall(c []string) (value float64, extra uint32, err error) {
 	switch c[0] {
 	case "day_of_week":
 		v, e := DayOfWeek(num(c[1]))
@@ -57,7 +57,7 @@ func calendarCall(c []string) (float64, uint32, error) {
 
 // Given calendar references, when all rows run, then both reference routes and errors match.
 func TestDayOfWeekDayOfYearGregorianEasterJdFromUnixReplay(t *testing.T) {
-	table := must(fixture.Read("../tests/data/calendar.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/calendar.tsv")))
 	// This table has a commented header; the reader places its first data row in Columns.
 	rows := append([][]string{table.Columns}, table.Rows...)
 	errorRows := 0

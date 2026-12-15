@@ -316,27 +316,27 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', ()
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given the release workflow, when read, then a v tag publishes through trusted publishing only', () => {
+test('Given the release workflow, when read, then a v tag publishes with the organization token only', () => {
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n(?! )/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
   const publish = workflow.indexOf('\n  publish-crate:\n');
   const check = workflow.indexOf('\n  check:\n');
   assert.ok(check > 0 && publish > check, 'jobs check and publish-crate');
   const checkJob = workflow.slice(check, publish);
   const publishJob = workflow.slice(publish);
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
-  assert.match(publishJob, /id-token: write/);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(checkJob, /secrets\./);
   assert.match(publishJob, /^    needs: check$/m);
   assert.match(publishJob, /^    environment: crates-io$/m);
-  assert.match(publishJob, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publishJob, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(publishJob, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   assert.match(publishJob, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-sky/);
-  assert.equal((publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.equal((publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
   for (const command of ['bash .github/workflows/gate-setup.sh', 'nice -n 10 tools/gate.sh',
     'test "${GITHUB_REF_NAME}" = "v${v}"', 'cargo publish --dry-run --locked']) {
     assert.ok(checkJob.includes(command), `check runs ${command}`);
@@ -372,6 +372,49 @@ test('Given the CI workflow, when read, then push and PR run setup, prerequisite
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
   const result = runPin(root);
   assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+// Tools that the setup installs, mapped to a text that the setup must hold. The rest are in the runner image.
+const installed = {
+  'clang-tidy': 'clang-tidy',
+  cppcheck: 'cppcheck',
+  gofumpt: 'mvdan.cc/gofumpt@v',
+  goimports: 'golang.org/x/tools/cmd/goimports@v',
+  'golangci-lint': 'golangci-lint@v',
+  perlcritic: 'libperl-critic-perl',
+  perltidy: 'perltidy',
+  ruff: 'ruff==',
+  staticcheck: 'staticcheck@v',
+  tsc: 'typescript@',
+};
+const inImage = 'c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' ');
+
+function missingTools(text) {
+  return tools.filter((tool) => !inImage.includes(tool) && !text.includes(installed[tool] ?? `no entry for ${tool}`));
+}
+
+test('Given every tool of the gate block, when the setup is read, then each is installed or in the runner image', () => {
+  assert.deepEqual(missingTools(setup), []);
+});
+
+test('Given a tool name that is removed from the setup, when the check runs, then it fails and names the tool', () => {
+  const without = setup.replace(/^.*ruff==.*$/m, '');
+  assert.deepEqual(missingTools(without), ['ruff']);
+});
+
+test('Given every Cargo.lock of the repository, when the setup is read, then it fetches each one', () => {
+  const list = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' });
+  assert.equal(list.status, 0, list.stderr);
+  const locks = list.stdout.split('\n').filter(Boolean);
+  assert.ok(locks.includes('python/pyo3/Cargo.lock'));
+  for (const lock of locks) {
+    const dir = lock.slice(0, -'Cargo.lock'.length);
+    const ok = dir === ''
+      ? /^cargo fetch --locked$/m.test(setup)
+      : setup.includes(`cargo fetch --locked --manifest-path ${dir}Cargo.toml`);
+    assert.ok(ok, `setup does not fetch ${lock}`);
+  }
 });
 
 test('Given an unpinned uses line, when the pin step runs, then it fails', () => {

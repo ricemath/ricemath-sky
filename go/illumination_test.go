@@ -5,12 +5,12 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	"ricemath.com/sky/internal/fixture"
 )
 
 func replayGeometry(t *testing.T, name string, f any, rows, errorRows int) {
 	t.Helper()
-	r, failures := replay(must(fixture.Read("../tests/fixtures/values.tsv")), name, replayFunction(f))
+	r, failures := replay(must(fixture.Read("testdata/fixtures/values.tsv")), name, replayFunction(f))
 	finish(t, failures)
 	t.Logf("%s: %+v", name, r)
 	if r.rows != rows || r.errorRows != errorRows || r.absentRows != 0 {

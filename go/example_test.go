@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	sky "github.com/ricemath/ricemath-sky-rust/go"
+	sky "ricemath.com/sky"
 )
 
 func ExampleMeanObliquity() {

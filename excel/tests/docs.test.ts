@@ -53,18 +53,60 @@ await test("the document names every function id", async (): Promise<void> => {
   }
 });
 
+await test("every example block equals the replayed cell value", async (): Promise<void> => {
+  const { load } = await import("../../wasm/js/sky.js");
+  const { setEngine } = await import("../src/engine.ts");
+  const sky = (await import("../src/functions.ts")) as unknown as Record<
+    string,
+    (...args: number[]) => number | number[][]
+  >;
+  setEngine(await load(await readFile(wasmPath)));
+  const digits = (value: number): string => String(Number(value.toPrecision(12)));
+  const found = [
+    ...doc.matchAll(
+      /^(?:- )?\*\*(?:Error e|E)xample:\*\* `=SKY\.([A-Z_0-9]+)\(([^)]*)\)`\n\n```text\n(.*)\n```$/gm,
+    ),
+  ];
+  const { functions } = JSON.parse(await readFile(at("../generated/functions.json"), "utf8")) as {
+    functions: { id: string }[];
+  };
+  assert.ok(found.length >= functions.length, "an id has no example");
+  const withExample = new Set(found.map((match) => match[1]));
+  for (const { id } of functions) {
+    assert.ok(withExample.has(id), `SKY.${id} has no example`);
+    assert.ok(doc.includes(`\n### \`${id}\`\n`), `SKY.${id} has no section`);
+  }
+  for (const [, id = "", list = "", expected = ""] of found) {
+    const run = sky[id.toLowerCase()];
+    assert.ok(run, `no function ${id}`);
+    let text: string;
+    try {
+      const value = run(...list.split(",").map(Number));
+      text = typeof value === "number" ? digits(value) : (value[0] ?? []).map(digits).join(" | ");
+    } catch (error: unknown) {
+      text = error instanceof Error ? error.message : String(error);
+    }
+    assert.equal(text, expected, `example of SKY.${id}`);
+  }
+});
+
 await test("the document has its sections, owner steps and no open items", (): void => {
   const titles = [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ];
   for (const title of titles) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
+  }
+  for (const title of ["How it works", "Build and sideload", "Lint and tests", "Example"]) {
+    assert.ok(doc.includes(`\n### ${title}\n`), `section ${title} is missing`);
   }
   assert.ok(/owner step/i.test(doc), "sideload steps are not marked as owner steps");
   assert.ok(!doc.includes("TO" + "DO"), "the document has an open item");

@@ -12,7 +12,7 @@ func checkPositiveDistance(name string, v float64) error {
 
 // PhaseAngle returns atan2(R sin(psi), Delta - R cos(psi)) in radians in [0, pi].
 // InvalidInputError checks elongation (finite radians in [0, pi]), then sun_distance_km and moon_distance_km (finite, positive kilometers).
-func PhaseAngle(elongation float64, sunDistanceKm float64, moonDistanceKm float64) (float64, error) {
+func PhaseAngle(elongation, sunDistanceKm, moonDistanceKm float64) (float64, error) {
 	if err := firstError(checkZeroPi("elongation", elongation), checkPositiveDistance("sun_distance_km", sunDistanceKm), checkPositiveDistance("moon_distance_km", moonDistanceKm)); err != nil {
 		return 0, err
 	}
@@ -34,7 +34,7 @@ func IlluminatedFraction(phaseAngle float64) (float64, error) {
 // wrapped to [0, 2 pi) radians, measured north through east.
 // InvalidInputError checks sun_right_ascension, sun_declination, moon_right_ascension, then moon_declination.
 // Right ascensions must be finite radians; declinations must be finite radians in [-pi/2, pi/2].
-func BrightLimbAngle(sunRightAscension float64, sunDeclination float64, moonRightAscension float64, moonDeclination float64) (float64, error) {
+func BrightLimbAngle(sunRightAscension, sunDeclination, moonRightAscension, moonDeclination float64) (float64, error) {
 	if err := firstError(checkFinite("sun_right_ascension", sunRightAscension), checkLatitude("sun_declination", sunDeclination), checkFinite("moon_right_ascension", moonRightAscension), checkLatitude("moon_declination", moonDeclination)); err != nil {
 		return 0, err
 	}

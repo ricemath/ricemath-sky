@@ -24,6 +24,7 @@ Prints `check_lints: <path>: <fault>` for each fault and exits 1; else
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -259,22 +260,28 @@ def run_ruff(root: pathlib.Path, paths: list[str]) -> subprocess.CompletedProces
     if ruff is None or not paths:
         return None
     # Validation must also work when the inherited cache path is not writable.
-    return subprocess.run(
-        [
-            ruff,
-            "check",
-            "--no-cache",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *paths,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    argv = [
+        ruff,
+        "check",
+        "--no-cache",
+        "--config",
+        "tools/lint/ruff.toml",
+        "--output-format",
+        "json",
+        *paths,
+    ]
+    with tempfile.TemporaryFile() as out:
+        actions = [(os.POSIX_SPAWN_DUP2, out.fileno(), 1)]
+        old = pathlib.Path.cwd()
+        os.chdir(root)
+        try:
+            pid = os.posix_spawn(ruff, argv, os.environ, file_actions=actions)
+        finally:
+            os.chdir(old)
+        _, status = os.waitpid(pid, 0)
+        out.seek(0)
+        text = out.read().decode("utf-8")
+    return subprocess.CompletedProcess(argv, os.waitstatus_to_exitcode(status), text, "")
 
 
 def check_r5(root: pathlib.Path, faults: list[str]) -> None:

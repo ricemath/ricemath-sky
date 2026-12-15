@@ -1,14 +1,9 @@
-// Package sky ports the Rust crate ricemath-sky in this repository for practical astronomy.
-// Angles are radians; right ascension, azimuth and sidereal time are in [0, 2 pi).
-// Times are Julian days, with TT or UT1 named in the argument; delta T is seconds.
-// Distances are kilometers (Moon and observer) or astronomical units (Sun).
-// Longitudes are positive eastward.
 package sky
 
 import "math"
 
 // Version is the version of the Rust crate ported by this package.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 const (
 	// J2000 is the Julian day of 2000 January 1, 12 h TT.

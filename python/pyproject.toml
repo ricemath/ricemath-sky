@@ -4,20 +4,38 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathsky"
-version = "0.1.1"
-description = "Calculate Sun and Moon positions, rise and set times, twilight and Moon phases in Python."
+version = "0.1.2"
+description = "Find where the Sun and Moon are, when they rise and set, and the Moon phase."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 dependencies = []
+keywords = [
+    "astronomy",
+    "sun",
+    "moon",
+    "sunrise",
+    "sunset",
+    "twilight",
+    "moon phase",
+    "julian day",
+    "sidereal time",
+    "ephemeris",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Astronomy",
     "Typing :: Typed",

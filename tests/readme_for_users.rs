@@ -2,28 +2,48 @@
 
 const README: &str = include_str!("../README.md");
 
-/// Given README.md, when read, then it starts with the name, a description and the install steps.
+/// Given README.md, when its start is read, then the Languages line and the description come before Install.
 #[test]
-fn readme_starts_with_name_description_and_install() {
+fn readme_starts_with_name_languages_and_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-sky"));
     assert_eq!(lines.next(), Some(""));
     assert!(
         lines
             .next()
-            .is_some_and(|line| line.starts_with("`ricemath-sky` calculates "))
+            .is_some_and(|line| line.starts_with("**Languages:** "))
     );
+    let install = README.find("\n## Install\n").expect("Install");
+    let description = README
+        .find("`ricemath-sky` is a library of astronomy math.")
+        .expect("description");
+    let languages = README.find("**Languages:** ").expect("Languages");
+    assert!(languages < description && description < install);
+}
+
+/// Given README.md, when the headings are read, then they follow the order of the page plan.
+#[test]
+fn readme_sections_are_in_order() {
     let mut remaining = README;
-    for text in [
+    for heading in [
         "\n## Install\n",
-        "cargo add ricemath-sky",
-        "\n## Example\n",
-        "\n## Citations and licence\n",
+        "\n## Quick start\n",
+        "\n## Functions\n",
+        "\n## Errors\n",
+        "\n## Number types\n",
+        "\n## Accuracy\n",
+        "\n## Sources\n",
+        "\n## Release notes\n",
+        "\n## Help\n",
     ] {
-        let found = remaining.split_once(text);
-        assert!(found.is_some(), "missing or out of order: {text}");
+        let found = remaining.split_once(heading);
+        assert!(found.is_some(), "missing or out of order: {heading}");
         remaining = found.map_or("", |parts| parts.1);
     }
+    assert!(
+        remaining.contains("cargo add ricemath-sky") || README.contains("cargo add ricemath-sky")
+    );
+    assert!(README.ends_with("<!-- user-page -->\n"));
 }
 
 /// Given README.md, when searched, then it has no text about the work on the repository.
@@ -44,40 +64,49 @@ fn readme_has_no_work_text() {
     }
 }
 
-/// Given README.md, when read, then each language has a header, a status and its document link.
+/// Given README.md, when searched, then it has release notes with dates, the footer and no progress table.
 #[test]
-fn readme_lists_other_languages_after_the_example() {
-    let Some((before, languages)) = README.split_once("\n## Other languages\n") else {
-        assert!(!README.contains("## Other languages"));
-        return;
-    };
-    assert!(before.contains("\n## Example\n"));
-    let mut remaining = languages.split("\n## ").next().unwrap_or_default();
-    for (title, document) in [
-        ("Python", "docs/python.md"),
-        ("C", "docs/c-api.md"),
-        ("WebAssembly and JavaScript", "docs/wasm.md"),
-        ("Go", "docs/go.md"),
-        ("Perl", "docs/perl.md"),
-        ("Excel (Office add-in)", "docs/excel.md"),
-        ("Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("MATLAB and Octave", "docs/matlab.md"),
+fn readme_has_release_notes_footer_and_no_progress_table() {
+    let notes = README
+        .split_once("\n## Release notes\n")
+        .and_then(|parts| parts.1.split("\n## ").next())
+        .expect("release notes");
+    assert!(notes.contains("0.1.2 (2026-12-14)"));
+    assert!(notes.contains("0.1.1 (2026-12-08)"));
+    assert!(notes.contains("0.1.0 (2026-12-08)"));
+    assert!(
+        notes.find("0.1.2").unwrap() < notes.find("0.1.1").unwrap()
+            && notes.find("0.1.1").unwrap() < notes.find("0.1.0").unwrap(),
+        "newest first"
+    );
+    for text in [
+        "justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice",
+        "MIT licence",
+        "Apache Licence 2.0",
     ] {
-        let found = remaining.split_once(&format!("\n### {title}\n"));
-        assert!(found.is_some(), "missing or out of order: {title}");
-        remaining = found.map_or("", |parts| parts.1);
-        let section = remaining.split("\n### ").next().unwrap_or_default();
-        let released = title == "WebAssembly and JavaScript"
-            && section.contains("\nStatus: complete, published on npm.\n");
+        assert!(README.contains(text), "{text}");
+    }
+    for text in [
+        "## Other languages",
+        "not yet published",
+        "Status: ",
+        "route O",
+        "route X",
+        "fixture",
+    ] {
+        assert!(!README.contains(text), "{text}");
+    }
+}
+
+/// Given README.md, when links are read, then each is absolute or points inside the page.
+#[test]
+fn readme_links_are_absolute_or_anchors() {
+    for link in README.split("](").skip(1) {
+        let target = link.split(')').next().unwrap_or_default();
         assert!(
-            released
-                || section.contains("\nStatus: complete, not yet published.\n")
-                || section.contains("\nStatus: partial.\n"),
-            "{title}: status"
-        );
-        assert!(
-            section.contains(&format!("]({document})")),
-            "{title}: {document}"
+            target.starts_with("https://") || target.starts_with('#'),
+            "{target}"
         );
     }
 }

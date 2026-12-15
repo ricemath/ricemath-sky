@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package skycgo
 
@@ -10,7 +10,7 @@ import (
 	"runtime/cgo"
 	"unsafe"
 
-	sky "github.com/ricemath/ricemath-sky-rust/go"
+	sky "ricemath.com/sky"
 )
 
 type callbackState struct {

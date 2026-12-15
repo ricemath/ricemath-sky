@@ -42,7 +42,7 @@ func NewNutation(jdTt float64) (Nutation, error) {
 }
 
 // EclipticToEquatorial uses the x-axis unit-vector rotation by obliquity; atan2 gives right ascension and declination in radians. InvalidInputError checks, in order: longitude (finite), latitude (finite, [-pi/2, pi/2]), obliquity (finite, [-pi/2, pi/2]).
-func EclipticToEquatorial(longitude float64, latitude float64, obliquity float64) (Equatorial, error) {
+func EclipticToEquatorial(longitude, latitude, obliquity float64) (Equatorial, error) {
 	if err := firstError(checkFinite("longitude", longitude), checkLatitude("latitude", latitude), checkLatitude("obliquity", obliquity)); err != nil {
 		return Equatorial{}, err
 	}
@@ -52,7 +52,7 @@ func EclipticToEquatorial(longitude float64, latitude float64, obliquity float64
 }
 
 // EquatorialToEcliptic uses the inverse x-axis unit-vector rotation by obliquity; atan2 gives longitude and latitude in radians. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), obliquity (finite, [-pi/2, pi/2]).
-func EquatorialToEcliptic(rightAscension float64, declination float64, obliquity float64) (Ecliptic, error) {
+func EquatorialToEcliptic(rightAscension, declination, obliquity float64) (Ecliptic, error) {
 	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkLatitude("obliquity", obliquity)); err != nil {
 		return Ecliptic{}, err
 	}
@@ -62,7 +62,7 @@ func EquatorialToEcliptic(rightAscension float64, declination float64, obliquity
 }
 
 // EquatorialToHorizontal uses the local unit-vector rotation; atan2 gives north-through-east azimuth and altitude in radians. InvalidInputError checks, in order: hourAngle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
-func EquatorialToHorizontal(hourAngle float64, declination float64, latitude float64) (Horizontal, error) {
+func EquatorialToHorizontal(hourAngle, declination, latitude float64) (Horizontal, error) {
 	if err := firstError(checkFinite("hour_angle", hourAngle), checkLatitude("declination", declination), checkLatitude("latitude", latitude)); err != nil {
 		return Horizontal{}, err
 	}
@@ -72,7 +72,7 @@ func EquatorialToHorizontal(hourAngle float64, declination float64, latitude flo
 }
 
 // HorizontalToEquatorial uses the inverse local unit-vector rotation; atan2 gives west-positive hour angle and declination in radians. InvalidInputError checks, in order: azimuth (finite), altitude (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
-func HorizontalToEquatorial(azimuth float64, altitude float64, latitude float64) (HourAngleDeclination, error) {
+func HorizontalToEquatorial(azimuth, altitude, latitude float64) (HourAngleDeclination, error) {
 	if err := firstError(checkFinite("azimuth", azimuth), checkLatitude("altitude", altitude), checkLatitude("latitude", latitude)); err != nil {
 		return HourAngleDeclination{}, err
 	}
@@ -83,7 +83,7 @@ func HorizontalToEquatorial(azimuth float64, altitude float64, latitude float64)
 }
 
 // ParallacticAngle uses the atan2(sin H cos p, sin p cos d - cos p sin d cos H), radians. InvalidInputError checks, in order: hourAngle (finite), declination (finite, [-pi/2, pi/2]), latitude (finite, [-pi/2, pi/2]).
-func ParallacticAngle(hourAngle float64, declination float64, latitude float64) (float64, error) {
+func ParallacticAngle(hourAngle, declination, latitude float64) (float64, error) {
 	if err := firstError(checkFinite("hour_angle", hourAngle), checkLatitude("declination", declination), checkLatitude("latitude", latitude)); err != nil {
 		return 0, err
 	}
@@ -103,18 +103,27 @@ func GreenwichMeanSiderealTime(jdUt1 float64) (float64, error) {
 
 // GreenwichApparentSiderealTime uses the mean sidereal time plus dpsi cos(eps0 + deps), radians in [0, 2 pi).
 // InvalidInputError checks jdUt1, then jdTt, each finite and within JDSpan of J2000.
-func GreenwichApparentSiderealTime(jdUt1 float64, jdTt float64) (float64, error) {
+func GreenwichApparentSiderealTime(jdUt1, jdTt float64) (float64, error) {
 	if err := firstError(checkJd("jd_ut1", jdUt1), checkJd("jd_tt", jdTt)); err != nil {
 		return 0, err
 	}
-	mean, _ := GreenwichMeanSiderealTime(jdUt1)
-	n, _ := NewNutation(jdTt)
-	eps0, _ := MeanObliquity(jdTt)
+	mean, err := GreenwichMeanSiderealTime(jdUt1)
+	if err != nil {
+		return 0, err
+	}
+	n, err := NewNutation(jdTt)
+	if err != nil {
+		return 0, err
+	}
+	eps0, err := MeanObliquity(jdTt)
+	if err != nil {
+		return 0, err
+	}
 	return wrapTau(mean + float64(n.Longitude*math.Cos(eps0+n.Obliquity))), nil
 }
 
 // AngularSeparation uses the Vincenty atan2 of cross-product norm and dot product, radians in [0, pi]. InvalidInputError checks, in order: ra1 (finite), dec1 (finite, [-pi/2, pi/2]), ra2 (finite), dec2 (finite, [-pi/2, pi/2]).
-func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (float64, error) {
+func AngularSeparation(ra1, dec1, ra2, dec2 float64) (float64, error) {
 	if err := firstError(checkFinite("ra1", ra1), checkLatitude("dec1", dec1), checkFinite("ra2", ra2), checkLatitude("dec2", dec2)); err != nil {
 		return 0, err
 	}
@@ -123,7 +132,7 @@ func AngularSeparation(ra1 float64, dec1 float64, ra2 float64, dec2 float64) (fl
 }
 
 // PrecessEquatorial uses the IAU 1976 cubic precession angles and three unit-vector rotations, radians. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), jdTtFrom (finite, within JDSpan of J2000), jdTtTo (finite, within JDSpan of J2000).
-func PrecessEquatorial(rightAscension float64, declination float64, jdTtFrom float64, jdTtTo float64) (Equatorial, error) {
+func PrecessEquatorial(rightAscension, declination, jdTtFrom, jdTtTo float64) (Equatorial, error) {
 	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkJd("jd_tt_from", jdTtFrom), checkJd("jd_tt_to", jdTtTo)); err != nil {
 		return Equatorial{}, err
 	}
@@ -143,7 +152,7 @@ func PrecessEquatorial(rightAscension float64, declination float64, jdTtFrom flo
 }
 
 // EquatorialToGalactic uses the IAU 1958 unit-vector rotation with pole (192.85948, 27.12825) degrees and NCP longitude 122.93192 degrees, returned in radians. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]).
-func EquatorialToGalactic(rightAscension float64, declination float64) (Galactic, error) {
+func EquatorialToGalactic(rightAscension, declination float64) (Galactic, error) {
 	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination)); err != nil {
 		return Galactic{}, err
 	}
@@ -156,7 +165,7 @@ func EquatorialToGalactic(rightAscension float64, declination float64) (Galactic
 }
 
 // GalacticToEquatorial uses the inverse IAU 1958 unit-vector rotation to J2000.0 equatorial coordinates, radians. InvalidInputError checks, in order: longitude (finite), latitude (finite, [-pi/2, pi/2]).
-func GalacticToEquatorial(longitude float64, latitude float64) (Equatorial, error) {
+func GalacticToEquatorial(longitude, latitude float64) (Equatorial, error) {
 	if err := firstError(checkFinite("longitude", longitude), checkLatitude("latitude", latitude)); err != nil {
 		return Equatorial{}, err
 	}

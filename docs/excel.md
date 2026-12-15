@@ -1,107 +1,1253 @@
-# Excel add-in (Office.js custom functions)
+# ricemath-sky, for Excel
 
-`excel/` gives the functions to Excel as custom functions in the namespace `SKY`.
-The add-in runs the WebAssembly module of `wasm/` in a shared runtime page; no Excel is needed to test it.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
 
-## Status
+`ricemath-sky` is a library of astronomy math. A library is a set of ready-made functions. You give it a date, a place on Earth, or the position of a star. It gives you back an answer that you can use. In Excel, each function is a worksheet function in the namespace `SKY`, for example `=SKY.JULIAN_DAY(2024, 6, 21)`.
 
-| Part | Content | Status |
-|---|---|---|
-| 1 | Add-in layout, engine and error mapping | done |
-| 2 | Custom functions of the time, coordinate and Moon-phase modules | done |
-| 3 | Custom functions of the Moon, Sun, event and eclipse modules | done |
-| 4 | `functions.json` from the JSDoc, manifest, shared runtime page, add-in build | done |
-| 5 | This document, a checked Node example, README line | done |
+The library answers everyday questions about the sky. When does the Sun rise at my house? When does it get dark? Is the Moon full tonight? How high is the Moon above the horizon now? It reads no data file and needs no network. It gives the same answer on every computer. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds.
 
-Nothing is published: no AppSource entry and no npm package.
-The XLL chain (a native add-in for desktop Excel) follows in a later row.
+## Install
+
+Excel has two routes. Both give the same function names `SKY.<NAME>`. Load only one of them in a workbook.
+
+- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 49 functions that are below.
+- **XLL add-in.** Choose it for 64-bit Excel for Windows (desktop). It needs no web server and is faster for large sheets. It is not signed. It has fewer functions than the Office add-in. See [the XLL page](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md) for its steps and its function table.
+
+Neither add-in is in a store or a package registry. You build it from a checkout of the repository. These are owner steps for the Office add-in. You need Node.js 22.6 or later and the Rust toolchain with the `wasm32-unknown-unknown` target:
+
+1. Build the WebAssembly module (`cargo build --release --target wasm32-unknown-unknown -p ricemath-sky-wasm`) and copy it to `target/wasm/ricemath_sky_wasm.wasm`.
+2. Build the add-in files: `node excel/tools/addin.mjs build target/excel/dist`.
+3. Serve `target/excel/dist` over HTTPS on `localhost:3000`, with a certificate that Excel trusts.
+4. In Excel choose Insert > Add-ins > Upload My Add-in and select the manifest of the output folder.
+5. Type a formula such as `=SKY.JULIAN_DAY(2024, 6, 21)`.
+
+There is no import line. The functions are ready in every cell after the add-in loads. The URLs in the manifest are placeholders: change them to your own server.
+
+## Quick start
+
+A formula is a call. Type it in a cell. A function that gives several values gives one row: enter it as a dynamic array (spill) or pick one value with `INDEX`.
+
+**Example:** `=SKY.JULIAN_DAY(2024, 6, 21)`
+
+```text
+2460482.5
+```
+
+An input that is outside its limits gives a cell error. Month 13 does not exist:
+
+**Error example:** `=SKY.JULIAN_DAY(2024, 13, 1)`
+
+```text
+#NUM!: invalid_input (code 513): month: must be in 1 ..= 12
+```
 
 ## Functions
 
-Every function has the Excel name `SKY.<ID>`, the id in upper case.
-All arguments and results are double precision numbers (`number`); a cell with text or a date is not converted.
-Angles are radians, Julian days carry the scale in the argument name (`jd_tt`, `jd_ut1`), delta T is in seconds, distances are in km, heights in metres, pressure in hPa and temperature in degrees C.
-A function that returns several values returns one row; enter it in Excel as a dynamic array (spill) or pick a cell with `INDEX`.
-An absent rise, transit or set is `NaN` with its flag `0`.
-The Rust function of an id is the id in lower case; the Excel function calls the matching member of the wasm wrapper.
+Every function has the Excel name `SKY.<NAME>`. Click a name to go to its section. All inputs and results are numbers. A cell with text or a date is not converted: a date cell is a serial number, not a Julian day. Use `JULIAN_DAY` to make a Julian day.
 
-The function `rise_transit_set` takes a body function as a callback. A cell cannot hold a function, so it has no Excel form.
-The other callback uses of the wrapper (`riseTransitSet` with a body function) are also left out; use `SUN_RISE_SET`, `MOON_RISE_SET` and `TWILIGHT` instead.
+Words to know: a **Julian day** is one number that counts days, with a fraction for the time of day. **J2000.0** is the Julian day 2451545.0 (noon, 1 January 2000). **UT1** is a time scale that follows the turning of the Earth. **TT** is a smooth time scale with equal seconds. **Delta T** is TT minus UT1, in seconds. Angles are in radians (a half circle is about 3.14159). Longitude is positive east. Latitude is in [-pi/2, pi/2]. Distances are in km, heights in metres, pressure in hPa and temperature in degrees C. An absent rise, transit or set is `NaN` with its flag `0`.
 
-| Excel name | Arguments (units, range) | Result | Rust function |
-|---|---|---|---|
-| `SKY.MEAN_OBLIQUITY` | jd_tt (TT Julian day, within 365250 days of 2451545) | obliquity, radians | `mean_obliquity` |
-| `SKY.NUTATION` | jd_tt | row: longitude, obliquity (radians) | `nutation` |
-| `SKY.ECLIPTIC_TO_EQUATORIAL` | longitude, latitude, obliquity (radians; latitude and obliquity in [-pi/2, pi/2]) | row: right_ascension, declination | `ecliptic_to_equatorial` |
-| `SKY.EQUATORIAL_TO_ECLIPTIC` | right_ascension, declination, obliquity (radians) | row: longitude, latitude | `equatorial_to_ecliptic` |
-| `SKY.EQUATORIAL_TO_HORIZONTAL` | hour_angle, declination, latitude (radians) | row: azimuth, altitude | `equatorial_to_horizontal` |
-| `SKY.HORIZONTAL_TO_EQUATORIAL` | azimuth, altitude, latitude (radians) | row: hour_angle, declination | `horizontal_to_equatorial` |
-| `SKY.PARALLACTIC_ANGLE` | hour_angle, declination, latitude (radians) | angle, radians | `parallactic_angle` |
-| `SKY.GREENWICH_MEAN_SIDEREAL_TIME` | jd_ut1 (UT1 Julian day, within 365250 days of 2451545) | radians in [0, 2 pi) | `greenwich_mean_sidereal_time` |
-| `SKY.GREENWICH_APPARENT_SIDEREAL_TIME` | jd_ut1, jd_tt | radians in [0, 2 pi) | `greenwich_apparent_sidereal_time` |
-| `SKY.ANGULAR_SEPARATION` | ra1, dec1, ra2, dec2 (radians; declinations in [-pi/2, pi/2]) | radians in [0, pi] | `angular_separation` |
-| `SKY.PRECESS_EQUATORIAL` | right_ascension, declination (radians), jd_tt_from, jd_tt_to (TT Julian days) | row: right_ascension, declination | `precess_equatorial` |
-| `SKY.EQUATORIAL_TO_GALACTIC` | right_ascension, declination (radians) | row: longitude, latitude | `equatorial_to_galactic` |
-| `SKY.GALACTIC_TO_EQUATORIAL` | longitude, latitude (radians) | row: right_ascension, declination | `galactic_to_equatorial` |
-| `SKY.PHASE_ANGLE` | elongation (radians, [0, pi]), sun_distance_km, moon_distance_km (km, positive) | radians | `phase_angle` |
-| `SKY.ILLUMINATED_FRACTION` | phase_angle (radians, [0, pi]) | fraction in [0, 1] | `illuminated_fraction` |
-| `SKY.BRIGHT_LIMB_ANGLE` | sun_right_ascension, sun_declination, moon_right_ascension, moon_declination (radians) | radians | `bright_limb_angle` |
-| `SKY.GEOCENTRIC_OBSERVER` | latitude (radians), height_m (metres) | row: rho_sin, rho_cos (Earth equatorial radii) | `geocentric_observer` |
-| `SKY.TOPOCENTRIC_EQUATORIAL` | right_ascension, declination (radians), distance_km (km, positive), latitude (radians), height_m (metres), local_sidereal_time (radians) | row: right_ascension, declination | `topocentric_equatorial` |
-| `SKY.REFRACTION_FROM_APPARENT` | altitude (radians), pressure_hpa (hPa, positive), temperature_c (degrees C) | radians | `refraction_from_apparent` |
-| `SKY.REFRACTION_FROM_TRUE` | altitude (radians), pressure_hpa (hPa, positive), temperature_c (degrees C) | radians | `refraction_from_true` |
-| `SKY.JULIAN_DAY` | year (whole, [-9999, 9999]), month (whole, [1, 12]), day (with fraction) | Julian day | `julian_day` |
-| `SKY.CALENDAR_DATE` | jd (Julian day) | row: year, month, day (with fraction) | `calendar_date` |
-| `SKY.DELTA_T` | year (decimal year) | seconds | `delta_t` |
-| `SKY.TT_FROM_UT1` | jd_ut1, delta_t (seconds) | TT Julian day | `tt_from_ut1` |
-| `SKY.UT1_FROM_TT` | jd_tt, delta_t (seconds) | UT1 Julian day | `ut1_from_tt` |
-| `SKY.DAY_OF_WEEK` | jd (Julian day) | Sunday = 0 to Saturday = 6 | `day_of_week` |
-| `SKY.DAY_OF_YEAR` | year (whole), month (whole, [1, 12]), day (whole, [1, 31]) | ordinal day in [1, 366] | `day_of_year` |
-| `SKY.GREGORIAN_EASTER` | year (whole, [-9999, 9999]) | row: month, day | `gregorian_easter` |
-| `SKY.JD_FROM_UNIX` | seconds (Unix time) | Julian day | `jd_from_unix` |
-| `SKY.UNIX_FROM_JD` | jd (Julian day) | Unix time, seconds | `unix_from_jd` |
-| `SKY.MOON_POSITION` | jd_tt | row: longitude, latitude, distance (km), parallax, apparent_longitude, right_ascension, declination | `moon_position` |
-| `SKY.MOON_TOPOCENTRIC` | jd_ut1, delta_t (seconds), latitude, longitude (radians, east positive), height_m (metres) | row: right_ascension, declination | `moon_topocentric` |
-| `SKY.MOON_HORIZONTAL` | jd_ut1, delta_t, latitude, longitude, height_m | row: azimuth, altitude | `moon_horizontal` |
-| `SKY.MOON_RISE_SET` | jd_ut1_start (UT1 Julian day of the day start), delta_t, latitude, longitude | row: rise, transit, set (UT1 Julian days), has_rise, has_transit, has_set (1 or 0) | `moon_rise_set` |
-| `SKY.SUN_POSITION` | jd_tt | row: true_longitude, apparent_longitude, distance (km), right_ascension, declination | `sun_position` |
-| `SKY.EQUATION_OF_TIME` | jd_tt | radians | `equation_of_time` |
-| `SKY.SUN_HOUR_ANGLE` | jd_ut1, delta_t, longitude (radians, east positive) | radians | `sun_hour_angle` |
-| `SKY.SUN_HORIZONTAL` | jd_ut1, delta_t, latitude, longitude | row: azimuth, altitude | `sun_horizontal` |
-| `SKY.MOON_ILLUMINATION` | jd_tt | row: elongation, phase_angle (radians), illuminated_fraction | `moon_illumination` |
-| `SKY.NEXT_MOON_QUARTER` | jd_tt | row: quarter (0 new, 1 first, 2 full, 3 last), jd_tt | `next_moon_quarter` |
-| `SKY.NEXT_MOON_APSIS` | jd_tt | row: perigee (1 or 0), jd_tt, distance (km) | `next_moon_apsis` |
-| `SKY.NEXT_MOON_NODE` | jd_tt | row: ascending (1 or 0), jd_tt | `next_moon_node` |
-| `SKY.LUNAR_SHADOW_RADII` | jd_tt | row: umbra, penumbra (radians) | `lunar_shadow_radii` |
-| `SKY.NEXT_LUNAR_ECLIPSE` | jd_tt | row: kind, jd_tt, separation (radians), umbral_magnitude, penumbral_magnitude | `next_lunar_eclipse` |
-| `SKY.NEXT_SOLAR_ECLIPSE` | jd_tt | row: kind, jd_tt, axis_distance | `next_solar_eclipse` |
-| `SKY.SUN_RISE_SET` | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set | `sun_rise_set` |
-| `SKY.TWILIGHT` | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set | `twilight` |
-| `SKY.NEXT_SOLAR_LONGITUDE` | jd_tt, longitude (radians) | TT Julian day | `next_solar_longitude` |
-| `SKY.EQUINOX_SOLSTICE` | year (whole), k (0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice) | TT Julian day | `equinox_solstice` |
+Most Julian-day inputs must be within 365250 days of 2451545 (about the years 1000 to 3000).
+
+Not in this language: rise_transit_set (it needs a function as an input, and a cell cannot hold a function; use `SUN_RISE_SET`, `MOON_RISE_SET` and `TWILIGHT`).
+
+| Function | Arguments | Result |
+|---|---|---|
+| [`MEAN_OBLIQUITY`](#mean_obliquity) | jd_tt (TT Julian day, within 365250 days of 2451545) | obliquity, radians |
+| [`NUTATION`](#nutation) | jd_tt | row: longitude, obliquity (radians) |
+| [`ECLIPTIC_TO_EQUATORIAL`](#ecliptic_to_equatorial) | longitude, latitude, obliquity (radians; latitude and obliquity in [-pi/2, pi/2]) | row: right_ascension, declination |
+| [`EQUATORIAL_TO_ECLIPTIC`](#equatorial_to_ecliptic) | right_ascension, declination, obliquity (radians) | row: longitude, latitude |
+| [`EQUATORIAL_TO_HORIZONTAL`](#equatorial_to_horizontal) | hour_angle, declination, latitude (radians) | row: azimuth, altitude |
+| [`HORIZONTAL_TO_EQUATORIAL`](#horizontal_to_equatorial) | azimuth, altitude, latitude (radians) | row: hour_angle, declination |
+| [`PARALLACTIC_ANGLE`](#parallactic_angle) | hour_angle, declination, latitude (radians) | angle, radians |
+| [`GREENWICH_MEAN_SIDEREAL_TIME`](#greenwich_mean_sidereal_time) | jd_ut1 (UT1 Julian day, within 365250 days of 2451545) | radians in [0, 2 pi) |
+| [`GREENWICH_APPARENT_SIDEREAL_TIME`](#greenwich_apparent_sidereal_time) | jd_ut1, jd_tt | radians in [0, 2 pi) |
+| [`ANGULAR_SEPARATION`](#angular_separation) | ra1, dec1, ra2, dec2 (radians; declinations in [-pi/2, pi/2]) | radians in [0, pi] |
+| [`PRECESS_EQUATORIAL`](#precess_equatorial) | right_ascension, declination (radians), jd_tt_from, jd_tt_to (TT Julian days) | row: right_ascension, declination |
+| [`EQUATORIAL_TO_GALACTIC`](#equatorial_to_galactic) | right_ascension, declination (radians) | row: longitude, latitude |
+| [`GALACTIC_TO_EQUATORIAL`](#galactic_to_equatorial) | longitude, latitude (radians) | row: right_ascension, declination |
+| [`PHASE_ANGLE`](#phase_angle) | elongation (radians, [0, pi]), sun_distance_km, moon_distance_km (km, positive) | radians |
+| [`ILLUMINATED_FRACTION`](#illuminated_fraction) | phase_angle (radians, [0, pi]) | fraction in [0, 1] |
+| [`BRIGHT_LIMB_ANGLE`](#bright_limb_angle) | sun_right_ascension, sun_declination, moon_right_ascension, moon_declination (radians) | radians |
+| [`GEOCENTRIC_OBSERVER`](#geocentric_observer) | latitude (radians), height_m (metres) | row: rho_sin, rho_cos (Earth equatorial radii) |
+| [`TOPOCENTRIC_EQUATORIAL`](#topocentric_equatorial) | right_ascension, declination (radians), distance_km (km, positive), latitude (radians), height_m (metres), local_sidereal_time (radians) | row: right_ascension, declination |
+| [`REFRACTION_FROM_APPARENT`](#refraction_from_apparent) | altitude (radians), pressure_hpa (hPa, positive), temperature_c (degrees C) | radians |
+| [`REFRACTION_FROM_TRUE`](#refraction_from_true) | altitude (radians), pressure_hpa (hPa, positive), temperature_c (degrees C) | radians |
+| [`JULIAN_DAY`](#julian_day) | year (whole, [-9999, 9999]), month (whole, [1, 12]), day (with fraction) | Julian day |
+| [`CALENDAR_DATE`](#calendar_date) | jd (Julian day) | row: year, month, day (with fraction) |
+| [`DELTA_T`](#delta_t) | year (decimal year) | seconds |
+| [`TT_FROM_UT1`](#tt_from_ut1) | jd_ut1, delta_t (seconds) | TT Julian day |
+| [`UT1_FROM_TT`](#ut1_from_tt) | jd_tt, delta_t (seconds) | UT1 Julian day |
+| [`DAY_OF_WEEK`](#day_of_week) | jd (Julian day) | Sunday = 0 to Saturday = 6 |
+| [`DAY_OF_YEAR`](#day_of_year) | year (whole), month (whole, [1, 12]), day (whole, [1, 31]) | ordinal day in [1, 366] |
+| [`GREGORIAN_EASTER`](#gregorian_easter) | year (whole, [-9999, 9999]) | row: month, day |
+| [`JD_FROM_UNIX`](#jd_from_unix) | seconds (Unix time) | Julian day |
+| [`UNIX_FROM_JD`](#unix_from_jd) | jd (Julian day) | Unix time, seconds |
+| [`MOON_POSITION`](#moon_position) | jd_tt | row: longitude, latitude, distance (km), parallax, apparent_longitude, right_ascension, declination |
+| [`MOON_TOPOCENTRIC`](#moon_topocentric) | jd_ut1, delta_t (seconds), latitude, longitude (radians, east positive), height_m (metres) | row: right_ascension, declination |
+| [`MOON_HORIZONTAL`](#moon_horizontal) | jd_ut1, delta_t, latitude, longitude, height_m | row: azimuth, altitude |
+| [`MOON_RISE_SET`](#moon_rise_set) | jd_ut1_start (UT1 Julian day of the day start), delta_t, latitude, longitude | row: rise, transit, set (UT1 Julian days), has_rise, has_transit, has_set (1 or 0) |
+| [`SUN_POSITION`](#sun_position) | jd_tt | row: true_longitude, apparent_longitude, distance (km), right_ascension, declination |
+| [`EQUATION_OF_TIME`](#equation_of_time) | jd_tt | radians |
+| [`SUN_HOUR_ANGLE`](#sun_hour_angle) | jd_ut1, delta_t, longitude (radians, east positive) | radians |
+| [`SUN_HORIZONTAL`](#sun_horizontal) | jd_ut1, delta_t, latitude, longitude | row: azimuth, altitude |
+| [`MOON_ILLUMINATION`](#moon_illumination) | jd_tt | row: elongation, phase_angle (radians), illuminated_fraction |
+| [`NEXT_MOON_QUARTER`](#next_moon_quarter) | jd_tt | row: quarter (0 new, 1 first, 2 full, 3 last), jd_tt |
+| [`NEXT_MOON_APSIS`](#next_moon_apsis) | jd_tt | row: perigee (1 or 0), jd_tt, distance (km) |
+| [`NEXT_MOON_NODE`](#next_moon_node) | jd_tt | row: ascending (1 or 0), jd_tt |
+| [`LUNAR_SHADOW_RADII`](#lunar_shadow_radii) | jd_tt | row: umbra, penumbra (radians) |
+| [`NEXT_LUNAR_ECLIPSE`](#next_lunar_eclipse) | jd_tt | row: kind, jd_tt, separation (radians), umbral_magnitude, penumbral_magnitude |
+| [`NEXT_SOLAR_ECLIPSE`](#next_solar_eclipse) | jd_tt | row: kind, jd_tt, axis_distance |
+| [`SUN_RISE_SET`](#sun_rise_set) | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set |
+| [`TWILIGHT`](#twilight) | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set |
+| [`NEXT_SOLAR_LONGITUDE`](#next_solar_longitude) | jd_tt, longitude (radians) | TT Julian day |
+| [`EQUINOX_SOLSTICE`](#equinox_solstice) | year (whole), k (0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice) | TT Julian day |
+
+### `MEAN_OBLIQUITY`
+
+- **In plain words:** Tells you the tilt of the Earth's axis at a given time. You need it to change between ecliptic and equatorial coordinates.
+
+- **Call:** `=SKY.MEAN_OBLIQUITY(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One number. Mean obliquity in radians.
+- **Errors:** `#NUM!` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.MEAN_OBLIQUITY(2460482.5)`
+
+```text
+0.409037266757
+```
+
+- **Method:** It evaluates a polynomial in time that gives the slow change of the tilt.
+
+### `NUTATION`
+
+- **In plain words:** Tells you how much the Earth's axis wobbles at a given time. You need it when you want sky positions that are exact to a few arcseconds.
+
+- **Call:** `=SKY.NUTATION(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [longitude, obliquity], both corrections in radians.
+- **Errors:** `#NUM!` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NUTATION(2460482.5)`
+
+```text
+-0.0000169668205513 | 0.0000400340243631
+```
+
+- **Method:** It adds the terms of a short series of the wobble.
+
+### `ECLIPTIC_TO_EQUATORIAL`
+
+- **In plain words:** Changes a place on the sky from ecliptic coordinates to right ascension and declination. You need it when a position comes as a longitude along the Sun's path.
+
+- **Call:** `=SKY.ECLIPTIC_TO_EQUATORIAL(longitude, latitude, obliquity)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `longitude` | number | radians | Ecliptic longitude in radians | finite |
+| `latitude` | number | radians | Ecliptic latitude in radians | finite and in [-pi/2, pi/2] |
+| `obliquity` | number | radians | Obliquity in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [right_ascension, declination] in radians; right ascension in [0, 2 pi), declination in [-pi/2, pi/2].
+- **Errors:** `#NUM!` when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `obliquity` is outside -pi/2 to pi/2. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.ECLIPTIC_TO_EQUATORIAL(1, 0.1, 0.40909)`
+
+```text
+0.935024742298 | 0.438563185828
+```
+
+- **Method:** It turns the coordinates about the axis by the angle of the tilt.
+
+### `EQUATORIAL_TO_ECLIPTIC`
+
+- **In plain words:** Turns a place on the sky from equatorial coordinates (right ascension and declination) into ecliptic coordinates (longitude and latitude). It is the reverse of `ECLIPTIC_TO_EQUATORIAL`.
+
+- **Call:** `=SKY.EQUATORIAL_TO_ECLIPTIC(right_ascension, declination, obliquity)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `right_ascension` | number | radians | Right ascension in radians | finite |
+| `declination` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+| `obliquity` | number | radians | Obliquity in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [longitude, latitude] in radians; longitude in [0, 2 pi), latitude in [-pi/2, pi/2].
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.EQUATORIAL_TO_ECLIPTIC(1, 0.3, 0.40909)`
+
+```text
+1.02770852947 | -0.048650559885
+```
+
+- **Method:** The Rust function `equatorial_to_ecliptic` computes it. The add-in passes your numbers to that function.
+
+### `EQUATORIAL_TO_HORIZONTAL`
+
+- **In plain words:** Tells you where in your own sky a body is: its compass direction and its height above the horizon. You need it to point a telescope or to know if a body is up.
+
+- **Call:** `=SKY.EQUATORIAL_TO_HORIZONTAL(hour_angle, declination, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hour_angle` | number | radians | Hour angle in radians | finite |
+| `declination` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+| `latitude` | number | radians | Geodetic latitude in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [azimuth, altitude] in radians; azimuth in [0, 2 pi), altitude in [-pi/2, pi/2].
+- **Errors:** `#NUM!` when an input is not a number, or `declination` or `latitude` is outside -pi/2 to pi/2. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.EQUATORIAL_TO_HORIZONTAL(0.5, 0.2, 0.69689)`
+
+```text
+4.0075248139 | 0.906037762365
+```
+
+- **Method:** It turns the equatorial coordinates into the local frame of the observer with spherical trigonometry.
+
+### `HORIZONTAL_TO_EQUATORIAL`
+
+- **In plain words:** Turns a direction as you see it from the ground (azimuth and altitude) into hour angle and declination. It is the reverse of `EQUATORIAL_TO_HORIZONTAL`.
+
+- **Call:** `=SKY.HORIZONTAL_TO_EQUATORIAL(azimuth, altitude, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `azimuth` | number | radians | Azimuth in radians | finite |
+| `altitude` | number | radians | Altitude in radians | finite and in [-pi/2, pi/2] |
+| `latitude` | number | radians | Geodetic latitude in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [hour_angle, declination] in radians; declination in [-pi/2, pi/2].
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.HORIZONTAL_TO_EQUATORIAL(1, 0.5, 0.69689)`
+
+```text
+4.79791336806 | 0.735985957332
+```
+
+- **Method:** The Rust function `horizontal_to_equatorial` computes it. The add-in passes your numbers to that function.
+
+### `PARALLACTIC_ANGLE`
+
+- **In plain words:** Gives the angle between the direction to the north pole of the sky and the direction straight up, as seen at the body. It tells you how the sky is turned for an observer.
+
+- **Call:** `=SKY.PARALLACTIC_ANGLE(hour_angle, declination, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hour_angle` | number | radians | Hour angle in radians | finite |
+| `declination` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+| `latitude` | number | radians | Geodetic latitude in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One number. Parallactic angle in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.PARALLACTIC_ANGLE(0.5, 0.2, 0.69689)`
+
+```text
+0.638489516103
+```
+
+- **Method:** The Rust function `parallactic_angle` computes it. The add-in passes your numbers to that function.
+
+### `GREENWICH_MEAN_SIDEREAL_TIME`
+
+- **In plain words:** Tells you which part of the sky is on the meridian at Greenwich, in star time. You need it to find the hour angle of a body.
+
+- **Call:** `=SKY.GREENWICH_MEAN_SIDEREAL_TIME(jd_ut1)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1` | number | days | UT1 Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One number. Greenwich mean sidereal time in radians, in [0, 2 pi).
+- **Errors:** `#NUM!` when `jd_ut1` is not a number, or it is more than 365250 days from J2000.0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.GREENWICH_MEAN_SIDEREAL_TIME(2460482.5)`
+
+```text
+4.70687335274
+```
+
+- **Method:** It evaluates a polynomial in time that gives the angle of the Earth.
+
+### `GREENWICH_APPARENT_SIDEREAL_TIME`
+
+- **In plain words:** Tells you the star time at Greenwich with the wobble of the axis included. Use it when you need the most exact answer.
+
+- **Call:** `=SKY.GREENWICH_APPARENT_SIDEREAL_TIME(jd_ut1, jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1` | number | days | UT1 Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One number. Greenwich apparent sidereal time in radians, in [0, 2 pi).
+- **Errors:** `#NUM!` when `jd_ut1` or `jd_tt` is not a number, or is more than 365250 days from J2000.0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.GREENWICH_APPARENT_SIDEREAL_TIME(2460482.5, 2460482.5008)`
+
+```text
+4.70685778646
+```
+
+- **Method:** It adds the effect of the nutation to the mean sidereal time.
+
+### `ANGULAR_SEPARATION`
+
+- **In plain words:** Tells you how far apart two points on the sky are, as an angle. You need it to ask if two bodies are close.
+
+- **Call:** `=SKY.ANGULAR_SEPARATION(ra1, dec1, ra2, dec2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ra1` | number | radians | Right ascension in radians | finite |
+| `dec1` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+| `ra2` | number | radians | Right ascension in radians | finite |
+| `dec2` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One number. Separation in radians, in [0, pi].
+- **Errors:** `#NUM!` when an input is not a number, or a declination is outside -pi/2 to pi/2. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.ANGULAR_SEPARATION(1, 0.2, 1.1, 0.25)`
+
+```text
+0.109542455877
+```
+
+- **Method:** It uses a formula of spherical trigonometry that stays exact for very small angles.
+
+### `PRECESS_EQUATORIAL`
+
+- **In plain words:** Moves a place on the sky from the equator and equinox of one date to those of another date. The Earth's axis turns slowly, so star positions in a catalogue need this change.
+
+- **Call:** `=SKY.PRECESS_EQUATORIAL(right_ascension, declination, jd_tt_from, jd_tt_to)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `right_ascension` | number | radians | Right ascension in radians | finite |
+| `declination` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+| `jd_tt_from` | number | days | Start TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `jd_tt_to` | number | days | End TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [right_ascension, declination] in radians; right ascension in [0, 2 pi).
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.PRECESS_EQUATORIAL(1, 0.2, 2451545, 2460482.5)`
+
+```text
+1.00587987894 | 0.201278747295
+```
+
+- **Method:** The Rust function `precess_equatorial` computes it. The add-in passes your numbers to that function.
+
+### `EQUATORIAL_TO_GALACTIC`
+
+- **In plain words:** Turns right ascension and declination into galactic longitude and latitude. Galactic coordinates follow the plane of our galaxy.
+
+- **Call:** `=SKY.EQUATORIAL_TO_GALACTIC(right_ascension, declination)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `right_ascension` | number | radians | Right ascension in radians | finite |
+| `declination` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [longitude, latitude] in radians; longitude in [0, 2 pi).
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.EQUATORIAL_TO_GALACTIC(1, 0.2)`
+
+```text
+3.09054389955 | -0.561221009538
+```
+
+- **Method:** The Rust function `equatorial_to_galactic` computes it. The add-in passes your numbers to that function.
+
+### `GALACTIC_TO_EQUATORIAL`
+
+- **In plain words:** Turns galactic longitude and latitude into right ascension and declination. It is the reverse of `EQUATORIAL_TO_GALACTIC`.
+
+- **Call:** `=SKY.GALACTIC_TO_EQUATORIAL(longitude, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `longitude` | number | radians | Galactic longitude in radians | finite |
+| `latitude` | number | radians | Galactic latitude in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [right_ascension, declination] in radians; right ascension in [0, 2 pi).
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.GALACTIC_TO_EQUATORIAL(2, 0.3)`
+
+```text
+5.81791923017 | 1.35125881136
+```
+
+- **Method:** The Rust function `galactic_to_equatorial` computes it. The add-in passes your numbers to that function.
+
+### `PHASE_ANGLE`
+
+- **In plain words:** Tells you the angle Sun-Moon-Earth, seen from the Moon. It is small when the Moon looks full and large when it looks new.
+
+- **Call:** `=SKY.PHASE_ANGLE(elongation, sun_distance_km, moon_distance_km)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `elongation` | number | radians | Elongation of the Moon from the Sun in radians | finite and in [0, pi] |
+| `sun_distance_km` | number | km | Distance of the Sun in km | finite and positive |
+| `moon_distance_km` | number | km | Distance of the Moon in km | finite and positive |
+
+- **Result:** One number. Phase angle in radians.
+- **Errors:** `#NUM!` when an input is not a number, `elongation` is outside 0 to pi, or a distance is not above 0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.PHASE_ANGLE(2.5, 149597870.7, 384400)`
+
+```text
+0.640058006731
+```
+
+- **Method:** It solves the triangle Earth-Moon-Sun.
+
+### `ILLUMINATED_FRACTION`
+
+- **In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
+
+- **Call:** `=SKY.ILLUMINATED_FRACTION(phase_angle)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `phase_angle` | number | radians | Phase angle in radians | finite and in [0, pi] |
+
+- **Result:** One number. Illuminated fraction of the disc, in [0, 1].
+- **Errors:** `#NUM!` when `phase_angle` is not a number, or it is outside 0 to pi. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.ILLUMINATED_FRACTION(1)`
+
+```text
+0.770151152934
+```
+
+- **Method:** It evaluates (1 + cos of the phase angle) divided by 2.
+
+### `BRIGHT_LIMB_ANGLE`
+
+- **In plain words:** Tells you which way the lit edge of the Moon points in the sky. You need it to draw the Moon with the right tilt.
+
+- **Call:** `=SKY.BRIGHT_LIMB_ANGLE(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sun_right_ascension` | number | radians | Right ascension of the Sun in radians | finite |
+| `sun_declination` | number | radians | Declination of the Sun in radians | finite and in [-pi/2, pi/2] |
+| `moon_right_ascension` | number | radians | Right ascension of the Moon in radians | finite |
+| `moon_declination` | number | radians | Declination of the Moon in radians | finite and in [-pi/2, pi/2] |
+
+- **Result:** One number. Position angle of the bright limb in radians.
+- **Errors:** `#NUM!` when an input is not a number, or a declination is outside -pi/2 to pi/2. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.BRIGHT_LIMB_ANGLE(1.5, 0.2, 1.6, 0.1)`
+
+```text
+5.51029537694
+```
+
+- **Method:** It uses a formula of spherical trigonometry on the positions of the Sun and the Moon.
+
+### `GEOCENTRIC_OBSERVER`
+
+- **In plain words:** Tells you where an observer stands, as seen from the centre of the Earth. The Earth is a little flat, so this takes more than the latitude. You need it before `topocentric_equatorial`.
+
+- **Call:** `=SKY.GEOCENTRIC_OBSERVER(latitude, height_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `latitude` | number | radians | Geodetic latitude in radians | finite and in [-pi/2, pi/2] |
+| `height_m` | number | metres | Height above the ellipsoid in metres | finite |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [rho_sin, rho_cos], unitless in Earth equatorial radii.
+- **Errors:** `#NUM!` when an input is not a number, `latitude` is outside -pi/2 to pi/2, or `height_m` is outside -10000 to 100000. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.GEOCENTRIC_OBSERVER(0.69689, 1600)`
+
+```text
+0.638581145677 | 0.76809395045
+```
+
+- **Method:** It uses the flattened shape of the Earth to find the distances from the equator plane and from the polar axis.
+
+### `TOPOCENTRIC_EQUATORIAL`
+
+- **In plain words:** Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. You need it when a body is close enough that your position matters.
+
+- **Call:** `=SKY.TOPOCENTRIC_EQUATORIAL(right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `right_ascension` | number | radians | Right ascension in radians | finite |
+| `declination` | number | radians | Declination in radians | finite and in [-pi/2, pi/2] |
+| `distance_km` | number | km | Distance of the body in km | finite and positive |
+| `latitude` | number | radians | Geodetic latitude in radians | finite and in [-pi/2, pi/2] |
+| `height_m` | number | metres | Height above the ellipsoid in metres | finite |
+| `local_sidereal_time` | number | radians | Local sidereal time in radians | finite |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [right_ascension, declination] in radians; right ascension in [0, 2 pi).
+- **Errors:** `#NUM!` when an input is not a number or is outside its range. The error names the first input that fails. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.TOPOCENTRIC_EQUATORIAL(1, 0.2, 384400, 0.69689, 1600, 0.5)`
+
+```text
+1.00630622493 | 0.191725979211
+```
+
+- **Method:** It subtracts the parallax shift that the position of the observer causes.
+
+### `REFRACTION_FROM_APPARENT`
+
+- **In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
+
+- **Call:** `=SKY.REFRACTION_FROM_APPARENT(altitude, pressure_hpa, temperature_c)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `altitude` | number | radians | Altitude in radians | finite and in [-pi/2, pi/2] |
+| `pressure_hpa` | number | hPa | Pressure in hPa | finite and positive |
+| `temperature_c` | number | degrees C | Temperature in degrees Celsius | finite |
+
+- **Result:** One number. Refraction in radians.
+- **Errors:** `#NUM!` when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.REFRACTION_FROM_APPARENT(0.1, 1013.25, 10)`
+
+```text
+0.00258083914699
+```
+
+- **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
+
+### `REFRACTION_FROM_TRUE`
+
+- **In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
+
+- **Call:** `=SKY.REFRACTION_FROM_TRUE(altitude, pressure_hpa, temperature_c)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `altitude` | number | radians | Altitude in radians | finite and in [-pi/2, pi/2] |
+| `pressure_hpa` | number | hPa | Pressure in hPa | finite and positive |
+| `temperature_c` | number | degrees C | Temperature in degrees Celsius | finite |
+
+- **Result:** One number. Refraction in radians.
+- **Errors:** `#NUM!` when an input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.REFRACTION_FROM_TRUE(0.1, 1013.25, 10)`
+
+```text
+0.00254159786315
+```
+
+- **Method:** It uses an empirical formula for the bending of light, scaled for pressure and temperature.
+
+### `JULIAN_DAY`
+
+- **In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
+
+- **Call:** `=SKY.JULIAN_DAY(year, month, day)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | number | none | Astronomical year | a whole number in [-9999, 9999] |
+| `month` | number | none | Month | a whole number in [1, 12] |
+| `day` | number | none | Day of the month | with fraction, finite |
+
+- **Result:** One number. Julian day, in days.
+- **Errors:** `#NUM!` when the year is outside -9999 to 9999, the month is outside 1 to 12, or the day is not a number or is outside the days of that month. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.JULIAN_DAY(2024, 6, 21)`
+
+```text
+2460482.5
+```
+
+- **Method:** It counts the days with the rules of the Gregorian calendar, which the library also uses for years before 1582.
+
+### `CALENDAR_DATE`
+
+- **In plain words:** Turns a Julian day number back into a calendar date. You need it to show a result to a person.
+
+- **Call:** `=SKY.CALENDAR_DATE(jd)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd` | number | days | Julian day | finite and in the calendar range |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [year, month, day]; day carries the fraction.
+- **Errors:** `#NUM!` when `jd` is not a number, or it is outside the years -9999 to 9999. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.CALENDAR_DATE(2460482.5)`
+
+```text
+2024 | 6 | 21
+```
+
+- **Method:** It reverses the day count of `julian_day`.
+
+### `DELTA_T`
+
+- **In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
+
+- **Call:** `=SKY.DELTA_T(year)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | number | years | Decimal year | finite |
+
+- **Result:** One number. Delta T (TT minus UT1) in seconds.
+- **Errors:** `#NUM!` when `year` is not a number, or it is outside -9999 to 9999. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.DELTA_T(2024.5)`
+
+```text
+74.16796225
+```
+
+- **Method:** It uses a fixed rule that is stated in the crate documentation. It is an estimate, and it is less sure for years far from today.
+
+### `TT_FROM_UT1`
+
+- **In plain words:** Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). You need it when you have a clock time and a function asks for TT.
+
+- **Call:** `=SKY.TT_FROM_UT1(jd_ut1, delta_t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1` | number | days | UT1 Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+
+- **Result:** One number. TT Julian day, in days.
+- **Errors:** `#NUM!` when `jd_ut1` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.TT_FROM_UT1(2460482.5, 69.2)`
+
+```text
+2460482.5008
+```
+
+- **Method:** It adds `delta_t`, changed to days, to the Julian day.
+
+### `UT1_FROM_TT`
+
+- **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
+
+- **Call:** `=SKY.UT1_FROM_TT(jd_tt, delta_t)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+
+- **Result:** One number. UT1 Julian day, in days.
+- **Errors:** `#NUM!` when `jd_tt` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.UT1_FROM_TT(2460482.5, 69.2)`
+
+```text
+2460482.4992
+```
+
+- **Method:** It subtracts `delta_t`, changed to days, from the Julian day.
+
+### `DAY_OF_WEEK`
+
+- **In plain words:** Gives the day of the week for a Julian day. Sunday is 0 and Saturday is 6.
+
+- **Call:** `=SKY.DAY_OF_WEEK(jd)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd` | number | days | Julian day | finite and in the calendar range |
+
+- **Result:** One number. Weekday, Sunday = 0 through Saturday = 6.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.DAY_OF_WEEK(2460482.5)`
+
+```text
+5
+```
+
+- **Method:** The Rust function `day_of_week` computes it. The add-in passes your numbers to that function.
+
+### `DAY_OF_YEAR`
+
+- **In plain words:** Gives the number of the day in the year for a calendar date. 1 January is day 1.
+
+- **Call:** `=SKY.DAY_OF_YEAR(year, month, day)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | number | none | Astronomical year | a whole number in [-9999, 9999] |
+| `month` | number | none | Month | a whole number in [1, 12] |
+| `day` | number | none | Day of the month | a whole number in [1, 31] |
+
+- **Result:** One number. Ordinal day in [1, 366].
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.DAY_OF_YEAR(2024, 6, 21)`
+
+```text
+173
+```
+
+- **Method:** The Rust function `day_of_year` computes it. The add-in passes your numbers to that function.
+
+### `GREGORIAN_EASTER`
+
+- **In plain words:** Gives the month and the day of Easter Sunday of a year in the Gregorian calendar.
+
+- **Call:** `=SKY.GREGORIAN_EASTER(year)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | number | none | Astronomical year | a whole number in [-9999, 9999] |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [month, day].
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.GREGORIAN_EASTER(2024)`
+
+```text
+3 | 31
+```
+
+- **Method:** The Rust function `gregorian_easter` computes it. The add-in passes your numbers to that function.
+
+### `JD_FROM_UNIX`
+
+- **In plain words:** Turns Unix time (seconds since 1 January 1970) into a Julian day.
+
+- **Call:** `=SKY.JD_FROM_UNIX(seconds)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `seconds` | number | seconds | Unix time in seconds | finite |
+
+- **Result:** One number. Julian day, in days.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.JD_FROM_UNIX(1718928000)`
+
+```text
+2460482.5
+```
+
+- **Method:** The Rust function `jd_from_unix` computes it. The add-in passes your numbers to that function.
+
+### `UNIX_FROM_JD`
+
+- **In plain words:** Turns a Julian day into Unix time (seconds since 1 January 1970).
+
+- **Call:** `=SKY.UNIX_FROM_JD(jd)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd` | number | days | Julian day | finite and in the calendar range |
+
+- **Result:** One number. Unix time in seconds.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.UNIX_FROM_JD(2460482.5)`
+
+```text
+1718928000
+```
+
+- **Method:** The Rust function `unix_from_jd` computes it. The add-in passes your numbers to that function.
+
+### `MOON_POSITION`
+
+- **In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
+
+- **Call:** `=SKY.MOON_POSITION(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [longitude, latitude, distance, parallax, apparent_longitude, right_ascension, declination]; angles in radians, distance in km.
+- **Errors:** `#NUM!` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.MOON_POSITION(2460482.5)`
+
+```text
+4.48673697031 | -0.0792211944293 | 384405.046708 | 0.0165929993472 | 4.48672000349 | 4.45859644839 | -0.476948226294
+```
+
+- **Method:** It sums the terms of a shortened lunar series.
+
+### `MOON_TOPOCENTRIC`
+
+- **In plain words:** Gives the right ascension and declination of the Moon as seen from a place on the ground, not from the centre of the Earth.
+
+- **Call:** `=SKY.MOON_TOPOCENTRIC(jd_ut1, delta_t, latitude, longitude, height_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1` | number | days | UT1 Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+| `latitude` | number | radians | Latitude in radians | finite and in [-pi/2, pi/2] |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+| `height_m` | number | metres | Height above the ellipsoid in metres | finite |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [right_ascension, declination] in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.MOON_TOPOCENTRIC(2460482.5, 69.2, 0.69689, -1.8326, 1600)`
+
+```text
+4.47314286374 | -0.486216786655
+```
+
+- **Method:** The Rust function `moon_topocentric` computes it. The add-in passes your numbers to that function.
+
+### `MOON_HORIZONTAL`
+
+- **In plain words:** Gives the azimuth and altitude of the Moon for a place and a time. It tells you where to look.
+
+- **Call:** `=SKY.MOON_HORIZONTAL(jd_ut1, delta_t, latitude, longitude, height_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1` | number | days | UT1 Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+| `latitude` | number | radians | Latitude in radians | finite and in [-pi/2, pi/2] |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+| `height_m` | number | metres | Height above the ellipsoid in metres | finite |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [azimuth, altitude] in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.MOON_HORIZONTAL(2460482.5, 69.2, 0.69689, -1.8326, 1600)`
+
+```text
+1.94042170459 | -0.324632809842
+```
+
+- **Method:** The Rust function `moon_horizontal` computes it. The add-in passes your numbers to that function.
+
+### `MOON_RISE_SET`
+
+- **In plain words:** Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. The Moon can rise late, so a day can have no moonrise.
+
+- **Call:** `=SKY.MOON_RISE_SET(jd_ut1_start, delta_t, latitude, longitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1_start` | number | days | UT1 Julian day of the start of the day | finite |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+| `latitude` | number | radians | Latitude in radians | finite and in [-pi/2, pi/2] |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [rise, transit, set, has_rise, has_transit, has_set]; times are UT1 Julian days, NaN when absent; flags 1 or 0.
+- **Errors:** `#NUM!` when an input is not a number or is outside its range, or the Moon state is not finite. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.MOON_RISE_SET(2460482.5, 69.2, 0.69689, -1.8326)`
+
+```text
+2460482.57735 | 2460482.76228 | 2460482.94547 | 1 | 1 | 1
+```
+
+- **Method:** It calls `rise_transit_set` with the position of the Moon.
+
+### `SUN_POSITION`
+
+- **In plain words:** Tells you where the Sun is on the sky at a given time. You need it for sunrise, shadows and solar panels.
+
+- **Call:** `=SKY.SUN_POSITION(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [true_longitude, apparent_longitude, distance, right_ascension, declination]; angles in radians, distance in km.
+- **Errors:** `#NUM!` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.SUN_POSITION(2460482.5)`
+
+```text
+1.57311630384 | 1.57299998293 | 1.01624167115 | 1.57319816579 | 0.409079955765
+```
+
+- **Method:** It sums a short series for the orbit of the Earth and corrects the result for the wobble and for the speed of light.
+
+### `EQUATION_OF_TIME`
+
+- **In plain words:** Gives the difference between the time of a sundial and the time of a clock that runs evenly, in radians.
+
+- **Call:** `=SKY.EQUATION_OF_TIME(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One number. Equation of time in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.EQUATION_OF_TIME(2460482.5)`
+
+```text
+-0.00793192507254
+```
+
+- **Method:** The Rust function `equation_of_time` computes it. The add-in passes your numbers to that function.
+
+### `SUN_HOUR_ANGLE`
+
+- **In plain words:** Gives the hour angle of the Sun for a time and a longitude. It is zero at solar noon.
+
+- **Call:** `=SKY.SUN_HOUR_ANGLE(jd_ut1, delta_t, longitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1` | number | days | UT1 Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+
+- **Result:** One number. Hour angle in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.SUN_HOUR_ANGLE(2460482.5, 69.2, -1.8326)`
+
+```text
+1.30104508149
+```
+
+- **Method:** The Rust function `sun_hour_angle` computes it. The add-in passes your numbers to that function.
+
+### `SUN_HORIZONTAL`
+
+- **In plain words:** Gives the azimuth and altitude of the Sun for a place and a time. It tells you where to look.
+
+- **Call:** `=SKY.SUN_HORIZONTAL(jd_ut1, delta_t, latitude, longitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1` | number | days | UT1 Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+| `latitude` | number | radians | Latitude in radians | finite and in [-pi/2, pi/2] |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [azimuth, altitude] in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.SUN_HORIZONTAL(2460482.5, 69.2, 0.69689, -1.8326)`
+
+```text
+4.87831637834 | 0.458713574853
+```
+
+- **Method:** The Rust function `sun_horizontal` computes it. The add-in passes your numbers to that function.
+
+### `MOON_ILLUMINATION`
+
+- **In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
+
+- **Call:** `=SKY.MOON_ILLUMINATION(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [elongation, phase_angle, illuminated_fraction]; angles in radians, fraction in [0, 1].
+- **Errors:** `#NUM!` when `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.MOON_ILLUMINATION(2460482.5)`
+
+```text
+2.9005680022 | 0.240422577304 | 0.985618720197
+```
+
+- **Method:** It finds the Sun and the Moon with `sun_position` and `moon_position`, then it finds the phase from the angle between them.
+
+### `NEXT_MOON_QUARTER`
+
+- **In plain words:** Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.
+
+- **Call:** `=SKY.NEXT_MOON_QUARTER(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [quarter, jd_tt]; quarter 0 new, 1 first, 2 full, 3 last; time is a TT Julian day.
+- **Errors:** `#NUM!` when `jd_tt` is not a number, the search leaves the range, or the search finds no quarter in ten days. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NEXT_MOON_QUARTER(2460482.5)`
+
+```text
+2 | 2460483.54808
+```
+
+- **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
+
+### `NEXT_MOON_APSIS`
+
+- **In plain words:** Finds the next time that the Moon is closest to the Earth (perigee) or farthest from it (apogee).
+
+- **Call:** `=SKY.NEXT_MOON_APSIS(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [perigee, jd_tt, distance]; perigee 1 or 0; time is a TT Julian day; distance in km.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NEXT_MOON_APSIS(2460482.5)`
+
+```text
+1 | 2460488.98093 | 369288.753064
+```
+
+- **Method:** The Rust function `next_moon_apsis` computes it. The add-in passes your numbers to that function.
+
+### `NEXT_MOON_NODE`
+
+- **In plain words:** Finds the next time that the Moon crosses the plane of the ecliptic, going north (ascending) or south (descending).
+
+- **Call:** `=SKY.NEXT_MOON_NODE(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [ascending, jd_tt]; ascending 1 or 0; time is a TT Julian day.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NEXT_MOON_NODE(2460482.5)`
+
+```text
+1 | 2460490.68504
+```
+
+- **Method:** The Rust function `next_moon_node` computes it. The add-in passes your numbers to that function.
+
+### `LUNAR_SHADOW_RADII`
+
+- **In plain words:** Gives the size of the Earth's dark shadow (umbra) and light shadow (penumbra) at the distance of the Moon, as angles.
+
+- **Call:** `=SKY.LUNAR_SHADOW_RADII(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [umbra, penumbra] in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.LUNAR_SHADOW_RADII(2460482.5)`
+
+```text
+0.0122980288519 | 0.0216372756341
+```
+
+- **Method:** The Rust function `lunar_shadow_radii` computes it. The add-in passes your numbers to that function.
+
+### `NEXT_LUNAR_ECLIPSE`
+
+- **In plain words:** Finds the next eclipse of the Moon after a time. It gives the kind, the time of the greatest eclipse and the magnitudes.
+
+- **Call:** `=SKY.NEXT_LUNAR_ECLIPSE(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [kind, jd_tt, separation, umbral_magnitude, penumbral_magnitude]; time is a TT Julian day; separation in radians.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NEXT_LUNAR_ECLIPSE(2460482.5)`
+
+```text
+1 | 2460571.61521 | 0.0174760885076 | 0.0930378853188 | 1.06476326116
+```
+
+- **Method:** The Rust function `next_lunar_eclipse` computes it. The add-in passes your numbers to that function.
+
+### `NEXT_SOLAR_ECLIPSE`
+
+- **In plain words:** Finds the next eclipse of the Sun after a time. It gives the kind, the time of the greatest eclipse and the distance of the shadow axis from the centre of the Earth.
+
+- **Call:** `=SKY.NEXT_SOLAR_ECLIPSE(jd_tt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [kind, jd_tt, axis_distance]; time is a TT Julian day.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NEXT_SOLAR_ECLIPSE(2460482.5)`
+
+```text
+1 | 2460586.28242 | 0.351068992824
+```
+
+- **Method:** The Rust function `next_solar_eclipse` computes it. The add-in passes your numbers to that function.
+
+### `SUN_RISE_SET`
+
+- **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
+
+- **Call:** `=SKY.SUN_RISE_SET(jd_ut1_start, delta_t, latitude, longitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1_start` | number | days | UT1 Julian day of the start of the day | finite |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+| `latitude` | number | radians | Latitude in radians | finite and in [-pi/2, pi/2] |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [rise, transit, set, has_rise, has_transit, has_set]; times are UT1 Julian days, NaN when absent; flags 1 or 0.
+- **Errors:** `#NUM!` when an input is not a number or is outside its range, or the Sun position has no value. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.SUN_RISE_SET(2460482.5, 69.2, 0.69689, -1.8326)`
+
+```text
+2460482.98036 | 2460483.29305 | 2460482.60559 | 1 | 1 | 1
+```
+
+- **Method:** It calls `rise_transit_set` with the Sun and the standard altitude of -50 arcminutes.
+
+### `TWILIGHT`
+
+- **In plain words:** Tells you when the sky becomes light in the morning and dark in the evening. You choose how dark: civil, nautical or astronomical.
+
+- **Call:** `=SKY.TWILIGHT(jd_ut1_start, delta_t, latitude, longitude, kind)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_ut1_start` | number | days | UT1 Julian day of the start of the day | finite |
+| `delta_t` | number | seconds | Delta T in seconds | finite |
+| `latitude` | number | radians | Latitude in radians | finite and in [-pi/2, pi/2] |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+| `kind` | number | none | Twilight kind: 0 civil | 1 nautical, 2 astronomical |
+
+- **Result:** One row of numbers (a spill range or `INDEX`). One row [rise, transit, set, has_rise, has_transit, has_set]; times are UT1 Julian days, NaN when absent; flags 1 or 0.
+- **Errors:** `#NUM!` when an input is not a number or is outside its range, or the Sun position has no value. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.TWILIGHT(2460482.5, 69.2, 0.69689, -1.8326, 0)`
+
+```text
+2460482.95756 | 2460483.29305 | 2460482.62839 | 1 | 1 | 1
+```
+
+- **Method:** It calls `rise_transit_set` with the Sun, at the depression that you chose.
+
+### `NEXT_SOLAR_LONGITUDE`
+
+- **In plain words:** Finds the next time that the Sun reaches a given ecliptic longitude.
+
+- **Call:** `=SKY.NEXT_SOLAR_LONGITUDE(jd_tt, longitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day | finite and within 365250 days of J2000.0 (2451545) |
+| `longitude` | number | radians | Ecliptic longitude in radians | finite |
+
+- **Result:** One number. TT Julian day, in days.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NEXT_SOLAR_LONGITUDE(2460482.5, 0)`
+
+```text
+2460754.86874
+```
+
+- **Method:** The Rust function `next_solar_longitude` computes it. The add-in passes your numbers to that function.
+
+### `EQUINOX_SOLSTICE`
+
+- **In plain words:** Gives the time of an equinox or a solstice of a year. The two equinoxes and the two solstices are numbered 0 to 3.
+
+- **Call:** `=SKY.EQUINOX_SOLSTICE(year, k)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | number | none | Astronomical year | a whole number in [-9999, 9999] |
+| `k` | number | none | Event number: 0 March equinox | 1 June solstice, 2 September equinox, 3 December solstice |
+
+- **Result:** One number. TT Julian day, in days.
+- **Errors:** `#NUM!` when an input is not a finite number or is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.EQUINOX_SOLSTICE(2024, 0)`
+
+```text
+2460389.62797
+```
+
+- **Method:** The Rust function `equinox_solstice` computes it. The add-in passes your numbers to that function.
 
 ## Errors
 
-The engine reports a failure as a `SkyError` with a kind. The add-in maps it to an Excel error:
+The add-in turns a failure into an Excel error:
 
-| Kind of the engine | Excel error |
+| Cause | Excel error |
 |---|---|
-| `invalid_input` | `#NUM!` |
-| `no_value` | `#NUM!` |
-| any other kind (for example `bad_call` or `no_convergence`) | `#VALUE!` |
+| An input is not finite or is outside its limits | `#NUM!` |
+| The function has no value | `#NUM!` |
+| Any other failure (for example no convergence) | `#VALUE!` |
 
-The message of the engine (kind, code, argument field and reason) is the hover text of the error cell.
-For example, month 13 gives `#NUM!` with the text `invalid_input (code 513)` and the field `month`.
-An error that is not a `SkyError` is not mapped and is a programming fault.
+The hover text of the error cell holds the message: kind, code, argument and reason. For example, month 13 gives `#NUM!` with the text `invalid_input (code 513)` and the argument `month`. A cell with text in a number argument is turned into `#VALUE!` by Excel itself, before the function runs.
 
-## How it works
+## Number types
+
+Every input and result is a double precision number (64-bit). There is no single precision form in Excel. A whole number input (a year, a month, a kind) must have no fraction. Flags such as `has_rise` are the numbers 1 and 0.
+
+## Accuracy
+
+Each result of the library was compared with a 40-digit reference calculation. There are 3484 reference rows, 262 of them error rows. The largest error is 0.9229 of the error that was allowed, and the limit is 1. The Sun is correct to about 0.01 degree and the Moon to about 10 arcseconds. These checks show agreement with the stated models. No one measured the accuracy against a real ephemeris (a table of measured positions). The add-in gives the same numbers as the Rust functions, bit for bit, because it uses the same code compiled to WebAssembly.
+
+## Release notes
+
+Newest first. The add-in has no release yet.
+
+- **Unreleased:** you can use the library from Excel as an Office add-in and as an XLL. Build it from a checkout of the repository. It is in no package registry.
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sky/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+## Technical notes
+
+Nothing is published: no AppSource entry and no npm package for the add-in. The XLL (a native add-in for desktop Excel) is described in [docs/excel-xll.md](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md).
+
+### How it works
 
 - The shared runtime page `excel/src/functions.html` loads `register.ts`, which waits for `Office.onReady`, fetches the wasm module, loads it with the wrapper `wasm/js/sky.js` and associates every id with its function.
 - The functions of `excel/src/functions.ts` are plain TypeScript. Each calls a member of the wrapper through `call`, which maps errors. Their JSDoc (`@customfunction`, `@param`, `@returns`) is the only source of `excel/generated/functions.json`.
 - `node excel/tools/addin.mjs functions-json --check` fails when the file differs from the JSDoc. The manifest `excel/manifest.xml` holds the namespace `SKY` and placeholder URLs.
 - The numbers come from the Rust functions through the C ABI of the wasm module, with the bits of the native build. One instance serves one thread; a Rust panic is a WebAssembly trap.
 
-## Build and sideload
+### Build and sideload
 
 These are owner steps. The gate does not run them, and nothing here is published.
 
@@ -112,7 +1258,7 @@ These are owner steps. The gate does not run them, and nothing here is published
 
 The URLs in the manifest are placeholders. The online check `office-addin-manifest validate` is an owner check; the gate only runs the local `check-manifest`.
 
-## Lint and tests
+### Lint and tests
 
 The gate has these Excel steps (each is skipped with a `SKIPPED:` line when its tool is missing):
 
@@ -137,7 +1283,7 @@ An exception for one line needs the rule names and a reason, on the line before 
 
 The gate fails on any `eslint-disable` that has another form.
 
-## Example
+### Example
 
 The program is `excel/examples/example.ts`. It prints a sheet as an Excel user sees it: five formulas with values of 12 significant digits and two error cells.
 The test `excel/tests/docs.test.ts` runs it with the module of `RICEMATH_SKY_WASM` and compares the output with the block below, line by line:

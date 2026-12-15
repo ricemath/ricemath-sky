@@ -5,7 +5,8 @@
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -263,6 +264,10 @@ python3 -I tools/check_action_pins.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, Languages line, footer, no project text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -517,22 +522,33 @@ diff -u target/capi/example.expected target/wasm/example.expected
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
+for copy in go/testdata/fixtures/*; do
+  original="tests/fixtures/$(basename "$copy")"
+  cmp -s "$original" "$copy" || fail "Go fixture copy $copy differs from $original"
+done
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
+  && test "$(go list -m)" = ricemath.com/sky \
+  && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+rm -rf "$tmp"
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --no-cache --config python/ruff.toml --select ALL python && ruff format --no-cache --config python/ruff.toml --check python
@@ -548,8 +564,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
   CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
     --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.1-cp311-abi3-*.whl' | sort)
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.1-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.2-cp311-abi3-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.2-cp311-abi3-*.whl, found: $wheels"
   # Read the whole list first: with pipefail, an early exit of "grep -q" in a pipe breaks the writer.
   listing=$(python3 -m zipfile -l "$wheels")
   grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' <<<"$listing" || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"
@@ -602,6 +618,16 @@ cargo build --offline --locked $J --release -p ricemath-sky-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+PERL_SA_SRC=$(mktemp -d)
+PERL_SA_RUN=$(mktemp -d)
+cp -R perl/. "$PERL_SA_SRC/"
+(cd "$PERL_SA_SRC" && perl Makefile.PL && make distcheck && make dist && make distmeta)
+test -s "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.2.tar.gz" || fail "Math-RiceMath-Sky-v0.1.2.tar.gz was not made"
+tar -xzf "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.2.tar.gz" -C "$PERL_SA_RUN"
+PERL_SA_LIB="$PWD/target/release/libricemath_sky_capi.so"
+test -f "$PERL_SA_LIB" || fail "built C library is missing: $PERL_SA_LIB"
+(cd "$PERL_SA_RUN/Math-RiceMath-Sky-v0.1.2" && perl Makefile.PL && RICEMATH_SKY_LIB="$PERL_SA_LIB" make test)
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS

@@ -49,9 +49,9 @@ func eccentricityWeight(e float64, solar int) float64 {
 
 func sinDeg(d float64) float64 { return math.Sin(degToRad(d)) }
 
-func (a moonArgs) longitudeDistanceSums() (float64, float64) {
+func (a moonArgs) longitudeDistanceSums() (longitude, distance float64) {
 	var l, r float64
-	for _, k := range moonLongitudeDistance {
+	for _, k := range &moonLongitudeDistance {
 		angle := a.termAngle(k[0], k[1], k[2], k[3])
 		w := eccentricityWeight(a.eccentricity, k[1])
 		l += float64(float64(k[4])*w) * math.Sin(angle)
@@ -63,7 +63,7 @@ func (a moonArgs) longitudeDistanceSums() (float64, float64) {
 
 func (a moonArgs) latitudeSum() float64 {
 	var s float64
-	for _, k := range moonLatitude {
+	for _, k := range &moonLatitude {
 		angle := a.termAngle(k[0], k[1], k[2], k[3])
 		s += float64(float64(k[4])*eccentricityWeight(a.eccentricity, k[1])) * math.Sin(angle)
 	}
@@ -119,7 +119,7 @@ func moonLocal(jdUt1, deltaT, latitude, longitude, heightM float64) (tt, lst flo
 // MoonTopocentric returns the apparent topocentric right ascension [0, 2 pi) and declination of the Moon, radians, without refraction. jdUt1 is UT1 days, deltaT is
 // TT-UT1 seconds, latitude and longitude (east positive) are radians, heightM meters. InvalidInputError, in order: jd_ut1, delta_t, latitude, longitude, height_m, then
 // the converted jd_tt; errors of NewMoonPosition propagate.
-func MoonTopocentric(jdUt1 float64, deltaT float64, latitude float64, longitude float64, heightM float64) (Equatorial, error) {
+func MoonTopocentric(jdUt1, deltaT, latitude, longitude, heightM float64) (Equatorial, error) {
 	tt, lst, err := moonLocal(jdUt1, deltaT, latitude, longitude, heightM)
 	if err != nil {
 		return Equatorial{}, err
@@ -133,7 +133,7 @@ func MoonTopocentric(jdUt1 float64, deltaT float64, latitude float64, longitude 
 
 // MoonHorizontal returns the topocentric azimuth (north through east, [0, 2 pi)) and altitude of the Moon in radians, without refraction. Inputs, units and errors follow
 // MoonTopocentric.
-func MoonHorizontal(jdUt1 float64, deltaT float64, latitude float64, longitude float64, heightM float64) (Horizontal, error) {
+func MoonHorizontal(jdUt1, deltaT, latitude, longitude, heightM float64) (Horizontal, error) {
 	q, err := MoonTopocentric(jdUt1, deltaT, latitude, longitude, heightM)
 	if err != nil {
 		return Horizontal{}, err

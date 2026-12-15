@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package skycgo
 
@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	sky "github.com/ricemath/ricemath-sky-rust/go"
-	"github.com/ricemath/ricemath-sky-rust/go/internal/fixture"
+	sky "ricemath.com/sky"
+	"ricemath.com/sky/internal/fixture"
 )
 
 var agreementFunctions = []any{
@@ -99,7 +99,7 @@ func TestFixtureAgreement(t *testing.T) {
 	for range 8 {
 		t.Run("caller", func(t *testing.T) {
 			t.Parallel()
-			tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
+			tab := must(fixture.Read("../testdata/fixtures/values.tsv"))
 			total, equal := 0, 0
 			for i := 0; i < len(agreementFunctions); i += 3 {
 				name, ok := agreementFunctions[i].(string)
@@ -141,7 +141,7 @@ func TestFixtureAgreement(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, f func([]float64) error) {
-	tab := must(fixture.Read("../../tests/fixtures/values.tsv"))
+	tab := must(fixture.Read("../testdata/fixtures/values.tsv"))
 	for _, row := range tab.Rows {
 		if row[tab.Col("function")] != name || row[tab.Col("error")] != "-" {
 			continue

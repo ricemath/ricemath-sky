@@ -1,0 +1,5 @@
+name = "ricemath_sky"
+description = "Sky position and event functions for Ada: sun, moon, frames, phases, rise and set"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_sky.gpr"]

@@ -2,6 +2,26 @@
 
 Sources an agent may read for this repository. Add a row here first, after a licence check.
 
+## Citations
+
+The [specifications](spec/) record each source below. The "Read" column says what was read. `none` means that no one read the source. This file gives no page reference and no equation reference. The coefficients and formulas come from memory, and the module documentation states them.
+
+| Citation | Use | Read |
+|---|---|---|
+| Meeus, J., *Astronomical Algorithms* | Practical astronomy series and geometry. | none |
+| Lieske et al. (1977) | IAU 1980 obliquity. | none |
+| Aoki et al. (1982) | IAU 1982 sidereal time. | none |
+| Espenak, F. and Meeus, J. (NASA, 2006) | Delta-T polynomials. | none |
+| Morrison, L. V. and Stephenson, F. R. (2004) | Delta-T long-term parabola. | none |
+| Bennett, G. G. (1982) | Refraction from apparent altitude. | none |
+| Saemundsson, T. (1986) | Refraction from true altitude. | none |
+| mpmath 1.3.0 (BSD-3-Clause) | Oracle values only. | documentation |
+| numpy 2.3.5 (BSD-3-Clause) | Oracle values only. | documentation |
+| Python standard library `datetime` (PSF) | Calendar check only. | documentation |
+| Astronomy Engine (MIT) | Named by the original plan, not installed. | none: no code or test data read or copied |
+
+## Sources that may be read
+
 | Source | Version | Licence | May read | Use |
 |---|---|---|---|---|
 | mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |

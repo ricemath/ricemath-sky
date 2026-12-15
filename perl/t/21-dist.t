@@ -16,6 +16,10 @@ my ($make_path) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => "make is missing ($make)" if !$make_path;
 
+my $checkout = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $checkout, '.git' );
+
 my $source    = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 my $temporary = tempdir( 'ricemath-perl-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
 open my $manifest, '<', File::Spec->catfile( $source, 'MANIFEST' ) or croak "MANIFEST: $!";
@@ -56,7 +60,7 @@ sub command_ok {
 command_ok( $^X,        'Makefile.PL' );
 command_ok( $make_path, 'distcheck' );
 command_ok( $make_path, 'dist' );
-my @archives = glob 'Math-RiceMath-Sky-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Sky-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was made' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 chdir $original or croak "restore directory: $!";
