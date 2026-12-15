@@ -1,0 +1,153 @@
+with Ada.Characters.Handling;
+with Ada.Text_IO;
+with Ricemath_Sky.Math;
+package body Fixtures is
+   use type Ricemath_Sky.Error_Kind;
+   package Math is new Ricemath_Sky.Math (Long_Float);
+   procedure Bad (Line : Positive; Why : String) with No_Return is
+   begin
+      raise Fixture_Error with "fixture line" & Line'Image & ": " & Why;
+   end Bad;
+   procedure Append_Line (T : in out Table; Text : String; Line : Positive) is
+      Fields : Strings.Vector;
+      Start : Positive := Text'First;
+      Last : constant Integer :=
+        (if Text'Length > 0 and then Text (Text'Last) = ASCII.CR
+         then Text'Last - 1 else Text'Last);
+   begin
+      if Text'Length > 0 and then Text (Text'First) = '#' then
+         return;
+      end if;
+      for I in Start .. Last loop
+         if Text (I) = ASCII.HT then
+            Fields.Append (Text (Start .. I - 1));
+            Start := I + 1;
+         end if;
+      end loop;
+      Fields.Append (Text (Start .. Last));
+      if T.Columns.Is_Empty then
+         T.Columns := Fields;
+      elsif Natural (Fields.Length) /= Natural (T.Columns.Length) then
+         Bad (Line, "wrong field count");
+      else
+         T.Rows.Append (Row'(Fields, Line));
+      end if;
+   end Append_Line;
+   function Read (Path : String) return Table is
+      File : Ada.Text_IO.File_Type;
+      T : Table;
+      Line : Positive := 1;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Append_Line (T, Ada.Text_IO.Get_Line (File), Line);
+         Line := Line + 1;
+      end loop;
+      Ada.Text_IO.Close (File);
+      if T.Columns.Is_Empty then
+         Bad (Line, "no header");
+      end if;
+      return T;
+   exception
+      when others =>
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         raise;
+   end Read;
+   function Field (T : Table; R : Row; Name : String) return String is
+   begin
+      for I in T.Columns.First_Index .. T.Columns.Last_Index loop
+         if T.Columns.Element (I) = Name then
+            return R.Fields.Element (I);
+         end if;
+      end loop;
+      Bad (R.Line, "no column " & Name);
+   end Field;
+   function Parse (Text : String; Line : Positive := 1) return Number is
+      Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
+   begin
+      return
+        (if Lower = "-" then (Missing, 0.0)
+         elsif Lower = "nan" then (Not_A_Number, 0.0)
+         elsif Lower = "inf" or Lower = "+inf" then (Positive_Infinity, 0.0)
+         elsif Lower = "-inf" then (Negative_Infinity, 0.0)
+         else (Finite, Long_Float'Value (Text)));
+   exception
+      when Constraint_Error =>
+         Bad (Line, "bad number " & Text);
+   end Parse;
+   function Difference
+     (Y, O : Long_Float; Period : String) return Long_Float
+   is
+      Pi : constant Long_Float := 3.141592653589793;
+      D : constant Long_Float :=
+        (if Period = "tau" then Math.Wrap_Tau (Y - O) else Y - O);
+   begin
+      return (if Period = "tau" and then D > Pi then D - 2.0 * Pi else D);
+   end Difference;
+   function Error_Matches (Got : Ricemath_Sky.Error; Want : String)
+      return Boolean is
+     ((Want = "NoValue" and then Got.Kind = Ricemath_Sky.No_Value)
+      or else (Want'Length > 13
+        and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
+        and then Got.Kind = Ricemath_Sky.Invalid_Input
+        and then Ricemath_Sky.Image (Got.Name) =
+          Want (Want'First + 13 .. Want'Last)));
+   procedure Check_Row
+     (T : Table; R : Row; Got : Outcome; Counts : in out Report)
+   is
+      Want : constant String := Field (T, R, "error");
+      Passed : Boolean;
+   begin
+      Counts.Rows := Counts.Rows + 1;
+      if Want = "Absent" then
+         Passed := Got.Fault.Kind = Ricemath_Sky.Ok
+           and then Got.Value.Kind = Missing;
+      elsif Want /= "-" then
+         Passed := Error_Matches (Got.Fault, Want);
+      elsif Got.Fault.Kind /= Ricemath_Sky.Ok
+        or else Got.Value.Kind /= Finite
+      then
+         Passed := False;
+      else
+         declare
+            O : constant Number := Parse (Field (T, R, "o"), R.Line);
+            Tol : constant Number := Parse (Field (T, R, "tol"), R.Line);
+            X : constant Number := Parse (Field (T, R, "x"), R.Line);
+            Period : constant String := Field (T, R, "period");
+            D : constant Long_Float :=
+              abs Difference (Got.Value.Data, O.Data, Period);
+         begin
+            Passed := O.Kind = Finite and then Tol.Kind = Finite
+              and then Tol.Data >= 0.0 and then D <= Tol.Data;
+            if X.Kind /= Missing then
+               Passed := Passed and then X.Kind = Finite
+                 and then abs Difference (Got.Value.Data, X.Data, Period)
+                 <= Tol.Data + abs Difference (X.Data, O.Data, Period);
+            end if;
+         end;
+      end if;
+      Counts.Failed := Counts.Failed + Boolean'Pos (not Passed);
+   end Check_Row;
+   function Replay
+     (T : Table; Func : String;
+      Call : not null access function (T : Table; R : Row) return Outcome)
+      return Report
+   is
+      Counts : Report;
+   begin
+      for R of T.Rows loop
+         if Field (T, R, "function") = Func then
+            Check_Row (T, R, Call (T, R), Counts);
+            if Counts.Failed > 0 then
+               Bad (R.Line, "result mismatch");
+            end if;
+         end if;
+      end loop;
+      if Counts.Rows = 0 then
+         raise Fixture_Error with "no rows of " & Func;
+      end if;
+      return Counts;
+   end Replay;
+end Fixtures;

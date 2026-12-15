@@ -32,7 +32,7 @@ function test_docs()
                ['No section for function: ' names{index}]);
     end
     examples = regexp(document, ...
-        '```matlab\n([^`]*)```\n\nPrinted result:\n\n```text\n([^`]*)```', 'tokens');
+                      '```matlab\n([^`]*)```\n\nPrinted result:\n\n```text\n([^`]*)```', 'tokens');
     assert(numel(examples) >= numel(names) + 2, 'Every function needs a run example');
     for index = 1:numel(examples)
         compare_lines(examples{index}{2}, evalc(examples{index}{1}));

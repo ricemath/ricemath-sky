@@ -22,7 +22,8 @@ is
      -50.0 / 60.0 * (Pi_64 / 180.0);
 
    J2000                   : constant Real := Real (J2000_64);
-   Days_Per_Julian_Century : constant Real := Real (Days_Per_Julian_Century_64);
+   Days_Per_Julian_Century : constant Real :=
+     Real (Days_Per_Julian_Century_64);
    Seconds_Per_Day         : constant Real := Real (Seconds_Per_Day_64);
    Jd_Span                 : constant Real := Real (Jd_Span_64);
    Jd_Calendar_Min         : constant Real := Real (Jd_Calendar_Min_64);
@@ -31,7 +32,8 @@ is
      Real (Earth_Equatorial_Radius_64);
    Earth_Flattening        : constant Real := Real (Earth_Flattening_64);
    Astronomical_Unit_Km    : constant Real := Real (Astronomical_Unit_Km_64);
-   Sun_Rise_Set_Altitude   : constant Real := Real (Sun_Rise_Set_Altitude_64);
+   Sun_Rise_Set_Altitude   : constant Real :=
+     Real (Sun_Rise_Set_Altitude_64);
 
    type Equatorial is record
       Right_Ascension : Real;

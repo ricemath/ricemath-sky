@@ -1,4 +1,5 @@
 with Constants_Tests;
+with Support_Tests;
 with Error_Tests;
 with Ricemath_Sky.Types;
 
@@ -10,6 +11,7 @@ package body Test_Suite is
    package Float_Tests is new Constants_Tests (Float, Float_Sky);
    package Long_Tests is new Constants_Tests (Long_Float, Long_Sky);
 
+   Support_Case : aliased Support_Tests.Test;
    Error_Case : aliased Error_Tests.Test;
    Float_Case : aliased Float_Tests.Test;
    Long_Case  : aliased Long_Tests.Test;
@@ -18,6 +20,7 @@ package body Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
+      Result.Add_Test (Support_Case'Access);
       Result.Add_Test (Error_Case'Access);
       Result.Add_Test (Float_Case'Access);
       Result.Add_Test (Long_Case'Access);

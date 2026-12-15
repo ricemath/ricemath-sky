@@ -385,13 +385,16 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
   count++;
   if (!seen.has(name)) {
     for (const {index, field} of floatInputs) {
-      for (const bad of ['NAN', 'INFINITY', '-INFINITY']) for (const suffix of [false, true]) {
-        const invalid = [...inputs];
-        for (const input of floatInputs) if (input.index === index || (suffix && input.index > index)) invalid[input.index] = bad;
-        const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
-        const unchanged = outputs.map(x => `same(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
-        probes.push(`{ ${declarations} ${snapshots} int32_t code = ${call(invalid)}; err(code, ${256*(index+1)+1}, &detail, "${field}"); ${unchanged} }`);
+      // Exercise all six invalid-value/suffix combinations without unrolling C code.
+      const bad = 'bad[case_index / 2]';
+      const invalid = [...inputs];
+      for (const input of floatInputs) {
+        if (input.index === index) invalid[input.index] = bad;
+        else if (input.index > index) invalid[input.index] = `(case_index % 2 ? ${bad} : ${inputs[input.index]})`;
       }
+      const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
+      const unchanged = outputs.map(x => `same(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
+      probes.push(`{ const double bad[] = {NAN, INFINITY, -INFINITY}; for (size_t case_index = 0; case_index < 6; case_index++) { ${declarations} ${snapshots} int32_t code = ${call(invalid)}; err(code, ${256*(index+1)+1}, &detail, "${field}"); ${unchanged} } }`);
     }
   }
   seen.add(name);
@@ -407,10 +410,18 @@ let mainSource = "";
 for (let k = 0; k < parts; k++) {
   const chunk = bodies.slice(k * per, (k + 1) * per);
   if (!chunk.length) continue;
-  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\nint sverif_part_${k}(void) {\n(void)body; (void)ok; (void)err; (void)same;\n${chunk.join('\n')}\nreturn 0; }\n`);
+  // Compile each probe separately to bound the compiler's per-function work.
+  const functions = chunk.map((probe, i) => `static void probe_${i}(void) ${probe}`);
+  const calls = chunk.map((_, i) => `probe_${i}();`);
+  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\n${functions.join('\n')}\nint sverif_part_${k}(void) {\n(void)body; (void)ok; (void)err; (void)same;\n${calls.join('\n')}\nreturn 0; }\n`);
   mainSource += `int sverif_part_${k}(void);\n`;
   objects.push(`target/capi/sverif-fresh-${k}.o`);
   compiles.push(compileObject(`target/capi/sverif-fresh-${k}.c`, `target/capi/sverif-fresh-${k}.o`));
+  // Match the gate's two-job CPU limit instead of competing with every part at once.
+  if (compiles.length === 2) {
+    await Promise.all(compiles);
+    compiles.length = 0;
+  }
 }
 mainSource += `int main(void) {\n${objects.map((_, k) => `sverif_part_${k}();`).join('\n')}\nreturn 0; }\n`;
 writeFileSync('target/capi/sverif-fresh.c', mainSource);
@@ -544,7 +555,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar HEAD go > "$tmp/go.tar"
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/sky \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
@@ -641,23 +653,23 @@ fi
 if grep -rn 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[^"]+", "[^"[:space:]][^"]*"\);'; then
   echo "FAIL: pragma Justify requires a metric and reason"; exit 1
 fi
-if have mh_style; then mh_style matlab; fi
-if have mh_lint; then mh_lint matlab; fi
-if have mh_metric; then mh_metric --ci matlab; fi
+if command -v mh_style >/dev/null 2>&1; then mh_style matlab; fi
+if command -v mh_lint >/dev/null 2>&1; then mh_lint matlab; fi
+if command -v mh_metric >/dev/null 2>&1; then mh_metric --ci matlab; fi
 printf 'MATLAB miss_hit: %ss\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: MEX gateway C lint"
 MATLAB_START=$SECONDS
-if have mkoctfile; then
+if command -v mkoctfile >/dev/null 2>&1; then
   MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
   MATLAB_OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_OCT_INC" -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCT_INC"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC -I "$MATLAB_OCT_INC" matlab/src/mex_core.c; fi
+  if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCT_INC"; fi
+  if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC -I "$MATLAB_OCT_INC" matlab/src/mex_core.c; fi
 fi
 printf 'MATLAB C lint: %ss\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: mkoctfile --mex build and Octave tests"
 MATLAB_START=$SECONDS
-if have octave && have mkoctfile; then
+if command -v octave >/dev/null 2>&1 && command -v mkoctfile >/dev/null 2>&1; then
   cargo build --offline --locked $J --release -p ricemath-sky-capi
   mkdir -p target/matlab
   CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sky_mex.mex
