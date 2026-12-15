@@ -1,6 +1,4 @@
-with Ricemath_Sky.Math;
-with Ricemath_Sky.Time;
-with Ricemath_Sky.Parallax;
+with Ricemath_Sky.Math; with Ricemath_Sky.Time; with Ricemath_Sky.Parallax;
 package body Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
    package M is new Ricemath_Sky.Math (Real);
    package Tm is new Ricemath_Sky.Time (Real, Sky);
@@ -64,14 +62,11 @@ package body Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
       [1, 0, 1, -1, -164, 0], [4, 0, 1, -1, 132, 0], [1, 0, -1, -1, -119, 0],
       [4, -1, 0, -1, 115, 0], [2, -2, 0, 1, 107, 0] ];
    type Arguments is record Mean, D, Solar, Lunar, Node, A1, A2, A3, E : Real;
-   end record;
-   function Polynomial (T : Real; K0, K1, K2, K3, K4 : Long_Float)
+   end record; function Polynomial (T : Real; K0, K1, K2, K3, K4 : Long_Float)
       return Real is
       Higher : constant Real := M.Fma (M.Fma (C (K4), T, C (K3)), T, C (K2));
-   begin
-      return M.Modulo (M.Fma (M.Fma (Higher, T, C (K1)), T, C (K0)), 360.0);
-   end Polynomial;
-   function Series_Arguments (T : Real) return Arguments is
+   begin return M.Modulo (M.Fma (M.Fma (Higher, T, C (K1)), T, C (K0)), 360.0);
+   end Polynomial; function Series_Arguments (T : Real) return Arguments is
      (Polynomial (T, 218.3164477, 481267.88123421, -0.0015786,
                   1.0 / 538841.0, -1.0 / 65194000.0),
       Polynomial (T, 297.8501921, 445267.1114034, -0.0018819,
@@ -91,37 +86,26 @@ package body Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
                    + Real (K (3)) * A.Lunar + Real (K (4)) * A.Node));
    function Weight (E : Real; Solar : Integer) return Real is
      (if Solar = 0 then 1.0 elsif abs Solar = 1 then E else E * E);
-   procedure Sums (A : Arguments; L, R, B : out Real) is
-   begin
-      L := 0.0;
-      R := 0.0;
-      B := 0.0;
-      for K of Longitude_Distance loop
+   procedure Sums (A : Arguments; L, R, B : out Real) is begin L := 0.0;
+      R := 0.0; B := 0.0; for K of Longitude_Distance loop
          L := L + Real (K (5)) * Weight (A.E, K (2)) * Sin (Angle (A, K));
          R := R + Real (K (6)) * Weight (A.E, K (2)) * Cos (Angle (A, K));
-      end loop;
-      L := L + (3958.0 * Sin_Deg (A.A1)
+      end loop; L := L + (3958.0 * Sin_Deg (A.A1)
            + 1962.0 * Sin_Deg (A.Mean - A.Node) + 318.0 * Sin_Deg (A.A2));
       for K of Latitude_Terms loop
          B := B + Real (K (5)) * Weight (A.E, K (2)) * Sin (Angle (A, K));
-      end loop;
-      B := B - 2235.0 * Sin_Deg (A.Mean) + 382.0 * Sin_Deg (A.A3)
+      end loop; B := B - 2235.0 * Sin_Deg (A.Mean) + 382.0 * Sin_Deg (A.A3)
         + 175.0 * Sin_Deg (A.A1 - A.Node) + 175.0 * Sin_Deg (A.A1 + A.Node)
         + 127.0 * Sin_Deg (A.Mean - A.Lunar)
-        - 115.0 * Sin_Deg (A.Mean + A.Lunar);
-   end Sums;
+        - 115.0 * Sin_Deg (A.Mean + A.Lunar); end Sums;
    function Moon_Position (Jd_Tt : Real) return Position_Results.Result is
       Check : constant F.Real_Results.Result := F.Mean_Obliquity (Jd_Tt);
-      L, R, B : Real;
-   begin
+      L, R, B : Real; begin
       if not Check.Ok then return (Ok => False, Fault => Check.Fault); end if;
-      declare
-         A : constant Arguments := Series_Arguments
+      declare A : constant Arguments := Series_Arguments
            ((Jd_Tt - Sky.J2000) / Sky.Days_Per_Julian_Century);
          N : constant Sky.Nutation := F.Nutation (Jd_Tt).Value;
-         V : Sky.Moon_Position;
-         Eq : F.Equatorial_Results.Result;
-      begin
+         V : Sky.Moon_Position; Eq : F.Equatorial_Results.Result; begin
          Sums (A, L, R, B);
          V.Longitude := M.Wrap_Tau (M.Deg_To_Rad (A.Mean + L / 1.0E6));
          V.Latitude := M.Deg_To_Rad (B / 1.0E6);
@@ -134,61 +118,41 @@ package body Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
          if not Eq.Ok then return (Ok => False, Fault => Eq.Fault); end if;
          V.Right_Ascension := Eq.Value.Right_Ascension;
          V.Declination := Eq.Value.Declination;
-         return (Ok => True, Value => V);
-      end;
-   end Moon_Position;
+         return (Ok => True, Value => V); end; end Moon_Position;
    function Moon_Topocentric
      (Jd_Ut1, Delta_T, Latitude, Longitude, Height_M : Real)
       return F.Equatorial_Results.Result is
       Jd_Error : constant Error := F.Check_Jd ("jd_ut1", Jd_Ut1);
       Tt : constant Tm.Real_Results.Result := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T);
       Observer : constant P.Observer_Results.Result :=
-        P.Geocentric_Observer (Latitude, Height_M);
-   begin
-      if Jd_Error.Kind /= Ok then
-         return (Ok => False, Fault => Jd_Error);
-      elsif not Tt.Ok then
-         return (Ok => False, Fault => Tt.Fault);
+        P.Geocentric_Observer (Latitude, Height_M); begin
+      if Jd_Error.Kind /= Ok then return (Ok => False, Fault => Jd_Error);
+      elsif not Tt.Ok then return (Ok => False, Fault => Tt.Fault);
       elsif not Observer.Ok and then Image (Observer.Fault.Name) = "latitude"
-      then
-         return (Ok => False, Fault => Observer.Fault);
+      then return (Ok => False, Fault => Observer.Fault);
       elsif Longitude /= Longitude or else abs Longitude > Real'Last then
          return (Ok => False, Fault =>
-           Invalid ("longitude", "must be finite"));
-      elsif not Observer.Ok then
-         return (Ok => False, Fault => Observer.Fault);
-      end if;
-      declare
+           Invalid ("longitude", "must be finite")); elsif not Observer.Ok then
+         return (Ok => False, Fault => Observer.Fault); end if; declare
          V : constant Position_Results.Result := Moon_Position (Tt.Value);
-         Lst : Real;
-         Eq : P.Equatorial_Results.Result;
-      begin
+         Lst : Real; Eq : P.Equatorial_Results.Result; begin
          if not V.Ok then return (Ok => False, Fault => V.Fault); end if;
          Lst := M.Wrap_Tau
            (F.Greenwich_Apparent_Sidereal_Time (Jd_Ut1, Tt.Value).Value
-            + M.Wrap_Tau (Longitude));
-         Eq := P.Topocentric_Equatorial
+            + M.Wrap_Tau (Longitude)); Eq := P.Topocentric_Equatorial
            (V.Value.Right_Ascension, V.Value.Declination, V.Value.Distance,
             Latitude, Height_M, Lst);
          return (if Eq.Ok then (Ok => True, Value => Eq.Value)
-                 else (Ok => False, Fault => Eq.Fault));
-      end;
-   end Moon_Topocentric;
-   function Moon_Horizontal
+                 else (Ok => False, Fault => Eq.Fault)); end;
+   end Moon_Topocentric; function Moon_Horizontal
      (Jd_Ut1, Delta_T, Latitude, Longitude, Height_M : Real)
       return F.Horizontal_Results.Result is
       Q : constant F.Equatorial_Results.Result :=
         Moon_Topocentric (Jd_Ut1, Delta_T, Latitude, Longitude, Height_M);
-   begin
-      if not Q.Ok then return (Ok => False, Fault => Q.Fault); end if;
-      declare
-         Tt : constant Real := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T).Value;
+   begin if not Q.Ok then return (Ok => False, Fault => Q.Fault); end if;
+      declare Tt : constant Real := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T).Value;
          Lst : constant Real := M.Wrap_Tau
            (F.Greenwich_Apparent_Sidereal_Time (Jd_Ut1, Tt).Value
-            + M.Wrap_Tau (Longitude));
-      begin
-         return F.Equatorial_To_Horizontal
-           (Lst - Q.Value.Right_Ascension, Q.Value.Declination, Latitude);
-      end;
-   end Moon_Horizontal;
-end Ricemath_Sky.Moon;
+            + M.Wrap_Tau (Longitude)); begin return F.Equatorial_To_Horizontal
+           (Lst - Q.Value.Right_Ascension, Q.Value.Declination, Latitude); end;
+   end Moon_Horizontal; end Ricemath_Sky.Moon;

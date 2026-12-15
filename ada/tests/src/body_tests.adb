@@ -1,13 +1,6 @@
-with AUnit.Assertions;
-with Fixtures;
-with Sky_Tests;
-with Ricemath_Sky.Time;
-with Ricemath_Sky.Math;
-with Ricemath_Sky.Sun;
-with Ricemath_Sky.Moon;
-with Ricemath_Sky.Moon_Events;
-package body Body_Tests is
-   use AUnit.Assertions;
+with AUnit.Assertions; with Fixtures; with Sky_Tests; with Ricemath_Sky.Time;
+with Ricemath_Sky.Math; with Ricemath_Sky.Sun; with Ricemath_Sky.Moon;
+with Ricemath_Sky.Moon_Events; package body Body_Tests is use AUnit.Assertions;
    package S is new Ricemath_Sky.Sun (Real, Sky);
    package M is new Ricemath_Sky.Moon (Real, Sky);
    package E is new Ricemath_Sky.Moon_Events (Real, Sky);
@@ -16,8 +9,7 @@ package body Body_Tests is
    function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome
       renames Shared.Failure;
    function Call (T : Fixtures.Table; R : Fixtures.Row) return Fixtures.Outcome
-   is
-      Fn : constant String := Fixtures.Field (T, R, "function");
+   is Fn : constant String := Fixtures.Field (T, R, "function");
       V : constant String := Fixtures.Field (T, R, "variant");
       function A (I : Positive) return Real is
         (Shared.Arg (T, R, "a" & Character'Val (48 + I)));
@@ -56,17 +48,14 @@ package body Body_Tests is
           (if V = "right_ascension" then G.Value.Right_Ascension
            else G.Value.Declination));
       function Out_Event (G : E.Rs.Events_Results.Result)
-         return Fixtures.Outcome is
-         Slot : Sky.Optional_Time;
-      begin
+         return Fixtures.Outcome is Slot : Sky.Optional_Time; begin
          if not G.Ok then return Fault (G.Fault); end if;
          Slot := (if V = "rise" then G.Value.Rise
                   elsif V = "transit" then G.Value.Transit
                   else G.Value.The_Set);
          return (if Slot.Present then Value (Slot.Jd)
                  else ((Fixtures.Missing, 0.0), (Kind => Ricemath_Sky.Ok)));
-      end Out_Event;
-   begin
+      end Out_Event; begin
       return (if Fn = "sun_position" then Out_Sun (S.Sun_Position (A (1)))
          elsif Fn = "moon_position" then Out_Moon (M.Moon_Position (A (1)))
          elsif Fn = "equation_of_time" then
@@ -82,59 +71,37 @@ package body Body_Tests is
          else Out_Event (E.Moon_Rise_Set (A (1), A (2), A (3), A (4))));
    end Call;
    function Replay_File (Path : String; Expected : Natural) return Natural is
-      Tab : Fixtures.Table := Fixtures.Read (Path);
-      Counts : Fixtures.Report;
-   begin
-      if Path = "../tests/data/moon_local.tsv" then
-         for I in 1 .. 5 loop
+      Tab : Fixtures.Table := Fixtures.Read (Path); Counts : Fixtures.Report;
+   begin if Path = "../tests/data/moon_local.tsv" then for I in 1 .. 5 loop
             Tab.Columns.Replace_Element (I + 2, "a" & Character'Val (48 + I));
-         end loop;
-         for I in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
-            declare
-               R : Fixtures.Row := Tab.Rows.Element (I);
+         end loop; for I in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
+            declare R : Fixtures.Row := Tab.Rows.Element (I);
                Want : constant String := Fixtures.Field (Tab, R, "error");
-            begin
-               if Want /= "-" then
+            begin if Want /= "-" then
                   R.Fields.Replace_Element (8, "InvalidInput:" & Want);
-                  Tab.Rows.Replace_Element (I, R);
-               end if;
-            end;
-         end loop;
-      end if;
-      for R of Tab.Rows loop
-         declare
-            Fn : constant String := Fixtures.Field (Tab, R, "function");
-         begin
+                  Tab.Rows.Replace_Element (I, R); end if; end; end loop;
+      end if; for R of Tab.Rows loop declare
+            Fn : constant String := Fixtures.Field (Tab, R, "function"); begin
             if Fn = "sun_position" or Fn = "moon_position"
               or Fn = "moon_rise_set" or Fn = "equation_of_time"
               or Fn = "sun_hour_angle" or Fn = "sun_horizontal"
               or Fn = "moon_topocentric" or Fn = "moon_horizontal" then
-               Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
-            end if;
-         end;
-      end loop;
-      Assert (Counts.Rows = Expected, "all fixture rows");
-      return Counts.Failed;
-   end Replay_File;
+               Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts); end if; end;
+      end loop; Assert (Counts.Rows = Expected, "all fixture rows");
+      return Counts.Failed; end Replay_File;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Failed : Natural := Replay_File ("../tests/fixtures/values.tsv", 672);
-   begin
-      Failed := Failed + Replay_File ("../tests/data/sun_local.tsv", 212);
+   begin Failed := Failed + Replay_File ("../tests/data/sun_local.tsv", 212);
       Failed := Failed + Replay_File ("../tests/data/moon_local.tsv", 4344);
-      Assert (Failed = 0, "fixture failures:" & Failed'Image);
-   end Replay;
+      Assert (Failed = 0, "fixture failures:" & Failed'Image); end Replay;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Tm is new Ricemath_Sky.Time (Real, Sky);
+      pragma Unreferenced (T); package Tm is new Ricemath_Sky.Time (Real, Sky);
       package Math is new Ricemath_Sky.Math (Real);
       Pi : constant Real := Real (Sky.Pi_64);
-      type Days is array (Positive range <>) of Integer;
-      Jd, Step : Real;
+      type Days is array (Positive range <>) of Integer; Jd, Step : Real;
       Lunar, Next_Lunar : Sky.Moon_Position;
-      Solar, Next_Solar : Sky.Sun_Position;
-   begin
-      for Month in 1 .. 10 loop
+      Solar, Next_Solar : Sky.Sun_Position; begin for Month in 1 .. 10 loop
          for D of Days'[1, 11, 21] loop
             Jd := Tm.Julian_Day (2024, Month, Real (D)).Value;
             Lunar := M.Moon_Position (Jd).Value;
@@ -147,8 +114,7 @@ package body Body_Tests is
               "parallax relation");
             Step := Math.Wrap_Tau (Next_Lunar.Longitude - Lunar.Longitude)
               * 180.0 / Pi;
-            Assert (Step in 10.0 .. 16.0, "lunar daily motion");
-         end loop;
+            Assert (Step in 10.0 .. 16.0, "lunar daily motion"); end loop;
          for D of Days'[1, 16] loop
             Jd := Tm.Julian_Day (2024, Month, Real (D)).Value;
             Solar := S.Sun_Position (Jd).Value;
@@ -159,57 +125,40 @@ package body Body_Tests is
             Step := Math.Wrap_Tau
               (Next_Solar.Apparent_Longitude - Solar.Apparent_Longitude)
               * 180.0 / Pi;
-            Assert (Step in 0.95 .. 1.02, "solar daily motion");
-         end loop;
-      end loop;
-      Jd := Tm.Julian_Day (2024, 3, 20.0 + 3.0 / 24.0).Value;
+            Assert (Step in 0.95 .. 1.02, "solar daily motion"); end loop;
+      end loop; Jd := Tm.Julian_Day (2024, 3, 20.0 + 3.0 / 24.0).Value;
       Step := S.Sun_Position (Jd).Value.Apparent_Longitude;
       Assert (Real'Min (Step, 2.0 * Pi - Step) < 0.02, "March equinox");
    end Properties;
    procedure Events (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Tm is new Ricemath_Sky.Time (Real, Sky);
+      pragma Unreferenced (T); package Tm is new Ricemath_Sky.Time (Real, Sky);
       Start : constant Real := Tm.Julian_Day (2024, 1, 1.0).Value;
       Dt : constant Real := Tm.Delta_T (2024.0).Value;
       Latitude : constant Real := Real (51.48 * Sky.Pi_64 / 180.0);
-      Previous, Lag : Real := 0.0;
-      Missing : Boolean := False;
-      Passes : Natural := 0;
-      V : Sky.Day_Events;
-   begin
-      for D in 0 .. 30 loop
+      Previous, Lag : Real := 0.0; Missing : Boolean := False;
+      Passes : Natural := 0; V : Sky.Day_Events; begin for D in 0 .. 30 loop
          V := E.Moon_Rise_Set (Start + Real (D), Dt, Latitude, 0.0).Value;
-         Missing := Missing or not V.Rise.Present;
-         if D < 10 then
+         Missing := Missing or not V.Rise.Present; if D < 10 then
             Assert (V.Transit.Present, "no transit");
             if D > 0 and Real'Digits > 10 then
                Lag := (V.Transit.Jd - Previous - 1.0) * 24.0;
-               Assert (Lag in 0.6 .. 1.2, "transit delay");
-            end if;
-            Previous := V.Transit.Jd;
-         end if;
+               Assert (Lag in 0.6 .. 1.2, "transit delay"); end if;
+            Previous := V.Transit.Jd; end if;
          if V.Rise.Present and then V.Transit.Present
            and then V.The_Set.Present and then V.Rise.Jd < V.The_Set.Jd then
-            Passes := Passes + 1;
-            Assert (V.Rise.Jd < V.Transit.Jd
-                    and V.Transit.Jd < V.The_Set.Jd, "pass order");
-         end if;
+            Passes := Passes + 1; Assert (V.Rise.Jd < V.Transit.Jd
+                    and V.Transit.Jd < V.The_Set.Jd, "pass order"); end if;
       end loop;
       Assert (Missing and Passes > 0, "missing rise and complete passes");
    end Events;
    procedure Local_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Math is new Ricemath_Sky.Math (Real);
+      pragma Unreferenced (T); package Math is new Ricemath_Sky.Math (Real);
       Pi : constant Real := Real (Sky.Pi_64);
-      Jd, Eq_Time, Total, Hour : Real := 0.0;
-      Lunar : Sky.Moon_Position;
+      Jd, Eq_Time, Total, Hour : Real := 0.0; Lunar : Sky.Moon_Position;
       Q : M.F.Equatorial_Results.Result;
       H, Geo : M.F.Horizontal_Results.Result;
-      Sh, Periodic : S.F.Horizontal_Results.Result;
-   begin
-      for D in 0 .. 30 loop
-         Jd := 2_460_310.5 + Real (D);
-         Lunar := M.Moon_Position (Jd).Value;
+      Sh, Periodic : S.F.Horizontal_Results.Result; begin for D in 0 .. 30 loop
+         Jd := 2_460_310.5 + Real (D); Lunar := M.Moon_Position (Jd).Value;
          Q := M.Moon_Topocentric (Jd, 0.0, 0.5, 0.0, 0.0);
          H := M.Moon_Horizontal (Jd, 0.0, 0.5, 0.0, 0.0);
          Assert (M.F.Angular_Separation
@@ -234,19 +183,15 @@ package body Body_Tests is
             Assert (abs Math.Elementary.Sin (Sh.Value.Azimuth) < 1.0E-12
               and abs (Sh.Value.Azimuth - Periodic.Value.Azimuth) < 1.0E-12
               and abs (Sh.Value.Altitude - Periodic.Value.Altitude)
-                < 1.0E-12, "solar meridian and periodicity");
-         end if;
-      end loop;
+                < 1.0E-12, "solar meridian and periodicity"); end if; end loop;
       for D in 0 .. 364 loop
          Eq_Time := S.Equation_Of_Time (2_461_041.5 + Real (D)).Value;
          Assert (abs Eq_Time < 0.0745, "annual equation of time bounds");
-         Total := Total + Eq_Time;
-      end loop;
+         Total := Total + Eq_Time; end loop;
       Assert (abs (Total / 365.0) < 0.0002, "annual equation of time mean");
    end Local_Properties;
    overriding procedure Register_Tests (T : in out Test) is
-      use AUnit.Test_Cases.Registration;
-   begin
+      use AUnit.Test_Cases.Registration; begin
       Register_Routine (T, Local_Properties'Unrestricted_Access,
                         "local geometry and annual equation of time");
       Register_Routine (T, Properties'Unrestricted_Access, "body properties");
@@ -255,8 +200,6 @@ package body Body_Tests is
       Register_Routine (T, Replay'Unrestricted_Access, "body fixture replay");
    end Register_Tests;
    overriding function Name (T : Test) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
+      pragma Unreferenced (T); begin
       return AUnit.Format ("Bodies, digits" & Integer'Image (Real'Digits));
-   end Name;
-end Body_Tests;
+   end Name; end Body_Tests;
