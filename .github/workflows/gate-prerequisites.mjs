@@ -316,27 +316,31 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', ()
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given the release workflow, when read, then a v tag publishes through trusted publishing only', () => {
-  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n(?! )/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1, 'one secret reference');
   const publish = workflow.indexOf('\n  publish-crate:\n');
   const check = workflow.indexOf('\n  check:\n');
   assert.ok(check > 0 && publish > check, 'jobs check and publish-crate');
   const checkJob = workflow.slice(check, publish);
-  const publishJob = workflow.slice(publish);
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
-  assert.match(publishJob, /id-token: write/);
+  const publishJob = workflow.slice(publish).split(/\n  (?=\S)/)[0];
   assert.match(publishJob, /^    needs: check$/m);
   assert.match(publishJob, /^    environment: crates-io$/m);
-  assert.match(publishJob, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publishJob, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  const steps = publishJob.split(/^    steps:\n/m);
+  assert.equal(steps.length, 2, 'publish-crate has steps');
+  const publishSteps = steps[1].split(/^      - /m).slice(1)
+    .filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  assert.equal(publishSteps.length, 1, 'one cargo publish step');
+  const publishStep = publishSteps[0];
+  assert.match(publishStep, /^if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishStep, /\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/, 'publish step token env');
   assert.match(publishJob, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-sky/);
-  assert.equal((publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.equal((publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
   for (const command of ['bash .github/workflows/gate-setup.sh', 'nice -n 10 tools/gate.sh',
     'test "${GITHUB_REF_NAME}" = "v${v}"', 'cargo publish --dry-run --locked']) {
     assert.ok(checkJob.includes(command), `check runs ${command}`);
@@ -347,6 +351,24 @@ test('Given the release workflow, when read, then a v tag publishes through trus
   const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   for (const line of ci.split('\n').filter((text) => /uses:/.test(text))) {
     assert.ok(checkJob.includes(line.trim()), `check uses ${line.trim()}`);
+  }
+}
+
+test('Given the release workflow, when checked, then a v tag publishes with the organisation token in the publish step', () => {
+  checkReleaseWorkflow(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
+});
+
+test('Given the release token at job level or in another step, when checked, then the workflow fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  checkReleaseWorkflow(workflow);
+  const env = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  assert.ok(workflow.includes(env), 'publish step has token env');
+  const withoutToken = workflow.replace(env, '');
+  const jobToken = withoutToken.replace('  publish-crate:\n',
+    '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  const otherStepToken = `${withoutToken}      - run: echo release\n${env}`;
+  for (const invalid of [jobToken, otherStepToken, `${workflow}      - run: echo release\n${env}`]) {
+    assert.throws(() => checkReleaseWorkflow(invalid), /publish step token env|one secret reference/);
   }
 });
 
