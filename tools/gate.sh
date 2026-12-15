@@ -411,6 +411,11 @@ for (let k = 0; k < parts; k++) {
   mainSource += `int sverif_part_${k}(void);\n`;
   objects.push(`target/capi/sverif-fresh-${k}.o`);
   compiles.push(compileObject(`target/capi/sverif-fresh-${k}.c`, `target/capi/sverif-fresh-${k}.o`));
+  // Match the gate's two-job CPU limit instead of competing with every part at once.
+  if (compiles.length === 2) {
+    await Promise.all(compiles);
+    compiles.length = 0;
+  }
 }
 mainSource += `int main(void) {\n${objects.map((_, k) => `sverif_part_${k}();`).join('\n')}\nreturn 0; }\n`;
 writeFileSync('target/capi/sverif-fresh.c', mainSource);
