@@ -22,3 +22,4 @@ The cache-adjusted gate passed wasm and reached Go lint, where staticcheck tried
 Final review kept f64 pass ordering strictly identical to Rust and strengthened the large-longitude check to require a finite wrapped angle. Rebuild AUnit for these assertion changes while the final gate rerun continues.
 The final gate uses temporary caches for all known analyzers. Await the gate and final assertion-only AUnit rebuild; no further implementation changes are planned.
 Final AUnit verification passes all 72 tests in 2.79 seconds with strict f64 event ordering and large-longitude range checks. The full gate rerun continues with temporary caches.
+The gate passed wasm and Go lint with the temporary analyzer caches and reached Go race tests. The two read-only-cache failures are resolved without repository configuration changes.
