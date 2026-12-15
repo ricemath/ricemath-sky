@@ -53,7 +53,8 @@ package body Frames_Tests is
    end Exact;
 
    function Value (X : Real) return Fixtures.Outcome is
-     (Value => (Fixtures.Finite, Long_Float (X)), Fault => (Kind => Ricemath_Sky.Ok));
+     (Value => (Fixtures.Finite, Long_Float (X)),
+      Fault => (Kind => Ricemath_Sky.Ok));
 
    function Failure (E : Ricemath_Sky.Error) return Fixtures.Outcome is
      (Value => (Kind => Fixtures.Missing, Data => 0.0), Fault => E);
@@ -118,7 +119,7 @@ package body Frames_Tests is
    --  The replay of all rows of one function: f64 with the tolerance of the
    --  row, f32 with Float_Tol and only the rows whose arguments are exact.
    procedure Replay (Func : String; Expected_Rows : Positive) is
-      T : Fixtures.Table := Fixtures.Read (Fixture_Path);
+      T : constant Fixtures.Table := Fixtures.Read (Fixture_Path);
       Counts : Fixtures.Report;
       Tol_Index : Positive := 1;
    begin
@@ -206,7 +207,8 @@ package body Frames_Tests is
             B : constant F.Equatorial_Results.Result :=
               F.Ecliptic_To_Equatorial
                 (Q.Value.Right_Ascension, Q.Value.Declination, -0.409);
-            D : constant Real := M.Modulo (B.Value.Right_Ascension - Ls (I), Tau);
+            D : constant Real :=
+              M.Modulo (B.Value.Right_Ascension - Ls (I), Tau);
             Dw : constant Real := (if D < 0.0 then D + Tau else D);
          begin
             Assert (Q.Ok and then B.Ok, "inverse rotation gives an error");
