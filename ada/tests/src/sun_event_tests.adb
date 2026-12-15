@@ -4,11 +4,16 @@ with Fixtures;
 with Sky_Tests;
 with Ricemath_Sky.Sun_Events;
 with Ricemath_Sky.Time;
+with Ricemath_Sky.Sun;
+with Ricemath_Sky.Math;
 package body Sun_Event_Tests is
    use AUnit.Assertions;
    package E is new Ricemath_Sky.Sun_Events (Real, Sky);
+   package S is new Ricemath_Sky.Sun (Real, Sky);
+   package Math is new Ricemath_Sky.Math (Real);
    package D is new Ricemath_Sky.Time (Real, Sky);
    package Shared is new Sky_Tests (Real, Sky);
+   type Positive_Array is array (Positive range <>) of Positive;
    Wide : constant Boolean := Real'Digits > 10;
    Pi : constant Real := Real (Sky.Pi_64);
    function Call (Tab : Fixtures.Table; R : Fixtures.Row)
@@ -108,9 +113,93 @@ package body Sun_Event_Tests is
       Assert (not Polar.Rise.Present and not Polar.The_Set.Present,
               "polar night");
    end Properties;
+   --  Given the June solstice at Greenwich, dawn precedes sunrise and
+   --  sunset precedes dusk. All three sample dates have transit near noon.
+   procedure Dawn_Dusk (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Start : constant Real := D.Julian_Day (2024, 6, 21.0).Value;
+      Dt : constant Real := D.Delta_T (2024.0).Value;
+      Lat : constant Real := Real (Long_Float'(51.48)) * Pi / 180.0;
+      A : constant Sky.Day_Events :=
+        E.Twilight (Start, Dt, Lat, 0.0, Sky.Astronomical).Value;
+      N : constant Sky.Day_Events :=
+        E.Twilight (Start, Dt, Lat, 0.0, Sky.Nautical).Value;
+      C : constant Sky.Day_Events :=
+        E.Twilight (Start, Dt, Lat, 0.0, Sky.Civil).Value;
+      Sun : constant Sky.Day_Events :=
+        E.Sun_Rise_Set (Start, Dt, Lat, 0.0).Value;
+   begin
+      Assert (N.Rise.Present and C.Rise.Present and Sun.Rise.Present
+        and Sun.Transit.Present and Sun.The_Set.Present and C.The_Set.Present,
+        "June crossings");
+      if Wide then
+         if A.Rise.Present then
+            Assert (A.Rise.Jd < N.Rise.Jd, "astronomical dawn");
+         end if;
+         Assert (N.Rise.Jd < C.Rise.Jd and C.Rise.Jd < Sun.Rise.Jd,
+                 "dawn before sunrise");
+         Assert (Sun.Rise.Jd < Sun.Transit.Jd
+           and Sun.Transit.Jd < Sun.The_Set.Jd
+           and Sun.The_Set.Jd < C.The_Set.Jd, "noon and dusk");
+      end if;
+      for Month of Positive_Array'[3, 6, 12] loop
+         declare
+            Jd : constant Real := D.Julian_Day (2024, Month, 21.0).Value;
+            G : constant Sky.Day_Events :=
+              E.Sun_Rise_Set (Jd, Dt, Lat, 0.0).Value;
+         begin
+            Assert (G.Transit.Present and then abs (G.Transit.Jd - Jd - 0.5)
+              < (if Wide then 17.0 / 1440.0 else 0.25), "noon dates");
+         end;
+      end loop;
+   end Dawn_Dusk;
+   --  Given solar targets and epochs, crossings are later, at the target,
+   --  and skip an exact start. Seasonal gaps and year lengths are bounded.
+   procedure Solar_Search (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Start : constant Real := D.Julian_Day (2024, 3, 1.0).Value;
+      Tau : constant Real := Real (2.0 * Sky.Pi_64);
+      type Targets is array (Positive range <>) of Real;
+      Next, Angle, R, March, Previous : Real;
+      Year : Integer := 1001;
+      G : E.F.Real_Results.Result;
+   begin
+      for Target of Targets'[0.0, Pi / 2.0, Tau - 1.0E-9,
+                              1.0E-9, -Tau, 9.0 * Tau] loop
+         Next := E.Next_Solar_Longitude (Start, Target).Value;
+         Assert (Next > Start and Next - Start < 370.0, "next crossing");
+         Angle := S.Sun_Position (Next).Value.Apparent_Longitude;
+         R := Math.Wrap_Tau (Angle - Target + Pi) - Pi;
+         Assert (abs R < (if Wide then 1.0E-9 else 0.02), "target");
+      end loop;
+      Angle := S.Sun_Position (Start).Value.Apparent_Longitude;
+      Assert (E.Next_Solar_Longitude (Start, Angle).Value - Start > 360.0,
+              "skip exact start");
+      Assert (E.Next_Solar_Longitude (Sky.J2000 - Sky.Jd_Span, 0.0).Ok,
+              "first model day");
+      G := E.Next_Solar_Longitude (Sky.J2000 + Sky.Jd_Span, 0.0);
+      Assert (not G.Ok and then Ricemath_Sky.Image (G.Fault.Name) = "jd_tt",
+              "sample outside model");
+      while Year <= 2998 loop
+         March := E.Equinox_Solstice (Year, 0).Value;
+         Previous := March;
+         for K in 1 .. 4 loop
+            Next := E.Equinox_Solstice
+              (Year + (if K = 4 then 1 else 0), Long_Long_Integer (K mod 4))
+              .Value;
+            Assert (Next - Previous in 88.0 .. 95.0, "season length");
+            Previous := Next;
+         end loop;
+         Assert (abs (Previous - March - Real (Long_Float'(365.24))) <=
+           (if Wide then 0.01 else 0.5), "year length");
+         Year := Year + 101;
+      end loop;
+   end Solar_Search;
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Dawn_Dusk'Unrestricted_Access, "dawn and dusk");
+      Register_Routine (T, Solar_Search'Unrestricted_Access, "solar search");
       Register_Routine (T, Replay'Unrestricted_Access, "sun event replay");
       Register_Routine (T, Seasons'Unrestricted_Access, "season replay");
       Register_Routine (T, Properties'Unrestricted_Access, "sun properties");
