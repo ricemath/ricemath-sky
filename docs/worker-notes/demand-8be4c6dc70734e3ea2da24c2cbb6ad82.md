@@ -19,3 +19,4 @@ The full gate is active with writable offline caches. Ada code and tests remain 
 The full gate is active with writable offline caches. Ada code and tests remain complete; waiting for the gate result.
 The full gate is active with writable offline caches. Ada code and tests remain complete; waiting for the gate result.
 The full gate is active with writable offline caches. Ada code and tests remain complete; waiting for the gate result.
+Go lint, race tests, benchmarks and cross builds passed. The gate then failed because the launcher Git shim returned a non-archive for git archive. The system Git produces a valid read-only archive; rerunning with that archive command and the writable caches.
