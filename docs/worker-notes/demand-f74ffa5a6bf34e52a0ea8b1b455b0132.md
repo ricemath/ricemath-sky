@@ -6,3 +6,4 @@ Focused SVERIF C verification passed: 50 operations and 369 fields in 1392.8 ms.
 All eight Ada AUnit tests passed. C probe compilation exceeded the repository two-job rule; bounded its batches to two without removing probes or relaxing time limits.
 With two compiler jobs, the focused C verification passed all 369 fields and error/sentinel checks in 2516.1 ms; the full gate is still building and testing.
 Scheduling regression check: the previous code fails at peak concurrency five; updated code completes all five jobs at peak two. Shell syntax and git diff checks pass; waiting for the full gate.
+The full gate has passed prerequisite checks, fixture integrity, linting, and initial Rust tests. No Ada implementation changes were needed.
