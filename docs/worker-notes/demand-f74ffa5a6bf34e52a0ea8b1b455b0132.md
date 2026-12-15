@@ -18,3 +18,4 @@ C verification passed again in 1838.6 ms; wasm checks and npm packaging now pass
 Go staticcheck hit the same read-only home-cache restriction. Rerunning with XDG_CACHE_HOME and npm cache under target/; source changes remain limited to compiler batching.
 Gate rerun is in progress with writable npm and XDG caches. No additional source changes are required for these environment failures.
 The cache-adjusted gate rerun continues with no new failures; awaiting completion of all bindings.
+Core/no_std tests, documentation, and microcontroller builds passed again with the cache environment corrected.
