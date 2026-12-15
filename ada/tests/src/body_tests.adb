@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Fixtures;
+with Sky_Tests;
 with Ricemath_Sky.Time;
 with Ricemath_Sky.Math;
 with Ricemath_Sky.Sun;
@@ -10,120 +11,78 @@ package body Body_Tests is
    package S is new Ricemath_Sky.Sun (Real, Sky);
    package M is new Ricemath_Sky.Moon (Real, Sky);
    package E is new Ricemath_Sky.Moon_Events (Real, Sky);
-   function Arg (T : Fixtures.Table; R : Fixtures.Row; I : Positive)
-      return Real is
-      N : constant Fixtures.Number := Fixtures.Parse
-        (Fixtures.Field (T, R, "a" & Character'Val (48 + I)), R.Line);
-      Big : Real := Real'Last;
-   begin
-      Big := Big * Real'Max (2.0, Big / Big);
-      case N.Kind is
-         when Fixtures.Finite => return Real (N.Data);
-         when Fixtures.Positive_Infinity => return Big;
-         when Fixtures.Negative_Infinity => return -Big;
-         when others => return Big - Big;
-      end case;
-   end Arg;
-   function Value (X : Real) return Fixtures.Outcome is
-     (((Fixtures.Finite, Long_Float (X)), (Kind => Ricemath_Sky.Ok)));
-   function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome is
-     (((Fixtures.Missing, 0.0), X));
-   function Local_Call (T : Fixtures.Table; R : Fixtures.Row)
-      return Fixtures.Outcome
-   is
-      Fn : constant String := Fixtures.Field (T, R, "function");
-      V : constant String := Fixtures.Field (T, R, "variant");
-      function A (I : Positive) return Real is (Arg (T, R, I));
-   begin
-      if Fn = "equation_of_time" or Fn = "sun_hour_angle" then
-         declare
-            G : constant S.F.Real_Results.Result :=
-              (if Fn = "equation_of_time" then S.Equation_Of_Time (A (1))
-               else S.Sun_Hour_Angle (A (1), A (2), A (3)));
-         begin
-            return (if G.Ok then Value (G.Value) else Fault (G.Fault));
-         end;
-      elsif Fn = "sun_horizontal" then
-         declare
-            G : constant S.F.Horizontal_Results.Result :=
-              S.Sun_Horizontal (A (1), A (2), A (3), A (4));
-         begin
-            return (if G.Ok then Value
-              (if V = "azimuth" then G.Value.Azimuth else G.Value.Altitude)
-              else Fault (G.Fault));
-         end;
-      elsif Fn = "moon_topocentric" then
-         declare
-            G : constant M.F.Equatorial_Results.Result :=
-              M.Moon_Topocentric (A (1), A (2), A (3), A (4), A (5));
-         begin
-            return (if G.Ok then Value
-              (if V = "right_ascension" then G.Value.Right_Ascension
-               else G.Value.Declination) else Fault (G.Fault));
-         end;
-      elsif Fn = "moon_horizontal" then
-         declare
-            G : constant M.F.Horizontal_Results.Result :=
-              M.Moon_Horizontal (A (1), A (2), A (3), A (4), A (5));
-         begin
-            return (if G.Ok then Value
-              (if V = "azimuth" then G.Value.Azimuth else G.Value.Altitude)
-              else Fault (G.Fault));
-         end;
-      else
-         raise Program_Error;
-      end if;
-   end Local_Call;
+   package Shared is new Sky_Tests (Real, Sky);
+   function Value (X : Real) return Fixtures.Outcome renames Shared.Value;
+   function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome
+      renames Shared.Failure;
    function Call (T : Fixtures.Table; R : Fixtures.Row)
       return Fixtures.Outcome
    is
       Fn : constant String := Fixtures.Field (T, R, "function");
       V : constant String := Fixtures.Field (T, R, "variant");
-      function A (I : Positive) return Real is (Arg (T, R, I));
+      function A (I : Positive) return Real is
+        (Shared.Arg (T, R, "a" & Character'Val (48 + I)));
+      function Out_Real (G : S.F.Real_Results.Result)
+         return Fixtures.Outcome is
+        (if G.Ok then Value (G.Value) else Fault (G.Fault));
+      function Out_Sun (G : S.Position_Results.Result)
+         return Fixtures.Outcome is
+        (if not G.Ok then Fault (G.Fault) else Value
+          (if V = "true_longitude" then G.Value.True_Longitude
+           elsif V = "apparent_longitude" then G.Value.Apparent_Longitude
+           elsif V = "distance" then G.Value.Distance
+           elsif V = "right_ascension" then G.Value.Right_Ascension
+           else G.Value.Declination));
+      function Out_Moon (G : M.Position_Results.Result)
+         return Fixtures.Outcome is
+        (if not G.Ok then Fault (G.Fault) else Value
+          (if V = "longitude" then G.Value.Longitude
+           elsif V = "latitude" then G.Value.Latitude
+           elsif V = "distance" then G.Value.Distance
+           elsif V = "parallax" then G.Value.Parallax
+           elsif V = "apparent_longitude" then G.Value.Apparent_Longitude
+           elsif V = "right_ascension" then G.Value.Right_Ascension
+           else G.Value.Declination));
+      function Out_Solar_H (G : S.F.Horizontal_Results.Result)
+         return Fixtures.Outcome is
+        (if not G.Ok then Fault (G.Fault) else Value
+          (if V = "azimuth" then G.Value.Azimuth else G.Value.Altitude));
+      function Out_Lunar_H (G : M.F.Horizontal_Results.Result)
+         return Fixtures.Outcome is
+        (if not G.Ok then Fault (G.Fault) else Value
+          (if V = "azimuth" then G.Value.Azimuth else G.Value.Altitude));
+      function Out_Eq (G : M.F.Equatorial_Results.Result)
+         return Fixtures.Outcome is
+        (if not G.Ok then Fault (G.Fault) else Value
+          (if V = "right_ascension" then G.Value.Right_Ascension
+           else G.Value.Declination));
+      function Out_Event (G : E.Rs.Events_Results.Result)
+         return Fixtures.Outcome
+      is
+         Slot : Sky.Optional_Time;
+      begin
+         if not G.Ok then return Fault (G.Fault); end if;
+         Slot := (if V = "rise" then G.Value.Rise
+                  elsif V = "transit" then G.Value.Transit
+                  else G.Value.The_Set);
+         return (if Slot.Present then Value (Slot.Jd)
+                 else ((Fixtures.Missing, 0.0), (Kind => Ricemath_Sky.Ok)));
+      end Out_Event;
    begin
-      if Fn = "sun_position" then
-         declare
-            G : constant S.Position_Results.Result := S.Sun_Position (A (1));
-         begin
-            return (if not G.Ok then Fault (G.Fault) else Value
-              (if V = "true_longitude" then G.Value.True_Longitude
-               elsif V = "apparent_longitude" then G.Value.Apparent_Longitude
-               elsif V = "distance" then G.Value.Distance
-               elsif V = "right_ascension" then G.Value.Right_Ascension
-               else G.Value.Declination));
-         end;
-      elsif Fn = "moon_position" then
-         declare
-            G : constant M.Position_Results.Result := M.Moon_Position (A (1));
-         begin
-            return (if not G.Ok then Fault (G.Fault) else Value
-              (if V = "longitude" then G.Value.Longitude
-               elsif V = "latitude" then G.Value.Latitude
-               elsif V = "distance" then G.Value.Distance
-               elsif V = "parallax" then G.Value.Parallax
-               elsif V = "apparent_longitude" then G.Value.Apparent_Longitude
-               elsif V = "right_ascension" then G.Value.Right_Ascension
-               else G.Value.Declination));
-         end;
-      elsif Fn /= "moon_rise_set" then
-         return Local_Call (T, R);
-      else
-         declare
-            G : constant E.Rs.Events_Results.Result :=
-              E.Moon_Rise_Set (A (1), A (2), A (3), A (4));
-            Slot : Sky.Optional_Time;
-         begin
-            if not G.Ok then
-               return Fault (G.Fault);
-            end if;
-            Slot := (if V = "rise" then G.Value.Rise
-                     elsif V = "transit" then G.Value.Transit
-                     else G.Value.The_Set);
-            return (if Slot.Present then Value (Slot.Jd)
-                    else ((Fixtures.Missing, 0.0),
-                          (Kind => Ricemath_Sky.Ok)));
-         end;
-      end if;
+      return
+        (if Fn = "sun_position" then Out_Sun (S.Sun_Position (A (1)))
+         elsif Fn = "moon_position" then Out_Moon (M.Moon_Position (A (1)))
+         elsif Fn = "equation_of_time" then
+           Out_Real (S.Equation_Of_Time (A (1)))
+         elsif Fn = "sun_hour_angle" then
+           Out_Real (S.Sun_Hour_Angle (A (1), A (2), A (3)))
+         elsif Fn = "sun_horizontal" then
+           Out_Solar_H (S.Sun_Horizontal (A (1), A (2), A (3), A (4)))
+         elsif Fn = "moon_horizontal" then Out_Lunar_H
+           (M.Moon_Horizontal (A (1), A (2), A (3), A (4), A (5)))
+         elsif Fn = "moon_topocentric" then Out_Eq
+           (M.Moon_Topocentric (A (1), A (2), A (3), A (4), A (5)))
+         else Out_Event (E.Moon_Rise_Set (A (1), A (2), A (3), A (4))));
    end Call;
    function Replay_File (Path : String; Expected : Natural) return Natural is
       Tab : Fixtures.Table := Fixtures.Read (Path);

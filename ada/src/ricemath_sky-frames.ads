@@ -9,6 +9,10 @@ package Ricemath_Sky.Frames
   with SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
+   --  Shared input checks; return the named error or Ok.
+   function Check_Jd (Name : String; Jd : Real) return Error;
+   function Check_Finite (Name : String; V : Real) return Error;
+   function Check_Latitude (Name : String; V : Real) return Error;
    --  A value or an error.
    generic
       type T is private;
