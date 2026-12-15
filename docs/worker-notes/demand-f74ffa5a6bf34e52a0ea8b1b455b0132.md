@@ -35,3 +35,5 @@ Go race tests and cross-builds passed; the standalone Go archive check is now ru
 Standalone Go check passed; Python package tests passed (98 passed, 3 skipped). The gate is building/testing the wheel.
 Python wheel checks passed; the gate is checking the separate PyO3 crate and its import tests.
 PyO3 checks passed; Perl syntax, documentation, lint, and formatting passed, and its tests are running.
+Perl tests and standalone packaging passed. Existing MATLAB steps emitted have: command not found and continued without those optional checks; Excel checks are running.
+Excel checks and add-in build passed; XLL cross-build passed and static analysis is running.
