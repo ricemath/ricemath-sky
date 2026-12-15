@@ -31,3 +31,4 @@ Final gate run continues through core and no_std checks; the Git archive workaro
 Workspace tests and validation report passed in the latest run; awaiting no_std and binding stages.
 Latest C verification passed in 3213.1 ms, with all original checks and five-second limits intact; wasm also passed.
 Go analysis passed again with zero issues; race tests are running in the latest gate attempt.
+Go race tests and cross-builds passed; the standalone Go archive check is now running with valid archive extraction.
