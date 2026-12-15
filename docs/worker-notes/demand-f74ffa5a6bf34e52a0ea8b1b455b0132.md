@@ -22,3 +22,4 @@ Full gate continues after passing Ada, fresh C verification, Rust/no_std, wasm a
 Full gate continues after passing Ada, fresh C verification, Rust/no_std, wasm and Go race tests; monitoring the remaining binding and packaging stages.
 Full gate continues after passing Ada, fresh C verification, Rust/no_std, wasm and Go race tests; monitoring the remaining binding and packaging stages.
 Gate passed through XLL cross build and lint, then Wine failed creating its server directory under read-only /run/user/1000. Rerun with XDG_RUNTIME_DIR and WINEPREFIX under target/, retaining all checks; prior npm/cache workaround succeeded.
+Final gate rerun uses writable npm/tool caches and Wine runtime/prefix under target/ after the previous run passed every code check through XLL lint.
