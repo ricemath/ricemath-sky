@@ -24,9 +24,9 @@ Evidence establishes sampled agreement with the stated models, not measured ephe
 | D5.13, D5.14, D5.15, D5.16 | SKIPPED | F2 (recheck 2: Go/cgo error and absent-event probes and ctypes error-class, NaN/inf detail and callback-propagation probes pass; NoConvergenceError has no reachable public witness and the ctypes loader failure is checked by class only, not by an isolated failed load): present binding fixture replays improve transport evidence; complete independent Go/cgo/ctypes fields, errors, loader, constants and helper inventory remains incomplete. |
 | D5.17 | SKIPPED | F2: assessed C, wasm Sky/F64, pure Go, cgo and ctypes declarations named in dod.md; no defect assigned to absent/deferred APIs. No complete inventory of additional surfaces or open-row ownership was independently verified. |
 | D6.1, D6.3, D6.4, D6.6 | SKIPPED | F2: `python3 -I tools/lint/check_fn_docs.py` passes (15 Rust files); examples/usage/error sections are structural evidence. A complete item-by-item binding units/range/example audit was not established; no f32 conversion is applicable. |
-| D6.2 | no | F3: `src/constants.rs::J2000` and other public constants have unit descriptions but no source/locator/read statement; citations in specs do not satisfy the literal every-public-item doc requirement. |
+| D6.2 | yes | F3 CLOSED (recheck 3): every public item of `src/` has a `Citation:` line (source or explicit no-source statement); `public_documentation_inventory` passes without ignore. Sources were not read, so no locator is claimed. |
 | D6.5 | yes | PLAN explicitly says physical accuracy was not measured; src/lib.rs states short/truncated series; riseset module documents hourly-sampling/grazing limitation. |
-| D6.7 | yes | F3 records stale exclusions: PLAN later-work paragraph still excludes eclipses, apsides, seasons, Python and other languages despite present specs/bindings. No completed present surface was excused by that prose. |
+| D6.7 | yes | F3 CLOSED (recheck 3): PLAN release scope was reconciled; `release_inventory_matches_documentation` passes without ignore. |
 | D7.1 | yes | Oracle imports/math inspected; no crate/binding calls in fresh generation. `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST. Original fixtures and generators unchanged. |
 | D7.2 | SKIPPED | F2: manifest/header checks and fresh regeneration comparison are repeated below. Source hashes are still not recorded for every extension and fresh-reference source; versions/precision alone do not satisfy the whole statement. |
 | D7.3 | SKIPPED | F2: complete pre-existing assertion inventory not established; fresh tests use common::diff/within at the route O bound. Event bounds come from original generator; integer/enum flags exact. Solar angular and distance bounds are separate; lunar fields use gen.MOON_TOL directly; no tolerance widened after a code disagreement. |
@@ -147,3 +147,14 @@ tests/sverif.rs::complete_documentation_audit looks for unit words, range or err
 Route O and X: for each function and result field of tests/fixtures/values.tsv, a wrong value of that field alone and a wrong error kind fail the shared replay (in memory, no fixture edit).
 
 Route P: only the galactic, horizontal and ecliptic round-trip fields and the callback error kind are mutated. Unresolved: the other route P assertions are inline in their test files and have no callable check to mutate. D7.2, D7.3 and D7.4 stay SKIPPED. D1.27 stays SKIPPED (no authorized local upstream source, no pinned inventory).
+
+Recheck 3 (2026-12-15, base 96e40c149347a5cad14a3d7e674ee125c1e3cdae, after SKY-SVERIF-FIX-R3-1-DOCUMENTATION, -R3-2-BOUNDARIES and -R3-4-AUDIT; SKY-SVERIF-FIX-R3-3-BINDINGS is still in progress and not merged):
+- `cargo test --offline --test sverif` exits 0: 22 passed, 0 failed, 0 ignored, 2.36 s. No `#[ignore]` remains in tests/sverif.rs.
+- F3 — CLOSED: `public_documentation_inventory` and `release_inventory_matches_documentation` pass without ignore (see D6.2, D6.7). Evidence: the run above.
+- F1 stays CLOSED.
+- F2 — OPEN — B: no ignored test belongs to it. D3, D4, D5 and D7 SKIPPED cells keep the gaps named in the table; the binding inventories of R3-3 are not merged, so D5.1-D5.17 are unchanged. The R3-2 and R3-4 tests pass but the table cells were not promoted: no complete per-argument oracle matrix, no independent generator for D4.5-D4.9, D4.11, D4.13-D4.17, and no authorized upstream source for D1.27.
+- `python3 -I -c 'import mpmath'` works (mpmath 1.3.0); no upstream astronomy module is importable. D1.27 stays SKIPPED.
+- No code defect was found. No line of src/, capi/, wasm/, go/, python/, spec/, fixtures or oracle changed.
+- Follow-ups: docs/sverif/followups.md lists three R4 rows.
+
+SVERIF: B 2026-12-15 96e40c149347a5cad14a3d7e674ee125c1e3cdae
