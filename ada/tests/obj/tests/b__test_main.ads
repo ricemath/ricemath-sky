@@ -594,7 +594,7 @@ package ada_main is
    pragma Export (C, u00276, "frames_testsB");
    u00277 : constant Version_32 := 16#4862dfc4#;
    pragma Export (C, u00277, "frames_testsS");
-   u00278 : constant Version_32 := 16#369c5047#;
+   u00278 : constant Version_32 := 16#0e2bae9e#;
    pragma Export (C, u00278, "phase_testsB");
    u00279 : constant Version_32 := 16#c8b63547#;
    pragma Export (C, u00279, "phase_testsS");
