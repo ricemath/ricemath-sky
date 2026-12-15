@@ -70,7 +70,7 @@ package body Body_Tests is
               else Fault (G.Fault));
          end;
       else
-         raise Program_Error with "unknown local function " & Fn;
+         raise Program_Error;
       end if;
    end Local_Call;
 
@@ -201,7 +201,8 @@ package body Body_Tests is
             Jd := Tm.Julian_Day (2024, Month, Real (D)).Value;
             Lunar := M.Moon_Position (Jd).Value;
             Next_Lunar := M.Moon_Position (Jd + 1.0).Value;
-            Assert (Lunar.Distance in 356_000.0 .. 407_000.0, "lunar distance");
+            Assert (Lunar.Distance in 356_000.0 .. 407_000.0,
+                    "lunar distance");
             Assert (abs Lunar.Latitude <= 5.4 * Pi / 180.0, "lunar latitude");
             Assert (abs (Lunar.Parallax - Math.Elementary.Arcsin
               (Sky.Earth_Equatorial_Radius_Km / Lunar.Distance)) < 1.0E-15,
@@ -267,7 +268,8 @@ package body Body_Tests is
    begin
       Register_Routine (T, Local_Replay'Unrestricted_Access, "local replay");
       Register_Routine (T, Properties'Unrestricted_Access, "body properties");
-      Register_Routine (T, Events'Unrestricted_Access, "lunar event properties");
+      Register_Routine (T, Events'Unrestricted_Access,
+                        "lunar event properties");
       Register_Routine (T, Replay'Unrestricted_Access, "body fixture replay");
    end Register_Tests;
    overriding function Name (T : Test) return AUnit.Message_String is
