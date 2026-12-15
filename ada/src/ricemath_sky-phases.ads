@@ -8,7 +8,7 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    package Illumination_Results is new F.Results (Sky.Moon_Illumination);
    package Quarter_Results is new F.Results (Sky.Moon_Quarter);
    --  Apparent ecliptic separation psi; i=atan2(R sin psi,Delta-R cos psi),
-   --  fraction=cos(i/2)**2. TT days to radians and disk fraction; km distances.
+   --  fraction=cos(i/2)**2. TT days to radians and fraction; distances in km.
    --  Check jd_tt first: finite and within J2000 +/-365250 days;
    --  position and geometry errors propagate in Rust order.
    function Moon_Illumination (Jd_Tt : Real)

@@ -73,7 +73,8 @@ package body Phase_Tests is
                               Bound : constant Long_Float :=
                                 (if V = "quarter" then 0.0
                                  elsif V = "jd_tt" then
-                                   2.0 * Long_Float (Real'Model_Epsilon) * abs O
+                                   2.0 * Long_Float (Real'Model_Epsilon)
+                                   * abs O
                                  else 0.02 * Long_Float'Max (1.0, abs O));
                            begin
                               R.Fields.Replace_Element (I, Bound'Image);
@@ -146,7 +147,8 @@ package body Phase_Tests is
       Assert (not G.Ok and then G.Fault.Kind = Ricemath_Sky.Invalid_Input
         and then Ricemath_Sky.Image (G.Fault.Name) = "jd_tt"
         and then Ricemath_Sky.Image (G.Fault.Reason) =
-          "must be finite and within 365250 days of J2000.0", "sample boundary");
+          "must be finite and within 365250 days of J2000.0",
+          "sample boundary");
       Assert (not H.Ok and then H.Fault.Kind = Ricemath_Sky.Invalid_Input
         and then Ricemath_Sky.Image (H.Fault.Name) = "jd_tt",
         "illumination boundary");
