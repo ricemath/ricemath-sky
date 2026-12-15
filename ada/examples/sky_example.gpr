@@ -1,0 +1,16 @@
+with "../ricemath_sky.gpr";
+--  The example program. Build: gprbuild -P sky_example.gpr
+project Sky_Example is
+
+   Obj_Dir := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/example";
+   for Exec_Dir use Obj_Dir & "/bin";
+   for Main use ("sky_example_main.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-O1");
+   end Compiler;
+
+end Sky_Example;
