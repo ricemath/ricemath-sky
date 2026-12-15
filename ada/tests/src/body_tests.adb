@@ -105,6 +105,16 @@ package body Body_Tests is
       Assert (not Q.Ok and then Is_Tt (Q.Fault), "lunar TT boundary");
       Assert (not H.Ok and then Is_Tt (H.Fault), "solar TT boundary");
    end Boundary_Errors;
+   function Exact_Arg (Tab : Fixtures.Table; R : Fixtures.Row; Key : String)
+      return Boolean
+   is
+      use type Fixtures.Number_Kind;
+      N : constant Fixtures.Number :=
+        Fixtures.Parse (Fixtures.Field (Tab, R, Key));
+   begin
+      return N.Kind /= Fixtures.Finite
+        or else Long_Float (Real (N.Data)) = N.Data;
+   end Exact_Arg;
    --  No Rust f32 replay exists. Use a 2% relative bound with unit scale
    --  near zero: 0.02*max(1,abs(o)). Only exact f32 inputs are replayed.
    --  Error rows retain kind/name checks; rounding valid earlier inputs
@@ -123,7 +133,7 @@ package body Body_Tests is
                Key : constant String := Tab.Columns.Element (I);
             begin
                if Key'Length = 2 and then Key (Key'First) = 'a' then
-                  Exact := Exact and then Shared.Exact (Tab, R, Key);
+                  Exact := Exact and then Exact_Arg (Tab, R, Key);
                end if;
             end;
          end loop;
