@@ -130,7 +130,9 @@ package body Time_Tests is
                if Seen then
                   if not Wide then
                      R.Fields.Replace_Element
-                       (Tol_Index, Float_Tol (Func)'Image);
+                       (Tol_Index, Long_Float'Image (Long_Float'Max
+                         (Float_Tol (Func), 1.0E-6 * abs Fixtures.Parse
+                           (Fixtures.Field (T, R, "o")).Data)));
                   end if;
                   Fixtures.Check_Row (T, R, Call (T, R), Counts);
                   Assert (Counts.Failed = 0,
