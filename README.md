@@ -150,11 +150,9 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `year` | `i32` | years | Year. Year 0 is 1 BC. | -9999 to 9999 |
-  | `month` | `u32` | none | Month number. | 1 to 12 |
-  | `day` | `f64` | days | Day of the month with the fraction of the day (0.5 is noon). | From 1 up to, but not including, the number of days in the month plus 1 |
+  - `year` (`i32`, unit years): Year. Year 0 is 1 BC. Limits: -9999 to 9999.
+  - `month` (`u32`, no unit): Month number. Limits: 1 to 12.
+  - `day` (`f64`, unit days): Day of the month with the fraction of the day (0.5 is noon). Limits: From 1 up to, but not including, the number of days in the month plus 1.
 
 - **Result:** `f64`, in days. The Julian day, in the same time scale as the date that you gave.
 - **Errors:** `InvalidInput`. The year is outside -9999 to 9999, the month is outside 1 to 12, or the day is not a number or is outside the days of that month. Give a date that exists.
@@ -183,9 +181,7 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd` | `f64` | days | Julian day. | Finite, and it must give a year from -9999 to 9999 |
+  - `jd` (`f64`, unit days): Julian day. Limits: Finite, and it must give a year from -9999 to 9999.
 
 - **Result:** `CalendarDate`. Fields: `year` (`i32`, years), `month` (`u32`, 1 to 12) and `day` (`f64`, days, with the fraction of the day).
 - **Errors:** `InvalidInput`. `jd` is not a number, or it is outside the years -9999 to 9999. Give a Julian day in that range.
@@ -214,9 +210,7 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `year` | `f64` | years | Year with a fraction (2026.5 is the middle of 2026). | -9999 to 9999 |
+  - `year` (`f64`, unit years): Year with a fraction (2026.5 is the middle of 2026). Limits: -9999 to 9999.
 
 - **Result:** `f64`, in seconds. Delta T (TT minus UT1).
 - **Errors:** `InvalidInput`. `year` is not a number, or it is outside -9999 to 9999. Give a decimal year in that range.
@@ -245,10 +239,8 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_ut1` | `f64` | days | Julian day in UT1. | Finite |
-  | `delta_t` | `f64` | seconds | TT minus UT1. | Magnitude at most 1000000 |
+  - `jd_ut1` (`f64`, unit days): Julian day in UT1. Limits: Finite.
+  - `delta_t` (`f64`, unit seconds): TT minus UT1. Limits: Magnitude at most 1000000.
 
 - **Result:** `f64`, in days. The Julian day in TT.
 - **Errors:** `InvalidInput`. `jd_ut1` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. Give finite values and a smaller delta T.
@@ -277,10 +269,8 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_tt` | `f64` | days | Julian day in TT. | Finite |
-  | `delta_t` | `f64` | seconds | TT minus UT1. | Magnitude at most 1000000 |
+  - `jd_tt` (`f64`, unit days): Julian day in TT. Limits: Finite.
+  - `delta_t` (`f64`, unit seconds): TT minus UT1. Limits: Magnitude at most 1000000.
 
 - **Result:** `f64`, in days. The Julian day in UT1.
 - **Errors:** `InvalidInput`. `jd_tt` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size. Give finite values and a smaller delta T.
@@ -311,9 +301,7 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_tt` | `f64` | days | Julian day in TT. | Within 365250 days of J2000.0 |
+  - `jd_tt` (`f64`, unit days): Julian day in TT. Limits: Within 365250 days of J2000.0.
 
 - **Result:** `f64`, in radians. The mean tilt of the axis. It is about 0.409 radians.
 - **Errors:** `InvalidInput`. `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Give a date from about year 1000 to year 3000.
@@ -342,9 +330,7 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_tt` | `f64` | days | Julian day in TT. | Within 365250 days of J2000.0 |
+  - `jd_tt` (`f64`, unit days): Julian day in TT. Limits: Within 365250 days of J2000.0.
 
 - **Result:** `Nutation`. Fields: `longitude` (`f64`, radians, the correction in ecliptic longitude) and `obliquity` (`f64`, radians, the correction of the tilt).
 - **Errors:** `InvalidInput`. `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Give a date from about year 1000 to year 3000.
@@ -368,16 +354,18 @@ This table is the index. Each name links to its section.
 - **Call:**
 
   ```rust
-  pub fn ecliptic_to_equatorial(longitude: f64, latitude: f64, obliquity: f64) -> Result<Equatorial, Error>
+  pub fn ecliptic_to_equatorial(
+      longitude: f64,
+      latitude: f64,
+      obliquity: f64,
+  ) -> Result<Equatorial, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `longitude` | `f64` | radians | Ecliptic longitude. | Any finite number |
-  | `latitude` | `f64` | radians | Ecliptic latitude. | -π/2 to π/2 |
-  | `obliquity` | `f64` | radians | Tilt of the axis. Use `mean_obliquity`. | -π/2 to π/2 |
+  - `longitude` (`f64`, unit radians): Ecliptic longitude. Limits: Any finite number.
+  - `latitude` (`f64`, unit radians): Ecliptic latitude. Limits: -π/2 to π/2.
+  - `obliquity` (`f64`, unit radians): Tilt of the axis. Use `mean_obliquity`. Limits: -π/2 to π/2.
 
 - **Result:** `Equatorial`. Fields: `right_ascension` (`f64`, radians, 0 up to 2π) and `declination` (`f64`, radians).
 - **Errors:** `InvalidInput`. An input is not a number, `latitude` is outside -π/2 to π/2, or `obliquity` is outside -π/2 to π/2. Correct the input that the error names.
@@ -401,16 +389,18 @@ This table is the index. Each name links to its section.
 - **Call:**
 
   ```rust
-  pub fn equatorial_to_horizontal(hour_angle: f64, declination: f64, latitude: f64) -> Result<Horizontal, Error>
+  pub fn equatorial_to_horizontal(
+      hour_angle: f64,
+      declination: f64,
+      latitude: f64,
+  ) -> Result<Horizontal, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `hour_angle` | `f64` | radians | Hour angle of the body. | Any finite number |
-  | `declination` | `f64` | radians | Declination of the body. | -π/2 to π/2 |
-  | `latitude` | `f64` | radians | Latitude of the observer. | -π/2 to π/2 |
+  - `hour_angle` (`f64`, unit radians): Hour angle of the body. Limits: Any finite number.
+  - `declination` (`f64`, unit radians): Declination of the body. Limits: -π/2 to π/2.
+  - `latitude` (`f64`, unit radians): Latitude of the observer. Limits: -π/2 to π/2.
 
 - **Result:** `Horizontal`. Fields: `azimuth` (`f64`, radians, 0 up to 2π, from the north to the east) and `altitude` (`f64`, radians, above the horizon).
 - **Errors:** `InvalidInput`. An input is not a number, or `declination` or `latitude` is outside -π/2 to π/2. Correct the input that the error names.
@@ -439,9 +429,7 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_ut1` | `f64` | days | Julian day in UT1. | Within 365250 days of J2000.0 |
+  - `jd_ut1` (`f64`, unit days): Julian day in UT1. Limits: Within 365250 days of J2000.0.
 
 - **Result:** `f64`, in radians. The mean sidereal time at Greenwich, from 0 up to 2π.
 - **Errors:** `InvalidInput`. `jd_ut1` is not a number, or it is more than 365250 days from J2000.0. Give a date from about year 1000 to year 3000.
@@ -465,15 +453,16 @@ This table is the index. Each name links to its section.
 - **Call:**
 
   ```rust
-  pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, Error>
+  pub fn greenwich_apparent_sidereal_time(
+      jd_ut1: f64,
+      jd_tt: f64,
+  ) -> Result<f64, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_ut1` | `f64` | days | Julian day in UT1. | Within 365250 days of J2000.0 |
-  | `jd_tt` | `f64` | days | The same instant in TT. | Within 365250 days of J2000.0 |
+  - `jd_ut1` (`f64`, unit days): Julian day in UT1. Limits: Within 365250 days of J2000.0.
+  - `jd_tt` (`f64`, unit days): The same instant in TT. Limits: Within 365250 days of J2000.0.
 
 - **Result:** `f64`, in radians. The apparent sidereal time at Greenwich, from 0 up to 2π.
 - **Errors:** `InvalidInput`. `jd_ut1` or `jd_tt` is not a number, or is more than 365250 days from J2000.0. Correct the day that the error names.
@@ -500,15 +489,18 @@ This table is the index. Each name links to its section.
 - **Call:**
 
   ```rust
-  pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f64, Error>
+  pub fn angular_separation(
+      ra1: f64,
+      dec1: f64,
+      ra2: f64,
+      dec2: f64,
+  ) -> Result<f64, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ra1`, `ra2` | `f64` | radians | Right ascensions of the two points. | Any finite number |
-  | `dec1`, `dec2` | `f64` | radians | Declinations of the two points. | -π/2 to π/2 |
+  - `ra1`, `ra2` (`f64`, unit radians): Right ascensions of the two points. Limits: Any finite number.
+  - `dec1`, `dec2` (`f64`, unit radians): Declinations of the two points. Limits: -π/2 to π/2.
 
 - **Result:** `f64`, in radians. The angle between the two points, from 0 to π.
 - **Errors:** `InvalidInput`. An input is not a number, or a declination is outside -π/2 to π/2. Correct the input that the error names.
@@ -539,9 +531,7 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_tt` | `f64` | days | Julian day in TT. | Within 365250 days of J2000.0 |
+  - `jd_tt` (`f64`, unit days): Julian day in TT. Limits: Within 365250 days of J2000.0.
 
 - **Result:** `SunPosition`. The error is about 0.01 degree. Fields:
   - `true_longitude`, `apparent_longitude` (`f64`, radians): ecliptic longitude without and with the correction for nutation and light travel time.
@@ -573,9 +563,7 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_tt` | `f64` | days | Julian day in TT. | Within 365250 days of J2000.0 |
+  - `jd_tt` (`f64`, unit days): Julian day in TT. Limits: Within 365250 days of J2000.0.
 
 - **Result:** `MoonPosition`. The error is about 10 arcseconds. Fields:
   - `longitude`, `latitude`, `apparent_longitude` (`f64`, radians): ecliptic position of the Moon.
@@ -605,15 +593,16 @@ This table is the index. Each name links to its section.
 - **Call:**
 
   ```rust
-  pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error>
+  pub fn geocentric_observer(
+      latitude: f64,
+      height_m: f64,
+  ) -> Result<ObserverPosition, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `latitude` | `f64` | radians | Geodetic latitude. | -π/2 to π/2 |
-  | `height_m` | `f64` | metres | Height above the reference ellipsoid (about sea level). | -10000 to 100000 |
+  - `latitude` (`f64`, unit radians): Geodetic latitude. Limits: -π/2 to π/2.
+  - `height_m` (`f64`, unit metres): Height above the reference ellipsoid (about sea level). Limits: -10000 to 100000.
 
 - **Result:** `ObserverPosition`. Fields: `rho_sin` and `rho_cos` (`f64`, in units of the equatorial radius of the Earth). They are the distances from the equator plane and from the polar axis.
 - **Errors:** `InvalidInput`. An input is not a number, `latitude` is outside -π/2 to π/2, or `height_m` is outside -10000 to 100000. Correct the input that the error names.
@@ -649,14 +638,12 @@ This table is the index. Each name links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `right_ascension` | `f64` | radians | Right ascension seen from the centre of the Earth. | Finite |
-  | `declination` | `f64` | radians | Declination seen from the centre of the Earth. | -π/2 to π/2 |
-  | `distance_km` | `f64` | kilometres | Distance of the body. | At least 10000 |
-  | `latitude` | `f64` | radians | Geodetic latitude of the observer. | -π/2 to π/2 |
-  | `height_m` | `f64` | metres | Height of the observer. | -10000 to 100000 |
-  | `local_sidereal_time` | `f64` | radians | Sidereal time at the observer. | Finite |
+  - `right_ascension` (`f64`, unit radians): Right ascension seen from the centre of the Earth. Limits: Finite.
+  - `declination` (`f64`, unit radians): Declination seen from the centre of the Earth. Limits: -π/2 to π/2.
+  - `distance_km` (`f64`, unit kilometres): Distance of the body. Limits: At least 10000.
+  - `latitude` (`f64`, unit radians): Geodetic latitude of the observer. Limits: -π/2 to π/2.
+  - `height_m` (`f64`, unit metres): Height of the observer. Limits: -10000 to 100000.
+  - `local_sidereal_time` (`f64`, unit radians): Sidereal time at the observer. Limits: Finite.
 
 - **Result:** `Equatorial` (see `ecliptic_to_equatorial`). The new `right_ascension` and `declination`, in radians.
 - **Errors:** `InvalidInput`. An input is not a number or is outside its range. The error names the first input that fails. Correct that input.
@@ -683,16 +670,18 @@ This table is the index. Each name links to its section.
 - **Call:**
 
   ```rust
-  pub fn refraction_from_apparent(altitude: f64, pressure_hpa: f64, temperature_c: f64) -> Result<f64, Error>
+  pub fn refraction_from_apparent(
+      altitude: f64,
+      pressure_hpa: f64,
+      temperature_c: f64,
+  ) -> Result<f64, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `altitude` | `f64` | radians | The height that you see above the horizon. | -2 degrees to π/2 |
-  | `pressure_hpa` | `f64` | hectopascals | Air pressure. | 0 or more |
-  | `temperature_c` | `f64` | degrees Celsius | Air temperature. | Above -273 |
+  - `altitude` (`f64`, unit radians): The height that you see above the horizon. Limits: -2 degrees to π/2.
+  - `pressure_hpa` (`f64`, unit hectopascals): Air pressure. Limits: 0 or more.
+  - `temperature_c` (`f64`, unit degrees Celsius): Air temperature. Limits: Above -273.
 
 - **Result:** `f64`, in radians. The lift by the air. Subtract it from the apparent altitude to get the true altitude.
 - **Errors:** `InvalidInput`. An input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. Correct the input that the error names.
@@ -716,16 +705,18 @@ This table is the index. Each name links to its section.
 - **Call:**
 
   ```rust
-  pub fn refraction_from_true(altitude: f64, pressure_hpa: f64, temperature_c: f64) -> Result<f64, Error>
+  pub fn refraction_from_true(
+      altitude: f64,
+      pressure_hpa: f64,
+      temperature_c: f64,
+  ) -> Result<f64, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `altitude` | `f64` | radians | The true height above the horizon. | -2 degrees to π/2 |
-  | `pressure_hpa` | `f64` | hectopascals | Air pressure. | 0 or more |
-  | `temperature_c` | `f64` | degrees Celsius | Air temperature. | Above -273 |
+  - `altitude` (`f64`, unit radians): The true height above the horizon. Limits: -2 degrees to π/2.
+  - `pressure_hpa` (`f64`, unit hectopascals): Air pressure. Limits: 0 or more.
+  - `temperature_c` (`f64`, unit degrees Celsius): Air temperature. Limits: Above -273.
 
 - **Result:** `f64`, in radians. The lift by the air. Add it to the true altitude to get the apparent altitude.
 - **Errors:** `InvalidInput`. An input is not a number, `altitude` is outside its range, `pressure_hpa` is below 0, or `temperature_c` is not above -273. Correct the input that the error names.
@@ -769,13 +760,11 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_ut1_start` | `f64` | days | Start of the day, as a UT1 Julian day. | Within 365250 days of J2000.0 |
-  | `delta_t` | `f64` | seconds | TT minus UT1. | Magnitude at most 1000000 |
-  | `latitude` | `f64` | radians | Geodetic latitude. | -π/2 to π/2 |
-  | `longitude` | `f64` | radians | Longitude. East is positive. | Magnitude at most 2π |
-  | `body` | `F` | none | A function from a TT Julian day to a `BodyState`. | Must give finite values and a declination of at most π/2 in size |
+  - `jd_ut1_start` (`f64`, unit days): Start of the day, as a UT1 Julian day. Limits: Within 365250 days of J2000.0.
+  - `delta_t` (`f64`, unit seconds): TT minus UT1. Limits: Magnitude at most 1000000.
+  - `latitude` (`f64`, unit radians): Geodetic latitude. Limits: -π/2 to π/2.
+  - `longitude` (`f64`, unit radians): Longitude. East is positive. Limits: Magnitude at most 2π.
+  - `body` (`F`, no unit): A function from a TT Julian day to a `BodyState`. Limits: Must give finite values and a declination of at most π/2 in size.
 
   `BodyState` has these fields: `right_ascension` (`f64`, radians), `declination` (`f64`, radians) and `standard_altitude` (`f64`, radians; the altitude that counts as a rise or set).
 
@@ -808,17 +797,20 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 - **Call:**
 
   ```rust
-  pub fn sun_rise_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<DayEvents, Error>
+  pub fn sun_rise_set(
+      jd_ut1_start: f64,
+      delta_t: f64,
+      latitude: f64,
+      longitude: f64,
+  ) -> Result<DayEvents, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_ut1_start` | `f64` | days | Start of the day, as a UT1 Julian day. | Within 365250 days of J2000.0 |
-  | `delta_t` | `f64` | seconds | TT minus UT1. | Magnitude at most 1000000 |
-  | `latitude` | `f64` | radians | Geodetic latitude. | -π/2 to π/2 |
-  | `longitude` | `f64` | radians | Longitude. East is positive. | Magnitude at most 2π |
+  - `jd_ut1_start` (`f64`, unit days): Start of the day, as a UT1 Julian day. Limits: Within 365250 days of J2000.0.
+  - `delta_t` (`f64`, unit seconds): TT minus UT1. Limits: Magnitude at most 1000000.
+  - `latitude` (`f64`, unit radians): Geodetic latitude. Limits: -π/2 to π/2.
+  - `longitude` (`f64`, unit radians): Longitude. East is positive. Limits: Magnitude at most 2π.
 
 - **Result:** `DayEvents` (see `rise_transit_set`). `rise`, `transit` and `set` are UT1 Julian days, in days. Near the poles, in polar day or night, `rise` and `set` can be `None`.
 - **Errors:** `InvalidInput`: an input is not a number or is outside its range. Correct the input that the error names. `NoValue`: the Sun position has no value.
@@ -842,18 +834,22 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 - **Call:**
 
   ```rust
-  pub fn twilight(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, kind: Twilight) -> Result<DayEvents, Error>
+  pub fn twilight(
+      jd_ut1_start: f64,
+      delta_t: f64,
+      latitude: f64,
+      longitude: f64,
+      kind: Twilight,
+  ) -> Result<DayEvents, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_ut1_start` | `f64` | days | Start of the day, as a UT1 Julian day. | Within 365250 days of J2000.0 |
-  | `delta_t` | `f64` | seconds | TT minus UT1. | Magnitude at most 1000000 |
-  | `latitude` | `f64` | radians | Geodetic latitude. | -π/2 to π/2 |
-  | `longitude` | `f64` | radians | Longitude. East is positive. | Magnitude at most 2π |
-  | `kind` | `Twilight` | none | `Civil` (Sun 6 degrees below the horizon), `Nautical` (12 degrees) or `Astronomical` (18 degrees). | One of the three values |
+  - `jd_ut1_start` (`f64`, unit days): Start of the day, as a UT1 Julian day. Limits: Within 365250 days of J2000.0.
+  - `delta_t` (`f64`, unit seconds): TT minus UT1. Limits: Magnitude at most 1000000.
+  - `latitude` (`f64`, unit radians): Geodetic latitude. Limits: -π/2 to π/2.
+  - `longitude` (`f64`, unit radians): Longitude. East is positive. Limits: Magnitude at most 2π.
+  - `kind` (`Twilight`, no unit): `Civil` (Sun 6 degrees below the horizon), `Nautical` (12 degrees) or `Astronomical` (18 degrees). Limits: One of the three values.
 
 - **Result:** `DayEvents`. `rise` is dawn, `transit` is solar noon and `set` is dusk, as UT1 Julian days. A missing event is `None`.
 - **Errors:** `InvalidInput`: an input is not a number or is outside its range. Correct the input that the error names. `NoValue`: the Sun position has no value.
@@ -880,17 +876,20 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 - **Call:**
 
   ```rust
-  pub fn moon_rise_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<DayEvents, Error>
+  pub fn moon_rise_set(
+      jd_ut1_start: f64,
+      delta_t: f64,
+      latitude: f64,
+      longitude: f64,
+  ) -> Result<DayEvents, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_ut1_start` | `f64` | days | Start of the day, as a UT1 Julian day. | Within 365250 days of J2000.0 |
-  | `delta_t` | `f64` | seconds | TT minus UT1. | Magnitude at most 1000000 |
-  | `latitude` | `f64` | radians | Geodetic latitude. | -π/2 to π/2 |
-  | `longitude` | `f64` | radians | Longitude. East is positive. | Magnitude at most 2π |
+  - `jd_ut1_start` (`f64`, unit days): Start of the day, as a UT1 Julian day. Limits: Within 365250 days of J2000.0.
+  - `delta_t` (`f64`, unit seconds): TT minus UT1. Limits: Magnitude at most 1000000.
+  - `latitude` (`f64`, unit radians): Geodetic latitude. Limits: -π/2 to π/2.
+  - `longitude` (`f64`, unit radians): Longitude. East is positive. Limits: Magnitude at most 2π.
 
 - **Result:** `DayEvents`. `rise`, `transit` and `set` are UT1 Julian days, in days. A missing event is `None`. The set can come before the rise.
 - **Errors:** `InvalidInput`: an input is not a number or is outside its range. Correct the input that the error names. `NoValue`: the Moon state is not finite.
@@ -916,16 +915,18 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 - **Call:**
 
   ```rust
-  pub fn phase_angle(elongation: f64, sun_distance_km: f64, moon_distance_km: f64) -> Result<f64, Error>
+  pub fn phase_angle(
+      elongation: f64,
+      sun_distance_km: f64,
+      moon_distance_km: f64,
+  ) -> Result<f64, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `elongation` | `f64` | radians | Angle between the Sun and the Moon in the sky. | 0 to π |
-  | `sun_distance_km` | `f64` | kilometres | Distance from the Earth to the Sun. | Above 0 |
-  | `moon_distance_km` | `f64` | kilometres | Distance from the Earth to the Moon. | Above 0 |
+  - `elongation` (`f64`, unit radians): Angle between the Sun and the Moon in the sky. Limits: 0 to π.
+  - `sun_distance_km` (`f64`, unit kilometres): Distance from the Earth to the Sun. Limits: Above 0.
+  - `moon_distance_km` (`f64`, unit kilometres): Distance from the Earth to the Moon. Limits: Above 0.
 
 - **Result:** `f64`, in radians. The phase angle, from 0 to π.
 - **Errors:** `InvalidInput`. An input is not a number, `elongation` is outside 0 to π, or a distance is not above 0. Correct the input that the error names.
@@ -954,9 +955,7 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `phase_angle` | `f64` | radians | Phase angle. | 0 to π |
+  - `phase_angle` (`f64`, unit radians): Phase angle. Limits: 0 to π.
 
 - **Result:** `f64`, no unit. The lit fraction, from 0 (new Moon) to 1 (full Moon).
 - **Errors:** `InvalidInput`. `phase_angle` is not a number, or it is outside 0 to π. Give an angle in that range.
@@ -990,12 +989,10 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `sun_right_ascension` | `f64` | radians | Right ascension of the Sun. | Finite |
-  | `sun_declination` | `f64` | radians | Declination of the Sun. | -π/2 to π/2 |
-  | `moon_right_ascension` | `f64` | radians | Right ascension of the Moon. | Finite |
-  | `moon_declination` | `f64` | radians | Declination of the Moon. | -π/2 to π/2 |
+  - `sun_right_ascension` (`f64`, unit radians): Right ascension of the Sun. Limits: Finite.
+  - `sun_declination` (`f64`, unit radians): Declination of the Sun. Limits: -π/2 to π/2.
+  - `moon_right_ascension` (`f64`, unit radians): Right ascension of the Moon. Limits: Finite.
+  - `moon_declination` (`f64`, unit radians): Declination of the Moon. Limits: -π/2 to π/2.
 
 - **Result:** `f64`, in radians. The angle of the lit edge, measured from the north point of the Moon to the east, in `[0, 2π)`.
 - **Errors:** `InvalidInput`. An input is not a number, or a declination is outside -π/2 to π/2. Correct the input that the error names.
@@ -1024,9 +1021,7 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_tt` | `f64` | days | Julian day in TT. | Within 365250 days of J2000.0 |
+  - `jd_tt` (`f64`, unit days): Julian day in TT. Limits: Within 365250 days of J2000.0.
 
 - **Result:** `MoonIllumination`. Fields: `elongation` (`f64`, radians), `phase_angle` (`f64`, radians) and `illuminated_fraction` (`f64`, from 0 to 1).
 - **Errors:** `InvalidInput`. `jd_tt` is not a number, or it is more than 365250 days from J2000.0. Give a date from about year 1000 to year 3000.
@@ -1055,9 +1050,7 @@ The delta-T function of the crate is a fixed estimate. Give measured delta T to 
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `jd_tt` | `f64` | days | Start of the search, as a TT Julian day. | Within 365250 days of J2000.0. The search needs up to ten more days inside that range |
+  - `jd_tt` (`f64`, unit days): Start of the search, as a TT Julian day. Limits: Within 365250 days of J2000.0. The search needs up to ten more days inside that range.
 
 - **Result:** `MoonQuarter`. Fields: `quarter` (`Quarter`: `New`, `FirstQuarter`, `Full` or `LastQuarter`) and `jd_tt` (`f64`, days, the time of the event in TT).
 - **Errors:** `InvalidInput`: `jd_tt` is not a number, or the search leaves the range. Give an earlier start. `NoConvergence`: the search finds no quarter in ten days. Try a start a little later.
