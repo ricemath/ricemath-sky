@@ -14,3 +14,4 @@ The first gate run passed Rust, no_std and C checks but stopped in an existing W
 The rerun with a writable npm cache has passed workflow checks and lint checks and is progressing through the Rust/C tests. No source change was needed for the npm environment issue.
 The second gate run passed the default Rust/C/WebAssembly suites again and is finishing no_std tests. I am waiting for the packaging and remaining language checks with the writable npm cache.
 The writable npm cache fixed WebAssembly packaging. The gate then stopped because staticcheck's default cache is also read-only; I will rerun with temporary XDG, staticcheck, golangci-lint and npm caches, without changing repository configuration.
+The gate rerun with all affected caches redirected to temporary directories is passing the release checks and default test suites again. I will wait for the remaining checks and preserve the existing task scope.
