@@ -284,8 +284,10 @@ package body Body_Tests is
            and then V.The_Set.Present and then V.Rise.Jd < V.The_Set.Jd
          then
             Passes := Passes + 1;
-            Assert (V.Rise.Jd <= V.Transit.Jd + Resolution
-                    and V.Transit.Jd <= V.The_Set.Jd + Resolution,
+            Assert ((if Wide then V.Rise.Jd < V.Transit.Jd
+                       and then V.Transit.Jd < V.The_Set.Jd
+                     else V.Rise.Jd <= V.Transit.Jd + Resolution
+                       and then V.Transit.Jd <= V.The_Set.Jd + Resolution),
                     "pass order within time resolution");
          end if;
       end loop;
@@ -315,8 +317,13 @@ package body Body_Tests is
               and then abs (Q.Value.Altitude - R.Value.Altitude) < Tol,
               "longitude periodicity");
          end loop;
-         Assert (S.Sun_Hour_Angle (Jd, 0.0, Real'Last / 2.0).Ok,
-                 "large finite longitude");
+         declare
+            G : constant S.F.Real_Results.Result :=
+              S.Sun_Hour_Angle (Jd, 0.0, Real'Last / 2.0);
+         begin
+            Assert (G.Ok and then G.Value >= 0.0
+                    and then G.Value < 2.0 * Pi, "large finite longitude");
+         end;
       end loop;
    end Meridian;
    procedure Local_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is

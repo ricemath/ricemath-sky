@@ -19,3 +19,4 @@ The final AUnit run is green and the gate rerun uses temporary caches. Continue 
 The temporary-cache gate rerun passed initial lints and entered the Rust checks. The change remains limited to three Ada test bodies and this work record; no library or fixture correction was needed.
 The gate rerun reached the no_std Rust test pass. AUnit remains green at 72 tests in 3.87 seconds. Continue through the gate without source changes.
 The cache-adjusted gate passed wasm and reached Go lint, where staticcheck tried another read-only home cache. Redirect XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE to /tmp and rerun the full gate.
+Final review kept f64 pass ordering strictly identical to Rust and strengthened the large-longitude check to require a finite wrapped angle. Rebuild AUnit for these assertion changes while the final gate rerun continues.
