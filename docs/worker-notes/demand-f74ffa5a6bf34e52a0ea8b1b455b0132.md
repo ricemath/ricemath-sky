@@ -7,3 +7,4 @@ All eight Ada AUnit tests passed. C probe compilation exceeded the repository tw
 With two compiler jobs, the focused C verification passed all 369 fields and error/sentinel checks in 2516.1 ms; the full gate is still building and testing.
 Scheduling regression check: the previous code fails at peak concurrency five; updated code completes all five jobs at peak two. Shell syntax and git diff checks pass; waiting for the full gate.
 The full gate has passed prerequisite checks, fixture integrity, linting, and initial Rust tests. No Ada implementation changes were needed.
+Full gate continues through Rust and C API tests; all results received so far pass. The only source change remains the two-job C compiler batching.
