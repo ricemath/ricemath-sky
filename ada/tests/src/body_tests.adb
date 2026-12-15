@@ -12,24 +12,22 @@ package body Body_Tests is
    package E is new Ricemath_Sky.Moon_Events (Real, Sky);
    function Arg (T : Fixtures.Table; R : Fixtures.Row; I : Positive)
       return Real is
-         N : constant Fixtures.Number := Fixtures.Parse
-           (Fixtures.Field (T, R, "a" & Character'Val (48 + I)), R.Line);
-         Big : Real := Real'Last;
-      begin
-         Big := Big * Real'Max (2.0, Big / Big);
-         case N.Kind is
-            when Fixtures.Finite => return Real (N.Data);
-            when Fixtures.Positive_Infinity => return Big;
-            when Fixtures.Negative_Infinity => return -Big;
-            when others => return Big - Big;
-         end case;
+      N : constant Fixtures.Number := Fixtures.Parse
+        (Fixtures.Field (T, R, "a" & Character'Val (48 + I)), R.Line);
+      Big : Real := Real'Last;
+   begin
+      Big := Big * Real'Max (2.0, Big / Big);
+      case N.Kind is
+         when Fixtures.Finite => return Real (N.Data);
+         when Fixtures.Positive_Infinity => return Big;
+         when Fixtures.Negative_Infinity => return -Big;
+         when others => return Big - Big;
+      end case;
    end Arg;
-
-      function Value (X : Real) return Fixtures.Outcome is
-        (((Fixtures.Finite, Long_Float (X)), (Kind => Ricemath_Sky.Ok)));
-      function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome is
-        (((Fixtures.Missing, 0.0), X));
-
+   function Value (X : Real) return Fixtures.Outcome is
+     (((Fixtures.Finite, Long_Float (X)), (Kind => Ricemath_Sky.Ok)));
+   function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome is
+     (((Fixtures.Missing, 0.0), X));
    function Local_Call (T : Fixtures.Table; R : Fixtures.Row)
       return Fixtures.Outcome
    is
