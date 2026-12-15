@@ -605,7 +605,11 @@ fn declared_name(binding: &str, line: &str) -> Option<String> {
         "matlab" => "function ",
         _ => "X(",
     };
-    let line = if binding == "rust" { line.trim_start() } else { line };
+    let line = if binding == "rust" {
+        line.trim_start()
+    } else {
+        line
+    };
     let mut rest = prefixes.split('|').find_map(|p| line.strip_prefix(p))?;
     if binding == "matlab" {
         rest = rest.rsplit('=').next()?.trim();
@@ -640,7 +644,11 @@ fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String 
         "matlab" => (lines[i + 1..].iter().copied())
             .take_while(|l| l.trim_start().starts_with('%'))
             .collect(),
-        _ => lines[lines[..i].iter().rposition(|l| !comment(l)).map_or(0, |p| p + 1)..i].to_vec(),
+        _ => lines[lines[..i]
+            .iter()
+            .rposition(|l| !comment(l))
+            .map_or(0, |p| p + 1)..i]
+            .to_vec(),
     };
     found.join("\n")
 }
@@ -649,8 +657,14 @@ fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String 
 fn missing_aspects(doc: &str) -> Vec<&'static str> {
     let d = doc.to_lowercase();
     [
-        ("units", "radian|julian|jd| day|km|kilomet|hpa|celsius|degree|metre|meter|second|fraction|year"),
-        ("ranges", "range|finite|in [|[0|at most|at least|between|within|invalid|error|<="),
+        (
+            "units",
+            "radian|julian|jd| day|km|kilomet|hpa|celsius|degree|metre|meter|second|fraction|year",
+        ),
+        (
+            "ranges",
+            "range|finite|in [|[0|at most|at least|between|within|invalid|error|<=",
+        ),
         ("examples", "example|```|>>>"),
     ]
     .into_iter()

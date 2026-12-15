@@ -90,64 +90,30 @@ SVERIF: B 2026-12-07 efe41ec0235983743ccc0cd4534c7050c7941111
 
 ### Fresh-reference generator provenance
 
-| kind | source | sha256 | version | date | precision |
-|---|---|---|---|---|---|
-| generator | tools/oracle/formulas.py | 17810c9b4c49915618893b2169d23a84d4086a4d1a96367f7a0bd8c466ba2b99 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_calendar.py | ed61907231604f2bb39bdc807357a167e99f2103b9abe6ab2e56e0c595b6eca7 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_fixtures.py | b9b38dbfdfcc09599418e50eef4c3de3dd592451c63598d1971920befbb19d73 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_frame_inverses.py | aab06d1a8fe0865013c27721a9d84118d3db3e43cb7d0a2946aca60310ab7999 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_lunar_eclipse.py | 45486f1f64a90c533c47dbd3f6f93a9898ebdb7e6139c219e0d625bc35af31d7 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_moon_apsides.py | 3aef93653b7cf61f01c42b782b2507f70d187f2267fe1ba5227563b28e7f1c28 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_moon_local.py | 012707f7fb1188dfbc7fbdd13d9bd65d23b870fd63cfd8c4b5a256f20860c36f | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_precession.py | a27955b8982b3cf17bc1a9ccb1f8c5ff0f85426eba8fa33a44ec7bddeb7857af | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_seasons.py | bce9bcfa20b31bffdf19993a921a895f11de01eb21e21a864143a0f8178b694e | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_solar_eclipse.py | 5c8be329f61afd83f371472e23b7df0123fd060aac213148cac805ecbefdcdb8 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/oracle/gen_sun_local.py | 0056c595756a09c9e7bd646ec2c2844b642e6e50afa25ff7ac4b1b76893d5930 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
-| generator | tools/sverif/fresh_points.py | 804027458671ee82223f0761dd39af2614a42aeca56ce731e0e01e8163a1a8c4 | mpmath 1.3.0 | 2026-12-07 | 40 digits |
+| kind | version | date | precision |
+|---|---|---|---|
+| reference | mpmath 1.3.0 | 2026-12-07 | 40 digits |
+| generator | tools/oracle/formulas.py 17810c9b4c49915618893b2169d23a84d4086a4d1a96367f7a0bd8c466ba2b99 | tools/oracle/gen_calendar.py ed61907231604f2bb39bdc807357a167e99f2103b9abe6ab2e56e0c595b6eca7 | tools/oracle/gen_fixtures.py b9b38dbfdfcc09599418e50eef4c3de3dd592451c63598d1971920befbb19d73 |
+| generator | tools/oracle/gen_frame_inverses.py aab06d1a8fe0865013c27721a9d84118d3db3e43cb7d0a2946aca60310ab7999 | tools/oracle/gen_lunar_eclipse.py 45486f1f64a90c533c47dbd3f6f93a9898ebdb7e6139c219e0d625bc35af31d7 | tools/oracle/gen_moon_apsides.py 3aef93653b7cf61f01c42b782b2507f70d187f2267fe1ba5227563b28e7f1c28 |
+| generator | tools/oracle/gen_moon_local.py 012707f7fb1188dfbc7fbdd13d9bd65d23b870fd63cfd8c4b5a256f20860c36f | tools/oracle/gen_precession.py a27955b8982b3cf17bc1a9ccb1f8c5ff0f85426eba8fa33a44ec7bddeb7857af | tools/oracle/gen_seasons.py bce9bcfa20b31bffdf19993a921a895f11de01eb21e21a864143a0f8178b694e |
+| generator | tools/oracle/gen_solar_eclipse.py 5c8be329f61afd83f371472e23b7df0123fd060aac213148cac805ecbefdcdb8 | tools/oracle/gen_sun_local.py 0056c595756a09c9e7bd646ec2c2844b642e6e50afa25ff7ac4b1b76893d5930 | tools/sverif/fresh_points.py 804027458671ee82223f0761dd39af2614a42aeca56ce731e0e01e8163a1a8c4 |
 
 ### Pre-existing assertion inventory
 
-| kind | file | assertions | loosest 1e-N |
-|---|---|---|---|
-| assertions | tests/calendar.rs | 9 | 0 |
-| assertions | tests/check_fn_docs.rs | 13 | 0 |
-| assertions | tests/common/mod.rs | 11 | 300 |
-| assertions | tests/doc_examples.rs | 36 | 0 |
-| assertions | tests/fixtures.rs | 17 | 5 |
-| assertions | tests/frame_inverses.rs | 11 | 12 |
-| assertions | tests/frames.rs | 16 | 9 |
-| assertions | tests/illumination.rs | 9 | 3 |
-| assertions | tests/lint_standard.rs | 1 | 0 |
-| assertions | tests/lunar_eclipse.rs | 13 | 0 |
-| assertions | tests/moon.rs | 6 | 15 |
-| assertions | tests/moon_apsides.rs | 11 | 0 |
-| assertions | tests/moon_events.rs | 5 | 0 |
-| assertions | tests/moon_local.rs | 11 | 11 |
-| assertions | tests/mutants_1_phases.rs | 30 | 6 |
-| assertions | tests/mutants_2_riseset_sun_events.rs | 6 | 0 |
-| assertions | tests/mutants_3_phases.rs | 16 | 7 |
-| assertions | tests/mutants_4_sun_events_sun.rs | 5 | 9 |
-| assertions | tests/mutants_5_phases_illumination.rs | 5 | 3 |
-| assertions | tests/mutants_7_phases_sun_events.rs | 7 | 3 |
-| assertions | tests/mutants_8_phases_sun_events.rs | 10 | 12 |
-| assertions | tests/oracle_density.rs | 1 | 0 |
-| assertions | tests/parallax.rs | 9 | 12 |
-| assertions | tests/phases.rs | 11 | 3 |
-| assertions | tests/precession.rs | 9 | 6 |
-| assertions | tests/readme_for_users.rs | 22 | 0 |
-| assertions | tests/refactory_formulas_check_specs.rs | 12 | 0 |
-| assertions | tests/refactory_lints_fixtures.rs | 3 | 0 |
-| assertions | tests/refactory_validation_report.rs | 2 | 0 |
-| assertions | tests/refraction.rs | 13 | 17 |
-| assertions | tests/replay_guard.rs | 3 | 11 |
-| assertions | tests/riseset.rs | 8 | 6 |
-| assertions | tests/seasons.rs | 14 | 9 |
-| assertions | tests/solar_eclipse.rs | 10 | 7 |
-| assertions | tests/sun.rs | 6 | 4 |
-| assertions | tests/sun_events.rs | 12 | 0 |
-| assertions | tests/sun_local.rs | 13 | 12 |
-| assertions | tests/time.rs | 17 | 6 |
-| assertions | tests/version_gate.rs | 3 | 0 |
+Each cell is: file, assertion count, loosest 1e-N.
+
+| kind | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| assertions | tests/calendar.rs 9 0 | tests/check_fn_docs.rs 13 0 | tests/common/mod.rs 11 300 | tests/doc_examples.rs 36 0 |
+| assertions | tests/fixtures.rs 17 5 | tests/frame_inverses.rs 11 12 | tests/frames.rs 16 9 | tests/illumination.rs 9 3 |
+| assertions | tests/lint_standard.rs 1 0 | tests/lunar_eclipse.rs 13 0 | tests/moon.rs 6 15 | tests/moon_apsides.rs 11 0 |
+| assertions | tests/moon_events.rs 5 0 | tests/moon_local.rs 11 11 | tests/mutants_1_phases.rs 30 6 | tests/mutants_2_riseset_sun_events.rs 6 0 |
+| assertions | tests/mutants_3_phases.rs 16 7 | tests/mutants_4_sun_events_sun.rs 5 9 | tests/mutants_5_phases_illumination.rs 5 3 | tests/mutants_7_phases_sun_events.rs 7 3 |
+| assertions | tests/mutants_8_phases_sun_events.rs 10 12 | tests/oracle_density.rs 1 0 | tests/parallax.rs 9 12 | tests/phases.rs 11 3 |
+| assertions | tests/precession.rs 9 6 | tests/readme_for_users.rs 22 0 | tests/refactory_formulas_check_specs.rs 12 0 | tests/refactory_lints_fixtures.rs 3 0 |
+| assertions | tests/refactory_validation_report.rs 2 0 | tests/refraction.rs 13 17 | tests/replay_guard.rs 3 11 | tests/riseset.rs 8 6 |
+| assertions | tests/seasons.rs 14 9 | tests/solar_eclipse.rs 10 7 | tests/sun.rs 6 4 | tests/sun_events.rs 12 0 |
+| assertions | tests/sun_local.rs 13 12 | tests/time.rs 17 6 | tests/version_gate.rs 3 0 |
 
 The inventory covers the test files that existed before this audit (tests/sverif.rs excluded). The audit fails if a listed file loses assertions or gets a looser 1e-N bound; 0 means the file writes no 1e-N bound. No tolerance was changed.
 
