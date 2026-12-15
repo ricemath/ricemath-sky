@@ -87,8 +87,8 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_main.adb		20261215085420 827976f0 test_main%b
-D test_suite.ads	20261215085420 71f9ed36 test_suite%s
+D test_main.adb		20261215052550 827976f0 test_main%b
+D test_suite.ads	20261215052550 71f9ed36 test_suite%s
 G a e
 G c Z b b [test_main standard 6 11 none]
 G r i none [test_main standard 6 11 none] [test_runner_with_status aunit__run 60 13 none]

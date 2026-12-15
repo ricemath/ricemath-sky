@@ -97,23 +97,23 @@ D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixtures.ads		20261215085420 595ae0c6 fixtures%s
+D fixtures.ads		20261215052550 595ae0c6 fixtures%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_sky.ads	20261215085420 1bf5862c ricemath_sky%s
-D ricemath_sky-illumination.ads  20261215085420 bcf79e7e ricemath_sky.illumination%s
-D ricemath_sky-illumination.adb  20261215085420 b29b1e6f ricemath_sky.illumination%b
-D ricemath_sky-math.ads	20261215085420 1dd9afb0 ricemath_sky.math%s
-D ricemath_sky-math.adb	20261215085420 918cb71b ricemath_sky.math%b
-D ricemath_sky-parallax.ads  20261215085420 2ae3019f ricemath_sky.parallax%s
-D ricemath_sky-parallax.adb  20261215085420 b700fed0 ricemath_sky.parallax%b
-D ricemath_sky-refraction.ads  20261215085420 28402878 ricemath_sky.refraction%s
-D ricemath_sky-refraction.adb  20261215085420 a45fd1d2 ricemath_sky.refraction%b
-D ricemath_sky-types.ads  20261215085420 7b0fd936 ricemath_sky.types%s
-D sky_tests.ads		20261215085420 1b1843cd sky_tests%s
-D sky_tests.adb		20261215085420 c04f9d6f sky_tests%b
+D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
+D ricemath_sky-illumination.ads  20261215052550 bcf79e7e ricemath_sky.illumination%s
+D ricemath_sky-illumination.adb  20261215052550 b29b1e6f ricemath_sky.illumination%b
+D ricemath_sky-math.ads	20261215052550 1dd9afb0 ricemath_sky.math%s
+D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
+D ricemath_sky-parallax.ads  20261215052550 2ae3019f ricemath_sky.parallax%s
+D ricemath_sky-parallax.adb  20261215052550 b700fed0 ricemath_sky.parallax%b
+D ricemath_sky-refraction.ads  20261215052550 28402878 ricemath_sky.refraction%s
+D ricemath_sky-refraction.adb  20261215052550 a45fd1d2 ricemath_sky.refraction%b
+D ricemath_sky-types.ads  20261215052550 7b0fd936 ricemath_sky.types%s
+D sky_tests.ads		20261215060435 1b1843cd sky_tests%s
+D sky_tests.adb		20261215060928 c04f9d6f sky_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -259,100 +259,5 @@ X 55 ricemath_sky-types.ads
 10f4 Pi_64{long_float} 57|16r38[56|7]
 38R9 Equatorial
 39*7 Right_Ascension{56|6F9} 57|101r41[56|7]
-40*7 Declination{56|6F9} 57|102r41[56|7]
-78R9 Observer_Position
-79*7 Rho_Sin{56|6F9} 57|90r63[56|7] 211r38[56|7]
-80*7 Rho_Cos{56|6F9} 57|91r41[56|7] 210r50[56|7]
-X 56 sky_tests.ads
-6F9 Real 7r48 11r14 12r24 57|11r48 12r44 13r46 15r31 16r20 16r28 21r19 23r25
-. 23r37 28r14 33r13 33r21 35r20 37r51 53r29 56r24 75r40 216r13 216r21 221r20
-. 260r27
-7K17 Sky[55|6] 57|11r54 12r50 13r52 16r34
-8k9*Sky_Tests 6z9 7z17 19l5 19e14 57|6b14 263l5 263t14
-10V13*Arg{6F9} 10>18 10>38 10>56 57|27b13 42l8 42t11 76s10
-10r18 T{41|12R9} 57|27b18 32r41
-10r38 R{41|7R9} 57|27b38 32r44 32r54
-10a56 Name{string} 57|27b56 32r47
-12V13*Value{41|26R9} 12>20 57|56b13 64s20 67s20 90s48 91s26 101s26 102s26
-12*20 X{6F9} 57|57r46
-13V13*Failure{41|26R9} 13>22 57|60b13 64s41 67s41 89s38 99s38
-13r22 E{46|26R9} 57|61r66
-14R9*Test<36|41R9> 32|101p14 104p14 107p13 113p13 35|57p14 60p14 36|57p14
-. 60p14 91P14 98P14 101P13 56|14e64 16P25 16r52 17P24 17r34 57|240r52 255r34
-16U25*Register_Tests<36|54p14> 16=41 57|240b25 253l8 253t22
-16r41 T{14R9} 57|240b41 243m25 245m25 247m25 249m25 251m25
-17V24*Name{31|36P9}<35|47p13> 17>30 57|255b24 261l8 261t12
-17r30 T{14R9} 57|255b30 256r28
-X 57 sky_tests.adb
-11K12 I[47|8] 63r27 79r27 81r27 83r27 193r27 193r39 194r27 194r39 195r27
-. 195r39 196r27 197r9 217r11 222r12 225r12 228r12
-12K12 P[51|8] 86r26 87r15 95r26 96r15 200r27 201r9 218r11 232r12
-13K12 R[53|7] 66r27 105r27 107r27 198r27 199r9 219r11 235r12
-15b4 Wide{boolean} 21r31 145r26 152r22 158r10
-16*4 Pi{56|6F9} 195r63 203r61
-18a4 Fixture_Path{string} 118r53
-21*4 Eps{56|6F9} 203r65 205r58 206r58 207r49 210r64 211r48
-23V13 Far{boolean} 23>18 23>21 23>31 203s40 205s36 206s36 210s35
-23*18 A{56|6F9} 24r12
-23*21 B{56|6F9} 24r16
-23*31 Tol{56|6F9} 24r21
-31r7 N{41|21R9} 36r12 37r57
-33*7 Big{56|6F9} 35m7 35r14 35r35 35r41 38r52 39r53 40r51 40r57
-45V13 Exact{boolean} 45b13 45>20 45>40 45>58 54l8 54t13 138s37
-45r20 T{41|12R9} 49r41
-45r40 R{41|7R9} 49r44 49r54
-45a58 Name{string} 49r47
-48r7 N{41|21R9} 52r14 53r35 53r46
-63V13 Real_Out{41|26R9} 63>23 79s17 81s17 83s17
-63r23 G{47|13R9[11]} 64r10 64r27 64r50
-66V13 Refr_Out{41|26R9} 66>23 105s17 107s17
-66r23 G{53|12R9[13]} 67r10 67r27 67r50
-70V13 Call{41|26R9} 70b13 70>19 70>39 109l8 109t12 149s45
-70r19 T{41|12R9} 73r49 74r49 76r15
-70r39 Row{41|7R9} 73r52 74r52 76r18
-73a7 Func{string} 78r10 80r13 82r13 84r13 93r13 104r13
-74a7 Var{string} 90r27 100r27
-75V16 A{56|6F9} 75>19 79s42 79s49 79s56 81s51 83s48 83s55 83s62 83s69 87s38
-. 87s45 96s41 96s48 96s55 96s62 96s69 97s41 105s55 105s62 105s69 107s51 107s58
-. 107s65
-75i19 K{positive} 76r49
-86r13 G{51|16R12[51|27[57|12]]} 89r28 89r47 90r55 91r33
-95r13 G{51|16R12[51|28[57|12]]} 99r28 99r47 101r33 102r33
-113V13 Float_Tol{long_float} 113>24 147s36
-113a24 Func{string} 114r10 114r37 114r43 114r57
-117U14 Replay 117b14 117>22 117>37 164l8 164t14 171s7 172s7 173s7 179s7 180s7
-. 186s7 187s7
-117a22 Func{string} 132r52 147r47 151r27 160r18 162r35
-117i37 Expected_Rows{positive} 159r32
-118r7 T{41|12R9} 122r16 122r41 123r13 127r16 127r38 129r33 132r32 137r41
-. 138r44 149r39 149r51
-119r7 Counts{41|30R9} 149m58 149r58 150r27 159r18 160r36 162r18
-120i7 Tol_Index{positive} 124m13 147r25
-122i11 I{integer} 123r32 124r26
-127i11 I{integer} 129r49
-129r13 R{41|7R9} 132r35 137r44 138r47 146m22 146r22 149r42 149r54 151r52
-130b13 Seen{boolean} 140m25 144r19
-133i20 K{integer} 135r74
-135a22 Name{string} 137r47 138r50
-166U14 Test_Illumination 166b14 167=7 174l8 174t25 243r28
-167c7 T<36|41R9> 169r28
-176U14 Test_Parallax 176b14 176=29 181l8 181t21 245r28
-176c29 T<36|41R9> 177r28
-183U14 Test_Refraction 183b14 183=31 188l8 188t23 247r28
-183c31 T<36|41R9> 184r28
-191U14 Test_Properties 191b14 191=31 212l8 212t23 249r28
-191c31 T<36|41R9> 192r28
-193r7 New_Moon{47|13R9[11]} 203r15 203r45
-194r7 Full{47|13R9[11]} 205r15 205r41
-195r7 Half{47|13R9[11]} 206r15 206r41
-196r7 Limb{47|13R9[11]} 207r15 207r36
-198r7 Ref{53|12R9[13]} 208r15 208r31 208r56
-200r7 Obs{51|16R12[51|27[57|12]]} 210r15 210r40 211r28
-214U14 Test_Errors 214b14 214=27 238l8 238t19 251r28
-214c27 T<36|41R9> 215r28
-216*7 Big{56|6F9} 221m7 221r14 221r35 221r41 222r32
-217r7 A{47|13R9[11]} 222m7 223r19 223r53 225m7 226r19 226r53 228m7 229r19
-. 229r58
-218r7 B{51|16R12[51|28[57|12]]} 232m7 233r19 233r53
-219r7 C{53|12R9[13]} 235m7 236r19 236r53
-
+40*
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4252 bytes)
