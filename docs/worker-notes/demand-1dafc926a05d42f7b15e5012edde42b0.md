@@ -15,3 +15,4 @@ Added the Rust solar meridian cases at both poles and model endpoints, including
 Restored artifact bytes with a Git archive after the command output limiter truncated git-show copies. No generated artifacts should be part of the change. Waiting for the final AUnit rebuild and project gate.
 All 72 AUnit tests pass in 3.87 seconds. Strict f64 replay covers 5228 target rows; f32 covers eligible inputs plus event properties and representable TT errors. The project gate has passed Rust, C smoke and documentation checks and continues.
 The gate stopped at npm pack because the home npm cache is read-only. Rerun with npm_config_cache and GOCACHE under /tmp; do not change project settings for an environment issue.
+The final AUnit run is green and the gate rerun uses temporary caches. Continue waiting for the remaining language checks; leave source and fixtures unchanged.
