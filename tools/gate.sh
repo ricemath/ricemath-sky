@@ -385,17 +385,16 @@ for (const line of readFileSync('tests/sverif/generated/fresh_points.tsv', 'utf8
   count++;
   if (!seen.has(name)) {
     for (const {index, field} of floatInputs) {
-      {
-        const bad = 'bad[case_index / 2]';
-        const invalid = [...inputs];
-        for (const input of floatInputs) {
-          if (input.index === index) invalid[input.index] = bad;
-          else if (input.index > index) invalid[input.index] = `(case_index % 2 ? ${bad} : ${inputs[input.index]})`;
-        }
-        const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
-        const unchanged = outputs.map(x => `same(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
-        probes.push(`{ const double bad[] = {NAN, INFINITY, -INFINITY}; for (size_t case_index = 0; case_index < 6; case_index++) { ${declarations} ${snapshots} int32_t code = ${call(invalid)}; err(code, ${256*(index+1)+1}, &detail, "${field}"); ${unchanged} } }`);
+      // Exercise all six invalid-value/suffix combinations without unrolling C code.
+      const bad = 'bad[case_index / 2]';
+      const invalid = [...inputs];
+      for (const input of floatInputs) {
+        if (input.index === index) invalid[input.index] = bad;
+        else if (input.index > index) invalid[input.index] = `(case_index % 2 ? ${bad} : ${inputs[input.index]})`;
       }
+      const snapshots = outputs.map(x => `${x.type} saved_${x.local}; memcpy(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
+      const unchanged = outputs.map(x => `same(&saved_${x.local}, &${x.local}, sizeof ${x.local});`).join('');
+      probes.push(`{ const double bad[] = {NAN, INFINITY, -INFINITY}; for (size_t case_index = 0; case_index < 6; case_index++) { ${declarations} ${snapshots} int32_t code = ${call(invalid)}; err(code, ${256*(index+1)+1}, &detail, "${field}"); ${unchanged} } }`);
     }
   }
   seen.add(name);
