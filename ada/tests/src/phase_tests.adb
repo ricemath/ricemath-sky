@@ -4,7 +4,6 @@ with Sky_Tests;
 with Ricemath_Sky.Phases;
 package body Phase_Tests is
    use AUnit.Assertions;
-   use type Ricemath_Sky.Error_Kind;
    use type Sky.Quarter;
    package P is new Ricemath_Sky.Phases (Real, Sky);
    package Shared is new Sky_Tests (Real, Sky);
@@ -136,8 +135,8 @@ package body Phase_Tests is
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Replay'Access, "phase fixture replay");
-      Register_Routine (T, Properties'Access, "phase properties");
+      Register_Routine (T, Replay'Unrestricted_Access, "phase fixture replay");
+      Register_Routine (T, Properties'Unrestricted_Access, "phase properties");
    end Register_Tests;
    overriding function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
