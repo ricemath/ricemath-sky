@@ -57,7 +57,8 @@ package body Sun_Event_Tests is
                elsif Ada.Strings.Fixed.Index (V, "transit") > 0
                then G.Value.Transit else G.Value.The_Set);
       return (if Slot.Present then Shared.Value (Slot.Jd)
-              else (Value => (Fixtures.Missing, 0.0), Fault => (Kind => Ricemath_Sky.Ok)));
+              else (Value => (Fixtures.Missing, 0.0),
+                    Fault => (Kind => Ricemath_Sky.Ok)));
    end Call;
    --  Given every event fixture, when replayed, then values, missing
    --  events and error kind/input name meet the original row bounds.
@@ -66,6 +67,7 @@ package body Sun_Event_Tests is
       Tab : constant Fixtures.Table :=
         Fixtures.Read ("../tests/fixtures/values.tsv");
       Counts : Fixtures.Report;
+      First_Bad : Natural := 0;
    begin
       for R of Tab.Rows loop
          declare
@@ -73,24 +75,34 @@ package body Sun_Event_Tests is
          begin
             if Fn = "sun_rise_set" or Fn = "twilight" then
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
-               Assert (Counts.Failed = 0, Fn & " line" & R.Line'Image);
+               if Counts.Failed > 0 and First_Bad = 0 then
+                  First_Bad := R.Line;
+               end if;
             end if;
          end;
       end loop;
       Assert (Counts.Rows = 444, "sun event row coverage");
+      Assert (Counts.Failed = 0, "event failures" & Counts.Failed'Image
+        & "; first line" & First_Bad'Image);
    end Replay;
    --  Given the generated season rows, when replayed, then both searches
    --  meet each value bound and preserve the error kind and input name.
    procedure Seasons (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Tab : constant Fixtures.Table := Fixtures.Read ("../tests/data/seasons.tsv");
+      Tab : constant Fixtures.Table :=
+        Fixtures.Read ("../tests/data/seasons.tsv");
       Counts : Fixtures.Report;
+      First_Bad : Natural := 0;
    begin
       for R of Tab.Rows loop
          Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
-         Assert (Counts.Failed = 0, "season line" & R.Line'Image);
+         if Counts.Failed > 0 and First_Bad = 0 then
+            First_Bad := R.Line;
+         end if;
       end loop;
       Assert (Counts.Rows = 215, "season row coverage");
+      Assert (Counts.Failed = 0, "season failures" & Counts.Failed'Image
+        & "; first line" & First_Bad'Image);
    end Seasons;
    --  Given equinox and polar dates, when searched, then day length,
    --  noon and missing polar events agree with the Rust properties.
@@ -207,6 +219,7 @@ package body Sun_Event_Tests is
    overriding function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format (if Wide then "sun events f64" else "sun events f32");
+      return AUnit.Format
+        (if Wide then "sun events f64" else "sun events f32");
    end Name;
 end Sun_Event_Tests;
