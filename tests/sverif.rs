@@ -611,7 +611,10 @@ fn declared_name(binding: &str, line: &str) -> Option<String> {
         "python" => identifier(line.strip_prefix("def ")?),
         "go" => {
             let rest = line.strip_prefix("func ")?;
-            identifier(rest).chars().next().filter(char::is_ascii_uppercase)?;
+            identifier(rest)
+                .chars()
+                .next()
+                .filter(char::is_ascii_uppercase)?;
             identifier(rest)
         }
         "perl" => identifier(line.strip_prefix("sub ")?),
@@ -647,7 +650,10 @@ fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String 
             let mut j = i;
             while j > 0 && {
                 let l = lines[j - 1].trim();
-                l.starts_with("//") || l.starts_with("/*") || l.starts_with('*') || l.ends_with("*/")
+                l.starts_with("//")
+                    || l.starts_with("/*")
+                    || l.starts_with('*')
+                    || l.ends_with("*/")
             } {
                 j -= 1;
             }
@@ -663,11 +669,17 @@ fn missing_aspects(doc: &str) -> Vec<&'static str> {
     [
         (
             "units",
-            has(&["radian", "julian", "jd", " day", "km", "kilomet", "hpa", "celsius", "degree", "metre", "meter", "second", "fraction", "year"]),
+            has(&[
+                "radian", "julian", "jd", " day", "km", "kilomet", "hpa", "celsius", "degree",
+                "metre", "meter", "second", "fraction", "year",
+            ]),
         ),
         (
             "ranges",
-            has(&["range", "finite", "in [", "[0", "at most", "at least", "between", "within", "invalid", "error", "<="]),
+            has(&[
+                "range", "finite", "in [", "[0", "at most", "at least", "between", "within",
+                "invalid", "error", "<=",
+            ]),
         ),
         ("examples", has(&["example", "```", ">>>"])),
     ]
@@ -729,7 +741,11 @@ fn binding_documentation_audit() {
             }
         }
     }
-    assert!(unlisted.is_empty(), "list these in the report:\n{}", unlisted.join("\n"));
+    assert!(
+        unlisted.is_empty(),
+        "list these in the report:\n{}",
+        unlisted.join("\n")
+    );
 }
 
 /// Resolve a MANIFEST path: absolute as is, else under the crate root; a listed fixture that is
@@ -875,9 +891,18 @@ fn generator_source_hashes(report: &str, first: &str, second: &str) {
             .find(|r| r[0] == source)
             .unwrap_or_else(|| panic!("no provenance row for {source}"));
         assert_eq!(Some(row[1]), sha256_of(source).as_deref(), "{source}");
-        assert!(first.contains(row[2]) && row[2].starts_with("mpmath "), "{source}: version");
-        assert!(first.contains(row[3]) && row[3].len() == 10, "{source}: date");
-        assert!(second.contains(row[4]) && row[4] == "40 digits", "{source}: precision");
+        assert!(
+            first.contains(row[2]) && row[2].starts_with("mpmath "),
+            "{source}: version"
+        );
+        assert!(
+            first.contains(row[3]) && row[3].len() == 10,
+            "{source}: date"
+        );
+        assert!(
+            second.contains(row[4]) && row[4] == "40 digits",
+            "{source}: precision"
+        );
     }
     assert_eq!(rows.len(), sources.len());
     assert!(root_file("tools/oracle/formulas.py").contains("mp.mp.dps = 40"));
@@ -911,11 +936,23 @@ fn assertion_inventory(report: &str) {
         })
         .collect();
     // Rows added after the audit may add test files; the audited files must all stay.
-    assert!(rows.len() >= 39,"inventory incomplete:\n{}", missing.join("\n"));
+    assert!(
+        rows.len() >= 39,
+        "inventory incomplete:\n{}",
+        missing.join("\n")
+    );
     for row in rows {
         let (count, loosest) = assertions(row[0]);
-        assert!(count >= row[1].parse::<usize>().unwrap(), "{}: assertions removed", row[0]);
-        assert!(loosest >= row[2].parse::<i32>().unwrap(), "{}: looser bound", row[0]);
+        assert!(
+            count >= row[1].parse::<usize>().unwrap(),
+            "{}: assertions removed",
+            row[0]
+        );
+        assert!(
+            loosest >= row[2].parse::<i32>().unwrap(),
+            "{}: looser bound",
+            row[0]
+        );
     }
 }
 
@@ -977,7 +1014,12 @@ fn route_x_field_mutations() {
     }
     let mut x_fields = 0;
     for (function, rows) in functions {
-        let key = |v: &str, a: &[f64]| (v.to_string(), a.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+        let key = |v: &str, a: &[f64]| {
+            (
+                v.to_string(),
+                a.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+            )
+        };
         let table: HashMap<_, _> = rows
             .iter()
             .map(|r| (key(&r[col("variant")], &common::args(&t, r)), *r))
@@ -990,7 +1032,10 @@ fn route_x_field_mutations() {
                 "NoValue" => Err(Error::NoValue { reason: "audit" }),
                 e => {
                     let name = e.strip_prefix("InvalidInput:").unwrap();
-                    Err(Error::InvalidInput { name: String::from(name).leak(), reason: "audit" })
+                    Err(Error::InvalidInput {
+                        name: String::from(name).leak(),
+                        reason: "audit",
+                    })
                 }
             }
         };
@@ -1008,11 +1053,15 @@ fn route_x_field_mutations() {
                 }
                 let o = common::num(&r[col("o")]);
                 let x = common::opt(&r[col("x")]).unwrap_or(o);
-                let slack = common::num(&r[col("tol")]) + common::diff(x, o, &r[col("period")]).abs();
+                let slack =
+                    common::num(&r[col("tol")]) + common::diff(x, o, &r[col("period")]).abs();
                 Ok(Some(o + (2.0 * slack + 1e-3).max(o.abs() * 1e-9)))
             });
             assert!(message.contains("route O"), "{function} {field}: {message}");
-            if rows.iter().any(|r| r[col("variant")] == field && r[col("x")] != "-" && r[col("error")] == "-") {
+            if rows
+                .iter()
+                .any(|r| r[col("variant")] == field && r[col("x")] != "-" && r[col("error")] == "-")
+            {
                 assert!(message.contains("route X"), "{function} {field}: {message}");
                 x_fields += 1;
             }
@@ -1021,12 +1070,20 @@ fn route_x_field_mutations() {
         if errors > 0 {
             let message = replay_failure(function, |v, a| match right(v, a) {
                 Ok(None) => Ok(Some(0.0)),
-                Err(Error::NoValue { .. }) => Err(Error::NoConvergence { reason: "wrong kind" }),
-                Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput { name: "wrong", reason: "audit" }),
+                Err(Error::NoValue { .. }) => Err(Error::NoConvergence {
+                    reason: "wrong kind",
+                }),
+                Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput {
+                    name: "wrong",
+                    reason: "audit",
+                }),
                 other if table[&key(v, a)][col("error")] == "-" => other,
                 _ => Ok(Some(0.0)),
             });
-            assert!(message.contains(&format!("{errors} failed rows")), "{function}: {message}");
+            assert!(
+                message.contains(&format!("{errors} failed rows")),
+                "{function}: {message}"
+            );
         }
     }
     assert!(x_fields > 0, "no route X field audited");
