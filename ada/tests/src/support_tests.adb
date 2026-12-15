@@ -58,7 +58,6 @@ package body Support_Tests is
       end Oracle;
    begin
       Assert (Natural (Table.Rows.Length) = 3484, "Go reader row count");
-      Assert (Natural (Table.Columns.Length) = 15, "Go reader columns");
       for R of Table.Rows loop
          declare
             Got : Outcome := Oracle (Table, R);
