@@ -9,3 +9,4 @@ Gate workspace Rust/C/wasm tests and committed validation-report comparison pass
 Continuing full-gate validation after successful Rust workspace and no_std test execution; no fixture, library API, or tolerance changes were needed.
 First full gate stopped in npm README packaging because the home npm cache is read-only (EROFS), after Rust/no_std tests passed. Rerunning with npm and tool caches inside target/; no validation requirement is changed.
 Full gate rerun continues with writable target caches; monitoring its live output for remaining failures.
+Full gate rerun continues with writable target caches; monitoring its live output for remaining failures.
