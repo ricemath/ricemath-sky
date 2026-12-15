@@ -328,5 +328,93 @@ is
          Zeta : constant Real :=
            (((C (0.017_998) * T + (C (0.301_88) - C (0.000_344) * T0)) * T)
             + Base) * T * Arcsec;
-   
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3595 bytes)
+         Z    : constant Real :=
+           (((C (0.018_203) * T + (C (1.094_68) + C (0.000_066) * T0)) * T)
+            + Base) * T * Arcsec;
+         Theta_Base : constant Real :=
+           (-C (0.000_217) * T0 - C (0.853_30)) * T0 + C (2_004.310_9);
+         Theta : constant Real :=
+           (((-C (0.041_833) * T - (C (0.426_65) + C (0.000_217) * T0)) * T)
+            + Theta_Base) * T * Arcsec;
+         Sd : constant Real := Sin (Declination);
+         Cd : constant Real := Cos (Declination);
+         A  : constant Real := Right_Ascension + Zeta;
+         X1 : constant Real := Cd * Cos (A);
+         Y1 : constant Real := Cd * Sin (A);
+         St : constant Real := Sin (Theta);
+         Ct : constant Real := Cos (Theta);
+         X2 : constant Real := Ct * X1 - St * Sd;
+         Z2 : constant Real := St * X1 + Ct * Sd;
+         Sz : constant Real := Sin (Z);
+         Cz : constant Real := Cos (Z);
+      begin
+         return (Ok    => True,
+                 Value => Angles (Cz * X2 - Sz * Y1, Sz * X2 + Cz * Y1, Z2));
+      end;
+   end Precess_Equatorial;
+
+   --  The three constants of the galactic frame, degrees.
+   Pole_Ra_Deg  : constant Long_Float := 192.859_48;
+   Pole_Dec_Deg : constant Long_Float := 27.128_25;
+   Ncp_Lon_Deg  : constant Long_Float := 122.931_92;
+
+   function Equatorial_To_Galactic
+     (Right_Ascension, Declination : Real) return Galactic_Results.Result
+   is
+      E : constant Error :=
+        First ([Check_Finite ("right_ascension", Right_Ascension),
+                Check_Latitude ("declination", Declination)]);
+   begin
+      if E.Kind /= Ok then
+         return (Ok => False, Fault => E);
+      end if;
+      declare
+         Ap : constant Real := Deg (Pole_Ra_Deg);
+         Dp : constant Real := Deg (Pole_Dec_Deg);
+         Sd : constant Real := Sin (Declination);
+         Cd : constant Real := Cos (Declination);
+         Da : constant Real := Right_Ascension - Ap;
+         X1 : constant Real := Cd * Cos (Da);
+         Y1 : constant Real := Cd * Sin (Da);
+         Sp : constant Real := Sin (Dp);
+         Cp : constant Real := Cos (Dp);
+         X2 : constant Real := X1 * Sp - Sd * Cp;
+         Z2 : constant Real := X1 * Cp + Sd * Sp;
+      begin
+         return (Ok    => True,
+                 Value => (Wrap_Tau (Deg (Ncp_Lon_Deg) - Atan2 (Y1, -X2)),
+                           Atan2 (Z2, Hypot (X2, Y1))));
+      end;
+   end Equatorial_To_Galactic;
+
+   function Galactic_To_Equatorial
+     (Longitude, Latitude : Real) return Equatorial_Results.Result
+   is
+      E : constant Error :=
+        First ([Check_Finite ("longitude", Longitude),
+                Check_Latitude ("latitude", Latitude)]);
+   begin
+      if E.Kind /= Ok then
+         return (Ok => False, Fault => E);
+      end if;
+      declare
+         Ap  : constant Real := Deg (Pole_Ra_Deg);
+         Dp  : constant Real := Deg (Pole_Dec_Deg);
+         Phi : constant Real := Deg (Ncp_Lon_Deg) - Longitude;
+         Sb  : constant Real := Sin (Latitude);
+         Cb  : constant Real := Cos (Latitude);
+         X2  : constant Real := -Cb * Cos (Phi);
+         Y2  : constant Real := Cb * Sin (Phi);
+         Sp  : constant Real := Sin (Dp);
+         Cp  : constant Real := Cos (Dp);
+         X1  : constant Real := X2 * Sp + Sb * Cp;
+         Z1  : constant Real := Sb * Sp - X2 * Cp;
+         Sa  : constant Real := Sin (Ap);
+         Ca  : constant Real := Cos (Ap);
+      begin
+         return (Ok    => True,
+                 Value => Angles (X1 * Ca - Y2 * Sa, X1 * Sa + Y2 * Ca, Z1));
+      end;
+   end Galactic_To_Equatorial;
+
+end Ricemath_Sky.Frames;
