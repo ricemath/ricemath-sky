@@ -26,3 +26,4 @@ The gate passed wasm and Go lint with the temporary analyzer caches and reached 
 Go race-test compilation is still in progress; the gate reports no new failure. Ada validation is complete. Keep waiting for the required full-gate result.
 The gate passed Go race tests and cross builds and reached the standalone Go-module check. No code changes are needed while the remaining binding checks run.
 The gate completed Go checks and moved to Python wheel and extension validation. Ada tests still pass; fixture and library sources remain unchanged.
+The gate passed Python and Perl checks and reached MATLAB gateway lint. Waiting for the final MATLAB and Excel binding checks; no failures reported.
