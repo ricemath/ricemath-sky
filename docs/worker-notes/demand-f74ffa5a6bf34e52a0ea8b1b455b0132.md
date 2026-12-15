@@ -37,3 +37,4 @@ Python wheel checks passed; the gate is checking the separate PyO3 crate and its
 PyO3 checks passed; Perl syntax, documentation, lint, and formatting passed, and its tests are running.
 Perl tests and standalone packaging passed. Existing MATLAB steps emitted have: command not found and continued without those optional checks; Excel checks are running.
 Excel checks and add-in build passed; XLL cross-build passed and static analysis is running.
+XLL static analysis passed, but Wine could not create its server directory under read-only /run/user/1000. Preparing a writable XDG_RUNTIME_DIR for a gate rerun.
