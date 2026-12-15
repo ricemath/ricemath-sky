@@ -51,7 +51,8 @@ package body Support_Tests is
          if Want = "NoValue" then
             Got.Fault := Ricemath_Sky.No_Value_Error ("test");
          elsif Want /= "-" and Want /= "Absent" then
-            Got.Fault := Ricemath_Sky.Invalid (Want (14 .. Want'Last), "test");
+            Got.Fault := Ricemath_Sky.Invalid
+              (Want (Want'First + 13 .. Want'Last), "test");
          elsif Want = "-" then
             Got.Value := Parse (Field (Tab, R, "o"));
          end if;
