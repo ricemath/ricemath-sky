@@ -154,7 +154,10 @@ package body Body_Tests is
          end if;
       end if;
       Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
-      Assert (Counts.Failed = 0, "body fixture line" & R.Line'Image);
+      Assert (Counts.Failed = 0,
+              Fixtures.Field (Tab, R, "function") & " line" & R.Line'Image
+              & " want " & Want & " o=" & Fixtures.Field (Tab, R, "o")
+              & " got=" & Call (Tab, R).Value.Data'Image);
    end Check_Body_Row;
    function Replay_File
      (Path : String; Expected, Float_Expected : Natural) return Natural is

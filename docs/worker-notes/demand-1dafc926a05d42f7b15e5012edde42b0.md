@@ -9,3 +9,4 @@ Separated f32 body replay (exact inputs, 2% scaled relative bound) from strict f
 The first edited build found Exact was private to the earlier test body. Added a local exact-input helper and moved build output to /tmp. The full project gate is running.
 Restored tracked build artifacts to their starting revision. New builds use /tmp only. The gate has passed its initial lints and is running the Rust tests; Ada rebuild is in progress.
 Added exact replay counts so input filtering cannot silently remove coverage: f32 checks 144 main, 101 solar-local and 4344 lunar-local rows. Lunar events have no exact-input success fixtures, so representable-input properties cover f32 event values.
+The edited AUnit run passes time replay and lunar event properties. Two failures remain: fixed-body fixtures contain no fully exact f32 rows, and one f32 body row exceeds its new bound. Inspect those rows before changing the bound or implementation.
