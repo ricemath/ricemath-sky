@@ -3,7 +3,6 @@ with Fixtures;
 with Ricemath_Sky.Illumination;
 with Ricemath_Sky.Parallax;
 with Ricemath_Sky.Refraction;
-with Ricemath_Sky.Math;
 
 package body Sky_Tests is
 
@@ -13,7 +12,6 @@ package body Sky_Tests is
    package I is new Ricemath_Sky.Illumination (Real, Sky);
    package P is new Ricemath_Sky.Parallax (Real, Sky);
    package R is new Ricemath_Sky.Refraction (Real, Sky);
-   package M is new Ricemath_Sky.Math (Real);
 
    Wide : constant Boolean := Real'Digits > 10;
    Pi   : constant Real := Real (Sky.Pi_64);

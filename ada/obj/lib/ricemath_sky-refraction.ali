@@ -1,0 +1,129 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty
+A -gnaty-
+A -gnatys
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_sky.refraction%b  ricemath_sky-refraction.adb  91c6561a NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+W ricemath_sky.math%s	ricemath_sky-math.adb	ricemath_sky-math.ali
+
+U ricemath_sky.refraction%s  ricemath_sky-refraction.ads  48ba7762 BN EE NE OO PK GE
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+W ricemath_sky.types%s	ricemath_sky-types.ads	ricemath_sky-types.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_sky.ads	20261215043212 1bf5862c ricemath_sky%s
+D ricemath_sky-math.ads	20261215043212 1dd9afb0 ricemath_sky.math%s
+D ricemath_sky-math.adb	20261215043212 918cb71b ricemath_sky.math%b
+D ricemath_sky-refraction.ads  20261215043349 28402878 ricemath_sky.refraction%s
+D ricemath_sky-refraction.adb  20261215043357 a45fd1d2 ricemath_sky.refraction%b
+D ricemath_sky-types.ads  20261215043212 7b0fd936 ricemath_sky.types%s
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [refraction ricemath_sky 7 22 none]
+X 9 a-ngelfu.ads
+115V13 Tan 16|67s53[13|5[16|6]] 87s36[13|5[16|6]]
+X 12 ricemath_sky.ads
+3K9*Ricemath_Sky 55e17 15|3r6 6r28 7r9 36r5 16|1r6 2r14 6r21 94r5
+26R9*Error 38e14 15|18r21
+40V13*Invalid{26R9} 16|17s29
+X 13 ricemath_sky-math.ads
+4k22*Math 14e22 16|1w19 6r34
+5K12 Elementary[9|39] 16|67r42[6] 87r25[6]
+X 15 ricemath_sky-refraction.ads
+5F9 Real 6r48 15r21 29r47 34r47 16|6r40 8r39 8r48 10r28 11r28 13r28 14r31
+. 20r29 20r42 22r29 22r42 26r49 26r62 28r25 29r9 37r47 56r47 65r26 66r26
+. 67r26 75r47 84r26 85r26 86r26
+6K17 Sky[17|6] 16|10r39 11r47 21r22 23r14
+7k22*Refraction 12|3k9 15|5z9 6z17 36l18 36e28 16|2b27 94l18 94t28
+12R9*Result 12d17 20e14 29r60 34r60 16|16r49 37r60 56r60 58r24 75r60 77r24
+12b17 Ok{boolean} 13r12 16|17m7 52m15 61r20 69m18 80r20 89m18
+15*13 Value{5F9} 16|52m27 70m18 90m18
+18r13 Fault{12|26R9} 16|17m20
+28V13*Refraction_From_Apparent{12R9} 29>7 29>17 29>31 16|55b13 72l8 72t32
+29*7 Altitude{5F9} 16|56b7 59r23 65r46
+29*17 Pressure_Hpa{5F9} 16|56b17 59r33 70r48
+29*31 Temperature_C{5F9} 16|56b31 59r47 70r62
+33V13*Refraction_From_True{12R9} 34>7 34>17 34>31 16|74b13 92l8 92t28
+34*7 Altitude{5F9} 16|75b7 78r23 84r46
+34*17 Pressure_Hpa{5F9} 16|75b17 78r33 90r48
+34*31 Temperature_C{5F9} 16|75b31 78r47 90r62
+X 16 ricemath_sky-refraction.adb
+6K12 M[13|4] 67r40 87r23
+8V13 C{15|5F9} 8>16 10s36 11s36 21s11 23s11 66s38 66s54 85s38 85s54 87s12
+8f16 X{long_float} 8r54
+10*4 Half_Pi{15|5F9} 41r36
+11*4 Min_Altitude{15|5F9} 40r57
+13V13 Is_Finite{boolean} 13>24 40s15 45s18 47s18
+13*24 X{15|5F9} 14r7 14r11 14r26
+16V13 Fail{15|12R9} 16>19 16>25 43s17 46s17 50s17
+16a19 Name{string} 17r38
+16a25 Reason{string} 17r44
+20V13 To_Degrees{15|5F9} 20>25 65s34 84s34
+20*25 X{15|5F9} 21r7
+22V13 To_Radians{15|5F9} 22>25 32s14 67s58 87s41
+22*25 X{15|5F9} 23r7
+25V13 Scaled_Radians{15|5F9} 25b13 26>7 26>19 26>33 33l8 33t22 70s27 90s27
+26*7 Raw_Arcmin{15|5F9} 29r19
+26*19 Pressure_Hpa{15|5F9} 29r39
+26*33 Temperature_C{15|5F9} 30r29
+28*7 Arcmin{15|5F9} 32r26
+36V13 Check_Inputs{15|12R9} 36b13 37>7 37>17 37>31 53l8 53t20 59s9 78s9
+37*7 Altitude{15|5F9} 40r26 40r45 41r24
+37*17 Pressure_Hpa{15|5F9} 45r29 45r52
+37*31 Temperature_C{15|5F9} 47r29 48r27
+58r7 Check{15|12R9} 61r14 62r17
+65*10 H{15|5F9} 66r34 66r50
+66*10 Bend{15|5F9} 67r70
+67*10 Raw{15|5F9} 70r43
+77r7 Check{15|12R9} 80r14 81r17
+84*10 H{15|5F9} 85r34 85r50
+85*10 Bend{15|5F9} 87r53
+86*10 Raw{15|5F9} 90r43
+X 17 ricemath_sky-types.ads
+6k22*Types 15|3w19 6r41 17|164e23
+10f4 Pi_64{long_float} 16|10r43[15|6] 11r51[15|6] 21r26[15|6] 23r18[15|6]
+
