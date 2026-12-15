@@ -12,6 +12,9 @@ package body Body_Tests is
    package M is new Ricemath_Sky.Moon (Real, Sky);
    package E is new Ricemath_Sky.Moon_Events (Real, Sky);
    package Shared is new Sky_Tests (Real, Sky);
+   package Tm is new Ricemath_Sky.Time (Real, Sky);
+   package Math is new Ricemath_Sky.Math (Real);
+   Pi : constant Real := Real (Sky.Pi_64);
    function Value (X : Real) return Fixtures.Outcome renames Shared.Value;
    function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome
       renames Shared.Failure;
@@ -131,9 +134,6 @@ package body Body_Tests is
    end Replay;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package Tm is new Ricemath_Sky.Time (Real, Sky);
-      package Math is new Ricemath_Sky.Math (Real);
-      Pi : constant Real := Real (Sky.Pi_64);
       type Days is array (Positive range <>) of Integer;
       Jd, Step : Real;
       Lunar, Next_Lunar : Sky.Moon_Position;
@@ -173,7 +173,6 @@ package body Body_Tests is
    end Properties;
    procedure Events (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package Tm is new Ricemath_Sky.Time (Real, Sky);
       Start : constant Real := Tm.Julian_Day (2024, 1, 1.0).Value;
       Dt : constant Real := Tm.Delta_T (2024.0).Value;
       Latitude : constant Real := Real (51.48 * Sky.Pi_64 / 180.0);
@@ -205,8 +204,6 @@ package body Body_Tests is
    end Events;
    procedure Local_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package Math is new Ricemath_Sky.Math (Real);
-      Pi : constant Real := Real (Sky.Pi_64);
       Jd, Eq_Time, Total, Hour : Real := 0.0;
       Lunar : Sky.Moon_Position;
       Q : M.F.Equatorial_Results.Result;
