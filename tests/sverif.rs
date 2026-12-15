@@ -594,97 +594,67 @@ fn identifier(text: &str) -> String {
 
 /// The public name that a line declares in the language of `binding`.
 fn declared_name(binding: &str, line: &str) -> Option<String> {
-    let name = match binding {
-        "capi" => {
-            let rest = line
-                .strip_prefix("int32_t ")
-                .or_else(|| line.strip_prefix("const char *"))?;
-            identifier(rest.strip_prefix("rm_sky_").map(|_| rest)?)
-        }
-        "excel" => identifier(line.strip_prefix("export function ")?),
-        "wasm" => {
-            let rest = line.strip_prefix("  ")?;
-            let name = identifier(rest);
-            let method = rest[name.len()..].starts_with('(') && !name.starts_with("rm_sky_");
-            (method && name != "constructor").then_some(name)?
-        }
-        "python" => identifier(line.strip_prefix("def ")?),
-        "go" => {
-            let rest = line.strip_prefix("func ")?;
-            identifier(rest)
-                .chars()
-                .next()
-                .filter(char::is_ascii_uppercase)?;
-            identifier(rest)
-        }
-        "perl" => identifier(line.strip_prefix("sub ")?),
-        "matlab" => {
-            let rest = line.strip_prefix("function ")?;
-            identifier(rest.rsplit('=').next()?.trim())
-        }
-        "excel-xll" => identifier(line.strip_prefix("X(")?),
-        _ => return None,
+    let prefixes = match binding {
+        "rust" => "pub const fn |pub fn ",
+        "capi" => "int32_t |const char *",
+        "excel" => "export function ",
+        "wasm" => "  ",
+        "python" => "def ",
+        "go" => "func ",
+        "perl" => "sub ",
+        "matlab" => "function ",
+        _ => "X(",
     };
-    (!name.is_empty() && !name.starts_with('_')).then_some(name)
+    let line = if binding == "rust" { line.trim_start() } else { line };
+    let mut rest = prefixes.split('|').find_map(|p| line.strip_prefix(p))?;
+    if binding == "matlab" {
+        rest = rest.rsplit('=').next()?.trim();
+    }
+    let name = identifier(rest);
+    let public = match binding {
+        "capi" => name.starts_with("rm_sky_"),
+        "wasm" => {
+            rest[name.len()..].starts_with('(')
+                && !name.starts_with("rm_sky_")
+                && name != "constructor"
+        }
+        "go" => name.starts_with(|c: char| c.is_ascii_uppercase()),
+        _ => true,
+    };
+    (public && !name.is_empty() && !name.starts_with('_')).then_some(name)
 }
 
 /// The text that documents the declaration at line `i`.
 fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String {
-    match binding {
-        "excel-xll" => lines[i].to_string(),
-        "perl" => lines
-            .iter()
+    let comment = |l: &&str| {
+        let l = l.trim();
+        ["//", "/*", "*"].iter().any(|p| l.starts_with(p)) || l.ends_with("*/")
+    };
+    let found: Vec<&str> = match binding {
+        "excel-xll" => vec![lines[i]],
+        "perl" => (lines.iter().copied())
             .skip_while(|l| !(l.starts_with("=head") && l.contains(name)))
             .skip(1)
             .take_while(|l| !l.starts_with("=head") && !l.starts_with("=cut"))
-            .copied()
-            .collect::<Vec<_>>()
-            .join("\n"),
-        "matlab" => lines[i + 1..]
-            .iter()
+            .collect(),
+        "matlab" => (lines[i + 1..].iter().copied())
             .take_while(|l| l.trim_start().starts_with('%'))
-            .copied()
-            .collect::<Vec<_>>()
-            .join("\n"),
-        _ => {
-            let mut j = i;
-            while j > 0 && {
-                let l = lines[j - 1].trim();
-                l.starts_with("//")
-                    || l.starts_with("/*")
-                    || l.starts_with('*')
-                    || l.ends_with("*/")
-            } {
-                j -= 1;
-            }
-            lines[j..i].join("\n")
-        }
-    }
+            .collect(),
+        _ => lines[lines[..i].iter().rposition(|l| !comment(l)).map_or(0, |p| p + 1)..i].to_vec(),
+    };
+    found.join("\n")
 }
 
 /// The aspects that `doc` does not show. A word match is evidence of presence only.
 fn missing_aspects(doc: &str) -> Vec<&'static str> {
     let d = doc.to_lowercase();
-    let has = |words: &[&str]| words.iter().any(|w| d.contains(w));
     [
-        (
-            "units",
-            has(&[
-                "radian", "julian", "jd", " day", "km", "kilomet", "hpa", "celsius", "degree",
-                "metre", "meter", "second", "fraction", "year",
-            ]),
-        ),
-        (
-            "ranges",
-            has(&[
-                "range", "finite", "in [", "[0", "at most", "at least", "between", "within",
-                "invalid", "error", "<=",
-            ]),
-        ),
-        ("examples", has(&["example", "```", ">>>"])),
+        ("units", "radian|julian|jd| day|km|kilomet|hpa|celsius|degree|metre|meter|second|fraction|year"),
+        ("ranges", "range|finite|in [|[0|at most|at least|between|within|invalid|error|<="),
+        ("examples", "example|```|>>>"),
     ]
     .into_iter()
-    .filter(|(_, present)| !present)
+    .filter(|(_, words)| !words.split('|').any(|w| d.contains(w)))
     .map(|(aspect, _)| aspect)
     .collect()
 }
@@ -713,15 +683,9 @@ fn binding_documentation_audit() {
             let text = root_file(&file);
             let lines: Vec<&str> = text.lines().collect();
             for (i, line) in lines.iter().enumerate() {
-                let name = if binding == "rust" {
-                    let t = line.trim_start();
-                    t.strip_prefix("pub const fn ")
-                        .or_else(|| t.strip_prefix("pub fn "))
-                        .map(identifier)
-                } else {
-                    declared_name(binding, line)
+                let Some(name) = declared_name(binding, line) else {
+                    continue;
                 };
-                let Some(name) = name else { continue };
                 items += 1;
                 for aspect in missing_aspects(&documentation(binding, &lines, i, &name)) {
                     unresolved.entry(aspect).or_default().insert(name.clone());
@@ -870,41 +834,33 @@ fn reference_provenance_inventory() {
     assertion_inventory(&rep);
 }
 
-/// The cells of the report table rows that start with `| <tag> |`.
-fn report_rows<'a>(report: &'a str, tag: &str) -> Vec<Vec<&'a str>> {
+/// The cells of every report table row that starts with `| <tag> |`.
+fn report_cells<'a>(report: &'a str, tag: &str) -> Vec<&'a str> {
     let prefix = format!("| {tag} |");
     report
         .lines()
         .filter_map(|l| l.strip_prefix(&prefix))
-        .map(|l| l.trim_end_matches('|').split('|').map(str::trim).collect())
+        .flat_map(|l| l.trim_end_matches('|').split('|').map(str::trim))
         .collect()
 }
 
 /// Each fresh-reference generator has its source hash, version, date and precision recorded.
 fn generator_source_hashes(report: &str, first: &str, second: &str) {
-    let rows = report_rows(report, "generator");
+    let shared = report_cells(report, "reference");
+    let [version, date, precision] = shared[..] else {
+        panic!("version, date, precision: {shared:?}");
+    };
+    assert!(first.contains(version) && version.starts_with("mpmath "));
+    assert!(first.contains(date) && date.len() == 10);
+    assert!(second.contains(precision) && precision == "40 digits");
+    let cells = report_cells(report, "generator");
     let mut sources = files_under("tools/oracle", ".py");
     sources.push("tools/sverif/fresh_points.py".into());
+    assert_eq!(cells.len(), sources.len());
     for source in &sources {
-        let row = rows
-            .iter()
-            .find(|r| r[0] == source)
-            .unwrap_or_else(|| panic!("no provenance row for {source}"));
-        assert_eq!(Some(row[1]), sha256_of(source).as_deref(), "{source}");
-        assert!(
-            first.contains(row[2]) && row[2].starts_with("mpmath "),
-            "{source}: version"
-        );
-        assert!(
-            first.contains(row[3]) && row[3].len() == 10,
-            "{source}: date"
-        );
-        assert!(
-            second.contains(row[4]) && row[4] == "40 digits",
-            "{source}: precision"
-        );
+        let cell = format!("{source} {}", sha256_of(source).unwrap());
+        assert!(cells.contains(&cell.as_str()), "{source}: hash");
     }
-    assert_eq!(rows.len(), sources.len());
     assert!(root_file("tools/oracle/formulas.py").contains("mp.mp.dps = 40"));
 }
 
@@ -926,33 +882,15 @@ fn assertions(path: &str) -> (usize, i32) {
 
 /// No assertion of the inventory is removed and no listed file gets a looser `1e-N` bound.
 fn assertion_inventory(report: &str) {
-    let rows = report_rows(report, "assertions");
-    let missing: Vec<String> = files_under("tests", ".rs")
-        .into_iter()
-        .filter(|f| f != "tests/sverif.rs" && !rows.iter().any(|r| r[0] == f))
-        .map(|f| {
-            let (n, loose) = assertions(&f);
-            format!("| assertions | {f} | {n} | {loose} |")
-        })
-        .collect();
-    // Rows added after the audit may add test files; the audited files must all stay.
-    assert!(
-        rows.len() >= 39,
-        "inventory incomplete:\n{}",
-        missing.join("\n")
-    );
-    for row in rows {
-        let (count, loosest) = assertions(row[0]);
-        assert!(
-            count >= row[1].parse::<usize>().unwrap(),
-            "{}: assertions removed",
-            row[0]
-        );
-        assert!(
-            loosest >= row[2].parse::<i32>().unwrap(),
-            "{}: looser bound",
-            row[0]
-        );
+    let cells = report_cells(report, "assertions");
+    assert!(cells.len() >= 39, "inventory incomplete: {}", cells.len());
+    for cell in cells {
+        let [file, count, bound] = cell.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("bad inventory cell: {cell}");
+        };
+        let (n, loosest) = assertions(file);
+        assert!(n >= count.parse().unwrap(), "{file}: assertions removed");
+        assert!(loosest >= bound.parse().unwrap(), "{file}: looser bound");
     }
 }
 
@@ -1068,32 +1006,21 @@ fn route_x_field_mutations() {
         }
         let errors = rows.iter().filter(|r| r[col("error")] != "-").count();
         if errors > 0 {
-            wrong_error_kinds_fail(function, errors, right);
+            // Every error and absent row fails when only its outcome kind is wrong.
+            let message = replay_failure(function, |v, a| match right(v, a) {
+                Ok(None) => Ok(Some(0.0)),
+                Err(Error::NoValue { .. }) => Err(Error::NoConvergence { reason: "wrong" }),
+                Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput {
+                    name: "wrong",
+                    reason: "audit",
+                }),
+                other => other,
+            });
+            let failed = format!("{errors} failed rows");
+            assert!(message.contains(&failed), "{function}: {message}");
         }
     }
     assert!(x_fields > 0, "no route X field audited");
-}
-
-/// Every error row and absent row of `function` fails when only its outcome kind is wrong.
-fn wrong_error_kinds_fail<F>(function: &str, errors: usize, right: F)
-where
-    F: Fn(&str, &[f64]) -> Result<Option<f64>, Error>,
-{
-    let message = replay_failure(function, |v, a| match right(v, a) {
-        Ok(None) => Ok(Some(0.0)),
-        Err(Error::NoValue { .. }) => Err(Error::NoConvergence {
-            reason: "wrong kind",
-        }),
-        Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput {
-            name: "wrong",
-            reason: "audit",
-        }),
-        other => other,
-    });
-    assert!(
-        message.contains(&format!("{errors} failed rows")),
-        "{function}: {message}"
-    );
 }
 
 /// A route P predicate over two output fields and the right values of those fields.
