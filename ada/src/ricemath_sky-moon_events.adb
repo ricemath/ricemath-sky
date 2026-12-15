@@ -7,9 +7,7 @@ package body Ricemath_Sky.Moon_Events with SPARK_Mode => Off is  --  float math
       Offset : constant Long_Float := 0.5667;
       Radians : constant Long_Float := Sky.Pi_64 / 180.0;
    begin
-      if not G.Ok then
-         return (Ok => False, Fault => G.Fault);
-      end if;
+      if not G.Ok then return (Ok => False, Fault => G.Fault); end if;
       return (Ok => True, Value =>
         (G.Value.Right_Ascension, G.Value.Declination,
          Real (Scale) * G.Value.Parallax - Real (Offset) * Real (Radians)));
