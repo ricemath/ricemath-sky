@@ -17,8 +17,6 @@ package body Ricemath_Sky.Moon_Events with SPARK_Mode => Off is  --  float math
    function Moon_Rise_Set
      (Jd_Ut1_Start, Delta_T, Latitude, Longitude : Real)
       return Rs.Events_Results.Result is
-   begin
-      return Rs.Rise_Transit_Set
-        (Jd_Ut1_Start, Delta_T, Latitude, Longitude, Moon_Body'Access);
-   end Moon_Rise_Set;
+     (Rs.Rise_Transit_Set
+        (Jd_Ut1_Start, Delta_T, Latitude, Longitude, Moon_Body'Access));
 end Ricemath_Sky.Moon_Events;
