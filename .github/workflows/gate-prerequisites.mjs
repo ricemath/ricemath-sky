@@ -455,3 +455,56 @@ test('Given an unpinned uses line, when the pin step runs, then it fails', () =>
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test('Given optional MATLAB tools, when dispatch is checked, then each uses an existing command lookup', () => {
+  const matlab = gate.slice(gate.indexOf('step "MATLAB: generated'), gate.indexOf('JS_TOOLS='));
+  assert.doesNotMatch(matlab, /\bhave\s/);
+  for (const tool of ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave']) {
+    assert.ok(matlab.includes(`command -v ${tool} >/dev/null 2>&1`), tool);
+  }
+});
+
+for (const failing of [undefined, 'mh_style', 'mh_lint', 'mh_metric']) {
+  test(`Given MATLAB tools ${failing ? `with failing ${failing}` : 'absent'}, when lint runs, then ${failing ? 'the failure propagates' : 'no command error occurs'}`, () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-matlab-'));
+    try {
+      const bin = join(folder, 'bin');
+      mkdirSync(bin);
+      mkdirSync(join(folder, 'matlab'));
+      symlinkSync('/usr/bin/grep', join(bin, 'grep'));
+      if (failing) {
+        for (const tool of ['mh_style', 'mh_lint', 'mh_metric']) {
+          const path = join(bin, tool);
+          writeFileSync(path, `#!/bin/bash\nexit ${tool === failing ? 17 : 0}\n`);
+          chmodSync(path, 0o755);
+        }
+      }
+      const result = runExcel(folder, bin, stepScript('MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)'));
+      assert.equal(result.status, failing ? 17 : 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.equal(result.stderr, '');
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+}
+
+test('Given the checkout, when the standalone Go archive is extracted, then its module and sources are preserved', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gate-go-archive-'));
+  try {
+    const script = stepScript('Go: the module alone (a copy of go/ outside the repository)');
+    const start = script.indexOf('git archive ');
+    const end = script.indexOf('\n(cd ', start);
+    assert.ok(start >= 0 && end > start);
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${script.slice(start, end)}`], {
+      cwd: root,
+      env: { ...process.env, tmp: folder },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+    assert.equal(readFileSync(join(folder, 'go/go.mod'), 'utf8'), readFileSync(join(root, 'go/go.mod'), 'utf8'));
+    assert.equal(readFileSync(join(folder, 'go/internal/fixture/fixture.go'), 'utf8'), readFileSync(join(root, 'go/internal/fixture/fixture.go'), 'utf8'));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
