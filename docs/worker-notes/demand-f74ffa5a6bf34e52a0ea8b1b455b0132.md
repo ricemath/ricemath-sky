@@ -11,3 +11,4 @@ Full gate continues through Rust and C API tests; all results received so far pa
 Full workspace tests and validation-report comparison passed; the gate is running the no_std tests next.
 no_std host tests passed; documentation and target builds are progressing in the full gate.
 Full gate passed the formerly failing C check in 2530.9 ms, then npm pack failed because its default cache is read-only. Rerunning with npm_config_cache under target/; no cache configuration is saved.
+The full gate rerun uses a writable npm cache; waiting for the checks to finish.
