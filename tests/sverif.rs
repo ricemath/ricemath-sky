@@ -996,7 +996,7 @@ fn replay_failure<F>(function: &str, f: F) -> String
 where
     F: Fn(&str, &[f64]) -> Result<Option<f64>, Error>,
 {
-    let run = std::panic::AssertUnwindSafe(|| common::replay_events(function, f));
+    let run = core::panic::AssertUnwindSafe(|| common::replay_events(function, f));
     let payload = std::panic::catch_unwind(run).expect_err("a wrong result passed the replay");
     payload.downcast_ref::<String>().unwrap().clone()
 }
@@ -1068,26 +1068,36 @@ fn route_x_field_mutations() {
         }
         let errors = rows.iter().filter(|r| r[col("error")] != "-").count();
         if errors > 0 {
-            let message = replay_failure(function, |v, a| match right(v, a) {
-                Ok(None) => Ok(Some(0.0)),
-                Err(Error::NoValue { .. }) => Err(Error::NoConvergence {
-                    reason: "wrong kind",
-                }),
-                Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput {
-                    name: "wrong",
-                    reason: "audit",
-                }),
-                other if table[&key(v, a)][col("error")] == "-" => other,
-                _ => Ok(Some(0.0)),
-            });
-            assert!(
-                message.contains(&format!("{errors} failed rows")),
-                "{function}: {message}"
-            );
+            wrong_error_kinds_fail(function, errors, right);
         }
     }
     assert!(x_fields > 0, "no route X field audited");
 }
+
+/// Every error row and absent row of `function` fails when only its outcome kind is wrong.
+fn wrong_error_kinds_fail<F>(function: &str, errors: usize, right: F)
+where
+    F: Fn(&str, &[f64]) -> Result<Option<f64>, Error>,
+{
+    let message = replay_failure(function, |v, a| match right(v, a) {
+        Ok(None) => Ok(Some(0.0)),
+        Err(Error::NoValue { .. }) => Err(Error::NoConvergence {
+            reason: "wrong kind",
+        }),
+        Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput {
+            name: "wrong",
+            reason: "audit",
+        }),
+        other => other,
+    });
+    assert!(
+        message.contains(&format!("{errors} failed rows")),
+        "{function}: {message}"
+    );
+}
+
+/// A route P predicate over two output fields and the right values of those fields.
+type RoundTrip<'a> = (&'a dyn Fn(f64, f64) -> bool, f64, f64);
 
 /// Route P predicates of the frame round trips, each output field mutated alone. The other route P
 /// assertions are inline in their test files and are listed as unresolved in the report.
@@ -1109,7 +1119,7 @@ fn route_p_field_mutations() {
     let g = frames::equatorial_to_galactic(ra, dec).unwrap();
     let h = equatorial_to_horizontal(ra, dec, lat).unwrap();
     let e = frames::equatorial_to_ecliptic(ra, dec, eps).unwrap();
-    let cases: [(&dyn Fn(f64, f64) -> bool, f64, f64); 3] = [
+    let cases: [RoundTrip<'_>; 3] = [
         (&galactic, g.longitude, g.latitude),
         (&horizontal, h.azimuth, h.altitude),
         (&ecliptic, e.longitude, e.latitude),
