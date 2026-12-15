@@ -26,3 +26,4 @@ The standalone Go archive regression passed in 306 ms and preserved both checked
 The latest gate passed fresh C verification in 3357.0 ms and has reached Go lint. Its five-second C verification limit is unchanged; the archive regression passes separately.
 Go lint passed again and the race-detector tests are running. The remaining archive validation is the full standalone Go stage; no additional edits are pending.
 The full standalone Go stage passed with the archive-file setup, including extracted-module tests. The gate has advanced to Python checks; Go race tests and cross builds also passed.
+Python package and wheel checks passed. The gate is checking the pyo3 binding before Perl, MATLAB, Excel, and XLL; no new failure has appeared.
