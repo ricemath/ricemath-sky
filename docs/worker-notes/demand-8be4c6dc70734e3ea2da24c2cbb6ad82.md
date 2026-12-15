@@ -28,3 +28,4 @@ The gate rerun remains active with writable caches and a valid system Git archiv
 The gate rerun remains active with writable caches and a valid system Git archive. No implementation changes are pending.
 The gate rerun remains active with writable caches and a valid system Git archive. No implementation changes are pending.
 The gate passed through Excel and XLL lint, then Wine could not create its runtime directory under read-only /run/user/1000. Testing the final Wine harness with XDG_RUNTIME_DIR under target/ before the final full gate rerun.
+Final: Ada reader, math helpers and tolerance replay are complete; all 15 AUnit tests pass in under 3 seconds. The gate passed through XLL build/lint but cannot run its final Wine harness: Wine insists on writing under read-only /run/user/1000 even with runtime and temporary directory overrides. GATE GREEN was not reached. No fixtures or gate source were changed.
