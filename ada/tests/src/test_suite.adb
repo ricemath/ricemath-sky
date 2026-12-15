@@ -1,3 +1,4 @@
+with Sun_Event_Tests;
 with Body_Tests;
 with Phase_Tests;
 with Constants_Tests;
@@ -47,6 +48,11 @@ package body Test_Suite is
    Float_Phase_Case : aliased Float_Phase.Test;
    Long_Phase_Case : aliased Long_Phase.Test;
 
+   package Float_Sun_Event is new Sun_Event_Tests (Float, Float_Sky);
+   package Long_Sun_Event is new Sun_Event_Tests (Long_Float, Long_Sky);
+   Float_Sun_Event_Case : aliased Float_Sun_Event.Test;
+   Long_Sun_Event_Case : aliased Long_Sun_Event.Test;
+
    Support_Case : aliased Support_Tests.Test;
    Error_Case : aliased Error_Tests.Test;
    Float_Case : aliased Float_Tests.Test;
@@ -72,6 +78,8 @@ package body Test_Suite is
       Result.Add_Test (Long_Body_Case'Access);
       Result.Add_Test (Float_Phase_Case'Access);
       Result.Add_Test (Long_Phase_Case'Access);
+      Result.Add_Test (Float_Sun_Event_Case'Access);
+      Result.Add_Test (Long_Sun_Event_Case'Access);
       return Result;
    end Suite;
 

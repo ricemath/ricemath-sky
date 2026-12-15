@@ -1,0 +1,20 @@
+test_suite.adb:13:14: error: file "ricemath_sky-sun_events.ads" not found
+test_suite.adb:13:14: error: "Test_Suite (body)" depends on "Sun_Event_Tests (body)"
+test_suite.adb:13:14: error: "Sun_Event_Tests (body)" depends on "Ricemath_Sky.Sun_Events (spec)"
+sun_event_tests.adb:10:33: error: "Sun_Events" not declared in "Ricemath_Sky"
+sun_event_tests.adb:23:11: error: "E" is undefined (more references follow)
+sun_event_tests.adb:32:22: error: type of "else" incompatible with that of "then" expression
+sun_event_tests.adb:37:24: error: invalid prefix in selected component "H"
+sun_event_tests.adb:37:48: error: invalid prefix in selected component "H"
+sun_event_tests.adb:37:49: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+sun_event_tests.adb:38:42: error: invalid prefix in selected component "H"
+sun_event_tests.adb:51:14: error: invalid prefix in selected component "G"
+sun_event_tests.adb:51:47: error: invalid prefix in selected component "G"
+sun_event_tests.adb:53:21: error: invalid prefix in selected component "G"
+sun_event_tests.adb:53:22: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+sun_event_tests.adb:55:21: error: invalid prefix in selected component "G"
+sun_event_tests.adb:55:22: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+sun_event_tests.adb:55:42: error: invalid prefix in selected component "G"
+sun_event_tests.adb:55:43: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+sun_event_tests.adb:57:73: error: "Ok" is not visible
+sun_event_tests.adb:57:73: error: non-visible declaration at ricemath_sky.ads:24
