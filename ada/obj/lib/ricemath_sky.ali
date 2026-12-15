@@ -1,0 +1,87 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty
+A -gnaty-
+A -gnatys
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_sky%b	ricemath_sky.adb	edf186ad NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_sky%s	ricemath_sky.ads	1bf5862c NE OO PU PK
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_sky.ads	20261215043212 1bf5862c ricemath_sky%s
+D ricemath_sky.adb	20261215043212 f6040081 ricemath_sky%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [to_text ricemath_sky 17 13 none]
+G c Z s s [image ricemath_sky 20 13 none]
+G c Z s b [invalid ricemath_sky 40 13 none]
+G c Z s b [no_value_error ricemath_sky 43 13 none]
+G c Z s b [no_convergence_error ricemath_sky 46 13 none]
+G c Z s b [error_text ricemath_sky 50 13 none]
+G c Z s s [textIP ricemath_sky 12 9 none]
+G c Z s s [errorIP ricemath_sky 26 9 none]
+X 4 ricemath_sky.ads
+3K9*Ricemath_Sky 55l5 55e17 5|1b14 41l5 41t17
+7a4*Version{string}
+9N4*Max_Text 13r35 14r29 18r28 41r31 41r66 44r33 47r33
+12R9*Text 15e14 17r41 20r24 32r22 33r22 36r19 5|5r41 6r16
+13i7*Length{integer} 21r23 5|8m14
+14a7*Data{string} 21r10 5|9m14
+17V13*To_Text{12R9} 17>22 5|5b13 11l8 11t15 15s17 16s17 19s33 22s39
+17a22 S{string} 18r16 5|5b22 8r24 9r25 9r38
+20V13*Image{string} 20>20 5|31s39 31s63 34s35 37s41
+20r20 T{12R9} 21r8 21r21
+24E9*Error_Kind 24e68 26r23
+24n24*Ok{24E9} 26r37 28r15 52r24 5|27r15
+24n28*Invalid_Input{24E9} 31r15 5|14r17 30r15
+24n43*No_Value{24E9} 35r15 5|19r16 33r15
+24n53*No_Convergence{24E9} 35r26 5|22r16 36r15
+26R9*Error 26d16 38e14 40r52 43r53 46r59 50r29 5|13r52 18r53 21r59 24r29
+26e16*Kind{24E9} 27r12 52r16 5|14m7 19m8 22m8 26r14
+32r13*Name{12R9} 5|15m7 31r48
+33r13*Reason{12R9} 5|16m7 31r72
+36r13*Why{12R9} 5|19m26 22m32 34r44 37r50
+40V13*Invalid{26R9} 40>22 40>28 5|13b13
+40a22 Name{string} 41r16 5|15r26
+40a28 Reason{string} 41r49 5|16r26
+43V13*No_Value_Error{26R9} 43>29 5|18b13
+43a29 Reason{string} 44r16 5|19r42
+46V13*No_Convergence_Error{26R9} 46>35 5|21b13
+46a35 Reason{string} 47r16 5|22r48
+50V13*Error_Text{string} 50>25 53r14 5|24b13
+50r25 E{26R9} 52r14 5|24b25 26r12 31r46 31r70 34r42 37r48
+X 5 ricemath_sky.adb
+6r7 Result{4|12R9} 8m7 9m7 10r14
+
