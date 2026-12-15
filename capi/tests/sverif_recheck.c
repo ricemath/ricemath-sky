@@ -71,8 +71,8 @@ static void test_callback_polar_and_twilight(void) {
     CHECK(p.calls > 0 && p.calls < 1000 && ev.has_transit == 1 && isfinite(ev.transit));
     CHECK(rm_sky_sun_rise_set(2451727.5, 64.0, 1.5707963267948966, 0.0, &ev, NULL) == 0);
     CHECK(ev.has_rise == 0 && ev.has_set == 0);
-    CHECK(rm_sky_twilight(2451727.5, 64.0, 0.5, 0.0, 3, &ev, &detail) == BAD_INPUT);
-    CHECK(detail.field[0] != 0 && detail.reason[0] != 0);
+    CHECK(rm_sky_twilight(2451727.5, 64.0, 0.5, 0.0, 3, &ev, &detail) == 256 * 5 + 1); /* kind is argument 4 */
+    CHECK(strcmp(detail.field, "kind") == 0 && detail.reason[0] != 0);
 }
 
 /* D5.1: each declaration has this type (compiler) and this name and argument text (header).
