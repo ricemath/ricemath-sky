@@ -15,3 +15,4 @@ The full gate rerun uses a writable npm cache; waiting for the checks to finish.
 Gate rerun continues successfully through core tests using the writable npm cache.
 Validation report and no_std tests also passed on the rerun; waiting for the remaining binding checks.
 C verification passed again in 1838.6 ms; wasm checks and npm packaging now pass. The gate has reached Go.
+Go staticcheck hit the same read-only home-cache restriction. Rerunning with XDG_CACHE_HOME and npm cache under target/; source changes remain limited to compiler batching.
