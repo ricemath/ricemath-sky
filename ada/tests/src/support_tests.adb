@@ -63,9 +63,7 @@ package body Support_Tests is
       for R of Table.Rows loop
          declare
             Got : Outcome := Oracle (Table, R);
-            A : constant Numbers := Args (Table, R);
          begin
-            Assert (A'Length <= 7, "arguments");
             Check_Row (Table, R, Got, Counts);
             if Got.Value.Kind = Finite then
                Got.Value.Data := Got.Value.Data + Long_Float'Max

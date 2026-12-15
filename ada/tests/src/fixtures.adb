@@ -11,13 +11,12 @@ package body Fixtures is
    procedure Append_Line (T : in out Table; Text : String; Line : Positive) is
       Fields : Strings.Vector;
       Start : Positive := Text'First;
-      Last : Integer := Text'Last;
+      Last : constant Integer :=
+        (if Text'Length > 0 and then Text (Text'Last) = ASCII.CR
+         then Text'Last - 1 else Text'Last);
    begin
       if Text'Length > 0 and then Text (Text'First) = '#' then
          return;
-      end if;
-      if Last >= Start and then Text (Last) = ASCII.CR then
-         Last := Last - 1;
       end if;
       for I in Start .. Last loop
          if Text (I) = ASCII.HT then
@@ -80,24 +79,6 @@ package body Fixtures is
          Bad (Line, "bad number " & Text);
          return (Kind => Missing, Data => 0.0);
    end Parse;
-   function Args (T : Table; R : Row) return Numbers is
-      Result : Numbers (1 .. 7);
-      Count : Natural := 0;
-   begin
-      for I in 1 .. 7 loop
-         declare
-            N : constant Number := Parse
-              (Field (T, R, "a" & Character'Val (Character'Pos ('0') + I)),
-               R.Line);
-         begin
-            if N.Kind /= Missing then
-               Count := Count + 1;
-               Result (Count) := N;
-            end if;
-         end;
-      end loop;
-      return Result (1 .. Count);
-   end Args;
    function Difference
      (Y, O : Long_Float; Period : String) return Long_Float
    is
@@ -119,7 +100,8 @@ package body Fixtures is
       or else (Want'Length > 13
         and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
         and then Got.Kind = Ricemath_Sky.Invalid_Input
-        and then Ricemath_Sky.Image (Got.Name) = Want (Want'First + 13 .. Want'Last)));
+        and then Ricemath_Sky.Image (Got.Name) =
+          Want (Want'First + 13 .. Want'Last)));
    procedure Check_Row
      (T : Table; R : Row; Got : Outcome; Counts : in out Report)
    is
@@ -149,9 +131,6 @@ package body Fixtures is
          begin
             Passed := O.Kind = Finite and then Tol.Kind = Finite
               and then Tol.Data >= 0.0 and then D <= Tol.Data;
-            if Tol.Data > 0.0 then
-               Counts.Worst := Long_Float'Max (Counts.Worst, D / Tol.Data);
-            end if;
             if X.Kind /= Missing then
                Counts.X_Rows := Counts.X_Rows + 1;
                Passed := Passed and then X.Kind = Finite
@@ -160,9 +139,7 @@ package body Fixtures is
             end if;
          end;
       end if;
-      if not Passed then
-         Counts.Failed := Counts.Failed + 1;
-      end if;
+      Counts.Failed := Counts.Failed + Boolean'Pos (not Passed);
    end Check_Row;
    function Replay
      (T : Table; Func : String;

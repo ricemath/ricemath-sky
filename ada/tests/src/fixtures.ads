@@ -27,15 +27,12 @@ is
       Data : Long_Float := 0.0;
    end record;
    function Parse (Text : String; Line : Positive := 1) return Number;
-   type Numbers is array (Positive range <>) of Number;
-   function Args (T : Table; R : Row) return Numbers;
    type Outcome is record
       Value : Number;
       Fault : Ricemath_Sky.Error;
    end record;
    type Report is record
       Rows, Error_Rows, Absent_Rows, X_Rows, Failed : Natural := 0;
-      Worst : Long_Float := 0.0;
    end record;
    function Difference (Y, O : Long_Float; Period : String) return Long_Float;
    --  Check one result, including error kind, field name and event absence.
