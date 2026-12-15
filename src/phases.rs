@@ -390,23 +390,18 @@ pub enum LunarEclipseKind {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LunarEclipse {
     /// Deepest shadow reached.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub kind: LunarEclipseKind,
     /// Time of minimum separation, TT Julian day.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
     /// Moon to antisolar point separation in radians.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub separation: f64,
     /// Fraction of a lunar diameter inside the umbra; may be negative.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub umbral_magnitude: f64,
     /// Fraction of a lunar diameter inside the penumbra.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub penumbral_magnitude: f64,
 }
@@ -528,15 +523,12 @@ pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SolarEclipseKind {
     /// The shadow axis misses the Earth sphere; only the penumbra touches it.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Partial,
     /// The axis meets the sphere and the Moon looks smaller than the Sun there.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Annular,
     /// The axis meets the sphere and the Moon looks larger than the Sun there.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Total,
 }
@@ -546,15 +538,12 @@ pub enum SolarEclipseKind {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SolarEclipse {
     /// Kind of the eclipse.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub kind: SolarEclipseKind,
     /// Time of least shadow-axis distance, TT Julian day.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
     /// Distance of the shadow axis from the geocentre in Earth equatorial radii.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub axis_distance: f64,
 }
