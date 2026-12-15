@@ -68,6 +68,10 @@ package body Support_Tests is
       Assert (F.Deg_To_Rad (540.0) = Float (Pi), "Float instance");
       Assert (M.Modulo (1.0e300, 360.0) < 360.0, "large remainder");
       Assert (M.Modulo (-5.0, 3.0) = -2.0, "remainder sign");
+      Assert (M.Fma (1.0 + 2.0**(-27), 1.0 - 2.0**(-27), -1.0)
+              = -2.0**(-54), "fused cancellation");
+      Assert (F.Fma (1.0 + 2.0**(-13), 1.0 - 2.0**(-13), -1.0)
+              = -2.0**(-26), "Float fused cancellation");
       Assert (M.Hypot (3.0, 4.0) = 5.0, "hypot");
       Assert (M.Hypot (1.0e300, 1.0e300) < Long_Float'Last,
               "hypot overflow");
