@@ -5,3 +5,4 @@ The reported C compile uses four large generated units and a five-second budget;
 Replaced MATLAB have calls with command -v; the original 58 prerequisite tests pass. Added behavior checks for absent tools and each linter failure. The complete gate is running; the independent C probe passed unchanged.
 All five targeted MATLAB regression checks pass, including propagation of each linter failure. Fixture integrity, lint, core Rust tests, and C unit tests have passed in the gate; the Ada build is up to date and its harness is next.
 The Ada AUnit harness passes all eight tests, including reader/math/replay. The gate has reached no_std tests with no failures; no fixture, numerical implementation, lint table, or timeout has changed.
+The gate passed fresh C verification and wasm replay, then npm pack failed because the home cache is read-only. I will rerun with npm_config_cache under target; this changes only the execution environment.
