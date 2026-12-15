@@ -9,3 +9,4 @@ The gate passed fresh C verification and wasm replay, then npm pack failed becau
 The second full gate run uses a writable npm cache. All 62 prerequisite tests pass in that run; fixture checks and lint pass again, and the Rust suite is progressing without failures.
 The second gate has passed the validation report comparison and reached no_std tests. The remaining language checks are still pending; no new failure has appeared.
 Fresh C verification passed in 1978.7 ms and wasm checks passed. Go staticcheck then failed on its read-only home cache; the next gate run directs XDG, Go, and npm caches under target to fit the sandbox.
+The third gate run has passed prerequisites, fixture checks, and lint with caches in writable paths. It is running Rust tests; no source change beyond the confirmed MATLAB dispatch fix is justified by current results.
