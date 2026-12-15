@@ -155,8 +155,9 @@ static void test_declarations(void) {
     FILE *file = fopen("capi/include/ricemath_sky.h", "r");
     CHECK(file != NULL);
     if (file == NULL) { return; }
-    CHECK(fread(header_text, 1, sizeof header_text - 1, file) > 0);
-    CHECK(fclose(file) == 0);
+    const size_t length = fread(header_text, 1, sizeof header_text - 1, file);
+    const int closed = fclose(file);
+    CHECK(length > 0 && closed == 0);
     test_declarations_1();
     test_declarations_2();
     test_declarations_3();
