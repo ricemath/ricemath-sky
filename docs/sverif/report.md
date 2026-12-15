@@ -84,4 +84,6 @@ Recheck 2 (2026-12-07, base efe41ec0235983743ccc0cd4534c7050c7941111, after SKY-
 - Findings: F1 stays CLOSED. F2 OPEN, B (incomplete proof; no reproduced wrong result). F3 OPEN, B (two ignored failing tests). No code defect was found or repaired in this row.
 - Follow-ups: docs/sverif/followups.md lists four R3 rows (documentation, boundaries, bindings, audit).
 
+F3 documentation row (2026-12-15, SKY-SVERIF-FIX-R3-1-DOCUMENTATION; supersedes the F3 text above, pending the next recheck): every public item, field, variant and module of `src/` now has a `Citation:` line (source or explicit no-source statement, `locator: missing; read: none.`). PLAN.md release scope lists the added categories and bindings, and its later-work paragraph no longer excludes them. Both F3 tests run without ignore; `public_documentation_inventory` now checks every public item of `src/`. No executable line of `src/` and no tolerance changed. No external source was read and no locator was added.
+
 SVERIF: B 2026-12-07 efe41ec0235983743ccc0cd4534c7050c7941111
