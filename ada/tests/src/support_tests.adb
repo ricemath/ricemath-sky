@@ -199,6 +199,49 @@ package body Support_Tests is
               "angle difference");
    end Replay_Rules;
 
+   --  Given finite wrong values, when checked, then each row bound rejects.
+   procedure Bound_Guards (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Table : constant Fixtures.Table :=
+        Fixtures.Read ("../tests/fixtures/values.tsv");
+      Bad, Wrapped, Names : Fixtures.Report;
+   begin
+      for R of Table.Rows loop
+         declare
+            Want : constant String := Fixtures.Field (Table, R, "error");
+            Got : Fixtures.Outcome;
+         begin
+            if Want = "-" then
+               declare
+                  O : constant Long_Float :=
+                    Fixtures.Parse (Fixtures.Field (Table, R, "o")).Data;
+                  Tol : constant Long_Float :=
+                    Fixtures.Parse (Fixtures.Field (Table, R, "tol")).Data;
+               begin
+                  Got.Value :=
+                    (Fixtures.Finite, O + Long_Float'Max (0.125, 4.0 * Tol));
+                  Fixtures.Check_Row (Table, R, Got, Bad);
+                  if Fixtures.Field (Table, R, "period") = "tau"
+                    and then Tol > 1.0e-13
+                  then
+                     Got.Value.Data := O + 2.0 * 3.141592653589793;
+                     Fixtures.Check_Row (Table, R, Got, Wrapped);
+                  end if;
+               end;
+            elsif Want'Length > 13 then
+               Got.Fault := Ricemath_Sky.Invalid ("wrong name", "test");
+               Fixtures.Check_Row (Table, R, Got, Names);
+            end if;
+         end;
+      end loop;
+      Assert (Bad.Rows > 0 and Bad.Failed = Bad.Rows,
+              "finite values outside tolerance accepted");
+      Assert (Wrapped.Rows > 0 and Wrapped.Failed = 0,
+              "periodic equivalents rejected");
+      Assert (Names.Rows > 0 and Names.Failed = Names.Rows,
+              "wrong invalid-input field accepted");
+   end Bound_Guards;
+
    --  Given wrong results, when replayed, then failure names the source line.
    procedure Replay_Guards (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -250,6 +293,8 @@ package body Support_Tests is
         (T, Replay_Rules'Unrestricted_Access, "replay rules");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Replay_Guards'Unrestricted_Access, "replay rejects wrong results");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Bound_Guards'Unrestricted_Access, "bounds, periods and names");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Reader'Unrestricted_Access, "fixture shape");
       AUnit.Test_Cases.Registration.Register_Routine
