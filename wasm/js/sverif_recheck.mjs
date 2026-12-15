@@ -1,0 +1,92 @@
+// Copyright (c) 2026 Kevin J. Rice
+// SVERIF F2 (D5.2, D5.3, D5.7, D5.11): every declared wasm operation against the Rust declarations.
+// Units are part of the names (Km, M, Hpa, C, jdTt, jdUt1): equal names are equal units.
+// Usage: node wasm/js/sverif_recheck.mjs <module.wasm>
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import { KIND, load } from './sky.js';
+
+const started = performance.now();
+const root = new URL('../../', import.meta.url);
+const read = path => readFileSync(new URL(path, root), 'utf8');
+const fold = name => name.replaceAll('_', '').toLowerCase();
+const names = (pattern, text) => [...text.matchAll(pattern)].map(match => fold(match[1]));
+
+const rust = new Map(), structs = new Map();
+for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWith('.rs'))) {
+  const text = read(`src/${file}`);
+  for (const [, name, params, result] of text.matchAll(/^pub (?:const )?fn (\w+)(?:<[^(]*>)?\(([\s\S]*?)\)\s*->\s*Result<([\s\S]*?), Error>/gm)) {
+    rust.set(name, { params: names(/(?:^|,)\s*(\w+)\s*:/g, params), result });
+  }
+  for (const [, name, body] of text.matchAll(/^pub struct (\w+) \{([\s\S]*?)^\}/gm)) {
+    structs.set(name, names(/^\s*pub (\w+):/gm, body));
+  }
+}
+assert.equal(rust.size, 50);
+
+const dts = read('wasm/js/sky.d.ts');
+const f64 = dts.split('export interface F64 {')[1].split('\n}')[0];
+const object = dts.split('export interface Sky {')[1].split('\n}')[0];
+/** Fields of one declared TypeScript interface, inherited fields included. */
+function fields(name) {
+  const [, base, body] = new RegExp(`interface ${name}(?: extends (\\w+))? \\{(.*?)\\}`).exec(dts);
+  return [...(base ? fields(base) : []), ...names(/(\w+):/g, body)];
+}
+const declarations = text => [...text.matchAll(/^ {2}(\w+)\((.*)\): (.+);$/gm)]
+  .map(([, name, params, result]) => ({ name, params: names(/(?:^|, )(\w+):/g, params), result }));
+const sorted = list => [...list].sort();
+const eventFields = ['rise', 'transit', 'set'];
+const tupleFields = { gregorian_easter: ['month', 'day'], lunar_shadow_radii: ['umbra', 'penumbra'] };
+
+// F64: numeric ABI. rise_transit_set takes a function and is declared on Sky only.
+const numeric = declarations(f64);
+assert.deepEqual(sorted(numeric.map(d => d.name)), sorted([...rust.keys()].filter(n => n !== 'rise_transit_set')));
+for (const { name, params, result } of numeric) {
+  const want = rust.get(name);
+  assert.deepEqual(params, want.params, `f64.${name} arguments`);
+  if (want.result === 'f64' || want.result === 'u32') {
+    assert.equal(result, 'number', `f64.${name} result`);
+    continue;
+  }
+  const shape = names(/(\w+):/g, result);
+  let expected = tupleFields[name]?.map(fold) ?? structs.get(want.result);
+  if (want.result === 'DayEvents') expected = [...eventFields, ...eventFields.map(n => `has${n}`)];
+  assert.deepEqual(shape, expected, `f64.${name} fields`);
+}
+
+// Sky: camelCase members with object results.
+const snake = name => name.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+const members = declarations(object).filter(d => d.name !== 'call');
+assert.equal(members.length, 27);
+for (const { name, params, result } of members) {
+  const want = rust.get(snake(name));
+  assert.ok(want, `Sky.${name} has no Rust function`);
+  assert.deepEqual(params, want.params, `Sky.${name} arguments`);
+  if (result === 'number') assert.equal(want.result, 'f64', `Sky.${name} result`);
+  else assert.deepEqual(sorted(fields(result)), sorted(structs.get(want.result)), `Sky.${name} fields`);
+}
+
+// The crosswalk columns state what these declarations hold.
+const report = read('docs/sverif/report.md').split('## D5.7 crosswalk')[1].split('\n');
+const columns = report.find(line => line.startsWith('| function')).split('|').map(cell => cell.trim());
+for (const line of report.filter(row => row.startsWith('| `'))) {
+  const cells = line.split('|').map(cell => cell.trim());
+  const name = cells[1].replaceAll('`', '');
+  const status = present => (present ? 'exposed' : 'missing');
+  assert.equal(cells[columns.indexOf('wasm F64')], status(numeric.some(d => d.name === name)), name);
+  assert.equal(cells[columns.indexOf('wasm Sky')], status(members.some(d => snake(d.name) === name)), name);
+}
+
+// The module itself: declared operations exist, argument count and error kind 3 agree.
+const sky = await load(readFileSync(process.argv[2]));
+assert.deepEqual(sorted(sky.functionNames), sorted(rust.keys()));
+for (const name of sky.functionNames) assert.ok(name === 'rise_transit_set' || typeof sky.f64[name] === 'function', name);
+for (const { name } of members) assert.equal(typeof sky[name], 'function', name);
+assert.equal(KIND.NO_CONVERGENCE, 3);
+const kind = new Uint8Array(sky.exports.memory.buffer, sky.exports.rm_sky_wasm_kind_name(3));
+assert.equal(new TextDecoder().decode(kind.subarray(0, kind.indexOf(0))), 'no_convergence');
+
+const elapsed = performance.now() - started;
+assert.ok(elapsed < 5000, `took ${elapsed} ms`);
+console.log(`sverif_recheck.mjs: ${numeric.length} numeric and ${members.length} object operations, ${elapsed.toFixed(1)} ms`);
