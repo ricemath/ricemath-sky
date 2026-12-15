@@ -1,5 +1,7 @@
 with AUnit.Assertions;
 with Fixtures;
+with Ricemath_Sky.Time;
+with Ricemath_Sky.Math;
 with Ricemath_Sky.Sun;
 with Ricemath_Sky.Moon;
 with Ricemath_Sky.Moon_Events;
@@ -102,9 +104,88 @@ package body Body_Tests is
       Assert (Counts.Rows = 672, "all position and event rows");
    end Replay;
 
+   --  Route P ports: distance, daily motion, latitude, obliquity and parallax.
+   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Tm is new Ricemath_Sky.Time (Real, Sky);
+      package Math is new Ricemath_Sky.Math (Real);
+      Pi : constant Real := Real (Sky.Pi_64);
+      type Days is array (Positive range <>) of Integer;
+      Jd, Step : Real;
+      Lunar, Next_Lunar : Sky.Moon_Position;
+      Solar, Next_Solar : Sky.Sun_Position;
+   begin
+      for Month in 1 .. 10 loop
+         for D of Days'[1, 11, 21] loop
+            Jd := Tm.Julian_Day (2024, Month, Real (D)).Value;
+            Lunar := M.Moon_Position (Jd).Value;
+            Next_Lunar := M.Moon_Position (Jd + 1.0).Value;
+            Assert (Lunar.Distance in 356_000.0 .. 407_000.0, "lunar distance");
+            Assert (abs Lunar.Latitude <= 5.4 * Pi / 180.0, "lunar latitude");
+            Assert (abs (Lunar.Parallax - Math.Elementary.Arcsin
+              (Sky.Earth_Equatorial_Radius_Km / Lunar.Distance)) < 1.0E-15,
+              "parallax relation");
+            Step := Math.Wrap_Tau (Next_Lunar.Longitude - Lunar.Longitude)
+              * 180.0 / Pi;
+            Assert (Step in 10.0 .. 16.0, "lunar daily motion");
+         end loop;
+         for D of Days'[1, 16] loop
+            Jd := Tm.Julian_Day (2024, Month, Real (D)).Value;
+            Solar := S.Sun_Position (Jd).Value;
+            Next_Solar := S.Sun_Position (Jd + 1.0).Value;
+            Assert (Solar.Distance in 0.983 .. 1.017, "solar distance");
+            Assert (abs Solar.Declination <=
+              S.F.Mean_Obliquity (Jd).Value + 1.0E-4, "solar declination");
+            Step := Math.Wrap_Tau
+              (Next_Solar.Apparent_Longitude - Solar.Apparent_Longitude)
+              * 180.0 / Pi;
+            Assert (Step in 0.95 .. 1.02, "solar daily motion");
+         end loop;
+      end loop;
+      Jd := Tm.Julian_Day (2024, 3, 20.0 + 3.0 / 24.0).Value;
+      Step := S.Sun_Position (Jd).Value.Apparent_Longitude;
+      Assert (Real'Min (Step, 2.0 * Pi - Step) < 0.02, "March equinox");
+   end Properties;
+
+   --  Route P ports: transit delay, missing rise and order in one pass.
+   procedure Events (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Tm is new Ricemath_Sky.Time (Real, Sky);
+      Start : constant Real := Tm.Julian_Day (2024, 1, 1.0).Value;
+      Dt : constant Real := Tm.Delta_T (2024.0).Value;
+      Latitude : constant Real := Real (51.48 * Sky.Pi_64 / 180.0);
+      Previous, Delay : Real := 0.0;
+      Missing : Boolean := False;
+      Passes : Natural := 0;
+      V : Sky.Day_Events;
+   begin
+      for D in 0 .. 30 loop
+         V := E.Moon_Rise_Set (Start + Real (D), Dt, Latitude, 0.0).Value;
+         Missing := Missing or not V.Rise.Present;
+         if D < 10 then
+            Assert (V.Transit.Present, "no transit");
+            if D > 0 and Real'Digits > 10 then
+               Delay := (V.Transit.Jd - Previous - 1.0) * 24.0;
+               Assert (Delay in 0.6 .. 1.2, "transit delay");
+            end if;
+            Previous := V.Transit.Jd;
+         end if;
+         if V.Rise.Present and then V.Transit.Present
+           and then V.The_Set.Present and then V.Rise.Jd < V.The_Set.Jd
+         then
+            Passes := Passes + 1;
+            Assert (V.Rise.Jd < V.Transit.Jd
+                    and V.Transit.Jd < V.The_Set.Jd, "pass order");
+         end if;
+      end loop;
+      Assert (Missing and Passes > 0, "missing rise and complete passes");
+   end Events;
+
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Properties'Unrestricted_Access, "body properties");
+      Register_Routine (T, Events'Unrestricted_Access, "lunar event properties");
       Register_Routine (T, Replay'Unrestricted_Access, "body fixture replay");
    end Register_Tests;
    overriding function Name (T : Test) return AUnit.Message_String is
