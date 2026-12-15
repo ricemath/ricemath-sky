@@ -3,9 +3,7 @@ with Ricemath_Sky.Frames;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
-package Ricemath_Sky.Sun
-  with SPARK_Mode => Off  --  float arithmetic and elementary functions
-is
+package Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
    package F is new Ricemath_Sky.Frames (Real, Sky);
    package Position_Results is new F.Results (Sky.Sun_Position);
    --  Equation of centre through sin(3M). TT days to radians and au.

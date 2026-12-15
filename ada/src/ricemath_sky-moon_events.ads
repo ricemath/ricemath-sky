@@ -3,9 +3,7 @@ with Ricemath_Sky.Riseset;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
-package Ricemath_Sky.Moon_Events
-  with SPARK_Mode => Off  --  float arithmetic and a callback
-is
+package Ricemath_Sky.Moon_Events with SPARK_Mode => Off is  --  float callback
    package Rs is new Ricemath_Sky.Riseset (Real, Sky);
    --  Hourly lunar search with altitude 0.7275*parallax - 0.5667 degrees.
    --  UT1 start days, delta_t seconds, latitude/longitude radians.
