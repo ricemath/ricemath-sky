@@ -73,15 +73,15 @@ D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixtures.ads		20261215052550 595ae0c6 fixtures%s
+D fixtures.ads		20261215050319 595ae0c6 fixtures%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
-D ricemath_sky-time.ads	20261215052550 a6a1d1ff ricemath_sky.time%s
-D ricemath_sky-time.adb	20261215052550 89a0f231 ricemath_sky.time%b
-D ricemath_sky-types.ads  20261215052550 7b0fd936 ricemath_sky.types%s
+D ricemath_sky.ads	20261215050318 1bf5862c ricemath_sky%s
+D ricemath_sky-time.ads	20261215050502 a6a1d1ff ricemath_sky.time%s
+D ricemath_sky-time.adb	20261215050524 89a0f231 ricemath_sky.time%b
+D ricemath_sky-types.ads  20261215050318 7b0fd936 ricemath_sky.types%s
 D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -103,8 +103,8 @@ D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
 D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
-D time_tests.ads	20261215052550 920e7731 time_tests%s
-D time_tests.adb	20261215052550 c45fbfcb time_tests%b
+D time_tests.ads	20261215050614 920e7731 time_tests%s
+D time_tests.adb	20261215050653 c45fbfcb time_tests%b
 G a e
 G c Z s b [time_tests standard 7 9 none]
 X 5 a-coinve.ads
@@ -254,88 +254,5 @@ X 63 time_tests.adb
 10K12 Tm[38|9] 63r27 76r13 79r26 79r52 87r27 89r27 91r27 176r32 177r21 178r32
 . 179r21 191r23 191r49 192r23 193r12 202r22 202r48 204r15 205r15 208r19 209r15
 . 225r23 225r55 228r20 229r22 242r27 243r15 244r29 245r15 260r25 261r9 262r25
-. 263r9 265r15 266r15 267r15 272r15 273r15 274r19 275r19 276r19 282r20 282r46
-. 283r21 283r47 284r21 285r9
-12b4 Wide{boolean} 131r26 138r22 144r10 169r14 221r14
-14a4 Fixture_Path{string} 104r53
-17V13 Arg{62|5F9} 17b13 17>18 17>38 17>56 32l8 32t11 72s10
-17r18 T{32|12R9} 22r41
-17r38 R{32|7R9} 22r44 22r54
-17a56 Name{string} 22r47
-21r7 N{32|21R9} 26r12 27r58
-23*7 Big{62|5F9} 25m7 25r14 25r35 25r41 28r52 29r53 30r52 30r58
-35V13 Exact{boolean} 35b13 35>20 35>40 35>58 44l8 44t13 124s37
-35r20 T{32|12R9} 40r41
-35r40 R{32|7R9} 40r44 40r54
-35a58 Name{string} 40r47
-39r7 N{32|21R9} 42r14 43r35 43r46
-47V13 Int_Arg{integer} 47b13 47>22 47>42 47>60 54l8 54t15 76s28 76s50
-47r22 T{32|12R9} 51r41
-47r42 R{32|7R9} 51r44 51r54
-47a60 Name{string} 51r47
-50r7 N{32|21R9} 53r23
-56V13 Value{32|26R9} 56>20 64s20 82s45 83s46 84s26
-56*20 X{62|5F9} 57r46
-60V13 Failure{32|26R9} 60>22 64s41 81s38
-60r22 E{37|26R9} 61r66
-63V13 Real_Out{32|26R9} 63>23 75s17 87s17 89s17 91s17
-63r23 G{38|17R12[38|33[63|10]]} 64r10 64r27 64r50
-66V13 Call{32|26R9} 66b13 66>19 66>39 93l8 93t12 135s45
-66r19 T{32|12R9} 69r49 70r49 72r15 76r37 76r59
-66r39 R{32|7R9} 69r52 70r52 72r18 76r40 76r62
-69a7 Func{string} 74r10 77r13 86r13 88r13
-70a7 Var{string} 82r27 83r27
-71V16 A{62|5F9} 71>19 76s72 79s70 87s39 89s43 89s50 91s43 91s50
-71i19 I{positive} 72r47
-79r13 G{38|17R12[38|34[63|10]]} 81r28 81r47 82r58 83r59 84r33
-97V13 Float_Tol{long_float} 97>24 133s36
-97a24 Func{string} 98r10 98r45
-103U14 Replay 103b14 103>22 103>37 150l8 150t14 155s7 156s7 157s7 158s7 159s7
-103a22 Func{string} 118r52 133r47 137r27 146r18 148r35
-103i37 Expected_Rows{positive} 145r32
-104r7 T{32|12R9} 108r16 108r41 109r13 113r16 113r38 115r33 118r32 123r41
-. 124r44 135r39 135r51
-105r7 Counts{32|30R9} 135m58 135r58 136r27 145r18 146r36 148r18
-106i7 Tol_Index{positive} 110m13 133r25
-108i11 I{integer} 109r32 110r26
-113i11 I{integer} 115r49
-115r13 R{32|7R9} 118r35 123r44 124r47 132m22 132r22 135r42 135r54 137r52
-116b13 Seen{boolean} 126m25 130r19
-119i20 K{integer} 121r74
-121a22 Name{string} 123r47 124r50
-152U14 Test_Replay 152b14 152=27 160l8 160t19 299r28
-152c27 T<27|41R9> 153r28
-164U14 Test_Round_Trip 164b14 164=31 197l8 197t23 301r28
-164c31 T<27|41R9> 165r28
-166a7 Years(integer) 172r19
-172i11 Year{integer} 177r36 182r42
-173i14 Month{integer} 177r42 182r72
-174i17 Day{integer} 177r55 184r53
-176r19 J{38|17R12[38|33[63|10]]} 179r39 181r27
-178r19 D{38|17R12[38|34[63|10]]} 181r41 182r27 182r56 184r32
-191r10 A{38|17R12[38|33[63|10]]} 195r18
-192r10 B{38|17R12[38|33[63|10]]} 195r49
-200U14 Test_Leap_Years 200b14 200=31 210l8 210t23 303r28
-200c31 T<27|41R9> 201r28
-202r7 Bad{38|17R12[38|33[63|10]]} 206r19 206r55
-214U14 Test_Delta_T_Joins 214b14 215=7 231l8 231t26 304r28
-215c7 T<27|41R9> 217r28
-218a7 Joins(62|5F9) 224r16
-224*11 J{62|5F9} 225r35 225r67 226r35
-234U14 Test_Scales 234b14 234=27 252l8 252t19 306r28
-234c27 T<27|41R9> 235r28
-236a7 Jds(62|5F9) 240r16 243r31 248r39 249r45
-238a7 Dts(62|5F9) 243r40 245r41
-240i11 I{integer} 243r36 243r45 245r46 248r44 249r50
-242r13 Tt{38|17R12[38|33[63|10]]} 245r31 247r21
-244r13 Back{38|17R12[38|33[63|10]]} 247r36 248r26
-256U14 Test_Calendar_Rules 256b14 257=7 277l8 277t27 308r28
-257c7 T<27|41R9> 259r28
-260r7 Easter{38|17R12[38|36[63|10]]} 268r15 268r34 269r24
-262r7 Early{38|17R12[38|36[63|10]]} 270r19 270r57
-280U14 Test_Errors 280b14 280=27 294l8 294t19 310r28
-280c27 T<27|41R9> 281r28
-282r7 Y{38|17R12[38|33[63|10]]} 287r19 287r53
-283r7 Mo{38|17R12[38|33[63|10]]} 289r19 289r54
-284r7 Dt{38|17R12[38|33[63|10]]} 291r19 291r59
-
+. 263r9 265r15 266r15 267r15 27
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3486 bytes)
