@@ -38,3 +38,6 @@ PyO3 checks passed; Perl syntax, documentation, lint, and formatting passed, and
 Perl tests and standalone packaging passed. Existing MATLAB steps emitted have: command not found and continued without those optional checks; Excel checks are running.
 Excel checks and add-in build passed; XLL cross-build passed and static analysis is running.
 XLL static analysis passed, but Wine could not create its server directory under read-only /run/user/1000. Preparing a writable XDG_RUNTIME_DIR for a gate rerun.
+Final verification: eight Ada AUnit tests passed; repeated full-gate C checks passed in 1.8–3.2 seconds; scheduler check confirms all five jobs complete with peak concurrency two.
+The full gate reached its last XLL Wine harness but could not end GATE GREEN: Wine insists on /run/user/1000/wine, which is read-only even with writable XDG_RUNTIME_DIR and TMPDIR overrides. MATLAB optional checks also emitted the existing missing-have messages. All task code is written; final XLL harness validation requires a runnable Wine environment.
+Stopped with the compiler batching fix complete, shell syntax and diff checks passing, and the remaining environment-only validation limits recorded.
