@@ -86,7 +86,8 @@ is
       elsif not Tt.Ok then
          return (Ok => False, Fault => Tt.Fault);
       elsif Longitude /= Longitude or else abs Longitude > Real'Last then
-         return (Ok => False, Fault => Invalid ("longitude", "must be finite"));
+         return (Ok => False, Fault =>
+           Invalid ("longitude", "must be finite"));
       end if;
       declare
          S : constant Position_Results.Result := Sun_Position (Tt.Value);

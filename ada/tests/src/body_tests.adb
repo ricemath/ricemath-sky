@@ -149,11 +149,27 @@ package body Body_Tests is
    end Call;
 
    procedure Replay_File (Path : String; Expected : Natural) is
-      Tab : constant Fixtures.Table :=
-        Fixtures.Read (Path);
+      Tab : Fixtures.Table := Fixtures.Read (Path);
       Counts : Fixtures.Report;
       First_Failure : Natural := 0;
    begin
+      if Path = "../tests/data/moon_local.tsv" then
+         for I in 1 .. 5 loop
+            Tab.Columns.Replace_Element
+              (I + 2, "a" & Character'Val (48 + I));
+         end loop;
+         for I in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
+            declare
+               R : Fixtures.Row := Tab.Rows.Element (I);
+               Want : constant String := Fixtures.Field (Tab, R, "error");
+            begin
+               if Want /= "-" then
+                  R.Fields.Replace_Element (8, "InvalidInput:" & Want);
+                  Tab.Rows.Replace_Element (I, R);
+               end if;
+            end;
+         end loop;
+      end if;
       for R of Tab.Rows loop
          declare
             Fn : constant String := Fixtures.Field (Tab, R, "function");
@@ -184,6 +200,11 @@ package body Body_Tests is
    begin
       Replay_File ("../tests/data/sun_local.tsv", 212);
    end Local_Replay;
+   procedure Lunar_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Replay_File ("../tests/data/moon_local.tsv", 4344);
+   end Lunar_Replay;
 
    --  Route P ports: distance, daily motion, latitude, obliquity and parallax.
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -266,6 +287,8 @@ package body Body_Tests is
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Lunar_Replay'Unrestricted_Access,
+                        "lunar local replay");
       Register_Routine (T, Local_Replay'Unrestricted_Access, "local replay");
       Register_Routine (T, Properties'Unrestricted_Access, "body properties");
       Register_Routine (T, Events'Unrestricted_Access,
