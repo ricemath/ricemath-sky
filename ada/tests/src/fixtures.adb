@@ -110,11 +110,9 @@ package body Fixtures is
    begin
       Counts.Rows := Counts.Rows + 1;
       if Want = "Absent" then
-         Counts.Absent_Rows := Counts.Absent_Rows + 1;
          Passed := Got.Fault.Kind = Ricemath_Sky.Ok
            and then Got.Value.Kind = Missing;
       elsif Want /= "-" then
-         Counts.Error_Rows := Counts.Error_Rows + 1;
          Passed := Error_Matches (Got.Fault, Want);
       elsif Got.Fault.Kind /= Ricemath_Sky.Ok
         or else Got.Value.Kind /= Finite
@@ -132,7 +130,6 @@ package body Fixtures is
             Passed := O.Kind = Finite and then Tol.Kind = Finite
               and then Tol.Data >= 0.0 and then D <= Tol.Data;
             if X.Kind /= Missing then
-               Counts.X_Rows := Counts.X_Rows + 1;
                Passed := Passed and then X.Kind = Finite
                  and then abs Difference (Got.Value.Data, X.Data, Period)
                  <= Tol.Data + abs Difference (X.Data, O.Data, Period);

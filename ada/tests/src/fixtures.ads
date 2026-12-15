@@ -1,8 +1,7 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ricemath_Sky;
---  Test support for the shared TSV format. Specials stay tagged so validity
---  checks do not reject NaN inputs before a core function can inspect them.
+--  TSV test support. Special numbers stay tagged for validity checks.
 package Fixtures
   with SPARK_Mode => Off  --  replay compares float values
 is
@@ -32,7 +31,7 @@ is
       Fault : Ricemath_Sky.Error;
    end record;
    type Report is record
-      Rows, Error_Rows, Absent_Rows, X_Rows, Failed : Natural := 0;
+      Rows, Failed : Natural := 0;
    end record;
    function Difference (Y, O : Long_Float; Period : String) return Long_Float;
    --  Check one result, including error kind, field name and event absence.

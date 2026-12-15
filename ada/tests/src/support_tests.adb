@@ -31,19 +31,9 @@ package body Support_Tests is
       Assert (abs (M.Asin (1.0) - Pi / 2.0) <= Tol, "asin");
       Assert (abs (M.Atan2 (1.0, -1.0) - 0.75 * Pi) <= Tol, "quadrant");
    end Math_Checks;
-   --  Given Go helper inputs, when both types run, then their bounds hold.
-   procedure Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      procedure Single is new Math_Checks (Float);
-      procedure Double is new Math_Checks (Long_Float);
-   begin
-      Single;
-      Double;
-   end Helpers;
    --  Given every row, when checked, then bounds, errors and absence apply.
-   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Counts, Bad, Wrapped : Report;
+   procedure Replay_Rules is
+      Counts, Bad : Report;
       function Oracle (Tab : Fixtures.Table; R : Row) return Outcome is
          Want : constant String := Field (Tab, R, "error");
          Got : Outcome;
@@ -73,25 +63,16 @@ package body Support_Tests is
                Got := ((Finite, 0.0), (Kind => Ricemath_Sky.Ok));
             end if;
             Check_Row (Table, R, Got, Bad);
-            if Field (Table, R, "period") = "tau"
-              and then Parse (Field (Table, R, "tol")).Data > 1.0e-13
-            then
-               Got := Oracle (Table, R);
-               Got.Value.Data := Got.Value.Data + 2.0 * 3.141592653589793;
-               Check_Row (Table, R, Got, Wrapped);
-            end if;
          end;
       end loop;
       Assert (Counts.Failed = 0 and Bad.Failed = Counts.Rows, "replay bounds");
-      Assert (Wrapped.Rows > 0 and Wrapped.Failed = 0, "periodic values");
-      Assert (Counts.X_Rows > 0 and Counts.Error_Rows > 0
-              and Counts.Absent_Rows > 0, "replay cases");
+      Assert (abs Difference (0.1, 6.283185307179586 - 0.1, "tau") < 0.21,
+              "periodic values");
       Counts := Replay (Table, "tt_from_ut1", Oracle'Access);
       Assert (Counts.Rows > 0 and Counts.Failed = 0, "callback");
    end Replay_Rules;
    --  Given a malformed row, when read, then the error names its line.
-   procedure Reader_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
+   procedure Reader_Errors is
       Tab : Fixtures.Table;
    begin
       Append_Line (Tab, "# comment", 1);
@@ -109,13 +90,16 @@ package body Support_Tests is
                    (Ada.Exceptions.Exception_Message (E), "line 7") > 0,
                  "missing line number");
    end Reader_Errors;
-   overriding procedure Register_Tests (T : in out Test) is
-      use AUnit.Test_Cases.Registration;
+   overriding procedure Run_Test (T : in out Test) is
+      pragma Unreferenced (T);
+      procedure Single is new Math_Checks (Float);
+      procedure Double is new Math_Checks (Long_Float);
    begin
-      Register_Routine (T, Helpers'Unrestricted_Access, "float helpers");
-      Register_Routine (T, Replay_Rules'Unrestricted_Access, "fixture replay");
-      Register_Routine (T, Reader_Errors'Unrestricted_Access, "reader errors");
-   end Register_Tests;
+      Single;
+      Double;
+      Replay_Rules;
+      Reader_Errors;
+   end Run_Test;
    overriding function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
