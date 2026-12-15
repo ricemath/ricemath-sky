@@ -42,7 +42,7 @@ fn readme_covers_root_functions_and_sections() {
         let names = declaration.split_once("::").unwrap().1;
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
             if name.chars().next().is_some_and(char::is_lowercase) {
-                let row = format!("| [`{name}`](#{name}) |");
+                let row = format!("\n- [`{name}`](#{name}): returns ");
                 assert!(readme.contains(&row), "{name}");
             }
         }
