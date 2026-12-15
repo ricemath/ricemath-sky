@@ -2,3 +2,4 @@ I will inspect the repository plan and the fixture-reader changes, then reproduc
 I will fix the demonstrated cause without changing fixtures, lint requirements, or the task plan.
 I will run focused checks followed by the declared project gate and record the result here.
 The reported C compile uses four large generated units and a five-second budget; I am reproducing that check. MATLAB checks also call the removed have helper, so I will cover and fix that dispatch without relaxing checks.
+Replaced MATLAB have calls with command -v; the original 58 prerequisite tests pass. Added behavior checks for absent tools and each linter failure. The complete gate is running; the independent C probe passed unchanged.

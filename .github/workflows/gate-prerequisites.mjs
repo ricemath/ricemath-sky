@@ -463,3 +463,27 @@ test('Given optional MATLAB tools, when dispatch is checked, then each uses an e
     assert.ok(matlab.includes(`command -v ${tool} >/dev/null 2>&1`), tool);
   }
 });
+
+for (const failing of [undefined, 'mh_style', 'mh_lint', 'mh_metric']) {
+  test(`Given MATLAB tools ${failing ? `with failing ${failing}` : 'absent'}, when lint runs, then ${failing ? 'the failure propagates' : 'no command error occurs'}`, () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-matlab-'));
+    try {
+      const bin = join(folder, 'bin');
+      mkdirSync(bin);
+      mkdirSync(join(folder, 'matlab'));
+      symlinkSync('/usr/bin/grep', join(bin, 'grep'));
+      if (failing) {
+        for (const tool of ['mh_style', 'mh_lint', 'mh_metric']) {
+          const path = join(bin, tool);
+          writeFileSync(path, `#!/bin/bash\nexit ${tool === failing ? 17 : 0}\n`);
+          chmodSync(path, 0o755);
+        }
+      }
+      const result = runExcel(folder, bin, stepScript('MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)'));
+      assert.equal(result.status, failing ? 17 : 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.equal(result.stderr, '');
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+}
