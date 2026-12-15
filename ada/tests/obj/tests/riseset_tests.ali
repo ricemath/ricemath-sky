@@ -108,7 +108,7 @@ D ricemath_sky-frames.adb  20261215052550 783f551b ricemath_sky.frames%b
 D ricemath_sky-math.ads	20261215052550 1dd9afb0 ricemath_sky.math%s
 D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
 D ricemath_sky-riseset.ads  20261215052550 7d5510cb ricemath_sky.riseset%s
-D ricemath_sky-riseset.adb  20261215052550 8d94feba ricemath_sky.riseset%b
+D ricemath_sky-riseset.adb  20261215053550 ee4ba2e8 ricemath_sky.riseset%b
 D ricemath_sky-types.ads  20261215052550 7b0fd936 ricemath_sky.types%s
 D riseset_tests.ads	20261215052550 5016e7df riseset_tests%s
 D riseset_tests.adb	20261215052550 ed3ba9c9 riseset_tests%b

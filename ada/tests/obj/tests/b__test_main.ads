@@ -562,7 +562,7 @@ package ada_main is
    pragma Export (C, u00260, "ricemath_sky__moon_eventsB");
    u00261 : constant Version_32 := 16#4a4dac0f#;
    pragma Export (C, u00261, "ricemath_sky__moon_eventsS");
-   u00262 : constant Version_32 := 16#ae112f72#;
+   u00262 : constant Version_32 := 16#cdce7320#;
    pragma Export (C, u00262, "ricemath_sky__risesetB");
    u00263 : constant Version_32 := 16#1daf4fd1#;
    pragma Export (C, u00263, "ricemath_sky__risesetS");
