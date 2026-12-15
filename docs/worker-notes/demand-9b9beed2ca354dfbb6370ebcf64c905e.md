@@ -24,3 +24,4 @@ The launcher's git archive output has an invalid checksum; the identical read-on
 The rerun with native read-only archive and temporary caches is passing the release checks, lint checks and default Rust tests. No repository changes were needed for either runner limitation.
 Default Rust/C/WebAssembly tests passed again; the rerun is finishing no_std checks and moving toward Go validation. The implementation and negative tests are unchanged and continue to pass.
 - 2026-12-15T01:55:21Z launcher: no commit for 60 s; 1155 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-9b9beed2ca354dfbb6370ebcf64c905e.md.
+The rerun passed no_std, documentation, microcontroller, C and WebAssembly checks and Go lint reported zero issues. The Go race tests are still running; the standalone archive check is next.
