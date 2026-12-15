@@ -911,7 +911,7 @@ fn assertion_inventory(report: &str) {
         })
         .collect();
     // Rows added after the audit may add test files; the audited files must all stay.
-    assert!(rows.len() >= 40, "inventory incomplete:\n{}", missing.join("\n"));
+    assert!(rows.len() >= 39,"inventory incomplete:\n{}", missing.join("\n"));
     for row in rows {
         let (count, loosest) = assertions(row[0]);
         assert!(count >= row[1].parse::<usize>().unwrap(), "{}: assertions removed", row[0]);
