@@ -23,6 +23,16 @@ package body Test_Suite is
    Float_Sky_Case : aliased Float_Sky_T.Test;
    Long_Sky_Case  : aliased Long_Sky_T.Test;
 
+   package Float_Time is new Time_Tests (Float, Float_Sky);
+   package Long_Time is new Time_Tests (Long_Float, Long_Sky);
+   Float_Time_Case : aliased Float_Time.Test;
+   Long_Time_Case  : aliased Long_Time.Test;
+
+   package Float_Rise is new Riseset_Tests (Float, Float_Sky);
+   package Long_Rise is new Riseset_Tests (Long_Float, Long_Sky);
+   Float_Rise_Case : aliased Float_Rise.Test;
+   Long_Rise_Case  : aliased Long_Rise.Test;
+
    Support_Case : aliased Support_Tests.Test;
    Error_Case : aliased Error_Tests.Test;
    Float_Case : aliased Float_Tests.Test;
@@ -40,6 +50,10 @@ package body Test_Suite is
       Result.Add_Test (Long_Frames_Case'Access);
       Result.Add_Test (Float_Sky_Case'Access);
       Result.Add_Test (Long_Sky_Case'Access);
+      Result.Add_Test (Float_Time_Case'Access);
+      Result.Add_Test (Long_Time_Case'Access);
+      Result.Add_Test (Float_Rise_Case'Access);
+      Result.Add_Test (Long_Rise_Case'Access);
       return Result;
    end Suite;
 
