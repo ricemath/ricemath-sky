@@ -94,11 +94,11 @@ F2 extremes row: `tools/sverif/fresh_points.py` now writes 40-digit oracle rows 
 
 | kind | version | date | precision |
 |---|---|---|---|
-| reference | mpmath 1.3.0 | 2026-12-07 | 40 digits |
+| reference | mpmath 1.3.0 | 2026-12-15 | 40 digits |
 | generator | tools/oracle/formulas.py 17810c9b4c49915618893b2169d23a84d4086a4d1a96367f7a0bd8c466ba2b99 | tools/oracle/gen_calendar.py ed61907231604f2bb39bdc807357a167e99f2103b9abe6ab2e56e0c595b6eca7 | tools/oracle/gen_fixtures.py b9b38dbfdfcc09599418e50eef4c3de3dd592451c63598d1971920befbb19d73 |
 | generator | tools/oracle/gen_frame_inverses.py aab06d1a8fe0865013c27721a9d84118d3db3e43cb7d0a2946aca60310ab7999 | tools/oracle/gen_lunar_eclipse.py 45486f1f64a90c533c47dbd3f6f93a9898ebdb7e6139c219e0d625bc35af31d7 | tools/oracle/gen_moon_apsides.py 3aef93653b7cf61f01c42b782b2507f70d187f2267fe1ba5227563b28e7f1c28 |
 | generator | tools/oracle/gen_moon_local.py 012707f7fb1188dfbc7fbdd13d9bd65d23b870fd63cfd8c4b5a256f20860c36f | tools/oracle/gen_precession.py a27955b8982b3cf17bc1a9ccb1f8c5ff0f85426eba8fa33a44ec7bddeb7857af | tools/oracle/gen_seasons.py bce9bcfa20b31bffdf19993a921a895f11de01eb21e21a864143a0f8178b694e |
-| generator | tools/oracle/gen_solar_eclipse.py 5c8be329f61afd83f371472e23b7df0123fd060aac213148cac805ecbefdcdb8 | tools/oracle/gen_sun_local.py 0056c595756a09c9e7bd646ec2c2844b642e6e50afa25ff7ac4b1b76893d5930 | tools/sverif/fresh_points.py 804027458671ee82223f0761dd39af2614a42aeca56ce731e0e01e8163a1a8c4 |
+| generator | tools/oracle/gen_solar_eclipse.py 5c8be329f61afd83f371472e23b7df0123fd060aac213148cac805ecbefdcdb8 | tools/oracle/gen_sun_local.py 0056c595756a09c9e7bd646ec2c2844b642e6e50afa25ff7ac4b1b76893d5930 | tools/sverif/fresh_points.py 37066e544e76f860fcde787b5871e633dd9c3d74ea25c2f8c92f754f6fe92b5a |
 
 ### Pre-existing assertion inventory
 
