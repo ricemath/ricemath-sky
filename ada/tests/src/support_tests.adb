@@ -199,11 +199,57 @@ package body Support_Tests is
               "angle difference");
    end Replay_Rules;
 
+   --  Given wrong results, when replayed, then failure names the source line.
+   procedure Replay_Guards (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Table : constant Fixtures.Table :=
+        Fixtures.Read ("../tests/fixtures/values.tsv");
+      function Wrong (Tab : Fixtures.Table; R : Fixtures.Row)
+         return Fixtures.Outcome
+      is
+         pragma Unreferenced (Tab, R);
+      begin
+         return ((Fixtures.Finite, 0.0),
+                 Ricemath_Sky.Invalid ("wrong field", "test"));
+      end Wrong;
+      Counts : Fixtures.Report;
+   begin
+      begin
+         Counts := Fixtures.Replay (Table, "tt_from_ut1", Wrong'Access);
+         Assert (False, "wrong replay accepted" & Counts.Rows'Image);
+      exception
+         when E : Fixtures.Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+                      (Ada.Exceptions.Exception_Message (E), "line") > 0,
+                    "replay lacks line number");
+      end;
+      begin
+         Counts := Fixtures.Replay (Table, "no such function", Wrong'Access);
+         Assert (False, "empty replay accepted" & Counts.Rows'Image);
+      exception
+         when Fixtures.Fixture_Error => null;
+      end;
+      begin
+         declare
+            N : constant Fixtures.Number := Fixtures.Parse ("bad", 9);
+         begin
+            Assert (False, "bad number accepted" & N.Kind'Image);
+         end;
+      exception
+         when E : Fixtures.Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+                      (Ada.Exceptions.Exception_Message (E), "line 9") > 0,
+                    "number lacks line number");
+      end;
+   end Replay_Guards;
+
    overriding
    procedure Register_Tests (T : in out Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Replay_Rules'Unrestricted_Access, "replay rules");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Replay_Guards'Unrestricted_Access, "replay rejects wrong results");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Reader'Unrestricted_Access, "fixture shape");
       AUnit.Test_Cases.Registration.Register_Routine
