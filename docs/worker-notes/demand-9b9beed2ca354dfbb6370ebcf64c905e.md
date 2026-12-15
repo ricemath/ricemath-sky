@@ -8,3 +8,4 @@ The full gate has passed C, JavaScript, Python and shell lint checks and is now 
 The gate is still compiling the Rust test binaries with its two-job limit; no test failure has been reported. I am waiting for the remaining gate checks before handing in the change.
 Rust compilation completed and the core tests have passed so far; the gate is now testing the C API replay cases. No failures have been reported; I will continue through the remaining language and platform checks.
 - 2026-12-15T01:41:41Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-9b9beed2ca354dfbb6370ebcf64c905e.md.
+The default Rust, C API and WebAssembly tests passed. The no_std host test run has compiled and started successfully; remaining gate checks are still running with no reported failure.
