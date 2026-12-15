@@ -27,7 +27,8 @@ function test_shapes()
     radii = ricemath.sky.lunar_shadow_radii(2451545);
     assert(radii.umbra > 0 && radii.penumbra > radii.umbra);
     assert_error(@() ricemath.sky.gregorian_easter(2000.5), 'ricemath:sky:invalid_input');
-    assert_error(@() ricemath.sky.rise_transit_set(2451545, 64, 0, 0, 1), 'ricemath:sky:invalid_input');
+    assert_error(@() ricemath.sky.rise_transit_set(2451545, 64, 0, 0, 1), ...
+                 'ricemath:sky:invalid_input');
     still = @(jd_tt) deal(0.3, 0.1, -0.01);
     pair = ricemath.sky.rise_transit_set(2451545, 64, 0, [0, 1], still);
     assert(size(pair), [1, 2]);

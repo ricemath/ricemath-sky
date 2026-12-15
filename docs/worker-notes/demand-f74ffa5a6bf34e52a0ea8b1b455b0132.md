@@ -28,3 +28,4 @@ Go lint passed again and the race-detector tests are running. The remaining arch
 The full standalone Go stage passed with the archive-file setup, including extracted-module tests. The gate has advanced to Python checks; Go race tests and cross builds also passed.
 Python package and wheel checks passed. The gate is checking the pyo3 binding before Perl, MATLAB, Excel, and XLL; no new failure has appeared.
 Pyo3 checks and Perl tests passed. Standalone Perl packaging is running, followed by the restored MATLAB dispatch and the remaining Excel/XLL checks.
+Restored MATLAB lint exposed two existing test-format errors. Corrected only indentation and a long-line wrap in test_docs.m and test_shapes.m; running the remaining gate stages directly before the final full run.
