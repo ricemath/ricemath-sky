@@ -3,3 +3,4 @@ I will fix the demonstrated cause without changing fixtures, lint requirements, 
 I will run focused checks followed by the declared project gate and record the result here.
 The reported C compile uses four large generated units and a five-second budget; I am reproducing that check. MATLAB checks also call the removed have helper, so I will cover and fix that dispatch without relaxing checks.
 Replaced MATLAB have calls with command -v; the original 58 prerequisite tests pass. Added behavior checks for absent tools and each linter failure. The complete gate is running; the independent C probe passed unchanged.
+All five targeted MATLAB regression checks pass, including propagation of each linter failure. Fixture integrity, lint, core Rust tests, and C unit tests have passed in the gate; the Ada build is up to date and its harness is next.
