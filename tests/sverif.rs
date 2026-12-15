@@ -403,6 +403,10 @@ fn finite_boundary_matrix() {
     assert_eq!(time::jd_from_unix(0.0).unwrap(), 2_440_587.5);
     assert_eq!(time::unix_from_jd(2_440_587.5).unwrap(), 0.0);
     assert!(time::jd_from_unix(f64::MAX).is_err() && time::jd_from_unix(f64::MIN).is_err());
+    span_edge_rows();
+    boundary_scales_and_frames();
+}
+fn span_edge_rows() {
     // Generated signed-extreme rows (span edges and adjacent endpoints) are evaluated by fresh_oracle_points.
     let edge = include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -413,7 +417,6 @@ fn finite_boundary_matrix() {
     for x in [(J2000 - JD_SPAN).next_down(), (J2000 + JD_SPAN).next_up()] {
         assert!(sun_position(x).is_err() && nutation(x).is_err() && mean_obliquity(x).is_err());
     }
-    boundary_scales_and_frames();
 }
 fn boundary_scales_and_frames() {
     use core::f64::consts::FRAC_PI_2;
