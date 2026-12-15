@@ -69,12 +69,12 @@ D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_function
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
-D ricemath_sky-frames.ads  20261215052550 43096eb3 ricemath_sky.frames%s
+D ricemath_sky-frames.ads  20261215060047 c478ffb7 ricemath_sky.frames%s
 D ricemath_sky-frames.adb  20261215052550 783f551b ricemath_sky.frames%b
 D ricemath_sky-math.ads	20261215052550 1dd9afb0 ricemath_sky.math%s
 D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
 D ricemath_sky-moon.ads	20261215055150 4d997d5d ricemath_sky.moon%s
-D ricemath_sky-moon.adb	20261215055703 a38ab1cd ricemath_sky.moon%b
+D ricemath_sky-moon.adb	20261215060048 3d7c3222 ricemath_sky.moon%b
 D ricemath_sky-moon_events.ads  20261215055150 57e2e3de ricemath_sky.moon_events%s
 D ricemath_sky-moon_events.adb  20261215055911 d5a8f1a3 ricemath_sky.moon_events%b
 D ricemath_sky-parallax.ads  20261215052550 2ae3019f ricemath_sky.parallax%s
@@ -95,14 +95,14 @@ G c Z s b [moon_events ricemath_sky 6 22 none]
 X 12 ricemath_sky.ads
 3K9*Ricemath_Sky 55e17 19|1r6 2r6 5r28 6r9 7r22 16r5 20|1r6 2r14 3r21 22r5
 X 13 ricemath_sky-frames.ads
-16R12 Result 20|5r39[17|8[20|3]]
-16b20 Ok{boolean} 20|10r16[17|8[20|3]]
-19r16 Value{27|68R9[19|5]} 20|12r12[17|8[20|3]] 12r37[17|8[20|3]] 13r27[17|8[20|3]]
-22r16 Fault{12|26R9} 20|10r56[17|8[20|3]]
+20R12 Result 20|5r39[17|8[20|3]]
+20b20 Ok{boolean} 20|10r16[17|8[20|3]]
+23r16 Value{27|68R9[19|5]} 20|12r12[17|8[20|3]] 12r37[17|8[20|3]] 13r27[17|8[20|3]]
+26r16 Fault{12|26R9} 20|10r56[17|8[20|3]]
 X 17 ricemath_sky-moon.ads
 6k22*Moon 25e22 20|1w19 3r34
-8K12 Position_Results[13|15] 20|5r22[3]
-12V13 Moon_Position{13|16R12[8[20|3]]} 20|5s51[3]
+8K12 Position_Results[13|19] 20|5r22[3]
+12V13 Moon_Position{13|20R12[8[20|3]]} 20|5s51[3]
 X 19 ricemath_sky-moon_events.ads
 4F9 Real 5r48 7r44 14r52 20|3r40 4r32 13r10 13r44 13r60 16r52
 5K17 Sky[27|6] 7r50 20|3r46 8r40
@@ -118,7 +118,7 @@ X 20 ricemath_sky-moon_events.adb
 3K12 M[17|6] 5r20 5r49
 4V13 Moon_Body{23|18R12[23|29[19|7]]} 4b13 4>24 14l8 14t17 20r54
 4*24 Jd_Tt{19|4F9} 5r66
-5r7 G{13|16R12[17|8[20|3]]} 10r14 10r54 12r10 12r35 13r25
+5r7 G{13|20R12[17|8[20|3]]} 10r14 10r54 12r10 12r35 13r25
 6f7 Scale{long_float} 13r16
 7f7 Offset{long_float} 13r50
 8f7 Radians{long_float} 13r66

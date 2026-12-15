@@ -11,9 +11,7 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
    function Sun_Position (Jd_Tt : Real) return Position_Results.Result is
       Check : constant F.Real_Results.Result := F.Mean_Obliquity (Jd_Tt);
    begin
-      if not Check.Ok then
-         return (Ok => False, Fault => Check.Fault);
-      end if;
+      if not Check.Ok then return (Ok => False, Fault => Check.Fault); end if;
       declare
          T : constant Real :=
            (Jd_Tt - Sky.J2000) / Sky.Days_Per_Julian_Century;
@@ -38,9 +36,7 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
          Eq : constant F.Equatorial_Results.Result :=
            F.Ecliptic_To_Equatorial (Apparent, 0.0, Obliquity);
       begin
-         if not Eq.Ok then
-            return (Ok => False, Fault => Eq.Fault);
-         end if;
+         if not Eq.Ok then return (Ok => False, Fault => Eq.Fault); end if;
          return (Ok => True, Value =>
            (M.Wrap_Tau (M.Deg_To_Rad (True_Deg)), Apparent, Distance,
             Eq.Value.Right_Ascension, Eq.Value.Declination));
@@ -49,9 +45,7 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
    function Equation_Of_Time (Jd_Tt : Real) return F.Real_Results.Result is
       S : constant Position_Results.Result := Sun_Position (Jd_Tt);
    begin
-      if not S.Ok then
-         return (Ok => False, Fault => S.Fault);
-      end if;
+      if not S.Ok then return (Ok => False, Fault => S.Fault); end if;
       declare
          T : constant Real :=
            (Jd_Tt - Sky.J2000) / Sky.Days_Per_Julian_Century;
@@ -66,8 +60,7 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
       end;
    end Equation_Of_Time;
    function Sun_Hour_Angle (Jd_Ut1, Delta_T, Longitude : Real)
-      return F.Real_Results.Result
-   is
+      return F.Real_Results.Result is
       Jd_Error : constant Error := F.Check_Jd ("jd_ut1", Jd_Ut1);
       Tt : constant Tm.Real_Results.Result := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T);
    begin
@@ -82,17 +75,14 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
       declare
          S : constant Position_Results.Result := Sun_Position (Tt.Value);
       begin
-         if not S.Ok then
-            return (Ok => False, Fault => S.Fault);
-         end if;
+         if not S.Ok then return (Ok => False, Fault => S.Fault); end if;
          return (Ok => True, Value => M.Wrap_Tau
            (F.Greenwich_Apparent_Sidereal_Time (Jd_Ut1, Tt.Value).Value
             + M.Wrap_Tau (Longitude) - S.Value.Right_Ascension));
       end;
    end Sun_Hour_Angle;
    function Sun_Horizontal (Jd_Ut1, Delta_T, Latitude, Longitude : Real)
-      return F.Horizontal_Results.Result
-   is
+      return F.Horizontal_Results.Result is
       Jd_Error : constant Error := F.Check_Jd ("jd_ut1", Jd_Ut1);
       Tt : constant Tm.Real_Results.Result := Tm.Tt_From_Ut1 (Jd_Ut1, Delta_T);
       Lat : constant F.Horizontal_Results.Result :=
@@ -109,9 +99,7 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
          H : constant F.Real_Results.Result :=
            Sun_Hour_Angle (Jd_Ut1, Delta_T, Longitude);
       begin
-         if not H.Ok then
-            return (Ok => False, Fault => H.Fault);
-         end if;
+         if not H.Ok then return (Ok => False, Fault => H.Fault); end if;
          return F.Equatorial_To_Horizontal
            (H.Value, Sun_Position (Tt.Value).Value.Declination, Latitude);
       end;

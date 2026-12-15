@@ -1,7 +1,6 @@
 with Ricemath_Sky.Types;
 with Ricemath_Sky.Frames;
-generic
-   type Real is digits <>;
+generic type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
 package Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
    package F is new Ricemath_Sky.Frames (Real, Sky);

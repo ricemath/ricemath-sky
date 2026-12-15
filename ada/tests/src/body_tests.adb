@@ -15,8 +15,7 @@ package body Body_Tests is
    function Value (X : Real) return Fixtures.Outcome renames Shared.Value;
    function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome
       renames Shared.Failure;
-   function Call (T : Fixtures.Table; R : Fixtures.Row)
-      return Fixtures.Outcome
+   function Call (T : Fixtures.Table; R : Fixtures.Row) return Fixtures.Outcome
    is
       Fn : constant String := Fixtures.Field (T, R, "function");
       V : constant String := Fixtures.Field (T, R, "variant");
@@ -57,8 +56,7 @@ package body Body_Tests is
           (if V = "right_ascension" then G.Value.Right_Ascension
            else G.Value.Declination));
       function Out_Event (G : E.Rs.Events_Results.Result)
-         return Fixtures.Outcome
-      is
+         return Fixtures.Outcome is
          Slot : Sky.Optional_Time;
       begin
          if not G.Ok then return Fault (G.Fault); end if;
@@ -69,8 +67,7 @@ package body Body_Tests is
                  else ((Fixtures.Missing, 0.0), (Kind => Ricemath_Sky.Ok)));
       end Out_Event;
    begin
-      return
-        (if Fn = "sun_position" then Out_Sun (S.Sun_Position (A (1)))
+      return (if Fn = "sun_position" then Out_Sun (S.Sun_Position (A (1)))
          elsif Fn = "moon_position" then Out_Moon (M.Moon_Position (A (1)))
          elsif Fn = "equation_of_time" then
            Out_Real (S.Equation_Of_Time (A (1)))
@@ -90,8 +87,7 @@ package body Body_Tests is
    begin
       if Path = "../tests/data/moon_local.tsv" then
          for I in 1 .. 5 loop
-            Tab.Columns.Replace_Element
-              (I + 2, "a" & Character'Val (48 + I));
+            Tab.Columns.Replace_Element (I + 2, "a" & Character'Val (48 + I));
          end loop;
          for I in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
             declare
@@ -112,8 +108,7 @@ package body Body_Tests is
             if Fn = "sun_position" or Fn = "moon_position"
               or Fn = "moon_rise_set" or Fn = "equation_of_time"
               or Fn = "sun_hour_angle" or Fn = "sun_horizontal"
-              or Fn = "moon_topocentric" or Fn = "moon_horizontal"
-            then
+              or Fn = "moon_topocentric" or Fn = "moon_horizontal" then
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
             end if;
          end;
@@ -194,8 +189,7 @@ package body Body_Tests is
             Previous := V.Transit.Jd;
          end if;
          if V.Rise.Present and then V.Transit.Present
-           and then V.The_Set.Present and then V.Rise.Jd < V.The_Set.Jd
-         then
+           and then V.The_Set.Present and then V.Rise.Jd < V.The_Set.Jd then
             Passes := Passes + 1;
             Assert (V.Rise.Jd < V.Transit.Jd
                     and V.Transit.Jd < V.The_Set.Jd, "pass order");

@@ -31,7 +31,7 @@ RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_ATTRIBUTES
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U riseset_tests%b	riseset_tests.adb	6dd23c7e NE OO PK GE
+U riseset_tests%b	riseset_tests.adb	eaa3ad7a NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
 Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
@@ -103,7 +103,7 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
-D ricemath_sky-frames.ads  20261215052550 43096eb3 ricemath_sky.frames%s
+D ricemath_sky-frames.ads  20261215060047 c478ffb7 ricemath_sky.frames%s
 D ricemath_sky-frames.adb  20261215052550 783f551b ricemath_sky.frames%b
 D ricemath_sky-math.ads	20261215052550 1dd9afb0 ricemath_sky.math%s
 D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
@@ -213,10 +213,10 @@ X 46 ricemath_sky.ads
 43V13*No_Value_Error{26R9} 55|32s37
 50V13*Error_Text{string} 55|226s37 252s28
 X 47 ricemath_sky-frames.ads
-8k22*Frames 100e24 55|3w19 12r34
-16R12 Result
-19*16 Value{54|5F9} 55|158r57[47|27[55|12]]
-77V13 Greenwich_Apparent_Sidereal_Time{16R12[27[55|12]]} 55|158s9[12]
+8k22*Frames 104e24 55|3w19 12r34
+20R12 Result
+23*16 Value{54|5F9} 55|158r57[47|31[55|12]]
+81V13 Greenwich_Apparent_Sidereal_Time{20R12[31[55|12]]} 55|158s9[12]
 X 51 ricemath_sky-riseset.ads
 10k22*Riseset 51e25 55|4w19 11r35
 18R12 Result 55|22r62[51|29[55|11]] 28r64[51|29[55|11]] 80r41[51|30[55|11]]
