@@ -25,3 +25,4 @@ The final gate is still running; the Ada precision blocker and owner recommendat
 The gate is checking the remaining language ports. Ada build/tests and the owner precision question are complete.
 The gate is checking the remaining language ports. Ada build/tests and the owner precision question are complete.
 MATLAB replay passed 13090 rows with no differences; the gate is checking Excel. The Ada precision decision is still required.
+Final: tools/gate.sh failed as recorded in its last tool output. The fresh Ada build passed; AUnit passed 86/88 tests, with only Float event/season replays failing (316/200 rows). Work stops for the precision decision in NEEDS_OWNER.json; fixtures, APIs and the plan were preserved.
