@@ -29,3 +29,4 @@ The full standalone Go stage passed with the archive-file setup, including extra
 Python package and wheel checks passed. The gate is checking the pyo3 binding before Perl, MATLAB, Excel, and XLL; no new failure has appeared.
 Pyo3 checks and Perl tests passed. Standalone Perl packaging is running, followed by the restored MATLAB dispatch and the remaining Excel/XLL checks.
 Restored MATLAB lint exposed two existing test-format errors. Corrected only indentation and a long-line wrap in test_docs.m and test_shapes.m; running the remaining gate stages directly before the final full run.
+MATLAB style/lint/metrics, MEX compilation, and Octave tests passed; replay checked 13090 rows over 50 functions with zero differences. The focused remaining-stage run has reached Excel.
