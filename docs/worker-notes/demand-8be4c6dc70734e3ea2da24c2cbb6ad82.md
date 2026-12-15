@@ -6,3 +6,4 @@ Use Ada elementary functions and fixture tolerances, then run the gate.
 The new AUnit tests fail because reader and math units do not exist. The baseline also has a long constant line; the gate has no Ada step. Implementing TSV support and tolerance replay next.
 Added the generic Ada math wrappers and tagged fixture numbers. The reader preserves empty fields and line numbers; the replay checks oracle, route X, errors and absent events. Resolving strict compiler diagnostics next.
 The four new AUnit cases pass, including replay rejection over all 3484 rows. The existing version test requires the Ada working directory; adjusting the new fixture paths to match it. The full gate is running.
+All 12 Ada tests pass from ada/. Added native compiler FMA intrinsics for single rounding, plus both float widths and signed-zero cases. Adding a direct elementary-function replay against the shared Go illumination inputs and row tolerances.

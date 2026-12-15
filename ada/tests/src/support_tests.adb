@@ -109,6 +109,31 @@ package body Support_Tests is
               "Float wrap");
    end Float_Helpers;
 
+   --  Given Go illumination inputs, when cos is used, then row bounds hold.
+   procedure Fixture_Math (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Table : constant Fixtures.Table :=
+        Fixtures.Read ("../tests/fixtures/values.tsv");
+      Counts : Fixtures.Report;
+   begin
+      for R of Table.Rows loop
+         if Fixtures.Field (Table, R, "function") = "illuminated_fraction"
+           and then Fixtures.Field (Table, R, "error") = "-"
+         then
+            declare
+               A : constant Fixtures.Numbers := Fixtures.Args (Table, R);
+               C : constant Long_Float := M.Cos (A (1).Data / 2.0);
+               Got : constant Fixtures.Outcome :=
+                 ((Fixtures.Finite, C * C), (Kind => Ricemath_Sky.Ok));
+            begin
+               Fixtures.Check_Row (Table, R, Got, Counts);
+            end;
+         end if;
+      end loop;
+      Assert (Counts.Rows > 0 and Counts.Failed = 0,
+              "elementary function fixture tolerance");
+   end Fixture_Math;
+
    --  Given every fixture row, when replayed, then result rules are enforced.
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -183,6 +208,8 @@ package body Support_Tests is
         (T, Reader'Unrestricted_Access, "fixture shape");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Float_Helpers'Unrestricted_Access, "Float helpers");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Fixture_Math'Unrestricted_Access, "fixture math tolerance");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Bad_Rows'Unrestricted_Access, "bad rows and numbers");
       AUnit.Test_Cases.Registration.Register_Routine
