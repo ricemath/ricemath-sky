@@ -2,6 +2,8 @@
 //! equatorial and from equatorial to horizontal coordinates, the sidereal time, and the angle
 //! between two directions.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! All angles are in radians. A right ascension or an azimuth is given in `[0, 2 pi)`. The
 //! azimuth is measured from the north towards the east. Latitudes, declinations and altitudes
 //! are in `[-pi/2, pi/2]`. A latitude is the geodetic latitude, positive to the north; a
@@ -17,48 +19,78 @@ use crate::error::{Error, check_finite, check_jd, check_latitude};
 use crate::math::{deg_to_rad, wrap_tau};
 
 /// An equatorial direction: right ascension in `[0, 2 pi)` and declination, radians.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Equatorial {
     /// The right ascension, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub right_ascension: f64,
     /// The declination, radians in `[-pi/2, pi/2]`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: f64,
 }
 
 /// A horizontal direction: azimuth from the north towards the east in `[0, 2 pi)`, and the
 /// altitude above the horizon, radians.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Horizontal {
     /// The azimuth, radians in `[0, 2 pi)`, from the north towards the east.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub azimuth: f64,
     /// The altitude, radians in `[-pi/2, pi/2]`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub altitude: f64,
 }
 
 /// An ecliptic direction: longitude in [0, 2 pi) and latitude, radians.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Ecliptic {
     /// The ecliptic longitude, radians in [0, 2 pi).
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: f64,
     /// The ecliptic latitude, radians in [-pi/2, pi/2].
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub latitude: f64,
 }
 
 /// An equatorial direction in the local hour-angle frame, radians.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HourAngleDeclination {
     /// The local hour angle, positive westward, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub hour_angle: f64,
     /// The declination, radians in [-pi/2, pi/2].
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: f64,
 }
 
 /// The nutation in longitude and in obliquity, radians.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Nutation {
     /// The nutation in longitude (delta psi), radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: f64,
     /// The nutation in obliquity (delta epsilon), radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub obliquity: f64,
 }
 
@@ -73,6 +105,8 @@ fn centuries(jd: f64) -> f64 {
 /// The mean obliquity of the ecliptic at a TT Julian day, radians: the IAU 1980 polynomial
 /// `84381.448 - 46.8150 T - 0.00059 T^2 + 0.001813 T^3` arcseconds, `T` in Julian centuries of
 /// TT from J2000.0.
+///
+/// Citation: source: none read (see `spec/frames.yaml`); locator: missing; read: none.
 ///
 /// # Usage
 ///
@@ -107,6 +141,8 @@ pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
 
 /// The nutation at a TT Julian day, radians: the four-term series (accurate to about 0.5
 /// arcsecond in longitude and 0.1 arcsecond in obliquity)
+///
+/// Citation: source: none read (see `spec/frames.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// Omega = 125.04452 - 1934.136261 T + 0.0020708 T^2 + T^3 / 450000   (degrees)
@@ -158,6 +194,8 @@ pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
 
 /// The equatorial direction of an ecliptic direction (longitude, latitude) for an obliquity,
 /// radians:
+///
+/// Citation: source: none read (see `spec/frames.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// x = cos(b) cos(l),  y = cos(b) sin(l) cos(e) - sin(b) sin(e),  z = sin(b) cos(e) + cos(b) sin(e) sin(l)
@@ -213,6 +251,8 @@ pub fn ecliptic_to_equatorial(
 /// Convert right ascension and declination to ecliptic longitude and latitude by inverse
 /// rotation of the equatorial unit vector about the x axis by negative obliquity.
 ///
+/// Citation: source: none read (see `spec/frame_inverses.yaml`); locator: missing; read: none.
+///
 /// All angles are radians. Right ascension must be finite. Declination and obliquity must be
 /// finite and in [-pi/2, pi/2].
 ///
@@ -259,6 +299,8 @@ pub fn equatorial_to_ecliptic(
 
 /// The horizontal direction of an equatorial direction, from the local hour angle `H`
 /// (positive to the west), the declination `d` and the observer's latitude `p`, radians:
+///
+/// Citation: source: none read (see `spec/frames.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// x = sin(d) cos(p) - cos(d) sin(p) cos(H),  y = -cos(d) sin(H),  z = sin(p) sin(d) + cos(p) cos(d) cos(H)
@@ -317,6 +359,8 @@ pub fn equatorial_to_horizontal(
 /// Convert azimuth and altitude to local hour angle and declination by inverse rotation of the
 /// local unit vector. Azimuth is measured north through east; hour angle is positive westward.
 ///
+/// Citation: source: none read (see `spec/frame_inverses.yaml`); locator: missing; read: none.
+///
 /// All angles are radians. Azimuth must be finite. Altitude and latitude must be finite and in
 /// [-pi/2, pi/2].
 ///
@@ -365,6 +409,8 @@ pub fn horizontal_to_equatorial(
 
 /// The parallactic angle, radians, from hour angle, declination and geodetic latitude.
 ///
+/// Citation: source: none read (see `spec/frame_inverses.yaml`); locator: missing; read: none.
+///
 /// Uses atan2(sin H cos phi, sin phi cos delta - cos phi sin delta cos H), which remains defined
 /// at the pole without a tangent.
 ///
@@ -399,6 +445,8 @@ pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Re
 
 /// The Greenwich mean sidereal time at a UT1 Julian day, radians in `[0, 2 pi)`: the IAU
 /// 1982 rule
+///
+/// Citation: source: none read (see `spec/frames.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// theta = 280.46061837 + 360.98564736629 d + 0.000387933 T^2 - T^3 / 38710000   (degrees)
@@ -448,6 +496,8 @@ pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
 /// `jd_ut1` plus the equation of the equinoxes `dpsi cos(eps0 + deps)` of [`nutation`] and
 /// [`mean_obliquity`] at `jd_tt`.
 ///
+/// Citation: source: none read (see `spec/frames.yaml`); locator: missing; read: none.
+///
 /// # Usage
 ///
 /// Use this with apparent right ascensions; use
@@ -485,6 +535,8 @@ pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, 
 
 /// The angle between two directions given by their longitudes (right ascensions) and
 /// latitudes (declinations), radians in `[0, pi]`: the `atan2` form
+///
+/// Citation: source: none read (see `spec/frames.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// atan2(hypot(cos(d2) sin(a2 - a1), cos(d1) sin(d2) - sin(d1) cos(d2) cos(a2 - a1)),
@@ -533,11 +585,17 @@ pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f6
 }
 
 /// A galactic direction: longitude in `[0, 2 pi)` and latitude, radians (IAU 1958 system).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Galactic {
     /// The galactic longitude, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: f64,
     /// The galactic latitude, radians in `[-pi/2, pi/2]`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub latitude: f64,
 }
 
@@ -552,6 +610,8 @@ const GALACTIC_NCP_LONGITUDE_DEG: f64 = 122.931_92;
 /// declination)` at the epoch `jd_tt_from`, radians: the IAU 1976 precession. With `T` the
 /// Julian centuries of TT from J2000.0 to the start epoch and `t` the centuries from the start
 /// to the end epoch, the angles in arcseconds are
+///
+/// Citation: source: none read (see `spec/precession.yaml`); locator: missing; read: none.
 ///
 /// ```text
 /// zeta  = (2306.2181 + 1.39656 T - 0.000139 T^2) t + (0.30188 - 0.000344 T) t^2 + 0.017998 t^3
@@ -620,6 +680,8 @@ pub fn precess_equatorial(
 /// celestial pole is at galactic longitude 122.93192 degrees (IAU 1958 system). With `ap`, `dp`
 /// the pole and `d_a = a - ap`:
 ///
+/// Citation: source: none read (see `spec/precession.yaml`); locator: missing; read: none.
+///
 /// ```text
 /// sin(b) = sin(d) sin(dp) + cos(d) cos(dp) cos(d_a)
 /// l = 122.93192 deg - atan2(cos(d) sin(d_a), sin(d) cos(dp) - cos(d) sin(dp) cos(d_a))
@@ -667,6 +729,8 @@ pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<
 
 /// The J2000.0 equatorial direction of a galactic direction, radians: the inverse of
 /// [`equatorial_to_galactic`].
+///
+/// Citation: source: none read (see `spec/precession.yaml`); locator: missing; read: none.
 ///
 /// # Usage
 ///

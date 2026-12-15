@@ -1,6 +1,8 @@
 //! The position of the Moon: a truncated lunar series (60 terms in longitude and distance,
 //! 60 in latitude), about 10 arcseconds.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! The coefficient tables are the constants below.
 //!
 //! Angles are radians. A longitude or a right ascension is in `[0, 2 pi)`. The distance is
@@ -15,6 +17,8 @@ use crate::frames::{
 use crate::math::{deg_to_rad, wrap_tau};
 
 /// The geocentric position of the Moon at a TT Julian day (equinox of the date).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 ///
 /// Computed by [`moon_position`] from the truncated lunar series, with horizontal
 /// parallax `asin(6378.14 / distance)` and the nutation-corrected equatorial position.
@@ -34,23 +38,39 @@ use crate::math::{deg_to_rad, wrap_tau};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonPosition {
     /// The ecliptic longitude (mean equinox of the date, no nutation), radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: f64,
     /// The ecliptic latitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub latitude: f64,
     /// The distance between the centres of the Earth and the Moon, kilometres.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub distance: f64,
     /// The equatorial horizontal parallax, `asin(6378.14 / distance)`, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub parallax: f64,
     /// The apparent longitude: the longitude plus the nutation in longitude, radians in
     /// `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub apparent_longitude: f64,
     /// The apparent right ascension, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub right_ascension: f64,
     /// The apparent declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: f64,
 }
 
 /// The geocentric position of the Moon at a TT Julian day `jd_tt` (equinox of the date).
+///
+/// Citation: source: none read (see `spec/moon.yaml`); locator: missing; read: none.
 ///
 /// With `T = (jd_tt - 2451545) / 36525` and the arguments in degrees, each of `L'`, `D`,
 /// `M`, `M'`, `F`, `A1`, `A2` and `A3` is reduced with `fmod(x, 360)` before a term is
@@ -430,6 +450,8 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
 /// ```
 /// # See also
 /// [`moon_position`], [`moon_horizontal`].
+///
+/// Citation: source: none read (see `spec/moon_local.yaml`); locator: missing; read: none.
 pub fn moon_topocentric(
     jd_ut1: f64,
     delta_t: f64,
@@ -468,6 +490,8 @@ pub fn moon_topocentric(
 /// ```
 /// # See also
 /// [`moon_topocentric`] gives the parallax-corrected equatorial coordinates.
+///
+/// Citation: source: none read (see `spec/moon_local.yaml`); locator: missing; read: none.
 pub fn moon_horizontal(
     jd_ut1: f64,
     delta_t: f64,

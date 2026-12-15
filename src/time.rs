@@ -1,6 +1,8 @@
 //! Time: the Julian day of a calendar date and back, the difference `TT - UT1` (delta T) of
 //! the crate's rule, and the change between the time scales UT1 and TT.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! The calendar is the proleptic Gregorian calendar for every date (also before 1582 October
 //! 15) with astronomical year numbers (the year 0 is 1 BC, the year -1 is 2 BC). A Julian day
 //! counts days from -4713 November 24, 12 h (proleptic Gregorian). The time scale of a Julian
@@ -12,13 +14,21 @@ use crate::error::{Error, check_delta_t, check_finite, invalid};
 
 /// A date of the proleptic Gregorian calendar with the time of day as the fraction of the
 /// day.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CalendarDate {
     /// The astronomical year number (`-9999 ..= 9999`; 0 is 1 BC).
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub year: i32,
     /// The month, `1 ..= 12`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub month: u32,
     /// The day of the month with its fraction: `1.5` is the first day of the month at 12 h.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub day: f64,
 }
 
@@ -63,6 +73,8 @@ fn floor_to_i32(x: f64) -> i32 {
 
 /// The Julian day of a calendar date: `JD = JDN(year, month, floor(day)) - 1/2 + (day -
 /// floor(day))`, with the Julian day number `JDN` of the proleptic Gregorian calendar.
+///
+/// Citation: source: none read (see `spec/time.yaml`); locator: missing; read: none.
 ///
 /// # Usage
 ///
@@ -113,6 +125,8 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 
 /// The calendar date of a Julian day: `z = floor(jd + 1/2)`, the fraction `jd + 1/2 - z`, and
 /// the inverse of the Julian day number by integer arithmetic with floor division.
+///
+/// Citation: source: none read (see `spec/time.yaml`); locator: missing; read: none.
 ///
 /// # Usage
 ///
@@ -217,6 +231,8 @@ const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
 /// at each join except at 1900 (a step of 3.27 s). It is an estimate: give your own delta T
 /// where a measured value is known.
 ///
+/// Citation: source: none read (see `spec/time.yaml`); locator: missing; read: none.
+///
 /// # Usage
 ///
 /// Use for an estimated `TT - UT1` in seconds at a finite decimal `year` in
@@ -262,6 +278,8 @@ pub fn delta_t(year: f64) -> Result<f64, Error> {
 
 /// The TT Julian day of a UT1 Julian day: `jd_ut1 + delta_t / 86400`.
 ///
+/// Citation: source: none read (see `spec/time.yaml`); locator: missing; read: none.
+///
 /// # Usage
 ///
 /// Use to convert a UT1 Julian day to TT; [`ut1_from_tt`] reverses this operation.
@@ -298,6 +316,8 @@ pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
 }
 
 /// The UT1 Julian day of a TT Julian day: `jd_tt - delta_t / 86400`.
+///
+/// Citation: source: none read (see `spec/time.yaml`); locator: missing; read: none.
 ///
 /// # Usage
 ///
@@ -344,6 +364,8 @@ pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
 /// ```
 /// # See also
 /// [`julian_day`] supplies a Julian day; [`day_of_year`] gives the ordinal day.
+///
+/// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
 pub fn day_of_week(jd: f64) -> Result<u32, Error> {
     calendar_date(jd)?;
     Ok(floor_to_i32(jd + 1.5).rem_euclid(7).unsigned_abs())
@@ -361,6 +383,8 @@ pub fn day_of_week(jd: f64) -> Result<u32, Error> {
 /// ```
 /// # See also
 /// [`day_of_week`] gives the weekday; [`julian_day`] accepts fractional days.
+///
+/// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
 pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
     julian_day(year, month, f64::from(day))?;
     let mut total = day;
@@ -385,6 +409,8 @@ pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
 /// ```
 /// # See also
 /// [`julian_day`] and [`day_of_week`] convert and identify the resulting Sunday.
+///
+/// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
 pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error> {
     if !(1583..=9999).contains(&year) {
         return Err(invalid("year", "must be in 1583 ..= 9999"));
@@ -412,6 +438,8 @@ pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error> {
 /// ```
 /// # See also
 /// [`unix_from_jd`] is the inverse; [`calendar_date`] gives the calendar date.
+///
+/// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
 pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
     let start = (JD_CALENDAR_MIN - 2_440_587.5) * SECONDS_PER_DAY;
     let end = (JD_CALENDAR_END - 2_440_587.5) * SECONDS_PER_DAY;
@@ -436,6 +464,8 @@ pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
 /// ```
 /// # See also
 /// [`jd_from_unix`] is the inverse; [`tt_from_ut1`] changes a physical time scale.
+///
+/// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
 pub fn unix_from_jd(jd: f64) -> Result<f64, Error> {
     calendar_date(jd)?;
     Ok((jd - 2_440_587.5) * SECONDS_PER_DAY)

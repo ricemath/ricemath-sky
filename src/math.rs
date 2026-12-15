@@ -1,4 +1,6 @@
 //! Crate-internal angle helpers. All transcendental math of the crate goes through `libm`.
+//!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
 
 use core::f64::consts::{PI, TAU};
 
