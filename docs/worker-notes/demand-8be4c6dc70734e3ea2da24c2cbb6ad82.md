@@ -14,3 +14,4 @@ The first gate stopped at npm pack because the default npm cache is read-only. R
 The offline gate rerun is still active with a writable npm cache. The Ada implementation and its 15 passing tests are complete; no further code changes are planned.
 The offline gate rerun is still active with a writable npm cache. The Ada implementation and its 15 passing tests are complete; no further code changes are planned.
 The writable npm cache fixed the Node checks. Go staticcheck then hit its read-only default cache. Rerunning the full gate with XDG, staticcheck and golangci-lint caches also under target/.
+The full gate is active with writable offline caches. Ada code and tests remain complete; waiting for the gate result.
