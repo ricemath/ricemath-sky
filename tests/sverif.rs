@@ -564,6 +564,166 @@ fn complete_documentation_audit() {
     let bad: Vec<&String> = results.iter().filter(|r| !r.1).map(|r| &r.0).collect();
     assert!(bad.is_empty(), "unresolved items: {bad:?}");
     assert_ne!(spec_names().len(), 0);
+    binding_documentation_audit();
+}
+
+/// Files under `dir` (recursive) whose name ends in `suffix`, tests and build output left out.
+fn files_under(dir: &str, suffix: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().to_str().unwrap().to_string();
+        let path = format!("{dir}/{name}");
+        if entry.path().is_dir() {
+            if !["tests", "examples", "target", "node_modules", "build"].contains(&name.as_str()) {
+                found.extend(files_under(&path, suffix));
+            }
+        } else if name.ends_with(suffix) && !name.ends_with("_test.go") {
+            found.push(path);
+        }
+    }
+    found.sort();
+    found
+}
+
+fn identifier(text: &str) -> String {
+    text.chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect()
+}
+
+/// The public name that a line declares in the language of `binding`.
+fn declared_name(binding: &str, line: &str) -> Option<String> {
+    let name = match binding {
+        "capi" => {
+            let rest = line
+                .strip_prefix("int32_t ")
+                .or_else(|| line.strip_prefix("const char *"))?;
+            identifier(rest.strip_prefix("rm_sky_").map(|_| rest)?)
+        }
+        "wasm" | "excel" => identifier(line.strip_prefix("export function ")?),
+        "python" => identifier(line.strip_prefix("def ")?),
+        "go" => {
+            let rest = line.strip_prefix("func ")?;
+            identifier(rest).chars().next().filter(char::is_ascii_uppercase)?;
+            identifier(rest)
+        }
+        "perl" => identifier(line.strip_prefix("sub ")?),
+        "matlab" => {
+            let rest = line.strip_prefix("function ")?;
+            identifier(rest.rsplit('=').next()?.trim())
+        }
+        "excel-xll" => identifier(line.strip_prefix("X(")?),
+        _ => return None,
+    };
+    (!name.is_empty() && !name.starts_with('_')).then_some(name)
+}
+
+/// The text that documents the declaration at line `i`.
+fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String {
+    match binding {
+        "excel-xll" => lines[i].to_string(),
+        "perl" => lines
+            .iter()
+            .skip_while(|l| !(l.starts_with("=head") && l.contains(name)))
+            .skip(1)
+            .take_while(|l| !l.starts_with("=head") && !l.starts_with("=cut"))
+            .copied()
+            .collect::<Vec<_>>()
+            .join("\n"),
+        "matlab" => lines[i + 1..]
+            .iter()
+            .take_while(|l| l.trim_start().starts_with('%'))
+            .copied()
+            .collect::<Vec<_>>()
+            .join("\n"),
+        _ => {
+            let mut j = i;
+            while j > 0 && {
+                let l = lines[j - 1].trim();
+                l.starts_with("//") || l.starts_with("/*") || l.starts_with('*') || l.ends_with("*/")
+            } {
+                j -= 1;
+            }
+            lines[j..i].join("\n")
+        }
+    }
+}
+
+/// The aspects that `doc` does not show. A word match is evidence of presence only.
+fn missing_aspects(doc: &str) -> Vec<&'static str> {
+    let d = doc.to_lowercase();
+    let has = |words: &[&str]| words.iter().any(|w| d.contains(w));
+    [
+        (
+            "units",
+            has(&["radian", "julian", "jd", " day", "km", "kilomet", "hpa", "celsius", "degree", "metre", "meter", "second", "fraction", "year"]),
+        ),
+        (
+            "ranges",
+            has(&["range", "finite", "in [", "[0", "at most", "at least", "between", "within", "invalid", "error", "<="]),
+        ),
+        ("examples", has(&["example", "```", ">>>"])),
+    ]
+    .into_iter()
+    .filter(|(_, present)| !present)
+    .map(|(aspect, _)| aspect)
+    .collect()
+}
+
+/// Every public declaration of the crate and of each binding: units, ranges and examples are
+/// present, or the report lists the item as unresolved.
+fn binding_documentation_audit() {
+    let report = root_file("docs/sverif/report.md");
+    let sources: [(&str, Vec<String>); 9] = [
+        ("rust", src_files()),
+        ("capi", vec!["capi/include/ricemath_sky.h".into()]),
+        ("wasm", vec!["wasm/js/sky.d.ts".into()]),
+        ("python", files_under("python/pyrmathsky", ".pyi")),
+        ("go", files_under("go", ".go")),
+        ("perl", files_under("perl/lib", ".pm")),
+        ("matlab", files_under("matlab", ".m")),
+        ("excel", vec!["excel/src/functions.ts".into()]),
+        ("excel-xll", vec!["excel-xll/src/udf_list.h".into()]),
+    ];
+    let mut unlisted = Vec::new();
+    for (binding, files) in sources {
+        let mut unresolved: std::collections::BTreeMap<&str, std::collections::BTreeSet<String>> =
+            std::collections::BTreeMap::new();
+        let mut items = 0;
+        for file in files {
+            let text = root_file(&file);
+            let lines: Vec<&str> = text.lines().collect();
+            for (i, line) in lines.iter().enumerate() {
+                let name = if binding == "rust" {
+                    let t = line.trim_start();
+                    t.strip_prefix("pub const fn ")
+                        .or_else(|| t.strip_prefix("pub fn "))
+                        .map(identifier)
+                } else {
+                    declared_name(binding, line)
+                };
+                let Some(name) = name else { continue };
+                items += 1;
+                for aspect in missing_aspects(&documentation(binding, &lines, i, &name)) {
+                    unresolved.entry(aspect).or_default().insert(name.clone());
+                }
+            }
+        }
+        assert!(items >= 10, "{binding}: only {items} declarations found");
+        for (aspect, names) in unresolved {
+            let prefix = format!("- unresolved {binding} {aspect}: ");
+            let listed: Vec<&str> = report
+                .lines()
+                .find_map(|l| l.strip_prefix(&prefix))
+                .map_or_else(Vec::new, |l| l.split(", ").collect());
+            if names.iter().any(|n| !listed.contains(&n.as_str())) {
+                let all: Vec<_> = names.into_iter().collect();
+                unlisted.push(format!("{prefix}{}", all.join(", ")));
+            }
+        }
+    }
+    assert!(unlisted.is_empty(), "list these in the report:\n{}", unlisted.join("\n"));
 }
 
 /// Resolve a MANIFEST path: absolute as is, else under the crate root; a listed fixture that is
@@ -684,6 +844,73 @@ fn reference_provenance_inventory() {
     }
     let rep = root_file("docs/sverif/report.md");
     assert!(rep.contains("D1.27") && rep.contains("SKIPPED"));
+    generator_source_hashes(&rep, h[0], h[1]);
+    assertion_inventory(&rep);
+}
+
+/// The cells of the report table rows that start with `| <tag> |`.
+fn report_rows<'a>(report: &'a str, tag: &str) -> Vec<Vec<&'a str>> {
+    let prefix = format!("| {tag} |");
+    report
+        .lines()
+        .filter_map(|l| l.strip_prefix(&prefix))
+        .map(|l| l.trim_end_matches('|').split('|').map(str::trim).collect())
+        .collect()
+}
+
+/// Each fresh-reference generator has its source hash, version, date and precision recorded.
+fn generator_source_hashes(report: &str, first: &str, second: &str) {
+    let rows = report_rows(report, "generator");
+    let mut sources = files_under("tools/oracle", ".py");
+    sources.push("tools/sverif/fresh_points.py".into());
+    for source in &sources {
+        let row = rows
+            .iter()
+            .find(|r| r[0] == source)
+            .unwrap_or_else(|| panic!("no provenance row for {source}"));
+        assert_eq!(Some(row[1]), sha256_of(source).as_deref(), "{source}");
+        assert!(first.contains(row[2]) && row[2].starts_with("mpmath "), "{source}: version");
+        assert!(first.contains(row[3]) && row[3].len() == 10, "{source}: date");
+        assert!(second.contains(row[4]) && row[4] == "40 digits", "{source}: precision");
+    }
+    assert_eq!(rows.len(), sources.len());
+    assert!(root_file("tools/oracle/formulas.py").contains("mp.mp.dps = 40"));
+}
+
+/// The number of assertions and the loosest `1e-N` bound of a test file.
+fn assertions(path: &str) -> (usize, i32) {
+    let text = root_file(path);
+    let count = ["assert!(", "assert_eq!(", "assert_ne!("]
+        .iter()
+        .map(|m| text.matches(m).count())
+        .sum();
+    let loosest = text
+        .split("1e-")
+        .skip(1)
+        .filter_map(|s| identifier(s).parse::<i32>().ok())
+        .min()
+        .unwrap_or(0);
+    (count, loosest)
+}
+
+/// No assertion of the inventory is removed and no listed file gets a looser `1e-N` bound.
+fn assertion_inventory(report: &str) {
+    let rows = report_rows(report, "assertions");
+    let missing: Vec<String> = files_under("tests", ".rs")
+        .into_iter()
+        .filter(|f| f != "tests/sverif.rs" && !rows.iter().any(|r| r[0] == f))
+        .map(|f| {
+            let (n, loose) = assertions(&f);
+            format!("| assertions | {f} | {n} | {loose} |")
+        })
+        .collect();
+    // Rows added after the audit may add test files; the audited files must all stay.
+    assert!(rows.len() >= 40, "inventory incomplete:\n{}", missing.join("\n"));
+    for row in rows {
+        let (count, loosest) = assertions(row[0]);
+        assert!(count >= row[1].parse::<usize>().unwrap(), "{}: assertions removed", row[0]);
+        assert!(loosest >= row[2].parse::<i32>().unwrap(), "{}: looser bound", row[0]);
+    }
 }
 
 #[test]
