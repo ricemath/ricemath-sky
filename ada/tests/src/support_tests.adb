@@ -13,6 +13,7 @@ package body Support_Tests is
       package M is new Ricemath_Sky.Math (Real);
       Pi : constant Real := Real (3.141592653589793);
       Tol : constant Real := 8.0 * Real'Model_Epsilon;
+      Small : constant Real := 2.0**(-(Real'Machine_Mantissa + 1) / 2);
    begin
       Assert (abs (M.Deg_To_Rad (540.0) - Pi) <= Tol, "degrees");
       Assert (abs (M.Deg_To_Rad (-90.0) + Pi / 2.0) <= Tol,
@@ -24,12 +25,14 @@ package body Support_Tests is
       Assert (M.Hypot (3.0, 4.0) = 5.0, "hypot");
       Assert (M.Atan2 (-0.0, -0.0) = -Pi, "signed atan2");
       Assert (Real'Copy_Sign (1.0, M.Wrap_Tau (-0.0)) < 0.0, "signed wrap");
-      Assert (M.Fma (1.0 + 2.0**(-13), 1.0 - 2.0**(-13), -1.0)
-              = -2.0**(-26), "fused cancellation");
-      Assert (M.Floor (-1.25) = -2.0 and M.Sqrt (4.0) = 2.0, "floor, sqrt");
-      Assert (abs (M.Sin (Pi / 2.0) - 1.0) <= Tol, "sin");
-      Assert (abs M.Cos (Pi / 2.0) <= Tol and M.Tan (0.0) = 0.0, "cos, tan");
-      Assert (abs (M.Asin (1.0) - Pi / 2.0) <= Tol, "asin");
+      Assert (M.Fma (1.0 + Small, 1.0 - Small, -1.0)
+              = -Small * Small, "fused cancellation");
+      Assert (M.Floor (-1.25) = -2.0 and M.Elementary.Sqrt (4.0) = 2.0,
+              "floor, sqrt");
+      Assert (abs (M.Elementary.Sin (Pi / 2.0) - 1.0) <= Tol, "sin");
+      Assert (abs M.Elementary.Cos (Pi / 2.0) <= Tol
+              and M.Elementary.Tan (0.0) = 0.0, "cos, tan");
+      Assert (abs (M.Elementary.Arcsin (1.0) - Pi / 2.0) <= Tol, "asin");
       Assert (abs (M.Atan2 (1.0, -1.0) - 0.75 * Pi) <= Tol, "quadrant");
    end Math_Checks;
    --  Given every row, when checked, then bounds, errors and absence apply.
@@ -47,7 +50,7 @@ package body Support_Tests is
          elsif Want = "-" then
             Got.Value := Parse (Field (Tab, R, "o"));
             if Field (Tab, R, "function") = "illuminated_fraction" then
-               Got.Value.Data := M.Cos
+               Got.Value.Data := M.Elementary.Cos
                  (Parse (Field (Tab, R, "a1")).Data / 2.0)**2;
             end if;
          end if;

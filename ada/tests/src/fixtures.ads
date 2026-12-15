@@ -1,9 +1,7 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ricemath_Sky;
---  TSV test support. Special numbers stay tagged for validity checks.
---  replay compares float values.
-package Fixtures with SPARK_Mode => Off is
+package Fixtures with SPARK_Mode => Off is  --  float comparisons
    Fixture_Error : exception;
    package Strings is new Ada.Containers.Indefinite_Vectors (Positive, String);
    type Row is record
@@ -33,10 +31,8 @@ package Fixtures with SPARK_Mode => Off is
       Rows, Failed : Natural := 0;
    end record;
    function Difference (Y, O : Long_Float; Period : String) return Long_Float;
-   --  Check one result, including error kind, field name and event absence.
    procedure Check_Row
      (T : Table; R : Row; Got : Outcome; Counts : in out Report);
-   --  Run every row of a function. A mismatch raises an error with its line.
    function Replay
      (T : Table; Func : String;
       Call : not null access function (T : Table; R : Row) return Outcome)

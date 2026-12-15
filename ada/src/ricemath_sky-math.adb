@@ -1,6 +1,5 @@
-package body Ricemath_Sky.Math
-  with SPARK_Mode => Off  --  preserve the order of float operations
-is
+--  Preserve the order of float operations.
+package body Ricemath_Sky.Math with SPARK_Mode => Off is
    Pi_64 : constant Long_Float := 3.141592653589793;
    Tau_64 : constant Long_Float := 2.0 * Pi_64;
    Radians_64 : constant Long_Float := Pi_64 / 180.0;
@@ -33,7 +32,7 @@ is
       A : constant Real := Real'Max (abs X, abs Y);
       B : constant Real := Real'Min (abs X, abs Y);
    begin
-      return (if A = 0.0 then 0.0 else A * Sqrt (1.0 + (B / A) * (B / A)));
+      return (if A = 0.0 then 0.0 else A * Elementary.Sqrt (1.0 + (B / A) * (B / A)));
    end Hypot;
    function Deg_To_Rad (X : Real) return Real is
      (Modulo (X, Real (360.0)) * Real (Radians_64));
