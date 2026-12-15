@@ -209,10 +209,12 @@ package body Body_Tests is
    end Replay_File;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Failed : Natural := Replay_File ("../tests/fixtures/values.tsv", 672, 144);
+      Failed : Natural :=
+        Replay_File ("../tests/fixtures/values.tsv", 672, 144);
    begin
       Failed := Failed + Replay_File ("../tests/data/sun_local.tsv", 212, 100);
-      Failed := Failed + Replay_File ("../tests/data/moon_local.tsv", 4344, 36);
+      Failed := Failed
+        + Replay_File ("../tests/data/moon_local.tsv", 4344, 38);
       Assert (Failed = 0, "fixture failures:" & Failed'Image);
    end Replay;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -289,6 +291,34 @@ package body Body_Tests is
       end loop;
       Assert (Missing and Passes > 0, "missing rise and complete passes");
    end Events;
+   --  Rust's meridian test includes the poles and both model endpoints.
+   procedure Meridian (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      type Samples is array (Positive range <>) of Real;
+      Tol : constant Real := (if Wide then 1.0E-12 else 1.0E-5);
+      Hour : Real;
+      Q, R : S.F.Horizontal_Results.Result;
+   begin
+      for Jd of Samples'[Sky.J2000, 2_461_041.5,
+                         Sky.J2000 - Sky.Jd_Span,
+                         Sky.J2000 + Sky.Jd_Span]
+      loop
+         Hour := S.Sun_Hour_Angle (Jd, 0.0, 0.0).Value;
+         for Lat of Samples'[-Pi / 2.0, -0.7, 0.0, 0.7, Pi / 2.0] loop
+            Q := S.Sun_Horizontal (Jd, 0.0, Lat, -Hour);
+            R := S.Sun_Horizontal (Jd, 0.0, Lat, 2.0 * Pi - Hour);
+            Assert (Q.Ok and then R.Ok, "meridian positions exist");
+            Assert (abs Math.Elementary.Sin (Q.Value.Azimuth) < Tol,
+                    "meridian azimuth");
+            Assert (abs (Math.Wrap_Tau
+              (Q.Value.Azimuth - R.Value.Azimuth + Pi) - Pi) < Tol
+              and then abs (Q.Value.Altitude - R.Value.Altitude) < Tol,
+              "longitude periodicity");
+         end loop;
+         Assert (S.Sun_Hour_Angle (Jd, 0.0, Real'Last / 2.0).Ok,
+                 "large finite longitude");
+      end loop;
+   end Meridian;
    procedure Local_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Jd, Eq_Time, Total, Hour : Real := 0.0;
@@ -337,6 +367,8 @@ package body Body_Tests is
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Meridian'Unrestricted_Access,
+                        "meridian, poles and model endpoints");
       Register_Routine (T, Boundary_Errors'Unrestricted_Access,
                         "converted TT errors");
       Register_Routine (T, Local_Properties'Unrestricted_Access,
