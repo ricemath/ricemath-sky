@@ -15,3 +15,5 @@ The fresh Ada build passed with warnings as errors. The updated AUnit suite ran 
 The second gate run continues through its unchanged checks. All Ada source and fixture files remain unchanged; the precision question and coverage-count test changes are saved by the launcher.
 The second gate passed npm and stopped on staticcheck's read-only cache. The final rerun redirects XDG and golangci caches to /tmp as well; no repository configuration was changed.
 The final gate is running with writable caches. The completed Ada validation remains 86/88, with both failures caused by the unchanged Float Julian-day requirement.
+The final gate continues without a code failure so far. The recorded owner question recommends option 3, Long_Float-only event searches; no task-plan change has been made.
+The final gate reached Go lint with writable caches. Ada validation and the owner question are complete; I am waiting only to record the final gate result before stopping.
