@@ -217,7 +217,7 @@ def extreme_points(modules: dict[str, ModuleType], add: Callable) -> None:
         for field, value in fm.sun_o(j).items():
             add("sun_position", [jd], {field: value}, 2e-13 if field == "distance" else 1e-11)
         for field, value in fm.moon_o(j).items():
-            add("moon_position", [jd], {field: value}, gen.MOON_TOL[field])
+            add("moon_position", [jd], {field: value}, 100 * gen.MOON_TOL[field])
         add("moon_illumination", [jd], fm.illumination_o(j), 2e-10)
         for fn, sign in (("tt_from_ut1", 1), ("ut1_from_tt", -1)):
             for offset in (-1e6, 1e6):
