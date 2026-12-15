@@ -35,6 +35,8 @@ for (const [name, { params }] of rust) {
   assert.deepEqual(inputs.map(p => fold(p.split(' ').at(-1))), wanted, `rm_sky_${name} arguments`);
 }
 
+assert.equal([...header.matchAll(/^(?:int32_t |const char \*)rm_sky_\w+\(.*\);$/gm)].length, 53);
+
 const dts = read('wasm/js/sky.d.ts');
 const f64 = dts.split('export interface F64 {')[1].split('\n}')[0];
 const object = dts.split('export interface Sky {')[1].split('\n}')[0];
