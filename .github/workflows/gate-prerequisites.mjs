@@ -328,7 +328,7 @@ function checkReleaseWorkflow(workflow) {
   const check = workflow.indexOf('\n  check:\n');
   assert.ok(check > 0 && publish > check, 'jobs check and publish-crate');
   const checkJob = workflow.slice(check, publish);
-  const publishJob = workflow.slice(publish).split(/\n  (?=\S)/)[0];
+  const publishJob = workflow.slice(publish + 1).split(/\n  (?=\S)/)[0];
   assert.match(publishJob, /^    needs: check$/m);
   assert.match(publishJob, /^    environment: crates-io$/m);
   const steps = publishJob.split(/^    steps:\n/m);
