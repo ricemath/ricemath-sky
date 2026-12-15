@@ -32,3 +32,4 @@ Restored MATLAB lint exposed two existing test-format errors. Corrected only ind
 MATLAB style/lint/metrics, MEX compilation, and Octave tests passed; replay checked 13090 rows over 50 functions with zero differences. The focused remaining-stage run has reached Excel.
 Excel checks passed, including 20 Node tests. The focused run is now in XLL lint, the stage near the earlier timeout; no lint requirements or timeouts have been relaxed.
 XLL cross compilation and lint passed. Wine failed because /run/user/1000 is read-only; I will supply a writable XDG_RUNTIME_DIR under target and verify the harness before the final complete gate.
+All remaining stages through XLL compilation/lint passed in the focused run. Wine alone is blocked by the sandbox: its server directory remains under read-only /run/user/1000 despite runtime-directory overrides. I will not skip or weaken that test; final verification will name this environment limitation.
