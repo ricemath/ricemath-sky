@@ -13,7 +13,7 @@ package body Support_Tests is
    procedure Reader (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Table : constant Fixtures.Table :=
-        Fixtures.Read ("tests/fixtures/values.tsv");
+        Fixtures.Read ("../tests/fixtures/values.tsv");
    begin
       Assert (Natural (Table.Rows.Length) = 3484, "Go row count");
       Assert (Natural (Table.Columns.Length) = 15, "Go column count");
@@ -85,7 +85,7 @@ package body Support_Tests is
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Table : constant Fixtures.Table :=
-        Fixtures.Read ("tests/fixtures/values.tsv");
+        Fixtures.Read ("../tests/fixtures/values.tsv");
       Counts, Bad : Fixtures.Report;
       Seen_Error, Seen_Absent, Seen_X, Seen_Exact : Boolean := False;
       Seen_Angle : Boolean := False;
