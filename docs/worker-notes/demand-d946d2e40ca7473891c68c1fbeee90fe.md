@@ -3,3 +3,5 @@ I will write fixture replay and behavioral tests before the implementation.
 I will keep changes in ada/ plus this required work record, and preserve the existing plan.
 I will run focused Ada checks and the declared project gate to validate the result.
 Focused AUnit build and the project gate are running. One independent read command hit a transient sandbox mount error; I will retry it.
+Added separate sunrise/twilight row, error and absent-event coverage assertions to match Rust. Independent float32 rounding shows all 316 finite event rows and 200 season rows cannot meet their unchanged bounds; worst minimum error is about 12.47 million tolerances. An owner precision decision is required.
+The existing AUnit executable confirms f64 passes and Float replay fails exactly 316 event rows and 200 season rows. The initial bind detected my test edit during compilation; I am rebuilding sequentially before relying on the updated suite. NEEDS_OWNER.json records three precision options, recommending Long_Float-only events.
