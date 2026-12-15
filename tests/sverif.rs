@@ -403,7 +403,20 @@ fn finite_boundary_matrix() {
     assert_eq!(time::jd_from_unix(0.0).unwrap(), 2_440_587.5);
     assert_eq!(time::unix_from_jd(2_440_587.5).unwrap(), 0.0);
     assert!(time::jd_from_unix(f64::MAX).is_err() && time::jd_from_unix(f64::MIN).is_err());
+    span_edge_rows();
     boundary_scales_and_frames();
+}
+fn span_edge_rows() {
+    // Generated signed-extreme rows (span edges and adjacent endpoints) are evaluated by fresh_oracle_points.
+    let edge = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|l| l.starts_with("sun_position\t") && l.contains("\t2086295.0000000002\t"))
+        .count();
+    assert!(edge > 0, "signed span-edge oracle rows are missing");
+    // Beyond the span edge the exact named error is given.
+    for x in [(J2000 - JD_SPAN).next_down(), (J2000 + JD_SPAN).next_up()] {
+        assert!(sun_position(x).is_err() && nutation(x).is_err() && mean_obliquity(x).is_err());
+    }
 }
 fn boundary_scales_and_frames() {
     use core::f64::consts::FRAC_PI_2;
@@ -667,7 +680,7 @@ fn reference_provenance_inventory() {
     let h: Vec<&str> = fresh.lines().take(2).collect();
     assert!(
         h[0].contains("mpmath 1.3.0")
-            && h[0].contains("2026-12-07")
+            && h[0].contains("2026-12-15")
             && h[0].contains("upstream none")
     );
     assert!(

@@ -85,3 +85,5 @@ Recheck 2 (2026-12-07, base efe41ec0235983743ccc0cd4534c7050c7941111, after SKY-
 - Follow-ups: docs/sverif/followups.md lists four R3 rows (documentation, boundaries, bindings, audit).
 
 SVERIF: B 2026-12-07 efe41ec0235983743ccc0cd4534c7050c7941111
+
+F2 extremes row: `tools/sverif/fresh_points.py` now writes 40-digit oracle rows (`extreme_points`) at the signed span edges J2000 ± 365250 days and their adjacent representable neighbors for mean_obliquity, nutation, both sidereal times, sun_position, moon_position, moon_illumination, tt_from_ut1, ut1_from_tt, and at latitude ±pi/2 and neighbors for geocentric_observer, the galactic conversions and angular_separation. `fresh_oracle_points` checks them (moon fields at 100 times the base bound: the parallax differs about 1e-14 at the span edge). `fresh_inputs_are_disjoint` still passes. D3 and D4 rows stay SKIPPED: the open D4.5-D4.9, D4.11 and D4.13-D4.17 clauses have no independent generator yet and are unresolved. NoConvergence from natural searches stays unreachable from public inputs; no witness was found and core code is not changed.
