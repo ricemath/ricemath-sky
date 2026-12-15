@@ -14,7 +14,8 @@ package body Support_Tests is
       Tol : constant Real := 8.0 * Real'Model_Epsilon;
    begin
       Assert (abs (M.Deg_To_Rad (540.0) - Pi) <= Tol, "degrees");
-      Assert (abs (M.Deg_To_Rad (-90.0) + Pi / 2.0) <= Tol, "negative degrees");
+      Assert (abs (M.Deg_To_Rad (-90.0) + Pi / 2.0) <= Tol,
+              "negative degrees");
       Assert (abs (M.Wrap_Tau (-Pi / 2.0) - 1.5 * Pi) <= Tol, "wrap");
       Assert (M.Modulo (-5.0, 3.0) = -2.0, "remainder");
       Assert (M.Modulo (5.0, -3.0) = 2.0, "negative divisor");

@@ -1,5 +1,4 @@
 with Ada.Characters.Handling;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ricemath_Sky.Math;
 package body Fixtures is
@@ -115,19 +114,12 @@ package body Fixtures is
       return D;
    end Difference;
    function Error_Matches (Got : Ricemath_Sky.Error; Want : String)
-      return Boolean
-   is
-      Prefix : constant String := "InvalidInput:";
-   begin
-      if Want'Length > Prefix'Length
-        and then Want (Want'First .. Want'First + Prefix'Length - 1) = Prefix
-      then
-         return Got.Kind = Ricemath_Sky.Invalid_Input
-           and then Ricemath_Sky.Image (Got.Name) =
-             Want (Want'First + Prefix'Length .. Want'Last);
-      end if;
-      return Want = "NoValue" and then Got.Kind = Ricemath_Sky.No_Value;
-   end Error_Matches;
+      return Boolean is
+     ((Want = "NoValue" and then Got.Kind = Ricemath_Sky.No_Value)
+      or else (Want'Length > 13
+        and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
+        and then Got.Kind = Ricemath_Sky.Invalid_Input
+        and then Ricemath_Sky.Image (Got.Name) = Want (Want'First + 13 .. Want'Last)));
    procedure Check_Row
      (T : Table; R : Row; Got : Outcome; Counts : in out Report)
    is
@@ -178,22 +170,17 @@ package body Fixtures is
       return Report
    is
       Counts : Report;
-      Failures : Unbounded_String;
-      Before : Natural;
    begin
       for R of T.Rows loop
          if Field (T, R, "function") = Func then
-            Before := Counts.Failed;
             Check_Row (T, R, Call (T, R), Counts);
-            if Counts.Failed > Before then
-               Append (Failures, " line" & R.Line'Image);
+            if Counts.Failed > 0 then
+               Bad (R.Line, "result mismatch");
             end if;
          end if;
       end loop;
       if Counts.Rows = 0 then
          raise Fixture_Error with "no rows of " & Func;
-      elsif Counts.Failed > 0 then
-         raise Fixture_Error with "failed rows:" & To_String (Failures);
       end if;
       return Counts;
    end Replay;

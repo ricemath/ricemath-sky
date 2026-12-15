@@ -12,26 +12,17 @@ is
    function Fma_Extended (X, Y, Z : Long_Long_Float) return Long_Long_Float
      with Import, Convention => Intrinsic, External_Name => "__builtin_fmal";
    function Fma (X, Y, Z : Real) return Real is
-   begin
-      if Real'Digits <= Float'Digits then
-         return Real (Fma_32 (Float (X), Float (Y), Float (Z)));
+     (if Real'Digits <= Float'Digits then
+        Real (Fma_32 (Float (X), Float (Y), Float (Z)))
       elsif Real'Digits <= Long_Float'Digits then
-         return Real (Fma_64 (Long_Float (X), Long_Float (Y), Long_Float (Z)));
-      else
-         return Real (Fma_Extended
-           (Long_Long_Float (X), Long_Long_Float (Y), Long_Long_Float (Z)));
-      end if;
-   end Fma;
+        Real (Fma_64 (Long_Float (X), Long_Float (Y), Long_Float (Z)))
+      else Real (Fma_Extended
+        (Long_Long_Float (X), Long_Long_Float (Y), Long_Long_Float (Z))));
    function Atan2 (Y, X : Real) return Real is
-   begin
-      if X = 0.0 and then Y = 0.0 then
-         if Real'Copy_Sign (1.0, X) < 0.0 then
-            return Real'Copy_Sign (Real (Pi_64), Y);
-         end if;
-         return Y;
-      end if;
-      return Elementary.Arctan (Y, X);
-   end Atan2;
+     (if X /= 0.0 or Y /= 0.0 then Elementary.Arctan (Y, X)
+      elsif Real'Copy_Sign (1.0, X) < 0.0 then
+        Real'Copy_Sign (Real (Pi_64), Y)
+      else Y);
    function Modulo (X, Y : Real) return Real is
       R : Real := Real'Remainder (X, Y);
    begin
@@ -52,14 +43,9 @@ is
    function Deg_To_Rad (X : Real) return Real is
      (Modulo (X, Real (360.0)) * Real (Radians_64));
    function Wrap_Tau (X : Real) return Real is
-      R : Real := Modulo (X, Tau);
+      R : constant Real := Modulo (X, Tau);
+      Positive_R : constant Real := (if R < 0.0 then R + Tau else R);
    begin
-      if R < 0.0 then
-         R := R + Tau;
-      end if;
-      if R >= Tau then
-         return R - Tau;
-      end if;
-      return R;
+      return (if Positive_R >= Tau then Positive_R - Tau else Positive_R);
    end Wrap_Tau;
 end Ricemath_Sky.Math;
