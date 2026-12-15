@@ -11,6 +11,69 @@ package body Body_Tests is
    package M is new Ricemath_Sky.Moon (Real, Sky);
    package E is new Ricemath_Sky.Moon_Events (Real, Sky);
 
+   function Local_Call (T : Fixtures.Table; R : Fixtures.Row)
+      return Fixtures.Outcome
+   is
+      Fn : constant String := Fixtures.Field (T, R, "function");
+      V : constant String := Fixtures.Field (T, R, "variant");
+      function A (I : Positive) return Real is
+         N : constant Fixtures.Number := Fixtures.Parse
+           (Fixtures.Field (T, R, "a" & Character'Val (48 + I)), R.Line);
+         Big : Real := Real'Last;
+      begin
+         Big := Big * Real'Max (2.0, Big / Big);
+         case N.Kind is
+            when Fixtures.Finite => return Real (N.Data);
+            when Fixtures.Positive_Infinity => return Big;
+            when Fixtures.Negative_Infinity => return -Big;
+            when others => return Big - Big;
+         end case;
+      end A;
+      function Value (X : Real) return Fixtures.Outcome is
+        (((Fixtures.Finite, Long_Float (X)), (Kind => Ricemath_Sky.Ok)));
+      function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome is
+        (((Fixtures.Missing, 0.0), X));
+   begin
+      if Fn = "equation_of_time" or Fn = "sun_hour_angle" then
+         declare
+            G : constant S.F.Real_Results.Result :=
+              (if Fn = "equation_of_time" then S.Equation_Of_Time (A (1))
+               else S.Sun_Hour_Angle (A (1), A (2), A (3)));
+         begin
+            return (if G.Ok then Value (G.Value) else Fault (G.Fault));
+         end;
+      elsif Fn = "sun_horizontal" then
+         declare
+            G : constant S.F.Horizontal_Results.Result :=
+              S.Sun_Horizontal (A (1), A (2), A (3), A (4));
+         begin
+            return (if G.Ok then Value
+              (if V = "azimuth" then G.Value.Azimuth else G.Value.Altitude)
+              else Fault (G.Fault));
+         end;
+      elsif Fn = "moon_topocentric" then
+         declare
+            G : constant M.F.Equatorial_Results.Result :=
+              M.Moon_Topocentric (A (1), A (2), A (3), A (4), A (5));
+         begin
+            return (if G.Ok then Value
+              (if V = "right_ascension" then G.Value.Right_Ascension
+               else G.Value.Declination) else Fault (G.Fault));
+         end;
+      elsif Fn = "moon_horizontal" then
+         declare
+            G : constant M.F.Horizontal_Results.Result :=
+              M.Moon_Horizontal (A (1), A (2), A (3), A (4), A (5));
+         begin
+            return (if G.Ok then Value
+              (if V = "azimuth" then G.Value.Azimuth else G.Value.Altitude)
+              else Fault (G.Fault));
+         end;
+      else
+         raise Program_Error with "unknown local function " & Fn;
+      end if;
+   end Local_Call;
+
    function Call (T : Fixtures.Table; R : Fixtures.Row)
       return Fixtures.Outcome
    is
@@ -64,6 +127,8 @@ package body Body_Tests is
                elsif V = "right_ascension" then G.Value.Right_Ascension
                else G.Value.Declination);
          end;
+      elsif Fn /= "moon_rise_set" then
+         return Local_Call (T, R);
       else
          declare
             G : constant E.Rs.Events_Results.Result :=
@@ -83,26 +148,42 @@ package body Body_Tests is
       end if;
    end Call;
 
-   procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
+   procedure Replay_File (Path : String; Expected : Natural) is
       Tab : constant Fixtures.Table :=
-        Fixtures.Read ("../tests/fixtures/values.tsv");
+        Fixtures.Read (Path);
       Counts : Fixtures.Report;
+      First_Failure : Natural := 0;
    begin
       for R of Tab.Rows loop
          declare
             Fn : constant String := Fixtures.Field (Tab, R, "function");
          begin
             if Fn = "sun_position" or Fn = "moon_position"
-              or Fn = "moon_rise_set"
+              or Fn = "moon_rise_set" or Fn = "equation_of_time"
+              or Fn = "sun_hour_angle" or Fn = "sun_horizontal"
+              or Fn = "moon_topocentric" or Fn = "moon_horizontal"
             then
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
-               Assert (Counts.Failed = 0, Fn & " line" & R.Line'Image);
+               if Counts.Failed > 0 and First_Failure = 0 then
+                  First_Failure := R.Line;
+               end if;
             end if;
          end;
       end loop;
-      Assert (Counts.Rows = 672, "all position and event rows");
+      Assert (Counts.Rows = Expected, "all fixture rows");
+      Assert (Counts.Failed = 0, Path & " failed" & Counts.Failed'Image
+              & " first line" & First_Failure'Image);
+   end Replay_File;
+   procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Replay_File ("../tests/fixtures/values.tsv", 672);
    end Replay;
+   procedure Local_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Replay_File ("../tests/data/sun_local.tsv", 212);
+   end Local_Replay;
 
    --  Route P ports: distance, daily motion, latitude, obliquity and parallax.
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -184,6 +265,7 @@ package body Body_Tests is
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Local_Replay'Unrestricted_Access, "local replay");
       Register_Routine (T, Properties'Unrestricted_Access, "body properties");
       Register_Routine (T, Events'Unrestricted_Access, "lunar event properties");
       Register_Routine (T, Replay'Unrestricted_Access, "body fixture replay");

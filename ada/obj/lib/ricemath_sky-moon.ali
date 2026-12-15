@@ -1,0 +1,278 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty
+A -gnaty-
+A -gnatys
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_sky.moon%b	ricemath_sky-moon.adb	f73b6c63 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+W ricemath_sky.math%s	ricemath_sky-math.adb	ricemath_sky-math.ali
+W ricemath_sky.parallax%s  ricemath_sky-parallax.adb  ricemath_sky-parallax.ali
+W ricemath_sky.time%s	ricemath_sky-time.adb	ricemath_sky-time.ali
+Z ricemath_sky.types%s	ricemath_sky-types.ads	ricemath_sky-types.ali
+
+U ricemath_sky.moon%s	ricemath_sky-moon.ads	6e6a4cf4 BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+W ricemath_sky.frames%s	ricemath_sky-frames.adb	ricemath_sky-frames.ali
+Z ricemath_sky.math%s	ricemath_sky-math.adb	ricemath_sky-math.ali
+W ricemath_sky.types%s	ricemath_sky-types.ads	ricemath_sky-types.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
+D ricemath_sky-frames.ads  20261215052550 43096eb3 ricemath_sky.frames%s
+D ricemath_sky-frames.adb  20261215052550 783f551b ricemath_sky.frames%b
+D ricemath_sky-math.ads	20261215052550 1dd9afb0 ricemath_sky.math%s
+D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
+D ricemath_sky-moon.ads	20261215052817 4d997d5d ricemath_sky.moon%s
+D ricemath_sky-moon.adb	20261215053107 2b396eee ricemath_sky.moon%b
+D ricemath_sky-parallax.ads  20261215052550 2ae3019f ricemath_sky.parallax%s
+D ricemath_sky-parallax.adb  20261215052550 b700fed0 ricemath_sky.parallax%b
+D ricemath_sky-time.ads	20261215052550 a6a1d1ff ricemath_sky.time%s
+D ricemath_sky-time.adb	20261215052550 89a0f231 ricemath_sky.time%b
+D ricemath_sky-types.ads  20261215052550 7b0fd936 ricemath_sky.types%s
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [moon ricemath_sky 6 22 none]
+X 9 a-ngelfu.ads
+95V13 Sin 18|16r61[15|5[18|7]]
+105V13 Cos 18|17r61[15|5[18|7]]
+132V13 Arcsin 18|219s37[15|5[18|7]]
+X 12 ricemath_sky.ads
+3K9*Ricemath_Sky 55e17 17|1r6 2r6 5r28 6r9 9r21 27r5 18|1r6 2r6 3r6 4r14
+. 7r21 8r22 9r21 293r5
+20V13*Image{string} 18|246s18
+24n24*Ok{24E9} 18|14r21 241r27
+26R9*Error 38e14 18|11r42 236r27
+26e16*Kind{24E9} 18|14m13 241r19
+32r13*Name{12R9} 18|246r40
+40V13*Invalid{26R9} 18|14s30 251s12
+X 13 ricemath_sky-frames.ads
+8k22*Frames 100e24 17|2w19 9r34
+15k12 Results 17|10r38[9]
+16R12 Result 17|14r66[10] 21r35[13|28[17|9]] 26r35[13|30[17|9]] 18|201r66[17|10]
+. 202r39[13|27[17|9]] 213r36[13|28[17|9]] 234r35[13|28[17|9]] 256r40[17|10]
+. 275r35[13|30[17|9]] 277r41[13|28[17|9]]
+16b20 Ok{boolean} 18|205r20[13|27[17|9]] 206m18[17|10] 224r20[13|28[17|9]]
+. 225m21[17|10] 229m18[17|10] 242m18[13|28[17|9]] 244m18[13|28[17|9]] 248m18[13|28[17|9]]
+. 250m18[13|28[17|9]] 253m18[13|28[17|9]] 260r19[17|10] 261m21[13|28[17|9]]
+. 269m33[13|28[17|9]] 270m24[13|28[17|9]] 280r16[13|28[17|9]] 281m18[13|30[17|9]]
+19r16 Value{23|58R9[17|5]} 18|211r58[13|32[17|9]] 223r53[13|27[17|9]] 227r34[13|28[17|9]]
+. 228r30[13|28[17|9]] 229m30[17|10] 264r67[13|27[17|9]] 267r15[17|10] 267r40[17|10]
+. 267r61[17|10] 269m45[13|28[17|9]] 286r61[13|27[17|9]] 290r21[13|28[17|9]]
+. 290r46[13|28[17|9]]
+22r16 Fault{12|26R9} 18|206m31[17|10] 206r46[13|27[17|9]] 225m34[17|10] 225r46[13|28[17|9]]
+. 242m31[13|28[17|9]] 244m31[13|28[17|9]] 248m31[13|28[17|9]] 250m31[13|28[17|9]]
+. 253m31[13|28[17|9]] 261m34[13|28[17|9]] 261r45[17|10] 270m37[13|28[17|9]]
+. 281m31[13|30[17|9]] 281r42[13|28[17|9]]
+27K12 Real_Results[15] 18|202r26[17|9]
+28K12 Equatorial_Results[15] 17|21r16[9] 18|213r17[17|9] 234r16[17|9] 277r22[17|9]
+30K12 Horizontal_Results[15] 17|26r16[9] 18|275r16[17|9]
+37V13 Mean_Obliquity{16R12[27[17|9]]} 18|202s51[17|9]
+41V13 Nutation{16R12[32[17|9]]} 18|211s41[17|9]
+45V13 Ecliptic_To_Equatorial{16R12[28[17|9]]} 18|222s18[17|9]
+56V13 Equatorial_To_Horizontal{16R12[30[17|9]]} 18|289s19[17|9]
+77V13 Greenwich_Apparent_Sidereal_Time{16R12[27[17|9]]} 18|264s15[17|9] 286s15[17|9]
+X 15 ricemath_sky-math.ads
+4k22*Math 14e22 18|1w19 7r34
+5K12 Elementary[9|39] 18|16r50[7] 17r50[7] 219r26[7]
+9V13 Modulo{17|4F9} 18|154s16[7] 167s9[7] 168s9[7] 169s9[7]
+10V13 Fma{17|4F9} 18|152s35[7] 152s42[7] 154s26[7] 154s33[7] 170s9[7] 170s16[7]
+12V13 Deg_To_Rad{17|4F9} 18|18s55[7] 172s9[7] 216s39[7] 217s26[7]
+13V13 Wrap_Tau{17|4F9} 18|216s27[7] 221s36[7] 263s19[7] 265s17[7] 285s35[7]
+. 287s17[7]
+X 17 ricemath_sky-moon.ads
+4F9 Real 5r48 9r42 14r36 20r56 25r56 18|7r40 8r41 9r44 10r39 10r48 11r29
+. 12r37 16r22 16r35 17r22 17r35 18r26 18r39 148r52 150r29 151r14 152r25 156r35
+. 171r52 172r21 172r42 173r22 173r47 174r25 174r55 175r11 182r49 188r19 189r19
+. 194r19 201r36 203r17 233r56 249r60 257r16 274r56 284r24 285r25
+5K17 Sky[23|6] 9r48 10r47 18|8r47 9r50 13r29 13r43 210r22 210r35 211r23 212r14
+. 220r13
+6k22*Moon 12|3k9 17|4z9 5z17 27l18 27e22 18|4b27 293l18 293t22
+9K12*F[13|8] 10r36 21r14 26r14 18|202r24 202r49 211r39 213r15 222r16 234r14
+. 264r13 275r14 277r20 286r13 289r17
+10K12*Position_Results[13|15] 14r49 18|201r49 256r23
+14V13*Moon_Position{13|16R12[10]} 14>28 18|201b13 231l8 231t21 256s50
+14*28 Jd_Tt{4F9} 18|201b28 202r67 210r14 211r51
+19V13*Moon_Topocentric{13|16R12[13|28[17|9]]} 20>7 20>15 20>24 20>34 20>45
+. 18|232b13 272l8 272t24 278s9
+20*7 Jd_Ut1{4F9} 18|233b7 236r47 237r63 264r49
+20*15 Delta_T{4F9} 18|233b15 237r71
+20*24 Latitude{4F9} 18|233b24 239r32 268r13
+20*34 Longitude{4F9} 18|233b34 249r13 249r26 249r48 265r27
+20*45 Height_M{4F9} 18|233b45 239r42 268r23
+24V13*Moon_Horizontal{13|16R12[13|30[17|9]]} 25>7 25>15 25>24 25>34 25>45
+. 18|273b13 292l8 292t23
+25*7 Jd_Ut1{4F9} 18|274b7 278r27 284r48 286r49
+25*15 Delta_T{4F9} 18|274b15 278r35 284r56
+25*24 Latitude{4F9} 18|274b24 278r44 290r65
+25*34 Longitude{4F9} 18|274b34 278r54 287r27
+25*45 Height_M{4F9} 18|274b45 278r65
+X 18 ricemath_sky-moon.adb
+7K12 M[15|4] 16r48 17r48 18r53 152r33 152r40 154r14 154r24 154r31 167r7 168r7
+. 169r7 170r7 170r14 172r7 216r25 216r37 217r24 219r24 221r34 263r17 265r15
+. 285r33 287r15
+8K12 Tm[21|9] 237r21 237r47 284r32
+9K12 P[19|8] 238r27 239r9 258r15 266r16
+10V13 C{17|4F9} 10>16 152s47 152s58 152s70 154s49 154s61 167s17 167s30 168s17
+. 168s29 169s17 169s30 170s21 170s40 218s24
+10f16 X{long_float} 10r54
+11V13 Check_Ut1{12|26R9} 11>24 236s36
+11*24 Jd{17|4F9} 12r10 12r15 12r31 13r24
+16V13 Sin=16:61 18s48 188s56 194s56
+16*18 X
+17V13 Cos=17:61 189s56
+17*18 X
+18V13 Sin_Deg{17|4F9} 18>22 191s26 192s23 192s59 196s25 196s52 197s19 197s53
+. 198s19 199s19
+18*22 X{17|4F9} 18r67
+19A9 Term(integer)<integer> 20r47 171r39
+20A9 Terms(19A9)<integer> 21r34 84r30
+21a4 Longitude_Distance{20A9} 187r16
+84a4 Latitude_Terms{20A9} 193r16
+147R9 Arguments 149e14 156r48 171r24 182r24 209r23
+148*7 Mean{17|4F9} 192r34 196r36 198r30 199r30 216r53
+148*13 D{17|4F9} 172r38
+148*16 Solar{17|4F9} 172r59
+148*23 Lunar{17|4F9} 173r39 198r39 199r39
+148*30 Node{17|4F9} 173r64 192r43 197r37 197r71
+148*36 A1{17|4F9} 191r37 197r30 197r64
+148*40 A2{17|4F9} 192r70
+148*44 A3{17|4F9} 196r63
+148*48 E{17|4F9} 188r44 189r44 194r44
+150V13 Polynomial{17|4F9} 150b13 150>25 150>35 150>39 150>43 150>47 150>51
+. 155l8 155t18 157s7 159s7 161s7 163s7 165s7
+150*25 T{17|4F9} 152r55 152r67 154r46 154r58
+150f35 K0{long_float} 154r64
+150f39 K1{long_float} 154r52
+150f43 K2{long_float} 152r73
+150f47 K3{long_float} 152r61
+150f51 K4{long_float} 152r50
+152*7 Higher{17|4F9} 154r38
+156V13 Series_Arguments{147R9} 156>31 209s36
+156*31 T{17|4F9} 157r19 159r19 161r19 163r19 165r19 167r44 168r46 169r47
+. 170r37 170r56
+171V13 Angle{17|4F9} 171>20 171>35 188s61 189s61 194s61
+171r20 A{147R9} 172r36 172r57 173r37 173r62
+171a35 K{19A9} 172r27 172r48 173r28 173r53
+174V13 Weight{17|4F9} 174b13 174>21 174>31 181l8 181t14 188s34 189s34 194s34
+174*21 E{17|4F9} 178r19
+174i31 Solar{integer} 177r25
+175*7 W{17|4F9} 178m10 178r15 180r14
+177i11 I{integer}
+182U14 Sums 182b14 182>20 182<35 182<38 182<41 200l8 200t12 215s10
+182r20 A{147R9} 188r42 188r68 189r42 189r68 191r35 192r32 192r41 192r68 194r42
+. 194r68 196r34 196r61 197r28 197r35 197r62 197r69 198r28 198r37 199r28 199r37
+182*35 L{17|4F9} 184m7 188m10 188r15 191m7 191r12
+182*38 R{17|4F9} 185m7 189m10 189r15
+182*41 B{17|4F9} 186m7 194m10 194r15 196m7 196r12
+187a11 K{19A9} 188r25 188r47 188r71 189r25 189r47 189r71
+193a11 K{19A9} 194r25 194r47 194r71
+202r7 Check{13|16R12[13|27[17|9]]} 205r14 206r40 223r47
+203*7 L{17|4F9} 215m19 216r60
+203*10 R{17|4F9} 215m22 218r40
+203*13 B{17|4F9} 215m25 217r38
+209r10 A{147R9} 215r16 216r51
+211r10 N{23|58R9[17|5]} 221r60 223r61
+212r10 V{23|68R9[17|5]} 216m10 217m10 218m10 219m10 220r46 221m10 221r46
+. 223r13 223r35 227m10 228m10 229r39
+213r10 Eq{13|16R12[13|28[17|9]]} 222m10 224r17 225r43 227r31 228r27
+236r7 Jd_Error{12|26R9} 241r10 242r40
+237r7 Tt{21|17R12[21|33[18|8]]} 243r17 244r40 256r65 264r57
+238r7 Observer{19|16R12[19|27[18|9]]} 245r17 246r25 248r40 252r17 253r40
+256r10 V{13|16R12[17|10]} 260r17 261r43 267r13 267r38 267r59
+257*10 Lst{17|4F9} 263m10 268r33
+258r10 Eq{19|16R12[19|28[18|9]]} 266m10 269r21 269r54 270r46
+277r7 Q{13|16R12[13|28[17|9]]} 280r14 281r40 290r19 290r44
+284*10 Tt{17|4F9} 286r57
+285*10 Lst{17|4F9} 290r13
+X 19 ricemath_sky-parallax.ads
+8k22*Parallax 18|3w19 9r34 19|48e26
+16R12 Result 18|238r46[19|27[18|9]] 258r36[19|28[18|9]]
+16b20 Ok{boolean} 18|245r26[19|27[18|9]] 252r26[19|27[18|9]] 269r24[19|28[18|9]]
+19r16 Value{23|38R9[17|5]} 18|269r57[19|28[18|9]]
+22r16 Fault{12|26R9} 18|246r34[19|27[18|9]] 248r49[19|27[18|9]] 253r49[19|27[18|9]]
+. 270r49[19|28[18|9]]
+27K12 Observer_Results[15] 18|238r29[9]
+28K12 Equatorial_Results[15] 18|258r17[9]
+35V13 Geocentric_Observer{16R12[27[18|9]]} 18|239s11[9]
+44V13 Topocentric_Equatorial{16R12[28[18|9]]} 18|266s18[9]
+X 21 ricemath_sky-time.ads
+9k22*Time 18|2w19 8r35 21|81e22
+17R12 Result 18|237r37[21|33[18|8]]
+17b20 Ok{boolean} 18|243r20[21|33[18|8]]
+20*16 Value{17|4F9} 18|256r68[21|33[18|8]] 264r60[21|33[18|8]] 284r65[21|33[18|8]]
+23r16 Fault{12|26R9} 18|244r43[21|33[18|8]]
+33K12 Real_Results[16] 18|237r24[8]
+56V13 Tt_From_Ut1{17R12[33[18|8]]} 18|237s50[8] 284s35[8]
+X 23 ricemath_sky-types.ads
+6k22*Types 17|1w19 5r41 23|164e23
+24*4 J2000{17|4F9} 18|13r33[17|5] 210r26[17|5]
+25*4 Days_Per_Julian_Century{17|4F9} 18|210r39[17|5]
+28*4 Jd_Span{17|4F9} 18|13r47[17|5]
+31*4 Earth_Equatorial_Radius_Km{17|4F9} 18|220r17[17|5]
+38R9 Equatorial
+39*7 Right_Ascension{17|4F9} 18|227r40[17|5] 290r27[17|5]
+40*7 Declination{17|4F9} 18|228r36[17|5] 290r52[17|5]
+58R9 Nutation 18|211r27[17|5]
+59*7 Longitude{17|4F9} 18|221r62[17|5]
+60*7 Obliquity{17|4F9} 18|223r63[17|5]
+68R9 Moon_Position 17|10r51[5] 18|212r18[17|5]
+69*7 Longitude{17|4F9} 18|216m12[17|5] 221r48[17|5]
+70*7 Latitude{17|4F9} 18|217m12[17|5] 223r37[17|5]
+71*7 Distance{17|4F9} 18|218m12[17|5] 220r48[17|5] 267r67[17|5]
+72*7 Parallax{17|4F9} 18|219m12[17|5]
+73*7 Apparent_Longitude{17|4F9} 18|221m12[17|5] 223r15[17|5]
+74*7 Right_Ascension{17|4F9} 18|227m12[17|5] 267r21[17|5]
+75*7 Declination{17|4F9} 18|228m12[17|5] 267r46[17|5]
+

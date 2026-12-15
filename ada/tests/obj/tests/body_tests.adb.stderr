@@ -1,0 +1,2 @@
+body_tests.adb:123:80: (style) this line is too long [-gnatyM]
+body_tests.adb:188:80: (style) this line is too long [-gnatyM]
