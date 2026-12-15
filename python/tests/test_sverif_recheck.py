@@ -85,7 +85,9 @@ def _rust_fields(struct: str) -> list[str]:
     """Return the field names of one public Rust struct, in declaration order."""
     for path in sorted((_ROOT / "src").glob("*.rs")):
         body = re.search(
-            rf"^pub struct {struct} \{{(.*?)^\}}", path.read_text(), re.MULTILINE | re.DOTALL,
+            rf"^pub struct {struct} \{{(.*?)^\}}",
+            path.read_text(),
+            re.MULTILINE | re.DOTALL,
         )
         if body:
             return re.findall(r"^\s*pub (\w+):", body[1], re.MULTILINE)
