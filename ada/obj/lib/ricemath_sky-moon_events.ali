@@ -76,7 +76,7 @@ D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
 D ricemath_sky-moon.ads	20261215055150 4d997d5d ricemath_sky.moon%s
 D ricemath_sky-moon.adb	20261215055703 a38ab1cd ricemath_sky.moon%b
 D ricemath_sky-moon_events.ads  20261215055150 57e2e3de ricemath_sky.moon_events%s
-D ricemath_sky-moon_events.adb  20261215054742 d5a8f1a3 ricemath_sky.moon_events%b
+D ricemath_sky-moon_events.adb  20261215055911 d5a8f1a3 ricemath_sky.moon_events%b
 D ricemath_sky-parallax.ads  20261215052550 2ae3019f ricemath_sky.parallax%s
 D ricemath_sky-parallax.adb  20261215052550 b700fed0 ricemath_sky.parallax%b
 D ricemath_sky-riseset.ads  20261215052550 7d5510cb ricemath_sky.riseset%s
@@ -93,50 +93,50 @@ D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
 G a e
 G c Z s b [moon_events ricemath_sky 6 22 none]
 X 12 ricemath_sky.ads
-3K9*Ricemath_Sky 55e17 19|1r6 2r6 5r28 6r9 7r22 16r5 20|1r6 2r14 3r21 24r5
+3K9*Ricemath_Sky 55e17 19|1r6 2r6 5r28 6r9 7r22 16r5 20|1r6 2r14 3r21 22r5
 X 13 ricemath_sky-frames.ads
 16R12 Result 20|5r39[17|8[20|3]]
 16b20 Ok{boolean} 20|10r16[17|8[20|3]]
-19r16 Value{27|68R9[19|5]} 20|14r12[17|8[20|3]] 14r37[17|8[20|3]] 15r27[17|8[20|3]]
-22r16 Fault{12|26R9} 20|11r42[17|8[20|3]]
+19r16 Value{27|68R9[19|5]} 20|12r12[17|8[20|3]] 12r37[17|8[20|3]] 13r27[17|8[20|3]]
+22r16 Fault{12|26R9} 20|10r56[17|8[20|3]]
 X 17 ricemath_sky-moon.ads
 6k22*Moon 25e22 20|1w19 3r34
 8K12 Position_Results[13|15] 20|5r22[3]
 12V13 Moon_Position{13|16R12[8[20|3]]} 20|5s51[3]
 X 19 ricemath_sky-moon_events.ads
-4F9 Real 5r48 7r44 14r52 20|3r40 4r32 15r10 15r44 15r60 18r52
+4F9 Real 5r48 7r44 14r52 20|3r40 4r32 13r10 13r44 13r60 16r52
 5K17 Sky[27|6] 7r50 20|3r46 8r40
-6k22*Moon_Events 12|3k9 19|4z9 5z17 16l18 16e29 20|2b27 24l18 24t29
-7K12*Rs[23|10] 15r14 20|4r45 19r14 21r14
-13V13*Moon_Rise_Set{23|18R12[23|30[19|7]]} 14>7 14>21 14>30 14>40 20|17b13
-. 23l8 23t21
-14*7 Jd_Ut1_Start{4F9} 20|18b7 22r10
-14*21 Delta_T{4F9} 20|18b21 22r24
-14*30 Latitude{4F9} 20|18b30 22r33
-14*40 Longitude{4F9} 20|18b40 22r43
+6k22*Moon_Events 12|3k9 19|4z9 5z17 16l18 16e29 20|2b27 22l18 22t29
+7K12*Rs[23|10] 15r14 20|4r45 17r14 19r14
+13V13*Moon_Rise_Set{23|18R12[23|30[19|7]]} 14>7 14>21 14>30 14>40 20|15b13
+. 21l8 21t21
+14*7 Jd_Ut1_Start{4F9} 20|16b7 20r10
+14*21 Delta_T{4F9} 20|16b21 20r24
+14*30 Latitude{4F9} 20|16b30 20r33
+14*40 Longitude{4F9} 20|16b40 20r43
 X 20 ricemath_sky-moon_events.adb
 3K12 M[17|6] 5r20 5r49
-4V13 Moon_Body{23|18R12[23|29[19|7]]} 4b13 4>24 16l8 16t17 22r54
+4V13 Moon_Body{23|18R12[23|29[19|7]]} 4b13 4>24 14l8 14t17 20r54
 4*24 Jd_Tt{19|4F9} 5r66
-5r7 G{13|16R12[17|8[20|3]]} 10r14 11r40 14r10 14r35 15r25
-6f7 Scale{long_float} 15r16
-7f7 Offset{long_float} 15r50
-8f7 Radians{long_float} 15r66
+5r7 G{13|16R12[17|8[20|3]]} 10r14 10r54 12r10 12r35 13r25
+6f7 Scale{long_float} 13r16
+7f7 Offset{long_float} 13r50
+8f7 Radians{long_float} 13r66
 X 23 ricemath_sky-riseset.ads
 10k22*Riseset 19|2w19 7r35 23|51e25
-18R12 Result 19|15r32[23|30[19|7]] 20|4r61[23|29[19|7]] 19r32[23|30[19|7]]
-18b20 Ok{boolean} 20|11m18[23|29[19|7]] 13m15[23|29[19|7]]
-21r16 Value{27|125R9[19|5]} 20|13m27[23|29[19|7]]
-24r16 Fault{12|26R9} 20|11m31[23|29[19|7]]
+18R12 Result 19|15r32[23|30[19|7]] 20|4r61[23|29[19|7]] 17r32[23|30[19|7]]
+18b20 Ok{boolean} 20|10m32[23|29[19|7]] 11m15[23|29[19|7]]
+21r16 Value{27|125R9[19|5]} 20|11m27[23|29[19|7]]
+24r16 Fault{12|26R9} 20|10m45[23|29[19|7]]
 29K12 Body_Results[17] 20|4r48[19|7]
-30K12 Events_Results[17] 19|15r17[7] 20|19r17[19|7]
-45V13 Rise_Transit_Set{18R12[30[19|7]]} 20|21s17[19|7]
+30K12 Events_Results[17] 19|15r17[7] 20|17r17[19|7]
+45V13 Rise_Transit_Set{18R12[30[19|7]]} 20|19s17[19|7]
 X 27 ricemath_sky-types.ads
 6k22*Types 19|1w19 5r41 27|164e23
 10f4 Pi_64{long_float} 20|8r44[19|5]
 68R9 Moon_Position
-72*7 Parallax{19|4F9} 20|15r33[19|5]
-74*7 Right_Ascension{19|4F9} 20|14r18[19|5]
-75*7 Declination{19|4F9} 20|14r43[19|5]
+72*7 Parallax{19|4F9} 20|13r33[19|5]
+74*7 Right_Ascension{19|4F9} 20|12r18[19|5]
+75*7 Declination{19|4F9} 20|12r43[19|5]
 125R9 Body_State
 
