@@ -4,6 +4,7 @@ with Ada.Strings.Fixed;
 with Fixtures; use Fixtures;
 with Ricemath_Sky.Math;
 package body Support_Tests is
+   package M is new Ricemath_Sky.Math (Long_Float);
    Table : constant Fixtures.Table := Read ("../tests/fixtures/values.tsv");
    generic
       type Real is digits <>;
@@ -45,6 +46,10 @@ package body Support_Tests is
               (Want (Want'First + 13 .. Want'Last), "test");
          elsif Want = "-" then
             Got.Value := Parse (Field (Tab, R, "o"));
+            if Field (Tab, R, "function") = "illuminated_fraction" then
+               Got.Value.Data := M.Cos
+                 (Parse (Field (Tab, R, "a1")).Data / 2.0)**2;
+            end if;
          end if;
          return Got;
       end Oracle;

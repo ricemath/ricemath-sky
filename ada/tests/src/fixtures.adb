@@ -83,16 +83,10 @@ package body Fixtures is
      (Y, O : Long_Float; Period : String) return Long_Float
    is
       Pi : constant Long_Float := 3.141592653589793;
-      Tau : constant Long_Float := 2.0 * Pi;
-      D : Long_Float := Y - O;
+      D : constant Long_Float :=
+        (if Period = "tau" then Math.Wrap_Tau (Y - O) else Y - O);
    begin
-      if Period = "tau" then
-         D := Math.Wrap_Tau (D);
-         if D > Pi then
-            D := D - Tau;
-         end if;
-      end if;
-      return D;
+      return (if Period = "tau" and then D > Pi then D - 2.0 * Pi else D);
    end Difference;
    function Error_Matches (Got : Ricemath_Sky.Error; Want : String)
       return Boolean is

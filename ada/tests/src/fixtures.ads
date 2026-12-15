@@ -2,9 +2,8 @@ with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ricemath_Sky;
 --  TSV test support. Special numbers stay tagged for validity checks.
-package Fixtures
-  with SPARK_Mode => Off  --  replay compares float values
-is
+--  replay compares float values.
+package Fixtures with SPARK_Mode => Off is
    Fixture_Error : exception;
    package Strings is new Ada.Containers.Indefinite_Vectors (Positive, String);
    type Row is record

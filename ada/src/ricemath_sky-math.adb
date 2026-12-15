@@ -24,21 +24,16 @@ is
         Real'Copy_Sign (Real (Pi_64), Y)
       else Y);
    function Modulo (X, Y : Real) return Real is
-      R : Real := Real'Remainder (X, Y);
+      R : constant Real := Real'Remainder (X, Y);
    begin
-      if R /= 0.0 and then (R < 0.0) /= (X < 0.0) then
-         R := R + Real'Copy_Sign (abs Y, X);
-      end if;
-      return R;
+      return (if R /= 0.0 and then (R < 0.0) /= (X < 0.0)
+              then R + Real'Copy_Sign (abs Y, X) else R);
    end Modulo;
    function Hypot (X, Y : Real) return Real is
       A : constant Real := Real'Max (abs X, abs Y);
       B : constant Real := Real'Min (abs X, abs Y);
    begin
-      if A = 0.0 then
-         return 0.0;
-      end if;
-      return A * Sqrt (1.0 + (B / A) * (B / A));
+      return (if A = 0.0 then 0.0 else A * Sqrt (1.0 + (B / A) * (B / A)));
    end Hypot;
    function Deg_To_Rad (X : Real) return Real is
      (Modulo (X, Real (360.0)) * Real (Radians_64));
