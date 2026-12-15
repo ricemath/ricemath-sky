@@ -487,3 +487,24 @@ for (const failing of [undefined, 'mh_style', 'mh_lint', 'mh_metric']) {
     }
   });
 }
+
+test('Given the checkout, when the standalone Go archive is extracted, then its module and sources are preserved', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gate-go-archive-'));
+  try {
+    const script = stepScript('Go: the module alone (a copy of go/ outside the repository)');
+    const start = script.indexOf('git archive ');
+    const end = script.indexOf('\n(cd ', start);
+    assert.ok(start >= 0 && end > start);
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${script.slice(start, end)}`], {
+      cwd: root,
+      env: { ...process.env, tmp: folder },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+    assert.equal(readFileSync(join(folder, 'go/go.mod'), 'utf8'), readFileSync(join(root, 'go/go.mod'), 'utf8'));
+    assert.equal(readFileSync(join(folder, 'go/internal/fixture/fixture.go'), 'utf8'), readFileSync(join(root, 'go/internal/fixture/fixture.go'), 'utf8'));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
