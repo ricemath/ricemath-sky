@@ -10,7 +10,6 @@ package body Body_Tests is
    package S is new Ricemath_Sky.Sun (Real, Sky);
    package M is new Ricemath_Sky.Moon (Real, Sky);
    package E is new Ricemath_Sky.Moon_Events (Real, Sky);
-
    function Local_Call (T : Fixtures.Table; R : Fixtures.Row)
       return Fixtures.Outcome
    is
@@ -73,7 +72,6 @@ package body Body_Tests is
          raise Program_Error;
       end if;
    end Local_Call;
-
    function Call (T : Fixtures.Table; R : Fixtures.Row)
       return Fixtures.Outcome
    is
@@ -147,7 +145,6 @@ package body Body_Tests is
          end;
       end if;
    end Call;
-
    procedure Replay_File (Path : String; Expected : Natural) is
       Tab : Fixtures.Table := Fixtures.Read (Path);
       Counts : Fixtures.Report;
@@ -205,7 +202,6 @@ package body Body_Tests is
    begin
       Replay_File ("../tests/data/moon_local.tsv", 4344);
    end Lunar_Replay;
-
    --  Route P ports: distance, daily motion, latitude, obliquity and parallax.
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -249,7 +245,6 @@ package body Body_Tests is
       Step := S.Sun_Position (Jd).Value.Apparent_Longitude;
       Assert (Real'Min (Step, 2.0 * Pi - Step) < 0.02, "March equinox");
    end Properties;
-
    --  Route P ports: transit delay, missing rise and order in one pass.
    procedure Events (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -283,7 +278,6 @@ package body Body_Tests is
       end loop;
       Assert (Missing and Passes > 0, "missing rise and complete passes");
    end Events;
-
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
