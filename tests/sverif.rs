@@ -410,7 +410,7 @@ fn span_edge_rows() {
     // Generated signed-extreme rows (span edges and adjacent endpoints) are evaluated by fresh_oracle_points.
     let edge = include_str!("sverif/generated/fresh_points.tsv")
         .lines()
-        .filter(|l| l.starts_with("sun_position\t") && l.contains("\t2086295\t"))
+        .filter(|l| l.starts_with("sun_position\t") && l.contains("\t2086295.0000000002\t"))
         .count();
     assert!(edge > 0, "signed span-edge oracle rows are missing");
     // Beyond the span edge the exact named error is given.
