@@ -195,7 +195,10 @@ package body Body_Tests is
       package Math is new Ricemath_Sky.Math (Real);
       Pi : constant Real := Real (Sky.Pi_64);
       type Days is array (Positive range <>) of Integer;
-      Jd, Step : Real;
+      Jd, Step, Eq_Time, Total, Hour : Real := 0.0;
+      Q : M.F.Equatorial_Results.Result;
+      H, Geo : M.F.Horizontal_Results.Result;
+      Sh, Periodic : S.F.Horizontal_Results.Result;
       Lunar, Next_Lunar : Sky.Moon_Position;
       Solar, Next_Solar : Sky.Sun_Position;
    begin
@@ -204,6 +207,23 @@ package body Body_Tests is
             Jd := Tm.Julian_Day (2024, Month, Real (D)).Value;
             Lunar := M.Moon_Position (Jd).Value;
             Next_Lunar := M.Moon_Position (Jd + 1.0).Value;
+            Q := M.Moon_Topocentric (Jd, 0.0, 0.5, 0.0, 0.0);
+            H := M.Moon_Horizontal (Jd, 0.0, 0.5, 0.0, 0.0);
+            Assert (M.F.Angular_Separation
+              (Lunar.Right_Ascension, Lunar.Declination,
+               Q.Value.Right_Ascension, Q.Value.Declination).Value
+              <= Lunar.Parallax + 1.0E-11, "topocentric parallax bound");
+            Geo := M.F.Equatorial_To_Horizontal
+              (M.F.Greenwich_Apparent_Sidereal_Time (Jd, Jd).Value
+               - Lunar.Right_Ascension, Lunar.Declination, 0.5);
+            Assert (Geo.Value.Altitude <= 0.0 or else
+              H.Value.Altitude <= Geo.Value.Altitude + 1.0E-11,
+              "parallax lowers altitude");
+            Assert (Q.Value.Right_Ascension >= 0.0 and then
+              Q.Value.Right_Ascension < 2.0 * Pi and then
+              abs Q.Value.Declination <= Pi / 2.0 and then
+              H.Value.Azimuth >= 0.0 and then H.Value.Azimuth < 2.0 * Pi
+              and then abs H.Value.Altitude <= Pi / 2.0, "local bounds");
             Assert (Lunar.Distance in 356_000.0 .. 407_000.0,
                     "lunar distance");
             Assert (abs Lunar.Latitude <= 5.4 * Pi / 180.0, "lunar latitude");
@@ -218,6 +238,16 @@ package body Body_Tests is
             Jd := Tm.Julian_Day (2024, Month, Real (D)).Value;
             Solar := S.Sun_Position (Jd).Value;
             Next_Solar := S.Sun_Position (Jd + 1.0).Value;
+            Hour := S.Sun_Hour_Angle (Jd, 0.0, 0.0).Value;
+            Sh := S.Sun_Horizontal (Jd, 0.0, 0.5, -Hour);
+            Periodic := S.Sun_Horizontal (Jd, 0.0, 0.5, 2.0 * Pi - Hour);
+            if Real'Digits > 10 then
+               Assert (abs Math.Elementary.Sin (Sh.Value.Azimuth) < 1.0E-12
+                 and abs Math.Wrap_Tau
+                   (Sh.Value.Azimuth - Periodic.Value.Azimuth) < 1.0E-12
+                 and abs (Sh.Value.Altitude - Periodic.Value.Altitude)
+                   < 1.0E-12, "solar meridian and periodicity");
+            end if;
             Assert (Solar.Distance in 0.983 .. 1.017, "solar distance");
             Assert (abs Solar.Declination <=
               S.F.Mean_Obliquity (Jd).Value + 1.0E-4, "solar declination");
@@ -227,6 +257,12 @@ package body Body_Tests is
             Assert (Step in 0.95 .. 1.02, "solar daily motion");
          end loop;
       end loop;
+      for D in 0 .. 364 loop
+         Eq_Time := S.Equation_Of_Time (2_461_041.5 + Real (D)).Value;
+         Assert (abs Eq_Time < 0.0745, "annual equation of time bounds");
+         Total := Total + Eq_Time;
+      end loop;
+      Assert (abs (Total / 365.0) < 0.0002, "annual equation of time mean");
       Jd := Tm.Julian_Day (2024, 3, 20.0 + 3.0 / 24.0).Value;
       Step := S.Sun_Position (Jd).Value.Apparent_Longitude;
       Assert (Real'Min (Step, 2.0 * Pi - Step) < 0.02, "March equinox");
