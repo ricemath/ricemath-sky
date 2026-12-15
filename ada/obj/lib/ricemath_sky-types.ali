@@ -22,8 +22,8 @@ RV NO_IMPLEMENTATION_PRAGMAS
 U ricemath_sky.types%s	ricemath_sky-types.ads	60fa5f1a NE OO PK GE
 W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
 
-D ricemath_sky.ads	20261215052550 1bf5862c ricemath_sky%s
-D ricemath_sky-types.ads  20261215052550 7b0fd936 ricemath_sky.types%s
+D ricemath_sky.ads	20261215105239 1bf5862c ricemath_sky%s
+D ricemath_sky-types.ads  20261215105239 7b0fd936 ricemath_sky.types%s
 D system.ads		20250523110204 14286b0f system%s
 G a e
 X 1 ricemath_sky.ads
