@@ -249,15 +249,12 @@ pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonApsis {
     /// True for perigee (minimum distance), false for apogee (maximum distance).
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub perigee: bool,
     /// Event time as a TT Julian day.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
     /// Geocentric distance in kilometres at the event.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub distance: f64,
 }
@@ -267,11 +264,9 @@ pub struct MoonApsis {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonNode {
     /// True when latitude crosses from south to north.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub ascending: bool,
     /// Event time as a TT Julian day.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
 }
@@ -372,15 +367,12 @@ pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LunarEclipseKind {
     /// The disk enters only the penumbra.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Penumbral,
     /// Part of the disk enters the umbra.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Partial,
     /// The whole disk enters the umbra.
-    ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Total,
 }
