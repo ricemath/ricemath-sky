@@ -10,3 +10,4 @@ The main gate continues through no_std tests with no failure so far. I am waitin
 Rust tests and no_std host tests passed; the gate now checks documentation and target builds. The owner question preserves the original plan and asks for a separate precision policy decision.
 The first gate run stopped at npm pack because its default cache is read-only. I reran the unchanged gate with npm_config_cache in /tmp; this is an environment override only.
 The gate rerun uses a writable npm cache. The precision options need no fixture edits: I recommend restricting event searches to Long_Float, consistent with the Julian-day rationale in PLAN.md.
+No source or fixture change can repair the Float representability conflict under the fixed rules. The only test change adds Rust-equivalent coverage counts; validation is still in progress.

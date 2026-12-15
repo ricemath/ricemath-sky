@@ -610,7 +610,7 @@ package ada_main is
    pragma Export (C, u00284, "riseset_testsB");
    u00285 : constant Version_32 := 16#6263bcab#;
    pragma Export (C, u00285, "riseset_testsS");
-   u00286 : constant Version_32 := 16#b08ccdf1#;
+   u00286 : constant Version_32 := 16#a733b788#;
    pragma Export (C, u00286, "sun_event_testsB");
    u00287 : constant Version_32 := 16#84909a17#;
    pragma Export (C, u00287, "sun_event_testsS");
