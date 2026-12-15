@@ -601,7 +601,13 @@ fn declared_name(binding: &str, line: &str) -> Option<String> {
                 .or_else(|| line.strip_prefix("const char *"))?;
             identifier(rest.strip_prefix("rm_sky_").map(|_| rest)?)
         }
-        "wasm" | "excel" => identifier(line.strip_prefix("export function ")?),
+        "excel" => identifier(line.strip_prefix("export function ")?),
+        "wasm" => {
+            let rest = line.strip_prefix("  ")?;
+            let name = identifier(rest);
+            let method = rest[name.len()..].starts_with('(') && !name.starts_with("rm_sky_");
+            (method && name != "constructor").then_some(name)?
+        }
         "python" => identifier(line.strip_prefix("def ")?),
         "go" => {
             let rest = line.strip_prefix("func ")?;
@@ -944,4 +950,121 @@ fn route_assertion_audit() {
         format!("{:?}", julian_day(2000, 13, 1.0).unwrap_err()),
         format!("{:?}", Error::NoValue { reason: "x" })
     );
+    route_x_field_mutations();
+    route_p_field_mutations();
+}
+
+/// The panic text of a replay that must fail.
+fn replay_failure<F>(function: &str, f: F) -> String
+where
+    F: Fn(&str, &[f64]) -> Result<Option<f64>, Error>,
+{
+    let run = std::panic::AssertUnwindSafe(|| common::replay_events(function, f));
+    let payload = std::panic::catch_unwind(run).expect_err("a wrong result passed the replay");
+    payload.downcast_ref::<String>().unwrap().clone()
+}
+
+/// For each function and field of the fixture, the shared replay rejects a wrong value of that
+/// field alone (route O and, where the row has an `x`, route X) and a wrong error kind.
+/// The right values come from the fixture itself, in memory: no crate call, no fixture edit.
+fn route_x_field_mutations() {
+    use std::collections::{BTreeMap, BTreeSet, HashMap};
+    let t = common::Table::read();
+    let col = |n: &str| t.col(n);
+    let mut functions: BTreeMap<&str, Vec<&Vec<String>>> = BTreeMap::new();
+    for r in &t.rows {
+        functions.entry(&r[col("function")]).or_default().push(r);
+    }
+    let mut x_fields = 0;
+    for (function, rows) in functions {
+        let key = |v: &str, a: &[f64]| (v.to_string(), a.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+        let table: HashMap<_, _> = rows
+            .iter()
+            .map(|r| (key(&r[col("variant")], &common::args(&t, r)), *r))
+            .collect();
+        let right = |v: &str, a: &[f64]| {
+            let r = table[&key(v, a)];
+            match r[col("error")].as_str() {
+                "-" => Ok(Some(common::num(&r[col("o")]))),
+                "Absent" => Ok(None),
+                "NoValue" => Err(Error::NoValue { reason: "audit" }),
+                e => {
+                    let name = e.strip_prefix("InvalidInput:").unwrap();
+                    Err(Error::InvalidInput { name: String::from(name).leak(), reason: "audit" })
+                }
+            }
+        };
+        let fields: BTreeSet<&str> = rows
+            .iter()
+            .filter(|r| r[col("error")] == "-")
+            .map(|r| r[col("variant")].as_str())
+            .collect();
+        for field in fields {
+            let message = replay_failure(function, |v, a| {
+                let good = right(v, a);
+                let r = table[&key(v, a)];
+                if v != field || r[col("error")] != "-" {
+                    return good;
+                }
+                let o = common::num(&r[col("o")]);
+                let x = common::opt(&r[col("x")]).unwrap_or(o);
+                let slack = common::num(&r[col("tol")]) + common::diff(x, o, &r[col("period")]).abs();
+                Ok(Some(o + (2.0 * slack + 1e-3).max(o.abs() * 1e-9)))
+            });
+            assert!(message.contains("route O"), "{function} {field}: {message}");
+            if rows.iter().any(|r| r[col("variant")] == field && r[col("x")] != "-" && r[col("error")] == "-") {
+                assert!(message.contains("route X"), "{function} {field}: {message}");
+                x_fields += 1;
+            }
+        }
+        let errors = rows.iter().filter(|r| r[col("error")] != "-").count();
+        if errors > 0 {
+            let message = replay_failure(function, |v, a| match right(v, a) {
+                Ok(None) => Ok(Some(0.0)),
+                Err(Error::NoValue { .. }) => Err(Error::NoConvergence { reason: "wrong kind" }),
+                Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput { name: "wrong", reason: "audit" }),
+                other if table[&key(v, a)][col("error")] == "-" => other,
+                _ => Ok(Some(0.0)),
+            });
+            assert!(message.contains(&format!("{errors} failed rows")), "{function}: {message}");
+        }
+    }
+    assert!(x_fields > 0, "no route X field audited");
+}
+
+/// Route P predicates of the frame round trips, each output field mutated alone. The other route P
+/// assertions are inline in their test files and are listed as unresolved in the report.
+fn route_p_field_mutations() {
+    let near = |a: f64, b: f64| common::diff(a, b, "tau").abs() < 1e-6;
+    let (ra, dec, lat, eps) = (1.25, 0.4, 0.7, 0.409);
+    let galactic = |lon: f64, b: f64| {
+        let e = frames::galactic_to_equatorial(lon, b).unwrap();
+        near(e.right_ascension, ra) && near(e.declination, dec)
+    };
+    let horizontal = |az: f64, alt: f64| {
+        let back = frames::horizontal_to_equatorial(az, alt, lat).unwrap();
+        near(back.hour_angle, ra) && near(back.declination, dec)
+    };
+    let ecliptic = |lon: f64, b: f64| {
+        let e = ecliptic_to_equatorial(lon, b, eps).unwrap();
+        near(e.right_ascension, ra) && near(e.declination, dec)
+    };
+    let g = frames::equatorial_to_galactic(ra, dec).unwrap();
+    let h = equatorial_to_horizontal(ra, dec, lat).unwrap();
+    let e = frames::equatorial_to_ecliptic(ra, dec, eps).unwrap();
+    let cases: [(&dyn Fn(f64, f64) -> bool, f64, f64); 3] = [
+        (&galactic, g.longitude, g.latitude),
+        (&horizontal, h.azimuth, h.altitude),
+        (&ecliptic, e.longitude, e.latitude),
+    ];
+    for (holds, first, second) in cases {
+        assert!(holds(first, second));
+        assert!(!holds(first + 0.01, second), "wrong first field passed");
+        assert!(!holds(first, second + 0.01), "wrong second field passed");
+    }
+    // Error kinds: the callback error must come back unchanged, so another kind is not equal.
+    let sent = Error::NoConvergence { reason: "audit" };
+    let got = rise_transit_set(J2000, 0.0, 0.3, 0.2, |_| Err(sent));
+    assert_eq!(got, Err(sent));
+    assert_ne!(got, Err(Error::NoValue { reason: "audit" }));
 }
