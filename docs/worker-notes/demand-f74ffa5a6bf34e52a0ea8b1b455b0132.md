@@ -23,3 +23,4 @@ C verification passed in 2077.8 ms and wasm passed; Go static analysis is now ru
 Go static analysis passed with zero issues after redirecting caches; the gate is running Go race tests and benchmarks.
 Go race tests remain in progress with no failures reported; continuing to wait for the complete gate.
 Still waiting on the existing Go race-test stage; no new errors or changes.
+Go race tests and benchmarks passed; the full gate is cross-building Go for its platform matrix.
