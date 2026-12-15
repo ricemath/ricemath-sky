@@ -10,12 +10,8 @@ package body Body_Tests is
    package S is new Ricemath_Sky.Sun (Real, Sky);
    package M is new Ricemath_Sky.Moon (Real, Sky);
    package E is new Ricemath_Sky.Moon_Events (Real, Sky);
-   function Local_Call (T : Fixtures.Table; R : Fixtures.Row)
-      return Fixtures.Outcome
-   is
-      Fn : constant String := Fixtures.Field (T, R, "function");
-      V : constant String := Fixtures.Field (T, R, "variant");
-      function A (I : Positive) return Real is
+   function Arg (T : Fixtures.Table; R : Fixtures.Row; I : Positive)
+      return Real is
          N : constant Fixtures.Number := Fixtures.Parse
            (Fixtures.Field (T, R, "a" & Character'Val (48 + I)), R.Line);
          Big : Real := Real'Last;
@@ -27,11 +23,19 @@ package body Body_Tests is
             when Fixtures.Negative_Infinity => return -Big;
             when others => return Big - Big;
          end case;
-      end A;
+   end Arg;
+
       function Value (X : Real) return Fixtures.Outcome is
         (((Fixtures.Finite, Long_Float (X)), (Kind => Ricemath_Sky.Ok)));
       function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome is
         (((Fixtures.Missing, 0.0), X));
+
+   function Local_Call (T : Fixtures.Table; R : Fixtures.Row)
+      return Fixtures.Outcome
+   is
+      Fn : constant String := Fixtures.Field (T, R, "function");
+      V : constant String := Fixtures.Field (T, R, "variant");
+      function A (I : Positive) return Real is (Arg (T, R, I));
    begin
       if Fn = "equation_of_time" or Fn = "sun_hour_angle" then
          declare
@@ -77,23 +81,7 @@ package body Body_Tests is
    is
       Fn : constant String := Fixtures.Field (T, R, "function");
       V : constant String := Fixtures.Field (T, R, "variant");
-      function A (I : Positive) return Real is
-         N : constant Fixtures.Number := Fixtures.Parse
-           (Fixtures.Field (T, R, "a" & Character'Val (48 + I)), R.Line);
-         Big : Real := Real'Last;
-      begin
-         Big := Big * Real'Max (2.0, Big / Big);
-         case N.Kind is
-            when Fixtures.Finite => return Real (N.Data);
-            when Fixtures.Positive_Infinity => return Big;
-            when Fixtures.Negative_Infinity => return -Big;
-            when others => return Big - Big;
-         end case;
-      end A;
-      function Value (X : Real) return Fixtures.Outcome is
-        (((Fixtures.Finite, Long_Float (X)), (Kind => Ricemath_Sky.Ok)));
-      function Fault (X : Ricemath_Sky.Error) return Fixtures.Outcome is
-        (((Fixtures.Missing, 0.0), X));
+      function A (I : Positive) return Real is (Arg (T, R, I));
    begin
       if Fn = "sun_position" then
          declare
