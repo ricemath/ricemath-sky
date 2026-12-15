@@ -83,6 +83,7 @@ static void declare(int typed, const char *text) {
     declared++;
     check_at(typed && strstr(header_text, text) != NULL, __LINE__, text);
 }
+/* NOLINTNEXTLINE(bugprone-macro-parentheses): params is a parameter list, not an expression. */
 #define DECL(ret, name, params) do { ret (*const p) params = name; declare(p != NULL, #name #params ";"); } while (0)
 
 static void test_declarations_1(void) {
