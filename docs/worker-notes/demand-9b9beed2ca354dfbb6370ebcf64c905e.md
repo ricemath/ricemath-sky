@@ -12,3 +12,4 @@ The default Rust, C API and WebAssembly tests passed. The no_std host test run h
 The first gate run passed Rust, no_std and C checks but stopped in an existing WebAssembly README packaging test: npm's default cache is read-only. I will rerun the unchanged gate with npm_config_cache set to a writable temporary directory.
 - 2026-12-15T01:44:13Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-9b9beed2ca354dfbb6370ebcf64c905e.md.
 The rerun with a writable npm cache has passed workflow checks and lint checks and is progressing through the Rust/C tests. No source change was needed for the npm environment issue.
+The second gate run passed the default Rust/C/WebAssembly suites again and is finishing no_std tests. I am waiting for the packaging and remaining language checks with the writable npm cache.
