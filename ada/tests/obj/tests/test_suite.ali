@@ -194,7 +194,7 @@ D riseset_tests.adb	20261215093742 3a4e96ba riseset_tests%b
 D sky_tests.ads		20261215093742 1b1843cd sky_tests%s
 D sky_tests.adb		20261215093742 c04f9d6f sky_tests%b
 D sun_event_tests.ads	20261215093903 b6e5c163 sun_event_tests%s
-D sun_event_tests.adb	20261215094207 e236ab54 sun_event_tests%b
+D sun_event_tests.adb	20261215094535 75adcc18 sun_event_tests%b
 D support_tests.ads	20261215093742 e3273a17 support_tests%s
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
