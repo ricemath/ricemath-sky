@@ -102,18 +102,13 @@ SVERIF: B 2026-12-07 efe41ec0235983743ccc0cd4534c7050c7941111
 
 Each cell is: file, assertion count, loosest 1e-N.
 
-| kind | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| assertions | tests/calendar.rs 9 0 | tests/check_fn_docs.rs 13 0 | tests/common/mod.rs 11 300 | tests/doc_examples.rs 36 0 |
-| assertions | tests/fixtures.rs 17 5 | tests/frame_inverses.rs 11 12 | tests/frames.rs 16 9 | tests/illumination.rs 9 3 |
-| assertions | tests/lint_standard.rs 1 0 | tests/lunar_eclipse.rs 13 0 | tests/moon.rs 6 15 | tests/moon_apsides.rs 11 0 |
-| assertions | tests/moon_events.rs 5 0 | tests/moon_local.rs 11 11 | tests/mutants_1_phases.rs 30 6 | tests/mutants_2_riseset_sun_events.rs 6 0 |
-| assertions | tests/mutants_3_phases.rs 16 7 | tests/mutants_4_sun_events_sun.rs 5 9 | tests/mutants_5_phases_illumination.rs 5 3 | tests/mutants_7_phases_sun_events.rs 7 3 |
-| assertions | tests/mutants_8_phases_sun_events.rs 10 12 | tests/oracle_density.rs 1 0 | tests/parallax.rs 9 12 | tests/phases.rs 11 3 |
-| assertions | tests/precession.rs 9 6 | tests/readme_for_users.rs 22 0 | tests/refactory_formulas_check_specs.rs 12 0 | tests/refactory_lints_fixtures.rs 3 0 |
-| assertions | tests/refactory_validation_report.rs 2 0 | tests/refraction.rs 13 17 | tests/replay_guard.rs 3 11 | tests/riseset.rs 8 6 |
-| assertions | tests/seasons.rs 14 9 | tests/solar_eclipse.rs 10 7 | tests/sun.rs 6 4 | tests/sun_events.rs 12 0 |
-| assertions | tests/sun_local.rs 13 12 | tests/time.rs 17 6 | tests/version_gate.rs 3 0 |
+| kind | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| assertions | tests/calendar.rs 9 0 | tests/check_fn_docs.rs 13 0 | tests/common/mod.rs 11 300 | tests/doc_examples.rs 36 0 | tests/fixtures.rs 17 5 | tests/frame_inverses.rs 11 12 | tests/frames.rs 16 9 | tests/illumination.rs 9 3 |
+| assertions | tests/lint_standard.rs 1 0 | tests/lunar_eclipse.rs 13 0 | tests/moon.rs 6 15 | tests/moon_apsides.rs 11 0 | tests/moon_events.rs 5 0 | tests/moon_local.rs 11 11 | tests/mutants_1_phases.rs 30 6 | tests/mutants_2_riseset_sun_events.rs 6 0 |
+| assertions | tests/mutants_3_phases.rs 16 7 | tests/mutants_4_sun_events_sun.rs 5 9 | tests/mutants_5_phases_illumination.rs 5 3 | tests/mutants_7_phases_sun_events.rs 7 3 | tests/mutants_8_phases_sun_events.rs 10 12 | tests/oracle_density.rs 1 0 | tests/parallax.rs 9 12 | tests/phases.rs 11 3 |
+| assertions | tests/precession.rs 9 6 | tests/readme_for_users.rs 22 0 | tests/refactory_formulas_check_specs.rs 12 0 | tests/refactory_lints_fixtures.rs 3 0 | tests/refactory_validation_report.rs 2 0 | tests/refraction.rs 13 17 | tests/replay_guard.rs 3 11 | tests/riseset.rs 8 6 |
+| assertions | tests/seasons.rs 14 9 | tests/solar_eclipse.rs 10 7 | tests/sun.rs 6 4 | tests/sun_events.rs 12 0 | tests/sun_local.rs 13 12 | tests/time.rs 17 6 | tests/version_gate.rs 3 0 |
 
 The inventory covers the test files that existed before this audit (tests/sverif.rs excluded). The audit fails if a listed file loses assertions or gets a looser 1e-N bound; 0 means the file writes no 1e-N bound. No tolerance was changed.
 

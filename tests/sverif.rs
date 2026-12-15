@@ -880,7 +880,9 @@ fn assertion_inventory(report: &str) {
         let macros = ["assert!(", "assert_eq!(", "assert_ne!("];
         let n: usize = macros.iter().map(|m| text.matches(m).count()).sum();
         let bounds = text.split("1e-").skip(1);
-        let loosest = bounds.filter_map(|s| identifier(s).parse::<i32>().ok()).min();
+        let loosest = bounds
+            .filter_map(|s| identifier(s).parse::<i32>().ok())
+            .min();
         let loosest = loosest.unwrap_or(0);
         assert!(n >= count.parse().unwrap(), "{file}: assertions removed");
         assert!(loosest >= bound.parse().unwrap(), "{file}: looser bound");
