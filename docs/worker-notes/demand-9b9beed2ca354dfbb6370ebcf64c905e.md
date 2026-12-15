@@ -25,3 +25,4 @@ The rerun with native read-only archive and temporary caches is passing the rele
 Default Rust/C/WebAssembly tests passed again; the rerun is finishing no_std checks and moving toward Go validation. The implementation and negative tests are unchanged and continue to pass.
 - 2026-12-15T01:55:21Z launcher: no commit for 60 s; 1155 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-9b9beed2ca354dfbb6370ebcf64c905e.md.
 The rerun passed no_std, documentation, microcontroller, C and WebAssembly checks and Go lint reported zero issues. The Go race tests are still running; the standalone archive check is next.
+The standalone Go archive check passed with native Git. Python lint and 98 package tests passed, the wheel built, and its 11 replay tests passed; the gate is now checking the pyo3 crate.
