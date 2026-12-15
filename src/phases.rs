@@ -1,5 +1,7 @@
 //! Lunar illumination and the next principal phase, using the apparent Sun and Moon positions.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! Principal phases are roots of the apparent longitude difference minus a multiple of pi/2.
 //! The search brackets in one-day steps, then bisects to a width of at most 2^-30 day.
 
@@ -15,6 +17,8 @@ use crate::sun::sun_position;
 
 /// The illumination of the Moon seen from the centre of the Earth.
 ///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
 /// Elongation is the angular separation of the apparent ecliptic positions. The phase
 /// angle uses the Sun and Moon distances; the fraction is `cos(phase_angle / 2)^2`.
 ///
@@ -29,14 +33,22 @@ use crate::sun::sun_position;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonIllumination {
     /// The angle between the Sun and the Moon, radians in `[0, pi]`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub elongation: f64,
     /// The phase angle (Sun - Moon - Earth), radians in `[0, pi]`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub phase_angle: f64,
     /// The illuminated fraction of the disk, in `[0, 1]`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub illuminated_fraction: f64,
 }
 
 /// A principal phase, defined by the apparent longitude difference in multiples of pi/2.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 ///
 /// # Example
 ///
@@ -48,16 +60,26 @@ pub struct MoonIllumination {
 #[non_exhaustive]
 pub enum Quarter {
     /// The apparent longitudes of the Moon and the Sun are equal.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     New,
     /// The Moon is 90 degrees east of the Sun.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     FirstQuarter,
     /// The Moon is 180 degrees east of the Sun.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Full,
     /// The Moon is 270 degrees east of the Sun.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     LastQuarter,
 }
 
 /// The next principal phase after a time, found from the longitude difference.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 ///
 /// # Example
 ///
@@ -69,12 +91,18 @@ pub enum Quarter {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonQuarter {
     /// Which phase.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub quarter: Quarter,
     /// Its time, TT Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
 }
 
 /// Computes lunar elongation, phase angle and illuminated fraction at `jd_tt`.
+///
+/// Citation: source: none read (see `spec/phases.yaml`); locator: missing; read: none.
 ///
 /// The elongation is the angular separation of the apparent ecliptic positions.
 /// The phase angle is `atan2(R sin(psi), Delta - R cos(psi))` and the fraction is
@@ -134,6 +162,8 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 }
 
 /// Finds the next new Moon, first quarter, full Moon or last quarter after `jd_tt`.
+///
+/// Citation: source: none read (see `spec/phases.yaml`); locator: missing; read: none.
 ///
 /// Counts thresholds pi/2, pi and 3pi/2 in the apparent longitude difference to select
 /// the next multiple of pi/2. Brackets its wrapped residual in at most ten one-day
@@ -214,21 +244,30 @@ pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
 }
 
 /// A lunar distance extremum in the truncated Moon model.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonApsis {
     /// True for perigee (minimum distance), false for apogee (maximum distance).
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub perigee: bool,
     /// Event time as a TT Julian day.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
     /// Geocentric distance in kilometres at the event.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub distance: f64,
 }
 /// A crossing of the ecliptic by the Moon.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonNode {
     /// True when latitude crosses from south to north.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub ascending: bool,
     /// Event time as a TT Julian day.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
 }
 fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
@@ -266,6 +305,8 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
 /// Finds the next lunar perigee or apogee after `jd_tt`.
 /// Scans `d(t+2^-7)-d(t-2^-7)` in 80 quarter-day steps; bisects to `2^-30` day.
 ///
+/// Citation: source: none read (see `spec/moon_apsides.yaml`); locator: missing; read: none.
+///
 /// # Usage
 ///
 /// Supply a TT Julian day within the model range, leaving room for the scan and its
@@ -296,6 +337,8 @@ pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
 /// Finds the next ascending or descending lunar node after `jd_tt`.
 /// Scans latitude in 16 one-day steps; bisects to `2^-30` day.
 ///
+/// Citation: source: none read (see `spec/moon_apsides.yaml`); locator: missing; read: none.
+///
 /// # Usage
 ///
 /// Supply a TT Julian day within the model range, leaving room for the scan. The result
@@ -319,27 +362,39 @@ pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
 }
 
 /// The deepest shadow reached by the lunar disk in this model.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LunarEclipseKind {
     /// The disk enters only the penumbra.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Penumbral,
     /// Part of the disk enters the umbra.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Partial,
     /// The whole disk enters the umbra.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Total,
 }
 /// Greatest lunar eclipse in the truncated Sun and Moon model.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LunarEclipse {
     /// Deepest shadow reached.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub kind: LunarEclipseKind,
     /// Time of minimum separation, TT Julian day.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
     /// Moon to antisolar point separation in radians.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub separation: f64,
     /// Fraction of a lunar diameter inside the umbra; may be negative.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub umbral_magnitude: f64,
     /// Fraction of a lunar diameter inside the penumbra.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub penumbral_magnitude: f64,
 }
 /// Computes angular umbral and penumbral radii at the lunar distance, in radians.
@@ -356,6 +411,8 @@ pub struct LunarEclipse {
 /// ```
 /// # See also
 /// [`next_lunar_eclipse`] searches for greatest eclipse.
+///
+/// Citation: source: none read (see `spec/lunar_eclipse.yaml`); locator: missing; read: none.
 pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error> {
     check_jd("jd_tt", jd_tt)?;
     let moon = moon_position(jd_tt)?;
@@ -430,6 +487,8 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
 /// ```
 /// # See also
 /// [`lunar_shadow_radii`] evaluates shadow geometry; [`next_moon_quarter`] finds phases.
+///
+/// Citation: source: none read (see `spec/lunar_eclipse.yaml`); locator: missing; read: none.
 pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
     check_jd("jd_tt", jd_tt)?;
     let mut cursor = jd_tt;
@@ -451,23 +510,33 @@ pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
     })
 }
 /// Kind of a solar eclipse at greatest eclipse.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SolarEclipseKind {
     /// The shadow axis misses the Earth sphere; only the penumbra touches it.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Partial,
     /// The axis meets the sphere and the Moon looks smaller than the Sun there.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Annular,
     /// The axis meets the sphere and the Moon looks larger than the Sun there.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Total,
 }
 /// Greatest solar eclipse in the truncated Sun and Moon model.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SolarEclipse {
     /// Kind of the eclipse.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub kind: SolarEclipseKind,
     /// Time of least shadow-axis distance, TT Julian day.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: f64,
     /// Distance of the shadow axis from the geocentre in Earth equatorial radii.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub axis_distance: f64,
 }
 const SUN_RADIUS_KM: f64 = 695_700.0;
@@ -548,6 +617,8 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
     ))
 }
 /// Finds the next solar eclipse among at most eight subsequent new Moons.
+///
+/// Citation: source: none read (see `spec/solar_eclipse.yaml`); locator: missing; read: none.
 ///
 /// Uses geocentric Sun and Moon vectors, a spherical Earth of
 /// [`crate::constants::EARTH_EQUATORIAL_RADIUS_KM`], the Sun radius 695700 km and the Moon

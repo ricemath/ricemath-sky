@@ -201,6 +201,41 @@ def boundary_points(modules: dict[str, ModuleType], add: Callable) -> None:
                 add(name, [altitude, 987.3, 7.1], {"value": value},
                     1e-17 + 64 * modules["gen_fixtures"].EPS * abs(float(value)))
 
+def extreme_points(modules: dict[str, ModuleType], add: Callable) -> None:
+    """Evaluate signed finite extremes and adjacent endpoints of the remaining arguments."""
+    gen = modules["gen_fixtures"]
+    fm, z = gen.fm, mp.mpf
+    lo, hi = 2451545.0 - 365250.0, 2451545.0 + 365250.0
+    edges = [lo, math.nextafter(lo, math.inf), math.nextafter(hi, -math.inf), hi]
+    for jd in edges:
+        j = z(jd)
+        add("mean_obliquity", [jd], {"value": fm.rad(fm.mean_obliquity_deg(j))})
+        add("nutation", [jd], dict(zip(["longitude", "obliquity"], map(fm.rad,
+            fm.nutation_deg(j)), strict=True)))
+        add("greenwich_mean_sidereal_time", [jd], {"hour_angle": fm.rad(fm.gmst_deg(j))}, 1e-11)
+        add("greenwich_apparent_sidereal_time", [jd, jd], {"hour_angle": fm.gast_rad(j, j)}, 1e-11)
+        for field, value in fm.sun_o(j).items():
+            add("sun_position", [jd], {field: value}, 2e-13 if field == "distance" else 1e-11)
+        for field, value in fm.moon_o(j).items():
+            add("moon_position", [jd], {field: value}, 100 * gen.MOON_TOL[field])
+        add("moon_illumination", [jd], fm.illumination_o(j), 2e-10)
+        for fn, sign in (("tt_from_ut1", 1), ("ut1_from_tt", -1)):
+            for offset in (-1e6, 1e6):
+                add(fn, [jd, offset], {"value": j + sign * z(offset) / 86400},
+                    2 * gen.EPS * jd)
+    half = math.pi / 2
+    for lat in (-half, math.nextafter(-half, 0.0), math.nextafter(half, 0.0), half):
+        for height in (-500.0, 0.0, 9000.0):
+            add("geocentric_observer", [lat, height], dict(zip(["rho_sin", "rho_cos"],
+                fm.observer_o(z(lat), z(height)), strict=True)), 1e-15)
+        for fn, oracle, fields in (
+            ("equatorial_to_galactic", modules["gen_precession"].gal_o, ["longitude", "latitude"]),
+            ("galactic_to_equatorial", modules["gen_precession"].gal_inv_o,
+                ["right_ascension", "declination"])):
+            add(fn, [0.3125, lat], dict(zip(fields, oracle(0.3125, lat), strict=True)))
+        add("angular_separation", [0.3125, lat, 2.1875, -lat], {"value": fm.separation_o(
+            z(0.3125), z(lat), z(2.1875), z(-lat))})
+
 def main() -> None:
     """Write float64 references and reject input collisions with the seed fixture."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -231,6 +266,7 @@ def main() -> None:
     points(modules, add)
     before_boundary = len(rows)
     boundary_points(modules, add)
+    extreme_points(modules, add)
     # Seed-covered exact endpoints retain their original independent reference.
     rows[before_boundary:] = [r for r in rows[before_boundary:]
         if (r[0], tuple(float(v) for v in r[2:9] if v != "-")) not in occupied]

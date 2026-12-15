@@ -113,9 +113,69 @@ fn spec_names() -> Vec<String> {
     names
 }
 
+/// The public items of one source file (items, fields and enum variants with their fields),
+/// each with its doc comment.
+fn public_docs(src: &str) -> Vec<(String, String)> {
+    let lines: Vec<&str> = src
+        .lines()
+        .take_while(|l| !l.starts_with("#[cfg(test)]"))
+        .collect();
+    let mut in_enum = false;
+    let mut doc = String::new();
+    let mut out = Vec::new();
+    for line in lines {
+        let s = line.trim();
+        let indent = line.len() - line.trim_start().len();
+        if let Some(text) = s.strip_prefix("///") {
+            doc.push_str(text);
+            continue;
+        }
+        if s.starts_with("#[") || s.starts_with("reason") || s.starts_with(")]") {
+            continue;
+        }
+        in_enum = in_enum && line != "}";
+        let first = s.chars().next().unwrap_or(' ');
+        let variant = in_enum
+            && ((indent == 4 && first.is_ascii_uppercase())
+                || (indent == 8 && first.is_ascii_lowercase() && s.contains(": ")));
+        let public = s.starts_with("pub ") && !s.starts_with("pub use ");
+        if variant || (public && !s.starts_with("pub mod ")) {
+            out.push((s.to_string(), doc.clone()));
+        }
+        in_enum = in_enum || s.starts_with("pub enum ");
+        doc.clear();
+    }
+    out
+}
+
 #[test]
-#[ignore = "F3: public J2000 documentation lacks explicit source/locator/read status"]
 fn public_documentation_inventory() {
+    // Given every public item of src/, when its documentation is read, then it has a citation
+    // with source, locator and read status, and no locator is invented.
+    let mut items = 0;
+    for entry in std::fs::read_dir(format!("{}/src", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+        let file = entry.unwrap().file_name().into_string().unwrap();
+        let text = root_file(&format!("src/{file}"));
+        for (item, doc) in public_docs(&text) {
+            assert!(
+                doc.contains("Citation: source: ") && doc.contains("locator: missing; read: none."),
+                "F3: {file}: {item} lacks a citation: {doc}"
+            );
+            items += 1;
+        }
+        for line in text.lines().filter(|l| l.contains("locator:")) {
+            assert!(
+                line.ends_with("locator: missing; read: none."),
+                "{file}: {line}"
+            );
+        }
+        let head: String = text.lines().filter(|l| l.starts_with("//!")).collect();
+        assert!(
+            head.contains("Citation: source: "),
+            "{file}: module citation"
+        );
+    }
+    assert!(items > 100, "{items}");
     // Given J2000, when its documentation is read, then unit and scale are stated and no locator is invented.
     let src = root_file("src/constants.rs");
     let before: Vec<&str> = src
@@ -169,7 +229,6 @@ fn public_documentation_inventory() {
 }
 
 #[test]
-#[ignore = "F3: PLAN later-work exclusions contradict implemented release categories"]
 fn release_inventory_matches_documentation() {
     // Given the declared inventory, when compared with spec files and binding folders, then they agree.
     let report = root_file("docs/sverif/report.md");
@@ -403,7 +462,20 @@ fn finite_boundary_matrix() {
     assert_eq!(time::jd_from_unix(0.0).unwrap(), 2_440_587.5);
     assert_eq!(time::unix_from_jd(2_440_587.5).unwrap(), 0.0);
     assert!(time::jd_from_unix(f64::MAX).is_err() && time::jd_from_unix(f64::MIN).is_err());
+    span_edge_rows();
     boundary_scales_and_frames();
+}
+fn span_edge_rows() {
+    // Generated signed-extreme rows (span edges and adjacent endpoints) are evaluated by fresh_oracle_points.
+    let edge = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|l| l.starts_with("sun_position\t") && l.contains("\t2086295.0000000002\t"))
+        .count();
+    assert!(edge > 0, "signed span-edge oracle rows are missing");
+    // Beyond the span edge the exact named error is given.
+    for x in [(J2000 - JD_SPAN).next_down(), (J2000 + JD_SPAN).next_up()] {
+        assert!(sun_position(x).is_err() && nutation(x).is_err() && mean_obliquity(x).is_err());
+    }
 }
 fn boundary_scales_and_frames() {
     use core::f64::consts::FRAC_PI_2;
@@ -667,7 +739,7 @@ fn reference_provenance_inventory() {
     let h: Vec<&str> = fresh.lines().take(2).collect();
     assert!(
         h[0].contains("mpmath 1.3.0")
-            && h[0].contains("2026-12-07")
+            && h[0].contains("2026-12-15")
             && h[0].contains("upstream none")
     );
     assert!(

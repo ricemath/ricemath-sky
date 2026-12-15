@@ -1,5 +1,7 @@
 //! Rise, upper transit and set of any body within one UT1 day.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! The day is `[jd_ut1_start, jd_ut1_start + 1]`. Twenty-five hourly samples bracket the
 //! events, and bisection halves each bracket to `2^-30` day. Two crossings inside one hour
 //! are not found: that is the definition the fixture rows use.
@@ -12,25 +14,41 @@ use crate::frames::{equatorial_to_horizontal, greenwich_apparent_sidereal_time};
 use crate::math::wrap_tau;
 
 /// The apparent place of a body at one time, and the altitude that defines its rise and set.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BodyState {
     /// The apparent right ascension, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub right_ascension: f64,
     /// The apparent declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: f64,
     /// The geometric altitude of the centre at the rise and the set, radians (for example
     /// `crate::constants::SUN_RISE_SET_ALTITUDE`).
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub standard_altitude: f64,
 }
 
 /// The events of one day: each is a UT1 Julian day, or `None` when it does not happen.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DayEvents {
     /// The first rise in the day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub rise: Option<f64>,
     /// The first upper transit (hour angle 0) in the day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub transit: Option<f64>,
     /// The first set in the day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub set: Option<f64>,
 }
 
@@ -94,6 +112,8 @@ where
 
 /// The first rise, upper transit and set of a body in the UT1 day that starts at
 /// `jd_ut1_start`.
+///
+/// Citation: source: none read (see `spec/riseset.yaml`); locator: missing; read: none.
 ///
 /// Samples `t_i = jd_ut1_start + i / 24` for `i = 0 ..= 24`. At a UT1 time `t` the body
 /// function is called with `t + delta_t / 86400` (TT) and must give a [`BodyState`]. The
