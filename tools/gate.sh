@@ -407,7 +407,10 @@ let mainSource = "";
 for (let k = 0; k < parts; k++) {
   const chunk = bodies.slice(k * per, (k + 1) * per);
   if (!chunk.length) continue;
-  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\nint sverif_part_${k}(void) {\n(void)body; (void)ok; (void)err; (void)same;\n${chunk.join('\n')}\nreturn 0; }\n`);
+  // Compile each probe separately to bound the compiler's per-function work.
+  const functions = chunk.map((probe, i) => `static void probe_${i}(void) ${probe}`);
+  const calls = chunk.map((_, i) => `probe_${i}();`);
+  writeFileSync(`target/capi/sverif-fresh-${k}.c`, `${preamble}\n${functions.join('\n')}\nint sverif_part_${k}(void) {\n(void)body; (void)ok; (void)err; (void)same;\n${calls.join('\n')}\nreturn 0; }\n`);
   mainSource += `int sverif_part_${k}(void);\n`;
   objects.push(`target/capi/sverif-fresh-${k}.o`);
   compiles.push(compileObject(`target/capi/sverif-fresh-${k}.c`, `target/capi/sverif-fresh-${k}.o`));
