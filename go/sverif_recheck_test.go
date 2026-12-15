@@ -149,8 +149,9 @@ func svRust(t *testing.T) (map[string][2]string, map[string]string) {
 	field := regexp.MustCompile(`(?m)^\s*pub (\w+):`)
 	functions, structs := map[string][2]string{}, map[string]string{}
 	names := func(re *regexp.Regexp, text string) string {
-		var out []string
-		for _, m := range re.FindAllStringSubmatch(text, -1) {
+		matches := re.FindAllStringSubmatch(text, -1)
+		out := make([]string, 0, len(matches))
+		for _, m := range matches {
 			out = append(out, strings.ReplaceAll(m[1], "_", ""))
 		}
 		return strings.ToLower(strings.Join(out, " "))

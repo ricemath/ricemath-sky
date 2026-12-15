@@ -55,7 +55,7 @@ func TestSverifDeclaredSignaturesCgo(t *testing.T) {
 			got = append(got, f[0]+" "+fold(f[1]))
 		}
 		order := fold(strings.Join(strings.Split(w[3], ", ")[:len(got)], " "))
-		var names []string
+		names := make([]string, 0, len(got))
 		for _, p := range got {
 			names = append(names, strings.Fields(p)[1])
 		}
