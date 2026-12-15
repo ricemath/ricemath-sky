@@ -468,7 +468,7 @@ package ada_main is
    pragma Export (C, u00213, "aunit__test_suitesB");
    u00214 : constant Version_32 := 16#50924664#;
    pragma Export (C, u00214, "aunit__test_suitesS");
-   u00215 : constant Version_32 := 16#68a38fa8#;
+   u00215 : constant Version_32 := 16#27bda738#;
    pragma Export (C, u00215, "test_suiteB");
    u00216 : constant Version_32 := 16#19d83112#;
    pragma Export (C, u00216, "test_suiteS");
@@ -566,28 +566,44 @@ package ada_main is
    pragma Export (C, u00262, "ricemath_sky__refractionB");
    u00263 : constant Version_32 := 16#48ba7762#;
    pragma Export (C, u00263, "ricemath_sky__refractionS");
-   u00264 : constant Version_32 := 16#d64759dd#;
-   pragma Export (C, u00264, "sky_testsB");
-   u00265 : constant Version_32 := 16#37d80c61#;
-   pragma Export (C, u00265, "sky_testsS");
-   u00266 : constant Version_32 := 16#ee04218f#;
-   pragma Export (C, u00266, "support_testsB");
-   u00267 : constant Version_32 := 16#a236f938#;
-   pragma Export (C, u00267, "support_testsS");
-   u00268 : constant Version_32 := 16#b13844f6#;
-   pragma Export (C, u00268, "system__exn_fltS");
-   u00269 : constant Version_32 := 16#1b1598b6#;
-   pragma Export (C, u00269, "system__img_fltS");
-   u00270 : constant Version_32 := 16#1efd3382#;
-   pragma Export (C, u00270, "system__img_utilB");
-   u00271 : constant Version_32 := 16#6331cfb6#;
-   pragma Export (C, u00271, "system__img_utilS");
-   u00272 : constant Version_32 := 16#b132d2b7#;
-   pragma Export (C, u00272, "system__powten_fltS");
-   u00273 : constant Version_32 := 16#c66ce239#;
-   pragma Export (C, u00273, "system__img_lfltS");
-   u00274 : constant Version_32 := 16#8438771b#;
-   pragma Export (C, u00274, "system__img_lluS");
+   u00264 : constant Version_32 := 16#ae112f72#;
+   pragma Export (C, u00264, "ricemath_sky__risesetB");
+   u00265 : constant Version_32 := 16#1daf4fd1#;
+   pragma Export (C, u00265, "ricemath_sky__risesetS");
+   u00266 : constant Version_32 := 16#2f0123ce#;
+   pragma Export (C, u00266, "ricemath_sky__timeB");
+   u00267 : constant Version_32 := 16#c65b8ee5#;
+   pragma Export (C, u00267, "ricemath_sky__timeS");
+   u00268 : constant Version_32 := 16#6dd23c7e#;
+   pragma Export (C, u00268, "riseset_testsB");
+   u00269 : constant Version_32 := 16#6263bcab#;
+   pragma Export (C, u00269, "riseset_testsS");
+   u00270 : constant Version_32 := 16#d64759dd#;
+   pragma Export (C, u00270, "sky_testsB");
+   u00271 : constant Version_32 := 16#37d80c61#;
+   pragma Export (C, u00271, "sky_testsS");
+   u00272 : constant Version_32 := 16#ee04218f#;
+   pragma Export (C, u00272, "support_testsB");
+   u00273 : constant Version_32 := 16#a236f938#;
+   pragma Export (C, u00273, "support_testsS");
+   u00274 : constant Version_32 := 16#b13844f6#;
+   pragma Export (C, u00274, "system__exn_fltS");
+   u00275 : constant Version_32 := 16#1b1598b6#;
+   pragma Export (C, u00275, "system__img_fltS");
+   u00276 : constant Version_32 := 16#1efd3382#;
+   pragma Export (C, u00276, "system__img_utilB");
+   u00277 : constant Version_32 := 16#6331cfb6#;
+   pragma Export (C, u00277, "system__img_utilS");
+   u00278 : constant Version_32 := 16#b132d2b7#;
+   pragma Export (C, u00278, "system__powten_fltS");
+   u00279 : constant Version_32 := 16#c66ce239#;
+   pragma Export (C, u00279, "system__img_lfltS");
+   u00280 : constant Version_32 := 16#8438771b#;
+   pragma Export (C, u00280, "system__img_lluS");
+   u00281 : constant Version_32 := 16#1e531515#;
+   pragma Export (C, u00281, "time_testsB");
+   u00282 : constant Version_32 := 16#a07b2c45#;
+   pragma Export (C, u00282, "time_testsS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -857,10 +873,18 @@ package ada_main is
    --  ricemath_sky.parallax%b
    --  ricemath_sky.refraction%s
    --  ricemath_sky.refraction%b
+   --  ricemath_sky.riseset%s
+   --  ricemath_sky.riseset%b
+   --  ricemath_sky.time%s
+   --  ricemath_sky.time%b
+   --  riseset_tests%s
+   --  riseset_tests%b
    --  sky_tests%s
    --  sky_tests%b
    --  support_tests%s
    --  support_tests%b
+   --  time_tests%s
+   --  time_tests%b
    --  test_suite%s
    --  test_suite%b
    --  test_main%b
