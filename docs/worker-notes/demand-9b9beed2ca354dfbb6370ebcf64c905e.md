@@ -17,3 +17,4 @@ The writable npm cache fixed WebAssembly packaging. The gate then stopped becaus
 The gate rerun with all affected caches redirected to temporary directories is passing the release checks and default test suites again. I will wait for the remaining checks and preserve the existing task scope.
 - 2026-12-15T01:48:46Z launcher: no commit for 60 s; 760 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-9b9beed2ca354dfbb6370ebcf64c905e.md.
 The third gate run has passed the default suites and is progressing through no_std tests with no failures. I am continuing to the cache-sensitive Go lint stage and the final gate result.
+The redirected caches fixed Go linting: staticcheck/golangci-lint completed with zero issues. The gate has moved on to Go race tests and benchmarks; all earlier stages remain green.
