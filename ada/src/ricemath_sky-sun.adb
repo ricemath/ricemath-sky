@@ -15,7 +15,6 @@ is
    function Cos (X : Real) return Real renames M.Elementary.Cos;
    function Mean_Longitude (T : Real) return Real is
      (C (280.46646) + C (36000.76983) * T + C (0.0003032) * T * T);
-
    function Sun_Position (Jd_Tt : Real) return Position_Results.Result is
       Check : constant F.Real_Results.Result := F.Mean_Obliquity (Jd_Tt);
    begin
@@ -54,7 +53,6 @@ is
             Eq.Value.Right_Ascension, Eq.Value.Declination));
       end;
    end Sun_Position;
-
    function Equation_Of_Time (Jd_Tt : Real) return F.Real_Results.Result is
       S : constant Position_Results.Result := Sun_Position (Jd_Tt);
    begin
@@ -74,7 +72,6 @@ is
            (if E > C (Sky.Pi_64) then E - C (2.0 * Sky.Pi_64) else E));
       end;
    end Equation_Of_Time;
-
    function Sun_Hour_Angle (Jd_Ut1, Delta_T, Longitude : Real)
       return F.Real_Results.Result
    is
@@ -100,7 +97,6 @@ is
             + M.Wrap_Tau (Longitude) - S.Value.Right_Ascension));
       end;
    end Sun_Hour_Angle;
-
    function Sun_Horizontal (Jd_Ut1, Delta_T, Latitude, Longitude : Real)
       return F.Horizontal_Results.Result
    is
