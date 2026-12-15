@@ -85,31 +85,25 @@ package body Body_Tests is
          declare
             G : constant S.Position_Results.Result := S.Sun_Position (A (1));
          begin
-            if not G.Ok then
-               return Fault (G.Fault);
-            end if;
-            return Value
+            return (if not G.Ok then Fault (G.Fault) else Value
               (if V = "true_longitude" then G.Value.True_Longitude
                elsif V = "apparent_longitude" then G.Value.Apparent_Longitude
                elsif V = "distance" then G.Value.Distance
                elsif V = "right_ascension" then G.Value.Right_Ascension
-               else G.Value.Declination);
+               else G.Value.Declination));
          end;
       elsif Fn = "moon_position" then
          declare
             G : constant M.Position_Results.Result := M.Moon_Position (A (1));
          begin
-            if not G.Ok then
-               return Fault (G.Fault);
-            end if;
-            return Value
+            return (if not G.Ok then Fault (G.Fault) else Value
               (if V = "longitude" then G.Value.Longitude
                elsif V = "latitude" then G.Value.Latitude
                elsif V = "distance" then G.Value.Distance
                elsif V = "parallax" then G.Value.Parallax
                elsif V = "apparent_longitude" then G.Value.Apparent_Longitude
                elsif V = "right_ascension" then G.Value.Right_Ascension
-               else G.Value.Declination);
+               else G.Value.Declination));
          end;
       elsif Fn /= "moon_rise_set" then
          return Local_Call (T, R);
@@ -176,7 +170,6 @@ package body Body_Tests is
       Failed := Failed + Replay_File ("../tests/data/moon_local.tsv", 4344);
       Assert (Failed = 0, "fixture failures:" & Failed'Image);
    end Replay;
-   --  Route P ports: distance, daily motion, latitude, obliquity and parallax.
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Tm is new Ricemath_Sky.Time (Real, Sky);
@@ -219,7 +212,6 @@ package body Body_Tests is
       Step := S.Sun_Position (Jd).Value.Apparent_Longitude;
       Assert (Real'Min (Step, 2.0 * Pi - Step) < 0.02, "March equinox");
    end Properties;
-   --  Route P ports: transit delay, missing rise and order in one pass.
    procedure Events (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Tm is new Ricemath_Sky.Time (Real, Sky);

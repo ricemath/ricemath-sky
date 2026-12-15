@@ -101,14 +101,9 @@ is
    function Angle (A : Arguments; K : Term) return Real is
      (M.Deg_To_Rad (Real (K (1)) * A.D + Real (K (2)) * A.Solar
                    + Real (K (3)) * A.Lunar + Real (K (4)) * A.Node));
+   --  Solar coefficients of the tables have magnitude at most two.
    function Weight (E : Real; Solar : Integer) return Real is
-      W : Real := 1.0;
-   begin
-      for I in 1 .. abs Solar loop
-         W := W * E;
-      end loop;
-      return W;
-   end Weight;
+     (if Solar = 0 then 1.0 elsif abs Solar = 1 then E else E * E);
    procedure Sums (A : Arguments; L, R, B : out Real) is
    begin
       L := 0.0;
