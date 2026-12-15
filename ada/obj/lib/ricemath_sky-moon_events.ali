@@ -74,7 +74,7 @@ D ricemath_sky-frames.adb  20261215052550 783f551b ricemath_sky.frames%b
 D ricemath_sky-math.ads	20261215052550 1dd9afb0 ricemath_sky.math%s
 D ricemath_sky-math.adb	20261215052550 918cb71b ricemath_sky.math%b
 D ricemath_sky-moon.ads	20261215052817 4d997d5d ricemath_sky.moon%s
-D ricemath_sky-moon.adb	20261215053107 2b396eee ricemath_sky.moon%b
+D ricemath_sky-moon.adb	20261215053244 2b396eee ricemath_sky.moon%b
 D ricemath_sky-moon_events.ads  20261215052929 57e2e3de ricemath_sky.moon_events%s
 D ricemath_sky-moon_events.adb  20261215052930 d5a8f1a3 ricemath_sky.moon_events%b
 D ricemath_sky-parallax.ads  20261215052550 2ae3019f ricemath_sky.parallax%s
