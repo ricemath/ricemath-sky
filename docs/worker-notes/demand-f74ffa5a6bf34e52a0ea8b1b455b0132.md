@@ -21,3 +21,4 @@ The cache-adjusted gate rerun continues with no new failures; awaiting completio
 Core/no_std tests, documentation, and microcontroller builds passed again with the cache environment corrected.
 C verification passed in 2077.8 ms and wasm passed; Go static analysis is now running with the redirected cache.
 Go static analysis passed with zero issues after redirecting caches; the gate is running Go race tests and benchmarks.
+Go race tests remain in progress with no failures reported; continuing to wait for the complete gate.
