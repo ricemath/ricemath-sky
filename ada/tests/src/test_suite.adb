@@ -1,6 +1,7 @@
 with Constants_Tests;
 with Support_Tests;
 with Error_Tests;
+with Frames_Tests;
 with Ricemath_Sky.Types;
 
 package body Test_Suite is
@@ -10,6 +11,11 @@ package body Test_Suite is
 
    package Float_Tests is new Constants_Tests (Float, Float_Sky);
    package Long_Tests is new Constants_Tests (Long_Float, Long_Sky);
+
+   package Float_Frames is new Frames_Tests (Float, Float_Sky);
+   package Long_Frames is new Frames_Tests (Long_Float, Long_Sky);
+   Float_Frames_Case : aliased Float_Frames.Test;
+   Long_Frames_Case  : aliased Long_Frames.Test;
 
    Support_Case : aliased Support_Tests.Test;
    Error_Case : aliased Error_Tests.Test;
@@ -24,6 +30,8 @@ package body Test_Suite is
       Result.Add_Test (Error_Case'Access);
       Result.Add_Test (Float_Case'Access);
       Result.Add_Test (Long_Case'Access);
+      Result.Add_Test (Float_Frames_Case'Access);
+      Result.Add_Test (Long_Frames_Case'Access);
       return Result;
    end Suite;
 
