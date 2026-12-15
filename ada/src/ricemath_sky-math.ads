@@ -18,8 +18,7 @@ is
    function Modulo (X, Y : Real) return Real;
    --  The compiler intrinsic preserves the single rounding of Rust fma.
    --  It is an arithmetic primitive, with no ported libm code.
-   function Fma (X, Y, Z : Real) return Real
-     with Import, Convention => Intrinsic, External_Name => "__builtin_fma";
+   function Fma (X, Y, Z : Real) return Real;
    function Hypot (X, Y : Real) return Real;
    function Deg_To_Rad (X : Real) return Real;
    function Wrap_Tau (X : Real) return Real;

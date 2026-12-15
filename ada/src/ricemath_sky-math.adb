@@ -6,9 +6,31 @@ is
    Radians_64 : constant Long_Float := Pi_64 / 180.0;
    Tau : constant Real := Real (Tau_64);
 
+   function Fma_32 (X, Y, Z : Float) return Float
+     with Import, Convention => Intrinsic, External_Name => "__builtin_fmaf";
+   function Fma_64 (X, Y, Z : Long_Float) return Long_Float
+     with Import, Convention => Intrinsic, External_Name => "__builtin_fma";
+   function Fma_Extended (X, Y, Z : Long_Long_Float) return Long_Long_Float
+     with Import, Convention => Intrinsic, External_Name => "__builtin_fmal";
+
+   function Fma (X, Y, Z : Real) return Real is
+   begin
+      if Real'Digits <= Float'Digits then
+         return Real (Fma_32 (Float (X), Float (Y), Float (Z)));
+      elsif Real'Digits <= Long_Float'Digits then
+         return Real (Fma_64 (Long_Float (X), Long_Float (Y), Long_Float (Z)));
+      else
+         return Real (Fma_Extended
+           (Long_Long_Float (X), Long_Long_Float (Y), Long_Long_Float (Z)));
+      end if;
+   end Fma;
+
    function Atan2 (Y, X : Real) return Real is
    begin
       if X = 0.0 and then Y = 0.0 then
+         if Real'Copy_Sign (1.0, X) < 0.0 then
+            return Real'Copy_Sign (Real (Pi_64), Y);
+         end if;
          return Y;
       end if;
       return Elementary.Arctan (Y, X);
