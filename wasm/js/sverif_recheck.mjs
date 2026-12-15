@@ -25,6 +25,16 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
 }
 assert.equal(rust.size, 50);
 
+// The C header takes the Rust argument names, in order, ahead of its output pointers.
+const header = read('capi/include/ricemath_sky.h');
+for (const [name, { params }] of rust) {
+  const found = new RegExp(`^int32_t rm_sky_${name}\\((.*)\\);$`, 'm').exec(header);
+  assert.ok(found, `rm_sky_${name}`);
+  const inputs = found[1].split(', ').filter(p => !p.includes('*') && !p.startsWith('rm_sky_body_fn'));
+  const wanted = params.filter(p => p !== 'body');
+  assert.deepEqual(inputs.map(p => fold(p.split(' ').at(-1))), wanted, `rm_sky_${name} arguments`);
+}
+
 const dts = read('wasm/js/sky.d.ts');
 const f64 = dts.split('export interface F64 {')[1].split('\n}')[0];
 const object = dts.split('export interface Sky {')[1].split('\n}')[0];

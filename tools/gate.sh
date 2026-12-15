@@ -328,6 +328,8 @@ cargo build --offline --locked $J --release -p ricemath-sky-capi
 mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif_recheck.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/capi/sverif-recheck
+target/capi/sverif-recheck
 target/capi/smoke
 step "SVERIF F2: fresh independent oracle and output preservation through C"
 node --input-type=module <<'JS'
@@ -458,6 +460,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_sky_wasm.wasm target/wasm/rice
 node wasm/tests/check-types.mjs target/wasm/ricemath_sky_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_sky_wasm.wasm < target/wasm/fixture_results.tsv
+node wasm/js/sverif_recheck.mjs target/wasm/ricemath_sky_wasm.wasm
 CARGO_OFFLINE=1 node --test wasm/tests/readme.mjs
 
 step "SVERIF F2: fresh independent oracle through wasm F64 and Sky"
