@@ -68,6 +68,11 @@ package body Support_Tests is
       Assert (F.Deg_To_Rad (540.0) = Float (Pi), "Float instance");
       Assert (M.Modulo (1.0e300, 360.0) < 360.0, "large remainder");
       Assert (M.Modulo (-5.0, 3.0) = -2.0, "remainder sign");
+      Assert (M.Modulo (5.0, -3.0) = 2.0, "negative divisor");
+      Assert (M.Hypot (0.0, 0.0) = 0.0, "zero hypot");
+      Assert (M.Atan2 (-0.0, -0.0) = -Pi, "signed zero atan2");
+      Assert (Long_Float'Copy_Sign (1.0, M.Wrap_Tau (-0.0)) < 0.0,
+              "signed zero wrap");
       Assert (M.Fma (1.0 + 2.0**(-27), 1.0 - 2.0**(-27), -1.0)
               = -2.0**(-54), "fused cancellation");
       Assert (F.Fma (1.0 + 2.0**(-13), 1.0 - 2.0**(-13), -1.0)
@@ -84,6 +89,25 @@ package body Support_Tests is
       Assert (abs (M.Atan2 (1.0, -1.0) - 0.75 * Pi) < 1.0e-15,
               "atan2 quadrant");
    end Math_Helpers;
+
+   --  Given Float inputs, when evaluated, then float precision is retained.
+   procedure Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Pi : constant Float := Float (3.141592653589793);
+   begin
+      Assert (abs (F.Sin (Pi / 2.0) - 1.0) < 1.0e-6, "Float sin");
+      Assert (abs F.Cos (Pi / 2.0) < 1.0e-6, "Float cos");
+      Assert (F.Tan (0.0) = 0.0, "Float tan");
+      Assert (abs (F.Asin (1.0) - Pi / 2.0) < 1.0e-6, "Float asin");
+      Assert (abs (F.Atan2 (1.0, -1.0) - 0.75 * Pi) < 1.0e-6,
+              "Float atan2");
+      Assert (F.Floor (-1.25) = -2.0, "Float floor");
+      Assert (F.Sqrt (4.0) = 2.0, "Float sqrt");
+      Assert (F.Hypot (3.0, 4.0) = 5.0, "Float hypot");
+      Assert (F.Modulo (-5.0, 3.0) = -2.0, "Float remainder");
+      Assert (abs (F.Wrap_Tau (-Pi / 2.0) - 1.5 * Pi) < 1.0e-6,
+              "Float wrap");
+   end Float_Helpers;
 
    --  Given every fixture row, when replayed, then result rules are enforced.
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -157,6 +181,8 @@ package body Support_Tests is
         (T, Replay_Rules'Unrestricted_Access, "replay rules");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Reader'Unrestricted_Access, "fixture shape");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Float_Helpers'Unrestricted_Access, "Float helpers");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Bad_Rows'Unrestricted_Access, "bad rows and numbers");
       AUnit.Test_Cases.Registration.Register_Routine
