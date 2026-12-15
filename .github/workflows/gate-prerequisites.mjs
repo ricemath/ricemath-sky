@@ -455,3 +455,11 @@ test('Given an unpinned uses line, when the pin step runs, then it fails', () =>
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test('Given optional MATLAB tools, when dispatch is checked, then each uses an existing command lookup', () => {
+  const matlab = gate.slice(gate.indexOf('step "MATLAB: generated'), gate.indexOf('JS_TOOLS='));
+  assert.doesNotMatch(matlab, /\bhave\s/);
+  for (const tool of ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave']) {
+    assert.ok(matlab.includes(`command -v ${tool} >/dev/null 2>&1`), tool);
+  }
+});

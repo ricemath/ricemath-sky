@@ -646,23 +646,23 @@ fi
 if grep -rn 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[^"]+", "[^"[:space:]][^"]*"\);'; then
   echo "FAIL: pragma Justify requires a metric and reason"; exit 1
 fi
-if have mh_style; then mh_style matlab; fi
-if have mh_lint; then mh_lint matlab; fi
-if have mh_metric; then mh_metric --ci matlab; fi
+if command -v mh_style >/dev/null 2>&1; then mh_style matlab; fi
+if command -v mh_lint >/dev/null 2>&1; then mh_lint matlab; fi
+if command -v mh_metric >/dev/null 2>&1; then mh_metric --ci matlab; fi
 printf 'MATLAB miss_hit: %ss\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: MEX gateway C lint"
 MATLAB_START=$SECONDS
-if have mkoctfile; then
+if command -v mkoctfile >/dev/null 2>&1; then
   MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
   MATLAB_OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_OCT_INC" -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCT_INC"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC -I "$MATLAB_OCT_INC" matlab/src/mex_core.c; fi
+  if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCT_INC"; fi
+  if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC -I "$MATLAB_OCT_INC" matlab/src/mex_core.c; fi
 fi
 printf 'MATLAB C lint: %ss\n' "$((SECONDS - MATLAB_START))"
 step "MATLAB: mkoctfile --mex build and Octave tests"
 MATLAB_START=$SECONDS
-if have octave && have mkoctfile; then
+if command -v octave >/dev/null 2>&1 && command -v mkoctfile >/dev/null 2>&1; then
   cargo build --offline --locked $J --release -p ricemath-sky-capi
   mkdir -p target/matlab
   CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sky_mex.mex
