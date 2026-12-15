@@ -27,3 +27,4 @@ Final gate rerun uses writable npm/tool caches and Wine runtime/prefix under tar
 Final gate rerun uses writable npm/tool caches and Wine runtime/prefix under target/ after the previous run passed every code check through XLL lint.
 Final gate rerun uses writable npm/tool caches and Wine runtime/prefix under target/ after the previous run passed every code check through XLL lint.
 Final gate rerun uses writable npm/tool caches and Wine runtime/prefix under target/ after the previous run passed every code check through XLL lint.
+Gate again passed every stage through XLL lint, but Wine still uses /run/user/1000 despite the supplied writable XDG_RUNTIME_DIR. Inspecting the gate invocation and local Wine launcher to identify the environment override before final validation.
