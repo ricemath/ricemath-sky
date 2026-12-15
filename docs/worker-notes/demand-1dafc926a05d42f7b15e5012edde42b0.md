@@ -29,3 +29,4 @@ The gate completed Go checks and moved to Python wheel and extension validation.
 The gate passed Python and Perl checks and reached MATLAB gateway lint. Waiting for the final MATLAB and Excel binding checks; no failures reported.
 MATLAB compilation and Octave tests passed. The gate has reached Excel metadata and TypeScript checks; continue to its final status.
 Excel checks passed and the gate reached the final XLL stages. Ada verification is complete, and no implementation or fixture edits remain.
+All checks reached the final XLL Wine harness, which failed to create a runtime directory under read-only /run/user/1000. Set XDG_RUNTIME_DIR to a private /tmp directory, verify Wine directly, then rerun the gate with that environment.
