@@ -13,3 +13,5 @@ no_std host tests passed; documentation and target builds are progressing in the
 Full gate passed the formerly failing C check in 2530.9 ms, then npm pack failed because its default cache is read-only. Rerunning with npm_config_cache under target/; no cache configuration is saved.
 The full gate rerun uses a writable npm cache; waiting for the checks to finish.
 Gate rerun continues successfully through core tests using the writable npm cache.
+Validation report and no_std tests also passed on the rerun; waiting for the remaining binding checks.
+C verification passed again in 1838.6 ms; wasm checks and npm packaging now pass. The gate has reached Go.
