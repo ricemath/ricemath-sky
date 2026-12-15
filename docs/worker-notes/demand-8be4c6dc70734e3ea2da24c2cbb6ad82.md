@@ -16,3 +16,4 @@ The offline gate rerun is still active with a writable npm cache. The Ada implem
 The writable npm cache fixed the Node checks. Go staticcheck then hit its read-only default cache. Rerunning the full gate with XDG, staticcheck and golangci-lint caches also under target/.
 The full gate is active with writable offline caches. Ada code and tests remain complete; waiting for the gate result.
 The full gate is active with writable offline caches. Ada code and tests remain complete; waiting for the gate result.
+The full gate is active with writable offline caches. Ada code and tests remain complete; waiting for the gate result.
