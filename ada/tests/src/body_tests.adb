@@ -131,10 +131,9 @@ package body Body_Tests is
          end;
       end if;
    end Call;
-   procedure Replay_File (Path : String; Expected : Natural) is
+   function Replay_File (Path : String; Expected : Natural) return Natural is
       Tab : Fixtures.Table := Fixtures.Read (Path);
       Counts : Fixtures.Report;
-      First_Failure : Natural := 0;
    begin
       if Path = "../tests/data/moon_local.tsv" then
          for I in 1 .. 5 loop
@@ -163,31 +162,20 @@ package body Body_Tests is
               or Fn = "moon_topocentric" or Fn = "moon_horizontal"
             then
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
-               if Counts.Failed > 0 and First_Failure = 0 then
-                  First_Failure := R.Line;
-               end if;
             end if;
          end;
       end loop;
       Assert (Counts.Rows = Expected, "all fixture rows");
-      Assert (Counts.Failed = 0, Path & " failed" & Counts.Failed'Image
-              & " first line" & First_Failure'Image);
+      return Counts.Failed;
    end Replay_File;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      Failed : Natural := Replay_File ("../tests/fixtures/values.tsv", 672);
    begin
-      Replay_File ("../tests/fixtures/values.tsv", 672);
+      Failed := Failed + Replay_File ("../tests/data/sun_local.tsv", 212);
+      Failed := Failed + Replay_File ("../tests/data/moon_local.tsv", 4344);
+      Assert (Failed = 0, "fixture failures:" & Failed'Image);
    end Replay;
-   procedure Local_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Replay_File ("../tests/data/sun_local.tsv", 212);
-   end Local_Replay;
-   procedure Lunar_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Replay_File ("../tests/data/moon_local.tsv", 4344);
-   end Lunar_Replay;
    --  Route P ports: distance, daily motion, latitude, obliquity and parallax.
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -316,9 +304,6 @@ package body Body_Tests is
    begin
       Register_Routine (T, Local_Properties'Unrestricted_Access,
                         "local geometry and annual equation of time");
-      Register_Routine (T, Lunar_Replay'Unrestricted_Access,
-                        "lunar local replay");
-      Register_Routine (T, Local_Replay'Unrestricted_Access, "local replay");
       Register_Routine (T, Properties'Unrestricted_Access, "body properties");
       Register_Routine (T, Events'Unrestricted_Access,
                         "lunar event properties");
