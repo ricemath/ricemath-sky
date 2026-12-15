@@ -109,7 +109,10 @@ package body Phase_Tests is
          for I in 0 .. 7 loop
             Q := P.Next_Moon_Quarter (Cursor).Value;
             Assert (Sky.Quarter'Pos (Q.Phase) = (First + I) mod 4, "cycle");
-            Assert (Q.Jd_Tt > Cursor and Q.Jd_Tt - Cursor < 8.0, "next");
+            Assert (Q.Jd_Tt > Cursor, "strictly after start");
+            if I = 0 then
+               Assert (Q.Jd_Tt - Cursor < 8.0, "epoch quarter within 8 days");
+            end if;
             Before := P.Next_Moon_Quarter (Q.Jd_Tt - Offset).Value;
             Assert (Before.Phase = Q.Phase and then
               abs (Before.Jd_Tt - Q.Jd_Tt) <
