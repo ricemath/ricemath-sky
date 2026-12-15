@@ -4,3 +4,5 @@ I will run focused checks and the declared project gate, recording results here.
 The reported failure comes from the gate’s generated C probes: five concurrent compiler jobs have a five-second limit. Reproducing that check and building the Ada support tests next.
 Focused SVERIF C verification passed: 50 operations and 369 fields in 1392.8 ms. Ada compiled with warnings as errors; its AUnit suite and the full gate are running.
 All eight Ada AUnit tests passed. C probe compilation exceeded the repository two-job rule; bounded its batches to two without removing probes or relaxing time limits.
+With two compiler jobs, the focused C verification passed all 369 fields and error/sentinel checks in 2516.1 ms; the full gate is still building and testing.
+Scheduling regression check: the previous code fails at peak concurrency five; updated code completes all five jobs at peak two. Shell syntax and git diff checks pass; waiting for the full gate.
