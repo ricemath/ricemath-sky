@@ -14,3 +14,4 @@ No source or fixture change can repair the Float representability conflict under
 The fresh Ada build passed with warnings as errors. The updated AUnit suite ran 88 tests: 86 passed, and only the two Float fixture replays failed (316 event rows and 200 season rows); f64 and all added coverage checks passed.
 The second gate run continues through its unchanged checks. All Ada source and fixture files remain unchanged; the precision question and coverage-count test changes are saved by the launcher.
 The second gate passed npm and stopped on staticcheck's read-only cache. The final rerun redirects XDG and golangci caches to /tmp as well; no repository configuration was changed.
+The final gate is running with writable caches. The completed Ada validation remains 86/88, with both failures caused by the unchanged Float Julian-day requirement.
