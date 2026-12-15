@@ -156,7 +156,8 @@ package body Body_Tests is
       Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
       Assert (Counts.Failed = 0, "body fixture line" & R.Line'Image);
    end Check_Body_Row;
-   function Replay_File (Path : String; Expected : Natural) return Natural is
+   function Replay_File
+     (Path : String; Expected, Float_Expected : Natural) return Natural is
       Tab : Fixtures.Table := Fixtures.Read (Path);
       Counts : Fixtures.Report;
    begin
@@ -190,16 +191,16 @@ package body Body_Tests is
             end if;
          end;
       end loop;
-      Assert ((if Wide then Counts.Rows = Expected else Counts.Rows > 0),
+      Assert (Counts.Rows = (if Wide then Expected else Float_Expected),
               "all eligible fixture rows");
       return Counts.Failed;
    end Replay_File;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Failed : Natural := Replay_File ("../tests/fixtures/values.tsv", 672);
+      Failed : Natural := Replay_File ("../tests/fixtures/values.tsv", 672, 144);
    begin
-      Failed := Failed + Replay_File ("../tests/data/sun_local.tsv", 212);
-      Failed := Failed + Replay_File ("../tests/data/moon_local.tsv", 4344);
+      Failed := Failed + Replay_File ("../tests/data/sun_local.tsv", 212, 101);
+      Failed := Failed + Replay_File ("../tests/data/moon_local.tsv", 4344, 4344);
       Assert (Failed = 0, "fixture failures:" & Failed'Image);
    end Replay;
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is

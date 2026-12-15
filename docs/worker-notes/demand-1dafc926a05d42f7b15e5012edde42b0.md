@@ -8,3 +8,4 @@ Baseline: all f64 body rows pass; Float fails 5100 rows and strict event orderin
 Separated f32 body replay (exact inputs, 2% scaled relative bound) from strict f64. Added representable f32 lunar event properties, corrected predecessor replay assertions, and rebuilt the AUnit suite.
 The first edited build found Exact was private to the earlier test body. Added a local exact-input helper and moved build output to /tmp. The full project gate is running.
 Restored tracked build artifacts to their starting revision. New builds use /tmp only. The gate has passed its initial lints and is running the Rust tests; Ada rebuild is in progress.
+Added exact replay counts so input filtering cannot silently remove coverage: f32 checks 144 main, 101 solar-local and 4344 lunar-local rows. Lunar events have no exact-input success fixtures, so representable-input properties cover f32 event values.
