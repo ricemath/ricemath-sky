@@ -27,3 +27,5 @@ Go race-test compilation is still in progress; the gate reports no new failure. 
 The gate passed Go race tests and cross builds and reached the standalone Go-module check. No code changes are needed while the remaining binding checks run.
 The gate completed Go checks and moved to Python wheel and extension validation. Ada tests still pass; fixture and library sources remain unchanged.
 The gate passed Python and Perl checks and reached MATLAB gateway lint. Waiting for the final MATLAB and Excel binding checks; no failures reported.
+MATLAB compilation and Octave tests passed. The gate has reached Excel metadata and TypeScript checks; continue to its final status.
+Excel checks passed and the gate reached the final XLL stages. Ada verification is complete, and no implementation or fixture edits remain.
