@@ -6,3 +6,4 @@ Replaced MATLAB have calls with command -v; the original 58 prerequisite tests p
 All five targeted MATLAB regression checks pass, including propagation of each linter failure. Fixture integrity, lint, core Rust tests, and C unit tests have passed in the gate; the Ada build is up to date and its harness is next.
 The Ada AUnit harness passes all eight tests, including reader/math/replay. The gate has reached no_std tests with no failures; no fixture, numerical implementation, lint table, or timeout has changed.
 The gate passed fresh C verification and wasm replay, then npm pack failed because the home cache is read-only. I will rerun with npm_config_cache under target; this changes only the execution environment.
+The second full gate run uses a writable npm cache. All 62 prerequisite tests pass in that run; fixture checks and lint pass again, and the Rust suite is progressing without failures.
