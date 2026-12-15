@@ -3,7 +3,6 @@
 """Fresh route-O replay and boundary inventory through the ctypes binding (SVERIF F2)."""
 
 import ast
-import ctypes
 import dataclasses
 import functools
 import inspect
@@ -12,10 +11,15 @@ import re
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+import pytest
 
 import pyrmathsky as sky
-import pytest
 from pyrmathsky import _errors, _native
+
+if TYPE_CHECKING:
+    import ctypes
 
 _ROOT = Path(__file__).resolve().parents[2]
 _POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
@@ -80,7 +84,9 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
 def _rust_fields(struct: str) -> list[str]:
     """Return the field names of one public Rust struct, in declaration order."""
     for path in sorted((_ROOT / "src").glob("*.rs")):
-        body = re.search(rf"^pub struct {struct} \{{(.*?)^\}}", path.read_text(), re.M | re.S)
+        body = re.search(
+            rf"^pub struct {struct} \{{(.*?)^\}}", path.read_text(), re.MULTILINE | re.DOTALL
+        )
         if body:
             return re.findall(r"^\s*pub (\w+):", body[1], re.MULTILINE)
     raise AssertionError(struct)
