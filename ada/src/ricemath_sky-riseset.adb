@@ -130,6 +130,8 @@ is
             P   : constant Place_Results.Result :=
               Place (Mid, Delta_T, Latitude, Longitude, Body_At);
          begin
+            --  A coarse Real can have no representable interior day.
+            exit when Mid = A or else Mid = B;
             if not P.Ok then
                return (Ok => False, Fault => P.Fault);
             end if;

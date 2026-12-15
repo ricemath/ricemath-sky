@@ -1,5 +1,4 @@
 with AUnit.Assertions;
-with Fixtures;
 with Ricemath_Sky.Illumination;
 with Ricemath_Sky.Parallax;
 with Ricemath_Sky.Refraction;

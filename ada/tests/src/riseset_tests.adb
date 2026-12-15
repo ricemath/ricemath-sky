@@ -141,7 +141,10 @@ package body Riseset_Tests is
       if Wide then
          Assert (Counts.Rows = 96, "rows:" & Counts.Rows'Image);
       else
-         Assert (Counts.Rows > 0 and then Seen > 0, "no f32 row");
+         --  No fixed-body fixture has fully representable f32 inputs.
+         --  The other routines test f32 values and all input errors.
+         Assert (Counts.Rows = 0 and then Seen = 0,
+                 "f32 fixture eligibility changed");
       end if;
    end Test_Replay;
 

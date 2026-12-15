@@ -1,3 +1,4 @@
+with Body_Tests;
 with Constants_Tests;
 with Support_Tests;
 with Error_Tests;
@@ -35,6 +36,11 @@ package body Test_Suite is
    Float_Rise_Case : aliased Float_Rise.Test;
    Long_Rise_Case  : aliased Long_Rise.Test;
 
+   package Float_Body is new Body_Tests (Float, Float_Sky);
+   package Long_Body is new Body_Tests (Long_Float, Long_Sky);
+   Float_Body_Case : aliased Float_Body.Test;
+   Long_Body_Case : aliased Long_Body.Test;
+
    Support_Case : aliased Support_Tests.Test;
    Error_Case : aliased Error_Tests.Test;
    Float_Case : aliased Float_Tests.Test;
@@ -56,6 +62,8 @@ package body Test_Suite is
       Result.Add_Test (Long_Time_Case'Access);
       Result.Add_Test (Float_Rise_Case'Access);
       Result.Add_Test (Long_Rise_Case'Access);
+      Result.Add_Test (Float_Body_Case'Access);
+      Result.Add_Test (Long_Body_Case'Access);
       return Result;
    end Suite;
 

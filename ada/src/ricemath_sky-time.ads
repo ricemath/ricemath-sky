@@ -10,6 +10,8 @@ package Ricemath_Sky.Time
   with SPARK_Mode => Off  --  float arithmetic
 is
 
+   --  Error delta_t if non-finite or above 1e6 seconds in magnitude.
+   function Check_Delta_T (V : Real) return Error;
    --  A value or an error.
    generic
       type T is private;
