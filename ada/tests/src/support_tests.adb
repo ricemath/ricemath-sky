@@ -5,6 +5,7 @@ with Fixtures;
 with Ricemath_Sky.Math;
 
 package body Support_Tests is
+   use type Fixtures.Number_Kind;
    package M is new Ricemath_Sky.Math (Long_Float);
    package F is new Ricemath_Sky.Math (Float);
 
@@ -80,9 +81,76 @@ package body Support_Tests is
               "atan2 quadrant");
    end Math_Helpers;
 
+   --  Given every fixture row, when replayed, then result rules are enforced.
+   procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Table : constant Fixtures.Table :=
+        Fixtures.Read ("tests/fixtures/values.tsv");
+      Counts, Bad : Fixtures.Report;
+      Seen_Error, Seen_Absent, Seen_X, Seen_Exact : Boolean := False;
+      Seen_Angle : Boolean := False;
+      function Oracle (Tab : Fixtures.Table; R : Fixtures.Row)
+         return Fixtures.Outcome
+      is
+         Want : constant String := Fixtures.Field (Tab, R, "error");
+         Result : Fixtures.Outcome;
+      begin
+         if Want = "Absent" then
+            null;
+         elsif Want = "NoValue" then
+            Result.Fault := Ricemath_Sky.No_Value_Error ("test");
+         elsif Want /= "-" then
+            Result.Fault := Ricemath_Sky.Invalid
+              (Want (Want'First + 13 .. Want'Last), "test");
+         else
+            Result.Value := Fixtures.Parse (Fixtures.Field (Tab, R, "o"));
+         end if;
+         return Result;
+      end Oracle;
+   begin
+      for R of Table.Rows loop
+         declare
+            Got : Fixtures.Outcome := Oracle (Table, R);
+            Args : constant Fixtures.Numbers := Fixtures.Args (Table, R);
+            Want : constant String := Fixtures.Field (Table, R, "error");
+         begin
+            Assert (Args'Length <= 7, "argument count");
+            Fixtures.Check_Row (Table, R, Got, Counts);
+            if Want = "Absent" then
+               Seen_Absent := True;
+               Got.Value := (Fixtures.Finite, 0.0);
+            elsif Want /= "-" then
+               Seen_Error := True;
+               Got.Fault := (Kind => Ricemath_Sky.Ok);
+            else
+               Seen_X := Seen_X or Fixtures.Field (Table, R, "x") /= "-";
+               Seen_Exact := Seen_Exact
+                 or Fixtures.Parse (Fixtures.Field (Table, R, "tol")).Data
+                   = 0.0;
+               Seen_Angle := Seen_Angle
+                 or Fixtures.Field (Table, R, "period") = "tau";
+               Got.Value.Kind := Fixtures.Not_A_Number;
+            end if;
+            Fixtures.Check_Row (Table, R, Got, Bad);
+         end;
+      end loop;
+      Assert (Counts.Rows = 3484 and then Counts.Failed = 0,
+              "oracle replay");
+      Assert (Bad.Failed = Counts.Rows, "wrong outputs accepted");
+      Assert (Seen_Error and Seen_Absent and Seen_X and Seen_Exact
+              and Seen_Angle, "missing replay case");
+      Counts := Fixtures.Replay (Table, "tt_from_ut1", Oracle'Access);
+      Assert (Counts.Rows > 0 and Counts.Failed = 0, "callback replay");
+      Assert (abs Fixtures.Difference
+                (0.1, 2.0 * 3.141592653589793 - 0.1, "tau") < 0.21,
+              "angle difference");
+   end Replay_Rules;
+
    overriding
    procedure Register_Tests (T : in out Test) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Replay_Rules'Unrestricted_Access, "replay rules");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Reader'Unrestricted_Access, "fixture shape");
       AUnit.Test_Cases.Registration.Register_Routine

@@ -119,7 +119,9 @@ package body Fixtures is
       return Result (1 .. Count);
    end Args;
 
-   function Difference (Y, O : Long_Float; Period : String) return Long_Float is
+   function Difference
+     (Y, O : Long_Float; Period : String) return Long_Float
+   is
       Pi : constant Long_Float := 3.141592653589793;
       Tau : constant Long_Float := 2.0 * Pi;
       D : Long_Float := Y - O;
