@@ -24,3 +24,4 @@ The archive command produces a valid tar when redirected to a file, but its bina
 Added a focused archive regression that extracts using the gate setup and compares the Go module and fixture-reader source. A full gate run is in progress with warm writable caches and the archive setup fix.
 The standalone Go archive regression passed in 306 ms and preserved both checked files exactly. The full gate has passed workspace tests and validation report comparison again and is in no_std checks.
 The latest gate passed fresh C verification in 3357.0 ms and has reached Go lint. Its five-second C verification limit is unchanged; the archive regression passes separately.
+Go lint passed again and the race-detector tests are running. The remaining archive validation is the full standalone Go stage; no additional edits are pending.
