@@ -5,3 +5,4 @@ I will run focused Ada checks and the declared project gate before handing in th
 Consolidated float checks through a generic test and shared fixture setup; reducing parser duplication next.
 Strict Ada compilation passes; focused AUnit exposed a test string-bound error, now fixed. The full gate is running.
 AUnit passes. The gate hit a read-only npm cache; rerunning with its cache under target/. gnatcheck is unavailable.
+Final strict Ada build and all 8 AUnit tests pass. Gate retry passed npm; redirecting the Go lint cache after another read-only-cache failure.
