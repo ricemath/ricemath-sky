@@ -636,6 +636,156 @@ fn complete_documentation_audit() {
     let bad: Vec<&String> = results.iter().filter(|r| !r.1).map(|r| &r.0).collect();
     assert!(bad.is_empty(), "unresolved items: {bad:?}");
     assert_ne!(spec_names().len(), 0);
+    binding_documentation_audit();
+}
+
+/// Files under `dir` (recursive) whose name ends in `suffix`, tests and build output left out.
+fn files_under(dir: &str, suffix: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().to_str().unwrap().to_string();
+        let path = format!("{dir}/{name}");
+        if entry.path().is_dir() {
+            if !["tests", "examples", "target", "node_modules", "build"].contains(&name.as_str()) {
+                found.extend(files_under(&path, suffix));
+            }
+        } else if name.ends_with(suffix) && !name.ends_with("_test.go") {
+            found.push(path);
+        }
+    }
+    found
+}
+
+fn identifier(text: &str) -> String {
+    text.chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect()
+}
+
+/// The public name that a line declares in the language of `binding`.
+fn declared_name(binding: &str, line: &str) -> Option<String> {
+    let prefixes = match binding {
+        "rust" => "pub const fn |pub fn ",
+        "capi" => "int32_t |const char *",
+        "excel" => "export function ",
+        "wasm" => "  ",
+        "python" => "def ",
+        "go" => "func ",
+        "perl" => "sub ",
+        "matlab" => "function ",
+        _ => "X(",
+    };
+    let trimmed = line.trim_start();
+    let line = if binding == "rust" { trimmed } else { line };
+    let mut rest = prefixes.split('|').find_map(|p| line.strip_prefix(p))?;
+    if binding == "matlab" {
+        rest = rest.rsplit('=').next()?.trim();
+    }
+    let name = identifier(rest);
+    let public = match binding {
+        "capi" => name.starts_with("rm_sky_"),
+        "wasm" => {
+            rest[name.len()..].starts_with('(')
+                && !name.starts_with("rm_sky_")
+                && name != "constructor"
+        }
+        "go" => name.starts_with(|c: char| c.is_ascii_uppercase()),
+        _ => true,
+    };
+    (public && !name.is_empty() && !name.starts_with('_')).then_some(name)
+}
+
+/// The text that documents the declaration at line `i`.
+fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String {
+    let comment = |l: &&str| {
+        let l = l.trim();
+        ["//", "/*", "*"].iter().any(|p| l.starts_with(p)) || l.ends_with("*/")
+    };
+    let found: Vec<&str> = match binding {
+        "excel-xll" => vec![lines[i]],
+        "perl" => (lines.iter().copied())
+            .skip_while(|l| !(l.starts_with("=head") && l.contains(name)))
+            .skip(1)
+            .take_while(|l| !l.starts_with("=head") && !l.starts_with("=cut"))
+            .collect(),
+        "matlab" => (lines[i + 1..].iter().copied())
+            .take_while(|l| l.trim_start().starts_with('%'))
+            .collect(),
+        _ => lines[lines[..i]
+            .iter()
+            .rposition(|l| !comment(l))
+            .map_or(0, |p| p + 1)..i]
+            .to_vec(),
+    };
+    found.join("\n")
+}
+
+/// The aspects that `doc` does not show. A word match is evidence of presence only.
+fn missing_aspects(doc: &str) -> Vec<&'static str> {
+    let d = doc.to_lowercase();
+    [
+        (
+            "units",
+            "radian|julian|jd| day|km|kilomet|hpa|celsius|degree|metre|meter|second|fraction|year",
+        ),
+        (
+            "ranges",
+            "range|finite|in [|[0|at most|at least|between|within|invalid|error|<=",
+        ),
+        ("examples", "example|```|>>>"),
+    ]
+    .into_iter()
+    .filter(|(_, words)| !words.split('|').any(|w| d.contains(w)))
+    .map(|(aspect, _)| aspect)
+    .collect()
+}
+
+/// Each public declaration shows units, ranges and examples, or the report lists it.
+fn binding_documentation_audit() {
+    let report = root_file("docs/sverif/report.md");
+    let sources: [(&str, Vec<String>); 9] = [
+        ("rust", src_files()),
+        ("capi", vec!["capi/include/ricemath_sky.h".into()]),
+        ("wasm", vec!["wasm/js/sky.d.ts".into()]),
+        ("python", files_under("python/pyrmathsky", ".pyi")),
+        ("go", files_under("go", ".go")),
+        ("perl", files_under("perl/lib", ".pm")),
+        ("matlab", files_under("matlab", ".m")),
+        ("excel", vec!["excel/src/functions.ts".into()]),
+        ("excel-xll", vec!["excel-xll/src/udf_list.h".into()]),
+    ];
+    let mut unlisted = Vec::new();
+    for (binding, files) in sources {
+        let mut unresolved = std::collections::BTreeMap::<_, std::collections::BTreeSet<_>>::new();
+        let mut items = 0;
+        for file in files {
+            let text = root_file(&file);
+            let lines: Vec<&str> = text.lines().collect();
+            for (i, line) in lines.iter().enumerate() {
+                let Some(name) = declared_name(binding, line) else {
+                    continue;
+                };
+                items += 1;
+                for aspect in missing_aspects(&documentation(binding, &lines, i, &name)) {
+                    unresolved.entry(aspect).or_default().insert(name.clone());
+                }
+            }
+        }
+        assert!(items >= 10, "{binding}: only {items} declarations found");
+        for (aspect, names) in unresolved {
+            let prefix = format!("- unresolved {binding} {aspect}: ");
+            let listed: Vec<&str> = report
+                .lines()
+                .find_map(|l| l.strip_prefix(&prefix))
+                .map_or_else(Vec::new, |l| l.split(", ").collect());
+            if names.iter().any(|n| !listed.contains(&n.as_str())) {
+                unlisted.push(prefix + &Vec::from_iter(names).join(", "));
+            }
+        }
+    }
+    let list = unlisted.join("\n");
+    assert!(list.is_empty(), "list these in the report:\n{list}");
 }
 
 /// Resolve a MANIFEST path: absolute as is, else under the crate root; a listed fixture that is
@@ -756,6 +906,59 @@ fn reference_provenance_inventory() {
     }
     let rep = root_file("docs/sverif/report.md");
     assert!(rep.contains("D1.27") && rep.contains("SKIPPED"));
+    generator_source_hashes(&rep, h[0], h[1]);
+    assertion_inventory(&rep);
+}
+
+/// The cells of every report table row that starts with `| <tag> |`.
+fn report_cells<'a>(report: &'a str, tag: &str) -> Vec<&'a str> {
+    let prefix = format!("| {tag} |");
+    report
+        .lines()
+        .filter_map(|l| l.strip_prefix(&prefix))
+        .flat_map(|l| l.trim_end_matches('|').split('|').map(str::trim))
+        .collect()
+}
+
+/// Each fresh-reference generator has its source hash, version, date and precision recorded.
+fn generator_source_hashes(report: &str, first: &str, second: &str) {
+    let shared = report_cells(report, "reference");
+    let [version, date, precision] = shared[..] else {
+        panic!("version, date, precision: {shared:?}");
+    };
+    assert!(first.contains(version) && version.starts_with("mpmath "));
+    assert!(first.contains(date) && date.len() == 10);
+    assert!(second.contains(precision) && precision == "40 digits");
+    let cells = report_cells(report, "generator");
+    let mut sources = files_under("tools/oracle", ".py");
+    sources.push("tools/sverif/fresh_points.py".into());
+    assert_eq!(cells.len(), sources.len());
+    for source in &sources {
+        let cell = format!("{source} {}", sha256_of(source).unwrap());
+        assert!(cells.contains(&cell.as_str()), "{source}: hash");
+    }
+    assert!(root_file("tools/oracle/formulas.py").contains("mp.mp.dps = 40"));
+}
+
+/// No assertion of the inventory is removed and no listed file gets a looser `1e-N` bound.
+fn assertion_inventory(report: &str) {
+    let cells = report_cells(report, "assertions");
+    assert!(cells.len() >= 39, "inventory incomplete: {}", cells.len());
+    for cell in cells {
+        let [file, count, bound] = cell.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("bad inventory cell: {cell}");
+        };
+        let text = root_file(file);
+        let macros = ["assert!(", "assert_eq!(", "assert_ne!("];
+        let n: usize = macros.iter().map(|m| text.matches(m).count()).sum();
+        let bounds = text.split("1e-").skip(1);
+        let loosest = bounds
+            .filter_map(|s| identifier(s).parse::<i32>().ok())
+            .min();
+        let loosest = loosest.unwrap_or(0);
+        assert!(n >= count.parse().unwrap(), "{file}: assertions removed");
+        assert!(loosest >= bound.parse().unwrap(), "{file}: looser bound");
+    }
 }
 
 #[test]
@@ -789,4 +992,138 @@ fn route_assertion_audit() {
         format!("{:?}", julian_day(2000, 13, 1.0).unwrap_err()),
         format!("{:?}", Error::NoValue { reason: "x" })
     );
+    route_x_field_mutations();
+    route_p_field_mutations();
+}
+
+/// The panic text of a replay that must fail.
+fn replay_failure<F>(function: &str, f: F) -> String
+where
+    F: Fn(&str, &[f64]) -> Result<Option<f64>, Error>,
+{
+    let run = core::panic::AssertUnwindSafe(|| common::replay_events(function, f));
+    let payload = std::panic::catch_unwind(run).expect_err("a wrong result passed the replay");
+    payload.downcast_ref::<String>().unwrap().clone()
+}
+
+/// The shared replay rejects a wrong value of each fixture field alone (route O, and X where
+/// present) and a wrong error kind. Right values come from the fixture, in memory.
+fn route_x_field_mutations() {
+    use std::collections::{BTreeMap, BTreeSet, HashMap};
+    let t = common::Table::read();
+    let col = |n: &str| t.col(n);
+    let mut functions: BTreeMap<&str, Vec<&Vec<String>>> = BTreeMap::new();
+    for r in &t.rows {
+        functions.entry(&r[col("function")]).or_default().push(r);
+    }
+    let mut x_fields = 0;
+    for (function, rows) in functions {
+        let key = |v: &str, a: &[f64]| {
+            (
+                v.to_string(),
+                a.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+            )
+        };
+        let table: HashMap<_, _> = rows
+            .iter()
+            .map(|r| (key(&r[col("variant")], &common::args(&t, r)), *r))
+            .collect();
+        let right = |v: &str, a: &[f64]| {
+            let r = table[&key(v, a)];
+            match r[col("error")].as_str() {
+                "-" => Ok(Some(common::num(&r[col("o")]))),
+                "Absent" => Ok(None),
+                "NoValue" => Err(Error::NoValue { reason: "audit" }),
+                e => {
+                    let name = e.strip_prefix("InvalidInput:").unwrap();
+                    Err(Error::InvalidInput {
+                        name: String::from(name).leak(),
+                        reason: "audit",
+                    })
+                }
+            }
+        };
+        let fields: BTreeSet<&str> = rows
+            .iter()
+            .filter(|r| r[col("error")] == "-")
+            .map(|r| r[col("variant")].as_str())
+            .collect();
+        for field in fields {
+            let message = replay_failure(function, |v, a| {
+                let good = right(v, a);
+                let r = table[&key(v, a)];
+                if v != field || r[col("error")] != "-" {
+                    return good;
+                }
+                let o = common::num(&r[col("o")]);
+                let x = common::opt(&r[col("x")]).unwrap_or(o);
+                let slack =
+                    common::num(&r[col("tol")]) + common::diff(x, o, &r[col("period")]).abs();
+                Ok(Some(o + (2.0 * slack + 1e-3).max(o.abs() * 1e-9)))
+            });
+            assert!(message.contains("route O"), "{function} {field}: {message}");
+            if rows
+                .iter()
+                .any(|r| r[col("variant")] == field && r[col("x")] != "-" && r[col("error")] == "-")
+            {
+                assert!(message.contains("route X"), "{function} {field}: {message}");
+                x_fields += 1;
+            }
+        }
+        let errors = rows.iter().filter(|r| r[col("error")] != "-").count();
+        if errors > 0 {
+            // Every error and absent row fails when only its outcome kind is wrong.
+            let message = replay_failure(function, |v, a| match right(v, a) {
+                Ok(None) => Ok(Some(0.0)),
+                Err(Error::NoValue { .. }) => Err(Error::NoConvergence { reason: "wrong" }),
+                Err(Error::InvalidInput { .. }) => Err(Error::InvalidInput {
+                    name: "wrong",
+                    reason: "audit",
+                }),
+                other => other,
+            });
+            let failed = format!("{errors} failed rows");
+            assert!(message.contains(&failed), "{function}: {message}");
+        }
+    }
+    assert!(x_fields > 0, "no route X field audited");
+}
+
+/// A route P predicate over two output fields and the right values of those fields.
+type RoundTrip<'a> = (&'a dyn Fn(f64, f64) -> bool, f64, f64);
+
+/// Route P frame round trips, each output field mutated alone; the report lists the rest.
+fn route_p_field_mutations() {
+    let near = |a: f64, b: f64| common::diff(a, b, "tau").abs() < 1e-6;
+    let (ra, dec, lat, eps) = (1.25, 0.4, 0.7, 0.409);
+    let galactic = |lon: f64, b: f64| {
+        let e = frames::galactic_to_equatorial(lon, b).unwrap();
+        near(e.right_ascension, ra) && near(e.declination, dec)
+    };
+    let horizontal = |az: f64, alt: f64| {
+        let back = frames::horizontal_to_equatorial(az, alt, lat).unwrap();
+        near(back.hour_angle, ra) && near(back.declination, dec)
+    };
+    let ecliptic = |lon: f64, b: f64| {
+        let e = ecliptic_to_equatorial(lon, b, eps).unwrap();
+        near(e.right_ascension, ra) && near(e.declination, dec)
+    };
+    let g = frames::equatorial_to_galactic(ra, dec).unwrap();
+    let h = equatorial_to_horizontal(ra, dec, lat).unwrap();
+    let e = frames::equatorial_to_ecliptic(ra, dec, eps).unwrap();
+    let cases: [RoundTrip<'_>; 3] = [
+        (&galactic, g.longitude, g.latitude),
+        (&horizontal, h.azimuth, h.altitude),
+        (&ecliptic, e.longitude, e.latitude),
+    ];
+    for (holds, first, second) in cases {
+        assert!(holds(first, second));
+        assert!(!holds(first + 0.01, second), "wrong first field passed");
+        assert!(!holds(first, second + 0.01), "wrong second field passed");
+    }
+    // Error kinds: the callback error must come back unchanged, so another kind is not equal.
+    let sent = Error::NoConvergence { reason: "audit" };
+    let got = rise_transit_set(J2000, 0.0, 0.3, 0.2, |_| Err(sent));
+    assert_eq!(got, Err(sent));
+    assert_ne!(got, Err(Error::NoValue { reason: "audit" }));
 }
