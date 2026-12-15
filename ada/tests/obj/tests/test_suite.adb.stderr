@@ -1,0 +1,52 @@
+test_suite.adb:11:14: error: file "ricemath_sky-sun.ads" not found
+test_suite.adb:11:14: error: "Body_Tests (body)" depends on "Ricemath_Sky.Sun (spec)"
+test_suite.adb:11:14: error: file "ricemath_sky-moon.ads" not found
+test_suite.adb:11:14: error: "Body_Tests (body)" depends on "Ricemath_Sky.Moon (spec)"
+test_suite.adb:11:14: error: file "ricemath_sky-moon_events.ads" not found
+test_suite.adb:11:14: error: "Test_Suite (body)" depends on "Body_Tests (body)"
+test_suite.adb:11:14: error: "Body_Tests (body)" depends on "Ricemath_Sky.Moon_Events (spec)"
+body_tests.adb:8:33: error: "Sun" not declared in "Ricemath_Sky"
+body_tests.adb:9:33: error: "Moon" not declared in "Ricemath_Sky"
+body_tests.adb:10:33: error: "Moon_Events" not declared in "Ricemath_Sky"
+body_tests.adb:37:26: error: "S" is undefined (more references follow)
+body_tests.adb:39:20: error: invalid prefix in selected component "G"
+body_tests.adb:40:30: error: invalid prefix in selected component "G"
+body_tests.adb:40:31: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:43:45: error: invalid prefix in selected component "G"
+body_tests.adb:43:46: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:44:52: error: invalid prefix in selected component "G"
+body_tests.adb:44:53: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:45:42: error: invalid prefix in selected component "G"
+body_tests.adb:45:43: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:46:49: error: invalid prefix in selected component "G"
+body_tests.adb:46:50: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:47:21: error: invalid prefix in selected component "G"
+body_tests.adb:47:22: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:51:26: error: "M" is undefined (more references follow)
+body_tests.adb:53:20: error: invalid prefix in selected component "G"
+body_tests.adb:54:30: error: invalid prefix in selected component "G"
+body_tests.adb:54:31: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:57:40: error: invalid prefix in selected component "G"
+body_tests.adb:57:41: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:58:42: error: invalid prefix in selected component "G"
+body_tests.adb:58:43: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:59:42: error: invalid prefix in selected component "G"
+body_tests.adb:59:43: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:60:42: error: invalid prefix in selected component "G"
+body_tests.adb:60:43: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:61:52: error: invalid prefix in selected component "G"
+body_tests.adb:61:53: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:62:49: error: invalid prefix in selected component "G"
+body_tests.adb:62:50: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:63:21: error: invalid prefix in selected component "G"
+body_tests.adb:63:22: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:67:26: error: "E" is undefined (more references follow)
+body_tests.adb:71:20: error: invalid prefix in selected component "G"
+body_tests.adb:72:30: error: invalid prefix in selected component "G"
+body_tests.adb:72:31: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:74:41: error: invalid prefix in selected component "G"
+body_tests.adb:74:42: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:75:47: error: invalid prefix in selected component "G"
+body_tests.adb:75:48: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+body_tests.adb:76:27: error: invalid prefix in selected component "G"
+body_tests.adb:76:28: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
