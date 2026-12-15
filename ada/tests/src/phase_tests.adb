@@ -38,7 +38,7 @@ package body Phase_Tests is
    end Call;
    --  Given fixture rows, replay all f64 rows and exact-input f32 rows.
    --  No Rust f32 replay exists: use 0.02*max(1,abs(o)); quarters stay exact.
-   --  f32 event times have an absolute bound of one representable day step.
+   --  f32 event times use the relative bound 2*epsilon*abs(o).
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Tab : constant Fixtures.Table :=
@@ -72,7 +72,8 @@ package body Phase_Tests is
                                 (Fixtures.Field (Tab, R, "o")).Data;
                               Bound : constant Long_Float :=
                                 (if V = "quarter" then 0.0
-                                 elsif V = "jd_tt" then 0.25
+                                 elsif V = "jd_tt" then
+                                   2.0 * Long_Float (Real'Model_Epsilon) * abs O
                                  else 0.02 * Long_Float'Max (1.0, abs O));
                            begin
                               R.Fields.Replace_Element (I, Bound'Image);
@@ -132,9 +133,28 @@ package body Phase_Tests is
          Assert (New_Count = 2 and Full_Count = 2, "new/full coverage");
       end loop;
    end Properties;
+   --  Given the last model day, when a scan needs later samples, it
+   --  returns the first invalid jd_tt rather than an event or exception.
+   procedure Boundary (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type Ricemath_Sky.Error_Kind;
+      Last : constant Real := Sky.J2000 + Sky.Jd_Span;
+      G : constant P.Quarter_Results.Result := P.Next_Moon_Quarter (Last);
+      H : constant P.Illumination_Results.Result :=
+        P.Moon_Illumination (Last + 1.0);
+   begin
+      Assert (not G.Ok and then G.Fault.Kind = Ricemath_Sky.Invalid_Input
+        and then Ricemath_Sky.Image (G.Fault.Name) = "jd_tt"
+        and then Ricemath_Sky.Image (G.Fault.Reason) =
+          "must be finite and within 365250 days of J2000.0", "sample boundary");
+      Assert (not H.Ok and then H.Fault.Kind = Ricemath_Sky.Invalid_Input
+        and then Ricemath_Sky.Image (H.Fault.Name) = "jd_tt",
+        "illumination boundary");
+   end Boundary;
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Boundary'Unrestricted_Access, "phase boundary");
       Register_Routine (T, Replay'Unrestricted_Access, "phase fixture replay");
       Register_Routine (T, Properties'Unrestricted_Access, "phase properties");
    end Register_Tests;

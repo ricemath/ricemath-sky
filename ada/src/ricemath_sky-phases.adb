@@ -58,7 +58,8 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    --  stop when the bracket has no representable interior Julian day.
    function Bisect
      (Left, Right : Real; Rising : Boolean;
-      Value : not null access function (Jd : Real) return F.Real_Results.Result)
+      Value : not null access function (Jd : Real)
+        return F.Real_Results.Result)
       return F.Real_Results.Result
    is
       A : Real := Left;

@@ -151,7 +151,7 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D phase_tests.ads	20261215085546 fac36e33 phase_tests%s
-D phase_tests.adb	20261215085631 c758a654 phase_tests%b
+D phase_tests.adb	20261215085759 f6f15469 phase_tests%b
 D ricemath_sky.ads	20261215085420 1bf5862c ricemath_sky%s
 D ricemath_sky-frames.ads  20261215085420 b0887d98 ricemath_sky.frames%s
 D ricemath_sky-frames.adb  20261215085420 0bddd59e ricemath_sky.frames%b
@@ -165,8 +165,8 @@ D ricemath_sky-moon_events.ads  20261215085420 57e2e3de ricemath_sky.moon_events
 D ricemath_sky-moon_events.adb  20261215085420 3c4705f3 ricemath_sky.moon_events%b
 D ricemath_sky-parallax.ads  20261215085420 2ae3019f ricemath_sky.parallax%s
 D ricemath_sky-parallax.adb  20261215085420 b700fed0 ricemath_sky.parallax%b
-D ricemath_sky-phases.ads  20261215085631 0aa55757 ricemath_sky.phases%s
-D ricemath_sky-phases.adb  20261215085631 bdf14754 ricemath_sky.phases%b
+D ricemath_sky-phases.ads  20261215085759 0aa55757 ricemath_sky.phases%s
+D ricemath_sky-phases.adb  20261215085759 bdf14754 ricemath_sky.phases%b
 D ricemath_sky-refraction.ads  20261215085420 28402878 ricemath_sky.refraction%s
 D ricemath_sky-refraction.adb  20261215085420 a45fd1d2 ricemath_sky.refraction%b
 D ricemath_sky-riseset.ads  20261215085420 7d5510cb ricemath_sky.riseset%s
@@ -4799,7 +4799,8 @@ G c Z b b [test_properties test_suite__float_phase__shared 191 14 9_4_45_4]
 G c Z b b [test_errors test_suite__float_phase__shared 214 14 9_4_45_4]
 G c Z b b [call test_suite__float_phase 11 13 45_4]
 G c Z b b [replay test_suite__float_phase 42 14 45_4]
-G c Z b b [properties test_suite__float_phase 93 14 45_4]
+G c Z b b [properties test_suite__float_phase 94 14 45_4]
+G c Z b b [boundary test_suite__float_phase 138 14 45_4]
 G c Z b b [register_tests test_suite__long_phase 9 25 46_4]
 G c Z b b [name test_suite__long_phase 10 24 46_4]
 G c Z b b [testDF test_suite__long_phase 8 9 46_4]
@@ -5660,23 +5661,24 @@ G c Z b b [test_properties test_suite__long_phase__shared 191 14 9_4_46_4]
 G c Z b b [test_errors test_suite__long_phase__shared 214 14 9_4_46_4]
 G c Z b b [call test_suite__long_phase 11 13 46_4]
 G c Z b b [replay test_suite__long_phase 42 14 46_4]
-G c Z b b [properties test_suite__long_phase 93 14 46_4]
+G c Z b b [properties test_suite__long_phase 94 14 46_4]
+G c Z b b [boundary test_suite__long_phase 138 14 46_4]
 G r s test [b test_suite 12 1 none] [testIP error_tests 6 9 none]
 G r i none [b test_suite 12 1 none] [body_tests standard 7 9 none]
-G r i none [b test_suite 12 1 none] [time ricemath_sky 9 22 none]
 G r s test_case [b test_suite 12 1 none] [test_caseIP aunit__test_cases 116 9 none]
+G r i none [b test_suite 12 1 none] [riseset ricemath_sky 10 22 none]
 G r i none [b test_suite 12 1 none] [math ricemath_sky 4 22 none]
-G r i none [b test_suite 12 1 none] [parallax ricemath_sky 8 22 none]
 G r i none [b test_suite 12 1 none] [phase_tests standard 7 9 none]
 G r i none [b test_suite 12 1 none] [frames ricemath_sky 8 22 none]
-G r i none [b test_suite 12 1 none] [phases ricemath_sky 6 22 none]
-G r i none [b test_suite 12 1 none] [sky_tests standard 8 9 none]
-G r i none [b test_suite 12 1 none] [riseset ricemath_sky 10 22 none]
+G r i none [b test_suite 12 1 none] [illumination ricemath_sky 8 22 none]
+G r i none [b test_suite 12 1 none] [parallax ricemath_sky 8 22 none]
+G r i none [b test_suite 12 1 none] [time ricemath_sky 9 22 none]
+G r i none [b test_suite 12 1 none] [refraction ricemath_sky 7 22 none]
 G r i none [b test_suite 12 1 none] [sun ricemath_sky 6 22 none]
 G r i none [b test_suite 12 1 none] [moon ricemath_sky 6 22 none]
+G r i none [b test_suite 12 1 none] [phases ricemath_sky 6 22 none]
+G r i none [b test_suite 12 1 none] [sky_tests standard 8 9 none]
 G r i none [b test_suite 12 1 none] [moon_events ricemath_sky 6 22 none]
-G r i none [b test_suite 12 1 none] [illumination ricemath_sky 8 22 none]
-G r i none [b test_suite 12 1 none] [refraction ricemath_sky 7 22 none]
 G r i none [b test_suite 12 1 none] [types ricemath_sky 6 22 none]
 G r i none [b test_suite 12 1 none] [constants_tests standard 8 9 none]
 G r i none [b test_suite 12 1 none] [frames_tests standard 7 9 none]
@@ -7159,10 +7161,15 @@ G r s error [replay test_suite__float_phase 42 14 45_4] [errorIP ricemath_sky 26
 G r c none [replay test_suite__float_phase 42 14 45_4] [no_convergence_error ricemath_sky 46 13 none]
 G r c none [replay test_suite__float_phase 42 14 45_4] [check_row fixtures 34 14 none]
 G r c none [replay test_suite__float_phase 42 14 45_4] [assert aunit__assertions 48 14 none]
-G r c none [properties test_suite__float_phase 93 14 45_4] [invalid ricemath_sky 40 13 none]
-G r s error [properties test_suite__float_phase 93 14 45_4] [errorIP ricemath_sky 26 9 none]
-G r c none [properties test_suite__float_phase 93 14 45_4] [no_convergence_error ricemath_sky 46 13 none]
-G r c none [properties test_suite__float_phase 93 14 45_4] [assert aunit__assertions 48 14 none]
+G r c none [properties test_suite__float_phase 94 14 45_4] [invalid ricemath_sky 40 13 none]
+G r s error [properties test_suite__float_phase 94 14 45_4] [errorIP ricemath_sky 26 9 none]
+G r c none [properties test_suite__float_phase 94 14 45_4] [no_convergence_error ricemath_sky 46 13 none]
+G r c none [properties test_suite__float_phase 94 14 45_4] [assert aunit__assertions 48 14 none]
+G r c none [boundary test_suite__float_phase 138 14 45_4] [invalid ricemath_sky 40 13 none]
+G r s error [boundary test_suite__float_phase 138 14 45_4] [errorIP ricemath_sky 26 9 none]
+G r c none [boundary test_suite__float_phase 138 14 45_4] [no_convergence_error ricemath_sky 46 13 none]
+G r c none [boundary test_suite__float_phase 138 14 45_4] [assert aunit__assertions 48 14 none]
+G r c none [boundary test_suite__float_phase 138 14 45_4] [image ricemath_sky 20 13 none]
 G r c none [register_tests test_suite__long_phase 9 25 46_4] [register_routine aunit__test_cases__registration 65 17 none]
 G r c none [name test_suite__long_phase 10 24 46_4] [format aunit 44 13 none]
 G r s test_case [testIP test_suite__long_phase 8 9 46_4] [test_caseIP aunit__test_cases 116 9 none]
@@ -7384,10 +7391,15 @@ G r s error [replay test_suite__long_phase 42 14 46_4] [errorIP ricemath_sky 26 
 G r c none [replay test_suite__long_phase 42 14 46_4] [no_convergence_error ricemath_sky 46 13 none]
 G r c none [replay test_suite__long_phase 42 14 46_4] [check_row fixtures 34 14 none]
 G r c none [replay test_suite__long_phase 42 14 46_4] [assert aunit__assertions 48 14 none]
-G r c none [properties test_suite__long_phase 93 14 46_4] [invalid ricemath_sky 40 13 none]
-G r s error [properties test_suite__long_phase 93 14 46_4] [errorIP ricemath_sky 26 9 none]
-G r c none [properties test_suite__long_phase 93 14 46_4] [no_convergence_error ricemath_sky 46 13 none]
-G r c none [properties test_suite__long_phase 93 14 46_4] [assert aunit__assertions 48 14 none]
+G r c none [properties test_suite__long_phase 94 14 46_4] [invalid ricemath_sky 40 13 none]
+G r s error [properties test_suite__long_phase 94 14 46_4] [errorIP ricemath_sky 26 9 none]
+G r c none [properties test_suite__long_phase 94 14 46_4] [no_convergence_error ricemath_sky 46 13 none]
+G r c none [properties test_suite__long_phase 94 14 46_4] [assert aunit__assertions 48 14 none]
+G r c none [boundary test_suite__long_phase 138 14 46_4] [invalid ricemath_sky 40 13 none]
+G r s error [boundary test_suite__long_phase 138 14 46_4] [errorIP ricemath_sky 26 9 none]
+G r c none [boundary test_suite__long_phase 138 14 46_4] [no_convergence_error ricemath_sky 46 13 none]
+G r c none [boundary test_suite__long_phase 138 14 46_4] [assert aunit__assertions 48 14 none]
+G r c none [boundary test_suite__long_phase 138 14 46_4] [image ricemath_sky 20 13 none]
 X 12 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[6|84]>
