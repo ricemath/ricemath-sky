@@ -1,5 +1,7 @@
-with Ricemath_Sky.Types; with Ricemath_Sky.Frames;
-generic type Real is digits <>;
+with Ricemath_Sky.Types;
+with Ricemath_Sky.Frames;
+generic
+   type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
 package Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
    package F is new Ricemath_Sky.Frames (Real, Sky);
@@ -19,4 +21,5 @@ package Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
    --  Units and errors as Moon_Topocentric; no refraction.
    function Moon_Horizontal
      (Jd_Ut1, Delta_T, Latitude, Longitude, Height_M : Real)
-      return F.Horizontal_Results.Result; end Ricemath_Sky.Moon;
+      return F.Horizontal_Results.Result;
+end Ricemath_Sky.Moon;

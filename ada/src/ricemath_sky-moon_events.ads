@@ -1,5 +1,7 @@
-with Ricemath_Sky.Types; with Ricemath_Sky.Riseset;
-generic type Real is digits <>;
+with Ricemath_Sky.Types;
+with Ricemath_Sky.Riseset;
+generic
+   type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
 package Ricemath_Sky.Moon_Events with SPARK_Mode => Off is  --  float callback
    package Rs is new Ricemath_Sky.Riseset (Real, Sky);
@@ -8,5 +10,7 @@ package Ricemath_Sky.Moon_Events with SPARK_Mode => Off is  --  float callback
    --  First rise, transit and set in UT1 days; missing events are absent.
    --  Errors: jd_ut1_start, delta_t, latitude, longitude, then sampled
    --  jd_tt or jd_ut1. Body errors propagate unchanged; see Riseset.
-   function Moon_Rise_Set (Jd_Ut1_Start, Delta_T, Latitude, Longitude : Real)
-      return Rs.Events_Results.Result; end Ricemath_Sky.Moon_Events;
+   function Moon_Rise_Set
+     (Jd_Ut1_Start, Delta_T, Latitude, Longitude : Real)
+      return Rs.Events_Results.Result;
+end Ricemath_Sky.Moon_Events;

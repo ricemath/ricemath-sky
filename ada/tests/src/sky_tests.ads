@@ -1,5 +1,4 @@
 with Fixtures;
-with Fixtures;
 with AUnit;
 with AUnit.Test_Cases;
 with Ricemath_Sky.Types;
@@ -8,10 +7,6 @@ generic
    with package Sky is new Ricemath_Sky.Types (Real);
 package Sky_Tests with SPARK_Mode => Off is  --  float comparisons
 
-   function Arg (T : Fixtures.Table; R : Fixtures.Row; Name : String)
-      return Real;
-   function Value (X : Real) return Fixtures.Outcome;
-   function Failure (E : Ricemath_Sky.Error) return Fixtures.Outcome;
    function Arg (T : Fixtures.Table; R : Fixtures.Row; Name : String)
       return Real;
    function Value (X : Real) return Fixtures.Outcome;
