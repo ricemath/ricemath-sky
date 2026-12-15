@@ -1,8 +1,6 @@
 with Ricemath_Sky.Math;
 with Ricemath_Sky.Time;
-package body Ricemath_Sky.Sun
-  with SPARK_Mode => Off  --  float order of operations
-is
+package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
    package M is new Ricemath_Sky.Math (Real);
    package Tm is new Ricemath_Sky.Time (Real, Sky);
    function C (X : Long_Float) return Real is (Real (X));

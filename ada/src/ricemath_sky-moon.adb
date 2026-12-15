@@ -1,9 +1,7 @@
 with Ricemath_Sky.Math;
 with Ricemath_Sky.Time;
 with Ricemath_Sky.Parallax;
-package body Ricemath_Sky.Moon
-  with SPARK_Mode => Off  --  float order of operations
-is
+package body Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
    package M is new Ricemath_Sky.Math (Real);
    package Tm is new Ricemath_Sky.Time (Real, Sky);
    package P is new Ricemath_Sky.Parallax (Real, Sky);

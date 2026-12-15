@@ -1,7 +1,5 @@
 with Ricemath_Sky.Moon;
-package body Ricemath_Sky.Moon_Events
-  with SPARK_Mode => Off  --  float order of operations
-is
+package body Ricemath_Sky.Moon_Events with SPARK_Mode => Off is  --  float math
    package M is new Ricemath_Sky.Moon (Real, Sky);
    function Moon_Body (Jd_Tt : Real) return Rs.Body_Results.Result is
       G : constant M.Position_Results.Result := M.Moon_Position (Jd_Tt);
