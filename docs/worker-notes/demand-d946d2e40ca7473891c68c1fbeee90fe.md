@@ -12,3 +12,5 @@ The first gate run stopped at npm pack because its default cache is read-only. I
 The gate rerun uses a writable npm cache. The precision options need no fixture edits: I recommend restricting event searches to Long_Float, consistent with the Julian-day rationale in PLAN.md.
 No source or fixture change can repair the Float representability conflict under the fixed rules. The only test change adds Rust-equivalent coverage counts; validation is still in progress.
 The fresh Ada build passed with warnings as errors. The updated AUnit suite ran 88 tests: 86 passed, and only the two Float fixture replays failed (316 event rows and 200 season rows); f64 and all added coverage checks passed.
+The second gate run continues through its unchanged checks. All Ada source and fixture files remain unchanged; the precision question and coverage-count test changes are saved by the launcher.
+The second gate passed npm and stopped on staticcheck's read-only cache. The final rerun redirects XDG and golangci caches to /tmp as well; no repository configuration was changed.
