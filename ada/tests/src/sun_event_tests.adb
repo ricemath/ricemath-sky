@@ -3,12 +3,10 @@ with Ada.Strings.Fixed;
 with Fixtures;
 with Sky_Tests;
 with Ricemath_Sky.Sun_Events;
-with Ricemath_Sky.Sun;
 with Ricemath_Sky.Time;
 package body Sun_Event_Tests is
    use AUnit.Assertions;
    package E is new Ricemath_Sky.Sun_Events (Real, Sky);
-   package S is new Ricemath_Sky.Sun (Real, Sky);
    package D is new Ricemath_Sky.Time (Real, Sky);
    package Shared is new Sky_Tests (Real, Sky);
    Wide : constant Boolean := Real'Digits > 10;
@@ -54,7 +52,7 @@ package body Sun_Event_Tests is
                elsif Ada.Strings.Fixed.Index (V, "transit") > 0
                then G.Value.Transit else G.Value.The_Set);
       return (if Slot.Present then Shared.Value (Slot.Jd)
-              else (Value => (Fixtures.Missing, 0.0), Fault => (Kind => Ok)));
+              else (Value => (Fixtures.Missing, 0.0), Fault => (Kind => Ricemath_Sky.Ok)));
    end Call;
    --  Given every event fixture, when replayed, then values, missing
    --  events and error kind/input name meet the original row bounds.
