@@ -20,3 +20,4 @@ Gate rerun is in progress with writable npm and XDG caches. No additional source
 The cache-adjusted gate rerun continues with no new failures; awaiting completion of all bindings.
 Core/no_std tests, documentation, and microcontroller builds passed again with the cache environment corrected.
 C verification passed in 2077.8 ms and wasm passed; Go static analysis is now running with the redirected cache.
+Go static analysis passed with zero issues after redirecting caches; the gate is running Go race tests and benchmarks.
