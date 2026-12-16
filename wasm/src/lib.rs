@@ -264,6 +264,96 @@ fn run(function: u32) -> i32 {
     });
     code
 }
+/// Writes one host sample as the distance from the Sun.
+unsafe extern "C" fn distance(ctx: *mut c_void, jd_tt: f64, out: *mut f64) -> i32 {
+    let mut state = MaybeUninit::<capi::RmSkyBodyState>::uninit();
+    // SAFETY: `state` is a separate aligned writable local.
+    let code = unsafe { body(ctx, jd_tt, state.as_mut_ptr()) };
+    if code == 0 {
+        // SAFETY: a zero code means `state` is written; the caller supplies a writable `out`.
+        unsafe { out.write(state.assume_init().right_ascension) };
+    }
+    code
+}
+/// Writes one host sample as a place: the third value is the distance.
+unsafe extern "C" fn place(ctx: *mut c_void, jd_tt: f64, out: *mut capi::RmSkySkyPosition) -> i32 {
+    let mut state = MaybeUninit::<capi::RmSkyBodyState>::uninit();
+    // SAFETY: `state` is a separate aligned writable local.
+    let code = unsafe { body(ctx, jd_tt, state.as_mut_ptr()) };
+    if code == 0 {
+        // SAFETY: a zero code means `state` is written.
+        let state = unsafe { state.assume_init() };
+        // SAFETY: the caller supplies a writable `out`.
+        unsafe {
+            out.write(capi::RmSkySkyPosition {
+                right_ascension: state.right_ascension,
+                declination: state.declination,
+                distance: state.standard_altitude,
+            });
+        }
+    }
+    code
+}
+fn context(handle: f64) -> Option<*mut c_void> {
+    let handle = handle.to_string().parse::<u32>().ok()?;
+    Some(core::ptr::without_provenance_mut(usize::try_from(handle).ok()?))
+}
+fn apsis_code(apsis: f64) -> i32 {
+    match apsis.to_bits() {
+        b if b == 0.0_f64.to_bits() => capi::RM_SKY_APSIS_PERIHELION,
+        b if b == 1.0_f64.to_bits() => capi::RM_SKY_APSIS_APHELION,
+        _ => -1,
+    }
+}
+/// Planet operations: 0 two-body apsis, 1 searched apsis, 2 transit. They are not numbered
+/// functions, because they take more than one kind of input.
+fn planet(operation: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    match (operation, args) {
+        (0, &[jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity]) => {
+            let orbit = capi::RmSkyOrbit {
+                epoch_jd_tt,
+                mean_anomaly,
+                mean_motion,
+                semi_major_axis,
+                eccentricity,
+            };
+            let apsis = apsis_code(apsis);
+            invoke!(rm_sky_next_apsis_kepler, capi::RmSkyApsisEvent, [jd_tt, apsis, orbit], v => [v.jd_tt, v.distance], out, detail)
+        }
+        (1, &[jd_tt, apsis, step_days, handle]) => {
+            let Some(ctx) = context(handle) else {
+                return bad_call(detail, "invalid callback handle");
+            };
+            let apsis = apsis_code(apsis);
+            invoke!(rm_sky_next_apsis_search, capi::RmSkyApsisEvent, [jd_tt, apsis, step_days, Some(distance), ctx], v => [v.jd_tt, v.distance], out, detail)
+        }
+        (2, &[jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, body_handle]) => {
+            let (Some(sun), Some(other)) = (context(sun), context(body_handle)) else {
+                return bad_call(detail, "invalid callback handle");
+            };
+            let query = capi::RmSkyTransitQuery {
+                jd_tt_start,
+                jd_tt_end,
+                sun_radius_km,
+                planet_radius_km,
+            };
+            invoke!(rm_sky_planet_transit_search, capi::RmSkyTransit, [query, Some(place), sun, Some(place), other], v => [f64::from(v.found), f64::from(v.has_interior), v.exterior_ingress, v.interior_ingress, v.greatest, v.interior_egress, v.exterior_egress, v.min_separation], out, detail)
+        }
+        _ => bad_call(detail, "unknown operation or wrong argument count"),
+    }
+}
+fn run_planet(operation: u32) -> i32 {
+    let args = STATE.with(|s| s.borrow().args.clone());
+    let mut out = Vec::new();
+    let mut detail = ZERO_DETAIL;
+    let code = planet(operation, &args, &mut out, &mut detail);
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.out = out;
+        s.detail = detail;
+    });
+    code
+}
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr.addr()).unwrap_or(0)
 }
