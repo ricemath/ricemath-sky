@@ -15,8 +15,9 @@ function generate(option) {
   return result.stdout.trim().split('\n');
 }
 
-test('Given pointer and callback forms, when listing bindings, then nothing is skipped', () => {
-  assert.deepEqual(generate('--list-skipped'), ['']);
+test('Given pointer and callback forms, when listing bindings, then only planet events are skipped', () => {
+  // MATLAB has no planet event binding (docs/expansion/x03-planetary-transits-planet-ap.md).
+  assert.deepEqual(generate('--list-skipped'), ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search']);
   const supported = generate('--list');
   assert.ok(supported.includes('gregorian_easter'));
   assert.ok(supported.includes('rise_transit_set'));
