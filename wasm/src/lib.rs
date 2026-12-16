@@ -217,13 +217,9 @@ fn rise_transit_set(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDet
     let [a, b, c, d, handle] = args else {
         return bad_call(detail, "wrong argument count");
     };
-    let Ok(handle) = handle.to_string().parse::<u32>() else {
+    let Some(ctx) = context(*handle) else {
         return bad_call(detail, "invalid integer argument");
     };
-    let Ok(handle) = usize::try_from(handle) else {
-        return bad_call(detail, "invalid integer argument");
-    };
-    let ctx = core::ptr::without_provenance_mut::<c_void>(handle);
     invoke!(rm_sky_rise_transit_set, capi::RmSkyDayEvents, [*a, *b, *c, *d, Some(body), ctx], v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)], out, detail)
 }
 /// Dispatches C inputs in header order, returning C status and flattened result fields.

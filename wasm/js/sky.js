@@ -3,7 +3,7 @@
 export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
 /** Apsis codes. @type {typeof import("./sky.d.ts").APSIS} */
 export const APSIS = Object.freeze({ PERIHELION: 0, APHELION: 1 });
-/** Lunar quarter codes.@type {typeof import("./sky.d.ts").QUARTER} */
+/** Lunar quarter codes. @type {typeof import("./sky.d.ts").QUARTER} */
 export const QUARTER = Object.freeze({ NEW: 0, FIRST_QUARTER: 1, FULL: 2, LAST_QUARTER: 3 });
 /** Twilight codes. @type {typeof import("./sky.d.ts").TWILIGHT} */
 export const TWILIGHT = Object.freeze({ CIVIL: 0, NAUTICAL: 1, ASTRONOMICAL: 2 });
@@ -154,15 +154,23 @@ export async function load(source) {
     const number = functionNames.indexOf(name);
     if (number < 0) throw new SkyError(100, text(exports.rm_sky_wasm_kind_name(100)), '', 'unknown function');
     if (!Array.isArray(args) || !args.every(v => typeof v === 'number')) throw new TypeError('args must be an array of numbers');
+    return invoke(args, () => exports.rm_sky_wasm_call(number), code =>
+      code === 1281 && name === 'rise_transit_set' ? callbacks.get(args[4]) : undefined);
+  }
+  /**
+   * Store the inputs, run, and copy the results. `failedBody` gives the callback behind an error.
+   * @param {number[]} args @param {() => number} run @param {(code: number) => Callback | undefined} failedBody
+   */
+  function invoke(args, run, failedBody) {
     const address = exports.rm_sky_wasm_args(args.length);
     new Float64Array(exports.memory.buffer, address, args.length).set(args);
-    const code = exports.rm_sky_wasm_call(number);
+    const code = run();
     if (code !== 0) {
       const detail = exports.rm_sky_wasm_detail_ptr();
       const field = text(detail + 48, 32), reason = text(detail + 80, 128);
       const error = new SkyError(code, text(exports.rm_sky_wasm_kind_name(code)), field, reason);
-      const callback = name === 'rise_transit_set' ? callbacks.get(args[4]) : undefined;
-      if (code === 1281 && callback?.failed) error.cause = callback.cause;
+      const callback = failedBody(code);
+      if (callback?.failed) error.cause = callback.cause;
       throw error;
     }
     const length = exports.rm_sky_wasm_result_len();
@@ -187,20 +195,8 @@ export async function load(source) {
         return handle;
       });
       if (!args.every(v => typeof v === 'number')) throw new TypeError('arguments must be numbers');
-      const address = exports.rm_sky_wasm_args(args.length);
-      new Float64Array(exports.memory.buffer, address, args.length).set(args);
-      const code = exports.rm_sky_wasm_planet(operation);
-      if (code !== 0) {
-        const detail = exports.rm_sky_wasm_detail_ptr();
-        const field = text(detail + 48, 32), reason = text(detail + 80, 128);
-        const error = new SkyError(code, text(exports.rm_sky_wasm_kind_name(code)), field, reason);
-        const failed = handles.map(handle => callbacks.get(handle)).find(callback => callback?.failed);
-        if (failed) error.cause = failed.cause;
-        throw error;
-      }
-      const length = exports.rm_sky_wasm_result_len();
-      const pointer = exports.rm_sky_wasm_result_ptr();
-      return Array.from(new Float64Array(exports.memory.buffer, pointer, length));
+      return Array.from(invoke(args, () => exports.rm_sky_wasm_planet(operation),
+        () => handles.map(handle => callbacks.get(handle)).find(callback => callback?.failed)));
     } finally {
       for (const handle of handles) callbacks.delete(handle);
     }
