@@ -109,8 +109,11 @@ int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double lati
 int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_day_of_year(int32_t year, uint32_t month, uint32_t day, uint32_t *out, rm_sky_error_detail *detail);
 int32_t rm_sky_gregorian_easter(int32_t year, uint32_t *month, uint32_t *day, rm_sky_error_detail *detail);
+/* TT Julian days, radians, au; invalid input is an error. Example: capi/tests/planet_events.rs */
 int32_t rm_sky_next_apsis_kepler(double jd_tt, int32_t apsis, rm_sky_orbit orbit, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
+/* TT Julian days, au; invalid input is an error. Example: capi/tests/planet_events.rs */
 int32_t rm_sky_next_apsis_search(double jd_tt, int32_t apsis, double step_days, rm_sky_distance_fn distance_au, void *ctx, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
+/* TT Julian days, km, radians; invalid input is an error. Example: capi/tests/planet_events.rs */
 int32_t rm_sky_planet_transit_search(rm_sky_transit_query query, rm_sky_position_fn sun, void *sun_ctx, rm_sky_position_fn planet, void *planet_ctx, rm_sky_transit *out, rm_sky_error_detail *detail);
 int32_t rm_sky_day_of_week(double jd, uint32_t *out, rm_sky_error_detail *detail);
 int32_t rm_sky_jd_from_unix(double seconds, double *out, rm_sky_error_detail *detail);
