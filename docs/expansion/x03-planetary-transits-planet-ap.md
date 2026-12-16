@@ -63,4 +63,8 @@ gives.
 - **A `spec/*.yaml` file with routes O, X and P and a generated fixture** (`AGENTS.md` 5.3). It needs
   changes in `tools/` (the module list of `tools/check_specs.py` and the fixture generator), which a
   function row may not edit. `tools/check_specs.py` does not check this module.
-- **Other languages, C, WebAssembly.** The task asks for the Rust crate only.
+- **Other languages, C, WebAssembly.** The task asks for the Rust crate only. The binding parity
+  checks (`wasm/js/sverif_recheck.mjs`, `go/sverif_recheck_test.go`,
+  `python/tests/test_sverif_recheck.py`) require a binding for each public function, so each one now
+  names these three functions as Rust only. A task that adds a binding must remove the names there, and
+  update the counts and `docs/sverif/report.md`.
