@@ -25,7 +25,8 @@ for (const n of valueDecls) if (!exportsJs.includes(n)) fail(`declaration ${n} i
 
 const block = /^export\s+interface\s+Sky\s*\{([\s\S]*?)^\}/m.exec(dts);
 if (!block) fail('no `export interface Sky` in sky.d.ts');
-const declared = [...block[1].matchAll(/^\s{2}([A-Za-z_$][\w$]*)\s*[(:?]/gm)].map(m => m[1]);
+const events = /^export\s+interface\s+PlanetEvents\s*\{([\s\S]*?)^\}/m.exec(dts); // Sky extends it
+const declared = [...(block[1] + (events?.[1] ?? '')).matchAll(/^\s{2}([A-Za-z_$][\w$]*)\s*[(:?]/gm)].map(m => m[1]);
 const wasmPath = process.argv[2];
 if (!wasmPath) fail('missing module path argument');
 const m = await load(await readFile(wasmPath));
