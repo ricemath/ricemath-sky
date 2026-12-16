@@ -11,7 +11,7 @@ fixture or spec was changed.
 | Item | Status | Evidence |
 |---|---|---|
 | Topocentric position of a body (parallax) | already present | `topocentric_equatorial` in `src/parallax.rs:201`; `geocentric_observer` in `src/parallax.rs:140`; spec `spec/parallax.yaml` |
-| Topocentric Moon (apparent, no refraction) | already present | `moon_topocentric` in `src/moon.rs:455`; `moon_horizontal` in `src/moon.rs:479`; spec `spec/moon_local.yaml` |
+| Topocentric Moon (apparent, no refraction) | already present | `moon_topocentric` in `src/moon.rs:455`; `moon_horizontal` in `src/moon.rs:495`; spec `spec/moon_local.yaml` |
 | Refraction, Bennett cotangent form (from apparent altitude) | already present | `refraction_from_apparent` in `src/refraction.rs:100` |
 | Refraction, Saemundsson form (from true altitude) | already present | `refraction_from_true` in `src/refraction.rs:163`; the two forms are the two published methods, both present |
 | Rise, transit and set for any body, with a caller body and horizon | already present | `rise_transit_set` in `src/riseset.rs:175`; the body callback returns `BodyState { right_ascension, declination, standard_altitude }` |
