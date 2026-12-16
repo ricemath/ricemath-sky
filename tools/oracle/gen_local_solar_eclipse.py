@@ -87,9 +87,9 @@ def look(t: Scalar, place: tuple, fm: SimpleNamespace) -> tuple:
 
 
 def bisect(f: Callable, a: Scalar, b: Scalar) -> Scalar:
-    """Return the root of f between a and b, to 2**-32 day."""
+    """Return the root of f between a and b, to 2**-30 day (above the float64 spacing)."""
     low = f(a) < 0
-    while abs(b - a) > 2**-32:
+    while abs(b - a) > 2**-30:
         mid = (a + b) / 2
         a, b = (mid, b) if (f(mid) < 0) == low else (a, mid)
     return (a + b) / 2
