@@ -23,6 +23,13 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
     structs.set(name, names(/^\s*pub (\w+):/gm, body));
   }
 }
+// Rust only until the tasks for the other languages bind them
+// (docs/expansion/x03-planetary-transits-planet-ap.md). A binding makes its entry stale.
+const cHeader = read('capi/include/ricemath_sky.h');
+for (const name of ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search']) {
+  assert.ok(!cHeader.includes(`rm_sky_${name}(`), `${name} is bound: remove it from the Rust-only names`);
+  assert.ok(rust.delete(name), `${name} is not a public Rust function`);
+}
 assert.equal(rust.size, 50);
 
 // The C header takes the Rust argument names, in order, ahead of its output pointers.
