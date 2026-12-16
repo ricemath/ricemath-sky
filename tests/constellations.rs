@@ -115,18 +115,11 @@ fn bad_inputs_are_named_in_argument_order() {
     );
 }
 
-type Matrix = [[f64; 3]; 3];
-
-fn apply(m: Matrix, v: [f64; 3]) -> [f64; 3] {
-    m.map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2])
-}
-
-fn about_z(a: f64) -> Matrix {
-    [
-        [a.cos(), -a.sin(), 0.0],
-        [a.sin(), a.cos(), 0.0],
-        [0.0, 0.0, 1.0],
-    ]
+/// Turns the components `i` and `j` of `v` by `angle`, from axis `i` to axis `j`.
+fn rotate(mut v: [f64; 3], i: usize, j: usize, angle: f64) -> [f64; 3] {
+    let (sin, cos) = angle.sin_cos();
+    (v[i], v[j]) = (cos * v[i] - sin * v[j], sin * v[i] + cos * v[j]);
+    v
 }
 
 /// Right ascension and declination at B1875.0 of a J2000.0 direction (start epoch J2000.0,
@@ -138,13 +131,8 @@ fn reference_b1875(ra: f64, dec: f64) -> (f64, f64) {
     let zeta = rad(2306.2181 * t + 0.30188 * t * t + 0.017_998 * t * t * t);
     let z = rad(2306.2181 * t + 1.09468 * t * t + 0.018_203 * t * t * t);
     let theta = rad(2004.3109 * t - 0.42665 * t * t - 0.041_833 * t * t * t);
-    let about_y: Matrix = [
-        [theta.cos(), 0.0, -theta.sin()],
-        [0.0, 1.0, 0.0],
-        [theta.sin(), 0.0, theta.cos()],
-    ];
     let v = [dec.cos() * ra.cos(), dec.cos() * ra.sin(), dec.sin()];
-    let w = apply(about_z(z), apply(about_y, apply(about_z(zeta), v)));
+    let w = rotate(rotate(rotate(v, 0, 1, zeta), 0, 2, theta), 0, 1, z);
     (
         w[1].atan2(w[0]).rem_euclid(TAU),
         w[2].atan2(w[0].hypot(w[1])),

@@ -67,21 +67,6 @@ fn check_boundaries(rows: &[ConstellationBoundary]) -> Result<(), Error> {
     Ok(())
 }
 
-/// The first row that holds a checked direction.
-fn first_match(
-    right_ascension: f64,
-    declination: f64,
-    rows: &[ConstellationBoundary],
-) -> Option<[u8; 3]> {
-    rows.iter()
-        .find(|row| {
-            declination >= row.dec_low
-                && right_ascension >= row.ra_low
-                && right_ascension < row.ra_high
-        })
-        .map(|row| row.abbreviation)
-}
-
 /// The label of the first row of `boundaries` that holds a direction given in the B1875.0
 /// frame, or `None` when no row holds it (an empty or partial table).
 ///
@@ -118,11 +103,15 @@ pub fn constellation_at_b1875(
     check_finite("right_ascension", right_ascension)?;
     check_latitude("declination", declination)?;
     check_boundaries(boundaries)?;
-    Ok(first_match(
-        wrap_tau(right_ascension),
-        declination,
-        boundaries,
-    ))
+    let right_ascension = wrap_tau(right_ascension);
+    Ok(boundaries
+        .iter()
+        .find(|row| {
+            declination >= row.dec_low
+                && right_ascension >= row.ra_low
+                && right_ascension < row.ra_high
+        })
+        .map(|row| row.abbreviation))
 }
 
 /// The label of the constellation of a direction in the mean equatorial frame of the epoch
@@ -170,11 +159,6 @@ pub fn constellation_at(
     check_latitude("declination", declination)?;
     // The names of the arguments of `precess_equatorial` differ, so check the epoch here.
     crate::error::check_jd("jd_tt", jd_tt)?;
-    check_boundaries(boundaries)?;
     let place = precess_equatorial(right_ascension, declination, jd_tt, JD_B1875)?;
-    Ok(first_match(
-        place.right_ascension,
-        place.declination,
-        boundaries,
-    ))
+    constellation_at_b1875(place.right_ascension, place.declination, boundaries)
 }
