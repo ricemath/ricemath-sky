@@ -239,7 +239,7 @@ fn golden_min<F: FnMut(f64) -> Result<f64, Error>>(
             f2 = f(x2)?;
         }
     }
-    Ok(0.5 * (lo + hi))
+    Ok(f64::midpoint(lo, hi))
 }
 
 /// The first apsis at or after `jd_tt` as the extremum of a heliocentric distance function.
@@ -354,14 +354,39 @@ fn bisect<F: FnMut(f64) -> Result<f64, Error>>(
     f: &mut F,
 ) -> Result<f64, Error> {
     for _ in 0..REFINE {
-        let mid = 0.5 * (inside + outside);
+        let mid = f64::midpoint(inside, outside);
         if f(mid)? <= 0.0 {
             inside = mid;
         } else {
             outside = mid;
         }
     }
-    Ok(0.5 * (inside + outside))
+    Ok(f64::midpoint(inside, outside))
+}
+
+/// Steps from `from` (`f <= 0`) toward `limit` until `f > 0`, then bisects.
+fn find_contact<F: FnMut(f64) -> Result<f64, Error>>(
+    from: f64,
+    limit: f64,
+    step: f64,
+    f: &mut F,
+) -> Result<f64, Error> {
+    let mut inside = from;
+    for _ in 0..=SAMPLES {
+        let next = inside + step;
+        let next = if (next - limit) * step > 0.0 {
+            limit
+        } else {
+            next
+        };
+        if f(next)? > 0.0 {
+            return bisect(inside, next, f);
+        }
+        inside = next;
+    }
+    Err(Error::NoValue {
+        reason: "a contact is outside the window",
+    })
 }
 
 /// The geocentric transit of a planet across the Sun in a time window.
@@ -467,30 +492,11 @@ where
     }
 
     // `inner` is +1 for the exterior contacts and -1 for the interior ones.
-    let mut contact = |inner: f64, limit: f64| -> Result<f64, Error> {
-        let mut gap = |t: f64| {
+    let mut contact = |inner: f64, limit: f64| {
+        let toward = if limit > greatest { step } else { -step };
+        find_contact(greatest, limit, toward, &mut |t| {
             let d = discs(t)?;
             Ok(d.separation - (d.sun + inner * d.planet))
-        };
-        let toward = if limit > greatest { step } else { -step };
-        let mut inside = greatest;
-        for _ in 0..=SAMPLES {
-            if inside == limit {
-                break;
-            }
-            let next = inside + toward;
-            let next = if (next - limit) * toward > 0.0 {
-                limit
-            } else {
-                next
-            };
-            if gap(next)? > 0.0 {
-                return bisect(inside, next, &mut gap);
-            }
-            inside = next;
-        }
-        Err(Error::NoValue {
-            reason: "a contact is outside the window",
         })
     };
     let exterior_ingress = contact(1.0, start)?;

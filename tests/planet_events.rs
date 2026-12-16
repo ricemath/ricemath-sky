@@ -131,12 +131,15 @@ const PLANET_KM: f64 = 6_000.0;
 const RATE: f64 = 0.02; // radians of right ascension per day
 const MID: f64 = 2_458_800.3;
 
-fn sun(_: f64) -> Result<SkyPosition, Error> {
-    Ok(SkyPosition {
-        right_ascension: 0.0,
-        declination: 0.0,
-        distance: 1.0,
-    })
+/// The Sun fixed on the equator at 1 au.
+fn sun() -> impl Fn(f64) -> Result<SkyPosition, Error> {
+    |_| {
+        Ok(SkyPosition {
+            right_ascension: 0.0,
+            declination: 0.0,
+            distance: 1.0,
+        })
+    }
 }
 
 /// A planet at 0.7 au on the parallel `b`, crossing right ascension 0 (= 2 pi) at `MID`.
