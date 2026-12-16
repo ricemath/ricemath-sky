@@ -593,7 +593,9 @@ c_struct! { "Mean elements of an elliptic orbit: TT Julian days, radians, au.", 
     epoch_jd_tt: f64 => "Epoch.", mean_anomaly: f64 => "Mean anomaly at the epoch.", mean_motion: f64 => "Radians per day.",
     semi_major_axis: f64 => "Semi-major axis.", eccentricity: f64 => "Eccentricity."
 } }
-c_struct! { "One planet apsis passage.", RmSkyApsisEvent { jd_tt: f64 => "TT Julian days.", distance: f64 => "From the Sun, au." } }
+c_struct! { "One planet apsis passage.", RmSkyApsisEvent {
+    jd_tt: f64 => "TT Julian days.", distance: f64 => "From the Sun, au."
+} }
 c_struct! { "Geocentric place of the Sun or a planet: radians, au.", RmSkySkyPosition {
     right_ascension: f64 => "Right ascension.", declination: f64 => "Declination.", distance: f64 => "Distance."
 } }
