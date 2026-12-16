@@ -78,8 +78,15 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
     for path in sorted((_ROOT / "src").glob("*.rs")):
         for name, params, result in pattern.findall(path.read_text()):
             found[name] = (re.findall(r"(?:^|,)\s*(\w+)\s*:", params), result)
-    # Rust only until the Python task binds them (see docs/expansion/x03-*.md).
-    for name in ("next_apsis_kepler", "next_apsis_search", "planet_transit_search", "constellation_at", "constellation_at_b1875"):
+    # Rust only until the Python task binds them (see docs/expansion/x0[34]-*.md).
+    rust_only = (
+        "next_apsis_kepler",
+        "next_apsis_search",
+        "planet_transit_search",
+        "constellation_at",
+        "constellation_at_b1875",
+    )
+    for name in rust_only:
         _expect(found.pop(name, None) and not hasattr(sky, name), f"{name}: stale Rust-only name")
     return found
 
