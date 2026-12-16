@@ -447,25 +447,10 @@ pub type RmSkyBodyFn =
 /// and writable for one separate struct per call in progress; overlap is not checked.
 /// `body`, if present, must accept `ctx` and write only within its provided state.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sky_rise_transit_set(
-    jd_ut1_start: f64,
-    delta_t: f64,
-    latitude: f64,
-    longitude: f64,
-    body: RmSkyBodyFn,
-    ctx: *mut c_void,
-    out: *mut RmSkyDayEvents,
-    detail: *mut RmSkyErrorDetail,
-) -> i32 {
+#[rustfmt::skip] // one line for each argument list
+pub unsafe extern "C" fn rm_sky_rise_transit_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, body: RmSkyBodyFn, ctx: *mut c_void, out: *mut RmSkyDayEvents, detail: *mut RmSkyErrorDetail) -> i32 {
     use ricemath_sky::riseset::rise_transit_set;
-    let inputs = [
-        "jd_ut1_start",
-        "delta_t",
-        "latitude",
-        "longitude",
-        "body",
-        "ctx",
-    ];
+    let inputs = ["jd_ut1_start", "delta_t", "latitude", "longitude", "body", "ctx"];
     let search = || {
         rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, |jd_tt| {
             let blank = RmSkyBodyState { right_ascension: 0.0, declination: 0.0, standard_altitude: 0.0 };
