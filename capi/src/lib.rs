@@ -589,37 +589,36 @@ pub const RM_SKY_APSIS_PERIHELION: i32 = 0;
 /// Aphelion apsis code.
 pub const RM_SKY_APSIS_APHELION: i32 = 1;
 
-c_struct! { "Mean elements of an elliptic orbit.", RmSkyOrbit {
-    epoch_jd_tt: f64 => "Epoch, TT Julian days.", mean_anomaly: f64 => "Mean anomaly at the epoch, radians.",
-    mean_motion: f64 => "Mean motion, radians per day.", semi_major_axis: f64 => "Semi-major axis, au.",
-    eccentricity: f64 => "Eccentricity."
+c_struct! { "Mean elements of an elliptic orbit: TT Julian days, radians, au.", RmSkyOrbit {
+    epoch_jd_tt: f64 => "Epoch.", mean_anomaly: f64 => "Mean anomaly at the epoch.", mean_motion: f64 => "Radians per day.",
+    semi_major_axis: f64 => "Semi-major axis.", eccentricity: f64 => "Eccentricity."
 } }
-c_struct! { "One planet apsis passage.", RmSkyApsisEvent {
-    jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance from the Sun, au."
+c_struct! { "One planet apsis passage.", RmSkyApsisEvent { jd_tt: f64 => "TT Julian days.", distance: f64 => "From the Sun, au." } }
+c_struct! { "Geocentric place of the Sun or a planet: radians, au.", RmSkySkyPosition {
+    right_ascension: f64 => "Right ascension.", declination: f64 => "Declination.", distance: f64 => "Distance."
 } }
-c_struct! { "Geocentric place of the Sun or a planet.", RmSkySkyPosition {
-    right_ascension: f64 => "Right ascension, radians.", declination: f64 => "Declination, radians.",
-    distance: f64 => "Distance, au."
+c_struct! { "Window (TT Julian days) and body radii of a transit search.", RmSkyTransitQuery {
+    jd_tt_start: f64 => "Window start.", jd_tt_end: f64 => "Window end.", sun_radius_km: f64 => "Km.", planet_radius_km: f64 => "Km."
 } }
-c_struct! { "Window and body radii of a transit search.", RmSkyTransitQuery {
-    jd_tt_start: f64 => "Window start, TT Julian days.", jd_tt_end: f64 => "Window end, TT Julian days.",
-    sun_radius_km: f64 => "Sun radius, km.", planet_radius_km: f64 => "Planet radius, km."
-} }
+macro_rules! into_core {
+    ($c:ident, $core:ty { $($f:ident),* }) => {
+        impl From<$c> for $core {
+            fn from(v: $c) -> Self {
+                Self { $($f: v.$f),* }
+            }
+        }
+    };
+}
+into_core! { RmSkyOrbit, planet_events::Orbit { epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity } }
+into_core! { RmSkyTransitQuery, planet_events::TransitQuery { jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km } }
+into_core! { RmSkySkyPosition, planet_events::SkyPosition { right_ascension, declination, distance } }
+from_core! { planet_events::ApsisEvent, RmSkyApsisEvent { jd_tt, distance } }
 c_struct! { "Geocentric transit. Absent values are NaN with a zero flag.", RmSkyTransit {
     found: i32 => "1 for a transit, 0 for none.", has_interior: i32 => "1 when the interior contacts exist.",
     exterior_ingress: f64 => "First contact, TT Julian days.", interior_ingress: f64 => "Second contact, TT Julian days.",
     greatest: f64 => "Least separation, TT Julian days.", interior_egress: f64 => "Third contact, TT Julian days.",
     exterior_egress: f64 => "Last contact, TT Julian days.", min_separation: f64 => "Least separation, radians."
 } }
-
-impl From<planet_events::ApsisEvent> for RmSkyApsisEvent {
-    fn from(v: planet_events::ApsisEvent) -> Self {
-        Self {
-            jd_tt: v.jd_tt,
-            distance: v.distance,
-        }
-    }
-}
 
 impl From<Option<planet_events::Transit>> for RmSkyTransit {
     fn from(v: Option<planet_events::Transit>) -> Self {
@@ -668,16 +667,7 @@ pub unsafe extern "C" fn rm_sky_next_apsis_kepler(
     out: *mut RmSkyApsisEvent,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    let compute = || {
-        let orbit = planet_events::Orbit {
-            epoch_jd_tt: orbit.epoch_jd_tt,
-            mean_anomaly: orbit.mean_anomaly,
-            mean_motion: orbit.mean_motion,
-            semi_major_axis: orbit.semi_major_axis,
-            eccentricity: orbit.eccentricity,
-        };
-        planet_events::next_apsis_kepler(jd_tt, apsis_of(apsis)?, &orbit)
-    };
+    let compute = || planet_events::next_apsis_kepler(jd_tt, apsis_of(apsis)?, &orbit.into());
     // SAFETY: the caller supplies a null or aligned, writable output.
     let result = unsafe { call(out, &["jd_tt", "apsis", "orbit"], compute) };
     finish(result, detail)
@@ -760,11 +750,7 @@ unsafe fn position(
     if unsafe { body(ctx, jd_tt, &raw mut out) } != 0 {
         return Err(fail);
     }
-    Ok(planet_events::SkyPosition {
-        right_ascension: out.right_ascension,
-        declination: out.declination,
-        distance: out.distance,
-    })
+    Ok(out.into())
 }
 
 /// Geocentric transit of a planet across the Sun; `found` is 0 when there is none.
@@ -789,14 +775,8 @@ pub unsafe extern "C" fn rm_sky_planet_transit_search(
         Err(null_callback(3, "planet"))
     } else {
         let search = || {
-            let query = planet_events::TransitQuery {
-                jd_tt_start: query.jd_tt_start,
-                jd_tt_end: query.jd_tt_end,
-                sun_radius_km: query.sun_radius_km,
-                planet_radius_km: query.planet_radius_km,
-            };
             planet_events::planet_transit_search(
-                &query,
+                &query.into(),
                 // SAFETY: the callback contract is the one in the `# Safety` section.
                 |t| unsafe { position(sun, sun_ctx, t, "sun") },
                 // SAFETY: the callback contract is the one in the `# Safety` section.

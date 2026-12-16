@@ -27,7 +27,11 @@ unsafe extern "C" fn place_c(ctx: *mut c_void, t: f64, out: *mut capi::RmSkySkyP
     unsafe {
         let [rate, au] = *ctx.cast::<[f64; 2]>();
         let (right_ascension, distance) = place(t, rate, au);
-        out.write(capi::RmSkySkyPosition { right_ascension, declination: 0.0, distance });
+        out.write(capi::RmSkySkyPosition {
+            right_ascension,
+            declination: 0.0,
+            distance,
+        });
     }
     0
 }

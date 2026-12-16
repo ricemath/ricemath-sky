@@ -337,18 +337,6 @@ fn planet(operation: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyEr
         _ => bad_call(detail, "unknown operation or wrong argument count"),
     }
 }
-fn run_planet(operation: u32) -> i32 {
-    let args = STATE.with(|s| s.borrow().args.clone());
-    let mut out = Vec::new();
-    let mut detail = ZERO_DETAIL;
-    let code = planet(operation, &args, &mut out, &mut detail);
-    STATE.with(|s| {
-        let mut s = s.borrow_mut();
-        s.out = out;
-        s.detail = detail;
-    });
-    code
-}
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr.addr()).unwrap_or(0)
 }
@@ -368,8 +356,8 @@ macro_rules! exports {
 }
 exports! {
     rm_sky_wasm_args(count: u32) -> u32, "Resets the input list to count zeros and returns its address.", address(args_ptr(count));
-    rm_sky_wasm_call(function: u32) -> i32, "Runs a numbered function using the current inputs.", run(function);
-    rm_sky_wasm_planet(operation: u32) -> i32, "Runs planet operation 0, 1 or 2 on the current inputs.", run_planet(operation);
+    rm_sky_wasm_call(function: u32) -> i32, "Runs a numbered function using the current inputs.", stored(|a, o, d| call(function, a, o, d));
+    rm_sky_wasm_planet(operation: u32) -> i32, "Runs planet operation 0, 1 or 2 on the current inputs.", stored(|a, o, d| planet(operation, a, o, d));
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
@@ -625,15 +613,8 @@ mod tests {
                 l.strip_prefix("int32_t rm_sky_")
                     .and_then(|l| l.split('(').next())
             })
-            .filter(|name| {
-                !matches!(
-                    *name,
-                    "error_kind"
-                        | "next_apsis_kepler"
-                        | "next_apsis_search"
-                        | "planet_transit_search"
-                )
-            })
+            .filter(|name| *name != "error_kind" && !name.starts_with("next_apsis_"))
+            .filter(|name| !name.starts_with("planet_"))
             .collect();
         names.sort_unstable();
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
