@@ -270,8 +270,10 @@ unsafe extern "C" fn distance(ctx: *mut c_void, jd_tt: f64, out: *mut f64) -> i3
     // SAFETY: `state` is a separate aligned writable local.
     let code = unsafe { body(ctx, jd_tt, state.as_mut_ptr()) };
     if code == 0 {
-        // SAFETY: a zero code means `state` is written; the caller supplies a writable `out`.
-        unsafe { out.write(state.assume_init().right_ascension) };
+        // SAFETY: a zero code means `state` is written.
+        let state = unsafe { state.assume_init() };
+        // SAFETY: the caller supplies a writable `out`.
+        unsafe { out.write(state.right_ascension) };
     }
     code
 }
