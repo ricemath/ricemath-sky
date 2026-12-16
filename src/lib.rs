@@ -50,6 +50,7 @@ mod error;
 mod math;
 
 pub mod constants;
+pub mod constellations;
 pub mod frames;
 pub mod illumination;
 pub mod moon;
