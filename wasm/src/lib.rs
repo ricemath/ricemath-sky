@@ -261,16 +261,9 @@ fn stored(f: impl FnOnce(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32) -
     });
     code
 }
-fn run(function: u32) -> i32 {
-    stored(|a, o, d| call(function, a, o, d))
-}
 /// Reads one host sample and writes the value that `pick` makes of it.
-unsafe fn sample<T>(
-    ctx: *mut c_void,
-    jd_tt: f64,
-    out: *mut T,
-    pick: fn(capi::RmSkyBodyState) -> T,
-) -> i32 {
+#[rustfmt::skip] // one line for each argument list
+unsafe fn sample<T>(ctx: *mut c_void, jd_tt: f64, out: *mut T, pick: fn(capi::RmSkyBodyState) -> T) -> i32 {
     let mut state = MaybeUninit::<capi::RmSkyBodyState>::uninit();
     // SAFETY: `state` is a separate aligned writable local.
     let code = unsafe { body(ctx, jd_tt, state.as_mut_ptr()) };
@@ -288,21 +281,15 @@ unsafe extern "C" fn distance(ctx: *mut c_void, jd_tt: f64, out: *mut f64) -> i3
     unsafe { sample(ctx, jd_tt, out, |s| s.right_ascension) }
 }
 /// The distance of a place travels as the standard altitude.
+#[rustfmt::skip] // one line for the field list
 unsafe extern "C" fn place(ctx: *mut c_void, jd_tt: f64, out: *mut capi::RmSkySkyPosition) -> i32 {
     // SAFETY: the contract is the one of `sample`.
-    unsafe {
-        sample(ctx, jd_tt, out, |s| capi::RmSkySkyPosition {
-            right_ascension: s.right_ascension,
-            declination: s.declination,
-            distance: s.standard_altitude,
-        })
-    }
+    unsafe { sample(ctx, jd_tt, out, |s| capi::RmSkySkyPosition { right_ascension: s.right_ascension, declination: s.declination, distance: s.standard_altitude }) }
 }
+#[rustfmt::skip] // one line for the conversion
 fn context(handle: f64) -> Option<*mut c_void> {
     let handle = handle.to_string().parse::<u32>().ok()?;
-    Some(core::ptr::without_provenance_mut(
-        usize::try_from(handle).ok()?,
-    ))
+    Some(core::ptr::without_provenance_mut(usize::try_from(handle).ok()?))
 }
 fn apsis_code(apsis: f64) -> i32 {
     match apsis.to_bits() {
@@ -357,7 +344,7 @@ macro_rules! exports {
 }
 exports! {
     rm_sky_wasm_args(count: u32) -> u32, "Resets the input list to count zeros and returns its address.", address(args_ptr(count));
-    rm_sky_wasm_call(function: u32) -> i32, "Runs a numbered function using the current inputs.", run(function);
+    rm_sky_wasm_call(function: u32) -> i32, "Runs a numbered function using the current inputs.", stored(|a, o, d| call(function, a, o, d));
     rm_sky_wasm_planet(operation: u32) -> i32, "Runs planet operation 0, 1 or 2 on the current inputs.", stored(|a, o, d| planet(operation, a, o, d));
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));

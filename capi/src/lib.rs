@@ -467,39 +467,15 @@ pub unsafe extern "C" fn rm_sky_rise_transit_set(
         "ctx",
     ];
     let search = || {
-        let body = body.ok_or(Error::InvalidInput {
-            name: "body",
-            reason: "the pointer is null",
-        })?;
         rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, |jd_tt| {
-            let mut state = RmSkyBodyState {
-                right_ascension: 0.0,
-                declination: 0.0,
-                standard_altitude: 0.0,
-            };
-            // SAFETY: callback accepts ctx by contract and state is aligned and writable.
-            let code = unsafe { body(ctx, jd_tt, &raw mut state) };
-            if code == 0 {
-                Ok(ricemath_sky::BodyState::from(state))
-            } else {
-                Err(Error::InvalidInput {
-                    name: "body",
-                    reason: "the body callback returned a nonzero code",
-                })
-            }
+            let blank = RmSkyBodyState { right_ascension: 0.0, declination: 0.0, standard_altitude: 0.0 };
+            // SAFETY: the callback accepts `ctx` by contract.
+            unsafe { sample(body, ctx, jd_tt, blank, "body", "the body callback returned a nonzero code") }.map(Into::into)
         })
     };
-    let result = if !out.is_null() && body.is_none() {
-        Err(Fault {
-            code: 1284,
-            field: "body",
-            reason: "the pointer is null",
-        })
-    } else {
-        // SAFETY: the caller supplies a null or aligned, writable output.
-        unsafe { call(out, &inputs, search) }
-    };
-    finish(result, detail)
+    let missing = body.is_none().then_some((4, "body"));
+    // SAFETY: the pointer contract is the one in the `# Safety` section.
+    unsafe { call_back(out, &inputs, missing, search, detail) }
 }
 /// Julian day number of a calendar date (day with fraction, in days).
 ///
@@ -629,14 +605,12 @@ impl From<Option<planet_events::Transit>> for RmSkyTransit {
     }
 }
 
+#[rustfmt::skip] // one line for each case
 fn apsis_of(code: i32) -> Result<planet_events::Apsis, Error> {
     match code {
         RM_SKY_APSIS_PERIHELION => Ok(planet_events::Apsis::Perihelion),
         RM_SKY_APSIS_APHELION => Ok(planet_events::Apsis::Aphelion),
-        _ => Err(Error::InvalidInput {
-            name: "apsis",
-            reason: "must be 0 or 1",
-        }),
+        _ => Err(Error::InvalidInput { name: "apsis", reason: "must be 0 or 1" }),
     }
 }
 
@@ -644,43 +618,26 @@ fn apsis_of(code: i32) -> Result<planet_events::Apsis, Error> {
 ///
 /// # Safety
 /// The pointers are as `call` and `finish` require.
-unsafe fn call_back<R, C: From<R>>(
-    out: *mut C,
-    inputs: &[&str],
-    missing: Option<(i32, &'static str)>,
-    f: impl FnOnce() -> Result<R, Error>,
-    detail: *mut RmSkyErrorDetail,
-) -> i32 {
+#[rustfmt::skip] // one line for each argument list
+unsafe fn call_back<R, C: From<R>>(out: *mut C, inputs: &[&str], missing: Option<(i32, &'static str)>, f: impl FnOnce() -> Result<R, Error>, detail: *mut RmSkyErrorDetail) -> i32 {
     let result = match missing {
-        Some((position, field)) if !out.is_null() => Err(Fault {
-            code: RM_SKY_NULL_POINTER + 256 * (position + 1),
-            field,
-            reason: "the pointer is null",
-        }),
+        Some((position, field)) if !out.is_null() => Err(Fault { code: RM_SKY_NULL_POINTER + 256 * (position + 1), field, reason: "the pointer is null" }),
         // SAFETY: the caller supplies a null or aligned, writable output.
         _ => unsafe { call(out, inputs, f) },
     };
     finish(result, detail)
 }
 
-/// Reads one value from a callback.
+/// Reads one value from a callback; an error takes the input `name` and the `reason`.
 ///
 /// # Safety
 /// `body` must accept `ctx` and write only the value it is given.
-unsafe fn sample<T>(
-    body: Option<unsafe extern "C" fn(*mut c_void, f64, *mut T) -> i32>,
-    ctx: *mut c_void,
-    jd_tt: f64,
-    mut out: T,
-    name: &'static str,
-) -> Result<T, Error> {
+#[rustfmt::skip] // one line for each argument list
+unsafe fn sample<T>(body: Option<unsafe extern "C" fn(*mut c_void, f64, *mut T) -> i32>, ctx: *mut c_void, jd_tt: f64, mut out: T, name: &'static str, reason: &'static str) -> Result<T, Error> {
     match body {
         // SAFETY: the caller of this function upholds the callback contract.
         Some(body) if unsafe { body(ctx, jd_tt, &raw mut out) } == 0 => Ok(out),
-        _ => Err(Error::InvalidInput {
-            name,
-            reason: "the callback returned a nonzero code",
-        }),
+        _ => Err(Error::InvalidInput { name, reason }),
     }
 }
 
@@ -689,13 +646,8 @@ unsafe fn sample<T>(
 /// # Safety
 /// `out` is null or aligned and writable. `detail` is null or a separate writable struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sky_next_apsis_kepler(
-    jd_tt: f64,
-    apsis: i32,
-    orbit: RmSkyOrbit,
-    out: *mut RmSkyApsisEvent,
-    detail: *mut RmSkyErrorDetail,
-) -> i32 {
+#[rustfmt::skip] // one line for each argument list
+pub unsafe extern "C" fn rm_sky_next_apsis_kepler(jd_tt: f64, apsis: i32, orbit: RmSkyOrbit, out: *mut RmSkyApsisEvent, detail: *mut RmSkyErrorDetail) -> i32 {
     let compute = || planet_events::next_apsis_kepler(jd_tt, apsis_of(apsis)?, &orbit.into());
     // SAFETY: the caller supplies a null or aligned, writable output.
     let result = unsafe { call(out, &["jd_tt", "apsis", "orbit"], compute) };
@@ -715,21 +667,14 @@ pub type RmSkyPositionFn =
 /// `out` is null or aligned and writable. `detail` is null or a separate writable struct.
 /// `distance_au`, if present, must accept `ctx` and write only the value it is given.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sky_next_apsis_search(
-    jd_tt: f64,
-    apsis: i32,
-    step_days: f64,
-    distance_au: RmSkyDistanceFn,
-    ctx: *mut c_void,
-    out: *mut RmSkyApsisEvent,
-    detail: *mut RmSkyErrorDetail,
-) -> i32 {
+#[rustfmt::skip] // one line for each argument list
+pub unsafe extern "C" fn rm_sky_next_apsis_search(jd_tt: f64, apsis: i32, step_days: f64, distance_au: RmSkyDistanceFn, ctx: *mut c_void, out: *mut RmSkyApsisEvent, detail: *mut RmSkyErrorDetail) -> i32 {
     let inputs = ["jd_tt", "apsis", "step_days", "distance_au", "ctx"];
     let missing = distance_au.is_none().then_some((3, "distance_au"));
     let search = || {
         planet_events::next_apsis_search(jd_tt, apsis_of(apsis)?, step_days, |t| {
             // SAFETY: the callback contract is the one in the `# Safety` section.
-            unsafe { sample(distance_au, ctx, t, f64::NAN, "distance_au") }
+            unsafe { sample(distance_au, ctx, t, f64::NAN, "distance_au", "the callback returned a nonzero code") }
         })
     };
     // SAFETY: the pointer contract is the one in the `# Safety` section.
@@ -742,35 +687,16 @@ pub unsafe extern "C" fn rm_sky_next_apsis_search(
 /// `out` is null or aligned and writable. `detail` is null or a separate writable struct.
 /// `sun` and `planet`, if present, must accept their contexts and write only the position.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_sky_planet_transit_search(
-    query: RmSkyTransitQuery,
-    sun: RmSkyPositionFn,
-    sun_ctx: *mut c_void,
-    planet: RmSkyPositionFn,
-    planet_ctx: *mut c_void,
-    out: *mut RmSkyTransit,
-    detail: *mut RmSkyErrorDetail,
-) -> i32 {
+#[rustfmt::skip] // one line for each argument list
+pub unsafe extern "C" fn rm_sky_planet_transit_search(query: RmSkyTransitQuery, sun: RmSkyPositionFn, sun_ctx: *mut c_void, planet: RmSkyPositionFn, planet_ctx: *mut c_void, out: *mut RmSkyTransit, detail: *mut RmSkyErrorDetail) -> i32 {
     let inputs = ["query", "sun", "sun_ctx", "planet", "planet_ctx"];
-    let missing =
-        (sun.is_none().then_some((1, "sun"))).or_else(|| planet.is_none().then_some((3, "planet")));
+    let missing = (sun.is_none().then_some((1, "sun"))).or_else(|| planet.is_none().then_some((3, "planet")));
     let read = |body, ctx, t, name| {
-        let nan = f64::NAN;
-        let blank = RmSkySkyPosition {
-            right_ascension: nan,
-            declination: nan,
-            distance: nan,
-        };
+        let blank = RmSkySkyPosition { right_ascension: f64::NAN, declination: f64::NAN, distance: f64::NAN };
         // SAFETY: the callback contract is the one in the `# Safety` section.
-        unsafe { sample(body, ctx, t, blank, name) }.map(Into::into)
+        unsafe { sample(body, ctx, t, blank, name, "the callback returned a nonzero code") }.map(Into::into)
     };
-    let search = || {
-        planet_events::planet_transit_search(
-            &query.into(),
-            |t| read(sun, sun_ctx, t, "sun"),
-            |t| read(planet, planet_ctx, t, "planet"),
-        )
-    };
+    let search = || planet_events::planet_transit_search(&query.into(), |t| read(sun, sun_ctx, t, "sun"), |t| read(planet, planet_ctx, t, "planet"));
     // SAFETY: the pointer contract is the one in the `# Safety` section.
     unsafe { call_back(out, &inputs, missing, search, detail) }
 }
