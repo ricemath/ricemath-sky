@@ -23,16 +23,16 @@ unsafe extern "C" fn distance_c(_: *mut c_void, t: f64, out: *mut f64) -> i32 {
 
 /// The context holds the right ascension rate and the distance.
 unsafe extern "C" fn place_c(ctx: *mut c_void, t: f64, out: *mut capi::RmSkySkyPosition) -> i32 {
-    // SAFETY: the context is the pair of the test and `out` is writable.
-    unsafe {
-        let [rate, au] = *ctx.cast::<[f64; 2]>();
-        let (right_ascension, distance) = place(t, rate, au);
-        out.write(capi::RmSkySkyPosition {
-            right_ascension,
-            declination: 0.0,
-            distance,
-        });
-    }
+    // SAFETY: the context is the pair of the test.
+    let [rate, au] = unsafe { *ctx.cast::<[f64; 2]>() };
+    let (right_ascension, distance) = place(t, rate, au);
+    let value = capi::RmSkySkyPosition {
+        right_ascension,
+        declination: 0.0,
+        distance,
+    };
+    // SAFETY: the library passes a writable `out`.
+    unsafe { out.write(value) };
     0
 }
 
