@@ -168,7 +168,7 @@ fn transit_contacts_match_the_spherical_triangle() {
     let s = (SUN_KM / AU_KM).asin();
     let p = (PLANET_KM / (0.7 * AU_KM)).asin();
     let half = |r: f64| (r.cos() / b.cos()).acos() / RATE;
-    let got = planet_transit_search(&query(), sun, planet(b, 0.7))
+    let got = planet_transit_search(&query(), sun(), planet(b, 0.7))
         .unwrap()
         .unwrap();
     assert!((got.greatest - MID).abs() < 1e-4);
@@ -183,21 +183,21 @@ fn transit_contacts_match_the_spherical_triangle() {
 #[test]
 fn grazing_transit_has_no_interior_contacts_and_misses_are_none() {
     let s = (SUN_KM / AU_KM).asin();
-    let graze = planet_transit_search(&query(), sun, planet(s, 0.7))
+    let graze = planet_transit_search(&query(), sun(), planet(s, 0.7))
         .unwrap()
         .unwrap();
     assert!(graze.interior.is_none());
     assert!(graze.exterior_ingress < graze.greatest && graze.greatest < graze.exterior_egress);
-    let miss = planet_transit_search(&query(), sun, planet(0.02, 0.7)).unwrap();
+    let miss = planet_transit_search(&query(), sun(), planet(0.02, 0.7)).unwrap();
     assert!(miss.is_none());
     // Behind the Sun: a superior conjunction is not a transit.
-    let behind = planet_transit_search(&query(), sun, planet(0.0, 1.4)).unwrap();
+    let behind = planet_transit_search(&query(), sun(), planet(0.0, 1.4)).unwrap();
     assert!(behind.is_none());
 }
 
 #[test]
 fn transit_inputs_and_window_are_checked() {
-    let run = |q: TransitQuery| planet_transit_search(&q, sun, planet(0.0, 0.7));
+    let run = |q: TransitQuery| planet_transit_search(&q, sun(), planet(0.0, 0.7));
     let name = |q| match run(q) {
         Err(Error::InvalidInput { name, .. }) => name,
         other => panic!("{other:?}"),
