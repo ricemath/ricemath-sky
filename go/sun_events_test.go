@@ -227,6 +227,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			names[match[1]] = true
 		}
 	}
+	// Rust only until a Go task binds it (docs/expansion/x06-local-circumstances-of-solar.md).
+	_, bound := ports["local_solar_eclipse"]
+	checkPort(t, names["local_solar_eclipse"] && !bound, "stale Rust-only name")
+	delete(names, "local_solar_eclipse")
 	checkPort(t, len(names) == 50 && len(ports) == 50, len(names), len(ports))
 	for name := range names {
 		port, ok := ports[name]

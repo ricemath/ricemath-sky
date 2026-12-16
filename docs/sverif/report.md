@@ -47,7 +47,7 @@ F2 — OPEN — B — every SKIPPED verification cell above. The verification fi
 F3 — OPEN — B — D6.2/D6.7: the original partial documentation tests passed but did not prove the missing source statements or reconciled PLAN scope. This recheck strengthens `public_documentation_inventory` to check J2000 source/locator/read status and `release_inventory_matches_documentation` to reject stale later-work exclusions for implemented categories. `nice -n 10 cargo test --offline --locked -j 2 --test sverif documentation` exits 101: both fail in 0.00 s, with `F3: J2000 lacks explicit source/locator/read status` and `F3: PLAN excludes implemented eclipses`. Both tests remain ignored with explicit F3 reasons until a documentation fix. No implementation or protected documentation was changed. Recheck 2: still OPEN, grade B. SKY-SVERIF-FIX-R2-4-DOCUMENTATION is not merged at the base; `cargo test --offline --test sverif -- --ignored` still fails both tests in 0.00 s (`F3: J2000 lacks explicit source/locator/read status`, `F3: PLAN excludes implemented eclipses`), so both stay ignored.
 
 Release inventory (declared; retained in the F3 regression, whose stale-PLAN assertion currently fails):
-- Implemented spec categories: calendar, frame_inverses, frames, illumination, lunar_eclipse, moon, moon_apsides, moon_events, moon_local, parallax, phases, precession, refraction, riseset, seasons, solar_eclipse, sun, sun_events, sun_local, time.
+- Implemented spec categories: calendar, frame_inverses, frames, illumination, local_solar_eclipse, lunar_eclipse, moon, moon_apsides, moon_events, moon_local, parallax, phases, precession, refraction, riseset, seasons, solar_eclipse, sun, sun_events, sun_local, time.
 - Binding directories present: capi, wasm, go, perl, matlab, excel, excel-xll, python.
 - Stale text: PLAN's later-work paragraph contradicts this inventory; present surfaces remain in scope for verification. No remote task status is inferred from directories or code.
 - Citation status: spec citations use `read: none` and missing/not-read locators. No external source text or new locator was read or invented.
@@ -158,6 +158,7 @@ F2 extremes row: `tools/sverif/fresh_points.py` now writes 40-digit oracle rows 
 | generator | tools/oracle/gen_frame_inverses.py aab06d1a8fe0865013c27721a9d84118d3db3e43cb7d0a2946aca60310ab7999 | tools/oracle/gen_lunar_eclipse.py 45486f1f64a90c533c47dbd3f6f93a9898ebdb7e6139c219e0d625bc35af31d7 | tools/oracle/gen_moon_apsides.py 3aef93653b7cf61f01c42b782b2507f70d187f2267fe1ba5227563b28e7f1c28 |
 | generator | tools/oracle/gen_moon_local.py 012707f7fb1188dfbc7fbdd13d9bd65d23b870fd63cfd8c4b5a256f20860c36f | tools/oracle/gen_precession.py a27955b8982b3cf17bc1a9ccb1f8c5ff0f85426eba8fa33a44ec7bddeb7857af | tools/oracle/gen_seasons.py bce9bcfa20b31bffdf19993a921a895f11de01eb21e21a864143a0f8178b694e |
 | generator | tools/oracle/gen_solar_eclipse.py 5c8be329f61afd83f371472e23b7df0123fd060aac213148cac805ecbefdcdb8 | tools/oracle/gen_sun_local.py 0056c595756a09c9e7bd646ec2c2844b642e6e50afa25ff7ac4b1b76893d5930 | tools/sverif/fresh_points.py 37066e544e76f860fcde787b5871e633dd9c3d74ea25c2f8c92f754f6fe92b5a |
+| generator | tools/oracle/gen_local_solar_eclipse.py 845b1d747bc89b63a956a484c45d6b2057b2aa8ca7ca40d95dbf006518701e1d |
 
 ### Pre-existing assertion inventory
 

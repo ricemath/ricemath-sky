@@ -8,12 +8,16 @@
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use crate::constants::{ASTRONOMICAL_UNIT_KM, EARTH_EQUATORIAL_RADIUS_KM};
-use crate::error::{Error, check_jd};
-use crate::frames::angular_separation;
+use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
+use crate::frames::{
+    angular_separation, greenwich_apparent_sidereal_time, mean_obliquity, nutation,
+};
 use crate::illumination::{illuminated_fraction, phase_angle};
 use crate::math::wrap_tau;
 use crate::moon::moon_position;
+use crate::parallax::geocentric_observer;
 use crate::sun::sun_position;
+use crate::time::ut1_from_tt;
 
 /// The illumination of the Moon seen from the centre of the Earth.
 ///
@@ -665,6 +669,283 @@ pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error> {
     Err(Error::NoConvergence {
         reason: "no solar eclipse among eight new Moons",
     })
+}
+
+/// Kind of a solar eclipse as one observer sees it.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LocalSolarEclipseKind {
+    /// The Moon covers a part of the Sun disk at maximum.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    Partial,
+    /// The whole Moon disk is inside the Sun disk at maximum.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    Annular,
+    /// The Moon disk covers the whole Sun disk at maximum.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    Total,
+}
+/// One instant of a local solar eclipse.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LocalContact {
+    /// Time, TT Julian day.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: f64,
+    /// Topocentric altitude of the Sun centre in radians, without refraction. A negative value
+    /// means that the Sun is below the geometric horizon.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub sun_altitude: f64,
+}
+/// Local circumstances of a solar eclipse in the truncated Sun and Moon model.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LocalSolarEclipse {
+    /// Kind seen by the observer.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub kind: LocalSolarEclipseKind,
+    /// Least separation of the two disk centres.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub maximum: LocalContact,
+    /// Fraction of the Sun diameter inside the Moon disk at maximum, along the line of
+    /// centres: `(s_sun + s_moon - separation) / (2 s_sun)`. Above 1 for a total eclipse.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub magnitude: f64,
+    /// Moon diameter over Sun diameter at maximum. Some tables give this ratio as the
+    /// magnitude of a total or annular eclipse.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub moon_sun_ratio: f64,
+    /// First contact: the disks first touch.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub first_contact: LocalContact,
+    /// Second contact: the total or annular phase begins; `None` for a partial eclipse.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub second_contact: Option<LocalContact>,
+    /// Third contact: the total or annular phase ends; `None` for a partial eclipse.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub third_contact: Option<LocalContact>,
+    /// Fourth contact: the disks last touch.
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub fourth_contact: LocalContact,
+}
+#[derive(Clone, Copy)]
+struct Observer {
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    rho_sin: f64,
+    rho_cos: f64,
+}
+/// The two disks as the observer sees them, angles in radians.
+struct Disks {
+    separation: f64,
+    sun: f64,
+    moon: f64,
+    sun_altitude: f64,
+}
+impl Observer {
+    fn disks(&self, jd_tt: f64) -> Result<Disks, Error> {
+        let moon = moon_position(jd_tt)?;
+        let sun = sun_position(jd_tt)?;
+        let obliquity = mean_obliquity(jd_tt)? + nutation(jd_tt)?.obliquity;
+        let (se, ce) = libm::sincos(obliquity);
+        let equatorial = |longitude: f64, latitude: f64, distance: f64| {
+            let (sl, cl) = libm::sincos(longitude);
+            let (sb, cb) = libm::sincos(latitude);
+            let (x, y, z) = (cb * cl, cb * sl, sb);
+            [
+                distance * x,
+                distance * (y * ce - z * se),
+                distance * (y * se + z * ce),
+            ]
+        };
+        let jd_ut1 = ut1_from_tt(jd_tt, self.delta_t)?;
+        let lst = greenwich_apparent_sidereal_time(jd_ut1, jd_tt)? + self.longitude;
+        let (st, ct) = libm::sincos(lst);
+        let (sp, cp) = libm::sincos(self.latitude);
+        let radius = EARTH_EQUATORIAL_RADIUS_KM;
+        let observer = [
+            radius * self.rho_cos * ct,
+            radius * self.rho_cos * st,
+            radius * self.rho_sin,
+        ];
+        let seen = |v: [f64; 3]| [v[0] - observer[0], v[1] - observer[1], v[2] - observer[2]];
+        let s = seen(equatorial(
+            sun.apparent_longitude,
+            0.0,
+            sun.distance * ASTRONOMICAL_UNIT_KM,
+        ));
+        let m = seen(equatorial(
+            moon.apparent_longitude,
+            moon.latitude,
+            moon.distance,
+        ));
+        let cross = [
+            s[1] * m[2] - s[2] * m[1],
+            s[2] * m[0] - s[0] * m[2],
+            s[0] * m[1] - s[1] * m[0],
+        ];
+        let sun_range = libm::sqrt(dot(s, s));
+        Ok(Disks {
+            separation: libm::atan2(libm::sqrt(dot(cross, cross)), dot(s, m)),
+            sun: libm::asin(SUN_RADIUS_KM / sun_range),
+            moon: libm::asin(MOON_RADIUS_KM / libm::sqrt(dot(m, m))),
+            sun_altitude: libm::asin(dot(s, [cp * ct, cp * st, sp]) / sun_range),
+        })
+    }
+
+    fn at(&self, jd_tt: f64) -> Result<LocalContact, Error> {
+        Ok(LocalContact {
+            jd_tt,
+            sun_altitude: self.disks(jd_tt)?.sun_altitude,
+        })
+    }
+
+    /// The contact between maximum `top` and `end`: outer when `inner` is false.
+    fn contact(&self, top: f64, end: f64, inner: bool) -> Result<LocalContact, Error> {
+        let gap = |t| -> Result<f64, Error> {
+            let d = self.disks(t)?;
+            let limit = if inner {
+                libm::fabs(d.moon - d.sun)
+            } else {
+                d.sun + d.moon
+            };
+            Ok(d.separation - limit)
+        };
+        if gap(end)? <= 0.0 {
+            return Err(Error::NoConvergence {
+                reason: "a contact is outside the search window",
+            });
+        }
+        let (mut inside, mut outside) = (top, end);
+        while libm::fabs(outside - inside) > 1.0 / 1_073_741_824.0 {
+            let mid = inside.midpoint(outside);
+            if gap(mid)? < 0.0 {
+                inside = mid;
+            } else {
+                outside = mid;
+            }
+        }
+        self.at(inside.midpoint(outside))
+    }
+
+    /// The time of least separation within `jd_tt` +/- 0.25 day.
+    fn maximum(&self, jd_tt: f64) -> Result<f64, Error> {
+        let square = |t| -> Result<f64, Error> {
+            let s = self.disks(t)?.separation;
+            Ok(s * s)
+        };
+        let step = 1.0 / 96.0;
+        let (mut best, mut least) = (jd_tt, f64::INFINITY);
+        for i in -24_i32..=24 {
+            let t = jd_tt + f64::from(i) * step;
+            let value = square(t)?;
+            if value < least {
+                (best, least) = (t, value);
+            }
+        }
+        let h = 1.0 / 65_536.0;
+        let (mut a, mut b) = (best - step, best + step);
+        while b - a > 1.0 / 1_073_741_824.0 {
+            let mid = a.midpoint(b);
+            if square(mid + h)? < square(mid - h)? {
+                a = mid;
+            } else {
+                b = mid;
+            }
+        }
+        Ok(a.midpoint(b))
+    }
+}
+/// The contact times and magnitude of a solar eclipse for one observer.
+///
+/// Citation: source: none read (see `spec/local_solar_eclipse.yaml`); locator: missing; read: none.
+///
+/// The Sun and Moon of [`sun_position`] and [`moon_position`] are moved to the observer on the
+/// Earth ellipsoid (parallax of both bodies). The maximum is the least separation of the disk
+/// centres within `jd_tt` +/- 0.25 day. The contacts are the times when the separation equals
+/// the sum (first, fourth) or the difference (second, third) of the semidiameters, with the
+/// Sun radius 695700 km and the Moon radius 1737.4 km. The Moon limb is a circle.
+///
+/// # Usage
+///
+/// Supply `jd_tt`, a TT Julian day near the eclipse, for example the time of
+/// [`next_solar_eclipse`]; it is within 365250 days of J2000.0, with room for 0.5 day of
+/// search. `delta_t` is `TT - UT1` in seconds. `latitude` (geodetic, north positive) and
+/// `longitude` (east positive) are radians; `height_m` is metres above the ellipsoid in
+/// `[-10000, 100000]`. `Ok(None)` means that the disks do not overlap for this observer. A
+/// result can have the Sun below the horizon: read each `sun_altitude`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], in argument order: `"jd_tt"`, `"delta_t"`, `"latitude"`,
+/// `"longitude"`, `"height_m"`; a sampled time out of range also names `"jd_tt"` or
+/// `"jd_ut1"`. [`Error::NoConvergence`] when an eclipse is found but a contact is outside the
+/// search window (`jd_tt` is far from the eclipse).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::{local_solar_eclipse, next_solar_eclipse};
+/// let greatest = next_solar_eclipse(2_460_310.5).unwrap();
+/// let (lat, lon) = (32.78_f64.to_radians(), (-96.80_f64).to_radians());
+/// let e = local_solar_eclipse(greatest.jd_tt, 69.0, lat, lon, 150.0).unwrap().unwrap();
+/// assert!(e.first_contact.jd_tt < e.maximum.jd_tt && e.magnitude > 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`next_solar_eclipse`] finds the eclipse for the Earth as a whole.
+pub fn local_solar_eclipse(
+    jd_tt: f64,
+    delta_t: f64,
+    latitude: f64,
+    longitude: f64,
+    height_m: f64,
+) -> Result<Option<LocalSolarEclipse>, Error> {
+    check_jd("jd_tt", jd_tt)?;
+    check_delta_t("delta_t", delta_t)?;
+    check_latitude("latitude", latitude)?;
+    check_finite("longitude", longitude)?;
+    let place = geocentric_observer(latitude, height_m)?;
+    let observer = Observer {
+        delta_t,
+        latitude,
+        longitude: wrap_tau(longitude),
+        rho_sin: place.rho_sin,
+        rho_cos: place.rho_cos,
+    };
+    let top = observer.maximum(jd_tt)?;
+    let d = observer.disks(top)?;
+    if d.separation >= d.sun + d.moon {
+        return Ok(None);
+    }
+    let central = d.separation < libm::fabs(d.moon - d.sun);
+    let kind = match (central, d.moon > d.sun) {
+        (false, _) => LocalSolarEclipseKind::Partial,
+        (true, false) => LocalSolarEclipseKind::Annular,
+        (true, true) => LocalSolarEclipseKind::Total,
+    };
+    let inner = |end| -> Result<Option<LocalContact>, Error> {
+        if central {
+            observer.contact(top, end, true).map(Some)
+        } else {
+            Ok(None)
+        }
+    };
+    Ok(Some(LocalSolarEclipse {
+        kind,
+        maximum: observer.at(top)?,
+        magnitude: (d.sun + d.moon - d.separation) / (2.0 * d.sun),
+        moon_sun_ratio: d.moon / d.sun,
+        first_contact: observer.contact(top, top - 0.25, false)?,
+        second_contact: inner(top - 0.25)?,
+        third_contact: inner(top + 0.25)?,
+        fourth_contact: observer.contact(top, top + 0.25, false)?,
+    }))
 }
 
 #[cfg(test)]

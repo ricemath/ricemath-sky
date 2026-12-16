@@ -85,6 +85,7 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
         "planet_transit_search",
         "constellation_at",
         "constellation_at_b1875",
+        "local_solar_eclipse",
     )
     for name in rust_only:
         _expect(found.pop(name, None) and not hasattr(sky, name), f"{name}: stale Rust-only name")
