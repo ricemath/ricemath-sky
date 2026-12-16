@@ -1,0 +1,22 @@
+name: local_solar_eclipse
+module: phases
+status: implemented
+row: LOCAL-SOLAR-ECLIPSE
+functions: [local_solar_eclipse]
+signatures: "pub fn local_solar_eclipse(jd_tt: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64) -> Result<Option<LocalSolarEclipse>, Error>"
+summary: "contact times, magnitude and Sun altitude of a solar eclipse for one observer"
+fixture: ../data/local_solar_eclipse.tsv local_solar_eclipse
+formula: "topocentric S'=S-O, M'=M-O; separation=atan2(|S' x M'|, S'.M'); maximum = least separation within jd_tt +/- 0.25 day (15 minute scan, then bisection on the difference of separation^2 at h=2^-16 day); contacts where separation = s_sun+s_moon or |s_moon-s_sun|, bisection to 2^-30 day; magnitude=(s_sun+s_moon-separation)/(2 s_sun)"
+range_note: "finite TT Julian days within 365250 days of J2000.0 with room for the search; |delta_t|<=1e6 s; |latitude|<=pi/2; finite longitude; height_m in [-10000, 100000]"
+citations:
+  - source: "crate Sun, Moon, sidereal time and parallax models; circular disk geometry"
+    locator: missing
+    read: none
+validation:
+  - route: O # "40 digits, ecliptic-frame vectors; total, annular, partial and no eclipse; replay_local_solar_eclipse"
+    test: tests/local_solar_eclipse.rs
+  - route: X # "numpy float64 of route O; replay_local_solar_eclipse"
+    test: tests/local_solar_eclipse.rs
+  - route: P # "contact order and Sun altitude; local_solar_eclipse_properties"
+    test: tests/local_solar_eclipse.rs
+types: [f64]
