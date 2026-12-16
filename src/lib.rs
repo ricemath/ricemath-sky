@@ -56,6 +56,7 @@ pub mod moon;
 pub mod moon_events;
 pub mod parallax;
 pub mod phases;
+pub mod planet_events;
 pub mod refraction;
 pub mod riseset;
 pub mod sun;
