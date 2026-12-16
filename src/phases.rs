@@ -862,8 +862,7 @@ impl Observer {
 }
 /// The contact times and magnitude of a solar eclipse for one observer.
 ///
-/// Citation: source: none read (see `spec/local_solar_eclipse.yaml`); locator: missing;
-/// read: none.
+/// Citation: source: none read (see `spec/local_solar_eclipse.yaml`); locator: missing; read: none.
 ///
 /// The Sun and Moon of [`sun_position`] and [`moon_position`] are moved to the observer on the
 /// Earth ellipsoid (parallax of both bodies). The maximum is the least separation of the disk
