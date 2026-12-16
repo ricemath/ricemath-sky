@@ -23,11 +23,11 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
     structs.set(name, names(/^\s*pub (\w+):/gm, body));
   }
 }
-// Rust only until the tasks for the other languages bind them
-// (docs/expansion/x03-planetary-transits-planet-ap.md). A binding makes its entry stale.
+// Planet events have their own C signatures and wasm operations, outside the numeric ABI
+// (docs/expansion/x03-planetary-transits-planet-ap.md); wasm/tests/planet-events.mjs proves them.
 const cHeader = read('capi/include/ricemath_sky.h');
 for (const name of ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search']) {
-  assert.ok(!cHeader.includes(`rm_sky_${name}(`), `${name} is bound: remove it from the Rust-only names`);
+  assert.ok(cHeader.includes(`rm_sky_${name}(`), `${name} is not bound`);
   assert.ok(rust.delete(name), `${name} is not a public Rust function`);
 }
 assert.equal(rust.size, 50);
@@ -42,7 +42,7 @@ for (const [name, { params }] of rust) {
   assert.deepEqual(inputs.map(p => fold(p.split(' ').at(-1))), wanted, `rm_sky_${name} arguments`);
 }
 
-assert.equal([...header.matchAll(/^(?:int32_t |const char \*)rm_sky_\w+\(.*\);$/gm)].length, 53);
+assert.equal([...header.matchAll(/^(?:int32_t |const char \*)rm_sky_\w+\(.*\);$/gm)].length, 56);
 
 const dts = read('wasm/js/sky.d.ts');
 const f64 = dts.split('export interface F64 {')[1].split('\n}')[0];

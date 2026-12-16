@@ -15,6 +15,7 @@ export type WasmExports = WebAssembly.Exports & {
   memory: WebAssembly.Memory;
   rm_sky_wasm_args(count: number): number;
   rm_sky_wasm_call(functionNumber: number): number;
+  rm_sky_wasm_planet(operation: number): number;
   rm_sky_wasm_result_ptr(): number;
   rm_sky_wasm_result_len(): number;
   rm_sky_wasm_detail_ptr(): number;
@@ -72,6 +73,26 @@ export interface Sky {
   julianDay(year: number, month: number, day: number): number;
   riseTransitSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number, body: (jdTt: number) => BodyState): DayEvents;
 }
+
+/** Apsis codes. */
+export const APSIS: Readonly<{ PERIHELION: 0; APHELION: 1 }>;
+/** Mean elements of an elliptic orbit: TT Julian days, radians, au. */
+export interface Orbit { epochJdTt: number; meanAnomaly: number; meanMotion: number; semiMajorAxis: number; eccentricity: number; }
+/** One apsis passage: TT Julian day and au. */
+export interface ApsisEvent { jdTt: number; distance: number; }
+/** Geocentric place: radians and au. */
+export interface SkyPosition { rightAscension: number; declination: number; distance: number; }
+/** Transit window (TT Julian days) and body radii (km). */
+export interface TransitQuery { jdTtStart: number; jdTtEnd: number; sunRadiusKm: number; planetRadiusKm: number; }
+/** Geocentric transit contacts, TT Julian days; separation in radians. */
+export interface Transit { exteriorIngress: number; interior: [number, number] | null; greatest: number; exteriorEgress: number; minSeparation: number; }
+/** Planet apsides and transits; `Sky` extends this. */
+export interface PlanetEvents {
+  nextApsisKepler(jdTt: number, apsis: number, orbit: Orbit): ApsisEvent;
+  nextApsisSearch(jdTt: number, apsis: number, stepDays: number, distanceAu: (jdTt: number) => number): ApsisEvent;
+  planetTransitSearch(query: TransitQuery, sun: (jdTt: number) => SkyPosition, planet: (jdTt: number) => SkyPosition): Transit | null;
+}
+export interface Sky extends PlanetEvents {}
 
 /** Numeric ABI: radians, Julian days, and snake_case result fields.
  * Flags and kinds are numbers; absent daily events are NaN with a zero has_* flag.

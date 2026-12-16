@@ -296,7 +296,9 @@ unsafe extern "C" fn place(ctx: *mut c_void, jd_tt: f64, out: *mut capi::RmSkySk
 }
 fn context(handle: f64) -> Option<*mut c_void> {
     let handle = handle.to_string().parse::<u32>().ok()?;
-    Some(core::ptr::without_provenance_mut(usize::try_from(handle).ok()?))
+    Some(core::ptr::without_provenance_mut(
+        usize::try_from(handle).ok()?,
+    ))
 }
 fn apsis_code(apsis: f64) -> i32 {
     match apsis.to_bits() {
@@ -309,7 +311,18 @@ fn apsis_code(apsis: f64) -> i32 {
 /// functions, because they take more than one kind of input.
 fn planet(operation: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     match (operation, args) {
-        (0, &[jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity]) => {
+        (
+            0,
+            &[
+                jd_tt,
+                apsis,
+                epoch_jd_tt,
+                mean_anomaly,
+                mean_motion,
+                semi_major_axis,
+                eccentricity,
+            ],
+        ) => {
             let orbit = capi::RmSkyOrbit {
                 epoch_jd_tt,
                 mean_anomaly,
@@ -327,7 +340,17 @@ fn planet(operation: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyEr
             let apsis = apsis_code(apsis);
             invoke!(rm_sky_next_apsis_search, capi::RmSkyApsisEvent, [jd_tt, apsis, step_days, Some(distance), ctx], v => [v.jd_tt, v.distance], out, detail)
         }
-        (2, &[jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, body_handle]) => {
+        (
+            2,
+            &[
+                jd_tt_start,
+                jd_tt_end,
+                sun_radius_km,
+                planet_radius_km,
+                sun,
+                body_handle,
+            ],
+        ) => {
             let (Some(sun), Some(other)) = (context(sun), context(body_handle)) else {
                 return bad_call(detail, "invalid callback handle");
             };
@@ -374,6 +397,7 @@ macro_rules! exports {
 exports! {
     rm_sky_wasm_args(count: u32) -> u32, "Resets the input list to count zeros and returns its address.", address(args_ptr(count));
     rm_sky_wasm_call(function: u32) -> i32, "Runs a numbered function using the current inputs.", run(function);
+    rm_sky_wasm_planet(operation: u32) -> i32, "Runs planet operation 0, 1 or 2 on the current inputs.", run_planet(operation);
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
@@ -629,7 +653,15 @@ mod tests {
                 l.strip_prefix("int32_t rm_sky_")
                     .and_then(|l| l.split('(').next())
             })
-            .filter(|name| *name != "error_kind")
+            .filter(|name| {
+                !matches!(
+                    *name,
+                    "error_kind"
+                        | "next_apsis_kepler"
+                        | "next_apsis_search"
+                        | "planet_transit_search"
+                )
+            })
             .collect();
         names.sort_unstable();
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));

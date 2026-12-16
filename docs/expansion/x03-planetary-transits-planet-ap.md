@@ -63,8 +63,8 @@ gives.
 - **A `spec/*.yaml` file with routes O, X and P and a generated fixture** (`AGENTS.md` 5.3). It needs
   changes in `tools/` (the module list of `tools/check_specs.py` and the fixture generator), which a
   function row may not edit. `tools/check_specs.py` does not check this module.
-- **Other languages, C, WebAssembly.** The task asks for the Rust crate only. The binding parity
-  checks (`wasm/js/sverif_recheck.mjs`, `go/sverif_recheck_test.go`,
-  `python/tests/test_sverif_recheck.py`) require a binding for each public function, so each one now
-  names these three functions as Rust only. A task that adds a binding must remove the names there, and
-  update the counts and `docs/sverif/report.md`.
+- **Other languages.** Go, Python, Perl, MATLAB and Excel have no binding; the Go and Python parity checks name these three functions as Rust only. C and WebAssembly/TypeScript are bound (below).
+
+## C and WebAssembly
+
+C: rm_sky_next_apsis_kepler, rm_sky_next_apsis_search and rm_sky_planet_transit_search (callbacks return 0 on success; found is 0 when there is no transit). TypeScript: nextApsisKepler, nextApsisSearch and planetTransitSearch on Sky. They are not part of the numeric F64 ABI. Tests: capi/tests/planet_events.rs (bit equality with Rust) and wasm/tests/planet-events.mjs (closed forms).
