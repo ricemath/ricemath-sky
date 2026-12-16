@@ -1,0 +1,110 @@
+//! Local circumstances of a solar eclipse: routes O, X and P of `spec/local_solar_eclipse.yaml`.
+
+use ricemath_sky::Error;
+use ricemath_sky::phases::{
+    LocalContact, LocalSolarEclipse, LocalSolarEclipseKind, local_solar_eclipse,
+    next_solar_eclipse,
+};
+
+const DATA: &str = include_str!("data/local_solar_eclipse.tsv");
+
+fn number(text: &str) -> f64 {
+    text.parse().unwrap()
+}
+
+/// The value of one reference field; `None` when the result has no such field.
+fn field(e: Option<LocalSolarEclipse>, name: &str) -> Option<f64> {
+    if name == "kind" {
+        return Some(e.map_or(0.0, |e| match e.kind {
+            LocalSolarEclipseKind::Partial => 1.0,
+            LocalSolarEclipseKind::Annular => 2.0,
+            LocalSolarEclipseKind::Total => 3.0,
+        }));
+    }
+    let e = e?;
+    let of = |c: Option<LocalContact>, alt: bool| c.map(|c| if alt { c.sun_altitude } else { c.jd_tt });
+    let alt = name.ends_with("_alt");
+    match name.trim_end_matches("_alt") {
+        "max" => of(Some(e.maximum), alt),
+        "c1" => of(Some(e.first_contact), alt),
+        "c2" => of(e.second_contact, alt),
+        "c3" => of(e.third_contact, alt),
+        "c4" => of(Some(e.fourth_contact), alt),
+        "magnitude" => Some(e.magnitude),
+        "ratio" => Some(e.moon_sun_ratio),
+        _ => None,
+    }
+}
+
+#[test]
+fn replay_local_solar_eclipse() {
+    // Given the mpmath and numpy references, when local_solar_eclipse runs, then each field
+    // is within the tolerance of its row.
+    let mut rows = 0;
+    for line in DATA.lines().filter(|l| l.starts_with("local_solar_eclipse\t")) {
+        let c: Vec<&str> = line.split('\t').collect();
+        let result = local_solar_eclipse(
+            number(c[2]),
+            number(c[3]),
+            number(c[4]),
+            number(c[5]),
+            number(c[6]),
+        )
+        .unwrap();
+        let y = field(result, c[1]).unwrap_or_else(|| panic!("no field: {line}"));
+        let (o, tol, x) = (number(c[7]), number(c[9]), number(c[10]));
+        assert!((y - o).abs() <= tol, "{line}: got {y}");
+        assert!((y - x).abs() <= tol + (x - o).abs(), "{line}: got {y}");
+        rows += 1;
+    }
+    assert!(rows > 50, "{rows}");
+}
+
+#[test]
+fn local_solar_eclipse_properties() {
+    // Given the greatest eclipse after 2024-01-01, when the circumstances at Dallas are asked,
+    // then it is total, the contacts are in time order and the Sun is up.
+    let greatest = next_solar_eclipse(2_460_310.5).unwrap();
+    let (lat, lon) = (32.78_f64.to_radians(), (-96.80_f64).to_radians());
+    let e = local_solar_eclipse(greatest.jd_tt, 69.0, lat, lon, 150.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(e.kind, LocalSolarEclipseKind::Total);
+    assert!(e.magnitude >= 1.0 && e.moon_sun_ratio > 1.0);
+    let times = [
+        e.first_contact,
+        e.second_contact.unwrap(),
+        e.maximum,
+        e.third_contact.unwrap(),
+        e.fourth_contact,
+    ];
+    assert!(times.windows(2).all(|w| w[0].jd_tt < w[1].jd_tt));
+    assert!(times.iter().all(|c| c.sun_altitude > 0.0));
+}
+
+#[test]
+fn local_solar_eclipse_rejects_invalid_inputs() {
+    // Given one input out of range, when the function runs, then the error names it; the
+    // edges of the ranges are accepted.
+    let good = [2_460_409.26, 69.0, 0.5, -1.7, 100.0];
+    let bad = [
+        (0, f64::NAN, "jd_tt"),
+        (0, 2_451_545.0 + 365_251.0, "jd_tt"),
+        (1, 2e6, "delta_t"),
+        (2, 1.6, "latitude"),
+        (3, f64::INFINITY, "longitude"),
+        (4, 2e5, "height_m"),
+    ];
+    for (index, value, want) in bad {
+        let mut a = good;
+        a[index] = value;
+        let got = local_solar_eclipse(a[0], a[1], a[2], a[3], a[4]);
+        assert!(
+            matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+            "{want}: {got:?}"
+        );
+    }
+    for latitude in [-core::f64::consts::FRAC_PI_2, core::f64::consts::FRAC_PI_2] {
+        assert!(local_solar_eclipse(good[0], 69.0, latitude, 0.0, 0.0).is_ok());
+    }
+}
