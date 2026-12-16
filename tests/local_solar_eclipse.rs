@@ -2,8 +2,7 @@
 
 use ricemath_sky::Error;
 use ricemath_sky::phases::{
-    LocalContact, LocalSolarEclipse, LocalSolarEclipseKind, local_solar_eclipse,
-    next_solar_eclipse,
+    LocalContact, LocalSolarEclipse, LocalSolarEclipseKind, local_solar_eclipse, next_solar_eclipse,
 };
 
 const DATA: &str = include_str!("data/local_solar_eclipse.tsv");
@@ -22,7 +21,8 @@ fn field(e: Option<LocalSolarEclipse>, name: &str) -> Option<f64> {
         }));
     }
     let e = e?;
-    let of = |c: Option<LocalContact>, alt: bool| c.map(|c| if alt { c.sun_altitude } else { c.jd_tt });
+    let of =
+        |c: Option<LocalContact>, alt: bool| c.map(|c| if alt { c.sun_altitude } else { c.jd_tt });
     let alt = name.ends_with("_alt");
     match name.trim_end_matches("_alt") {
         "max" => of(Some(e.maximum), alt),
@@ -41,7 +41,10 @@ fn replay_local_solar_eclipse() {
     // Given the mpmath and numpy references, when local_solar_eclipse runs, then each field
     // is within the tolerance of its row.
     let mut rows = 0;
-    for line in DATA.lines().filter(|l| l.starts_with("local_solar_eclipse\t")) {
+    for line in DATA
+        .lines()
+        .filter(|l| l.starts_with("local_solar_eclipse\t"))
+    {
         let c: Vec<&str> = line.split('\t').collect();
         let result = local_solar_eclipse(
             number(c[2]),

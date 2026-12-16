@@ -12,12 +12,12 @@ use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude}
 use crate::frames::{
     angular_separation, greenwich_apparent_sidereal_time, mean_obliquity, nutation,
 };
-use crate::parallax::geocentric_observer;
-use crate::time::ut1_from_tt;
 use crate::illumination::{illuminated_fraction, phase_angle};
 use crate::math::wrap_tau;
 use crate::moon::moon_position;
+use crate::parallax::geocentric_observer;
 use crate::sun::sun_position;
+use crate::time::ut1_from_tt;
 
 /// The illumination of the Moon seen from the centre of the Earth.
 ///
