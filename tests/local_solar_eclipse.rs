@@ -5,7 +5,7 @@ use ricemath_sky::phases::{
     LocalContact, LocalSolarEclipse, LocalSolarEclipseKind, local_solar_eclipse, next_solar_eclipse,
 };
 
-const DATA: &str = include_str!("data/local_solar_eclipse.tsv");
+const DATA: &str = include_str!("reference/local_solar_eclipse.tsv");
 
 fn number(text: &str) -> f64 {
     text.parse().unwrap()

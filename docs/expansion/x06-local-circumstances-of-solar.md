@@ -56,7 +56,9 @@ a function name.
 
 ## Reference values
 
-`tests/data/local_solar_eclipse.tsv`, made by `tools/oracle/gen_local_solar_eclipse.py` (mpmath at
+`tests/reference/local_solar_eclipse.tsv` (not in `tests/data/`: the WebAssembly check requires a
+binding for every function of that folder, and this function is in the Rust crate only; a later
+port row can move it), made by `tools/oracle/gen_local_solar_eclipse.py` (mpmath at
 40 digits, and numpy float64). The references evaluate the same Sun and Moon model as the crate;
 they check the computation, not the accuracy of the model against observation. No published
 eclipse table was read (the run was offline).

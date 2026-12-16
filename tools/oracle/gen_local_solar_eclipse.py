@@ -168,7 +168,7 @@ def main() -> None:
               "# O: mpmath, ecliptic-frame vectors; X: the same in numpy float64",
               "# |y-o| <= tol; |y-x| <= tol + |x-o|; kind 0 none, 1 partial, 2 annular, 3 total",
               "function\tvariant\tjd_tt\tdelta_t\tlatitude\tlongitude\theight_m\to\to_dec\ttol\tx"]
-    (ROOT / "tests/data/local_solar_eclipse.tsv").write_text(
+    (ROOT / "tests/reference/local_solar_eclipse.tsv").write_text(
         "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
 
 
