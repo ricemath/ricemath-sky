@@ -109,7 +109,7 @@ def circumstances(start: Scalar, place: tuple, fm: SimpleNamespace) -> dict:
     if sep >= ss + sm:
         return {"kind": 0}
 
-    def contact(sign: int, inner: bool) -> tuple:
+    def contact(sign: int, *, inner: bool) -> tuple:
         def gap(t: Scalar) -> Scalar:
             d, a, b, _ = look(t, place, fm)
             return d - (abs(b - a) if inner else a + b)
@@ -167,8 +167,7 @@ def main() -> None:
                f"numpy {np.__version__}; date {date}; precision 40 digits"),
               "# O: mpmath, ecliptic-frame vectors; X: the same in numpy float64",
               "# |y-o| <= tol; |y-x| <= tol + |x-o|; kind 0 none, 1 partial, 2 annular, 3 total",
-              "\t".join(["function", "variant", "jd_tt", "delta_t", "latitude", "longitude",
-                         "height_m", "o", "o_dec", "tol", "x"])]
+              "function\tvariant\tjd_tt\tdelta_t\tlatitude\tlongitude\theight_m\to\to_dec\ttol\tx"]
     (ROOT / "tests/data/local_solar_eclipse.tsv").write_text(
         "\n".join(header + ["\t".join(row) for row in rows]) + "\n", encoding="utf-8")
 
