@@ -214,7 +214,7 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 	rust, structs := svRust(t)
 	params := svParameters(t)
 	// Rust only until the Go task binds them (docs/expansion/x03-planetary-transits-planet-ap.md).
-	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search"} {
+	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search", "constellation_at", "constellation_at_b1875"} {
 		svDropRustOnly(t, rust, name)
 	}
 	if len(rust) != 50 || len(svFunctions) != 50 {
