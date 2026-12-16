@@ -1,7 +1,9 @@
 /** Status kinds; positioned errors encode the argument above the low byte.
  * @type {typeof import("./sky.d.ts").KIND} */
 export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
-/** Lunar quarter codes. @type {typeof import("./sky.d.ts").QUARTER} */
+/** Apsis codes. @type {typeof import("./sky.d.ts").APSIS} */
+export const APSIS = Object.freeze({ PERIHELION: 0, APHELION: 1 });
+/** Lunar quarter codes.@type {typeof import("./sky.d.ts").QUARTER} */
 export const QUARTER = Object.freeze({ NEW: 0, FIRST_QUARTER: 1, FULL: 2, LAST_QUARTER: 3 });
 /** Twilight codes. @type {typeof import("./sky.d.ts").TWILIGHT} */
 export const TWILIGHT = Object.freeze({ CIVIL: 0, NAUTICAL: 1, ASTRONOMICAL: 2 });
@@ -167,6 +169,71 @@ export async function load(source) {
     const pointer = exports.rm_sky_wasm_result_ptr();
     return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
   }
+  /**
+   * Run a planet operation. Its callbacks use the body host: the three state values carry
+   * the right ascension, the declination and the distance.
+   * @param {number} operation
+   * @param {(register: (read: (jdTt: number) => import('./sky.d.ts').BodyState) => number) => number[]} inputs
+   */
+  function planet(operation, inputs) {
+    /** @type {number[]} */
+    const handles = [];
+    try {
+      const args = inputs(body => {
+        if (nextHandle > 0xffffffff) throw new RangeError('body handles exhausted');
+        const handle = nextHandle++;
+        handles.push(handle);
+        callbacks.set(handle, { body, failed: false, cause: undefined });
+        return handle;
+      });
+      if (!args.every(v => typeof v === 'number')) throw new TypeError('arguments must be numbers');
+      const address = exports.rm_sky_wasm_args(args.length);
+      new Float64Array(exports.memory.buffer, address, args.length).set(args);
+      const code = exports.rm_sky_wasm_planet(operation);
+      if (code !== 0) {
+        const detail = exports.rm_sky_wasm_detail_ptr();
+        const field = text(detail + 48, 32), reason = text(detail + 80, 128);
+        const error = new SkyError(code, text(exports.rm_sky_wasm_kind_name(code)), field, reason);
+        const failed = handles.map(handle => callbacks.get(handle)).find(callback => callback?.failed);
+        if (failed) error.cause = failed.cause;
+        throw error;
+      }
+      const length = exports.rm_sky_wasm_result_len();
+      const pointer = exports.rm_sky_wasm_result_ptr();
+      return Array.from(new Float64Array(exports.memory.buffer, pointer, length));
+    } finally {
+      for (const handle of handles) callbacks.delete(handle);
+    }
+  }
+  /** @param {(jdTt: number) => import('./sky.d.ts').SkyPosition} place */
+  function asBody(place) {
+    if (typeof place !== 'function') throw new TypeError('sun and planet must be functions');
+    return (/** @type {number} */ jdTt) => {
+      const value = place(jdTt);
+      return { rightAscension: value.rightAscension, declination: value.declination, standardAltitude: value.distance };
+    };
+  }
+  /** @type {import('./sky.d.ts').PlanetEvents} */
+  const planetEvents = {
+    nextApsisKepler(jdTt, apsis, orbit) {
+      const [time, distance] = planet(0, () => [jdTt, apsis, orbit.epochJdTt, orbit.meanAnomaly, orbit.meanMotion, orbit.semiMajorAxis, orbit.eccentricity]);
+      return { jdTt: time, distance };
+    },
+    nextApsisSearch(jdTt, apsis, stepDays, distanceAu) {
+      if (typeof distanceAu !== 'function') throw new TypeError('distanceAu must be a function');
+      const [time, distance] = planet(1, register => [jdTt, apsis, stepDays,
+        register(t => ({ rightAscension: distanceAu(t), declination: 0, standardAltitude: 0 }))]);
+      return { jdTt: time, distance };
+    },
+    planetTransitSearch(query, sun, other) {
+      const [found, hasInterior, exteriorIngress, ingress, greatest, egress, exteriorEgress, minSeparation] = planet(2, register =>
+        [query.jdTtStart, query.jdTtEnd, query.sunRadiusKm, query.planetRadiusKm, register(asBody(sun)), register(asBody(other))]);
+      if (!found) return null;
+      /** @type {[number, number] | null} */
+      const interior = hasInterior ? [ingress, egress] : null;
+      return { exteriorIngress, interior, greatest, exteriorEgress, minSeparation };
+    },
+  };
   /** @type {Record<string, (...args: number[]) => unknown>} */
   const f64 = {};
   /** @type {Array<[string, string[] | null]>} */
@@ -183,7 +250,7 @@ export async function load(source) {
     };
   }
   /** @type {Record<string, unknown>} */
-  const sky = { f64, version: text(exports.rm_sky_wasm_version()), exports, functionNames, call };
+  const sky = { f64, version: text(exports.rm_sky_wasm_version()), exports, functionNames, call, ...planetEvents };
   for (const [member, name, shape] of members) {
     /** @param {...(number | ((jdTt: number) => import('./sky.d.ts').BodyState))} args */
     sky[member] = (...args) => {
