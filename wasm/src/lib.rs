@@ -261,6 +261,9 @@ fn stored(f: impl FnOnce(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32) -
     });
     code
 }
+fn run(function: u32) -> i32 {
+    stored(|a, o, d| call(function, a, o, d))
+}
 /// Reads one host sample and writes the value that `pick` makes of it.
 #[rustfmt::skip] // one line for each argument list
 unsafe fn sample<T>(ctx: *mut c_void, jd_tt: f64, out: *mut T, pick: fn(capi::RmSkyBodyState) -> T) -> i32 {
@@ -344,7 +347,7 @@ macro_rules! exports {
 }
 exports! {
     rm_sky_wasm_args(count: u32) -> u32, "Resets the input list to count zeros and returns its address.", address(args_ptr(count));
-    rm_sky_wasm_call(function: u32) -> i32, "Runs a numbered function using the current inputs.", stored(|a, o, d| call(function, a, o, d));
+    rm_sky_wasm_call(function: u32) -> i32, "Runs a numbered function using the current inputs.", run(function);
     rm_sky_wasm_planet(operation: u32) -> i32, "Runs planet operation 0, 1 or 2 on the current inputs.", stored(|a, o, d| planet(operation, a, o, d));
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
