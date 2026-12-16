@@ -89,10 +89,34 @@ fn apsis_inputs_are_checked() {
     let k = |jd, o: Orbit| name(next_apsis_kepler(jd, Apsis::Aphelion, &o));
     assert_eq!(k(f64::NAN, good), "jd_tt");
     let bad = |o| k(T0, o);
-    assert_eq!(bad(Orbit { eccentricity: 1.0, ..good }), "eccentricity");
-    assert_eq!(bad(Orbit { mean_motion: 0.0, ..good }), "mean_motion");
-    assert_eq!(bad(Orbit { semi_major_axis: -1.0, ..good }), "semi_major_axis");
-    assert_eq!(bad(Orbit { mean_anomaly: f64::INFINITY, ..good }), "mean_anomaly");
+    assert_eq!(
+        bad(Orbit {
+            eccentricity: 1.0,
+            ..good
+        }),
+        "eccentricity"
+    );
+    assert_eq!(
+        bad(Orbit {
+            mean_motion: 0.0,
+            ..good
+        }),
+        "mean_motion"
+    );
+    assert_eq!(
+        bad(Orbit {
+            semi_major_axis: -1.0,
+            ..good
+        }),
+        "semi_major_axis"
+    );
+    assert_eq!(
+        bad(Orbit {
+            mean_anomaly: f64::INFINITY,
+            ..good
+        }),
+        "mean_anomaly"
+    );
     let s = next_apsis_search(T0, Apsis::Aphelion, 0.0, |_| Ok(1.0));
     assert_eq!(name(s), "step_days");
     let flat = next_apsis_search(T0, Apsis::Aphelion, 1.0, |_| Ok(1.0));
@@ -108,7 +132,11 @@ const RATE: f64 = 0.02; // radians of right ascension per day
 const MID: f64 = 2_458_800.3;
 
 fn sun(_: f64) -> Result<SkyPosition, Error> {
-    Ok(SkyPosition { right_ascension: 0.0, declination: 0.0, distance: 1.0 })
+    Ok(SkyPosition {
+        right_ascension: 0.0,
+        declination: 0.0,
+        distance: 1.0,
+    })
 }
 
 /// A planet at 0.7 au on the parallel `b`, crossing right ascension 0 (= 2 pi) at `MID`.
@@ -137,7 +165,9 @@ fn transit_contacts_match_the_spherical_triangle() {
     let s = (SUN_KM / AU_KM).asin();
     let p = (PLANET_KM / (0.7 * AU_KM)).asin();
     let half = |r: f64| (r.cos() / b.cos()).acos() / RATE;
-    let got = planet_transit_search(&query(), sun, planet(b, 0.7)).unwrap().unwrap();
+    let got = planet_transit_search(&query(), sun, planet(b, 0.7))
+        .unwrap()
+        .unwrap();
     assert!((got.greatest - MID).abs() < 1e-4);
     assert!((got.min_separation - b).abs() < 1e-10);
     assert!((got.exterior_ingress - (MID - half(s + p))).abs() < 1e-6);
@@ -150,7 +180,9 @@ fn transit_contacts_match_the_spherical_triangle() {
 #[test]
 fn grazing_transit_has_no_interior_contacts_and_misses_are_none() {
     let s = (SUN_KM / AU_KM).asin();
-    let graze = planet_transit_search(&query(), sun, planet(s, 0.7)).unwrap().unwrap();
+    let graze = planet_transit_search(&query(), sun, planet(s, 0.7))
+        .unwrap()
+        .unwrap();
     assert!(graze.interior.is_none());
     assert!(graze.exterior_ingress < graze.greatest && graze.greatest < graze.exterior_egress);
     let miss = planet_transit_search(&query(), sun, planet(0.02, 0.7)).unwrap();
@@ -168,14 +200,44 @@ fn transit_inputs_and_window_are_checked() {
         other => panic!("{other:?}"),
     };
     let q = query();
-    assert_eq!(name(TransitQuery { jd_tt_start: f64::NAN, ..q }), "jd_tt_start");
-    assert_eq!(name(TransitQuery { jd_tt_end: q.jd_tt_start, ..q }), "jd_tt_end");
-    assert_eq!(name(TransitQuery { sun_radius_km: 0.0, ..q }), "sun_radius_km");
-    assert_eq!(name(TransitQuery { planet_radius_km: -1.0, ..q }), "planet_radius_km");
+    assert_eq!(
+        name(TransitQuery {
+            jd_tt_start: f64::NAN,
+            ..q
+        }),
+        "jd_tt_start"
+    );
+    assert_eq!(
+        name(TransitQuery {
+            jd_tt_end: q.jd_tt_start,
+            ..q
+        }),
+        "jd_tt_end"
+    );
+    assert_eq!(
+        name(TransitQuery {
+            sun_radius_km: 0.0,
+            ..q
+        }),
+        "sun_radius_km"
+    );
+    assert_eq!(
+        name(TransitQuery {
+            planet_radius_km: -1.0,
+            ..q
+        }),
+        "planet_radius_km"
+    );
     // The window ends before the last contact.
-    let cut = run(TransitQuery { jd_tt_end: MID + 0.05, ..q });
+    let cut = run(TransitQuery {
+        jd_tt_end: MID + 0.05,
+        ..q
+    });
     assert!(matches!(cut, Err(Error::NoValue { .. })));
     // The window ends before the closest approach: no transit is reported.
-    let early = run(TransitQuery { jd_tt_end: MID - 0.5, ..q });
+    let early = run(TransitQuery {
+        jd_tt_end: MID - 0.5,
+        ..q
+    });
     assert_eq!(early, Ok(None));
 }
