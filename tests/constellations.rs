@@ -5,7 +5,7 @@
 //! precession expressions (Lieske et al. 1977; from memory, read: none) and the Besselian
 //! epoch `JD = 2415020.31352 + (B - 1900) * 365.242198781` (read: none).
 
-use std::f64::consts::{FRAC_PI_2, TAU};
+use core::f64::consts::{FRAC_PI_2, TAU};
 
 use ricemath_sky::Error;
 use ricemath_sky::constellations::{
@@ -14,22 +14,22 @@ use ricemath_sky::constellations::{
 
 const J2000_JD: f64 = 2_451_545.0;
 
-fn row(ra_low: f64, ra_high: f64, dec_low: f64, name: &[u8; 3]) -> ConstellationBoundary {
+fn row(ra_low: f64, ra_high: f64, dec_low: f64, name: [u8; 3]) -> ConstellationBoundary {
     ConstellationBoundary {
         ra_low,
         ra_high,
         dec_low,
-        abbreviation: *name,
+        abbreviation: name,
     }
 }
 
 /// North cap, two halves of a middle band, the rest.
 fn table() -> [ConstellationBoundary; 4] {
     [
-        row(0.0, TAU, 1.0, b"Cap"),
-        row(0.0, 3.0, -0.5, b"Eas"),
-        row(3.0, TAU, -0.5, b"Wes"),
-        row(0.0, TAU, -FRAC_PI_2, b"Sou"),
+        row(0.0, TAU, 1.0, *b"Cap"),
+        row(0.0, 3.0, -0.5, *b"Eas"),
+        row(3.0, TAU, -0.5, *b"Wes"),
+        row(0.0, TAU, -FRAC_PI_2, *b"Sou"),
     ]
 }
 
@@ -58,7 +58,7 @@ fn rows_decide_with_included_low_edges() {
 #[test]
 fn a_direction_outside_every_row_has_no_label() {
     assert_eq!(constellation_at_b1875(1.0, 0.0, &[]), Ok(None));
-    let part = [row(0.0, 1.0, 0.0, b"Aaa")];
+    let part = [row(0.0, 1.0, 0.0, *b"Aaa")];
     for (ra, dec) in [(1.0, 0.5), (2.0, 0.5), (0.5, -0.1)] {
         assert_eq!(constellation_at_b1875(ra, dec, &part), Ok(None));
     }
@@ -89,12 +89,12 @@ fn bad_inputs_are_named_in_argument_order() {
     );
     assert_eq!(name_of(constellation_at(0.0, 0.0, f64::NAN, &t)), "jd_tt");
     let bad = [
-        row(-0.1, 1.0, 0.0, b"Bad"),
-        row(1.0, 1.0, 0.0, b"Bad"),
-        row(0.0, 7.0, 0.0, b"Bad"),
-        row(f64::NAN, 1.0, 0.0, b"Bad"),
-        row(0.0, 1.0, 1.6, b"Bad"),
-        row(0.0, 1.0, -1.6, b"Bad"),
+        row(-0.1, 1.0, 0.0, *b"Bad"),
+        row(1.0, 1.0, 0.0, *b"Bad"),
+        row(0.0, 7.0, 0.0, *b"Bad"),
+        row(f64::NAN, 1.0, 0.0, *b"Bad"),
+        row(0.0, 1.0, 1.6, *b"Bad"),
+        row(0.0, 1.0, -1.6, *b"Bad"),
     ];
     for b in bad {
         assert_eq!(
@@ -163,15 +163,15 @@ fn a_j2000_direction_is_looked_up_at_its_b1875_place() {
         (5.9, -0.3),
     ] {
         let (a, d) = reference_b1875(ra, dec);
-        let around = [row(a - edge, a + edge, d - edge, b"Hit")];
+        let around = [row(a - edge, a + edge, d - edge, *b"Hit")];
         assert_eq!(
             constellation_at(ra, dec, J2000_JD, &around),
             Ok(Some(*b"Hit"))
         );
         for miss in [
-            row(a + edge, a + 2.0 * edge, d - edge, b"Mis"),
-            row(a - 2.0 * edge, a - edge, d - edge, b"Mis"),
-            row(a - edge, a + edge, d + edge, b"Mis"),
+            row(a + edge, a + 2.0 * edge, d - edge, *b"Mis"),
+            row(a - 2.0 * edge, a - edge, d - edge, *b"Mis"),
+            row(a - edge, a + edge, d + edge, *b"Mis"),
         ] {
             assert_eq!(constellation_at(ra, dec, J2000_JD, &[miss]), Ok(None));
         }
