@@ -88,8 +88,11 @@ export interface TransitQuery { jdTtStart: number; jdTtEnd: number; sunRadiusKm:
 export interface Transit { exteriorIngress: number; interior: [number, number] | null; greatest: number; exteriorEgress: number; minSeparation: number; }
 /** Planet apsides and transits; `Sky` extends this. */
 export interface PlanetEvents {
+  /** TT Julian days, au; invalid input is an error. Example: sky.nextApsisKepler(2451545, APSIS.PERIHELION, orbit) */
   nextApsisKepler(jdTt: number, apsis: number, orbit: Orbit): ApsisEvent;
+  /** TT Julian days, au; invalid input is an error. Example: sky.nextApsisSearch(2451545, APSIS.APHELION, 5, distance) */
   nextApsisSearch(jdTt: number, apsis: number, stepDays: number, distanceAu: (jdTt: number) => number): ApsisEvent;
+  /** TT Julian days, km, radians; invalid input is an error. Example: sky.planetTransitSearch(query, sun, planet) */
   planetTransitSearch(query: TransitQuery, sun: (jdTt: number) => SkyPosition, planet: (jdTt: number) => SkyPosition): Transit | null;
 }
 export interface Sky extends PlanetEvents {}
