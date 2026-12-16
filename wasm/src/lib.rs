@@ -252,11 +252,12 @@ fn args_ptr(count: u32) -> *mut f64 {
         s.args.as_mut_ptr()
     })
 }
-fn run(function: u32) -> i32 {
+/// Runs `f` on the stored inputs and keeps its results.
+fn stored(f: impl FnOnce(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32) -> i32 {
     let args = STATE.with(|s| s.borrow().args.clone());
     let mut out = Vec::new();
     let mut detail = ZERO_DETAIL;
-    let code = call(function, &args, &mut out, &mut detail);
+    let code = f(&args, &mut out, &mut detail);
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         s.out = out;
@@ -264,37 +265,37 @@ fn run(function: u32) -> i32 {
     });
     code
 }
-/// Writes one host sample as the distance from the Sun.
-unsafe extern "C" fn distance(ctx: *mut c_void, jd_tt: f64, out: *mut f64) -> i32 {
+/// Reads one host sample and writes the value that `pick` makes of it.
+unsafe fn sample<T>(
+    ctx: *mut c_void,
+    jd_tt: f64,
+    out: *mut T,
+    pick: fn(capi::RmSkyBodyState) -> T,
+) -> i32 {
     let mut state = MaybeUninit::<capi::RmSkyBodyState>::uninit();
     // SAFETY: `state` is a separate aligned writable local.
     let code = unsafe { body(ctx, jd_tt, state.as_mut_ptr()) };
     if code == 0 {
-        // SAFETY: a zero code means `state` is written.
-        let state = unsafe { state.assume_init() };
-        // SAFETY: the caller supplies a writable `out`.
-        unsafe { out.write(state.right_ascension) };
+        // SAFETY: a zero code means `state` is written; the caller supplies a writable `out`.
+        unsafe { out.write(pick(state.assume_init())) };
     }
     code
 }
-/// Writes one host sample as a place: the third value is the distance.
+/// The distance from the Sun travels as the right ascension.
+unsafe extern "C" fn distance(ctx: *mut c_void, jd_tt: f64, out: *mut f64) -> i32 {
+    // SAFETY: the contract is the one of `sample`.
+    unsafe { sample(ctx, jd_tt, out, |s| s.right_ascension) }
+}
+/// The distance of a place travels as the standard altitude.
 unsafe extern "C" fn place(ctx: *mut c_void, jd_tt: f64, out: *mut capi::RmSkySkyPosition) -> i32 {
-    let mut state = MaybeUninit::<capi::RmSkyBodyState>::uninit();
-    // SAFETY: `state` is a separate aligned writable local.
-    let code = unsafe { body(ctx, jd_tt, state.as_mut_ptr()) };
-    if code == 0 {
-        // SAFETY: a zero code means `state` is written.
-        let state = unsafe { state.assume_init() };
-        // SAFETY: the caller supplies a writable `out`.
-        unsafe {
-            out.write(capi::RmSkySkyPosition {
-                right_ascension: state.right_ascension,
-                declination: state.declination,
-                distance: state.standard_altitude,
-            });
-        }
+    // SAFETY: the contract is the one of `sample`.
+    unsafe {
+        sample(ctx, jd_tt, out, |s| capi::RmSkySkyPosition {
+            right_ascension: s.right_ascension,
+            declination: s.declination,
+            distance: s.standard_altitude,
+        })
     }
-    code
 }
 fn context(handle: f64) -> Option<*mut c_void> {
     let handle = handle.to_string().parse::<u32>().ok()?;
@@ -311,27 +312,11 @@ fn apsis_code(apsis: f64) -> i32 {
 }
 /// Planet operations: 0 two-body apsis, 1 searched apsis, 2 transit. They are not numbered
 /// functions, because they take more than one kind of input.
+#[rustfmt::skip] // one line for each argument list
 fn planet(operation: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     match (operation, args) {
-        (
-            0,
-            &[
-                jd_tt,
-                apsis,
-                epoch_jd_tt,
-                mean_anomaly,
-                mean_motion,
-                semi_major_axis,
-                eccentricity,
-            ],
-        ) => {
-            let orbit = capi::RmSkyOrbit {
-                epoch_jd_tt,
-                mean_anomaly,
-                mean_motion,
-                semi_major_axis,
-                eccentricity,
-            };
+        (0, &[jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity]) => {
+            let orbit = capi::RmSkyOrbit { epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity };
             let apsis = apsis_code(apsis);
             invoke!(rm_sky_next_apsis_kepler, capi::RmSkyApsisEvent, [jd_tt, apsis, orbit], v => [v.jd_tt, v.distance], out, detail)
         }
@@ -342,26 +327,11 @@ fn planet(operation: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyEr
             let apsis = apsis_code(apsis);
             invoke!(rm_sky_next_apsis_search, capi::RmSkyApsisEvent, [jd_tt, apsis, step_days, Some(distance), ctx], v => [v.jd_tt, v.distance], out, detail)
         }
-        (
-            2,
-            &[
-                jd_tt_start,
-                jd_tt_end,
-                sun_radius_km,
-                planet_radius_km,
-                sun,
-                body_handle,
-            ],
-        ) => {
+        (2, &[jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, body_handle]) => {
             let (Some(sun), Some(other)) = (context(sun), context(body_handle)) else {
                 return bad_call(detail, "invalid callback handle");
             };
-            let query = capi::RmSkyTransitQuery {
-                jd_tt_start,
-                jd_tt_end,
-                sun_radius_km,
-                planet_radius_km,
-            };
+            let query = capi::RmSkyTransitQuery { jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km };
             invoke!(rm_sky_planet_transit_search, capi::RmSkyTransit, [query, Some(place), sun, Some(place), other], v => [f64::from(v.found), f64::from(v.has_interior), v.exterior_ingress, v.interior_ingress, v.greatest, v.interior_egress, v.exterior_egress, v.min_separation], out, detail)
         }
         _ => bad_call(detail, "unknown operation or wrong argument count"),
