@@ -24,9 +24,10 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
   }
 }
 // Rust only until the tasks for the other languages bind them
-// (docs/expansion/x03-planetary-transits-planet-ap.md). A binding makes its entry stale.
+// (docs/expansion/x03-planetary-transits-planet-ap.md, x06-local-circumstances-of-solar.md).
+// A binding makes its entry stale.
 const cHeader = read('capi/include/ricemath_sky.h');
-for (const name of ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875']) {
+for (const name of ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']) {
   assert.ok(!cHeader.includes(`rm_sky_${name}(`), `${name} is bound: remove it from the Rust-only names`);
   assert.ok(rust.delete(name), `${name} is not a public Rust function`);
 }
