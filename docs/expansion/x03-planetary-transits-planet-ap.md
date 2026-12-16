@@ -1,0 +1,70 @@
+# X03: planetary transits and planet apsides
+
+Status on 2026-12-15: a search of `src/` found no planetary transit and no planet apsis function (the
+existing apsis functions are lunar). Both are **built** in `src/planet_events.rs`
+(module `ricemath_sky::planet_events`, Rust crate only). `PLAN.md` lists planetary transits as "later,
+not in 0.1"; no recorded decision or licence forbids them.
+
+## Functions
+
+| Item | State |
+|---|---|
+| planet perihelion / aphelion, two-body method | built: `next_apsis_kepler` |
+| planet perihelion / aphelion, extremum of the distance | built: `next_apsis_search` |
+| planetary transit across the Sun (geocentric) | built: `planet_transit_search` |
+| planet positions, orbital element tables | left out (see below) |
+
+```rust
+pub fn next_apsis_kepler(jd_tt: f64, apsis: Apsis, orbit: &Orbit) -> Result<ApsisEvent, Error>
+
+pub fn next_apsis_search<F>(jd_tt: f64, apsis: Apsis, step_days: f64, distance_au: F)
+    -> Result<ApsisEvent, Error>
+where F: FnMut(f64) -> Result<f64, Error>
+
+pub fn planet_transit_search<S, P>(query: &TransitQuery, sun: S, planet: P)
+    -> Result<Option<Transit>, Error>
+where S: FnMut(f64) -> Result<SkyPosition, Error>, P: FnMut(f64) -> Result<SkyPosition, Error>
+```
+
+Types: `Apsis { Perihelion, Aphelion }`, `Orbit { epoch_jd_tt, mean_anomaly, mean_motion,
+semi_major_axis, eccentricity }`, `ApsisEvent { jd_tt, distance }`, `SkyPosition { right_ascension,
+declination, distance }`, `TransitQuery { jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km }`,
+`Transit { exterior_ingress, interior, greatest, exterior_egress, min_separation }`.
+
+Units: TT Julian days, radians, au, km for the radii. Dates within 365250 days of J2000.0. The other
+ranges, the errors and one example are in the rustdoc of each function. The items are not re-exported
+at the crate root.
+
+The two apsis methods differ: the two-body passage ignores perturbations. The abbreviations `kepler`
+and `search` name the method.
+
+## Method and citations
+
+No external source text was read (`read: none`). The methods are Kepler two-body motion, golden-section
+search, bisection, and disc contact where the separation of the centres equals the sum or difference of
+the semi-diameters `asin(radius / distance)`.
+
+## Reference values
+
+`tests/planet_events.rs` computes its references from closed forms: Kepler's equation
+`M = E - e sin E`, `r = a (1 - e cos E)`, and the right spherical triangle `cos sep = cos b cos x`.
+They are independent of the crate code. No real ephemeris or published transit table is compared,
+so the accuracy against observed transits is not measured; it depends on the positions that the caller
+gives.
+
+## Left out
+
+- **Planet positions and element tables.** The crate has no planet theory. `PLAN.md` lists planets
+  (VSOP87) as a separate later item, and no element table was read. The caller gives positions or
+  elements.
+- **Topocentric transit contacts and the position angles of contacts.** Not in the task. A caller can
+  give topocentric places to `planet_transit_search`.
+- **Light time, aberration.** The caller's positions must include them.
+- **A `spec/*.yaml` file with routes O, X and P and a generated fixture** (`AGENTS.md` 5.3). It needs
+  changes in `tools/` (the module list of `tools/check_specs.py` and the fixture generator), which a
+  function row may not edit. `tools/check_specs.py` does not check this module.
+- **Other languages, C, WebAssembly.** The task asks for the Rust crate only. The binding parity
+  checks (`wasm/js/sverif_recheck.mjs`, `go/sverif_recheck_test.go`,
+  `python/tests/test_sverif_recheck.py`) require a binding for each public function, so each one now
+  names these three functions as Rust only. A task that adds a binding must remove the names there, and
+  update the counts and `docs/sverif/report.md`.

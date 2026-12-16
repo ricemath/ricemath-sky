@@ -199,11 +199,24 @@ func svParameters(t *testing.T) map[string]string {
 	return out
 }
 
+// svDropRustOnly removes a Rust function that has no Go binding yet, and fails when stale.
+func svDropRustOnly[V any](t *testing.T, rust map[string]V, name string) {
+	t.Helper()
+	if _, ok := rust[name]; !ok || svFunctions[name] != nil {
+		t.Errorf("%s: stale Rust-only name", name)
+	}
+	delete(rust, name)
+}
+
 // Units are part of the names (Km, M, Hpa, C, jdTt, jdUt1): equal names are equal units.
 func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 	start := time.Now()
 	rust, structs := svRust(t)
 	params := svParameters(t)
+	// Rust only until the Go task binds them (docs/expansion/x03-planetary-transits-planet-ap.md).
+	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search"} {
+		svDropRustOnly(t, rust, name)
+	}
 	if len(rust) != 50 || len(svFunctions) != 50 {
 		t.Fatalf("%d Rust and %d Go operations", len(rust), len(svFunctions))
 	}
