@@ -1,6 +1,8 @@
 //! The observer on the Earth ellipsoid, and the topocentric right ascension and declination
 //! of a near body.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! [`geocentric_observer`] gives `rho sin(phi')` and `rho cos(phi')` in Earth equatorial
 //! radii. [`topocentric_equatorial`] subtracts that observer vector from the body vector in
 //! the hour-angle frame, so a body near the observer has no quadrant fault (design point C7
@@ -12,6 +14,8 @@ use crate::frames::Equatorial;
 use crate::math::wrap_tau;
 
 /// The position of an observer in Earth equatorial radii: `rho sin(phi')` and `rho cos(phi')`.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 ///
 /// `phi'` is the geocentric latitude. `rho_sin` is the distance from the equator plane and
 /// `rho_cos` is the distance from the polar axis, both in units of
@@ -33,8 +37,12 @@ use crate::math::wrap_tau;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ObserverPosition {
     /// `rho sin(phi')`, the distance from the equator plane, in equatorial radii.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub rho_sin: f64,
     /// `rho cos(phi')`, the distance from the polar axis, in equatorial radii.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub rho_cos: f64,
 }
 
@@ -86,6 +94,8 @@ fn observer_position(latitude: f64, height_m: f64) -> ObserverPosition {
 
 /// The geocentric position of an observer on the Earth ellipsoid, in equatorial radii.
 ///
+/// Citation: source: none read (see `spec/parallax.yaml`); locator: missing; read: none.
+///
 /// `latitude` is the geodetic latitude in radians, positive to the north. `height_m` is the
 /// height above the ellipsoid in metres. With the flattening `f` =
 /// [`crate::constants::EARTH_FLATTENING`] and the equatorial radius `a` =
@@ -134,6 +144,8 @@ pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosit
 }
 
 /// The topocentric right ascension and declination of a body at a known distance.
+///
+/// Citation: source: none read (see `spec/parallax.yaml`); locator: missing; read: none.
 ///
 /// The geocentric direction (`right_ascension`, `declination`) is corrected for the parallax
 /// of an observer at geodetic `latitude`, height `height_m` and local sidereal time

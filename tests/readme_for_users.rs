@@ -110,3 +110,42 @@ fn readme_links_are_absolute_or_anchors() {
         );
     }
 }
+
+/// Given README.md, when its tables are listed, then no table has four or more columns.
+#[test]
+fn readme_tables_have_fewer_than_four_columns() {
+    for line in README.lines().filter(|line| line.starts_with('|')) {
+        assert!(line.matches('|').count() < 5, "{line}");
+    }
+}
+
+/// Given the function index, when its items are read, then each gives a link, a result and inputs.
+#[test]
+fn readme_function_index_is_a_list() {
+    let index = README
+        .split_once("Each name links to its section.\n")
+        .and_then(|parts| parts.1.split("\n### ").next())
+        .expect("function index");
+    let items: Vec<&str> = index.lines().filter(|line| !line.is_empty()).collect();
+    assert_eq!(items.len(), 27);
+    for item in items {
+        assert!(item.starts_with("- [`"), "{item}");
+        assert!(item.contains("`](#"), "{item}");
+        assert!(item.contains("): returns "), "{item}");
+        assert!(item.contains("; inputs "), "{item}");
+        assert!(item.ends_with('.') && !item.ends_with(".."), "{item}");
+    }
+}
+
+/// Given the Rust code blocks of README.md, when lines are measured, then none is over 72 characters.
+#[test]
+fn readme_rust_code_lines_fit_the_column() {
+    let mut rust = false;
+    for line in README.lines() {
+        if let Some(language) = line.strip_prefix("```") {
+            rust = language.starts_with("rust");
+        } else if rust {
+            assert!(line.chars().count() <= 72, "{line}");
+        }
+    }
+}

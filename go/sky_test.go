@@ -19,15 +19,12 @@ import (
 )
 
 func TestVersionAndModule(t *testing.T) {
-	data, err := repoFile(t, "Cargo.toml"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	match := regexp.MustCompile(`(?m)^version = "([^"]+)"$`).FindSubmatch(data)
 	if len(match) != 2 || string(match[1]) != Version {
 		t.Fatal("version differs from Cargo.toml")
 	}
-	data, err = os.ReadFile("go.mod")
+	data, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,10 +44,7 @@ func TestConstantsMatchTheRust(t *testing.T) {
 		"EARTH_EQUATORIAL_RADIUS_KM": EarthEquatorialRadiusKm, "EARTH_FLATTENING": EarthFlattening,
 		"ASTRONOMICAL_UNIT_KM": AstronomicalUnitKm, "SUN_RISE_SET_ALTITUDE": SunRiseSetAltitude,
 	}
-	data, err := repoFile(t, "src/constants.rs"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "src/constants.rs")
 	matches := regexp.MustCompile(`pub const (\w+): f64 = ([^;]+);`).FindAllSubmatch(data, -1)
 	if len(matches) != 10 || len(values) != 10 {
 		t.Fatal("expected ten constants")

@@ -316,25 +316,29 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', ()
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given the release workflow, when read, then a v tag publishes with the organization token only', () => {
-  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n(?! )/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1, 'one secret reference');
   const publish = workflow.indexOf('\n  publish-crate:\n');
   const check = workflow.indexOf('\n  check:\n');
   assert.ok(check > 0 && publish > check, 'jobs check and publish-crate');
   const checkJob = workflow.slice(check, publish);
-  const publishJob = workflow.slice(publish);
-  assert.doesNotMatch(workflow, /id-token/);
-  assert.doesNotMatch(checkJob, /secrets\./);
+  const publishJob = workflow.slice(publish + 1).split(/\n  (?=\S)/)[0];
   assert.match(publishJob, /^    needs: check$/m);
   assert.match(publishJob, /^    environment: crates-io$/m);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publishJob, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  const steps = publishJob.split(/^    steps:\n/m);
+  assert.equal(steps.length, 2, 'publish-crate has steps');
+  const publishSteps = steps[1].split(/^      - /m).slice(1)
+    .filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  assert.equal(publishSteps.length, 1, 'one cargo publish step');
+  const publishStep = publishSteps[0];
+  assert.match(publishStep, /^if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishStep, /\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/, 'publish step token env');
   assert.match(publishJob, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-sky/);
   assert.equal((publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
   for (const command of ['bash .github/workflows/gate-setup.sh', 'nice -n 10 tools/gate.sh',
@@ -347,6 +351,24 @@ test('Given the release workflow, when read, then a v tag publishes with the org
   const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   for (const line of ci.split('\n').filter((text) => /uses:/.test(text))) {
     assert.ok(checkJob.includes(line.trim()), `check uses ${line.trim()}`);
+  }
+}
+
+test('Given the release workflow, when checked, then a v tag publishes with the organisation token in the publish step', () => {
+  checkReleaseWorkflow(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
+});
+
+test('Given the release token at job level or in another step, when checked, then the workflow fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  checkReleaseWorkflow(workflow);
+  const env = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  assert.ok(workflow.includes(env), 'publish step has token env');
+  const withoutToken = workflow.replace(env, '');
+  const jobToken = withoutToken.replace('  publish-crate:\n',
+    '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  const otherStepToken = `${withoutToken}      - run: echo release\n${env}`;
+  for (const invalid of [jobToken, otherStepToken, `${workflow}      - run: echo release\n${env}`]) {
+    assert.throws(() => checkReleaseWorkflow(invalid), /publish step token env|one secret reference/);
   }
 });
 
@@ -429,6 +451,59 @@ test('Given an unpinned uses line, when the pin step runs, then it fails', () =>
     writeFileSync(file, `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`);
     const pinned = runPin(folder);
     assert.equal(pinned.status, 0, `${pinned.stdout ?? ''}${pinned.stderr ?? ''}`);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('Given optional MATLAB tools, when dispatch is checked, then each uses an existing command lookup', () => {
+  const matlab = gate.slice(gate.indexOf('step "MATLAB: generated'), gate.indexOf('JS_TOOLS='));
+  assert.doesNotMatch(matlab, /\bhave\s/);
+  for (const tool of ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave']) {
+    assert.ok(matlab.includes(`command -v ${tool} >/dev/null 2>&1`), tool);
+  }
+});
+
+for (const failing of [undefined, 'mh_style', 'mh_lint', 'mh_metric']) {
+  test(`Given MATLAB tools ${failing ? `with failing ${failing}` : 'absent'}, when lint runs, then ${failing ? 'the failure propagates' : 'no command error occurs'}`, () => {
+    const folder = mkdtempSync(join(tmpdir(), 'gate-matlab-'));
+    try {
+      const bin = join(folder, 'bin');
+      mkdirSync(bin);
+      mkdirSync(join(folder, 'matlab'));
+      symlinkSync('/usr/bin/grep', join(bin, 'grep'));
+      if (failing) {
+        for (const tool of ['mh_style', 'mh_lint', 'mh_metric']) {
+          const path = join(bin, tool);
+          writeFileSync(path, `#!/bin/bash\nexit ${tool === failing ? 17 : 0}\n`);
+          chmodSync(path, 0o755);
+        }
+      }
+      const result = runExcel(folder, bin, stepScript('MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)'));
+      assert.equal(result.status, failing ? 17 : 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.equal(result.stderr, '');
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+}
+
+test('Given the checkout, when the standalone Go archive is extracted, then its module and sources are preserved', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'gate-go-archive-'));
+  try {
+    const script = stepScript('Go: the module alone (a copy of go/ outside the repository)');
+    const start = script.indexOf('git archive ');
+    const end = script.indexOf('\n(cd ', start);
+    assert.ok(start >= 0 && end > start);
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${script.slice(start, end)}`], {
+      cwd: root,
+      env: { ...process.env, tmp: folder },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+    assert.equal(readFileSync(join(folder, 'go/go.mod'), 'utf8'), readFileSync(join(root, 'go/go.mod'), 'utf8'));
+    assert.equal(readFileSync(join(folder, 'go/internal/fixture/fixture.go'), 'utf8'), readFileSync(join(root, 'go/internal/fixture/fixture.go'), 'utf8'));
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

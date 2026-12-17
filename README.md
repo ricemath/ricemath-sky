@@ -1,6 +1,8 @@
 # ricemath-sky
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
+
+Ada: install with `alr with ricemath_sky`. See the [Ada page](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md).
 
 Perl: install with `cpanm Math::RiceMath::Sky`. See [Perl install instructions](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md).
 
@@ -57,7 +59,13 @@ The crate does not convert UTC to UT1.
 use ricemath_sky::{delta_t, julian_day, sun_rise_set};
 let start = julian_day(2024, 3, 20.0).unwrap();
 let latitude = 51.48_f64.to_radians();
-let events = sun_rise_set(start, delta_t(2024.0).unwrap(), latitude, 0.0).unwrap();
+let events = sun_rise_set(
+    start,
+    delta_t(2024.0).unwrap(),
+    latitude,
+    0.0,
+)
+.unwrap();
 let sunrise = events.rise.unwrap();
 let noon = events.transit.unwrap();
 let sunset = events.set.unwrap();
@@ -104,35 +112,33 @@ Rules for all functions:
 
 This table is the index. Each name links to its section.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`angular_separation`](#angular_separation) | Separation (rad) | Two RA/declination pairs (rad) | Vincenty atan2 form. |
-| [`ecliptic_to_equatorial`](#ecliptic_to_equatorial) | Equatorial: RA, declination (rad) | Ecliptic longitude, latitude, obliquity (rad) | Vector rotation. |
-| [`equatorial_to_horizontal`](#equatorial_to_horizontal) | Horizontal: azimuth, altitude (rad) | Hour angle, declination, geodetic latitude (rad) | Altitude above the horizon. |
-| [`greenwich_apparent_sidereal_time`](#greenwich_apparent_sidereal_time) | Greenwich apparent sidereal time (rad) | UT1 and TT Julian days (days) | Adds the equation of the equinoxes. |
-| [`greenwich_mean_sidereal_time`](#greenwich_mean_sidereal_time) | Greenwich mean sidereal time (rad) | UT1 Julian day (days) | IAU 1982; whole turns split off. |
-| [`mean_obliquity`](#mean_obliquity) | Mean obliquity (rad) | TT Julian day (days) | IAU 1980 polynomial. |
-| [`nutation`](#nutation) | Nutation: longitude and obliquity corrections (rad) | TT Julian day (days) | Four-term series. |
-| [`bright_limb_angle`](#bright_limb_angle) | Bright-limb position angle (rad, north towards east) | Sun and Moon RA/declination (rad) | Wrapped to [0, 2π). |
-| [`illuminated_fraction`](#illuminated_fraction) | Illuminated disc fraction (dimensionless, 0 to 1) | Phase angle (rad) | cos² of half angle; 0 is new Moon, 1 is full Moon. |
-| [`phase_angle`](#phase_angle) | Lunar phase angle (rad) | Elongation (rad), Sun and Moon distances (km) | Geocentric illumination geometry. |
-| [`moon_position`](#moon_position) | MoonPosition: longitude, latitude, apparent longitude, parallax, RA, declination (rad), distance (km) | TT Julian day (days) | 60 longitude/distance terms and 60 latitude terms; equinox of date. |
-| [`moon_rise_set`](#moon_rise_set) | DayEvents: optional moonrise, transit, moonset (UT1 Julian days) | UT1 start (days), delta T (s), latitude/longitude (rad) | Standard altitude includes lunar parallax; set may precede rise. |
-| [`geocentric_observer`](#geocentric_observer) | ObserverPosition: rho_sin, rho_cos (Earth equatorial radii) | Geodetic latitude (rad), ellipsoid height (m) | Components relative to the equator plane and polar axis. |
-| [`topocentric_equatorial`](#topocentric_equatorial) | Equatorial: topocentric RA, declination (rad) | RA, declination (rad), distance (km), latitude (rad), height (m), local sidereal time (rad) | Subtracts observer vector from body vector. |
-| [`moon_illumination`](#moon_illumination) | MoonIllumination: elongation, phase angle (rad), fraction (dimensionless) | TT Julian day (days) | Uses the apparent Sun and Moon positions. |
-| [`next_moon_quarter`](#next_moon_quarter) | MoonQuarter: Quarter kind, TT Julian day (days) | TT start (days) | Next new Moon, first quarter, full Moon or last quarter. |
-| [`refraction_from_apparent`](#refraction_from_apparent) | Refraction correction (rad) | Apparent altitude (rad), pressure (hPa), temperature (°C) | Bennett; subtract from apparent altitude for true altitude. |
-| [`refraction_from_true`](#refraction_from_true) | Refraction correction (rad) | True altitude (rad), pressure (hPa), temperature (°C) | Saemundsson; add to true altitude for apparent altitude. |
-| [`rise_transit_set`](#rise_transit_set) | DayEvents: optional rise, transit, set (UT1 Julian days) | UT1 start (days), delta T (s), latitude/longitude (rad), body callback at TT (days) | Callback returns BodyState: RA, declination, standard altitude (rad). |
-| [`sun_position`](#sun_position) | SunPosition: true/apparent longitude, RA, declination (rad), distance (au) | TT Julian day (days) | Equation of the centre through sin 3M; equinox of date. |
-| [`sun_rise_set`](#sun_rise_set) | DayEvents: optional sunrise, solar noon, sunset (UT1 Julian days) | UT1 start (days), delta T (s), latitude/longitude (rad) | Standard solar altitude −50 arcminutes. |
-| [`twilight`](#twilight) | DayEvents: optional dawn, solar noon, dusk (UT1 Julian days) | UT1 start (days), delta T (s), latitude/longitude (rad), Twilight kind | Civil −6°, nautical −12°, astronomical −18°. |
-| [`calendar_date`](#calendar_date) | CalendarDate: year, month, fractional day (days) | Julian day (days) | Inverse Gregorian conversion. |
-| [`delta_t`](#delta_t) | TT − UT1 (s) | Decimal year (years) | Espenak–Meeus segments and long-term parabola; an estimate. |
-| [`julian_day`](#julian_day) | Gregorian date as Julian day (days) | Year, month, fractional day (days) | Proleptic Gregorian, including year zero. |
-| [`tt_from_ut1`](#tt_from_ut1) | TT Julian day (days) | UT1 Julian day (days), delta T (s) | Adds delta T / 86400. |
-| [`ut1_from_tt`](#ut1_from_tt) | UT1 Julian day (days) | TT Julian day (days), delta T (s) | Subtracts delta T / 86400. |
+- [`angular_separation`](#angular_separation): returns Separation (rad); inputs Two RA/declination pairs (rad). Vincenty atan2 form.
+- [`ecliptic_to_equatorial`](#ecliptic_to_equatorial): returns Equatorial: RA, declination (rad); inputs Ecliptic longitude, latitude, obliquity (rad). Vector rotation.
+- [`equatorial_to_horizontal`](#equatorial_to_horizontal): returns Horizontal: azimuth, altitude (rad); inputs Hour angle, declination, geodetic latitude (rad). Altitude above the horizon.
+- [`greenwich_apparent_sidereal_time`](#greenwich_apparent_sidereal_time): returns Greenwich apparent sidereal time (rad); inputs UT1 and TT Julian days (days). Adds the equation of the equinoxes.
+- [`greenwich_mean_sidereal_time`](#greenwich_mean_sidereal_time): returns Greenwich mean sidereal time (rad); inputs UT1 Julian day (days). IAU 1982; whole turns split off.
+- [`mean_obliquity`](#mean_obliquity): returns Mean obliquity (rad); inputs TT Julian day (days). IAU 1980 polynomial.
+- [`nutation`](#nutation): returns Nutation: longitude and obliquity corrections (rad); inputs TT Julian day (days). Four-term series.
+- [`bright_limb_angle`](#bright_limb_angle): returns Bright-limb position angle (rad, north towards east); inputs Sun and Moon RA/declination (rad). Wrapped to [0, 2π).
+- [`illuminated_fraction`](#illuminated_fraction): returns Illuminated disc fraction (dimensionless, 0 to 1); inputs Phase angle (rad). cos² of half angle; 0 is new Moon, 1 is full Moon.
+- [`phase_angle`](#phase_angle): returns Lunar phase angle (rad); inputs Elongation (rad), Sun and Moon distances (km). Geocentric illumination geometry.
+- [`moon_position`](#moon_position): returns MoonPosition: longitude, latitude, apparent longitude, parallax, RA, declination (rad), distance (km); inputs TT Julian day (days). 60 longitude/distance terms and 60 latitude terms; equinox of date.
+- [`moon_rise_set`](#moon_rise_set): returns DayEvents: optional moonrise, transit, moonset (UT1 Julian days); inputs UT1 start (days), delta T (s), latitude/longitude (rad). Standard altitude includes lunar parallax; set may precede rise.
+- [`geocentric_observer`](#geocentric_observer): returns ObserverPosition: rho_sin, rho_cos (Earth equatorial radii); inputs Geodetic latitude (rad), ellipsoid height (m). Components relative to the equator plane and polar axis.
+- [`topocentric_equatorial`](#topocentric_equatorial): returns Equatorial: topocentric RA, declination (rad); inputs RA, declination (rad), distance (km), latitude (rad), height (m), local sidereal time (rad). Subtracts observer vector from body vector.
+- [`moon_illumination`](#moon_illumination): returns MoonIllumination: elongation, phase angle (rad), fraction (dimensionless); inputs TT Julian day (days). Uses the apparent Sun and Moon positions.
+- [`next_moon_quarter`](#next_moon_quarter): returns MoonQuarter: Quarter kind, TT Julian day (days); inputs TT start (days). Next new Moon, first quarter, full Moon or last quarter.
+- [`refraction_from_apparent`](#refraction_from_apparent): returns Refraction correction (rad); inputs Apparent altitude (rad), pressure (hPa), temperature (°C). Bennett; subtract from apparent altitude for true altitude.
+- [`refraction_from_true`](#refraction_from_true): returns Refraction correction (rad); inputs True altitude (rad), pressure (hPa), temperature (°C). Saemundsson; add to true altitude for apparent altitude.
+- [`rise_transit_set`](#rise_transit_set): returns DayEvents: optional rise, transit, set (UT1 Julian days); inputs UT1 start (days), delta T (s), latitude/longitude (rad), body callback at TT (days). Callback returns BodyState: RA, declination, standard altitude (rad).
+- [`sun_position`](#sun_position): returns SunPosition: true/apparent longitude, RA, declination (rad), distance (au); inputs TT Julian day (days). Equation of the centre through sin 3M; equinox of date.
+- [`sun_rise_set`](#sun_rise_set): returns DayEvents: optional sunrise, solar noon, sunset (UT1 Julian days); inputs UT1 start (days), delta T (s), latitude/longitude (rad). Standard solar altitude −50 arcminutes.
+- [`twilight`](#twilight): returns DayEvents: optional dawn, solar noon, dusk (UT1 Julian days); inputs UT1 start (days), delta T (s), latitude/longitude (rad), Twilight kind. Civil −6°, nautical −12°, astronomical −18°.
+- [`calendar_date`](#calendar_date): returns CalendarDate: year, month, fractional day (days); inputs Julian day (days). Inverse Gregorian conversion.
+- [`delta_t`](#delta_t): returns TT − UT1 (s); inputs Decimal year (years). Espenak–Meeus segments and long-term parabola; an estimate.
+- [`julian_day`](#julian_day): returns Gregorian date as Julian day (days); inputs Year, month, fractional day (days). Proleptic Gregorian, including year zero.
+- [`tt_from_ut1`](#tt_from_ut1): returns TT Julian day (days); inputs UT1 Julian day (days), delta T (s). Adds delta T / 86400.
+- [`ut1_from_tt`](#ut1_from_tt): returns UT1 Julian day (days); inputs TT Julian day (days), delta T (s). Subtracts delta T / 86400.
 
 ### Time
 

@@ -17,7 +17,7 @@ LANGUAGES = (
     f"[Rust]({_B}README.md) | [Go]({_B}go/README.md) | [Python]({_B}python/README.md) | "
     f"[JavaScript and TypeScript]({_B}wasm/js/README.md) | [C]({_B}docs/c-api.md) | "
     f"[R (under construction)]({_U}r) | [Perl]({_B}docs/perl.md) | "
-    f"[Java (under construction)]({_U}java) | [Ada (under construction)]({_U}ada) | "
+    f"[Java (under construction)]({_U}java) | [Ada]({_B}docs/ada.md) | "
     f"[Kotlin (under construction)]({_U}kotlin) | [Fortran (under construction)]({_U}fortran) | "
     f"[MATLAB and Octave]({_B}docs/matlab.md) | "
     f"[C# and .NET (under construction)]({_U}csharp) | [Excel]({_B}docs/excel.md) | "

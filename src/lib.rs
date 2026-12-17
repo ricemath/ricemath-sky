@@ -1,6 +1,8 @@
 //! Practical astronomy in `f64`: time scales, frames, the Sun and the Moon, rise, transit and
 //! set, twilight, and the phases of the Moon.
 //!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
+//!
 //! The crate gives the Julian day of a calendar date and back, the difference `TT - UT1`
 //! (delta T) of a stated rule, the obliquity of the ecliptic and the nutation, the change of
 //! ecliptic, equatorial and horizontal coordinates, the sidereal time, the position of the Sun
@@ -48,12 +50,14 @@ mod error;
 mod math;
 
 pub mod constants;
+pub mod constellations;
 pub mod frames;
 pub mod illumination;
 pub mod moon;
 pub mod moon_events;
 pub mod parallax;
 pub mod phases;
+pub mod planet_events;
 pub mod refraction;
 pub mod riseset;
 pub mod sun;
@@ -81,6 +85,8 @@ pub use sun_events::{Twilight, sun_rise_set, twilight};
 pub use time::{calendar_date, delta_t, julian_day, tt_from_ut1, ut1_from_tt};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

@@ -23,6 +23,10 @@ class Binding:
     callback: bool
 
 
+# C functions with no MATLAB surface (x03 apsides and transits: no replay fixture rows).
+NOT_IN_MATLAB = frozenset({"next_apsis_kepler", "next_apsis_search", "planet_transit_search"})
+
+
 def bindings() -> tuple[list[Binding], list[str]]:
     """Parse declarations; list any form that has no binding (none today)."""
     header = (ROOT / "capi/include/ricemath_sky.h").read_text()
@@ -30,7 +34,7 @@ def bindings() -> tuple[list[Binding], list[str]]:
                for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\}", header)}
     bound, skipped = [], []
     for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", header):
-        if name == "error_kind":
+        if name == "error_kind" or name in NOT_IN_MATLAB:
             continue
         args = [tuple(p.strip().rsplit(" ", 1)) for p in params.split(",")]
         if args.pop() != ("rm_sky_error_detail", "*detail"):

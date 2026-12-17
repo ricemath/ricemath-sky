@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+# The split below keeps one order that both ruff configs accept.
+# isort: split
 import pyrmathsky as sky
 
 PYTHON = Path(__file__).resolve().parents[1]

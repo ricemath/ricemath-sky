@@ -79,8 +79,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			return false
 		})
 	}
-	if count != 50 {
-		t.Fatalf("expected 50 mapped functions, got %d", count)
+	if count != 51 {
+		t.Fatalf("expected 51 mapped functions, got %d", count)
 	}
 	for _, section := range []string{"Status", "Use", "API", "Errors", "Results", "Tests", "Example"} {
 		if !strings.Contains(document, "\n## "+section+"\n") {
