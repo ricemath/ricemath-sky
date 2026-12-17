@@ -12,6 +12,8 @@ copy "rmsky-types.cpy".
 01 jd usage comp-2.
 01 delta-t usage comp-2.
 01 mid-year usage comp-2 value 2026.96.
+*> Radians in one degree.
+01 one-degree usage comp-2 value 0.0174532925199433.
 01 latitude usage comp-2.
 01 longitude usage comp-2.
 01 event-jd usage comp-2.
@@ -29,8 +31,10 @@ main-line.
     call "rm_sky_delta_t" using by value mid-year
         by reference delta-t rm-sky-error-detail returning st
     perform stop-on-error
-    compute latitude = 39.7392 * 3.14159265358979 / 180
-    compute longitude = -104.9903 * 3.14159265358979 / 180
+    move 39.7392 to latitude
+    multiply one-degree by latitude
+    move -104.9903 to longitude
+    multiply one-degree by longitude
     call "rm_sky_sun_rise_set" using by value jd by value delta-t
         by value latitude by value longitude
         by reference rm-sky-day-events rm-sky-error-detail returning st
@@ -47,7 +51,7 @@ main-line.
         perform show-time
     end-if
 
-    compute latitude = 2
+    move 2 to latitude
     call "rm_sky_sun_rise_set" using by value jd by value delta-t
         by value latitude by value longitude
         by reference rm-sky-day-events rm-sky-error-detail returning st

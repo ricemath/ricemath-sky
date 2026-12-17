@@ -6,6 +6,7 @@
 
 int rmt_num(const char *text, double *out);
 int rmt_close(const double *y, const double *o, const double *tol, int tau);
+int rmt_close_x(const double *y, const double *o, const double *x, const double *tol, int tau);
 int rmt_same(const double *a, const double *b);
 int rmt_dist(double jd_tt, double *out);
 int rmt_sun(double jd_tt, rm_sky_sky_position *out);
@@ -19,6 +20,14 @@ int rmt_close(const double *y, const double *o, const double *tol, int tau)
     double d = *y - *o;
     if (tau) d = remainder(d, 6.283185307179586);
     return fabs(d) <= *tol;
+}
+
+int rmt_close_x(const double *y, const double *o, const double *x, const double *tol, int tau)
+{
+    double gap = *x - *o, bound;
+    if (tau) gap = remainder(gap, 6.283185307179586);
+    bound = *tol + fabs(gap);
+    return rmt_close(y, x, &bound, tau);
 }
 
 int rmt_same(const double *a, const double *b) { return memcmp(a, b, sizeof *a) == 0 || *a == *b; }

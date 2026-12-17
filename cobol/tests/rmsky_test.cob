@@ -35,7 +35,6 @@ copy "rmsky-types.cpy".
 01 o-val usage comp-2.
 01 x-val usage comp-2.
 01 tol-val usage comp-2.
-01 gap usage comp-2.
 01 n usage binary-long.
 01 ng usage binary-long.
 01 case-id usage binary-long.
@@ -447,12 +446,8 @@ judge-value.
     move spaces to num-text
     string x-text delimited by space x"00" into num-text
     call "rmt_num" using num-text x-val
-        compute gap = function abs(x-val - o-val)
-        if tau = 1 and gap > 3.2
-            compute gap = 6.283185307179586 - gap
-        end-if
-        add gap to tol-val
-        call "rmt_close" using y x-val tol-val by value tau returning ok
+        call "rmt_close_x" using y o-val x-val tol-val by value tau
+            returning ok
     end-if.
 
 compare-with-c.

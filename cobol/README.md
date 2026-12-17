@@ -44,6 +44,8 @@ copy "rmsky-types.cpy".
 01 jd usage comp-2.
 01 delta-t usage comp-2.
 01 mid-year usage comp-2 value 2026.96.
+*> Radians in one degree.
+01 one-degree usage comp-2 value 0.0174532925199433.
 01 latitude usage comp-2.
 01 longitude usage comp-2.
 01 event-jd usage comp-2.
@@ -61,9 +63,12 @@ main-line.
     call "rm_sky_delta_t" using by value mid-year
         by reference delta-t rm-sky-error-detail returning st
     perform stop-on-error
-    compute latitude = 39.7392 * 3.14159265358979 / 180
-    compute longitude = -104.9903 * 3.14159265358979 / 180
-    call "rm_sky_sun_rise_set" using by value jd delta-t latitude longitude
+    move 39.7392 to latitude
+    multiply one-degree by latitude
+    move -104.9903 to longitude
+    multiply one-degree by longitude
+    call "rm_sky_sun_rise_set" using by value jd by value delta-t
+        by value latitude by value longitude
         by reference rm-sky-day-events rm-sky-error-detail returning st
     perform stop-on-error
     display "Denver, 2026-12-17, times in UT"
@@ -78,8 +83,9 @@ main-line.
         perform show-time
     end-if
 
-    compute latitude = 2
-    call "rm_sky_sun_rise_set" using by value jd delta-t latitude longitude
+    move 2 to latitude
+    call "rm_sky_sun_rise_set" using by value jd by value delta-t
+        by value latitude by value longitude
         by reference rm-sky-day-events rm-sky-error-detail returning st
     if st not = RM-SKY-OK
         move spaces to field-name
@@ -109,8 +115,8 @@ It prints:
 <!-- expected output of cobol/examples/example.cob -->
 ```text
 Denver, 2026-12-17, times in UT
-Sunrise 05:47
-Sunset 17:59
+Sunrise 14:15
+Sunset 23:37
 Error kind 00001, input latitude
 ```
 
@@ -121,6 +127,7 @@ Error kind 00001, input latitude
 - A C `double` is `COMP-2`. A `float` is `COMP-1` (no function uses one today). An `int32_t` is `BINARY-LONG`. A `uint32_t` is `BINARY-LONG UNSIGNED`.
 - Give number inputs `BY VALUE`. Give results and the error record `BY REFERENCE`.
 - Angles are in radians. Times are Julian days.
+- Take care with `COMPUTE` and `COMP-2`. In GnuCOBOL 3.2, an expression with long decimal numbers, such as `39.7392 * 3.14159265358979 / 180`, can give a wrong value. Change degrees to radians with `MOVE` and `MULTIPLY`, as in the example.
 - In the lists below, `st` is a `BINARY-LONG` that you declare.
 
 ## How to read an error

@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -436,6 +436,8 @@ assert.ok(elapsed < 5000, `fresh C verification took ${elapsed} ms`);
 console.log(`SVERIF fresh C: ${seen.size} operations, ${count} fields plus per-input sentinel/error checks, ${elapsed.toFixed(1)} ms`);
 JS
 
+step "COBOL: GnuCOBOL 3 or later, fixture replay, C comparison and the README example"
+bash cobol/tests/run.sh
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-sky-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_sky_capi.a
