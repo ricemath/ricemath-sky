@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+# isort: split  # both ruff configs accept this order
 import pyrmathsky as sky
 from pyrmathsky import _errors, _native
 
