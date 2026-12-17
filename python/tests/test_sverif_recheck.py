@@ -28,6 +28,7 @@ _POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
 _FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 50, 27, 3
+_ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
 
 
 def _expect(condition: object, message: str) -> None:
@@ -85,12 +86,14 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
         "next_apsis_kepler",
         "next_apsis_search",
         "planet_transit_search",
-        "constellation_at",
-        "constellation_at_b1875",
         "local_solar_eclipse",
     )
     for name in rust_only:
         _expect(found.pop(name, None) and not hasattr(sky, name), f"{name}: stale Rust-only name")
+    # Bound by hand in _constellations.py (the rows are not a scalar table entry): names must agree.
+    for name in _ROW_FUNCTIONS:
+        params = found.pop(name)[0]
+        _expect(list(inspect.signature(getattr(sky, name)).parameters) == params, name)
     return found
 
 
@@ -130,7 +133,11 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
     rust = _rust_functions()
     _expect(len(rust) == _FUNCTION_COUNT, f"{len(rust)} Rust functions")
     tree = ast.parse((_ROOT / "python/pyrmathsky/__init__.pyi").read_text())
-    stubs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    stubs = {
+        n.name: n
+        for n in tree.body
+        if isinstance(n, ast.FunctionDef) and n.name not in _ROW_FUNCTIONS
+    }
     _expect(set(stubs) <= set(rust) and len(stubs) == _PYTHON_COUNT, "declared operations")
     lines = [line.split() for line in _native.FUNCTIONS.split(";")]
     table = {c[0]: c[1 : c.index(">")] for c in lines if ">" in c}

@@ -52,6 +52,39 @@ Every item in the table above is already exported. This task added no code.
   (lines 118 to 143 and the handler table at line 91). Agreement with Rust is checked in the unit tests of
   `wasm/src/lib.rs` (from line 487) and by `wasm/tests/replay.mjs` and `wasm/js/sverif_recheck.mjs` (run by the gate).
 
+## Ada and Perl (task SKY-X05-TOPOCENTRIC-EVENTS-WITH-CALL-ADAPL)
+
+Every function in the table above is already present in the Ada port and the Perl binding. This task added no code.
+
+- Ada (`ada/src/`): `Topocentric_Equatorial` (`ricemath_sky-parallax.ads:44`), `Refraction_From_Apparent` (`ricemath_sky-refraction.ads:28`), `Refraction_From_True` (`ricemath_sky-refraction.ads:33`), `Rise_Transit_Set` (`ricemath_sky-riseset.ads:45`), `Sun_Rise_Set` and `Twilight` (`ricemath_sky-sun_events.ads:15` and `:21`), `Moon_Rise_Set` (`ricemath_sky-moon_events.ads:13`), `Moon_Topocentric` and `Moon_Horizontal` (`ricemath_sky-moon.ads:17` and `:22`).
+- Perl (`perl/lib/Math/RiceMath/Sky.pm`): `topocentric_equatorial`, `refraction_from_apparent`, `refraction_from_true` and `rise_transit_set` (binding table from line 55), `moon_topocentric` and `moon_horizontal` (line 83), `moon_rise_set`, `sun_rise_set` and `twilight` (lines 85 to 98).
+
 ## Gate
 
 `tools/gate.sh` was run on this head; see the final message for the result.
+
+## MATLAB/Octave and Excel (task SKY-X05-TOPOCENTRIC-EVENTS-WITH-CALL-MLXL)
+
+Nine functions are listed as built. Coverage found on this head, with no new code:
+
+| Function | MATLAB/Octave (`matlab/generated/+ricemath/+sky/`) | Office.js (`excel/src/functions.ts`) |
+|---|---|---|
+| `topocentric_equatorial` | yes | yes |
+| `refraction_from_apparent` | yes | yes |
+| `refraction_from_true` | yes | yes |
+| `sun_rise_set` | yes | yes |
+| `moon_rise_set` | yes | yes |
+| `twilight` | yes | yes |
+| `rise_transit_set` | yes (takes a function handle `body`) | no |
+| `moon_topocentric` | yes | yes |
+| `moon_horizontal` | yes | yes |
+
+- `rise_transit_set` is not in Office.js by design. It takes a caller callback for the body, and a
+  spreadsheet custom function cannot supply one. The fixed-body Excel functions (`sun_rise_set`,
+  `moon_rise_set`, `twilight`) cover the same events without a callback. The task text does not require
+  a callback in Office.js, so this part adds no Office.js function.
+- The XLL add-in (`excel-xll/`) is outside this task's scope. Its `excel-xll/src/udf_list.h` lacks
+  `moon_topocentric`, `moon_horizontal` and `rise_transit_set`. That gap is not closed here.
+- No MATLAB/Octave or Office.js code was added or changed by this task. MATLAB agreement checks are in
+  `matlab/tests/test_shapes.m` and `matlab/tests/test_replay.m`. Office.js checks are in
+  `excel/tests/part3.test.ts`.
