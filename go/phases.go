@@ -36,6 +36,20 @@ type (
 		Kind               SolarEclipseKind
 		JdTt, AxisDistance float64
 	}
+	// LocalSolarEclipseKind classifies the eclipse one observer sees; no units or error state.
+	LocalSolarEclipseKind int
+	// LocalContact is one local-eclipse instant: TT Julian day and geometric Sun altitude in radians; no error state.
+	LocalContact struct{ JdTt, SunAltitude float64 }
+	// LocalSolarEclipse holds contacts and both magnitude conventions for one observer; no error state.
+	// SecondContact and ThirdContact are nil for a partial eclipse.
+	LocalSolarEclipse struct {
+		Kind                        LocalSolarEclipseKind
+		Maximum                     LocalContact
+		Magnitude, MoonSunRatio     float64
+		FirstContact                LocalContact
+		SecondContact, ThirdContact *LocalContact
+		FourthContact               LocalContact
+	}
 )
 
 const (
@@ -59,9 +73,15 @@ const (
 	SolarEclipseKindAnnular SolarEclipseKind = 1
 	// SolarEclipseKindTotal denotes axis contact with a larger apparent Moon than Sun.
 	SolarEclipseKindTotal SolarEclipseKind = 2
-	phaseOffset                            = 1.0 / 128.0
-	sunRadiusKm                            = 695700.0
-	moonRadiusKm                           = 1737.4
+	// LocalSolarEclipseKindPartial denotes a Moon disk covering part of the Sun at maximum.
+	LocalSolarEclipseKindPartial LocalSolarEclipseKind = 0
+	// LocalSolarEclipseKindAnnular denotes the whole Moon disk inside the Sun disk at maximum.
+	LocalSolarEclipseKindAnnular LocalSolarEclipseKind = 1
+	// LocalSolarEclipseKindTotal denotes the Moon disk covering the whole Sun disk at maximum.
+	LocalSolarEclipseKindTotal LocalSolarEclipseKind = 2
+	phaseOffset                                      = 1.0 / 128.0
+	sunRadiusKm                                      = 695700.0
+	moonRadiusKm                                     = 1737.4
 )
 
 // String returns the phase name, or Unknown for an unrecognized value; it cannot fail.
@@ -81,6 +101,11 @@ func (k LunarEclipseKind) String() string { return phaseName(int(k), "Penumbral"
 
 // String returns the eclipse kind name, or Unknown; it cannot fail.
 func (k SolarEclipseKind) String() string { return phaseName(int(k), "Partial", "Annular", "Total") }
+
+// String returns the local eclipse kind name, or Unknown; it cannot fail.
+func (k LocalSolarEclipseKind) String() string {
+	return phaseName(int(k), "Partial", "Annular", "Total")
+}
 
 // NewMoonIllumination uses atan2(R sin(psi), Delta-R cos(psi)) and cos(i/2)^2 for radians and disk fraction. jdTt is TT; InvalidInputError names jd_tt for nonfinite/out-of-model dates; position/geometry errors propagate.
 func NewMoonIllumination(jdTt float64) (MoonIllumination, error) {
@@ -327,4 +352,245 @@ func greatestSolar(jd float64) (SolarEclipse, bool, error) {
 // NextSolarEclipse searches eight new Moons after TT jdTt, minimizing axis distance within +/-0.25 day. AxisDistance is Earth radii; InvalidInputError names jd_tt for invalid dates/samples; NoConvergenceError means no bracket/eclipse.
 func NextSolarEclipse(jdTt float64) (SolarEclipse, error) {
 	return nextEclipse(jdTt, QuarterNew, axisDistance, greatestSolar)
+}
+
+// localSolarBracket is the bisection width for the maximum and the contacts, 2^-30 day.
+const localSolarBracket = 1.0 / 1_073_741_824.0
+
+type localObserver struct {
+	deltaT, latitude, longitude, rhoSin, rhoCos float64
+}
+
+type localDisks struct {
+	separation, sun, moon, sunAltitude float64
+}
+
+func localMid(a, b float64) float64 { return (a + b) / 2 }
+
+func localSub(a, b [3]float64) [3]float64 {
+	return [3]float64{a[0] - b[0], a[1] - b[1], a[2] - b[2]}
+}
+
+func localNorm(v [3]float64) float64 { return math.Sqrt(phaseDot(v, v)) }
+
+func localCross(a, b [3]float64) [3]float64 {
+	return [3]float64{
+		float64(a[1]*b[2]) - float64(a[2]*b[1]),
+		float64(a[2]*b[0]) - float64(a[0]*b[2]),
+		float64(a[0]*b[1]) - float64(a[1]*b[0]),
+	}
+}
+
+// localEquatorial rotates an ecliptic vector of date into equatorial kilometres.
+func localEquatorial(longitude, latitude, distance, se, ce float64) [3]float64 {
+	sl, cl := math.Sincos(longitude)
+	sb, cb := math.Sincos(latitude)
+	y := cb * sl
+	return [3]float64{
+		distance * cb * cl,
+		distance * (float64(y*ce) - float64(sb*se)),
+		distance * (float64(y*se) + float64(sb*ce)),
+	}
+}
+
+func (o localObserver) disks(jdTt float64) (localDisks, error) {
+	moon, err := NewMoonPosition(jdTt)
+	if err != nil {
+		return localDisks{}, err
+	}
+	sun, err := NewSunPosition(jdTt)
+	if err != nil {
+		return localDisks{}, err
+	}
+	obliquity, err := MeanObliquity(jdTt)
+	if err != nil {
+		return localDisks{}, err
+	}
+	nut, err := NewNutation(jdTt)
+	if err != nil {
+		return localDisks{}, err
+	}
+	se, ce := math.Sincos(float64(obliquity) + nut.Obliquity)
+	jdUt1, err := Ut1FromTt(jdTt, o.deltaT)
+	if err != nil {
+		return localDisks{}, err
+	}
+	gast, err := GreenwichApparentSiderealTime(jdUt1, jdTt)
+	if err != nil {
+		return localDisks{}, err
+	}
+	st, ct := math.Sincos(float64(gast) + o.longitude)
+	sp, cp := math.Sincos(o.latitude)
+	radius := EarthEquatorialRadiusKm
+	observer := [3]float64{
+		radius * o.rhoCos * ct,
+		radius * o.rhoCos * st,
+		radius * o.rhoSin,
+	}
+	s := localSub(localEquatorial(sun.ApparentLongitude, 0, sun.Distance*AstronomicalUnitKm, se, ce), observer)
+	m := localSub(localEquatorial(moon.ApparentLongitude, moon.Latitude, moon.Distance, se, ce), observer)
+	sunRange := localNorm(s)
+	up := [3]float64{cp * ct, cp * st, sp}
+	return localDisks{
+		separation:  math.Atan2(localNorm(localCross(s, m)), phaseDot(s, m)),
+		sun:         math.Asin(sunRadiusKm / sunRange),
+		moon:        math.Asin(moonRadiusKm / localNorm(m)),
+		sunAltitude: math.Asin(phaseDot(s, up) / sunRange),
+	}, nil
+}
+
+func (o localObserver) at(jdTt float64) (LocalContact, error) {
+	d, err := o.disks(jdTt)
+	if err != nil {
+		return LocalContact{}, err
+	}
+	return LocalContact{JdTt: jdTt, SunAltitude: d.sunAltitude}, nil
+}
+
+func (o localObserver) gap(t float64, inner bool) (float64, error) {
+	d, err := o.disks(t)
+	if err != nil {
+		return 0, err
+	}
+	limit := float64(d.sun) + d.moon
+	if inner {
+		limit = math.Abs(d.moon - d.sun)
+	}
+	return d.separation - limit, nil
+}
+
+func (o localObserver) contact(top, end float64, inner bool) (LocalContact, error) {
+	outside, err := o.gap(end, inner)
+	if err != nil {
+		return LocalContact{}, err
+	}
+	if outside <= 0 {
+		return LocalContact{}, &NoConvergenceError{"a contact is outside the search window"}
+	}
+	insideT, outsideT := top, end
+	for math.Abs(outsideT-insideT) > localSolarBracket {
+		mid := localMid(insideT, outsideT)
+		g, err := o.gap(mid, inner)
+		if err != nil {
+			return LocalContact{}, err
+		}
+		if g < 0 {
+			insideT = mid
+		} else {
+			outsideT = mid
+		}
+	}
+	return o.at(localMid(insideT, outsideT))
+}
+
+func (o localObserver) separationSquare(t float64) (float64, error) {
+	d, err := o.disks(t)
+	if err != nil {
+		return 0, err
+	}
+	return d.separation * d.separation, nil
+}
+
+// maximum is the least topocentric separation within jdTt +/- 0.25 day.
+func (o localObserver) maximum(jdTt float64) (float64, error) {
+	const step = 1.0 / 96.0
+	best, least := jdTt, math.Inf(1)
+	for i := -24; i <= 24; i++ {
+		t := float64(float64(i)*step) + jdTt
+		value, err := o.separationSquare(t)
+		if err != nil {
+			return 0, err
+		}
+		if value < least {
+			best, least = t, value
+		}
+	}
+	const h = 1.0 / 65_536.0
+	a, b := best-step, best+step
+	for b-a > localSolarBracket {
+		mid := localMid(a, b)
+		later, err := o.separationSquare(float64(mid) + h)
+		if err != nil {
+			return 0, err
+		}
+		earlier, err := o.separationSquare(mid - h)
+		if err != nil {
+			return 0, err
+		}
+		if later < earlier {
+			a = mid
+		} else {
+			b = mid
+		}
+	}
+	return localMid(a, b), nil
+}
+
+func localSolarKind(central bool, moonLarger bool) LocalSolarEclipseKind {
+	if !central {
+		return LocalSolarEclipseKindPartial
+	}
+	if moonLarger {
+		return LocalSolarEclipseKindTotal
+	}
+	return LocalSolarEclipseKindAnnular
+}
+
+// NewLocalSolarEclipse returns contact times and magnitude of a solar eclipse for one observer.
+// jdTt is a TT Julian day near the eclipse, within JDSpan of J2000 and with room for the search.
+// deltaT is TT-UT1 in seconds. latitude (north) and longitude (east) are radians. heightM is metres in [-10000, 100000].
+// A nil result means the disks do not overlap within the search. SunAltitude is geometric, without refraction; negative means below the horizon.
+// InvalidInputError names, in order, jd_tt, delta_t, latitude, longitude, height_m. NoConvergenceError means a contact is outside jd of the maximum +/- 0.25 day.
+func NewLocalSolarEclipse(jdTt, deltaT, latitude, longitude, heightM float64) (*LocalSolarEclipse, error) {
+	if err := firstError(checkJd("jd_tt", jdTt), checkDeltaT("delta_t", deltaT), checkLatitude("latitude", latitude), checkFinite("longitude", longitude), checkObserverHeight(heightM)); err != nil {
+		return nil, err
+	}
+	place := observerPosition(latitude, heightM)
+	observer := localObserver{deltaT, latitude, wrapTau(longitude), place.RhoSin, place.RhoCos}
+	top, err := observer.maximum(jdTt)
+	if err != nil {
+		return nil, err
+	}
+	d, err := observer.disks(top)
+	if err != nil {
+		return nil, err
+	}
+	if d.separation >= float64(d.sun)+d.moon {
+		return nil, nil
+	}
+	central := d.separation < math.Abs(d.moon-d.sun)
+	maximum, err := observer.at(top)
+	if err != nil {
+		return nil, err
+	}
+	first, err := observer.contact(top, top-0.25, false)
+	if err != nil {
+		return nil, err
+	}
+	fourth, err := observer.contact(top, top+0.25, false)
+	if err != nil {
+		return nil, err
+	}
+	var second, third *LocalContact
+	if central {
+		c2, err := observer.contact(top, top-0.25, true)
+		if err != nil {
+			return nil, err
+		}
+		c3, err := observer.contact(top, top+0.25, true)
+		if err != nil {
+			return nil, err
+		}
+		second, third = &c2, &c3
+	}
+	return &LocalSolarEclipse{
+		Kind:          localSolarKind(central, d.moon > d.sun),
+		Maximum:       maximum,
+		Magnitude:     (float64(d.sun) + d.moon - d.separation) / (2 * d.sun),
+		MoonSunRatio:  d.moon / d.sun,
+		FirstContact:  first,
+		SecondContact: second,
+		ThirdContact:  third,
+		FourthContact: fourth,
+	}, nil
 }
