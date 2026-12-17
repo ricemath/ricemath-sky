@@ -67,8 +67,8 @@ gives.
   `PlanetTransitSearch`; `go/planet_events_test.go` repeats the closed-form tests of the Rust crate.
   They take callbacks or structs, so the generic runner of `go/sverif_recheck_test.go` cannot call
   them: its Rust-only list keeps their names and the counts stay 50.
-- **Other languages, C, WebAssembly.** The task asks for the Rust crate only. The binding parity
-  checks (`wasm/js/sverif_recheck.mjs`, `go/sverif_recheck_test.go`,
-  `python/tests/test_sverif_recheck.py`) require a binding for each public function, so each one now
-  names these three functions as Rust only. A task that adds a binding must remove the names there, and
-  update the counts and `docs/sverif/report.md`.
+- **C and WebAssembly, built.** `capi/include/ricemath_sky.h` declares `rm_sky_next_apsis_kepler`,
+  `rm_sky_next_apsis_search` and `rm_sky_planet_transit_search`; `wasm/js/sky.js` and
+  `wasm/js/sky.d.ts` export the three functions. `capi/tests/planet_events.rs` and the tests in
+  `wasm/src/lib.rs` compare their results with the Rust crate bit for bit.
+- **Other languages.** Python has no binding for these functions.
