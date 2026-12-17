@@ -33,7 +33,7 @@ for (const name of ['local_solar_eclipse']) {
 }
 // Bound in C and wasm with callbacks or flat structs, so the generic shape checks below cannot read
 // them. capi/tests/planet_events.rs and the wasm crate tests compare their results with Rust.
-const byHand = ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875'];
+const byHand = ['constellation_at', 'constellation_at_b1875', 'next_apsis_kepler', 'next_apsis_search', 'planet_transit_search'];
 for (const name of byHand) {
   assert.ok(cHeader.includes(`int32_t rm_sky_${name}(`), `rm_sky_${name}`);
   assert.ok(rust.delete(name), `${name} is not a public Rust function`);
