@@ -52,6 +52,13 @@ Every item in the table above is already exported. This task added no code.
   (lines 118 to 143 and the handler table at line 91). Agreement with Rust is checked in the unit tests of
   `wasm/src/lib.rs` (from line 487) and by `wasm/tests/replay.mjs` and `wasm/js/sverif_recheck.mjs` (run by the gate).
 
+## Ada and Perl (task SKY-X05-TOPOCENTRIC-EVENTS-WITH-CALL-ADAPL)
+
+Every function in the table above is already present in the Ada port and the Perl binding. This task added no code.
+
+- Ada (`ada/src/`): `Topocentric_Equatorial` (`ricemath_sky-parallax.ads:44`), `Refraction_From_Apparent` (`ricemath_sky-refraction.ads:28`), `Refraction_From_True` (`ricemath_sky-refraction.ads:33`), `Rise_Transit_Set` (`ricemath_sky-riseset.ads:45`), `Sun_Rise_Set` and `Twilight` (`ricemath_sky-sun_events.ads:15` and `:21`), `Moon_Rise_Set` (`ricemath_sky-moon_events.ads:13`), `Moon_Topocentric` and `Moon_Horizontal` (`ricemath_sky-moon.ads:17` and `:22`).
+- Perl (`perl/lib/Math/RiceMath/Sky.pm`): `topocentric_equatorial`, `refraction_from_apparent`, `refraction_from_true` and `rise_transit_set` (binding table from line 55), `moon_topocentric` and `moon_horizontal` (line 83), `moon_rise_set`, `sun_rise_set` and `twilight` (lines 85 to 98).
+
 ## Gate
 
 `tools/gate.sh` was run on this head; see the final message for the result.
