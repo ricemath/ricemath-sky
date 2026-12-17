@@ -9,6 +9,8 @@ import pytest
 
 import pyrmathsky as sky
 
+PACKAGE = vars(sky)
+
 _REFERENCE = Path(__file__).resolve().parents[2] / "tests/reference/local_solar_eclipse.tsv"
 _FIELDS = {
     "max": "maximum",
@@ -22,10 +24,10 @@ _FIELDS = {
 _MIN_ROWS = 50
 
 
-def _value(result: object, name: str) -> float:
+def _value(result: sky.LocalSolarEclipse | None, name: str) -> float:
     """Return one reference field of a result; NaN when the result has no such field."""
     if name == "kind":
-        return 0.0 if result is None else getattr(result, "kind") + 1.0  # 0 is "none" here
+        return 0.0 if result is None else result.kind + 1.0  # 0 is "none" here
     item = getattr(result, _FIELDS[name.removesuffix("_alt")], None)
     if isinstance(item, float):
         return item
@@ -36,7 +38,7 @@ def _value(result: object, name: str) -> float:
 def test_replay_matches_the_rust_references(backend: str) -> None:
     """Given the references of the Rust test, when a layer runs, then each field agrees."""
     try:
-        function = sky._backend_function(backend, "local_solar_eclipse")
+        function = PACKAGE["_backend_function"](backend, "local_solar_eclipse")
     except LookupError:
         pytest.skip("the pyo3 module is not built")
     rows = 0
