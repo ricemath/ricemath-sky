@@ -117,6 +117,8 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`moon_rise_set`](#moon_rise_set) | Rise, transit, set and twilight: moonrise, transit and moonset |
 | [`twilight`](#twilight) | Rise, transit, set and twilight: civil, nautical or astronomical twilight |
 | [`rise_transit_set`](#rise_transit_set) | Rise, transit, set and twilight: events for a body that you supply |
+| [`constellation_at`](#constellation_at) | Constellation lookup: label of a direction at the date you give |
+| [`constellation_at_b1875`](#constellation_at_b1875) | Constellation lookup: label of a direction already at B1875.0 |
 
 A function that finds an event gives `None` for an event that does not occur. The event functions sample each hour, so they can miss two crossings within one hour.
 Each function takes plain Python numbers and returns a number or a small result object with named fields.
@@ -1099,6 +1101,81 @@ set 18.23 h UT1
 
 - **Method:** It samples the height of the body through the day and refines each crossing of the standard altitude.
 
+### `constellation_at`
+
+- **In plain words:** Gives the short name of the constellation that holds a direction, at the date of that direction. You give the boundary rows. This library does not include a list of real constellations.
+
+- **Call:** `constellation_at(right_ascension: float, declination: float, jd_tt: float, boundaries: Sequence[tuple[float, float, float, str | bytes]]) -> str | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `right_ascension` | `float` | radians | right ascension at the equinox of `jd_tt`. Any finite number. It is reduced to the range 0 to 2 pi. |
+  | `declination` | `float` | radians | declination at the equinox of `jd_tt`. From -pi/2 to pi/2. |
+  | `jd_tt` | `float` | days (TT) | Julian day of the mean equinox of the coordinates. Within 365250 days of J2000.0. |
+  | `boundaries` | sequence of rows | radians | rows in the B1875.0 frame. Each row is right ascension low, right ascension high, declination low, and a label of three ASCII characters or three bytes. `ra_low` is included and `ra_high` is excluded. Rows go from north to south: each `dec_low` is less than or equal to the one before it. |
+
+- **Result:** Type `str` or `None`. The three-character label of the first row that holds the direction after it is moved to B1875.0, or `None` when no row holds it. `None` is not an error. An empty list of rows gives `None`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: a number is not finite, the declination is outside -pi/2 to pi/2, `jd_tt` is outside its range, or a row is out of range or out of order. Correct it: give inputs inside the limits of the table.
+  - `ValueError`. Cause: a label is not three bytes. Correct it: pass three ASCII characters, or three bytes.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str` where a number is required. Correct it: pass a number, and pass rows as a sequence of four-item rows.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+rows = [(0.0, math.tau, -math.pi / 2, "Aaa")]
+print(sky.constellation_at(1.0, 0.5, 2451545.0, rows))
+```
+
+```text
+Aaa
+```
+
+- **Method:** It moves the direction from the equinox of `jd_tt` to B1875.0 with the IAU 1976 precession, then uses the same row rule as `constellation_at_b1875`. Proper motion is not applied. The example row is made up and covers the whole sky, so the label is the label of that row.
+
+### `constellation_at_b1875`
+
+- **In plain words:** Gives the short name of the constellation that holds a direction that is already given for the epoch B1875.0. You give the boundary rows. This library does not include a list of real constellations.
+
+- **Call:** `constellation_at_b1875(right_ascension: float, declination: float, boundaries: Sequence[tuple[float, float, float, str | bytes]]) -> str | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `right_ascension` | `float` | radians | right ascension in the B1875.0 frame. Any finite number. It is reduced to the range 0 to 2 pi. |
+  | `declination` | `float` | radians | declination in the B1875.0 frame. From -pi/2 to pi/2. |
+  | `boundaries` | sequence of rows | radians | rows in the B1875.0 frame. Each row is right ascension low, right ascension high, declination low, and a label of three ASCII characters or three bytes. `ra_low` is included and `ra_high` is excluded. Rows go from north to south: each `dec_low` is less than or equal to the one before it. |
+
+- **Result:** Type `str` or `None`. The three-character label of the first row that holds the direction, or `None` when no row holds it. `None` is not an error. An empty list of rows gives `None`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: a number is not finite, the declination is outside -pi/2 to pi/2, or a row is out of range or out of order. Correct it: give inputs inside the limits of the table.
+  - `ValueError`. Cause: a label is not three bytes. Correct it: pass three ASCII characters, or three bytes.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str` where a number is required. Correct it: pass a number, and pass rows as a sequence of four-item rows.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+rows = [(0.0, math.tau, -math.pi / 2, "Aaa")]
+print(sky.constellation_at_b1875(1.0, 0.5, rows))
+```
+
+```text
+Aaa
+```
+
+- **Method:** It takes the first row with `ra_low` less than or equal to the right ascension, the right ascension less than `ra_high`, and the declination greater than or equal to `dec_low`. No precession is applied. The example row is made up and covers the whole sky, so the label is the label of that row.
+
 ## Errors
 
 A calculation that fails raises a subclass of `SkyError`:
@@ -1199,6 +1276,7 @@ Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath
 ### Unreleased
 
 - This page explains each function in plain words, with its inputs, result, errors and an example.
+- Constellation lookup from rows that you supply: `constellation_at` and `constellation_at_b1875`. The library still has no constellation table.
 
 ### 0.1.1 (2026-12-11)
 

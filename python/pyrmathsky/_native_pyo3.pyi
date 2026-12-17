@@ -111,3 +111,14 @@ def rise_transit_set(
     longitude: float,
     body: Callable[[float], _BodyState],
 ) -> _DayEvents: ...
+def constellation_at(
+    right_ascension: float,
+    declination: float,
+    jd_tt: float,
+    boundaries: list[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
+def constellation_at_b1875(
+    right_ascension: float,
+    declination: float,
+    boundaries: list[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
