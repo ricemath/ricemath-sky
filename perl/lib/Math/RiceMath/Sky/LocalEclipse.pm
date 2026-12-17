@@ -20,7 +20,6 @@ sub local_solar_eclipse {
     my $buffer = "\0" x 112;    # rm_sky_local_eclipse: four int32, twelve doubles
     my ($ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($buffer);
     my $detail = record_class('Detail')->new;
-
     if ( $function->( @args, $ptr, $detail ) != 0 ) {
         Math::RiceMath::Sky::_throw_args($detail);    ## no critic (Subroutines::ProtectPrivateSubs) -- same distribution
     }

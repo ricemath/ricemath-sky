@@ -115,13 +115,12 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
         ("no lunar quarter bracketed in ten days"));
    end Next_Moon_Quarter;
 
-   --  Local circumstances, as src/phases.rs.
    Sun_Radius_Km : constant Real := 695_700.0;
    Moon_Radius_Km : constant Real := 1_737.4;
    type Vector is array (1 .. 3) of Real;
    function Dot (A, B : Vector) return Real is
      (A (1) * B (1) + A (2) * B (2) + A (3) * B (3));
-   --  The two disks as the observer sees them, angles in radians.
+   --  Local circumstances, as src/phases.rs; disk angles in radians.
    type Disks is record
       Separation, Sun, Moon, Sun_Altitude : Real;
    end record;

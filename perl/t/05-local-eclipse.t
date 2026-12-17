@@ -49,11 +49,8 @@ for my $line (@lines) {
         || diag($line);
 }
 cmp_ok( $rows, q{>}, 50, 'reference rows' );
-
 my $error = dies { local_solar_eclipse( 2460409.26, 69.0, 1.6, 0.0, 0.0 ) };
 isa_ok( $error, ['Math::RiceMath::Sky::Error::InvalidInput'], 'bad latitude' );
 like( dies { local_solar_eclipse(1) }, qr/expected[ ]5[ ]arguments/msx, 'argument count' );
-
 done_testing;
-
 1;
