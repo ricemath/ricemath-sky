@@ -5,7 +5,7 @@ use warnings;
 
 use Carp qw(croak);
 use Exporter 'import';
-use Math::RiceMath::Sky ();
+use Math::RiceMath::Sky      ();
 use Math::RiceMath::Sky::FFI qw(ffi record_class);
 
 our $VERSION   = 'v0.1.1';
@@ -58,8 +58,11 @@ my $call = sub {
     my $detail = record_class('Detail')->new;
     my $code   = $function->( @{$args}, $ptr, $detail );
     die ${$saved}    ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
+
         if defined ${$saved};
-    Math::RiceMath::Sky::_throw_args($detail) if $code != 0;
+    if ( $code != 0 ) {
+        Math::RiceMath::Sky::_throw_args($detail);    ## no critic (Subroutines::ProtectPrivateSubs) -- same distribution
+    }
     return $buffer;
 };
 
@@ -84,11 +87,10 @@ sub next_apsis_search {
     my $saved;
     my $distance = $closure->( 'distance', pop @args, 1, \$saved );
     my @types    = ( 'double', 'sint32', 'double', 'body_fn', 'opaque' );
-    my $buffer
-        = $call->(
+    my $buffer   = $call->(
         'rm_sky_next_apsis_search', \@types, [ @args, $distance, undef ],
-        $APSIS_SIZE,                \$saved
-        );
+        $APSIS_SIZE, \$saved
+    );
     return $apsis_result->($buffer);
 }
 
@@ -100,8 +102,9 @@ sub planet_transit_search {
     my $sun    = $closure->( 'sun',    pop @args, 3, \$saved );
     my @types  = ( ('double') x 4, 'body_fn', 'body_fn', 'opaque' );
     my $buffer = $call->(
-        'rm_sky_planet_transit_search', \@types, [ @args, $sun, $planet, undef ],
-        $TRANSIT_SIZE,                  \$saved
+        'rm_sky_planet_transit_search',
+        \@types,       [ @args, $sun, $planet, undef ],
+        $TRANSIT_SIZE, \$saved
     );
     my %result;
     @result{@TRANSIT_KEYS} = unpack 'l2 d6', $buffer;

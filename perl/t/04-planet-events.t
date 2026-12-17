@@ -4,9 +4,8 @@ use strict;
 use warnings;
 use Test2::V0;
 
-use Math::RiceMath::Sky::FFI ();
-use Math::RiceMath::Sky::PlanetEvents
-    qw(next_apsis_kepler next_apsis_search planet_transit_search);
+use Math::RiceMath::Sky::FFI          ();
+use Math::RiceMath::Sky::PlanetEvents qw(next_apsis_kepler next_apsis_search planet_transit_search);
 
 my $native_reason;
 if ( !eval { require FFI::Platypus; 1 } ) {
@@ -45,7 +44,7 @@ for my $case ( [ 0.387, 0.2056, 87.969, 5 ], [ 1.0, 0.0167, 365.26, 10 ] ) {
     for my $kind ( [ 0, 1.0, 1 - $e ], [ 1, 0.5, 1 + $e ] ) {
         my ( $apsis, $phase, $factor ) = @{$kind};
         my $want = $t0 + $phase * $p;
-        my $k = next_apsis_kepler( $t0 + 1, $apsis, $t0, 0.0, $tau / $p, $a, $e );
+        my $k    = next_apsis_kepler( $t0 + 1, $apsis, $t0, 0.0, $tau / $p, $a, $e );
         near( $k->{jd_tt},    $want,        1e-8,  "kepler $p $apsis time" );
         near( $k->{distance}, $a * $factor, 1e-15, "kepler $p $apsis distance" );
         my $s = next_apsis_search( $t0 + 1, $apsis, $step, sub { radius( $a, $e, $p, $_[0] ) } );
@@ -54,7 +53,8 @@ for my $case ( [ 0.387, 0.2056, 87.969, 5 ], [ 1.0, 0.0167, 365.26, 10 ] ) {
     }
 }
 
-my ( $au_km, $sun_km, $planet_km, $rate, $mid ) = ( 149_597_870.7, 700_000, 6_000, 0.02, 2_458_800.3 );
+my ( $au_km, $sun_km, $planet_km, $rate, $mid )
+    = ( 149_597_870.7, 700_000, 6_000, 0.02, 2_458_800.3 );
 my @query = ( $mid - 0.9, $mid + 1.1, $sun_km, $planet_km );
 my $sun   = sub { return ( 0.0, 0.0, 1.0 ) };
 
@@ -67,9 +67,9 @@ sub planet {
 }
 sub asin { my ($x) = @_; return atan2 $x, sqrt 1 - $x * $x }
 
-my $b = 0.002;
-my $s = asin( $sun_km / $au_km );
-my $p = asin( $planet_km / ( 0.7 * $au_km ) );
+my $b    = 0.002;
+my $s    = asin( $sun_km / $au_km );
+my $p    = asin( $planet_km / ( 0.7 * $au_km ) );
 my $half = sub {
     my $x = cos( $_[0] ) / cos $b;
     return atan2( sqrt( 1 - $x * $x ), $x ) / $rate;
