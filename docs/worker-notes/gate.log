@@ -2135,3 +2135,114 @@ perl/t/00-dist.t .... ok
 perl/t/01-smoke.t ... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=638, 13 wallclock secs ( 0.12 usr  0.02 sys + 12.76 cusr  0.83 csys = 13.73 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball builds and tests outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Sky
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Sky-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Sky-v0.1.1', 'best');"
+mkdir Math-RiceMath-Sky-v0.1.1
+mkdir Math-RiceMath-Sky-v0.1.1/lib
+mkdir Math-RiceMath-Sky-v0.1.1/lib/Math
+mkdir Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath/Sky
+mkdir Math-RiceMath-Sky-v0.1.1/t
+mkdir Math-RiceMath-Sky-v0.1.1/t/lib
+mkdir Math-RiceMath-Sky-v0.1.1/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Sky-v0.1.1.tar Math-RiceMath-Sky-v0.1.1
+Math-RiceMath-Sky-v0.1.1/
+Math-RiceMath-Sky-v0.1.1/META.json
+Math-RiceMath-Sky-v0.1.1/META.yml
+Math-RiceMath-Sky-v0.1.1/Makefile.PL
+Math-RiceMath-Sky-v0.1.1/README.md
+Math-RiceMath-Sky-v0.1.1/.perlcriticrc
+Math-RiceMath-Sky-v0.1.1/Changes
+Math-RiceMath-Sky-v0.1.1/examples/
+Math-RiceMath-Sky-v0.1.1/examples/example.pl
+Math-RiceMath-Sky-v0.1.1/.perltidyrc
+Math-RiceMath-Sky-v0.1.1/t/
+Math-RiceMath-Sky-v0.1.1/t/03-part3.t
+Math-RiceMath-Sky-v0.1.1/t/00-dist.t
+Math-RiceMath-Sky-v0.1.1/t/01-smoke.t
+Math-RiceMath-Sky-v0.1.1/t/20-docs.t
+Math-RiceMath-Sky-v0.1.1/t/02-part2.t
+Math-RiceMath-Sky-v0.1.1/t/21-dist.t
+Math-RiceMath-Sky-v0.1.1/t/10-replay.t
+Math-RiceMath-Sky-v0.1.1/t/lib/
+Math-RiceMath-Sky-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-Sky-v0.1.1/t/22-pod.t
+Math-RiceMath-Sky-v0.1.1/LICENSE
+Math-RiceMath-Sky-v0.1.1/lib/
+Math-RiceMath-Sky-v0.1.1/lib/Math/
+Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath/Sky.pm
+Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath/Sky/
+Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath/Sky/Error.pm
+Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath/Sky/FFI.pm
+Math-RiceMath-Sky-v0.1.1/MANIFEST
+rm -rf Math-RiceMath-Sky-v0.1.1
+gzip --best Math-RiceMath-Sky-v0.1.1.tar
+Created Math-RiceMath-Sky-v0.1.1.tar.gz
+rm -rf Math-RiceMath-Sky-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Sky-v0.1.1', 'best');"
+mkdir Math-RiceMath-Sky-v0.1.1
+mkdir Math-RiceMath-Sky-v0.1.1/lib
+mkdir Math-RiceMath-Sky-v0.1.1/lib/Math
+mkdir Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Sky-v0.1.1/t
+mkdir Math-RiceMath-Sky-v0.1.1/t/lib
+mkdir Math-RiceMath-Sky-v0.1.1/examples
+mkdir Math-RiceMath-Sky-v0.1.1/lib/Math/RiceMath/Sky
+Generating META.yml
+Generating META.json
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Sky
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Sky/FFI.pm blib/lib/Math/RiceMath/Sky/FFI.pm
+cp lib/Math/RiceMath/Sky/Error.pm blib/lib/Math/RiceMath/Sky/Error.pm
+cp lib/Math/RiceMath/Sky.pm blib/lib/Math/RiceMath/Sky.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... ok
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout required for the replay reference
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=488,  2 wallclock secs ( 0.11 usr  0.03 sys +  1.67 cusr  0.24 csys =  2.05 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generation: 0s
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 52 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 52 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 52 file(s) excluded from analysis
+MATLAB miss_hit: 2s
+
+== MATLAB: MEX gateway C lint
+4467 warnings generated.
+MATLAB C lint: 5s
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
