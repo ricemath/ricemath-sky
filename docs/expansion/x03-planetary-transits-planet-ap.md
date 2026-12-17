@@ -71,4 +71,8 @@ gives.
   `rm_sky_next_apsis_search` and `rm_sky_planet_transit_search`; `wasm/js/sky.js` and
   `wasm/js/sky.d.ts` export the three functions. `capi/tests/planet_events.rs` and the tests in
   `wasm/src/lib.rs` compare their results with the Rust crate bit for bit.
+- **MATLAB/Octave, built.** `ricemath.sky.next_apsis_kepler`, `next_apsis_search` and
+  `planet_transit_search`; `matlab/tests/test_replay.m` compares them with Rust bit for bit.
+- **Excel (Office.js and XLL), built in part.** `SKY.NEXT_APSIS_KEPLER` only. `next_apsis_search` and
+  `planet_transit_search` take functions as inputs, which a worksheet cell cannot hold.
 - **Other languages.** Python has no binding for these functions.

@@ -490,6 +490,41 @@ export function next_moon_quarter(jd_tt: number): number[][] {
 export function next_moon_apsis(jd_tt: number): number[][] {
   return call(() => row(f64().next_moon_apsis(jd_tt), "perigee", "jd_tt", "distance"));
 }
+/** Find the next perihelion or aphelion on a two-body (Kepler) orbit.
+ * @customfunction NEXT_APSIS_KEPLER
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param apsis 0 for perihelion, 1 for aphelion.
+ * @param epoch_jd_tt Epoch of the orbit, TT Julian day.
+ * @param mean_anomaly Mean anomaly at the epoch in radians.
+ * @param mean_motion Mean motion in radians per day, positive.
+ * @param semi_major_axis Semi-major axis in au, positive.
+ * @param eccentricity Eccentricity, from 0 to below 1.
+ * @returns One row [jd_tt, distance]; time is a TT Julian day; distance in au. */
+export function next_apsis_kepler(
+  jd_tt: number,
+  apsis: number,
+  epoch_jd_tt: number,
+  mean_anomaly: number,
+  mean_motion: number,
+  semi_major_axis: number,
+  eccentricity: number,
+): number[][] {
+  return call(() =>
+    row(
+      engine().nextApsisKepler(
+        jd_tt,
+        apsis,
+        epoch_jd_tt,
+        mean_anomaly,
+        mean_motion,
+        semi_major_axis,
+        eccentricity,
+      ),
+      "jdTt",
+      "distance",
+    ),
+  );
+}
 /** Find the next node of the Moon.
  * @customfunction NEXT_MOON_NODE
  * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
