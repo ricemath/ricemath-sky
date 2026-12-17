@@ -27,7 +27,7 @@ def _check(condition: object, message: str) -> None:
 
 
 def _function(backend: str, name: str) -> object:
-    """Return one layer's function. The chooser is private, so tests take it from the module dict."""
+    """Return one layer's function via the private chooser in the module dict."""
     chooser = vars(sky)["_backend_function"]
     return chooser(backend, name)
 

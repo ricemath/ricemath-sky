@@ -137,6 +137,8 @@ and [function guides](guide/index.md) for domains and model limits.
 | `moon_rise_set` | `rm_sky_moon_rise_set` | DayEvents |
 | `twilight` | `rm_sky_twilight` | DayEvents |
 | `rise_transit_set` | `rm_sky_rise_transit_set` | DayEvents |
+| `constellation_at` | `rm_sky_constellation_at` | str or None |
+| `constellation_at_b1875` | `rm_sky_constellation_at_b1875` | str or None |
 
 Results are frozen dataclasses with these fields, in order:
 
