@@ -29,6 +29,7 @@ VALID: dict[str, tuple[object, ...]] = {
     "tt_from_ut1": (JD, 64.0),
     "ut1_from_tt": (JD, 64.0),
     "julian_day": (2000, 1, 1.5),
+    "local_solar_eclipse": (2460409.26, 69.0, 0.572, -1.689, 150.0),
     "mean_obliquity": (JD,),
     "nutation": (JD,),
     "ecliptic_to_equatorial": (1.0, 0.1, 0.409),

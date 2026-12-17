@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-FUNCTION_COUNT = 27
+FUNCTION_COUNT = 28
 MIN_EXAMPLES = 29
 MAX_DESCRIPTION = 120
 PYTHON = Path(__file__).resolve().parents[1]

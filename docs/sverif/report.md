@@ -111,6 +111,7 @@ Status of each D1 function per present binding, read from that binding's declara
 | `illuminated_fraction` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
 | `jd_from_unix` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
 | `julian_day` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `local_solar_eclipse` | exposed | missing | exposed | exposed | missing | exposed | exposed | missing | missing | missing | missing |
 | `lunar_shadow_radii` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
 | `mean_obliquity` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
 | `moon_horizontal` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
