@@ -19,20 +19,16 @@ my $file = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->up
     qw(tests reference local_solar_eclipse.tsv) );
 plan( skip_all => 'repository checkout required' ) if !-e $file;
 
-my %contact_of;
-@contact_of{qw(max c1 c2 c3 c4)} = map {"${_}_contact"} qw(maximum first second third fourth);
-$contact_of{max} = 'maximum';
-
-sub value_of {
-    my ( $e, $name ) = @_;
-    return $e ? $e->{kind} + 1 : 0 if $name eq 'kind';
-    return                         if !$e;
-    return $e->{magnitude}         if $name eq 'magnitude';
-    return $e->{moon_sun_ratio}    if $name eq 'ratio';
-    my ( $point, $altitude ) = $name =~ /\A(max|c[1-4])(_alt)?\z/msx;
-    my $contact = defined $point ? $e->{ $contact_of{$point} } : undef;
-    return if !$contact;
-    return $contact->{ $altitude ? 'sun_altitude' : 'jd_tt' };
+sub values_of {
+    my ($e) = @_;
+    return ( kind => 0 ) if !$e;
+    my %got = ( kind => $e->{kind} + 1, magnitude => $e->{magnitude}, ratio => $e->{moon_sun_ratio} );
+    my @short = qw(max c1 c2 c3 c4);
+    for my $key (qw(maximum first_contact second_contact third_contact fourth_contact)) {
+        my $name = shift @short;
+        @got{ $name, "${name}_alt" } = @{ $e->{$key} }{qw(jd_tt sun_altitude)} if $e->{$key};
+    }
+    return %got;
 }
 
 my $rows = 0;
@@ -43,7 +39,8 @@ for my $line (@lines) {
     my ( undef, $name, @args ) = split /\t/msx, $line;
     my @input = splice @args, 0, 5;
     my ( $o, undef, $tolerance, $x ) = @args;
-    my $got = value_of( scalar local_solar_eclipse(@input), $name );
+    my %values = values_of( scalar local_solar_eclipse(@input) );
+    my $got    = $values{$name};
     $rows++;
     ok( defined $got
             && abs( $got - $o ) <= $tolerance

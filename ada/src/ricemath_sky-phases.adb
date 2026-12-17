@@ -276,13 +276,14 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
            P.Geocentric_Observer (Latitude, Height_M);
       begin
          if not Place.Ok then return (False, Place.Fault); end if;
-         O := (Delta_T, Latitude, Math.Wrap_Tau (Longitude), Place.Value.Rho_Sin, Place.Value.Rho_Cos);
+         O := (Delta_T, Latitude, Math.Wrap_Tau (Longitude),
+               Place.Value.Rho_Sin, Place.Value.Rho_Cos);
       end;
       declare
          Top : constant Real := Maximum;
          D : constant Disks := Look (Top);
          Central : constant Boolean := D.Separation < abs (D.Moon - D.Sun);
-         C : Local_Circumstances;
+         C : Local_Solar_Eclipse_Value (True);
       begin
          if D.Separation >= D.Sun + D.Moon then
             return (True, (Has_Eclipse => False));
@@ -299,7 +300,7 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
          C.Third_Contact :=
            (if Central then Contact (Top, Top + 0.25, True) else C.Maximum);
          C.Fourth_Contact := Contact (Top, Top + 0.25, False);
-         return (True, (True, C));
+         return (True, C);
       end;
    exception
       when Failed => return (False, Fault);

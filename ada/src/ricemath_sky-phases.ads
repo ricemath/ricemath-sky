@@ -24,20 +24,17 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    type Local_Contact is record
       Jd_Tt, Sun_Altitude : Real;
    end record;
-   --  Second_Contact and Third_Contact are valid only when Has_Inner.
-   type Local_Circumstances is record
-      Kind : Local_Solar_Eclipse_Kind;
-      Maximum : Local_Contact;
-      --  Fraction of the Sun diameter covered; Moon over Sun diameter.
-      Magnitude, Moon_Sun_Ratio : Real;
-      Has_Inner : Boolean;
-      First_Contact, Second_Contact : Local_Contact;
-      Third_Contact, Fourth_Contact : Local_Contact;
-   end record;
    --  Has_Eclipse False: the disks do not overlap for this observer.
+   --  Second_Contact and Third_Contact are valid only when Has_Inner.
    type Local_Solar_Eclipse_Value (Has_Eclipse : Boolean := False) is record
       case Has_Eclipse is
-         when True => Circumstances : Local_Circumstances;
+         when True =>
+            Kind : Local_Solar_Eclipse_Kind;
+            --  Fraction of the Sun diameter covered; Moon over Sun diameter.
+            Magnitude, Moon_Sun_Ratio : Real;
+            Has_Inner : Boolean;
+            Maximum, First_Contact, Second_Contact : Local_Contact;
+            Third_Contact, Fourth_Contact : Local_Contact;
          when False => null;
       end case;
    end record;

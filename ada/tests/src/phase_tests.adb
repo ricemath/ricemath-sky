@@ -160,6 +160,9 @@ package body Phase_Tests is
    --  within the tolerance of its row (f64 only), and a bad input is named.
    procedure Local_Eclipse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      --  The variant names of the reference file, in contact order.
+      type Column is (Kind, Magnitude, Ratio, Max, Max_Alt, C1, C1_Alt,
+                      C2, C2_Alt, C3, C3_Alt, C4, C4_Alt);
       Tab : constant Fixtures.Table :=
         Fixtures.Read ("../tests/reference/local_solar_eclipse.tsv");
       Rows : Natural := 0;
@@ -173,46 +176,40 @@ package body Phase_Tests is
          declare
             function Text (Name : String) return String is
               (Fixtures.Field (Tab, R, Name));
-            function Number (Name : String) return Long_Float is (Fixtures.Parse (Text (Name)).Data);
-            function Arg (Name : String) return Real is (Real (Number (Name)));
+            function Number (Name : String) return Long_Float is
+              (Fixtures.Parse (Text (Name)).Data);
+            function Arg (Name : String) return Real is
+              (Real (Number (Name)));
             G : constant P.Local_Results.Result := P.Local_Solar_Eclipse
               (Arg ("jd_tt"), Arg ("delta_t"), Arg ("latitude"),
                Arg ("longitude"), Arg ("height_m"));
-            V : constant String := Text ("variant");
-            Y : Long_Float;
+            V : constant Column := Column'Value (Text ("variant"));
+            Y : Long_Float := 0.0;
             O : constant Long_Float := Number ("o");
             X : constant Long_Float := Number ("x");
             Tol : constant Long_Float := Number ("tol");
          begin
             Assert (G.Ok, "call, line" & R.Line'Image);
-            if V = "kind" then
-               Y := (if G.Value.Has_Eclipse then Long_Float
-                 (P.Local_Solar_Eclipse_Kind'Pos
-                    (G.Value.Circumstances.Kind) + 1) else 0.0);
-            else
+            if G.Value.Has_Eclipse then
                declare
-                  C : constant P.Local_Circumstances :=
-                    G.Value.Circumstances;
-                  Point : constant String :=
-                    V (V'First .. V'First +
-                         (if V (V'First) = 'm' then 2 else 1));
-                  function Of_Point (Q : P.Local_Contact) return Long_Float is
-                    (Long_Float (if Point'Length = V'Length then Q.Jd_Tt
-                                 else Q.Sun_Altitude));
+                  C : constant P.Local_Solar_Eclipse_Value := G.Value;
+                  Points : constant array (0 .. 4) of P.Local_Contact :=
+                    [C.Maximum, C.First_Contact, C.Second_Contact,
+                     C.Third_Contact, C.Fourth_Contact];
+                  N : constant Integer := Column'Pos (V) - Column'Pos (Max);
                begin
-                  Assert (C.Has_Inner or else (Point /= "c2"
-                    and then Point /= "c3"), "inner, line" & R.Line'Image);
-                  Y := (if V = "magnitude" then Long_Float (C.Magnitude)
-                        elsif V = "ratio" then Long_Float (C.Moon_Sun_Ratio)
-                        elsif Point = "max" then Of_Point (C.Maximum)
-                        elsif Point = "c1" then Of_Point (C.First_Contact)
-                        elsif Point = "c2" then Of_Point (C.Second_Contact)
-                        elsif Point = "c3" then Of_Point (C.Third_Contact)
-                        else Of_Point (C.Fourth_Contact));
+                  Assert (C.Has_Inner or else V not in C2 .. C3_Alt, "inner");
+                  Y := Long_Float
+                    (if V = Kind then
+                       Real (P.Local_Solar_Eclipse_Kind'Pos (C.Kind) + 1)
+                     elsif V = Magnitude then C.Magnitude
+                     elsif V = Ratio then C.Moon_Sun_Ratio
+                     elsif N mod 2 = 0 then Points (N / 2).Jd_Tt
+                     else Points (N / 2).Sun_Altitude);
                end;
             end if;
             Assert (abs (Y - O) <= Tol and then
-              abs (Y - X) <= Tol + abs (X - O), V & " line" & R.Line'Image);
+              abs (Y - X) <= Tol + abs (X - O), V'Image & R.Line'Image);
             Rows := Rows + 1;
          end;
       end loop;
