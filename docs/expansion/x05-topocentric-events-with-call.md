@@ -38,6 +38,20 @@ Go (`go/`): this file lists nothing built, so this part adds no function.
   for planets, was not built. It is not named in the task text, and the caller can already build it
   with `rise_transit_set` and the functions above.
 
+## C and WebAssembly exports (task SKY-X05-TOPOCENTRIC-EVENTS-WITH-CALL-C)
+
+Every item in the table above is already exported. This task added no code.
+
+- C ABI (`capi/src/lib.rs`): `rm_sky_topocentric_equatorial` (374), `rm_sky_refraction_from_apparent` (375),
+  `rm_sky_refraction_from_true` (1162), `rm_sky_sun_rise_set` (381), `rm_sky_moon_rise_set` (382),
+  `rm_sky_twilight` (414), `rm_sky_rise_transit_set` (449), `rm_sky_moon_topocentric` (974),
+  `rm_sky_moon_horizontal` (1161). Agreement with Rust is checked in the unit tests at `capi/src/lib.rs:1885`
+  onward and in `capi/tests/smoke.c` and `capi/tests/sverif_recheck.c` (run by the gate).
+- WebAssembly (`wasm/src/lib.rs`): `topocentric_equatorial`, `refraction_from_apparent`, `refraction_from_true`,
+  `sun_rise_set`, `moon_rise_set`, `twilight`, `rise_transit_set` (359), `moon_topocentric`, `moon_horizontal`
+  (lines 118 to 143 and the handler table at line 91). Agreement with Rust is checked in the unit tests of
+  `wasm/src/lib.rs` (from line 487) and by `wasm/tests/replay.mjs` and `wasm/js/sverif_recheck.mjs` (run by the gate).
+
 ## Gate
 
-`tools/gate.sh` was run on this head; see the commit message and the final message for the result.
+`tools/gate.sh` was run on this head; see the final message for the result.
