@@ -51,7 +51,16 @@ const members = [
   ['twilight', 'twilight', ['rise', 'transit', 'set']],
   ['julianDay', 'julian_day', null],
   ['riseTransitSet', 'rise_transit_set', ['rise', 'transit', 'set']],
+  ['nextApsisKepler', 'next_apsis_kepler', ['jdTt', 'distance']],
+  ['nextApsisSearch', 'next_apsis_search', ['jdTt', 'distance']],
+  ['planetTransitSearch', 'planet_transit_search', null],
 ];
+
+/** Functions that take host callbacks: Sky members only, no F64 entry.
+ * The value is the argument position of the first handle. */
+const CALLBACK_AT = Object.freeze({ rise_transit_set: 4, next_apsis_search: 3, planet_transit_search: 4 });
+/** Functions with no F64 entry: the callback functions and the orbit function that has Sky object results only. */
+const SKY_ONLY = new Set([...Object.keys(CALLBACK_AT), 'next_apsis_kepler']);
 
 /** Numeric additions to the original ABI; field order follows the audit.
  * @type {Array<[string, string[] | null]>} */
@@ -110,7 +119,7 @@ async function packagedBytes() {
  */
 export async function load(source) {
   if (source === undefined) source = await packagedBytes();
-  /** @typedef {{ body: (jdTt: number) => import('./sky.d.ts').BodyState, failed: boolean, cause: unknown }} Callback */
+  /** @typedef {{ read: (jdTt: number) => number[], failed: boolean, cause: unknown }} Callback */
   /** @type {Map<number, Callback>} */
   const callbacks = new Map();
   let nextHandle = 1;
@@ -127,16 +136,30 @@ export async function load(source) {
     const callback = callbacks.get(handle >>> 0);
     try {
       if (!callback) throw new TypeError('unknown body handle');
-      const value = callback.body(jdTt);
-      if (value === null || typeof value !== 'object') throw new TypeError('body must return a state object');
-      const values = [value.rightAscension, value.declination, value.standardAltitude];
-      if (!values.every(v => typeof v === 'number')) throw new TypeError('body state fields must be numbers');
+      const values = callback.read(jdTt);
       new Float64Array(exports.memory.buffer, state, 3).set(values);
       return 0;
     } catch (cause) {
       if (callback) { callback.failed = true; callback.cause = cause; }
       return 1;
     }
+  }
+  /** Registers a host reader under a new handle. @param {(jdTt: number) => number[]} read */
+  function register(read) {
+    if (nextHandle > 0xfffffffe) throw new RangeError('body handles exhausted');
+    const handle = nextHandle++;
+    callbacks.set(handle, { read, failed: false, cause: undefined });
+    return handle;
+  }
+  /** @param {(jdTt: number) => { rightAscension: number, declination: number, distance: number }} fn */
+  function position(fn) {
+    return /** @param {number} jdTt */ jdTt => {
+      const value = fn(jdTt);
+      if (value === null || typeof value !== 'object') throw new TypeError('position must be an object');
+      const values = [value.rightAscension, value.declination, value.distance];
+      if (!values.every(v => typeof v === 'number')) throw new TypeError('position fields must be numbers');
+      return values;
+    };
   }
   const imports = { env: { rm_sky_host } };
   // `Module` is an empty interface, so the source union matches only that overload.
@@ -159,8 +182,10 @@ export async function load(source) {
       const detail = exports.rm_sky_wasm_detail_ptr();
       const field = text(detail + 48, 32), reason = text(detail + 80, 128);
       const error = new SkyError(code, text(exports.rm_sky_wasm_kind_name(code)), field, reason);
-      const callback = name === 'rise_transit_set' ? callbacks.get(args[4]) : undefined;
-      if (code === 1281 && callback?.failed) error.cause = callback.cause;
+      const at = CALLBACK_AT[/** @type {keyof typeof CALLBACK_AT} */ (name)];
+      const used = at === undefined ? [] : [callbacks.get(args[at]), callbacks.get(args[at] + 1)];
+      const callback = used.find(c => c?.failed);
+      if (code % 256 === 1 && callback) error.cause = callback.cause;
       throw error;
     }
     const length = exports.rm_sky_wasm_result_len();
@@ -170,7 +195,7 @@ export async function load(source) {
   /** @type {Record<string, (...args: number[]) => unknown>} */
   const f64 = {};
   /** @type {Array<[string, string[] | null]>} */
-  const numericMembers = members.filter(([, name]) => name !== 'rise_transit_set')
+  const numericMembers = members.filter(([, name]) => !SKY_ONLY.has(name))
     .map(([, name, shape]) => {
       const keys = shape?.map(key => key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)) ?? null;
       if (keys?.[0] === 'rise') keys.push('has_rise', 'has_transit', 'has_set');
@@ -185,24 +210,56 @@ export async function load(source) {
   /** @type {Record<string, unknown>} */
   const sky = { f64, version: text(exports.rm_sky_wasm_version()), exports, functionNames, call };
   for (const [member, name, shape] of members) {
-    /** @param {...(number | ((jdTt: number) => import('./sky.d.ts').BodyState))} args */
+    /** @param {...(number | Function)} args */
     sky[member] = (...args) => {
-      let handle;
+      /** @type {number[]} */
+      const handles = [];
       try {
         if (name === 'rise_transit_set') {
           const body = args[4];
           if (typeof body !== 'function') throw new TypeError('body must be a function');
-          if (nextHandle > 0xffffffff) throw new RangeError('body handles exhausted');
-          handle = nextHandle++;
-          callbacks.set(handle, { body, failed: false, cause: undefined });
-          args[4] = handle;
+          handles.push(register(state => {
+            const value = body(state);
+            if (value === null || typeof value !== 'object') throw new TypeError('body must return a state object');
+            const values = [value.rightAscension, value.declination, value.standardAltitude];
+            if (!values.every(v => typeof v === 'number')) throw new TypeError('body state fields must be numbers');
+            return values;
+          }));
+          args[4] = handles[0];
+        } else if (name === 'next_apsis_search') {
+          const distance = args[3];
+          if (typeof distance !== 'function') throw new TypeError('distance must be a function');
+          handles.push(register(jdTt => {
+            const value = distance(jdTt);
+            if (typeof value !== 'number') throw new TypeError('distance must return a number');
+            return [value, 0, 0];
+          }));
+          args[3] = handles[0];
+        } else if (name === 'planet_transit_search') {
+          const [sun, planet] = [args[4], args[5]];
+          if (typeof sun !== 'function' || typeof planet !== 'function') throw new TypeError('sun and planet must be functions');
+          // Two consecutive handles: the module asks the Sun at the first and the planet at the next.
+          handles.push(register(position(sun)), register(position(planet)));
+          args.length = 5;
+          args[4] = handles[0];
         }
         const values = call(name, /** @type {number[]} */ (args));
+        if (name === 'planet_transit_search') {
+          if (!values[0]) return null;
+          const [, interior, first, second, greatest, third, last, minSeparation] = values;
+          return {
+            exteriorIngress: first,
+            interior: interior ? { ingress: second, egress: third } : null,
+            greatest,
+            exteriorEgress: last,
+            minSeparation,
+          };
+        }
         if (shape === null) return values[0];
         const events = shape[0] === 'rise';
         return Object.fromEntries(shape.map((key, i) => [key, events && !values[i + 3] ? null : values[i]]));
       } finally {
-        if (handle !== undefined) callbacks.delete(handle);
+        for (const handle of handles) callbacks.delete(handle);
       }
     };
   }
