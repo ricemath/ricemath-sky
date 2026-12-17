@@ -1,0 +1,2 @@
+- Plan: check whether python/ binds the X05 functions the doc lists as built (topocentric_equatorial, refraction_from_*, sun/moon rise set, twilight, rise_transit_set, moon_topocentric/horizontal).
+- If python/ already covers them, add one line to the doc saying so; otherwise add bindings following python/ layout.
