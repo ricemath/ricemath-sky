@@ -1034,6 +1034,59 @@
       }
     },
     {
+      "id": "NEXT_APSIS_KEPLER",
+      "name": "NEXT_APSIS_KEPLER",
+      "description": "Find the next perihelion or aphelion on a two-body (Kepler) orbit.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "apsis",
+          "description": "0 for perihelion, 1 for aphelion.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epoch_jd_tt",
+          "description": "Epoch of the orbit, TT Julian day.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_anomaly",
+          "description": "Mean anomaly at the epoch in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_motion",
+          "description": "Mean motion in radians per day, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "semi_major_axis",
+          "description": "Semi-major axis in au, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eccentricity",
+          "description": "Eccentricity, from 0 to below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NEXT_MOON_NODE",
       "name": "NEXT_MOON_NODE",
       "description": "Find the next node of the Moon.",

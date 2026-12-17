@@ -1,6 +1,6 @@
 # ricemath-sky, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-sky/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath-sky` is a library of astronomy math. A library is a set of ready-made functions. You give it a date, a place on Earth, or the position of a star. It gives you back an answer that you can use. In Excel, each function is a worksheet function in the namespace `SKY`, for example `=SKY.JULIAN_DAY(2024, 6, 21)`.
 
@@ -10,7 +10,7 @@ The library answers everyday questions about the sky. When does the Sun rise at 
 
 Excel has two routes. Both give the same function names `SKY.<NAME>`. Load only one of them in a workbook.
 
-- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 49 functions that are below.
+- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 50 functions that are below.
 - **XLL add-in.** Choose it for 64-bit Excel for Windows (desktop). It needs no web server and is faster for large sheets. It is not signed. It has fewer functions than the Office add-in. See [the XLL page](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md) for its steps and its function table.
 
 Neither add-in is in a store or a package registry. You build it from a checkout of the repository. These are owner steps for the Office add-in. You need Node.js 22.6 or later and the Rust toolchain with the `wasm32-unknown-unknown` target:
@@ -49,7 +49,7 @@ Words to know: a **Julian day** is one number that counts days, with a fraction 
 
 Most Julian-day inputs must be within 365250 days of 2451545 (about the years 1000 to 3000).
 
-Not in this language: rise_transit_set (it needs a function as an input, and a cell cannot hold a function; use `SUN_RISE_SET`, `MOON_RISE_SET` and `TWILIGHT`).
+Not in this language: rise_transit_set, next_apsis_search and planet_transit_search (each needs a function as an input, and a cell cannot hold a function; for rise and set use `SUN_RISE_SET`, `MOON_RISE_SET` and `TWILIGHT`).
 
 | Function | Arguments | Result |
 |---|---|---|
@@ -93,6 +93,7 @@ Not in this language: rise_transit_set (it needs a function as an input, and a c
 | [`SUN_HORIZONTAL`](#sun_horizontal) | jd_ut1, delta_t, latitude, longitude | row: azimuth, altitude |
 | [`MOON_ILLUMINATION`](#moon_illumination) | jd_tt | row: elongation, phase_angle (radians), illuminated_fraction |
 | [`NEXT_MOON_QUARTER`](#next_moon_quarter) | jd_tt | row: quarter (0 new, 1 first, 2 full, 3 last), jd_tt |
+| [`NEXT_APSIS_KEPLER`](#next_apsis_kepler) | jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity | row: jd_tt, distance (au) |
 | [`NEXT_MOON_APSIS`](#next_moon_apsis) | jd_tt | row: perigee (1 or 0), jd_tt, distance (km) |
 | [`NEXT_MOON_NODE`](#next_moon_node) | jd_tt | row: ascending (1 or 0), jd_tt |
 | [`LUNAR_SHADOW_RADII`](#lunar_shadow_radii) | jd_tt | row: umbra, penumbra (radians) |
@@ -998,6 +999,33 @@ Not in this language: rise_transit_set (it needs a function as an input, and a c
 ```
 
 - **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
+
+### `NEXT_APSIS_KEPLER`
+
+- **In plain words:** Finds the next perihelion or aphelion of a planet on a two-body (Kepler) orbit that you give. It ignores the pull of other planets.
+
+- **Call:** `=SKY.NEXT_APSIS_KEPLER(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day, start of the search | finite and within 365250 days of J2000.0 (2451545) |
+| `apsis` | number | none | 0 perihelion, 1 aphelion | 0 or 1 |
+| `epoch_jd_tt` | number | days | epoch of the orbit | finite |
+| `mean_anomaly` | number | radians | mean anomaly at the epoch | finite |
+| `mean_motion` | number | radians per day | mean motion | positive |
+| `semi_major_axis` | number | au | semi-major axis | positive |
+| `eccentricity` | number | none | eccentricity | 0 to below 1 |
+
+- **Result:** One row [jd_tt, distance]; time is a TT Julian day; distance in au.
+- **Errors:** `#NUM!` when an input is outside the limits in the table. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.NEXT_APSIS_KEPLER(2460000,0,2451545,0.5,0.07,0.387,0.2)`
+
+```text
+2460065.0372 | 0.3096
+```
+
+- **Method:** The Rust function `next_apsis_kepler` computes it. The add-in passes your numbers to that function.
 
 ### `NEXT_MOON_APSIS`
 

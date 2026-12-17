@@ -122,6 +122,7 @@ static int checked_integer(double value, double low, double high) {
 #define XLL_PROTO_S5(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f)
 #define XLL_PROTO_S6(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g)
 #define XLL_PROTO_J3(c) XLL_PROTO_S3(c)
+#define XLL_PROTO_A7(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g, double h)
 #define XLL_PROTO_T5(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f)
 #define XLL_CALL_S1(c) rm_sky_##c(a, &value, NULL)
 #define XLL_CALL_S2(c) rm_sky_##c(a, b, &value, NULL)
@@ -133,7 +134,11 @@ static int checked_integer(double value, double low, double high) {
   !checked_integer(b, 0, UINT32_MAX) ? 513 : rm_sky_##c((int32_t)a, (uint32_t)b, d, &value, NULL))
 #define XLL_CALL_T5(c) (!checked_integer(f, INT32_MIN, INT32_MAX) ? 1281 : \
   rm_sky_##c(a, b, d, e, (int32_t)f, &value, NULL))
+/* apsis is the second argument of the A7 shape. */
+#define XLL_CALL_A7(c) (!checked_integer(b, INT32_MIN, INT32_MAX) ? 513 : \
+  rm_sky_##c(a, (int32_t)b, d, e, f, g, h, &value, NULL))
 #define XLL_PACK_double(v) (v)
+#define XLL_PACK_rm_sky_apsis_event(v) (v).jd_tt, (v).distance
 #define XLL_PACK_rm_sky_equatorial(v) (v).right_ascension, (v).declination
 #define XLL_PACK_rm_sky_horizontal(v) (v).azimuth, (v).altitude
 #define XLL_PACK_rm_sky_nutation_values(v) (v).longitude, (v).obliquity
