@@ -139,11 +139,13 @@ wrong number of values gives C<InvalidInput> for C<callback>. Nothing is exporte
 =head2 next_apsis_kepler
 
 C<next_apsis_kepler( $jd_tt, $apsis, $epoch_jd_tt, $mean_anomaly, $mean_motion,
-$semi_major_axis, $eccentricity )> gives the first apsis at or after C<jd_tt> (TT Julian day)
-of a two-body orbit. C<apsis> is 0 for perihelion and 1 for aphelion. C<mean_anomaly> is in
+$semi_major_axis, $eccentricity )> gives the first apsis at or after C<jd_tt> (TT Julian day,
+within 365250 days of J2000.0) of a two-body orbit. C<apsis> is 0 for perihelion and 1 for aphelion. C<mean_anomaly> is in
 radians at C<epoch_jd_tt>, C<mean_motion> in radians per day (above 0), C<semi_major_axis> in
 au (above 0), C<eccentricity> from 0 to below 1. Returns a hash reference with C<jd_tt>
 (TT Julian day) and C<distance> (au).
+
+Example:
 
     my $e = next_apsis_kepler( 2451545.0, 0, 2451545.0, 1.0, 0.0172, 1.0, 0.0167 );
 
@@ -154,6 +156,8 @@ after C<jd_tt> (TT Julian day) as the extremum of a distance. C<apsis> is 0 for 
 1 for aphelion. C<step_days> is in days, above 0 and at most 10000. C<distance> gets a TT
 Julian day and returns the distance from the Sun in au. Returns a hash reference with C<jd_tt>
 and C<distance> (au).
+
+Example:
 
     my $e = next_apsis_search( 2451545.0, 0, 5.0, sub { 1 + 0.001 * ( $_[0] - 2451575 )**2 } );
 
@@ -166,6 +170,8 @@ C<(right_ascension, declination, distance)> in radians, radians and au; the decl
 from -pi/2 to pi/2. Returns a hash reference with C<has_transit> and C<has_interior> (0 or 1),
 the times C<exterior_ingress>, C<interior_ingress>, C<greatest>, C<interior_egress>,
 C<exterior_egress> (TT Julian days) and C<min_separation> (radians).
+
+Example:
 
     my $t = planet_transit_search( 2451545.0, 2451546.0, 700000.0, 6000.0,
         sub { ( 1.0, 0.0, 1.0 ) }, sub { ( 1.0 + 0.02 * ( $_[0] - 2451545.5 ), 0.0, 0.3 ) } );
