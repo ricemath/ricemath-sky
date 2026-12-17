@@ -26,7 +26,7 @@ class Binding:
 # C functions with no MATLAB surface (x03, x04: no replay fixture rows).
 NOT_IN_MATLAB = frozenset({
     "next_apsis_kepler", "next_apsis_search", "planet_transit_search",
-    "constellation_at", "constellation_at_b1875",
+    "constellation_at", "constellation_at_b1875", "local_solar_eclipse",
 })
 
 
