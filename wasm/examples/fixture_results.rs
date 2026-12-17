@@ -350,7 +350,7 @@ fn planet_event_rows(out: &mut impl Write) -> std::io::Result<usize> {
     for (index, (name, args, results)) in rows.iter().enumerate() {
         writeln!(
             out,
-            "R\tplanet_events:{index}\t{name}\t{}\t0\t{}\t-",
+            "R\t{name}\tplanet_events:{index}\t{}\t0\t{}\t-",
             hex(args),
             hex(results)
         )?;
