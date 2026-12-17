@@ -137,7 +137,10 @@ _MOON_FUNCTIONS = ("moon_topocentric", "moon_horizontal")
 
 
 def _moon_local_rows() -> list[tuple[str, str, tuple[float, ...], float, float]]:
-    """Read the rows of the two topocentric Moon functions: function, variant, inputs, oracle, tol."""
+    """Read the rows of the two topocentric Moon functions.
+
+    Each row is: function, variant, inputs, oracle, tol.
+    """
     rows = []
     for line in _MOON_LOCAL.read_text(encoding="utf-8").splitlines():
         fields = line.split("\t")
