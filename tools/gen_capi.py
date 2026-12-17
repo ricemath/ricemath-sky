@@ -40,6 +40,8 @@ def c_type(ty: str, types: dict[str, str]) -> str:
     """Map only explicitly supported boundary types."""
     if ty.startswith("*mut "):
         return c_type(ty[5:], types) + " *"
+    if ty.startswith("*const ") and ty != "*const c_char":
+        return "const " + c_type(ty[7:], types) + " *"
     try:
         return types[ty.strip()]
     except KeyError as error:
@@ -54,6 +56,8 @@ def declaration(field: str, types: dict[str, str]) -> str:
         reject(f"unsupported name {name}")
     if re.fullmatch(r"\[c_char; (32|128)\]", ty):
         return f"char {name}[{ty[9:-1]}]"
+    if match := re.fullmatch(r"\[u8; (\d+)\]", ty):
+        return f"uint8_t {name}[{match[1]}]"
     mapped = c_type(ty, types)
     return mapped + ("" if mapped.endswith("*") else " ") + name
 
@@ -114,7 +118,7 @@ def generate(source: str) -> str:
         reject(f"capi/src/lib.rs:{number}: unsupported export macro or missing detail")
     names = re.findall(r"(?:pub struct|pub type|c_struct! \{ \"[^\n]*\",) (RmSky\w+)", source)
     types = {t: re.sub(r"(?<!^)([A-Z])", r"_\1", t).lower() for t in names}
-    types.update(f64="double", i32="int32_t", u32="uint32_t", u64="uint64_t", c_void="void")
+    types.update(f64="double", i32="int32_t", u32="uint32_t", u64="uint64_t", u8="uint8_t", usize="size_t", c_void="void")
     types["*const c_char"] = "const char *"
     pattern = (
         r"^pub const RM_SKY_[^\n]*|^export![^\n]*|^pub struct RmSky\w+ \{.*?^\}"
