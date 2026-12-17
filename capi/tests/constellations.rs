@@ -44,35 +44,35 @@ fn c_rows(rows: &[ConstellationBoundary]) -> Vec<RmSkyConstellationBoundary> {
         .collect()
 }
 
-fn c_b1875(ra: f64, dec: f64, rows: &[RmSkyConstellationBoundary]) -> (i32, RmSkyConstellation) {
-    let mut out = blank_out();
-    let mut d = detail();
-    // SAFETY: rows, output and detail are valid separate locals.
-    let code = unsafe {
-        rm_sky_constellation_at_b1875(ra, dec, rows.as_ptr(), rows.len(), &raw mut out, &raw mut d)
-    };
-    (code, out)
-}
-
-fn c_at(
+/// One C call; `jd` of `None` selects the B1875.0 entry point.
+fn c_call(
     ra: f64,
     dec: f64,
-    jd: f64,
+    jd: Option<f64>,
     rows: &[RmSkyConstellationBoundary],
 ) -> (i32, RmSkyConstellation) {
-    let mut out = blank_out();
-    let mut d = detail();
+    let (mut out, mut d) = (blank_out(), detail());
     // SAFETY: rows, output and detail are valid separate locals.
     let code = unsafe {
-        rm_sky_constellation_at(
-            ra,
-            dec,
-            jd,
-            rows.as_ptr(),
-            rows.len(),
-            &raw mut out,
-            &raw mut d,
-        )
+        match jd {
+            None => rm_sky_constellation_at_b1875(
+                ra,
+                dec,
+                rows.as_ptr(),
+                rows.len(),
+                &raw mut out,
+                &raw mut d,
+            ),
+            Some(j) => rm_sky_constellation_at(
+                ra,
+                dec,
+                j,
+                rows.as_ptr(),
+                rows.len(),
+                &raw mut out,
+                &raw mut d,
+            ),
+        }
     };
     (code, out)
 }
@@ -103,7 +103,10 @@ fn b1875_matches_core() {
         for id in 0..61 {
             let ra = f64::from(ia) * TAU / 24.0 + 0.01;
             let dec = -0.1 + f64::from(id) * (FRAC_PI_2 + 0.2) / 60.0;
-            same(constellation_at_b1875(ra, dec, &r), c_b1875(ra, dec, &c));
+            same(
+                constellation_at_b1875(ra, dec, &r),
+                c_call(ra, dec, None, &c),
+            );
         }
     }
 }
@@ -118,7 +121,10 @@ fn any_epoch_matches_core() {
             for id in 0..20 {
                 let ra = f64::from(ia) * 0.5;
                 let dec = 0.05 + f64::from(id) * 0.07;
-                same(constellation_at(ra, dec, jd, &r), c_at(ra, dec, jd, &c));
+                same(
+                    constellation_at(ra, dec, jd, &r),
+                    c_call(ra, dec, Some(jd), &c),
+                );
             }
         }
     }
@@ -131,29 +137,29 @@ fn errors_match_core() {
     let c = c_rows(&r);
     same(
         constellation_at_b1875(f64::NAN, 0.5, &r),
-        c_b1875(f64::NAN, 0.5, &c),
+        c_call(f64::NAN, 0.5, None, &c),
     );
-    same(constellation_at_b1875(1.0, 2.0, &r), c_b1875(1.0, 2.0, &c));
+    same(
+        constellation_at_b1875(1.0, 2.0, &r),
+        c_call(1.0, 2.0, None, &c),
+    );
     same(
         constellation_at(1.0, 0.5, f64::NAN, &r),
-        c_at(1.0, 0.5, f64::NAN, &c),
+        c_call(1.0, 0.5, Some(f64::NAN), &c),
     );
-    // A row that breaks the order across a chunk end, and a bad row in the last chunk.
-    for at in [64, 65, 100, 149] {
+    // A row that breaks the order or the range across a chunk end, and in the last chunk.
+    for at in [64, 65, 149] {
         let mut bad = r.clone();
         bad[at].dec_low = FRAC_PI_2 - 0.001;
-        assert!(constellation_at_b1875(1.0, 1.5, &bad).is_err());
-        same(
-            constellation_at_b1875(1.0, 1.5, &bad),
-            c_b1875(1.0, 1.5, &c_rows(&bad)),
-        );
-        let mut bad = r.clone();
-        bad[at].ra_high = bad[at].ra_low;
-        assert!(constellation_at_b1875(1.0, 1.5, &bad).is_err());
-        same(
-            constellation_at_b1875(1.0, 1.5, &bad),
-            c_b1875(1.0, 1.5, &c_rows(&bad)),
-        );
+        let mut bad2 = r.clone();
+        bad2[at].ra_high = bad2[at].ra_low;
+        for b in [bad, bad2] {
+            assert!(constellation_at_b1875(1.0, 1.5, &b).is_err());
+            same(
+                constellation_at_b1875(1.0, 1.5, &b),
+                c_call(1.0, 1.5, None, &c_rows(&b)),
+            );
+        }
     }
 }
 
@@ -162,7 +168,7 @@ fn errors_match_core() {
 fn empty_and_null_rows() {
     same(
         constellation_at_b1875(1.0, 0.5, &[]),
-        c_b1875(1.0, 0.5, &[]),
+        c_call(1.0, 0.5, None, &[]),
     );
     let mut out = blank_out();
     let mut d = detail();

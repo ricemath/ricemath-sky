@@ -290,21 +290,34 @@ fn read_rows(rows: &[f64]) -> Option<Vec<capi::RmSkyConstellationBoundary>> {
         })
         .collect()
 }
+fn rows_after(
+    args: &[f64],
+    n: usize,
+    detail: &mut RmSkyErrorDetail,
+) -> Result<Vec<capi::RmSkyConstellationBoundary>, i32> {
+    let rest = args
+        .get(n..)
+        .ok_or(())
+        .or_else(|()| Err(bad_call(detail, "wrong argument count")))?;
+    read_rows(rest).ok_or_else(|| bad_call(detail, "invalid boundary rows"))
+}
 fn constellation_at(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
-    let [ra, dec, jd_tt, rest @ ..] = args else {
-        return bad_call(detail, "wrong argument count");
+    let rows = match rows_after(args, 3, detail) {
+        Ok(r) => r,
+        Err(c) => return c,
     };
-    let Some(rows) = read_rows(rest) else {
-        return bad_call(detail, "invalid boundary rows");
+    let [ra, dec, jd_tt, ..] = args else {
+        return bad_call(detail, "wrong argument count");
     };
     invoke!(rm_sky_constellation_at, capi::RmSkyConstellation, [*ra, *dec, *jd_tt, rows.as_ptr(), rows.len()], v => [f64::from(v.has_match), if v.has_match == 0 { 0.0 } else { pack_label(v.abbreviation) }], out, detail)
 }
 fn constellation_at_b1875(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
-    let [ra, dec, rest @ ..] = args else {
-        return bad_call(detail, "wrong argument count");
+    let rows = match rows_after(args, 2, detail) {
+        Ok(r) => r,
+        Err(c) => return c,
     };
-    let Some(rows) = read_rows(rest) else {
-        return bad_call(detail, "invalid boundary rows");
+    let [ra, dec, ..] = args else {
+        return bad_call(detail, "wrong argument count");
     };
     invoke!(rm_sky_constellation_at_b1875, capi::RmSkyConstellation, [*ra, *dec, rows.as_ptr(), rows.len()], v => [f64::from(v.has_match), if v.has_match == 0 { 0.0 } else { pack_label(v.abbreviation) }], out, detail)
 }
@@ -978,25 +991,16 @@ mod tests {
         use ricemath_sky::constellations::{
             ConstellationBoundary as Row, constellation_at, constellation_at_b1875,
         };
+        let row = |ra_high, dec_low, abbreviation| Row {
+            ra_low: 0.0,
+            ra_high,
+            dec_low,
+            abbreviation,
+        };
         let rows = [
-            Row {
-                ra_low: 0.0,
-                ra_high: 3.0,
-                dec_low: 1.0,
-                abbreviation: *b"Aaa",
-            },
-            Row {
-                ra_low: 0.0,
-                ra_high: 6.0,
-                dec_low: 0.0,
-                abbreviation: *b"Bbb",
-            },
-            Row {
-                ra_low: 0.0,
-                ra_high: 6.2,
-                dec_low: -1.5,
-                abbreviation: *b"Ccc",
-            },
+            row(3.0, 1.0, *b"Aaa"),
+            row(6.0, 0.0, *b"Bbb"),
+            row(6.2, -1.5, *b"Ccc"),
         ];
         let flat: Vec<f64> = rows
             .iter()
