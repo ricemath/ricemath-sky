@@ -105,7 +105,7 @@ def test_every_public_name_exists_in_both() -> None:
     native = _native()
     missing = [n for n in _public_functions() if not callable(getattr(native, n, None))]
     _check(not missing, f"missing in pyo3: {missing}")
-    _check(len(_public_functions()) == len(VALID) + 3, "VALID lists every public function but the three that take a callback")
+    _check(len(_public_functions()) == len(VALID) + 3, "VALID lists every public function except the callback ones")
     for name in ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError"):
         _check(isinstance(getattr(native, name), type), name)
 
