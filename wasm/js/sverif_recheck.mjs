@@ -27,8 +27,15 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
 // (docs/expansion/x03-planetary-transits-planet-ap.md, x06-local-circumstances-of-solar.md).
 // A binding makes its entry stale.
 const cHeader = read('capi/include/ricemath_sky.h');
-for (const name of ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']) {
+for (const name of ['constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']) {
   assert.ok(!cHeader.includes(`rm_sky_${name}(`), `${name} is bound: remove it from the Rust-only names`);
+  assert.ok(rust.delete(name), `${name} is not a public Rust function`);
+}
+// Bound in C and wasm with callbacks or flat structs, so the generic shape checks below cannot read
+// them. capi/tests/planet_events.rs and the wasm crate tests compare their results with Rust.
+const byHand = ['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search'];
+for (const name of byHand) {
+  assert.ok(cHeader.includes(`int32_t rm_sky_${name}(`), `rm_sky_${name}`);
   assert.ok(rust.delete(name), `${name} is not a public Rust function`);
 }
 assert.equal(rust.size, 50);
@@ -43,7 +50,7 @@ for (const [name, { params }] of rust) {
   assert.deepEqual(inputs.map(p => fold(p.split(' ').at(-1))), wanted, `rm_sky_${name} arguments`);
 }
 
-assert.equal([...header.matchAll(/^(?:int32_t |const char \*)rm_sky_\w+\(.*\);$/gm)].length, 53);
+assert.equal([...header.matchAll(/^(?:int32_t |const char \*)rm_sky_\w+\(.*\);$/gm)].length, 53 + byHand.length);
 
 const dts = read('wasm/js/sky.d.ts');
 const f64 = dts.split('export interface F64 {')[1].split('\n}')[0];
@@ -77,8 +84,10 @@ for (const { name, params, result } of numeric) {
 
 // Sky: camelCase members with object results.
 const snake = name => name.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
-const members = declarations(object).filter(d => d.name !== 'call');
+const declared = declarations(object).filter(d => d.name !== 'call');
+const members = declared.filter(d => !byHand.includes(snake(d.name)));
 assert.equal(members.length, 27);
+assert.deepEqual(sorted(declared.filter(d => !members.includes(d)).map(d => snake(d.name))), byHand);
 for (const { name, params, result } of members) {
   const want = rust.get(snake(name));
   assert.ok(want, `Sky.${name} has no Rust function`);
