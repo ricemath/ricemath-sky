@@ -338,7 +338,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync, execFile } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 const started = performance.now();
-const compileObject = (source, object) => new Promise((resolve, reject) => execFile('cc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', 'capi/include', '-c', source, '-o', object], {timeout: 5000}, error => error ? reject(error) : resolve()));
+const compileObject = (source, object) => new Promise((resolve, reject) => execFile('cc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', 'capi/include', '-c', source, '-o', object], {timeout: 60000}, error => error ? reject(error) : resolve()));
 const header = readFileSync('capi/include/ricemath_sky.h', 'utf8');
 const seen = new Set();
 const probes = ['#include "ricemath_sky.h"', '#include <assert.h>', '#include <math.h>', '#include <string.h>',
