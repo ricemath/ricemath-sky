@@ -86,7 +86,6 @@ galactic_to_equatorial|longitude latitude|right_ascension declination
   formals(f) <- stats::setNames(rep(list(quote(expr = )), length(argn)), argn)
   body(f) <- bquote(.rm_run(.(fname), c(..(lapply(argn, as.name))), .(fields)),
                     splice = TRUE)
-  environment(f) <- asNamespace("ricemathsky")
   f
 }
 
