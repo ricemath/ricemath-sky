@@ -87,10 +87,10 @@ macro_rules! handlers {
      appended { $($nt:expr, $nn:ident [$($na:ident),+] -> $nty:ty, $nv:ident => [$($ne:expr),+];)+ }) => {
         $(handlers!(@one $on [$($oa),+] -> $oty, $ov => [$($oe),+]);)+
         $(handlers!(@one $nn [$($na),+] -> $nty, $nv => [$($ne),+]);)+
-        /// Stable dispatch names: 49 numeric functions and the host callback at number 26.
-        pub const FUNCTION_NAMES: [&CStr; 50] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii"];
+        /// Stable dispatch names: 52 numeric functions and the host callback at number 26.
+        pub const FUNCTION_NAMES: [&CStr; 53] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search"];
         type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 50] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii];
+        const HANDLERS: [Handler; 53] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search];
     };
     (@one $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+]) => {
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
@@ -176,6 +176,87 @@ fn gregorian_easter(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDet
         out.extend_from_slice(&[f64::from(month), f64::from(day)]);
     }
     code
+}
+fn handle_ctx(handle: f64) -> Option<*mut c_void> {
+    let handle = handle.to_string().parse::<u32>().ok()?;
+    Some(core::ptr::without_provenance_mut::<c_void>(
+        usize::try_from(handle).ok()?,
+    ))
+}
+unsafe extern "C" fn distance_body(ctx: *mut c_void, jd_tt: f64, out: *mut f64) -> i32 {
+    let Ok(handle) = u32::try_from(ctx.addr()) else {
+        return 1;
+    };
+    let mut state = [f64::NAN; 3];
+    let code = host_call(handle, jd_tt, &mut state);
+    if code == 0 {
+        // SAFETY: the C caller supplies a writable double.
+        unsafe { out.write(state[0]) };
+    }
+    code
+}
+fn position_body(ctx: *mut c_void, jd_tt: f64, out: *mut capi::RmSkySkyPosition, step: u32) -> i32 {
+    let Some(handle) = u32::try_from(ctx.addr())
+        .ok()
+        .and_then(|h| h.checked_add(step))
+    else {
+        return 1;
+    };
+    let mut state = [f64::NAN; 3];
+    let code = host_call(handle, jd_tt, &mut state);
+    if code == 0 {
+        // SAFETY: the C caller supplies a separate aligned writable state.
+        unsafe {
+            out.write(capi::RmSkySkyPosition {
+                right_ascension: state[0],
+                declination: state[1],
+                distance: state[2],
+            });
+        }
+    }
+    code
+}
+unsafe extern "C" fn sun_body(
+    ctx: *mut c_void,
+    jd_tt: f64,
+    out: *mut capi::RmSkySkyPosition,
+) -> i32 {
+    position_body(ctx, jd_tt, out, 0)
+}
+unsafe extern "C" fn planet_body(
+    ctx: *mut c_void,
+    jd_tt: f64,
+    out: *mut capi::RmSkySkyPosition,
+) -> i32 {
+    position_body(ctx, jd_tt, out, 1)
+}
+fn next_apsis_kepler(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [jd_tt, apsis, epoch, anomaly, motion, axis, ecc] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let Ok(apsis) = apsis.to_string().parse::<i32>() else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    invoke!(rm_sky_next_apsis_kepler, capi::RmSkyApsisEvent, [*jd_tt, apsis, *epoch, *anomaly, *motion, *axis, *ecc], v => [v.jd_tt, v.distance], out, detail)
+}
+fn next_apsis_search(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [jd_tt, apsis, step, handle] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (Ok(apsis), Some(ctx)) = (apsis.to_string().parse::<i32>(), handle_ctx(*handle)) else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    invoke!(rm_sky_next_apsis_search, capi::RmSkyApsisEvent, [*jd_tt, apsis, *step, Some(distance_body), ctx], v => [v.jd_tt, v.distance], out, detail)
+}
+/// The Sun callback has the given handle and the planet callback the next one.
+fn planet_transit_search(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [start, end, sun_km, planet_km, handle] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let Some(ctx) = handle_ctx(*handle) else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    invoke!(rm_sky_planet_transit_search, capi::RmSkyTransit, [*start, *end, *sun_km, *planet_km, Some(sun_body), Some(planet_body), ctx], v => [f64::from(v.has_transit), f64::from(v.has_interior), v.exterior_ingress, v.interior_ingress, v.greatest, v.interior_egress, v.exterior_egress, v.min_separation], out, detail)
 }
 fn lunar_shadow_radii(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     let [jd_tt] = args else {
@@ -287,7 +368,7 @@ exports! {
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
-    rm_sky_wasm_function_count() -> u32, "Returns 50: 49 numeric functions and the host callback.", 50;
+    rm_sky_wasm_function_count() -> u32, "Returns 53: 52 numeric functions and the host callback.", 53;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
@@ -374,7 +455,7 @@ mod tests {
     error_tests! {
         invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
         callback_wrong_count, 26, vec![], 100, "", Some("wrong argument count");
-        unknown, 50, vec![], 100, "", Some("unknown function");
+        unknown, 53, vec![], 100, "", Some("unknown function");
         wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
         fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
         nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", Some("invalid integer argument");
@@ -545,7 +626,7 @@ mod tests {
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
         expected.sort_unstable();
         assert_eq!(expected, names.as_slice());
-        for n in 0..50 {
+        for n in 0..53 {
             let mut out = vec![123.0];
             let mut detail = ZERO_DETAIL;
             assert_eq!(call(n, &[], &mut out, &mut detail), 100);
@@ -558,8 +639,8 @@ mod tests {
         // SAFETY: the C helper returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(capi::rm_sky_version()) };
         assert_eq!(version.to_str(), Ok(core_sky::VERSION));
-        assert_eq!(rm_sky_wasm_function_count(), 50);
-        assert_eq!(rm_sky_wasm_function_name(50), 0);
+        assert_eq!(rm_sky_wasm_function_count(), 53);
+        assert_eq!(rm_sky_wasm_function_name(53), 0);
         assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, field), 48);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, reason), 80);
@@ -707,6 +788,116 @@ mod tests {
             &[2024.0, 4.0],
             &sun_events::equinox_solstice(2024, 4).unwrap_err(),
             &["year", "k"],
+        );
+    }
+
+    const PT0: f64 = 2_451_600.25;
+    const PMID: f64 = 2_458_800.3;
+    fn pdist(t: f64) -> f64 {
+        1.0 - 0.1 * (core::f64::consts::TAU * (t - PT0) / 100.0).cos()
+    }
+    fn planet_host(handle: u32, jd_tt: f64, state: &mut [f64; 3]) -> i32 {
+        match handle {
+            7 => *state = [pdist(jd_tt), 0.0, 0.0],
+            3 => *state = [0.0, 0.0, 1.0],
+            4 => {
+                let ra = (-0.02 * (jd_tt - PMID)).rem_euclid(core::f64::consts::TAU);
+                *state = [ra, 0.002, 0.7];
+            }
+            _ => return 1,
+        }
+        0
+    }
+    // Given the planet functions, when the module runs them, then results equal the core bit for bit.
+    #[test]
+    fn planet_events_match_core() -> Result<(), core_sky::Error> {
+        use core_sky::planet_events::{
+            Apsis, Orbit, SkyPosition, TransitQuery, next_apsis_kepler, next_apsis_search,
+            planet_transit_search,
+        };
+        let tau = core::f64::consts::TAU;
+        let o = Orbit {
+            epoch_jd_tt: PT0,
+            mean_anomaly: 0.0,
+            mean_motion: tau / 87.969,
+            semi_major_axis: 0.387,
+            eccentricity: 0.2056,
+        };
+        let k = next_apsis_kepler(PT0 + 1.0, Apsis::Aphelion, &o)?;
+        check_named(
+            "next_apsis_kepler",
+            &[PT0 + 1.0, 1.0, PT0, 0.0, tau / 87.969, 0.387, 0.2056],
+            &[k.jd_tt, k.distance],
+        );
+        set_host_stand_in(Some(planet_host));
+        let s = next_apsis_search(PT0 + 1.0, Apsis::Perihelion, 5.0, |t| Ok(pdist(t)))?;
+        check_named(
+            "next_apsis_search",
+            &[PT0 + 1.0, 0.0, 5.0, 7.0],
+            &[s.jd_tt, s.distance],
+        );
+        let q = TransitQuery {
+            jd_tt_start: PMID - 0.9,
+            jd_tt_end: PMID + 1.1,
+            sun_radius_km: 700_000.0,
+            planet_radius_km: 6_000.0,
+        };
+        let t = planet_transit_search(
+            &q,
+            |_| {
+                Ok(SkyPosition {
+                    right_ascension: 0.0,
+                    declination: 0.0,
+                    distance: 1.0,
+                })
+            },
+            |t| {
+                Ok(SkyPosition {
+                    right_ascension: (-0.02 * (t - PMID)).rem_euclid(tau),
+                    declination: 0.002,
+                    distance: 0.7,
+                })
+            },
+        )?
+        .unwrap();
+        let (i, e) = t.interior.unwrap();
+        check_named(
+            "planet_transit_search",
+            &[q.jd_tt_start, q.jd_tt_end, 700_000.0, 6_000.0, 3.0],
+            &[
+                1.0,
+                1.0,
+                t.exterior_ingress,
+                i,
+                t.greatest,
+                e,
+                t.exterior_egress,
+                t.min_separation,
+            ],
+        );
+        Ok(())
+    }
+
+    // Given a failing host or bad inputs, when called, then the call fails and leaves no result.
+    #[test]
+    fn planet_events_errors() {
+        set_host_stand_in(None);
+        let mut out = vec![1.0];
+        let mut d = ZERO_DETAIL;
+        let args = [PT0, 0.0, 5.0, 7.0];
+        assert_ne!(
+            call(number("next_apsis_search"), &args, &mut out, &mut d),
+            0
+        );
+        assert_eq!(out, Vec::<f64>::new());
+        let args = [PT0, 2.0, 0.0, 0.0, 0.07, 0.387, 0.2];
+        assert_eq!(
+            call(number("next_apsis_kepler"), &args, &mut out, &mut d),
+            1 + 256 * 2
+        );
+        assert_eq!(
+            call(number("planet_transit_search"), &[1.0], &mut out, &mut d),
+            100
         );
     }
 

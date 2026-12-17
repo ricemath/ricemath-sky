@@ -9,6 +9,10 @@ export interface SunPosition extends Equatorial { trueLongitude: number; apparen
 export interface MoonPosition extends Equatorial { longitude: number; latitude: number; distance: number; parallax: number; apparentLongitude: number; }
 export interface ObserverPosition { rhoSin: number; rhoCos: number; }
 export interface MoonIllumination { elongation: number; phaseAngle: number; illuminatedFraction: number; }
+export interface SkyPosition extends Equatorial { distance: number; }
+/** `apsis`: 0 perihelion, 1 aphelion. */
+export interface ApsisEvent { jdTt: number; distance: number; }
+export interface PlanetTransit { exteriorIngress: number; interior: { ingress: number; egress: number } | null; greatest: number; exteriorEgress: number; minSeparation: number; }
 export interface MoonQuarter { quarter: number; jdTt: number; }
 /** The module's public ABI. Addresses are byte offsets into memory. */
 export type WasmExports = WebAssembly.Exports & {
@@ -71,6 +75,10 @@ export interface Sky {
   twilight(jdUt1Start: number, deltaT: number, latitude: number, longitude: number, kind: number): DayEvents;
   julianDay(year: number, month: number, day: number): number;
   riseTransitSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number, body: (jdTt: number) => BodyState): DayEvents;
+  nextApsisKepler(jdTt: number, apsis: number, epochJdTt: number, meanAnomaly: number, meanMotion: number, semiMajorAxis: number, eccentricity: number): ApsisEvent;
+  nextApsisSearch(jdTt: number, apsis: number, stepDays: number, distanceAu: (jdTt: number) => number): ApsisEvent;
+  /** Returns null when there is no transit in the window. */
+  planetTransitSearch(jdTtStart: number, jdTtEnd: number, sunRadiusKm: number, planetRadiusKm: number, sun: (jdTt: number) => SkyPosition, planet: (jdTt: number) => SkyPosition): PlanetTransit | null;
 }
 
 /** Numeric ABI: radians, Julian days, and snake_case result fields.

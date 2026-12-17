@@ -58,6 +58,11 @@ typedef struct rm_sky_ecliptic { double longitude; double latitude; } rm_sky_ecl
 typedef struct rm_sky_hour_angle_declination { double hour_angle; double declination; } rm_sky_hour_angle_declination;
 typedef struct rm_sky_galactic { double longitude; double latitude; } rm_sky_galactic;
 typedef int32_t (*rm_sky_body_fn)(void *ctx, double jd_tt, rm_sky_body_state *out);
+typedef struct rm_sky_sky_position { double right_ascension; double declination; double distance; } rm_sky_sky_position;
+typedef struct rm_sky_apsis_event { double jd_tt; double distance; } rm_sky_apsis_event;
+typedef struct rm_sky_transit { int32_t has_transit; int32_t has_interior; double exterior_ingress; double interior_ingress; double greatest; double interior_egress; double exterior_egress; double min_separation; } rm_sky_transit;
+typedef int32_t (*rm_sky_position_fn)(void *ctx, double jd_tt, rm_sky_sky_position *out);
+typedef int32_t (*rm_sky_distance_fn)(void *ctx, double jd_tt, double *out);
 typedef struct rm_sky_moon_apsis { int32_t perigee; double jd_tt; double distance; } rm_sky_moon_apsis;
 typedef struct rm_sky_moon_node { int32_t ascending; double jd_tt; } rm_sky_moon_node;
 typedef struct rm_sky_lunar_eclipse { int32_t kind; double jd_tt; double separation; double umbral_magnitude; double penumbral_magnitude; } rm_sky_lunar_eclipse;
@@ -97,6 +102,9 @@ int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitud
 int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
 /* time: Julian days, delta T seconds, calendar. */
+int32_t rm_sky_next_apsis_kepler(double jd_tt, int32_t apsis, double epoch_jd_tt, double mean_anomaly, double mean_motion, double semi_major_axis, double eccentricity, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
+int32_t rm_sky_next_apsis_search(double jd_tt, int32_t apsis, double step_days, rm_sky_distance_fn distance, void *ctx, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
+int32_t rm_sky_planet_transit_search(double jd_tt_start, double jd_tt_end, double sun_radius_km, double planet_radius_km, rm_sky_position_fn sun, rm_sky_position_fn planet, void *ctx, rm_sky_transit *out, rm_sky_error_detail *detail);
 int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_day_of_year(int32_t year, uint32_t month, uint32_t day, uint32_t *out, rm_sky_error_detail *detail);
 int32_t rm_sky_gregorian_easter(int32_t year, uint32_t *month, uint32_t *day, rm_sky_error_detail *detail);

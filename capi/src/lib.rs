@@ -500,6 +500,243 @@ pub unsafe extern "C" fn rm_sky_rise_transit_set(
     };
     finish(result, detail)
 }
+c_struct! { "Sky position state for the planet callbacks.", RmSkySkyPosition {
+    right_ascension: f64 => "Right ascension, radians.", declination: f64 => "Declination, radians.", distance: f64 => "Distance, astronomical units."
+} }
+c_struct! { "Planet apsis event.", RmSkyApsisEvent {
+    jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance from the Sun, astronomical units."
+} }
+c_struct! { "Planetary transit; absent parts have flag 0 and value NaN.", RmSkyTransit {
+    has_transit: i32 => "Transit present, dimensionless 0 or 1.", has_interior: i32 => "Interior contacts present, dimensionless 0 or 1.",
+    exterior_ingress: f64 => "First contact, TT Julian days.", interior_ingress: f64 => "Second contact, TT Julian days.",
+    greatest: f64 => "Greatest transit, TT Julian days.", interior_egress: f64 => "Third contact, TT Julian days.",
+    exterior_egress: f64 => "Fourth contact, TT Julian days.", min_separation: f64 => "Least separation of the centres, radians."
+} }
+impl From<Option<ricemath_sky::planet_events::Transit>> for RmSkyTransit {
+    fn from(v: Option<ricemath_sky::planet_events::Transit>) -> Self {
+        let nan = f64::NAN;
+        match v {
+            None => Self {
+                has_transit: 0,
+                has_interior: 0,
+                exterior_ingress: nan,
+                interior_ingress: nan,
+                greatest: nan,
+                interior_egress: nan,
+                exterior_egress: nan,
+                min_separation: nan,
+            },
+            Some(t) => {
+                let (a, b) = t.interior.unwrap_or((nan, nan));
+                Self {
+                    has_transit: 1,
+                    has_interior: i32::from(t.interior.is_some()),
+                    exterior_ingress: t.exterior_ingress,
+                    interior_ingress: a,
+                    greatest: t.greatest,
+                    interior_egress: b,
+                    exterior_egress: t.exterior_egress,
+                    min_separation: t.min_separation,
+                }
+            }
+        }
+    }
+}
+impl From<ricemath_sky::planet_events::ApsisEvent> for RmSkyApsisEvent {
+    fn from(v: ricemath_sky::planet_events::ApsisEvent) -> Self {
+        Self {
+            jd_tt: v.jd_tt,
+            distance: v.distance,
+        }
+    }
+}
+/// Callback giving the sky position of a body at a TT Julian day; returns 0 on success.
+pub type RmSkyPositionFn =
+    Option<unsafe extern "C" fn(ctx: *mut c_void, jd_tt: f64, out: *mut RmSkySkyPosition) -> i32>;
+/// Callback giving a distance in au at a TT Julian day; returns 0 on success.
+pub type RmSkyDistanceFn =
+    Option<unsafe extern "C" fn(ctx: *mut c_void, jd_tt: f64, out: *mut f64) -> i32>;
+
+fn apsis_of(code: i32) -> Result<ricemath_sky::planet_events::Apsis, Error> {
+    use ricemath_sky::planet_events::Apsis;
+    match code {
+        0 => Ok(Apsis::Perihelion),
+        1 => Ok(Apsis::Aphelion),
+        _ => Err(Error::InvalidInput {
+            name: "apsis",
+            reason: "the code is not 0 or 1",
+        }),
+    }
+}
+const CALLBACK_FAILED: Error = Error::InvalidInput {
+    name: "callback",
+    reason: "the callback returned a nonzero code",
+};
+
+/// Next planet perihelion (apsis 0) or aphelion (apsis 1) from a two-body orbit.
+/// Angles in radians, mean motion in radians per day, distances in au, times TT Julian days.
+///
+/// # Safety
+/// `out` is null or aligned and writable for one value. `detail` is null or a separate
+/// writable struct for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_next_apsis_kepler(
+    jd_tt: f64,
+    apsis: i32,
+    epoch_jd_tt: f64,
+    mean_anomaly: f64,
+    mean_motion: f64,
+    semi_major_axis: f64,
+    eccentricity: f64,
+    out: *mut RmSkyApsisEvent,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    use ricemath_sky::planet_events::{Orbit, next_apsis_kepler};
+    let inputs = [
+        "jd_tt",
+        "apsis",
+        "epoch_jd_tt",
+        "mean_anomaly",
+        "mean_motion",
+        "semi_major_axis",
+        "eccentricity",
+    ];
+    // SAFETY: the caller supplies a null or aligned, writable output.
+    let result = unsafe {
+        call(out, &inputs, || {
+            let orbit = Orbit {
+                epoch_jd_tt,
+                mean_anomaly,
+                mean_motion,
+                semi_major_axis,
+                eccentricity,
+            };
+            next_apsis_kepler(jd_tt, apsis_of(apsis)?, &orbit)
+        })
+    };
+    finish(result, detail)
+}
+
+/// Next planet apsis from a distance callback, found by search with a step in days.
+///
+/// # Safety
+/// `out` is null or aligned and writable. `detail` is null or a separate writable struct.
+/// `distance`, if present, must accept `ctx` and write only the one `double` given.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_next_apsis_search(
+    jd_tt: f64,
+    apsis: i32,
+    step_days: f64,
+    distance: RmSkyDistanceFn,
+    ctx: *mut c_void,
+    out: *mut RmSkyApsisEvent,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    use ricemath_sky::planet_events::next_apsis_search;
+    let inputs = ["jd_tt", "apsis", "step_days", "distance", "ctx"];
+    let search = || {
+        let distance = distance.ok_or(Error::InvalidInput {
+            name: "distance",
+            reason: "the pointer is null",
+        })?;
+        next_apsis_search(jd_tt, apsis_of(apsis)?, step_days, |t| {
+            let mut v = 0.0_f64;
+            // SAFETY: callback accepts ctx by contract and v is aligned and writable.
+            let code = unsafe { distance(ctx, t, &raw mut v) };
+            if code == 0 {
+                Ok(v)
+            } else {
+                Err(CALLBACK_FAILED)
+            }
+        })
+    };
+    let result = if !out.is_null() && distance.is_none() {
+        Err(Fault {
+            code: 1284,
+            field: "distance",
+            reason: "the pointer is null",
+        })
+    } else {
+        // SAFETY: the caller supplies a null or aligned, writable output.
+        unsafe { call(out, &inputs, search) }
+    };
+    finish(result, detail)
+}
+
+/// Planetary transit across the Sun, geocentric, inside a TT window of at most 30 days.
+/// A missing transit is a success with `has_transit` 0. Radii in km.
+///
+/// # Safety
+/// `out` is null or aligned and writable. `detail` is null or a separate writable struct.
+/// `sun` and `planet`, if present, must accept `ctx` and write only the state given.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_planet_transit_search(
+    jd_tt_start: f64,
+    jd_tt_end: f64,
+    sun_radius_km: f64,
+    planet_radius_km: f64,
+    sun: RmSkyPositionFn,
+    planet: RmSkyPositionFn,
+    ctx: *mut c_void,
+    out: *mut RmSkyTransit,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    use ricemath_sky::planet_events::{SkyPosition, TransitQuery, planet_transit_search};
+    let inputs = [
+        "jd_tt_start",
+        "jd_tt_end",
+        "sun_radius_km",
+        "planet_radius_km",
+        "sun",
+        "planet",
+        "ctx",
+    ];
+    let search = || {
+        let (Some(sun), Some(planet)) = (sun, planet) else {
+            return Err(Error::InvalidInput {
+                name: if sun.is_none() { "sun" } else { "planet" },
+                reason: "the pointer is null",
+            });
+        };
+        let query = TransitQuery {
+            jd_tt_start,
+            jd_tt_end,
+            sun_radius_km,
+            planet_radius_km,
+        };
+        let fetch = |f: unsafe extern "C" fn(*mut c_void, f64, *mut RmSkySkyPosition) -> i32,
+                     t: f64| {
+            let mut p = RmSkySkyPosition {
+                right_ascension: 0.0,
+                declination: 0.0,
+                distance: 0.0,
+            };
+            // SAFETY: callback accepts ctx by contract and p is aligned and writable.
+            let code = unsafe { f(ctx, t, &raw mut p) };
+            if code == 0 {
+                Ok(SkyPosition {
+                    right_ascension: p.right_ascension,
+                    declination: p.declination,
+                    distance: p.distance,
+                })
+            } else {
+                Err(CALLBACK_FAILED)
+            }
+        };
+        planet_transit_search(&query, |t| fetch(sun, t), |t| fetch(planet, t))
+    };
+    let result = if !out.is_null() && (sun.is_none() || planet.is_none()) {
+        Err(Fault {
+            code: 1284,
+            field: if sun.is_none() { "sun" } else { "planet" },
+            reason: "the pointer is null",
+        })
+    } else {
+        // SAFETY: the caller supplies a null or aligned, writable output.
+        unsafe { call(out, &inputs, search) }
+    };
+    finish(result, detail)
+}
 /// Julian day number of a calendar date (day with fraction, in days).
 ///
 /// # Safety

@@ -110,7 +110,9 @@ for (const line of lines) {
 }
 
 const functions = m.functionNames;
-for (const f of functions) if (!seen.has(f)) diffs.push([f, '-', 'no R line']);
+// The planet functions have no fixtures. The tests in wasm/src/lib.rs compare them with Rust.
+const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search']);
+for (const f of functions) if (!noFixtures.has(f) && !seen.has(f)) diffs.push([f, '-', 'no R line']);
 if (endCount !== rows) diffs.push(['-', '-', `R lines ${rows} != END ${endCount}`]);
 if (diffs.length) {
   console.error(`wasm replay FAILED: ${diffs.length} differences`);
