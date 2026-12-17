@@ -83,6 +83,7 @@ The model accepts dates within `JDSpan` days of `J2000` (ten Julian centuries ei
 | `lunar_shadow_radii` | `LunarShadowRadii` | umbra, penumbra angular radii: rad |
 | `next_lunar_eclipse` | `NextLunarEclipse` | kind, TT Julian day, separation: rad; magnitudes: lunar diameters |
 | `next_solar_eclipse` | `NextSolarEclipse` | kind, TT Julian day, axis distance: Earth equatorial radii |
+| `local_solar_eclipse` | `LocalSolarEclipse` | contacts, magnitude and Moon/Sun ratio for one observer; nil when the disks do not overlap |
 | `moon_rise_set` | `MoonRiseSet` | optional UT1 Julian days |
 | `sun_rise_set` | `SunRiseSet` | optional UT1 Julian days |
 | `twilight` | `NewTwilight` | optional UT1 Julian days |
@@ -114,6 +115,9 @@ Go struct fields use exported CamelCase names; `jd_tt` becomes `JdTt`.
 | `LunarEclipse` | `LunarEclipse` | `Kind` selector; `JdTt`: TT days; `Separation`: rad; `UmbralMagnitude`, `PenumbralMagnitude`: lunar diameters |
 | `SolarEclipseKind` | `SolarEclipseKind` | selector, dimensionless |
 | `SolarEclipse` | `SolarEclipse` | `Kind` selector; `JdTt`: TT days; `AxisDistance`: Earth equatorial radii |
+| `LocalSolarEclipseKind` | `LocalSolarEclipseKind` | selector, dimensionless |
+| `LocalContact` | `LocalContact` | `JdTt`: TT days; `SunAltitude`: rad, geometric, no refraction |
+| `LocalSolarEclipse` | `LocalSolarEclipse` | `Kind`; `Maximum`, `FirstContact`, `FourthContact`; `SecondContact`, `ThirdContact`: `*LocalContact`, nil when partial; `Magnitude`, `MoonSunRatio`: dimensionless |
 | `Twilight` | `Twilight` | selector for solar depression |
 | `Error` | `error` with the three concrete types below | named input and reason strings |
 
@@ -135,6 +139,7 @@ Go struct fields use exported CamelCase names; `jd_tt` becomes `JdTt`.
 | `Quarter::New`, `Quarter::FirstQuarter`, `Quarter::Full`, `Quarter::LastQuarter` | `QuarterNew`, `QuarterFirstQuarter`, `QuarterFull`, `QuarterLastQuarter` | 0, 1, 2, 3; dimensionless selectors in order |
 | `LunarEclipseKind::Penumbral`, `LunarEclipseKind::Partial`, `LunarEclipseKind::Total` | `LunarEclipseKindPenumbral`, `LunarEclipseKindPartial`, `LunarEclipseKindTotal` | 0, 1, 2; dimensionless selectors in order |
 | `SolarEclipseKind::Partial`, `SolarEclipseKind::Annular`, `SolarEclipseKind::Total` | `SolarEclipseKindPartial`, `SolarEclipseKindAnnular`, `SolarEclipseKindTotal` | 0, 1, 2; dimensionless selectors in order |
+| `LocalSolarEclipseKind::Partial`, `LocalSolarEclipseKind::Annular`, `LocalSolarEclipseKind::Total` | `LocalSolarEclipseKindPartial`, `LocalSolarEclipseKindAnnular`, `LocalSolarEclipseKindTotal` | 0, 1, 2; dimensionless selectors in order |
 | `Twilight::Civil` | `TwilightCivil` | 0; -6 degrees |
 | `Twilight::Nautical` | `TwilightNautical` | 1; -12 degrees |
 | `Twilight::Astronomical` | `TwilightAstronomical` | 2; -18 degrees |
@@ -157,7 +162,7 @@ The Go functions follow the steps of the Rust code with the same fixed-width int
 
 ## Tests
 
-The Go tests read `tests/fixtures/values.tsv` and these tables under `tests/data/`: `calendar.tsv`, `frame_inverses.tsv`, `precession.tsv`, `sun_local.tsv`, `moon_local.tsv`, `moon_apsides.tsv`, `lunar_eclipse.tsv`, `solar_eclipse.tsv` and `seasons.tsv`. They use the checked-in generated values without running the Python generator. No third-party Go module is required.
+The Go tests read `tests/fixtures/values.tsv`, `tests/reference/local_solar_eclipse.tsv`, and these tables under `tests/data/`: `calendar.tsv`, `frame_inverses.tsv`, `precession.tsv`, `sun_local.tsv`, `moon_local.tsv`, `moon_apsides.tsv`, `lunar_eclipse.tsv`, `solar_eclipse.tsv` and `seasons.tsv`. They use the checked-in generated values without running the Python generator. No third-party Go module is required.
 
 Run the complete repository gate from the root with `nice -n 10 tools/gate.sh`.
 

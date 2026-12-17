@@ -1102,6 +1102,7 @@ The Go package has more functions than the 27 above. Each one returns its result
 | `LunarShadowRadii` | `sky.LunarShadowRadii(jdTt float64) (float64, float64, error)` | umbra, penumbra angular radii: rad |
 | `NextLunarEclipse` | `sky.NextLunarEclipse(jdTt float64) (LunarEclipse, error)` | kind, TT Julian day, separation: rad; magnitudes: lunar diameters |
 | `NextSolarEclipse` | `sky.NextSolarEclipse(jdTt float64) (SolarEclipse, error)` | kind, TT Julian day, axis distance: Earth equatorial radii |
+| `LocalSolarEclipse` | `sky.LocalSolarEclipse(jdTt, deltaT, latitude, longitude, heightM float64) (*LocalSolarEclipse, error)` | contacts, magnitude and Moon/Sun ratio; nil when the disks do not overlap |
 | `NextSolarLongitude` | `sky.NextSolarLongitude(jdTt, longitude float64) (float64, error)` | TT Julian days |
 | `EquinoxSolstice` | `sky.EquinoxSolstice(year int32, k uint32) (float64, error)` | TT Julian days |
 

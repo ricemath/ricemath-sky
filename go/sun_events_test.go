@@ -198,7 +198,7 @@ func TestTwilightString(t *testing.T) {
 	}
 }
 
-// Given all public Rust model modules, when their function names are extracted, then their set equals the 50 Go port entries.
+// Given all public Rust model modules, when their function names are extracted, then their set equals the 51 Go port entries.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"mean_obliquity": MeanObliquity, "nutation": NewNutation,
@@ -216,6 +216,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"phase_angle": PhaseAngle, "illuminated_fraction": IlluminatedFraction, "bright_limb_angle": BrightLimbAngle,
 		"moon_illumination": NewMoonIllumination, "next_moon_quarter": NextMoonQuarter, "next_moon_apsis": NextMoonApsis,
 		"next_moon_node": NextMoonNode, "lunar_shadow_radii": LunarShadowRadii, "next_lunar_eclipse": NextLunarEclipse, "next_solar_eclipse": NextSolarEclipse,
+		"local_solar_eclipse": LocalSolarEclipse,
 		"moon_rise_set": MoonRiseSet, "sun_rise_set": SunRiseSet, "twilight": NewTwilight, "next_solar_longitude": NextSolarLongitude, "equinox_solstice": EquinoxSolstice,
 	}
 	names := map[string]bool{}
@@ -227,11 +228,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			names[match[1]] = true
 		}
 	}
-	// Rust only until a Go task binds it (docs/expansion/x06-local-circumstances-of-solar.md).
-	_, bound := ports["local_solar_eclipse"]
-	checkPort(t, names["local_solar_eclipse"] && !bound, "stale Rust-only name")
-	delete(names, "local_solar_eclipse")
-	checkPort(t, len(names) == 50 && len(ports) == 50, len(names), len(ports))
+	checkPort(t, len(names) == 51 && len(ports) == 51, len(names), len(ports))
 	for name := range names {
 		port, ok := ports[name]
 		checkPort(t, ok && reflect.TypeOf(port).Kind() == reflect.Func, name)

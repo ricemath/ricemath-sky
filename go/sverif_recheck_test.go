@@ -30,6 +30,7 @@ var svFunctions = map[string]any{
 	"moon_illumination": NewMoonIllumination, "moon_position": NewMoonPosition, "moon_rise_set": MoonRiseSet,
 	"moon_topocentric": MoonTopocentric, "next_lunar_eclipse": NextLunarEclipse, "next_moon_apsis": NextMoonApsis,
 	"next_moon_node": NextMoonNode, "next_moon_quarter": NextMoonQuarter, "next_solar_eclipse": NextSolarEclipse,
+	"local_solar_eclipse": LocalSolarEclipse,
 	"next_solar_longitude": NextSolarLongitude, "nutation": NewNutation, "parallactic_angle": ParallacticAngle, "phase_angle": PhaseAngle,
 	"precess_equatorial": PrecessEquatorial, "refraction_from_apparent": RefractionFromApparent, "refraction_from_true": RefractionFromTrue,
 	"rise_transit_set": RiseTransitSet, "sun_horizontal": SunHorizontal, "sun_hour_angle": SunHourAngle, "sun_position": NewSunPosition,
@@ -208,17 +209,41 @@ func svDropRustOnly[V any](t *testing.T, rust map[string]V, name string) {
 	delete(rust, name)
 }
 
+// svResultShape unwraps Rust Option<T> as a Go pointer and lists the result type names.
+func svResultShape(fn reflect.Value, result string) (name string, parts []string, fieldType reflect.Type, ok bool) {
+	ok = true
+	name = result
+	optional := false
+	if body, cut := strings.CutPrefix(result, "Option<"); cut && strings.HasSuffix(body, ">") {
+		name = strings.TrimSuffix(body, ">")
+		optional = true
+	}
+	for i := range fn.Type().NumOut() - 1 {
+		typ := fn.Type().Out(i)
+		if optional {
+			if typ.Kind() != reflect.Pointer {
+				return name, nil, nil, false
+			}
+			typ = typ.Elem()
+		}
+		if i == 0 {
+			fieldType = typ
+		}
+		parts = append(parts, typ.Name())
+	}
+	return name, parts, fieldType, ok
+}
+
 // Units are part of the names (Km, M, Hpa, C, jdTt, jdUt1): equal names are equal units.
 func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 	start := time.Now()
 	rust, structs := svRust(t)
 	params := svParameters(t)
-	// Rust only until the Go task binds them (docs/expansion/x03-planetary-transits-planet-ap.md,
-	// x06-local-circumstances-of-solar.md).
-	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search", "constellation_at", "constellation_at_b1875", "local_solar_eclipse"} {
+	// Rust only until a Go task binds them (docs/expansion/x03-planetary-transits-planet-ap.md).
+	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search", "constellation_at", "constellation_at_b1875"} {
 		svDropRustOnly(t, rust, name)
 	}
-	if len(rust) != 50 || len(svFunctions) != 50 {
+	if len(rust) != 51 || len(svFunctions) != 51 {
 		t.Fatalf("%d Rust and %d Go operations", len(rust), len(svFunctions))
 	}
 	for name, want := range rust {
@@ -231,12 +256,13 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 		if got := params[full[strings.LastIndex(full, ".")+1:]]; got != want[0] {
 			t.Errorf("%s: arguments %q want %q", name, got, want[0])
 		}
-		var results []string
-		for i := range fn.Type().NumOut() - 1 {
-			results = append(results, fn.Type().Out(i).Name())
+		result, parts, fieldType, ok := svResultShape(fn, want[1])
+		if !ok {
+			t.Errorf("%s: Option result is not a pointer", name)
+			continue
 		}
-		shape := strings.Join(results, ", ")
-		switch result := want[1]; result {
+		shape := strings.Join(parts, ", ")
+		switch result {
 		case "f64":
 			if shape != "float64" {
 				t.Errorf("%s: result %s", name, shape)
@@ -246,7 +272,7 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 				t.Errorf("%s: result %s", name, shape)
 			}
 		case "(u32, u32)", "(f64, f64)":
-			if len(results) != 2 || results[0] != results[1] {
+			if len(parts) != 2 || parts[0] != parts[1] {
 				t.Errorf("%s: result %s", name, shape)
 			}
 		default:
@@ -255,8 +281,8 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 				continue
 			}
 			var fields []string
-			for i := range fn.Type().Out(0).NumField() {
-				fields = append(fields, strings.ToLower(fn.Type().Out(0).Field(i).Name))
+			for i := range fieldType.NumField() {
+				fields = append(fields, strings.ToLower(fieldType.Field(i).Name))
 			}
 			if got := strings.Join(fields, " "); got != structs[result] {
 				t.Errorf("%s: fields %q want %q", name, got, structs[result])
