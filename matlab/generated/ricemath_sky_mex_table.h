@@ -340,21 +340,6 @@ static int32_t call_rise_transit_set(const double *a, double *v, rm_sky_error_de
     return code;
 }
 
-static int32_t call_next_apsis_kepler(const double *a, double *v, rm_sky_error_detail *d,
-                         void *ctx)
-{
-    (void)ctx;
-    rm_sky_apsis_event out = {0};
-    if (!integer_input(a[1], INT32_MIN, INT32_MAX, "apsis", 1, d))
-        return d->code;
-    const int32_t code = rm_sky_next_apsis_kepler(a[0], (int32_t)a[1], a[2], a[3], a[4], a[5], a[6], &out, d);
-    if (code == 0) {
-        v[0] = out.jd_tt;
-        v[1] = out.distance;
-    }
-    return code;
-}
-
 static int32_t call_julian_day(const double *a, double *v, rm_sky_error_detail *d,
                          void *ctx)
 {
@@ -717,7 +702,6 @@ static const struct binding bindings[] = {
     {"moon_rise_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_moon_rise_set, 0},
     {"twilight", 5, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_twilight, 0},
     {"rise_transit_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_rise_transit_set, 1},
-    {"next_apsis_kepler", 7, 2, {"jd_tt", "distance"}, call_next_apsis_kepler, 0},
     {"julian_day", 3, 0, {NULL}, call_julian_day, 0},
     {"day_of_year", 3, 0, {NULL}, call_day_of_year, 0},
     {"gregorian_easter", 1, 2, {"month", "day"}, call_gregorian_easter, 0},
