@@ -37,7 +37,10 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 )
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md", "r/README.md"]
+PAGES = [
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
+    "r/README.md",
+]
 PAGE_GLOBS = ["docs/*.md", "docs/pages/*.md"]
 PARTS = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
 TECH = "\n## Technical notes"
