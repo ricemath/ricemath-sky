@@ -263,7 +263,11 @@ fn pack_label(label: [u8; 3]) -> f64 {
     f64::from(u32::from(label[0]) << 16 | u32::from(label[1]) << 8 | u32::from(label[2]))
 }
 fn unpack_label(value: f64) -> Option<[u8; 3]> {
-    let n = value.to_string().parse::<u32>().ok().filter(|n| *n < 1 << 24)?;
+    let n = value
+        .to_string()
+        .parse::<u32>()
+        .ok()
+        .filter(|n| *n < 1 << 24)?;
     let [_, a, b, c] = n.to_be_bytes();
     Some([a, b, c])
 }
@@ -963,5 +967,79 @@ mod tests {
                 ),
             }
         }
+    }
+
+    // Given made-up rows, when both lookups run, then wasm equals the Rust core, labels packed.
+    #[test]
+    fn constellation_lookup_matches_core() {
+        use ricemath_sky::constellations::{
+            ConstellationBoundary as Row, constellation_at, constellation_at_b1875,
+        };
+        let rows = [
+            Row {
+                ra_low: 0.0,
+                ra_high: 3.0,
+                dec_low: 1.0,
+                abbreviation: *b"Aaa",
+            },
+            Row {
+                ra_low: 0.0,
+                ra_high: 6.0,
+                dec_low: 0.0,
+                abbreviation: *b"Bbb",
+            },
+            Row {
+                ra_low: 0.0,
+                ra_high: 6.2,
+                dec_low: -1.5,
+                abbreviation: *b"Ccc",
+            },
+        ];
+        let flat: Vec<f64> = rows
+            .iter()
+            .flat_map(|r| [r.ra_low, r.ra_high, r.dec_low, pack_label(r.abbreviation)])
+            .collect();
+        let wanted = |v: Option<[u8; 3]>| v.map_or([0.0, 0.0], |l| [1.0, pack_label(l)]);
+        for (ra, dec) in [
+            (1.0, 1.2),
+            (4.0, 0.5),
+            (6.25, -0.5),
+            (1.0, -1.55),
+            (2.0, -0.2),
+        ] {
+            let mut args = vec![ra, dec];
+            args.extend(&flat);
+            check_named(
+                "constellation_at_b1875",
+                &args,
+                &wanted(constellation_at_b1875(ra, dec, &rows).unwrap()),
+            );
+            let mut args = vec![ra, dec, JD + 5000.0];
+            args.extend(&flat);
+            check_named(
+                "constellation_at",
+                &args,
+                &wanted(constellation_at(ra, dec, JD + 5000.0, &rows).unwrap()),
+            );
+        }
+        let mut args = vec![1.0, 2.0];
+        args.extend(&flat);
+        let e = constellation_at_b1875(1.0, 2.0, &rows).unwrap_err();
+        check_error(
+            "constellation_at_b1875",
+            &args,
+            &e,
+            &["right_ascension", "declination", "boundaries", "count"],
+        );
+        // A row list that is not whole rows or has a bad label is a bad call.
+        let mut out = vec![1.0];
+        let mut d = ZERO_DETAIL;
+        let id = number("constellation_at_b1875");
+        assert_eq!(call(id, &[1.0, 0.5, 1.0], &mut out, &mut d), 100);
+        assert_eq!(
+            call(id, &[1.0, 0.5, 0.0, 1.0, 0.0, 1.5e8], &mut out, &mut d),
+            100
+        );
+        assert_eq!(call(id, &[1.0], &mut out, &mut d), 100);
     }
 }

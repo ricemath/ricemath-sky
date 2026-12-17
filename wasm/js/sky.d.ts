@@ -11,6 +11,8 @@ export interface ObserverPosition { rhoSin: number; rhoCos: number; }
 export interface MoonIllumination { elongation: number; phaseAngle: number; illuminatedFraction: number; }
 export interface SkyPosition extends Equatorial { distance: number; }
 /** `apsis`: 0 perihelion, 1 aphelion. */
+/** One boundary row in the B1875.0 frame: radians and a label of three ASCII characters. */
+export interface ConstellationBoundary { raLow: number; raHigh: number; decLow: number; abbreviation: string; }
 export interface ApsisEvent { jdTt: number; distance: number; }
 export interface PlanetTransit { exteriorIngress: number; interior: { ingress: number; egress: number } | null; greatest: number; exteriorEgress: number; minSeparation: number; }
 export interface MoonQuarter { quarter: number; jdTt: number; }
@@ -78,6 +80,10 @@ export interface Sky {
   nextApsisKepler(jdTt: number, apsis: number, epochJdTt: number, meanAnomaly: number, meanMotion: number, semiMajorAxis: number, eccentricity: number): ApsisEvent;
   nextApsisSearch(jdTt: number, apsis: number, stepDays: number, distanceAu: (jdTt: number) => number): ApsisEvent;
   /** Returns null when there is no transit in the window. */
+  /** Constellation label of a direction of the equinox of `jdTt`, or null when no row matches. */
+  constellationAt(rightAscension: number, declination: number, jdTt: number, boundaries: readonly ConstellationBoundary[]): string | null;
+  /** Constellation label of a B1875.0 direction, or null when no row matches. */
+  constellationAtB1875(rightAscension: number, declination: number, boundaries: readonly ConstellationBoundary[]): string | null;
   planetTransitSearch(jdTtStart: number, jdTtEnd: number, sunRadiusKm: number, planetRadiusKm: number, sun: (jdTt: number) => SkyPosition, planet: (jdTt: number) => SkyPosition): PlanetTransit | null;
 }
 

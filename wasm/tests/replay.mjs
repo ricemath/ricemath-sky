@@ -110,8 +110,8 @@ for (const line of lines) {
 }
 
 const functions = m.functionNames;
-// The planet functions have no fixtures. The tests in wasm/src/lib.rs compare them with Rust.
-const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search']);
+// The planet and constellation functions have no fixtures. The tests in wasm/src/lib.rs compare them with Rust.
+const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875']);
 for (const f of functions) if (!noFixtures.has(f) && !seen.has(f)) diffs.push([f, '-', 'no R line']);
 if (endCount !== rows) diffs.push(['-', '-', `R lines ${rows} != END ${endCount}`]);
 if (diffs.length) {
@@ -141,6 +141,16 @@ const body = () => ({ rightAscension: sun.rightAscension, declination: sun.decli
 const rts = m.riseTransitSet(jd, delta, latitude, 0, body);
 check(() => assert.ok(ev(rts, (() => { m.riseTransitSet(jd, delta, latitude, 0, body); const p = ex.rm_sky_wasm_result_ptr(); return Array.from(new Float64Array(ex.memory.buffer, p, ex.rm_sky_wasm_result_len())); })())));
 check(() => assert.throws(() => m.julianDay(2024, 13, 1), e => e instanceof SkyError && e.code === 513 && e.field === 'month'));
+const rowsJs = [
+  { raLow: 0, raHigh: 3, decLow: 1, abbreviation: 'Aaa' },
+  { raLow: 0, raHigh: 6, decLow: 0, abbreviation: 'Bbb' },
+];
+check(() => assert.equal(m.constellationAtB1875(1, 1.2, rowsJs), 'Aaa'));
+check(() => assert.equal(m.constellationAtB1875(4, 0.5, rowsJs), 'Bbb'));
+check(() => assert.equal(m.constellationAtB1875(4, -0.5, rowsJs), null));
+check(() => assert.equal(m.constellationAt(1, 1.2, 2451545, rowsJs), m.constellationAtB1875(...(r => [r[0], r[1]])(call('precess_equatorial', [1, 1.2, 2451545, 2415020.31352 - 25 * 365.242198781])), rowsJs)));
+check(() => assert.throws(() => m.constellationAtB1875(1, 2, rowsJs), e => e instanceof SkyError && e.field === 'declination'));
+check(() => assert.throws(() => m.constellationAtB1875(1, 0.5, [{ ...rowsJs[0], abbreviation: 'Ab' }]), TypeError));
 const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 check(() => assert.equal(m.version, /^version\s*=\s*"([^"]+)"/m.exec(cargo)[1]));
 console.log(`wasm replay: ${rows} fixture rows with equal bits, ${checks} wrapper checks`);
