@@ -400,6 +400,7 @@ const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
 // Tools that the setup installs, mapped to a text that the setup must hold. The rest are in the runner image.
 const installed = {
   'clang-tidy': 'clang-tidy',
+  cobc: 'gnucobol3',
   cppcheck: 'cppcheck',
   gofumpt: 'mvdan.cc/gofumpt@v',
   goimports: 'golang.org/x/tools/cmd/goimports@v',
