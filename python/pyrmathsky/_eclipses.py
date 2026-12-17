@@ -48,8 +48,8 @@ def from_values(values: _Values | None) -> LocalSolarEclipse | None:
         magnitude,
         ratio,
         LocalContact(*first),
-        None if second is None else LocalContact(*second),
-        None if third is None else LocalContact(*third),
+        second and LocalContact(*second),
+        third and LocalContact(*third),
         LocalContact(*fourth),
     )
 

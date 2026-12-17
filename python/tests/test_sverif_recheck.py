@@ -142,11 +142,8 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
         abi = [p.split(":")[0] for p in table[name] if p != "ctx:p"]
         _expect(abi == params, f"{name} ctypes arguments {abi}")
         returns = ast.unparse(stub.returns) if stub.returns else ""
-        optional = re.fullmatch(r"Option<(\w+)>", result)
-        wanted = "float" if result == "f64" else result
-        if optional:
-            result = optional[1]
-            wanted = f"{result} | None"
+        result, optional = re.subn(r"^Option<(\w+)>$", r"\1", result)
+        wanted = ("float" if result == "f64" else result) + " | None" * optional
         _expect(returns == wanted, f"{name} returns {returns}")
         if result != "f64":
             fields = [f.name for f in dataclasses.fields(getattr(sky, result))]

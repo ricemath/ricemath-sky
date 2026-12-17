@@ -115,12 +115,13 @@ def _pyo3_function(native: ModuleType, name: str) -> Callable[..., object]:
     ctypes_function = typing.cast("Callable[..., object]", _ctypes_public(name))
     native_function = getattr(native, name)
     kind = typing.get_type_hints(ctypes_function).get("return")
-    nested = ctypes_function is _eclipses.local_solar_eclipse
+    convert = functools.partial(_to_public, kind)
+    if ctypes_function is _eclipses.local_solar_eclipse:
+        convert = _eclipses.from_values  # nested contacts
 
     @functools.wraps(ctypes_function)
     def call(*args: object, **kwargs: object) -> object:
-        value = native_function(*args, **kwargs)
-        return _eclipses.from_values(value) if nested else _to_public(kind, value)
+        return convert(native_function(*args, **kwargs))
 
     return call
 
