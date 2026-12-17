@@ -454,12 +454,8 @@ fn constellation_at(
 ) -> PyResult<Option<String>> {
     let inputs = ["right_ascension", "declination", "jd_tt", "boundaries"];
     let rows = boundary_rows(boundaries)?;
-    match ricemath_sky::constellations::constellation_at(
-        right_ascension,
-        declination,
-        jd_tt,
-        &rows,
-    ) {
+    match ricemath_sky::constellations::constellation_at(right_ascension, declination, jd_tt, &rows)
+    {
         Ok(v) => Ok(label_text(v)),
         Err(e) => Err(to_py_err(module, &e, &inputs)?),
     }
