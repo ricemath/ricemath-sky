@@ -303,8 +303,8 @@ fn planet_event_rows(out: &mut impl Write) -> std::io::Result<usize> {
         vec![event.jd_tt, event.distance],
     ));
     let query = TransitQuery {
-        jd_tt_start: EVENT_TIME - 20.0,
-        jd_tt_end: EVENT_TIME + 20.0,
+        jd_tt_start: EVENT_TIME - 10.0,
+        jd_tt_end: EVENT_TIME + 10.0,
         sun_radius_km: 696_000.0,
         planet_radius_km: 6_052.0,
     };
