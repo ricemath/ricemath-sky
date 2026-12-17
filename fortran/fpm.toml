@@ -1,0 +1,16 @@
+name = "ricemath-sky"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran binding (iso_c_binding) of the ricemath-sky C library"
+homepage = "https://github.com/ricemath/ricemath-sky/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+
+[library]
+source-dir = "src"
