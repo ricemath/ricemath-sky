@@ -633,3 +633,510 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 2 tests
 test lunar_eclipse_geometry_and_sequence ... ok
+test replay_lunar_eclipse ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.24s
+
+     Running tests/moon.rs (target/debug/build/ricemath-sky/c2f078e7154c359d/out/moon-c2f078e7154c359d)
+
+running 7 tests
+test rejects_jd_outside_the_model_span ... ok
+test distance_over_2024 ... ok
+test latitude_within_five_point_four_degrees ... ok
+test parallax_matches_asin_of_radius_over_distance ... ok
+test longitude_rises_ten_to_sixteen_degrees_per_day ... ok
+test replay_moon_position ... ok
+test common::helpers_are_live ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/moon_apsides.rs (target/debug/build/ricemath-sky/3c1fdf32b51a2144/out/moon_apsides-3c1fdf32b51a2144)
+
+running 3 tests
+test events_alternate ... ok
+test common::helpers_are_live ... ok
+test replay_moon_events ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/moon_events.rs (target/debug/build/ricemath-sky/68f2b95fec230d47/out/moon_events-68f2b95fec230d47)
+
+running 5 tests
+test some_day_of_january_has_no_moonrise ... ok
+test transit_comes_later_each_day ... ok
+test common::helpers_are_live ... ok
+test rise_transit_set_of_one_pass_are_ordered ... ok
+test replay_moon_rise_set ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/moon_local.rs (target/debug/build/ricemath-sky/629a39228bc6626d/out/moon_local-629a39228bc6626d)
+
+running 1 test
+test replay_moon_local ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/mutants_1_phases.rs (target/debug/build/ricemath-sky/a11f8f6589621c99/out/mutants_1_phases-a11f8f6589621c99)
+
+running 7 tests
+test searches_past_the_model_range_fail_with_invalid_input ... ok
+test quarter_is_found_to_the_bisection_width ... ok
+test eclipse_minimum_is_a_true_minimum ... ok
+test nodes_alternate_and_latitude_changes_sign ... ok
+test apsides_alternate_and_match_the_distance_slope ... ok
+test lunar_eclipse_scan_keeps_kind_and_magnitude_consistent ... ok
+test solar_eclipse_scan_keeps_every_kind_and_the_penumbra_limit ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/mutants_2_riseset_sun_events.rs (target/debug/build/ricemath-sky/d726daf3a35e74e5/out/mutants_2_riseset_sun_events-d726daf3a35e74e5)
+
+running 5 tests
+test constant_threshold_has_no_set_or_transit ... ok
+test exactly_half_turn_jump_is_not_upper_transit ... ok
+test zero_altitude_at_left_endpoint_is_not_a_rise ... ok
+test solar_exact_midpoint_root_uses_strict_sign_and_width ... ok
+test large_hour_angle_jump_is_not_upper_transit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_phases.rs (target/debug/build/ricemath-sky/480ae150fbadafc7/out/mutants_3_phases-480ae150fbadafc7)
+
+running 5 tests
+test start_has_an_even_mantissa ... ok
+test quarter_bisection_stops_at_two_ulps ... ok
+test node_and_apsis_bisection_stop_at_two_ulps ... ok
+test eclipse_bisections_stop_at_two_ulps ... ok
+test central_eclipse_kind_follows_the_disk_sizes_at_the_surface ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+
+     Running tests/mutants_4_sun_events_sun.rs (target/debug/build/ricemath-sky/212512e340688735/out/mutants_4_sun_events_sun-212512e340688735)
+
+running 3 tests
+test daily_longitude_step_is_small_over_model_range ... ok
+test equation_of_time_is_far_from_pi_over_model_range ... ok
+test next_crossing_over_model_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_5_phases_illumination.rs (target/debug/build/ricemath-sky/2ce34470e14e5dcd/out/mutants_5_phases_illumination-2ce34470e14e5dcd)
+
+running 5 tests
+test far_sun_and_near_moon_scale_by_the_larger_distance ... ok
+test ordinary_distances_keep_the_unscaled_arithmetic ... ok
+test scale_exactly_at_the_lower_limit_is_not_scaled ... ok
+test tiny_distances_are_scaled_up ... ok
+test scale_exactly_at_the_upper_limit_is_not_scaled ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_phases_sun_events.rs (target/debug/build/ricemath-sky/9530293272d7abad/out/mutants_7_phases_sun_events-9530293272d7abad)
+
+running 4 tests
+test phase_angle_at_equal_distances_is_finite_and_in_range ... ok
+test solar_longitude_search_hits_the_target ... ok
+test quarters_follow_in_cycle_order ... ok
+test solar_eclipse_axis_distance_is_in_earth_radii ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/mutants_8_phases_sun_events.rs (target/debug/build/ricemath-sky/852c4273b64741c9/out/mutants_8_phases_sun_events-852c4273b64741c9)
+
+running 3 tests
+test solar_eclipse_search_is_strictly_after_the_start ... ok
+test solar_axis_distance_is_in_earth_radii ... ok
+test lunar_eclipse_search_is_strictly_after_the_start ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-sky/9dd6395082fb9caf/out/oracle_density-9dd6395082fb9caf)
+
+running 1 test
+test density_preserves_points_and_rejects_fixture_destinations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/parallax.rs (target/debug/build/ricemath-sky/2f9f0db93096a46b/out/parallax-2f9f0db93096a46b)
+
+running 7 tests
+test moon_declination_shift_is_under_1_1_degrees ... ok
+test far_body_keeps_its_direction ... ok
+test height_zero_lies_on_the_ellipsoid ... ok
+test zenith_object_keeps_its_direction ... ok
+test replay_topocentric_equatorial ... ok
+test replay_geocentric_observer ... ok
+test common::helpers_are_live ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/phases.rs (target/debug/build/ricemath-sky/dfa0aa0fb3697437/out/phases-dfa0aa0fb3697437)
+
+running 7 tests
+test next_quarter_within_eight_days ... ok
+test searches_just_before_each_quarter ... ok
+test quarters_follow_cyclically ... ok
+test new_and_full_illumination_and_synodic_month ... ok
+test replay_moon_illumination ... ok
+test common::helpers_are_live ... ok
+test replay_next_moon_quarter ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/planet_events.rs (target/debug/build/ricemath-sky/d9a05bf6cbaefe65/out/planet_events-d9a05bf6cbaefe65)
+
+running 7 tests
+test kepler_apsides_match_the_closed_form ... ok
+test search_finds_an_apsis_at_the_start_time ... ok
+test transit_inputs_and_window_are_checked ... ok
+test transit_contacts_match_the_spherical_triangle ... ok
+test grazing_transit_has_no_interior_contacts_and_misses_are_none ... ok
+test search_apsides_match_the_closed_form ... ok
+test apsis_inputs_are_checked ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/precession.rs (target/debug/build/ricemath-sky/6700235190e0f6d2/out/precession-6700235190e0f6d2)
+
+running 4 tests
+test galactic_pole_and_inverse ... ok
+test precession_round_trip_and_identity ... ok
+test replay_galactic ... ok
+test replay_precession ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-sky/7bce622d283683d1/out/readme_for_users-7bce622d283683d1)
+
+running 8 tests
+test readme_function_index_is_a_list ... ok
+test readme_starts_with_name_languages_and_description ... ok
+test readme_links_are_absolute_or_anchors ... ok
+test readme_sections_are_in_order ... ok
+test readme_rust_code_lines_fit_the_column ... ok
+test readme_tables_have_fewer_than_four_columns ... ok
+test readme_has_no_work_text ... ok
+test readme_has_release_notes_footer_and_no_progress_table ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/refactory_formulas_check_specs.rs (target/debug/build/ricemath-sky/c663ae698c293479/out/refactory_formulas_check_specs-c663ae698c293479)
+
+running 5 tests
+test cleared_files_leave_the_lint_baselines ... ok
+test cleared_files_pass_ruff_standard_v1 ... ok
+test cleared_files_test_handles_missing_ruff ... ok
+test gate_python_lint_does_not_require_a_writable_ruff_cache ... ok
+test lint_checker_does_not_require_a_writable_ruff_cache ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/refactory_lints_fixtures.rs (target/debug/build/ricemath-sky/530167c59d753c0b/out/refactory_lints_fixtures-530167c59d753c0b)
+
+running 2 tests
+test cleared_findings_leave_the_ruff_baseline ... ok
+test fixture_checker_preserves_diagnostics ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/refactory_validation_report.rs (target/debug/build/ricemath-sky/d9ff9b16f7eaec0c/out/refactory_validation_report-d9ff9b16f7eaec0c)
+
+running 2 tests
+test validation_report_has_no_lint_exceptions ... ok
+test validation_report_leaves_the_baseline ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/refraction.rs (target/debug/build/ricemath-sky/517044ef68171f70/out/refraction-517044ef68171f70)
+
+running 8 tests
+test horizon_apparent_refraction_is_between_33_and_36_arcmin ... ok
+test refraction_doubles_when_the_pressure_doubles ... ok
+test refraction_falls_as_the_altitude_rises ... ok
+test refraction_is_zero_without_air_and_at_the_zenith ... ok
+test the_two_forms_are_inverse_to_a_tenth_of_an_arcminute ... ok
+test replay_refraction_from_apparent ... ok
+test replay_refraction_from_true ... ok
+test common::helpers_are_live ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-sky/23a571480ecb9503/out/replay_guard-23a571480ecb9503)
+
+running 8 tests
+test replay_rejects_a_value_off_by_a_small_amount - should panic ... ok
+test replay_rejects_an_event_that_should_be_absent - should panic ... ok
+test the_asin_declination_fails_near_the_poles - should panic ... ok
+test the_unsplit_sidereal_time_fails_far_from_j2000 - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test common::helpers_are_live ... ok
+test the_oracle_values_pass_their_own_bounds ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+     Running tests/riseset.rs (target/debug/build/ricemath-sky/13a58f4fcae5b0f7/out/riseset-13a58f4fcae5b0f7)
+
+running 7 tests
+test body_error_is_returned ... ok
+test circumpolar_has_transit_only ... ok
+test equator_is_up_for_half_a_sidereal_day ... ok
+test transit_is_between_rise_and_set ... ok
+test next_day_comes_one_sidereal_day_later ... ok
+test common::helpers_are_live ... ok
+test replay_rise_transit_set ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/seasons.rs (target/debug/build/ricemath-sky/77279abe74b093c3/out/seasons-77279abe74b093c3)
+
+running 3 tests
+test next_is_after_start_and_at_target ... ok
+test seasonal_order_and_year_length ... ok
+test replay_seasons ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/solar_eclipse.rs (target/debug/build/ricemath-sky/93972fc913427c5c/out/solar_eclipse-93972fc913427c5c)
+
+running 3 tests
+test known_solar_eclipses ... ok
+test solar_eclipse_near_new_moon ... ok
+test replay_solar_eclipse ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+
+     Running tests/sun.rs (target/debug/build/ricemath-sky/93272a0e48181ce9/out/sun-93272a0e48181ce9)
+
+running 7 tests
+test apparent_longitude_rises_about_one_degree_per_day ... ok
+test rejects_non_finite_jd ... ok
+test march_2024_equinox ... ok
+test distance_over_2024 ... ok
+test declination_within_obliquity ... ok
+test replay_sun_position ... ok
+test common::helpers_are_live ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/sun_events.rs (target/debug/build/ricemath-sky/004d1562dd0f7926/out/sun_events-004d1562dd0f7926)
+
+running 7 tests
+test equator_equinox_day_length ... ok
+test polar_night_has_no_sunrise ... ok
+test transit_near_noon_at_greenwich ... ok
+test june_solstice_dawn_before_dusk ... ok
+test common::helpers_are_live ... ok
+test replay_sun_rise_set ... ok
+test replay_twilight ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/sun_local.rs (target/debug/build/ricemath-sky/6d0a03e769cc8b7f/out/sun_local-6d0a03e769cc8b7f)
+
+running 3 tests
+test meridian_and_longitude_periodicity ... ok
+test annual_bounds_and_mean ... ok
+test replay_sun_local ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-sky/028ece92b437e405/out/sverif-028ece92b437e405)
+
+running 22 tests
+test adjacent_domain_endpoints ... ok
+test adjacent_parallax_endpoints ... ok
+test adjacent_dates_and_scales ... ok
+test callback_states_and_errors ... ok
+test finite_boundary_matrix ... ok
+test invalid_arguments_preserve_precedence ... ok
+test analytic_event_boundaries_and_transit_wrap ... ok
+test fixed_object_visibility_and_day_spacing ... ok
+test generator_manifest_lists_fixture_by_tests_fixtures_name ... ok
+test phase_angle_extreme_distance ... ok
+test release_inventory_matches_documentation ... ok
+test public_documentation_inventory ... ok
+test remaining_model_properties ... ok
+test search_sample_range_errors ... ok
+test manifest_out_dir_fixture_resolves_beside_manifest ... ok
+test search_start_and_failure_matrix ... ok
+test common::helpers_are_live ... ok
+test complete_documentation_audit ... ok
+test reference_provenance_inventory ... ok
+test fresh_inputs_are_disjoint ... ok
+test fresh_oracle_points ... ok
+test route_assertion_audit ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+
+     Running tests/time.rs (target/debug/build/ricemath-sky/4627055f53b787df/out/time-4627055f53b787df)
+
+running 8 tests
+test delta_t_joins ... ok
+test leap_years ... ok
+test scales_are_inverse ... ok
+test consecutive_days_round_trip ... ok
+test replay_calendar_date ... ok
+test replay_julian_day ... ok
+test replay_delta_t_and_scales ... ok
+test common::helpers_are_live ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/version_gate.rs (target/debug/build/ricemath-sky/9a97106c5d5a0a2c/out/version_gate-9a97106c5d5a0a2c)
+
+running 1 test
+test gate_step_passes_equal_versions_and_fails_different_ones ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sky-capi/9b249a05c0946ded/out/ricemath_sky_capi-9b249a05c0946ded)
+
+running 39 tests
+test tests::copy_text_handles_empty_and_short_utf8_buffers ... ok
+test tests::detail_layout ... ok
+test tests::callback_events_match_core ... ok
+test tests::detail_text_truncates_at_utf8_boundaries ... ok
+test tests::concurrent_calls_use_their_own_details ... ok
+test tests::equation_boundary ... ok
+test tests::easter_boundary ... ok
+test tests::error_code_cases ... ok
+test tests::error_codes_and_marker ... ok
+test tests::event_errors_and_details ... ok
+test tests::failed_calls_fill_details_and_preserve_output ... ok
+test tests::geometry_exports_match_core ... ok
+test tests::equinox_solstice_boundary ... ok
+test tests::hour_angle_boundary ... ok
+test tests::faults_preserve_core_names_and_reasons ... ok
+test tests::kinds_names_version ... ok
+test tests::jd_to_unix_boundary ... ok
+test tests::layouts ... ok
+test tests::moon_horizontal_boundary ... ok
+test tests::moon_topocentric_boundary ... ok
+test tests::null_out ... ok
+test tests::ordinal_boundary ... ok
+test tests::panic_fills_detail_after_unwind ... ok
+test tests::position_event_layouts ... ok
+test tests::next_solar_longitude_boundary ... ok
+test tests::quarter_and_twilight_codes ... ok
+test tests::position_and_phase_exports_match_core ... ok
+test tests::scalar_exports_match_core ... ok
+test tests::shadow_radii_boundary ... ok
+test tests::struct_exports_match_core ... ok
+test tests::sun_horizontal_boundary ... ok
+test tests::unix_to_jd_boundary ... ok
+test tests::weekday_boundary ... ok
+test tests::quarter_export_matches_core ... ok
+test tests::next_moon_node_boundary ... ok
+test tests::event_exports_match_core ... ok
+test tests::next_moon_apsis_boundary ... ok
+test tests::next_lunar_eclipse_boundary ... ok
+test tests::next_solar_eclipse_boundary ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/c_page_examples.rs (target/debug/build/ricemath-sky-capi/b875f95985d2d14b/out/c_page_examples-b875f95985d2d14b)
+
+running 2 tests
+test page_has_a_section_for_each_function ... ok
+test page_examples_print_the_text_on_the_page ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.44s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-sky-capi/cc25d4b424296bf3/out/c_release_workflow-cc25d4b424296bf3)
+
+running 3 tests
+test docs_explain_prebuilt_archives_and_checksum_verification ... ok
+test workflow_builds_five_targets_and_releases_only_tag_pushes ... ok
+test workflow_check_rejects_manual_release_and_unpinned_actions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_error_kind.rs (target/debug/build/ricemath-sky-capi/d771adbd8c6acc55/out/mutants_1_error_kind-d771adbd8c6acc55)
+
+running 3 tests
+test kind_is_low_byte_for_every_code ... ok
+test kind_name_for_every_kind ... ok
+test null_out_reports_kind_and_detail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_quarter_code.rs (target/debug/build/ricemath-sky-capi/e439ba098fc05c30/out/mutants_2_quarter_code-e439ba098fc05c30)
+
+running 2 tests
+test quarter_failures_preserve_output_and_identify_argument ... ok
+test every_reachable_quarter_matches_core_and_c_code ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_quarter_code.rs (target/debug/build/ricemath-sky-capi/1b0ecaee7cb85376/out/mutants_3_quarter_code-1b0ecaee7cb85376)
+
+running 2 tests
+test every_current_quarter_converts_to_its_documented_code ... ok
+test exported_quarter_search_covers_every_current_variant ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_4_quarter_code.rs (target/debug/build/ricemath-sky-capi/15f2e861d014195c/out/mutants_4_quarter_code-15f2e861d014195c)
+
+running 2 tests
+test detail_truncation_backs_up_across_a_four_byte_character ... ok
+test detail_text_ending_at_capacity_preserves_the_final_character ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_quarter_code.rs (target/debug/build/ricemath-sky-capi/aee25580efb56fb7/out/mutants_5_quarter_code-aee25580efb56fb7)
+
+running 2 tests
+test quarter_constants_have_exact_values ... ok
+test every_valid_quarter_is_never_the_unknown_code ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_quarter_code.rs (target/debug/build/ricemath-sky-capi/05150f6daeefd7bd/out/mutants_6_quarter_code-05150f6daeefd7bd)
+
+running 1 test
+test exported_quarter_codes_and_times_match_every_core_variant ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_8_quarter_code.rs (target/debug/build/ricemath-sky-capi/d2eaee143f6051f7/out/mutants_8_quarter_code-d2eaee143f6051f7)
+
+running 2 tests
+test quarter_search_failure_preserves_output_and_core_detail ... ok
+test quarter_null_output_precedes_invalid_date ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_9_quarter_code.rs (target/debug/build/ricemath-sky-capi/89585295d19c2151/out/mutants_9_quarter_code-89585295d19c2151)
+
+running 1 test
+test quarter_search_at_lower_bound_clears_detail_for_every_phase ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/planet_events.rs (target/debug/build/ricemath-sky-capi/e691f312134fc365/out/planet_events-e691f312134fc365)
+
+running 5 tests
+test transit_errors ... ok
+test kepler_matches_core ... ok
+test search_matches_core ... ok
+test kepler_errors ... ok
+test transit_matches_core ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay.rs (target/debug/build/ricemath-sky-capi/3f96fc1dba811a45/out/replay-3f96fc1dba811a45)
+
+running 4 tests
+test tests::input_checks ... ok
+test tests::replay_positions_and_frames ... ok
+test tests::replay_events ... ok
+test tests::replay_calendar_moon_and_sun_exports ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.72s
+
+     Running tests/threads.rs (target/debug/build/ricemath-sky-capi/c78d81911e5037b1/out/threads-c78d81911e5037b1)
+
+running 1 test
