@@ -170,7 +170,7 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
         : mxCreateStructArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                               binding->fields, names);
     struct guard guard = {{NULL, NULL}, 0};
-    for (int h = 0; h < binding->callbacks; ++h) {
+    for (int h = 0; h < binding->callbacks && h < 2; ++h) {
         guard.handles[h] = mxDuplicateArray(inputs[binding->inputs + h]);
     }
     for (size_t index = 0; index < count; ++index) {
