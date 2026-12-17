@@ -85,4 +85,9 @@ C<undef> for a partial eclipse. Each contact and C<maximum> is a hash reference 
 A bad input throws C<Math::RiceMath::Sky::Error::InvalidInput>. C<NoConvergence> means that a
 contact is outside the search window.
 
+Example:
+
+    my $e = local_solar_eclipse( 2460409.26, 69.0, 0.5721, -1.6895, 150.0 );
+    printf "first contact %.4f\n", $e->{first_contact}{jd_tt} if $e;
+
 =cut
