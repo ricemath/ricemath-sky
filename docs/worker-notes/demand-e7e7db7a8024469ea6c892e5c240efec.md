@@ -17,3 +17,4 @@ Plan: read audit test, run it, fix the cause, run gate.
 - 2026-12-17T19:32:38Z launcher: no commit for 60 s; 909 s elapsed. Files changed so far: docs/worker-notes/demand-e7e7db7a8024469ea6c892e5c240efec.md, perl/lib/Math/RiceMath/Sky/LocalEclipse.pm, perl/t/05-local-eclipse.t.
 - 2026-12-17T19:33:38Z launcher: no commit for 60 s; 969 s elapsed. Files changed so far: docs/worker-notes/demand-e7e7db7a8024469ea6c892e5c240efec.md, perl/lib/Math/RiceMath/Sky/LocalEclipse.pm, perl/t/05-local-eclipse.t.
 - 2026-12-17T19:34:39Z launcher: no commit for 60 s; 1030 s elapsed. Files changed so far: docs/worker-notes/demand-e7e7db7a8024469ea6c892e5c240efec.md, perl/lib/Math/RiceMath/Sky/LocalEclipse.pm, perl/t/05-local-eclipse.t.
+- 2026-12-17T19:35:39Z launcher: no commit for 60 s; 1090 s elapsed. Files changed so far: docs/worker-notes/demand-e7e7db7a8024469ea6c892e5c240efec.md, perl/lib/Math/RiceMath/Sky/LocalEclipse.pm, perl/t/05-local-eclipse.t.
