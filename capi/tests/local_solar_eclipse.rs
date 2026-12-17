@@ -36,7 +36,12 @@ fn inputs() -> Vec<[f64; 5]> {
         .filter(|line| line.starts_with("local_solar_eclipse\t"))
         .filter_map(|line| {
             let c: Vec<&str> = line.split('\t').collect();
-            let values: Vec<f64> = c.iter().skip(2).take(5).filter_map(|x| x.parse().ok()).collect();
+            let values: Vec<f64> = c
+                .iter()
+                .skip(2)
+                .take(5)
+                .filter_map(|x| x.parse().ok())
+                .collect();
             values.try_into().ok()
         })
         .collect();
@@ -83,31 +88,16 @@ fn c_results_equal_rust_results() {
 #[test]
 fn errors_leave_the_output_and_null_output_is_refused() {
     let mut out = RmSkyLocalEclipse::from(None);
-    // SAFETY: out is a writable local; null output and detail are allowed by the contract.
-    unsafe {
-        let code = rm_sky_local_solar_eclipse(
-            f64::NAN,
-            69.0,
-            0.5,
-            0.5,
-            0.0,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(code, 257);
-        assert_eq!(out.has_eclipse, 0);
-        let null = core::ptr::null_mut();
-        assert_ne!(
-            rm_sky_local_solar_eclipse(
-                2_460_409.26,
-                69.0,
-                0.5,
-                0.5,
-                0.0,
-                null,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+    let no_detail = core::ptr::null_mut();
+    // SAFETY: out is a writable local; a null detail is allowed.
+    let code = unsafe {
+        rm_sky_local_solar_eclipse(f64::NAN, 69.0, 0.5, 0.5, 0.0, &raw mut out, no_detail)
+    };
+    assert_eq!(code, 257);
+    assert_eq!(out.has_eclipse, 0);
+    let no_out = core::ptr::null_mut();
+    // SAFETY: a null output is refused by the contract.
+    let code =
+        unsafe { rm_sky_local_solar_eclipse(2_460_409.26, 69.0, 0.5, 0.5, 0.0, no_out, no_detail) };
+    assert_ne!(code, 0);
 }
