@@ -113,6 +113,10 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`bright_limb_angle`](#bright_limb_angle) | Moon light and phases: direction of the bright limb |
 | [`moon_illumination`](#moon_illumination) | Moon light and phases: elongation, phase angle and lit fraction |
 | [`next_moon_quarter`](#next_moon_quarter) | Moon light and phases: next principal phase |
+| [`local_solar_eclipse`](#local_solar_eclipse) | Eclipses: a solar eclipse as one observer sees it |
+| [`next_apsis_kepler`](#next_apsis_kepler) | Planet events: perihelion or aphelion from a two-body orbit |
+| [`next_apsis_search`](#next_apsis_search) | Planet events: perihelion or aphelion from a distance function |
+| [`planet_transit_search`](#planet_transit_search) | Planet events: transit of a planet across the Sun |
 | [`sun_rise_set`](#sun_rise_set) | Rise, transit, set and twilight: sunrise, solar noon and sunset |
 | [`moon_rise_set`](#moon_rise_set) | Rise, transit, set and twilight: moonrise, transit and moonset |
 | [`twilight`](#twilight) | Rise, transit, set and twilight: civil, nautical or astronomical twilight |
@@ -925,6 +929,179 @@ FULL 2460394.7931
 ```
 
 - **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
+
+### `local_solar_eclipse`
+
+- **In plain words:** Tells you if a place sees a solar eclipse near a given time, when it starts, peaks and ends there, and how much of the Sun is covered.
+
+- **Call:** `local_solar_eclipse(jd_tt: float, delta_t: float, latitude: float, longitude: float, height_m: float) -> LocalSolarEclipse | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Julian day near the eclipse. Within 365250 days of J2000.0. |
+  | `delta_t` | `float` | seconds | TT minus UT1. Its size is at most 1e6. |
+  | `latitude` | `float` | radians | Geodetic latitude, from -pi/2 to pi/2. |
+  | `longitude` | `float` | radians | Longitude, east positive. |
+  | `height_m` | `float` | metres | Height of the observer, from -10000 to 100000. |
+
+- **Result:** Type `LocalSolarEclipse`, or `None` when the disks do not overlap for this observer within 0.25 day of `jd_tt`. Fields of `LocalSolarEclipse`: `kind: LocalSolarEclipseKind` (`PARTIAL`, `ANNULAR` or `TOTAL`), `maximum: LocalContact`, `magnitude: float` (fraction of the Sun diameter covered), `moon_sun_ratio: float`, `first_contact: LocalContact`, `second_contact: LocalContact | None`, `third_contact: LocalContact | None`, `fourth_contact: LocalContact`. A `LocalContact` has `jd_tt: float` and `sun_altitude: float` (radians, without refraction). The function does not test the horizon: a negative altitude means that the Sun is down.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside the limits of the table. Correct it: give inputs inside the limits.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+e = sky.local_solar_eclipse(2460409.26, 69.0, math.radians(32.78), math.radians(-96.8), 150.0)
+print(e.kind.name, f"{e.maximum.jd_tt:.4f}", f"{e.magnitude:.3f}")
+```
+
+```text
+TOTAL 2460409.2809 1.018
+```
+
+- **Method:** It computes the topocentric Sun and Moon disks of the library model and searches for the times where they touch.
+
+### `next_apsis_kepler`
+
+- **In plain words:** Tells you the next time a planet is nearest to the Sun (perihelion) or farthest from it (aphelion), for a two-body orbit that you give.
+
+- **Call:** `next_apsis_kepler(jd_tt: float, apsis: Apsis | int, epoch_jd_tt: float, mean_anomaly: float, mean_motion: float, semi_major_axis: float, eccentricity: float) -> ApsisEvent`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Search start. Within 365250 days of J2000.0. |
+  | `apsis` | `Apsis` or `int` | none | `Apsis.PERIHELION` (0) or `Apsis.APHELION` (1). |
+  | `epoch_jd_tt` | `float` | days (TT) | Epoch of the mean anomaly. |
+  | `mean_anomaly` | `float` | radians | Mean anomaly at the epoch. |
+  | `mean_motion` | `float` | radians per day | Must be greater than zero. |
+  | `semi_major_axis` | `float` | au | Must be greater than zero. |
+  | `eccentricity` | `float` | none | From 0 up to, but not including, 1. |
+
+- **Result:** Type `ApsisEvent`. Fields: `jd_tt: float`, the time in TT, and `distance: float`, the distance in au.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside its limits. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+e = sky.next_apsis_kepler(
+    2451601.25, sky.Apsis.PERIHELION, 2451600.25, 0.0, math.tau / 87.969, 0.387, 0.2056
+)
+print(f"{e.jd_tt:.4f} {e.distance:.4f}")
+```
+
+```text
+2451688.2190 0.3074
+```
+
+- **Method:** It solves Kepler's equation for two-body motion. It does not include perturbations by other planets.
+
+### `next_apsis_search`
+
+- **In plain words:** Tells you the next perihelion or aphelion of a planet by searching for the smallest or largest distance that your function gives.
+
+- **Call:** `next_apsis_search(jd_tt: float, apsis: Apsis | int, step_days: float, distance_au: Callable[[float], float]) -> ApsisEvent`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Search start. Within 365250 days of J2000.0. |
+  | `apsis` | `Apsis` or `int` | none | `Apsis.PERIHELION` (0) or `Apsis.APHELION` (1). |
+  | `step_days` | `float` | days | Scan step. Must be greater than zero. |
+  | `distance_au` | `Callable[[float], float]` | au | Gives the distance for a time in TT days. |
+
+- **Result:** Type `ApsisEvent`. Fields: `jd_tt: float`, the time in TT, and `distance: float`, the distance in au.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is outside its limits, or your function raises an error. Correct it: give inputs inside the limits of the table.
+  - `NoConvergenceError` (also an `ArithmeticError`). Cause: the search finds no extremum in its range. Correct it: change the start or the step.
+  - `TypeError`. Cause: an argument has the wrong type. Correct it: pass a number and a function.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+
+def distance(jd):
+    return 1.0 - 0.0167 * math.cos(math.tau * (jd - 2451547.0) / 365.25)
+
+
+e = sky.next_apsis_search(2451560.0, sky.Apsis.APHELION, 5.0, distance)
+print(f"{e.jd_tt:.1f} {e.distance:.4f}")
+```
+
+```text
+2451729.6 1.0167
+```
+
+- **Method:** It scans with the step, then narrows the extremum with a golden-section search.
+
+### `planet_transit_search`
+
+- **In plain words:** Tells you when a planet crosses the disc of the Sun, as seen from the centre of the Earth, between two times.
+
+- **Call:** `planet_transit_search(jd_tt_start: float, jd_tt_end: float, sun_radius_km: float, planet_radius_km: float, sun: Callable[[float], SkyPosition], planet: Callable[[float], SkyPosition]) -> Transit | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt_start` | `float` | days (TT) | Start of the search. Within 365250 days of J2000.0. |
+  | `jd_tt_end` | `float` | days (TT) | End of the search. Must be after the start. |
+  | `sun_radius_km` | `float` | km | Must be greater than zero. |
+  | `planet_radius_km` | `float` | km | Must be greater than zero. |
+  | `sun` | `Callable[[float], SkyPosition]` | radians, au | Gives the Sun position for a time in TT days. |
+  | `planet` | `Callable[[float], SkyPosition]` | radians, au | Gives the planet position for a time in TT days. |
+
+- **Result:** Type `Transit` or `None` when there is no transit. Fields: `exterior_ingress`, `interior` (a pair or `None`), `greatest`, `exterior_egress` (all TT days) and `min_separation` (radians).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is outside its limits, or your function raises an error. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type. Correct it: pass numbers and functions.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+MID = 2458800.3
+
+
+def sun(jd):
+    return sky.SkyPosition(0.0, 0.0, 1.0)
+
+
+def planet(t):
+    return sky.SkyPosition((-0.02 * (t - MID)) % math.tau, 0.0, 0.5)
+
+
+tr = sky.planet_transit_search(MID - 1.0, MID + 1.0, 700000.0, 6000.0, sun, planet)
+print(f"{tr.greatest:.4f} {tr.min_separation:.6f}")
+```
+
+```text
+2458800.3000 0.000000
+```
+
+- **Method:** It finds when the separation of the two centres equals the sum or the difference of the semi-diameters, by bisection, and takes the smallest separation as the greatest transit.
 
 ### `sun_rise_set`
 

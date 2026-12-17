@@ -215,9 +215,59 @@ sub _throw_args {
     die $class->new(%f);    ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
 }
 
+# Constellation lookup. The rows are a Perl array of hash references, packed into the C row
+# layout (three doubles, three bytes, five bytes of padding). Not in @EXPORT_OK: the native
+# replay stream has no line for these two functions; call them by full name.
+sub _pack_rows {
+    my ($rows) = @_;
+    croak 'boundaries must be an array reference' if ref $rows ne 'ARRAY';
+    my $packed = q{};
+    for my $row ( @{$rows} ) {
+        croak 'each boundary must be a hash reference' if ref $row ne 'HASH';
+        my $label = $row->{abbreviation} // q{};
+        croak 'abbreviation must be 3 bytes' if length $label != 3;
+        croak 'each boundary needs ra_low, ra_high, dec_low'
+            if grep { !defined $row->{$_} } qw(ra_low ra_high dec_low);
+        $packed .= pack 'd3 a3 x5', @{$row}{qw(ra_low ra_high dec_low)}, $label;
+    }
+    return ( $packed, scalar @{$rows} );
+}
+
+sub _constellation {
+    my ( $name, $c_name, $count, @args ) = @_;
+    croak "$name: expected $count arguments" if @args != $count;
+    my $rows = pop @args;
+    my ( $packed, $n ) = _pack_rows($rows);
+    require FFI::Platypus::Buffer;
+    my $padded     = $packed . "\0" x 32;    # never a null pointer, even for no rows
+    my ($rows_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($padded);
+    my $out        = "\0" x 8;
+    my ($out_ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($out);
+    my $ffi        = ffi();                                           # registers the record classes
+    my $detail     = record_class('Detail')->new;
+    my $function
+        = $ffi->function(
+        $c_name => [ ('double') x ( $count - 1 ), 'opaque', 'size_t', 'opaque', 'rec_Detail*' ] =>
+            'int' );
+    my $code = $function->( @args, $rows_ptr, $n, $out_ptr, $detail );
+    _throw_args($detail) if $code != 0;
+    my ( $has, $label ) = unpack 'l< a3', $out;
+    return $has ? $label : undef;
+}
+
+sub constellation_at_b1875 {
+    my @args = @_;
+    return _constellation( 'constellation_at_b1875', 'rm_sky_constellation_at_b1875', 3, @args );
+}
+
+sub constellation_at {
+    my @args = @_;
+    return _constellation( 'constellation_at', 'rm_sky_constellation_at', 4, @args );
+}
+
 for my $row (@TABLE) {
     my $code = _make( @{$row} );
-    no strict 'refs';       ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
     *{ $row->[0] } = $code;
 }
 
@@ -600,6 +650,24 @@ Finds the first later crossing of an apparent solar longitude. Call: C<next_sola
 Finds a seasonal event in a Gregorian year. Call: C<equinox_solstice($year, $k)>. Integer year -9999 through 9999. Integer C<k> is 0 March, 1 June, 2 September, or 3 December. The solar search must stay in the model range. Returns a number in TT Julian days. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     print equinox_solstice(2024, 0), "\n";
+
+=head2 Constellation lookup
+
+Two more functions look up a direction in boundary rows that you give. They are not in C<@EXPORT_OK>: call them by full name. No boundary table is built in. Each row is a hash reference with C<ra_low>, C<ra_high>, C<dec_low> (radians, B1875.0 frame) and C<abbreviation> (exactly 3 bytes). Rows go by non-increasing C<dec_low>. The first row with C<ra_low E<lt>= ra E<lt> ra_high> and C<dec E<gt>= dec_low> wins. Each function returns the abbreviation, or undef when no row holds the direction. Each throws C<InvalidInput> for bad input, with the checks in the order of the arguments, the rows last.
+
+=head2 constellation_at_b1875
+
+Call: C<Math::RiceMath::Sky::constellation_at_b1875( $right_ascension, $declination, \@rows )>. No precession is applied. The angles are in radians. The right ascension and the declination must be finite and in range; bad input throws C<InvalidInput>. Example:
+
+    my $rows = [ { ra_low => 0, ra_high => 6.28, dec_low => -1.5, abbreviation => 'Aaa' } ];
+    my $name = Math::RiceMath::Sky::constellation_at_b1875( 1.0, 0.1, $rows );
+
+=head2 constellation_at
+
+Call: C<Math::RiceMath::Sky::constellation_at( $right_ascension, $declination, $jd_tt, \@rows )>. The direction is of the mean equinox of C<jd_tt> (within 365250 days of J2000.0). It is precessed to B1875.0 first (IAU 1976). Proper motion is not applied. The angles are in radians and C<jd_tt> is a TT Julian day. All inputs must be finite and in range; bad input throws C<InvalidInput>. Example:
+
+    my $rows = [ { ra_low => 0, ra_high => 6.28, dec_low => -1.5, abbreviation => 'Aaa' } ];
+    my $name = Math::RiceMath::Sky::constellation_at( 1.0, 0.1, 2_451_545.0, $rows );
 
 =head1 ERRORS
 

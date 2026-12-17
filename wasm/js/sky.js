@@ -259,13 +259,15 @@ export async function load(source) {
           const [sun, planet] = [args[4], args[5]];
           if (typeof sun !== 'function' || typeof planet !== 'function') throw new TypeError('sun and planet must be functions');
           // Two consecutive handles: the module asks the Sun at the first and the planet at the next.
-          handles.push(register(position(sun)), register(position(planet)));
+          const asPosition = /** @type {Parameters<typeof position>[0]} */ (sun);
+          const asPlanet = /** @type {Parameters<typeof position>[0]} */ (planet);
+          handles.push(register(position(asPosition)), register(position(asPlanet)));
           args.length = 5;
           args[4] = handles[0];
         }
         if (name === 'constellation_at' || name === 'constellation_at_b1875') {
           const fixed = name === 'constellation_at' ? 3 : 2;
-          const numbers = args.slice(0, fixed);
+          const numbers = /** @type {number[]} */ (args.slice(0, fixed));
           const values = call(name, [...numbers, ...flattenRows(args[fixed])]);
           if (!values[0]) return null;
           const n = values[1];

@@ -5,6 +5,7 @@ with Constants_Tests;
 with Support_Tests;
 with Error_Tests;
 with Frames_Tests;
+with Constellation_Tests;
 with Sky_Tests;
 with Time_Tests;
 with Riseset_Tests;
@@ -54,6 +55,11 @@ package body Test_Suite is
    Float_Sun_Event_Case : aliased Float_Sun_Event.Test;
    Long_Sun_Event_Case : aliased Long_Sun_Event.Test;
 
+   package Float_Const is new Constellation_Tests (Float, Float_Sky);
+   package Long_Const is new Constellation_Tests (Long_Float, Long_Sky);
+   Float_Const_Case : aliased Float_Const.Test;
+   Long_Const_Case  : aliased Long_Const.Test;
+
    Planet_Case : aliased Planet_Event_Tests.Test;
 
    Support_Case : aliased Support_Tests.Test;
@@ -83,6 +89,8 @@ package body Test_Suite is
       Result.Add_Test (Long_Phase_Case'Access);
       Result.Add_Test (Float_Sun_Event_Case'Access);
       Result.Add_Test (Long_Sun_Event_Case'Access);
+      Result.Add_Test (Float_Const_Case'Access);
+      Result.Add_Test (Long_Const_Case'Access);
       Result.Add_Test (Planet_Case'Access);
       return Result;
    end Suite;
