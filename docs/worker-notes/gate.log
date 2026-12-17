@@ -1967,3 +1967,63 @@ SVERIF fresh C: 50 operations, 473 fields plus per-input sentinel/error checks, 
    Compiling libm v0.2.16
    Compiling ricemath-sky v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135247-2c054dcdd633468697424c58aa9ac585/demand-069a184f0f6145c1ad19328f2d9e9c6b-20261216-181240/work)
    Compiling ricemath-sky-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135247-2c054dcdd633468697424c58aa9ac585/demand-069a184f0f6145c1ad19328f2d9e9c6b-20261216-181240/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.01s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-sky v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135247-2c054dcdd633468697424c58aa9ac585/demand-069a184f0f6145c1ad19328f2d9e9c6b-20261216-181240/work)
+   Compiling ricemath-sky-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135247-2c054dcdd633468697424c58aa9ac585/demand-069a184f0f6145c1ad19328f2d9e9c6b-20261216-181240/work/capi)
+   Compiling ricemath-sky-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135247-2c054dcdd633468697424c58aa9ac585/demand-069a184f0f6145c1ad19328f2d9e9c6b-20261216-181240/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.11s
+types check: 5 exports, 5 declarations, 32 members match
+f64 fixtures: 9510 rows, 49 functions, 386 errors across 49 functions, 120 absent events
+f64 wrapper: 49 runtime/declaration contracts, 27 legacy members, error and polar checks pass (2023 ms)
+wasm replay: 3530 fixture rows with equal bits, 9 wrapper checks
+sverif_recheck.mjs: 49 numeric and 27 object operations, 30.0 ms
+TAP version 13
+# Subtest: README sections are in the order of the npm page
+ok 1 - README sections are in the order of the npm page
+  ---
+  duration_ms: 6.019025
+  type: 'test'
+  ...
+# Subtest: README links are absolute https links and name no old repository
+ok 2 - README links are absolute https links and name no old repository
+  ---
+  duration_ms: 7.050916
+  type: 'test'
+  ...
+# Subtest: the link check fails on a bad line and names it
+ok 3 - the link check fails on a bad line and names it
+  ---
+  duration_ms: 0.759094
+  type: 'test'
+  ...
+# Subtest: the Node example and every function example run on the built package and print the page output
+ok 4 - the Node example and every function example run on the built package and print the page output
+  ---
+  duration_ms: 1417.316397
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1575.747086
+
+== SVERIF F2: fresh independent oracle through wasm F64 and Sky
+SVERIF fresh wasm: 50 operations, 786 field comparisons, 377.9 ms
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
