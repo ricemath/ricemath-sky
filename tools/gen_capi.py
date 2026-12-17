@@ -118,7 +118,8 @@ def generate(source: str) -> str:
         reject(f"capi/src/lib.rs:{number}: unsupported export macro or missing detail")
     names = re.findall(r"(?:pub struct|pub type|c_struct! \{ \"[^\n]*\",) (RmSky\w+)", source)
     types = {t: re.sub(r"(?<!^)([A-Z])", r"_\1", t).lower() for t in names}
-    types.update(f64="double", i32="int32_t", u32="uint32_t", u64="uint64_t", u8="uint8_t", usize="size_t", c_void="void")
+    types.update(f64="double", i32="int32_t", u32="uint32_t", u64="uint64_t", c_void="void")
+    types.update(u8="uint8_t", usize="size_t")
     types["*const c_char"] = "const char *"
     pattern = (
         r"^pub const RM_SKY_[^\n]*|^export![^\n]*|^pub struct RmSky\w+ \{.*?^\}"
