@@ -153,7 +153,11 @@ def _moon_local_rows() -> list[tuple[str, str, tuple[float, ...], float, float]]
 
 @pytest.mark.parametrize(("function", "variant", "inputs", "oracle", "tol"), _moon_local_rows())
 def test_moon_local_rows(
-    function: str, variant: str, inputs: tuple[float, ...], oracle: float, tol: float
+    function: str,
+    variant: str,
+    inputs: tuple[float, ...],
+    oracle: float,
+    tol: float,
 ) -> None:
     """Agree with the oracle value of each row of tests/data/moon_local.tsv within the tolerance."""
     result = getattr(sky, function)(*inputs)
