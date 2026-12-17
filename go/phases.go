@@ -381,7 +381,7 @@ func localCross(a, b [3]float64) [3]float64 {
 	}
 }
 
-// localEquatorial rotates an ecliptic vector of date into equatorial kilometres.
+// localEquatorial rotates an ecliptic vector of date into equatorial kilometers.
 func localEquatorial(longitude, latitude, distance, se, ce float64) [3]float64 {
 	sl, cl := math.Sincos(longitude)
 	sb, cb := math.Sincos(latitude)
@@ -526,7 +526,7 @@ func (o localObserver) maximum(jdTt float64) (float64, error) {
 	return localMid(a, b), nil
 }
 
-func localSolarKind(central bool, moonLarger bool) LocalSolarEclipseKind {
+func localSolarKind(central, moonLarger bool) LocalSolarEclipseKind {
 	if !central {
 		return LocalSolarEclipseKindPartial
 	}
@@ -538,7 +538,7 @@ func localSolarKind(central bool, moonLarger bool) LocalSolarEclipseKind {
 
 // NewLocalSolarEclipse returns contact times and magnitude of a solar eclipse for one observer.
 // jdTt is a TT Julian day near the eclipse, within JDSpan of J2000 and with room for the search.
-// deltaT is TT-UT1 in seconds. latitude (north) and longitude (east) are radians. heightM is metres in [-10000, 100000].
+// deltaT is TT-UT1 in seconds. latitude (north) and longitude (east) are radians. heightM is meters in [-10000, 100000].
 // A nil result means the disks do not overlap within the search. SunAltitude is geometric, without refraction; negative means below the horizon.
 // InvalidInputError names, in order, jd_tt, delta_t, latitude, longitude, height_m. NoConvergenceError means a contact is outside jd of the maximum +/- 0.25 day.
 func NewLocalSolarEclipse(jdTt, deltaT, latitude, longitude, heightM float64) (*LocalSolarEclipse, error) {
