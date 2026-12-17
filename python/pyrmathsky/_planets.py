@@ -76,7 +76,15 @@ _kepler.restype = _I32
 _kepler.argtypes = [_D, _I32, _D, _D, _D, _D, _D, _POINTER(_ApsisEvent), _POINTER(_ERROR)]
 _search = LIB.rm_sky_next_apsis_search
 _search.restype = _I32
-_search.argtypes = [_D, _I32, _D, _DISTANCE_FN, ct.c_void_p, _POINTER(_ApsisEvent), _POINTER(_ERROR)]
+_search.argtypes = [
+    _D,
+    _I32,
+    _D,
+    _DISTANCE_FN,
+    ct.c_void_p,
+    _POINTER(_ApsisEvent),
+    _POINTER(_ERROR),
+]
 _transit = LIB.rm_sky_planet_transit_search
 _transit.restype = _I32
 _transit.argtypes = [
@@ -221,5 +229,9 @@ def planet_transit_search(
         return None
     interior = (out.interior_ingress, out.interior_egress) if out.has_interior else None
     return Transit(
-        out.exterior_ingress, interior, out.greatest, out.exterior_egress, out.min_separation
+        out.exterior_ingress,
+        interior,
+        out.greatest,
+        out.exterior_egress,
+        out.min_separation,
     )

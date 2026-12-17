@@ -44,7 +44,10 @@ def test_kepler_apsides_match_closed_form(backend: str) -> None:
     """Given a two-body orbit, when the apsides are asked, then they match a(1 -+ e)."""
     a, e, p = 0.387, 0.2056, 87.969
     args = (T0, 0.0, math.tau / p, a, e)
-    peri = cast("sky.ApsisEvent", _fn(backend, "next_apsis_kepler")(T0 + 1.0, sky.Apsis.PERIHELION, *args))
+    peri = cast(
+        "sky.ApsisEvent",
+        _fn(backend, "next_apsis_kepler")(T0 + 1.0, sky.Apsis.PERIHELION, *args),
+    )
     aph = cast("sky.ApsisEvent", _fn(backend, "next_apsis_kepler")(T0 + 1.0, 1, *args))
     assert abs(peri.jd_tt - (T0 + p)) < 1e-8
     assert abs(peri.distance - a * (1 - e)) < 1e-15
@@ -60,7 +63,10 @@ def test_search_apsis_matches_closed_form(backend: str) -> None:
     def distance(t: float) -> float:
         return 1.0 - 0.1 * math.cos(math.tau * (t - T0) / 100.0)
 
-    found = cast("sky.ApsisEvent", _fn(backend, "next_apsis_search")(T0 + 1.0, sky.Apsis.PERIHELION, 5.0, distance))
+    found = cast(
+        "sky.ApsisEvent",
+        _fn(backend, "next_apsis_search")(T0 + 1.0, sky.Apsis.PERIHELION, 5.0, distance),
+    )
     assert abs(found.jd_tt - (T0 + 100.0)) < 1e-3
     assert abs(found.distance - 0.9) < 1e-9
 
@@ -71,8 +77,14 @@ def test_layers_agree_bit_for_bit() -> None:
         pytest.skip("pyo3 module not installed")
     for name, args in (
         ("next_apsis_kepler", (T0 + 1.0, 0, T0, 0.0, math.tau / 88.0, 0.387, 0.2056)),
-        ("planet_transit_search", (MID - 0.9, MID + 1.1, SUN_KM, PLANET_KM, _sun, _planet(0.002, 0.7))),
-        ("planet_transit_search", (MID - 0.9, MID + 1.1, SUN_KM, PLANET_KM, _sun, _planet(0.02, 0.7))),
+        (
+            "planet_transit_search",
+            (MID - 0.9, MID + 1.1, SUN_KM, PLANET_KM, _sun, _planet(0.002, 0.7)),
+        ),
+        (
+            "planet_transit_search",
+            (MID - 0.9, MID + 1.1, SUN_KM, PLANET_KM, _sun, _planet(0.02, 0.7)),
+        ),
     ):
         assert _fn("ctypes", name)(*args) == _fn("pyo3", name)(*args)
 
@@ -89,7 +101,14 @@ def test_transit_contacts_match_spherical_triangle(backend: str) -> None:
 
     got = cast(
         "sky.Transit",
-        _fn(backend, "planet_transit_search")(MID - 0.9, MID + 1.1, SUN_KM, PLANET_KM, _sun, _planet(b, 0.7)),
+        _fn(backend, "planet_transit_search")(
+            MID - 0.9,
+            MID + 1.1,
+            SUN_KM,
+            PLANET_KM,
+            _sun,
+            _planet(b, 0.7),
+        ),
     )
     assert isinstance(got, sky.Transit)
     assert abs(got.greatest - MID) < 1e-4
@@ -147,5 +166,10 @@ def test_errors(backend: str) -> None:
         )
     with pytest.raises(sky.InvalidInputError):
         _fn(backend, "planet_transit_search")(
-            MID, MID + 40.0, SUN_KM, PLANET_KM, _sun, _planet(0.0, 0.7)
+            MID,
+            MID + 40.0,
+            SUN_KM,
+            PLANET_KM,
+            _sun,
+            _planet(0.0, 0.7),
         )
