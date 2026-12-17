@@ -32,7 +32,7 @@ my %contact_of = (
     c4  => 'fourth_contact',
 );
 
-sub field {
+sub value_of {
     my ( $e, $name ) = @_;
     return $e ? $e->{kind} + 1 : 0 if $name eq 'kind';
     return                         if !$e;
@@ -46,13 +46,13 @@ sub field {
 
 my $rows = 0;
 open my $fh, '<', $file or croak "$file: $!";
-while ( my $line = <$fh> ) {
-    next if $line !~ /\Alocal_solar_eclipse\t/msx;
-    chomp $line;
+chomp( my @lines = grep {/\Alocal_solar_eclipse\t/msx} <$fh> );
+close $fh or croak "$file: $!";
+for my $line (@lines) {
     my ( undef, $name, @args ) = split /\t/msx, $line;
     my @input = splice @args, 0, 5;
     my ( $o, undef, $tolerance, $x ) = @args;
-    my $got = field( scalar local_solar_eclipse(@input), $name );
+    my $got = value_of( scalar local_solar_eclipse(@input), $name );
     $rows++;
     ok( defined $got
             && abs( $got - $o ) <= $tolerance
@@ -60,7 +60,6 @@ while ( my $line = <$fh> ) {
         "row $rows $name"
     ) || diag($line);
 }
-close $fh or croak "$file: $!";
 cmp_ok( $rows, q{>}, 50, 'reference rows' );
 
 my $error = dies { local_solar_eclipse( 2460409.26, 69.0, 1.6, 0.0, 0.0 ) };
