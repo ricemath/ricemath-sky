@@ -184,6 +184,8 @@ func TestSolarEclipseKnown(t *testing.T) {
 		2460408.5: SolarEclipseKindTotal,
 	} {
 		e := must(NextSolarEclipse(day - 20))
-		checkPort(t, e.JdTt >= day && e.JdTt < day+1 && e.Kind == kind, day, e)
+		// JdTt is a float instant inside [day, day+1), not an integer day index.
+		end := day + 1
+		checkPort(t, e.JdTt >= day && e.JdTt < end && e.Kind == kind, day, e)
 	}
 }
