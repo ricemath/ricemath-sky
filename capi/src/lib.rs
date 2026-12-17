@@ -691,6 +691,71 @@ impl From<Option<ricemath_sky::planet_events::Transit>> for RmSkyTransit {
         }
     }
 }
+c_struct! { "Local solar eclipse; absent parts have flag 0 and value NaN (kind 0).", RmSkyLocalEclipse {
+    has_eclipse: i32 => "Eclipse seen, dimensionless 0 or 1.", has_second_contact: i32 => "Second contact present, 0 or 1.",
+    has_third_contact: i32 => "Third contact present, 0 or 1.", kind: i32 => "Kind: 0 partial, 1 annular, 2 total.",
+    maximum_jd_tt: f64 => "Maximum, TT Julian days.", maximum_sun_altitude: f64 => "Sun altitude at maximum, radians.",
+    magnitude: f64 => "Fraction of the Sun diameter covered.", moon_sun_ratio: f64 => "Moon diameter over Sun diameter.",
+    first_contact_jd_tt: f64 => "First contact, TT Julian days.", first_contact_sun_altitude: f64 => "Sun altitude, radians.",
+    second_contact_jd_tt: f64 => "Second contact, TT Julian days.", second_contact_sun_altitude: f64 => "Sun altitude, radians.",
+    third_contact_jd_tt: f64 => "Third contact, TT Julian days.", third_contact_sun_altitude: f64 => "Sun altitude, radians.",
+    fourth_contact_jd_tt: f64 => "Fourth contact, TT Julian days.", fourth_contact_sun_altitude: f64 => "Sun altitude, radians."
+} }
+impl From<Option<ricemath_sky::phases::LocalSolarEclipse>> for RmSkyLocalEclipse {
+    fn from(v: Option<ricemath_sky::phases::LocalSolarEclipse>) -> Self {
+        use ricemath_sky::phases::{LocalContact, LocalSolarEclipseKind};
+        let nan = f64::NAN;
+        let absent = LocalContact {
+            jd_tt: nan,
+            sun_altitude: nan,
+        };
+        let Some(e) = v else {
+            return Self {
+                has_eclipse: 0,
+                has_second_contact: 0,
+                has_third_contact: 0,
+                kind: 0,
+                maximum_jd_tt: nan,
+                maximum_sun_altitude: nan,
+                magnitude: nan,
+                moon_sun_ratio: nan,
+                first_contact_jd_tt: nan,
+                first_contact_sun_altitude: nan,
+                second_contact_jd_tt: nan,
+                second_contact_sun_altitude: nan,
+                third_contact_jd_tt: nan,
+                third_contact_sun_altitude: nan,
+                fourth_contact_jd_tt: nan,
+                fourth_contact_sun_altitude: nan,
+            };
+        };
+        let second = e.second_contact.unwrap_or(absent);
+        let third = e.third_contact.unwrap_or(absent);
+        Self {
+            has_eclipse: 1,
+            has_second_contact: i32::from(e.second_contact.is_some()),
+            has_third_contact: i32::from(e.third_contact.is_some()),
+            kind: match e.kind {
+                LocalSolarEclipseKind::Partial => 0,
+                LocalSolarEclipseKind::Annular => 1,
+                LocalSolarEclipseKind::Total => 2,
+            },
+            maximum_jd_tt: e.maximum.jd_tt,
+            maximum_sun_altitude: e.maximum.sun_altitude,
+            magnitude: e.magnitude,
+            moon_sun_ratio: e.moon_sun_ratio,
+            first_contact_jd_tt: e.first_contact.jd_tt,
+            first_contact_sun_altitude: e.first_contact.sun_altitude,
+            second_contact_jd_tt: second.jd_tt,
+            second_contact_sun_altitude: second.sun_altitude,
+            third_contact_jd_tt: third.jd_tt,
+            third_contact_sun_altitude: third.sun_altitude,
+            fourth_contact_jd_tt: e.fourth_contact.jd_tt,
+            fourth_contact_sun_altitude: e.fourth_contact.sun_altitude,
+        }
+    }
+}
+export! { "Local solar eclipse near a TT Julian day; delta T seconds, angles radians, height metres.", rm_sky_local_solar_eclipse, ricemath_sky::phases::local_solar_eclipse, RmSkyLocalEclipse, jd_tt, delta_t, latitude, longitude, height_m }
 impl From<ricemath_sky::planet_events::ApsisEvent> for RmSkyApsisEvent {
     fn from(v: ricemath_sky::planet_events::ApsisEvent) -> Self {
         Self {

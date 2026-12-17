@@ -10,6 +10,7 @@ from typing import cast
 
 import pytest
 
+# isort: split
 import pyrmathsky as sky
 
 _CALLBACK_CODE = 1281

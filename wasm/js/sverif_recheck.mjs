@@ -23,17 +23,10 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
     structs.set(name, names(/^\s*pub (\w+):/gm, body));
   }
 }
-// Rust only until the tasks for the other languages bind them
-// (docs/expansion/x03-planetary-transits-planet-ap.md, x06-local-circumstances-of-solar.md).
-// A binding makes its entry stale.
 const cHeader = read('capi/include/ricemath_sky.h');
-for (const name of ['local_solar_eclipse']) {
-  assert.ok(!cHeader.includes(`rm_sky_${name}(`), `${name} is bound: remove it from the Rust-only names`);
-  assert.ok(rust.delete(name), `${name} is not a public Rust function`);
-}
 // Bound in C and wasm with callbacks or flat structs, so the generic shape checks below cannot read
 // them. capi/tests/planet_events.rs and the wasm crate tests compare their results with Rust.
-const byHand = ['constellation_at', 'constellation_at_b1875', 'next_apsis_kepler', 'next_apsis_search', 'planet_transit_search'];
+const byHand = ['constellation_at', 'constellation_at_b1875', 'local_solar_eclipse', 'next_apsis_kepler', 'next_apsis_search', 'planet_transit_search'];
 for (const name of byHand) {
   assert.ok(cHeader.includes(`int32_t rm_sky_${name}(`), `rm_sky_${name}`);
   assert.ok(rust.delete(name), `${name} is not a public Rust function`);
@@ -104,7 +97,7 @@ for (const line of report.filter(row => row.startsWith('| `'))) {
   const name = cells[1].replaceAll('`', '');
   const status = present => (present ? 'exposed' : 'missing');
   assert.equal(cells[columns.indexOf('wasm F64')], status(numeric.some(d => d.name === name)), name);
-  assert.equal(cells[columns.indexOf('wasm Sky')], status(members.some(d => snake(d.name) === name)), name);
+  assert.equal(cells[columns.indexOf('wasm Sky')], status(declared.some(d => snake(d.name) === name)), name);
 }
 
 // The module itself: declared operations exist, argument count and error kind 3 agree.

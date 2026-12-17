@@ -1,6 +1,6 @@
 # ricemath-sky, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-sky/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath-sky` is a library of astronomy math. A library is a set of ready-made functions that a program can call. You give it a date, a place on Earth, or the position of a star. It gives you back an answer that you can use in your own program.
 
@@ -8,7 +8,7 @@ The library answers everyday questions about the sky. When does the Sun rise at 
 
 The library reads no data file and needs no network. It gives the same answer on every computer. It is a model, not a perfect copy of the sky. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds. That is good enough for planning, for display and for teaching.
 
-In MATLAB and Octave you call each function as `ricemath.sky.<function>(...)`. The library has 51 functions (the 27 main functions and 24 more).
+In MATLAB and Octave you call each function as `ricemath.sky.<function>(...)`. The library has 54 functions (the 27 main functions and 27 more).
 
 ## Install
 
@@ -154,14 +154,18 @@ The table is the index. Each name links to its section.
 | [`ricemath.sky.moon_rise_set`](#moon_rise_set) | `rise`, `transit`, `set`, `has_rise`, `has_transit`, `has_set` |
 | [`ricemath.sky.moon_topocentric`](#moon_topocentric) | `right_ascension`, `declination` |
 | [`ricemath.sky.next_lunar_eclipse`](#next_lunar_eclipse) | `kind`, `jd_tt`, `separation`, `umbral_magnitude`, `penumbral_magnitude` |
+| [`ricemath.sky.next_apsis_kepler`](#next_apsis_kepler) | `jd_tt`, `distance` |
+| [`ricemath.sky.next_apsis_search`](#next_apsis_search) | `jd_tt`, `distance` |
 | [`ricemath.sky.next_moon_apsis`](#next_moon_apsis) | `perigee`, `jd_tt`, `distance` |
 | [`ricemath.sky.next_moon_node`](#next_moon_node) | `ascending`, `jd_tt` |
 | [`ricemath.sky.next_moon_quarter`](#next_moon_quarter) | `quarter`, `jd_tt` |
 | [`ricemath.sky.next_solar_eclipse`](#next_solar_eclipse) | `kind`, `jd_tt`, `axis_distance` |
+| [`ricemath.sky.local_solar_eclipse`](#local_solar_eclipse) | flags, `kind`, maximum, magnitude, contacts |
 | [`ricemath.sky.next_solar_longitude`](#next_solar_longitude) | scalar double |
 | [`ricemath.sky.nutation`](#nutation) | `longitude`, `obliquity` |
 | [`ricemath.sky.parallactic_angle`](#parallactic_angle) | scalar double |
 | [`ricemath.sky.phase_angle`](#phase_angle) | scalar double |
+| [`ricemath.sky.planet_transit_search`](#planet_transit_search) | `has_transit`, `has_interior`, `exterior_ingress`, `interior_ingress`, `greatest`, `interior_egress`, `exterior_egress`, `min_separation` |
 | [`ricemath.sky.precess_equatorial`](#precess_equatorial) | `right_ascension`, `declination` |
 | [`ricemath.sky.refraction_from_apparent`](#refraction_from_apparent) | scalar double |
 | [`ricemath.sky.refraction_from_true`](#refraction_from_true) | scalar double |
@@ -1216,6 +1220,86 @@ penumbral_magnitude: 0.98550640109
 - **Method:** It tests each new Moon or full Moon against the shadow of the Earth and refines the time of least separation.
 
 
+### `next_apsis_kepler`
+
+- **In plain words:** Finds the next perihelion or aphelion of a planet on a two-body (Kepler) orbit that you give. It ignores the pull of other planets.
+
+- **Call:** `ricemath.sky.next_apsis_kepler(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | real numeric array or scalar | TT Julian days | start of the search | within 365250 days of J2000.0 |
+| `apsis` | real numeric array or scalar | none | 0 perihelion, 1 aphelion | 0 or 1 |
+| `epoch_jd_tt` | real numeric array or scalar | TT Julian days | epoch of the orbit | finite |
+| `mean_anomaly` | real numeric array or scalar | radians | mean anomaly at the epoch | finite |
+| `mean_motion` | real numeric array or scalar | radians per day | mean motion | positive |
+| `semi_major_axis` | real numeric array or scalar | au | semi-major axis | positive |
+| `eccentricity` | real numeric array or scalar | none | eccentricity | 0 to below 1 |
+
+- **Result:** a scalar struct with these fields. For array numeric input each field is filled per element, with the broadcast shape:
+  - `jd_tt`: TT Julian day of the apsis
+  - `distance`: au
+- **Errors:**
+  - `ricemath:sky:invalid_input` when an input is outside the limits or has a wrong type. See the Rust documentation for the exact ranges.
+    Catch it with `try ... catch e`, then test `e.identifier`.
+- **Example:**
+
+```matlab
+r = ricemath.sky.next_apsis_kepler(2460000, 0, 2451545, 0.5, 0.07, 0.387, 0.2);
+fprintf('jd_tt: %.12g\n', r.jd_tt);
+fprintf('distance: %.12g\n', r.distance);
+```
+
+Printed result:
+
+```text
+jd_tt: 2460065.0372
+distance: 0.3096
+```
+
+- **Method:** Kepler two-body motion.
+
+
+### `next_apsis_search`
+
+- **In plain words:** Finds the next perihelion or aphelion as the extreme of a distance that you give as a function.
+
+- **Call:** `ricemath.sky.next_apsis_search(jd_tt, apsis, step_days, distance)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | real numeric array or scalar | TT Julian days | start of the search | within 365250 days of J2000.0 |
+| `apsis` | real numeric array or scalar | none | 0 perihelion, 1 aphelion | 0 or 1 |
+| `step_days` | real numeric array or scalar | days | sampling step | positive |
+| `distance` | function handle `@(jd_tt)` | au | gives one real scalar, the distance | finite |
+
+- **Result:** a scalar struct with these fields. For array numeric input each field is filled per element, with the broadcast shape:
+  - `jd_tt`: TT Julian day of the apsis
+  - `distance`: au
+- **Errors:**
+  - `ricemath:sky:invalid_input` when an input is outside the limits or has a wrong type. See the Rust documentation for the exact ranges. An error in `distance` reaches the caller.
+    Catch it with `try ... catch e`, then test `e.identifier`.
+- **Example:**
+
+```matlab
+distance = @(jd_tt) 1 + ((jd_tt - 2451600) / 1000) ^ 2;
+r = ricemath.sky.next_apsis_search(2451560, 0, 10, distance);
+fprintf('jd_tt: %.6f\n', r.jd_tt);
+fprintf('distance: %.12g\n', r.distance);
+```
+
+Printed result:
+
+```text
+jd_tt: 2451600.000011
+distance: 1
+```
+
+- **Method:** It samples the distance with the step and refines the extreme with a golden-section search.
+
+
 ### `next_moon_apsis`
 
 - **In plain words:** Finds the next time the Moon is closest to the Earth (perigee) or farthest (apogee), and how far it is.
@@ -1495,6 +1579,56 @@ Printed result:
 - **Method:** It solves the triangle Earth-Moon-Sun.
 
 
+### `planet_transit_search`
+
+- **In plain words:** Finds a transit of a planet across the Sun, as seen with the places that you give.
+
+- **Call:** `ricemath.sky.planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt_start` | real numeric array or scalar | TT Julian days | start of the window | within 365250 days of J2000.0 |
+| `jd_tt_end` | real numeric array or scalar | TT Julian days | end of the window | 0 to 30 days after the start |
+| `sun_radius_km` | real numeric array or scalar | km | radius of the Sun | positive |
+| `planet_radius_km` | real numeric array or scalar | km | radius of the planet | positive |
+| `sun` | function handle `@(jd_tt)` | radians, radians, au | gives `[right_ascension, declination, distance]` of the Sun | finite |
+| `planet` | function handle `@(jd_tt)` | radians, radians, au | the same for the planet | finite |
+
+- **Result:** a scalar struct with these fields. For array numeric input each field is filled per element, with the broadcast shape:
+  - `has_transit`: 1 when a transit was found, else 0
+  - `has_interior`: 1 when the whole disc is inside the Sun at some time, else 0
+  - `exterior_ingress`: TT Julian day of the first contact
+  - `interior_ingress`: TT Julian day of the second contact
+  - `greatest`: TT Julian day of the least separation
+  - `interior_egress`: TT Julian day of the third contact
+  - `exterior_egress`: TT Julian day of the last contact
+  - `min_separation`: radians, between the centres
+- **Errors:**
+  - `ricemath:sky:invalid_input` when an input is outside the limits or has a wrong type. An error in `sun` or `planet` reaches the caller. Read the times only when `has_transit` is 1.
+    Catch it with `try ... catch e`, then test `e.identifier`.
+- **Example:**
+
+```matlab
+sun = @(jd_tt) deal(0, 0, 1);
+planet = @(jd_tt) deal((jd_tt - 2451600) * 0.001, 0.001, 0.3);
+r = ricemath.sky.planet_transit_search(2451590, 2451610, 696000, 6052, sun, planet);
+fprintf('has_transit: %d\n', r.has_transit);
+fprintf('greatest: %.6f\n', r.greatest);
+fprintf('min_separation: %.6f\n', r.min_separation);
+```
+
+Printed result:
+
+```text
+has_transit: 1
+greatest: 2451600.000000
+min_separation: 0.001000
+```
+
+- **Method:** It finds the least separation and then bisects for the contacts, where the separation equals the sum or difference of the semi-diameters.
+
+
 ### `precess_equatorial`
 
 - **In plain words:** Moves a star position from one date to another to account for the slow turn of the Earth's axis (precession).
@@ -1762,6 +1896,55 @@ declination: 0.00256614258246
 
 - **Method:** It sums a short series for the orbit of the Earth and corrects the result for the wobble and for the speed of light.
 
+
+### `local_solar_eclipse`
+
+- **In plain words:** Tells you what one place sees of a solar eclipse: when the Moon first touches the Sun, when the eclipse is deepest, when it ends, and how much of the Sun is covered.
+
+- **Call:** `ricemath.sky.local_solar_eclipse(jd_tt, delta_t, latitude, longitude, height_m)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | real numeric array or scalar (class double or any real numeric or logical) | TT Julian days | a time near the eclipse | within 365250 days of J2000.0 |
+| `delta_t` | real numeric array or scalar (class double or any real numeric or logical) | seconds | TT minus UT1 | at most 1000000 in size |
+| `latitude` | real numeric array or scalar (class double or any real numeric or logical) | radians | geodetic latitude (north is positive) | -pi/2 to pi/2 |
+| `longitude` | real numeric array or scalar (class double or any real numeric or logical) | radians | longitude (east is positive) | finite |
+| `height_m` | real numeric array or scalar (class double or any real numeric or logical) | metres | height above the ellipsoid | -10000 to 100000 |
+
+- **Result:** a struct with these fields, each with the broadcast shape of the inputs. Times are TT Julian days and altitudes are radians. An absent part is NaN.
+  - `has_eclipse`: 1 when the disks overlap within 0.25 day of `jd_tt`, else 0
+  - `has_second_contact`, `has_third_contact`: 1 for a total or annular eclipse, else 0
+  - `kind`: 0 partial, 1 annular, 2 total
+  - `maximum_jd_tt`, `maximum_sun_altitude`: the deepest point
+  - `magnitude`: fraction of the Sun diameter covered
+  - `moon_sun_ratio`: Moon diameter divided by Sun diameter
+  - `first_contact_jd_tt`, `first_contact_sun_altitude` and the same for `second`, `third` and `fourth`: the contacts
+- A negative Sun altitude means the Sun is below the horizon. No refraction is applied.
+- **Errors:**
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the input shapes cannot broadcast together. Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+- **Example:**
+
+```matlab
+r = ricemath.sky.local_solar_eclipse(2460409.26, 69, 0.57, -1.69, 150);
+fprintf('kind: %.12g\n', r.kind);
+fprintf('maximum_jd_tt: %.12g\n', r.maximum_jd_tt);
+fprintf('magnitude: %.12g\n', r.magnitude);
+fprintf('first_contact_jd_tt: %.12g\n', r.first_contact_jd_tt);
+fprintf('fourth_contact_jd_tt: %.12g\n', r.fourth_contact_jd_tt);
+```
+
+Printed result:
+
+```text
+kind: 2
+maximum_jd_tt: 2460409.28069
+magnitude: 1.02066432402
+first_contact_jd_tt: 2460409.22558
+fourth_contact_jd_tt: 2460409.33629
+```
+
+- **Method:** The Rust function `local_solar_eclipse` computes it.
 
 ### `sun_rise_set`
 
@@ -2060,7 +2243,7 @@ The library is a model of the sky, not a copy of an ephemeris file. The Sun is c
 
 Newest first. Only changes that a MATLAB and Octave user can see are listed.
 
-- **Unreleased:** MATLAB and Octave: you can use the library as `ricemath.sky`, with all 51 functions through one MEX file. Build it from a checkout of the repository. It is in no package registry.
+- **Unreleased:** MATLAB and Octave: you can use the library as `ricemath.sky`, with all 54 functions through one MEX file. Build it from a checkout of the repository. It is in no package registry.
 - **0.1.1 (2026-12-08, Rust crate) and the Python and JavaScript packages (2026-12-11):** no change for MATLAB and Octave. The binding calls the same Rust core.
 
 The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md).
@@ -2108,14 +2291,18 @@ The `ricemath.sky` binding covers every numerical C export through one MEX gatew
 | `rm_sky_moon_rise_set` | `ricemath.sky.moon_rise_set` |
 | `rm_sky_moon_topocentric` | `ricemath.sky.moon_topocentric` |
 | `rm_sky_next_lunar_eclipse` | `ricemath.sky.next_lunar_eclipse` |
+| `rm_sky_next_apsis_kepler` | `ricemath.sky.next_apsis_kepler` |
+| `rm_sky_next_apsis_search` | `ricemath.sky.next_apsis_search` |
 | `rm_sky_next_moon_apsis` | `ricemath.sky.next_moon_apsis` |
 | `rm_sky_next_moon_node` | `ricemath.sky.next_moon_node` |
 | `rm_sky_next_moon_quarter` | `ricemath.sky.next_moon_quarter` |
 | `rm_sky_next_solar_eclipse` | `ricemath.sky.next_solar_eclipse` |
+| `rm_sky_local_solar_eclipse` | `ricemath.sky.local_solar_eclipse` |
 | `rm_sky_next_solar_longitude` | `ricemath.sky.next_solar_longitude` |
 | `rm_sky_nutation` | `ricemath.sky.nutation` |
 | `rm_sky_parallactic_angle` | `ricemath.sky.parallactic_angle` |
 | `rm_sky_phase_angle` | `ricemath.sky.phase_angle` |
+| `rm_sky_planet_transit_search` | `ricemath.sky.planet_transit_search` |
 | `rm_sky_precess_equatorial` | `ricemath.sky.precess_equatorial` |
 | `rm_sky_refraction_from_apparent` | `ricemath.sky.refraction_from_apparent` |
 | `rm_sky_refraction_from_true` | `ricemath.sky.refraction_from_true` |

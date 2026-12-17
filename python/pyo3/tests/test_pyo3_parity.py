@@ -22,6 +22,8 @@ NAN = math.nan
 JD = 2_451_545.0
 LAT = 0.9
 LON = -0.2
+# One made-up row that covers the whole sky. There is no real boundary table.
+_WHOLE_SKY = ((0.0, math.tau, -math.pi / 2, "Aaa"),)
 # Valid inputs for each public function (a parity check, not a fixture: both layers get them).
 VALID: dict[str, tuple[object, ...]] = {
     "calendar_date": (JD,),
@@ -29,6 +31,7 @@ VALID: dict[str, tuple[object, ...]] = {
     "tt_from_ut1": (JD, 64.0),
     "ut1_from_tt": (JD, 64.0),
     "julian_day": (2000, 1, 1.5),
+    "local_solar_eclipse": (2460409.26, 69.0, 0.572, -1.689, 150.0),
     "mean_obliquity": (JD,),
     "nutation": (JD,),
     "ecliptic_to_equatorial": (1.0, 0.1, 0.409),
@@ -52,6 +55,9 @@ VALID: dict[str, tuple[object, ...]] = {
     "sun_rise_set": (JD, 64.0, LAT, LON),
     "moon_rise_set": (JD, 64.0, LAT, LON),
     "twilight": (JD, 64.0, LAT, LON, 1),
+    "next_apsis_kepler": (JD, 0, JD - 10.0, 0.0, 0.0172, 1.0, 0.0167),
+    "constellation_at": (1.0, 0.2, JD, _WHOLE_SKY),
+    "constellation_at_b1875": (1.0, 0.2, _WHOLE_SKY),
 }
 # Inputs that make the ctypes layer raise SkyError, at least one per public function.
 BAD: list[tuple[str, tuple[object, ...]]] = [
@@ -106,7 +112,7 @@ def test_every_public_name_exists_in_both() -> None:
     native = _native()
     missing = [n for n in _public_functions() if not callable(getattr(native, n, None))]
     _check(not missing, f"missing in pyo3: {missing}")
-    _check(len(_public_functions()) == len(VALID) + 1, "VALID lists every public function")
+    _check(len(_public_functions()) == len(VALID) + 3, "VALID lists all but callback functions")
     for name in ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError"):
         _check(isinstance(getattr(native, name), type), name)
 

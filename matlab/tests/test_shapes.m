@@ -40,6 +40,15 @@ function test_shapes()
     complex_result = @(jd_tt) deal(1i, 0.1, -0.01);
     assert_error(@() ricemath.sky.rise_transit_set(2451545, 64, 0, 0, complex_result), ...
                  'ricemath:sky:invalid_input');
+    % Planet events: errors of each handle and of the handle arguments reach the caller.
+    assert_error(@() ricemath.sky.next_apsis_search(2451545, 0, 10, 1), ...
+                 'ricemath:sky:invalid_input');
+    assert_error(@() ricemath.sky.next_apsis_search(2451545, 0, 10, failing), 'user:failure');
+    place = @(jd_tt) deal(0, 0, 1);
+    assert_error(@() ricemath.sky.planet_transit_search(2451545, 2451546, 696000, 6052, ...
+                                                        place, failing), 'user:failure');
+    [~, err] = ricemath.sky.next_apsis_kepler(2451545, 2, 2451545, 0, 0.07, 0.387, 0.2);
+    assert(err.field, 'apsis');
 end
 
 function values = hex_values(text)

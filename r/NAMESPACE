@@ -1,0 +1,2 @@
+useDynLib(ricemathsky, .registration = TRUE, .fixes = "C_")
+exportPattern("^[a-z]")

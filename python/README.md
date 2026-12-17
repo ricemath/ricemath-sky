@@ -1,6 +1,6 @@
 # pyrmathsky
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-sky/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath-sky` is a library of astronomy math. A library is a set of ready-made functions that a program can call. You give it a date, a place on Earth, or the position of a star. It gives you back an answer that you can use in your own program.
 
@@ -113,10 +113,16 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`bright_limb_angle`](#bright_limb_angle) | Moon light and phases: direction of the bright limb |
 | [`moon_illumination`](#moon_illumination) | Moon light and phases: elongation, phase angle and lit fraction |
 | [`next_moon_quarter`](#next_moon_quarter) | Moon light and phases: next principal phase |
+| [`local_solar_eclipse`](#local_solar_eclipse) | Eclipses: a solar eclipse as one observer sees it |
+| [`next_apsis_kepler`](#next_apsis_kepler) | Planet events: perihelion or aphelion from a two-body orbit |
+| [`next_apsis_search`](#next_apsis_search) | Planet events: perihelion or aphelion from a distance function |
+| [`planet_transit_search`](#planet_transit_search) | Planet events: transit of a planet across the Sun |
 | [`sun_rise_set`](#sun_rise_set) | Rise, transit, set and twilight: sunrise, solar noon and sunset |
 | [`moon_rise_set`](#moon_rise_set) | Rise, transit, set and twilight: moonrise, transit and moonset |
 | [`twilight`](#twilight) | Rise, transit, set and twilight: civil, nautical or astronomical twilight |
 | [`rise_transit_set`](#rise_transit_set) | Rise, transit, set and twilight: events for a body that you supply |
+| [`constellation_at`](#constellation_at) | Constellation lookup: label of a direction at the date you give |
+| [`constellation_at_b1875`](#constellation_at_b1875) | Constellation lookup: label of a direction already at B1875.0 |
 
 A function that finds an event gives `None` for an event that does not occur. The event functions sample each hour, so they can miss two crossings within one hour.
 Each function takes plain Python numbers and returns a number or a small result object with named fields.
@@ -924,6 +930,179 @@ FULL 2460394.7931
 
 - **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
 
+### `local_solar_eclipse`
+
+- **In plain words:** Tells you if a place sees a solar eclipse near a given time, when it starts, peaks and ends there, and how much of the Sun is covered.
+
+- **Call:** `local_solar_eclipse(jd_tt: float, delta_t: float, latitude: float, longitude: float, height_m: float) -> LocalSolarEclipse | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Julian day near the eclipse. Within 365250 days of J2000.0. |
+  | `delta_t` | `float` | seconds | TT minus UT1. Its size is at most 1e6. |
+  | `latitude` | `float` | radians | Geodetic latitude, from -pi/2 to pi/2. |
+  | `longitude` | `float` | radians | Longitude, east positive. |
+  | `height_m` | `float` | metres | Height of the observer, from -10000 to 100000. |
+
+- **Result:** Type `LocalSolarEclipse`, or `None` when the disks do not overlap for this observer within 0.25 day of `jd_tt`. Fields of `LocalSolarEclipse`: `kind: LocalSolarEclipseKind` (`PARTIAL`, `ANNULAR` or `TOTAL`), `maximum: LocalContact`, `magnitude: float` (fraction of the Sun diameter covered), `moon_sun_ratio: float`, `first_contact: LocalContact`, `second_contact: LocalContact | None`, `third_contact: LocalContact | None`, `fourth_contact: LocalContact`. A `LocalContact` has `jd_tt: float` and `sun_altitude: float` (radians, without refraction). The function does not test the horizon: a negative altitude means that the Sun is down.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside the limits of the table. Correct it: give inputs inside the limits.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+e = sky.local_solar_eclipse(2460409.26, 69.0, math.radians(32.78), math.radians(-96.8), 150.0)
+print(e.kind.name, f"{e.maximum.jd_tt:.4f}", f"{e.magnitude:.3f}")
+```
+
+```text
+TOTAL 2460409.2809 1.018
+```
+
+- **Method:** It computes the topocentric Sun and Moon disks of the library model and searches for the times where they touch.
+
+### `next_apsis_kepler`
+
+- **In plain words:** Tells you the next time a planet is nearest to the Sun (perihelion) or farthest from it (aphelion), for a two-body orbit that you give.
+
+- **Call:** `next_apsis_kepler(jd_tt: float, apsis: Apsis | int, epoch_jd_tt: float, mean_anomaly: float, mean_motion: float, semi_major_axis: float, eccentricity: float) -> ApsisEvent`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Search start. Within 365250 days of J2000.0. |
+  | `apsis` | `Apsis` or `int` | none | `Apsis.PERIHELION` (0) or `Apsis.APHELION` (1). |
+  | `epoch_jd_tt` | `float` | days (TT) | Epoch of the mean anomaly. |
+  | `mean_anomaly` | `float` | radians | Mean anomaly at the epoch. |
+  | `mean_motion` | `float` | radians per day | Must be greater than zero. |
+  | `semi_major_axis` | `float` | au | Must be greater than zero. |
+  | `eccentricity` | `float` | none | From 0 up to, but not including, 1. |
+
+- **Result:** Type `ApsisEvent`. Fields: `jd_tt: float`, the time in TT, and `distance: float`, the distance in au.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside its limits. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+e = sky.next_apsis_kepler(
+    2451601.25, sky.Apsis.PERIHELION, 2451600.25, 0.0, math.tau / 87.969, 0.387, 0.2056
+)
+print(f"{e.jd_tt:.4f} {e.distance:.4f}")
+```
+
+```text
+2451688.2190 0.3074
+```
+
+- **Method:** It solves Kepler's equation for two-body motion. It does not include perturbations by other planets.
+
+### `next_apsis_search`
+
+- **In plain words:** Tells you the next perihelion or aphelion of a planet by searching for the smallest or largest distance that your function gives.
+
+- **Call:** `next_apsis_search(jd_tt: float, apsis: Apsis | int, step_days: float, distance_au: Callable[[float], float]) -> ApsisEvent`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Search start. Within 365250 days of J2000.0. |
+  | `apsis` | `Apsis` or `int` | none | `Apsis.PERIHELION` (0) or `Apsis.APHELION` (1). |
+  | `step_days` | `float` | days | Scan step. Must be greater than zero. |
+  | `distance_au` | `Callable[[float], float]` | au | Gives the distance for a time in TT days. |
+
+- **Result:** Type `ApsisEvent`. Fields: `jd_tt: float`, the time in TT, and `distance: float`, the distance in au.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is outside its limits, or your function raises an error. Correct it: give inputs inside the limits of the table.
+  - `NoConvergenceError` (also an `ArithmeticError`). Cause: the search finds no extremum in its range. Correct it: change the start or the step.
+  - `TypeError`. Cause: an argument has the wrong type. Correct it: pass a number and a function.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+
+def distance(jd):
+    return 1.0 - 0.0167 * math.cos(math.tau * (jd - 2451547.0) / 365.25)
+
+
+e = sky.next_apsis_search(2451560.0, sky.Apsis.APHELION, 5.0, distance)
+print(f"{e.jd_tt:.1f} {e.distance:.4f}")
+```
+
+```text
+2451729.6 1.0167
+```
+
+- **Method:** It scans with the step, then narrows the extremum with a golden-section search.
+
+### `planet_transit_search`
+
+- **In plain words:** Tells you when a planet crosses the disc of the Sun, as seen from the centre of the Earth, between two times.
+
+- **Call:** `planet_transit_search(jd_tt_start: float, jd_tt_end: float, sun_radius_km: float, planet_radius_km: float, sun: Callable[[float], SkyPosition], planet: Callable[[float], SkyPosition]) -> Transit | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt_start` | `float` | days (TT) | Start of the search. Within 365250 days of J2000.0. |
+  | `jd_tt_end` | `float` | days (TT) | End of the search. Must be after the start. |
+  | `sun_radius_km` | `float` | km | Must be greater than zero. |
+  | `planet_radius_km` | `float` | km | Must be greater than zero. |
+  | `sun` | `Callable[[float], SkyPosition]` | radians, au | Gives the Sun position for a time in TT days. |
+  | `planet` | `Callable[[float], SkyPosition]` | radians, au | Gives the planet position for a time in TT days. |
+
+- **Result:** Type `Transit` or `None` when there is no transit. Fields: `exterior_ingress`, `interior` (a pair or `None`), `greatest`, `exterior_egress` (all TT days) and `min_separation` (radians).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is outside its limits, or your function raises an error. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type. Correct it: pass numbers and functions.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+MID = 2458800.3
+
+
+def sun(jd):
+    return sky.SkyPosition(0.0, 0.0, 1.0)
+
+
+def planet(t):
+    return sky.SkyPosition((-0.02 * (t - MID)) % math.tau, 0.0, 0.5)
+
+
+tr = sky.planet_transit_search(MID - 1.0, MID + 1.0, 700000.0, 6000.0, sun, planet)
+print(f"{tr.greatest:.4f} {tr.min_separation:.6f}")
+```
+
+```text
+2458800.3000 0.000000
+```
+
+- **Method:** It finds when the separation of the two centres equals the sum or the difference of the semi-diameters, by bisection, and takes the smallest separation as the greatest transit.
+
 ### `sun_rise_set`
 
 - **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
@@ -1099,6 +1278,81 @@ set 18.23 h UT1
 
 - **Method:** It samples the height of the body through the day and refines each crossing of the standard altitude.
 
+### `constellation_at`
+
+- **In plain words:** Gives the short name of the constellation that holds a direction, at the date of that direction. You give the boundary rows. This library does not include a list of real constellations.
+
+- **Call:** `constellation_at(right_ascension: float, declination: float, jd_tt: float, boundaries: Sequence[tuple[float, float, float, str | bytes]]) -> str | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `right_ascension` | `float` | radians | right ascension at the equinox of `jd_tt`. Any finite number. It is reduced to the range 0 to 2 pi. |
+  | `declination` | `float` | radians | declination at the equinox of `jd_tt`. From -pi/2 to pi/2. |
+  | `jd_tt` | `float` | days (TT) | Julian day of the mean equinox of the coordinates. Within 365250 days of J2000.0. |
+  | `boundaries` | sequence of rows | radians | rows in the B1875.0 frame. Each row is right ascension low, right ascension high, declination low, and a label of three ASCII characters or three bytes. `ra_low` is included and `ra_high` is excluded. Rows go from north to south: each `dec_low` is less than or equal to the one before it. |
+
+- **Result:** Type `str` or `None`. The three-character label of the first row that holds the direction after it is moved to B1875.0, or `None` when no row holds it. `None` is not an error. An empty list of rows gives `None`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: a number is not finite, the declination is outside -pi/2 to pi/2, `jd_tt` is outside its range, or a row is out of range or out of order. Correct it: give inputs inside the limits of the table.
+  - `ValueError`. Cause: a label is not three bytes. Correct it: pass three ASCII characters, or three bytes.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str` where a number is required. Correct it: pass a number, and pass rows as a sequence of four-item rows.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+rows = [(0.0, math.tau, -math.pi / 2, "Aaa")]
+print(sky.constellation_at(1.0, 0.5, 2451545.0, rows))
+```
+
+```text
+Aaa
+```
+
+- **Method:** It moves the direction from the equinox of `jd_tt` to B1875.0 with the IAU 1976 precession, then uses the same row rule as `constellation_at_b1875`. Proper motion is not applied. The example row is made up and covers the whole sky, so the label is the label of that row.
+
+### `constellation_at_b1875`
+
+- **In plain words:** Gives the short name of the constellation that holds a direction that is already given for the epoch B1875.0. You give the boundary rows. This library does not include a list of real constellations.
+
+- **Call:** `constellation_at_b1875(right_ascension: float, declination: float, boundaries: Sequence[tuple[float, float, float, str | bytes]]) -> str | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `right_ascension` | `float` | radians | right ascension in the B1875.0 frame. Any finite number. It is reduced to the range 0 to 2 pi. |
+  | `declination` | `float` | radians | declination in the B1875.0 frame. From -pi/2 to pi/2. |
+  | `boundaries` | sequence of rows | radians | rows in the B1875.0 frame. Each row is right ascension low, right ascension high, declination low, and a label of three ASCII characters or three bytes. `ra_low` is included and `ra_high` is excluded. Rows go from north to south: each `dec_low` is less than or equal to the one before it. |
+
+- **Result:** Type `str` or `None`. The three-character label of the first row that holds the direction, or `None` when no row holds it. `None` is not an error. An empty list of rows gives `None`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: a number is not finite, the declination is outside -pi/2 to pi/2, or a row is out of range or out of order. Correct it: give inputs inside the limits of the table.
+  - `ValueError`. Cause: a label is not three bytes. Correct it: pass three ASCII characters, or three bytes.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str` where a number is required. Correct it: pass a number, and pass rows as a sequence of four-item rows.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+rows = [(0.0, math.tau, -math.pi / 2, "Aaa")]
+print(sky.constellation_at_b1875(1.0, 0.5, rows))
+```
+
+```text
+Aaa
+```
+
+- **Method:** It takes the first row with `ra_low` less than or equal to the right ascension, the right ascension less than `ra_high`, and the declination greater than or equal to `dec_low`. No precession is applied. The example row is made up and covers the whole sky, so the label is the label of that row.
+
 ## Errors
 
 A calculation that fails raises a subclass of `SkyError`:
@@ -1199,6 +1453,7 @@ Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath
 ### Unreleased
 
 - This page explains each function in plain words, with its inputs, result, errors and an example.
+- Constellation lookup from rows that you supply: `constellation_at` and `constellation_at_b1875`. The library still has no constellation table.
 
 ### 0.1.1 (2026-12-11)
 

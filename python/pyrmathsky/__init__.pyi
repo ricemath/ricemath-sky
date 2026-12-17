@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -44,6 +44,17 @@ class Horizontal:
     altitude: float
 
 def calendar_date(jd: float) -> CalendarDate: ...
+def constellation_at(
+    right_ascension: float,
+    declination: float,
+    jd_tt: float,
+    boundaries: Sequence[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
+def constellation_at_b1875(
+    right_ascension: float,
+    declination: float,
+    boundaries: Sequence[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
 def delta_t(year: float) -> float: ...
 def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
 def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...
@@ -175,3 +186,83 @@ def rise_transit_set(
     longitude: float,
     body: Callable[[float], BodyState],
 ) -> DayEvents: ...
+
+class LocalSolarEclipseKind(IntEnum):
+    PARTIAL = 0
+    ANNULAR = 1
+    TOTAL = 2
+
+@dataclass(frozen=True)
+class LocalContact:
+    jd_tt: float
+    sun_altitude: float
+
+@dataclass(frozen=True)
+class LocalSolarEclipse:
+    kind: LocalSolarEclipseKind
+    maximum: LocalContact
+    magnitude: float
+    moon_sun_ratio: float
+    first_contact: LocalContact
+    second_contact: LocalContact | None
+    third_contact: LocalContact | None
+    fourth_contact: LocalContact
+
+# Local solar eclipse for one observer, or None when the disks do not overlap.
+# Range: jd_tt within 365250 days of J2000.0, |delta_t| <= 1e6 s, latitude in [-pi/2, pi/2] rad,
+# finite longitude (rad, east positive), height_m in [-10000, 100000].
+# Example: jd_tt 2460409.26, delta_t 69.0, latitude 0.572, longitude -1.689, height_m 150.0.
+def local_solar_eclipse(
+    jd_tt: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+    height_m: float,
+) -> LocalSolarEclipse | None: ...
+
+class Apsis(IntEnum):
+    PERIHELION = 0
+    APHELION = 1
+
+@dataclass(frozen=True)
+class ApsisEvent:
+    jd_tt: float
+    distance: float
+
+@dataclass(frozen=True)
+class SkyPosition:
+    right_ascension: float
+    declination: float
+    distance: float
+
+@dataclass(frozen=True)
+class Transit:
+    exterior_ingress: float
+    interior: tuple[float, float] | None
+    greatest: float
+    exterior_egress: float
+    min_separation: float
+
+def next_apsis_kepler(
+    jd_tt: float,
+    apsis: Apsis | int,
+    epoch_jd_tt: float,
+    mean_anomaly: float,
+    mean_motion: float,
+    semi_major_axis: float,
+    eccentricity: float,
+) -> ApsisEvent: ...
+def next_apsis_search(
+    jd_tt: float,
+    apsis: Apsis | int,
+    step_days: float,
+    distance_au: Callable[[float], float],
+) -> ApsisEvent: ...
+def planet_transit_search(
+    jd_tt_start: float,
+    jd_tt_end: float,
+    sun_radius_km: float,
+    planet_radius_km: float,
+    sun: Callable[[float], SkyPosition],
+    planet: Callable[[float], SkyPosition],
+) -> Transit | None: ...

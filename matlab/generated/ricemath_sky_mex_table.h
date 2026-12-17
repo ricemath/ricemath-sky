@@ -340,6 +340,80 @@ static int32_t call_rise_transit_set(const double *a, double *v, rm_sky_error_de
     return code;
 }
 
+static int32_t call_local_solar_eclipse(const double *a, double *v, rm_sky_error_detail *d,
+                         void *ctx)
+{
+    (void)ctx;
+    rm_sky_local_eclipse out = {0};
+    const int32_t code = rm_sky_local_solar_eclipse(a[0], a[1], a[2], a[3], a[4], &out, d);
+    if (code == 0) {
+        v[0] = out.has_eclipse;
+        v[1] = out.has_second_contact;
+        v[2] = out.has_third_contact;
+        v[3] = out.kind;
+        v[4] = out.maximum_jd_tt;
+        v[5] = out.maximum_sun_altitude;
+        v[6] = out.magnitude;
+        v[7] = out.moon_sun_ratio;
+        v[8] = out.first_contact_jd_tt;
+        v[9] = out.first_contact_sun_altitude;
+        v[10] = out.second_contact_jd_tt;
+        v[11] = out.second_contact_sun_altitude;
+        v[12] = out.third_contact_jd_tt;
+        v[13] = out.third_contact_sun_altitude;
+        v[14] = out.fourth_contact_jd_tt;
+        v[15] = out.fourth_contact_sun_altitude;
+    }
+    return code;
+}
+
+static int32_t call_next_apsis_kepler(const double *a, double *v, rm_sky_error_detail *d,
+                         void *ctx)
+{
+    (void)ctx;
+    rm_sky_apsis_event out = {0};
+    if (!integer_input(a[1], INT32_MIN, INT32_MAX, "apsis", 1, d))
+        return d->code;
+    const int32_t code = rm_sky_next_apsis_kepler(a[0], (int32_t)a[1], a[2], a[3], a[4], a[5], a[6], &out, d);
+    if (code == 0) {
+        v[0] = out.jd_tt;
+        v[1] = out.distance;
+    }
+    return code;
+}
+
+static int32_t call_next_apsis_search(const double *a, double *v, rm_sky_error_detail *d,
+                         void *ctx)
+{
+    rm_sky_apsis_event out = {0};
+    if (!integer_input(a[1], INT32_MIN, INT32_MAX, "apsis", 1, d))
+        return d->code;
+    const int32_t code = rm_sky_next_apsis_search(a[0], (int32_t)a[1], a[2], distance_adapter, ctx, &out, d);
+    if (code == 0) {
+        v[0] = out.jd_tt;
+        v[1] = out.distance;
+    }
+    return code;
+}
+
+static int32_t call_planet_transit_search(const double *a, double *v, rm_sky_error_detail *d,
+                         void *ctx)
+{
+    rm_sky_transit out = {0};
+    const int32_t code = rm_sky_planet_transit_search(a[0], a[1], a[2], a[3], sun_adapter, planet_adapter, ctx, &out, d);
+    if (code == 0) {
+        v[0] = out.has_transit;
+        v[1] = out.has_interior;
+        v[2] = out.exterior_ingress;
+        v[3] = out.interior_ingress;
+        v[4] = out.greatest;
+        v[5] = out.interior_egress;
+        v[6] = out.exterior_egress;
+        v[7] = out.min_separation;
+    }
+    return code;
+}
+
 static int32_t call_julian_day(const double *a, double *v, rm_sky_error_detail *d,
                          void *ctx)
 {
@@ -702,6 +776,10 @@ static const struct binding bindings[] = {
     {"moon_rise_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_moon_rise_set, 0},
     {"twilight", 5, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_twilight, 0},
     {"rise_transit_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_rise_transit_set, 1},
+    {"local_solar_eclipse", 5, 16, {"has_eclipse", "has_second_contact", "has_third_contact", "kind", "maximum_jd_tt", "maximum_sun_altitude", "magnitude", "moon_sun_ratio", "first_contact_jd_tt", "first_contact_sun_altitude", "second_contact_jd_tt", "second_contact_sun_altitude", "third_contact_jd_tt", "third_contact_sun_altitude", "fourth_contact_jd_tt", "fourth_contact_sun_altitude"}, call_local_solar_eclipse, 0},
+    {"next_apsis_kepler", 7, 2, {"jd_tt", "distance"}, call_next_apsis_kepler, 0},
+    {"next_apsis_search", 3, 2, {"jd_tt", "distance"}, call_next_apsis_search, 1},
+    {"planet_transit_search", 4, 8, {"has_transit", "has_interior", "exterior_ingress", "interior_ingress", "greatest", "interior_egress", "exterior_egress", "min_separation"}, call_planet_transit_search, 2},
     {"julian_day", 3, 0, {NULL}, call_julian_day, 0},
     {"day_of_year", 3, 0, {NULL}, call_day_of_year, 0},
     {"gregorian_easter", 1, 2, {"month", "day"}, call_gregorian_easter, 0},

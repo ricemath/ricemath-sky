@@ -32,6 +32,9 @@ Distances are km except the Sun position distance, which is au; heights are metr
 See [C input rules](c-api.md#names-types-and-units) and the
 [Rust input limits](../README.md#handle-errors-and-inputs) for remaining domains.
 
+`next_apsis_search` and `planet_transit_search` are not in the XLL: each needs a function as an input,
+and a cell cannot hold a function.
+
 A result with several fields is one row in the order shown. Use a dynamic array
 (spill) formula or `INDEX` to select a field. All cells, including flags and enum
 codes, are numeric. An absent event has NaN for its time and a presence flag of 0;
@@ -71,6 +74,8 @@ The callback-based `rise_transit_set` is not exposed as a worksheet function.
 | `SKY.SUN_POSITION` | jd_tt | row: true_longitude, apparent_longitude, distance (au), right_ascension, declination | `rm_sky_sun_position` |
 | `SKY.MOON_ILLUMINATION` | jd_tt | row: elongation, phase_angle (radians), illuminated_fraction | `rm_sky_moon_illumination` |
 | `SKY.NEXT_MOON_QUARTER` | jd_tt | row: quarter (0 new, 1 first, 2 full, 3 last), jd_tt | `rm_sky_next_moon_quarter` |
+| `SKY.NEXT_APSIS_KEPLER` | jd_tt, apsis (0 perihelion, 1 aphelion), epoch_jd_tt, mean_anomaly (radians), mean_motion (radians per day), semi_major_axis (au), eccentricity | row: jd_tt, distance (au) | `rm_sky_next_apsis_kepler` |
+| `SKY.LOCAL_SOLAR_ECLIPSE` | jd_tt, delta_t, latitude, longitude, height_m | row of 16: has_eclipse, has_second, has_third, kind, maximum, magnitude, ratio, contacts 1 to 4 | `rm_sky_local_solar_eclipse` |
 | `SKY.SUN_RISE_SET` | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_sun_rise_set` |
 | `SKY.TWILIGHT` | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_twilight` |
 
