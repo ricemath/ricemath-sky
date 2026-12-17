@@ -58,7 +58,8 @@ for my $line (@lines) {
             && abs( $got - $o ) <= $tolerance
             && abs( $got - $x ) <= $tolerance + abs( $x - $o ),
         "row $rows $name"
-    ) || diag($line);
+        )
+        || diag($line);
 }
 cmp_ok( $rows, q{>}, 50, 'reference rows' );
 

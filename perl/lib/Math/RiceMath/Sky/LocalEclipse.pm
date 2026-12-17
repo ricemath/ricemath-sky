@@ -17,8 +17,8 @@ my $SIZE = 112;
 sub local_solar_eclipse {
     my @args = @_;
     croak 'local_solar_eclipse: expected 5 arguments' if @args != 5;
-    my $function = ffi()->function(
-        'rm_sky_local_solar_eclipse' => [ ('double') x 5, 'opaque', 'rec_Detail*' ] => 'int' );
+    my @types    = ( ('double') x 5, 'opaque', 'rec_Detail*' );
+    my $function = ffi()->function( 'rm_sky_local_solar_eclipse' => \@types => 'int' );
     require FFI::Platypus::Buffer;
     my $buffer = "\0" x $SIZE;
     my ($ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($buffer);
