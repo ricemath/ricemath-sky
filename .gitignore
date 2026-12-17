@@ -14,3 +14,13 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+
+# Ada/GNAT build output
+obj/
+ada/obj/
+ada/tests/obj/
+*.ali
+*.bexch
+*.stdout
+*.stderr
+*.log
