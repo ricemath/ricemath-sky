@@ -701,7 +701,7 @@ c_struct! { "Local solar eclipse; absent parts have flag 0 and value NaN (kind 0
     third_contact_jd_tt: f64 => "Third contact, TT Julian days.", third_contact_sun_altitude: f64 => "Sun altitude, radians.",
     fourth_contact_jd_tt: f64 => "Fourth contact, TT Julian days.", fourth_contact_sun_altitude: f64 => "Sun altitude, radians."
 } }
-impl From<Option<ricemath_sky::phases::LocalSolarEclipse>> for RmSkyLocalSolarEclipse {
+impl From<Option<ricemath_sky::phases::LocalSolarEclipse>> for RmSkyLocalEclipse {
     fn from(v: Option<ricemath_sky::phases::LocalSolarEclipse>) -> Self {
         use ricemath_sky::phases::{LocalContact, LocalSolarEclipseKind};
         let nan = f64::NAN;
@@ -755,7 +755,7 @@ impl From<Option<ricemath_sky::phases::LocalSolarEclipse>> for RmSkyLocalSolarEc
         }
     }
 }
-export! { "Local solar eclipse near a TT Julian day; delta T seconds, angles radians, height metres.", rm_sky_local_solar_eclipse, ricemath_sky::phases::local_solar_eclipse, RmSkyLocalSolarEclipse, jd_tt, delta_t, latitude, longitude, height_m }
+export! { "Local solar eclipse near a TT Julian day; delta T seconds, angles radians, height metres.", rm_sky_local_solar_eclipse, ricemath_sky::phases::local_solar_eclipse, RmSkyLocalEclipse, jd_tt, delta_t, latitude, longitude, height_m }
 impl From<ricemath_sky::planet_events::ApsisEvent> for RmSkyApsisEvent {
     fn from(v: ricemath_sky::planet_events::ApsisEvent) -> Self {
         Self {

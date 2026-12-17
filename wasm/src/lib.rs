@@ -152,7 +152,7 @@ fn local_solar_eclipse(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyError
     let [jd, delta_t, latitude, longitude, height_m] = args else {
         return bad_call(detail, "wrong argument count");
     };
-    invoke!(rm_sky_local_solar_eclipse, capi::RmSkyLocalSolarEclipse, [*jd, *delta_t, *latitude, *longitude, *height_m], v => [f64::from(v.has_eclipse), f64::from(v.has_second_contact), f64::from(v.has_third_contact), f64::from(v.kind), v.maximum_jd_tt, v.maximum_sun_altitude, v.magnitude, v.moon_sun_ratio, v.first_contact_jd_tt, v.first_contact_sun_altitude, v.second_contact_jd_tt, v.second_contact_sun_altitude, v.third_contact_jd_tt, v.third_contact_sun_altitude, v.fourth_contact_jd_tt, v.fourth_contact_sun_altitude], out, detail)
+    invoke!(rm_sky_local_solar_eclipse, capi::RmSkyLocalEclipse, [*jd, *delta_t, *latitude, *longitude, *height_m], v => [f64::from(v.has_eclipse), f64::from(v.has_second_contact), f64::from(v.has_third_contact), f64::from(v.kind), v.maximum_jd_tt, v.maximum_sun_altitude, v.magnitude, v.moon_sun_ratio, v.first_contact_jd_tt, v.first_contact_sun_altitude, v.second_contact_jd_tt, v.second_contact_sun_altitude, v.third_contact_jd_tt, v.third_contact_sun_altitude, v.fourth_contact_jd_tt, v.fourth_contact_sun_altitude], out, detail)
 }
 // Integer inputs share the legacy exact decimal conversion, without lossy casts.
 macro_rules! integer_handler {
@@ -726,8 +726,7 @@ mod tests {
             let args: Vec<f64> = c[2..7].iter().filter_map(|x| x.parse().ok()).collect();
             let (mut out, mut d) = (Vec::new(), ZERO_DETAIL);
             let code = call(id, &args, &mut out, &mut d);
-            let Ok(want) =
-                phases::local_solar_eclipse(args[0], args[1], args[2], args[3], args[4])
+            let Ok(want) = phases::local_solar_eclipse(args[0], args[1], args[2], args[3], args[4])
             else {
                 assert_ne!(code, 0);
                 continue;
