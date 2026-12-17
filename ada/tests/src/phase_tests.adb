@@ -160,7 +160,6 @@ package body Phase_Tests is
    --  within the tolerance of its row (f64 only), and a bad input is named.
    procedure Local_Eclipse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use type P.Local_Solar_Eclipse_Kind;
       Tab : constant Fixtures.Table :=
         Fixtures.Read ("../tests/reference/local_solar_eclipse.tsv");
       Rows : Natural := 0;
