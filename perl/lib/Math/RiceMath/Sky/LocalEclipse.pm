@@ -27,22 +27,19 @@ sub local_solar_eclipse {
     if ( $function->( @args, $ptr, $detail ) != 0 ) {
         Math::RiceMath::Sky::_throw_args($detail);    ## no critic (Subroutines::ProtectPrivateSubs) -- same distribution
     }
-    my ( $has_eclipse, $has_second, $has_third, $kind, @values ) = unpack 'l4 d12', $buffer;
+    my ( $has_eclipse, $has_second, $has_third, $kind, $max_jd, $max_alt, $magnitude, $ratio, @c )
+        = unpack 'l4 d12', $buffer;
     return if !$has_eclipse;
-    my ( $max_jd, $max_alt, $magnitude, $ratio, @contacts ) = @values;
-    my $contact = sub {
-        my ( $jd_tt, $altitude ) = @_;
-        return { jd_tt => $jd_tt, sun_altitude => $altitude };
-    };
+    my $contact = sub { return { jd_tt => $_[0], sun_altitude => $_[1] } };
     return {
         kind           => $kind,
         maximum        => $contact->( $max_jd, $max_alt ),
         magnitude      => $magnitude,
         moon_sun_ratio => $ratio,
-        first_contact  => $contact->( @contacts[ 0, 1 ] ),
-        second_contact => $has_second ? $contact->( @contacts[ 2, 3 ] ) : undef,
-        third_contact  => $has_third  ? $contact->( @contacts[ 4, 5 ] ) : undef,
-        fourth_contact => $contact->( @contacts[ 6, 7 ] ),
+        first_contact  => $contact->( @c[ 0, 1 ] ),
+        second_contact => $has_second ? $contact->( @c[ 2, 3 ] ) : undef,
+        third_contact  => $has_third  ? $contact->( @c[ 4, 5 ] ) : undef,
+        fourth_contact => $contact->( @c[ 6, 7 ] ),
     };
 }
 
@@ -58,36 +55,17 @@ Math::RiceMath::Sky::LocalEclipse - local circumstances of a solar eclipse
 
     use Math::RiceMath::Sky::LocalEclipse qw(local_solar_eclipse);
     my $e = local_solar_eclipse( 2460409.26, 69.0, 0.5721, -1.6895, 150.0 );
-    printf "%.4f\n", $e->{magnitude} if $e;
-
-=head1 DESCRIPTION
-
-Contact times and magnitude of a solar eclipse for one observer, through the C library.
-Nothing is exported by default.
 
 =head1 FUNCTIONS
 
 =head2 local_solar_eclipse
 
-C<local_solar_eclipse( $jd_tt, $delta_t, $latitude, $longitude, $height_m )>. C<jd_tt> is a TT
-Julian day near the eclipse, within 365250 days of J2000.0. C<delta_t> is TT - UT1 in seconds.
-C<latitude> (geodetic, north positive) and C<longitude> (east positive) are radians.
-C<height_m> is in metres, from -10000 to 100000.
-
-Returns C<undef> (an empty list in list context) when the disks do not overlap for the
-observer within C<jd_tt> +/- 0.25 day. Otherwise returns a hash reference with C<kind>
-(0 partial, 1 annular, 2 total), C<maximum>, C<magnitude> (fraction of the Sun diameter
-covered), C<moon_sun_ratio> (Moon diameter over Sun diameter), C<first_contact>,
-C<second_contact>, C<third_contact> and C<fourth_contact>. The second and third contacts are
-C<undef> for a partial eclipse. Each contact and C<maximum> is a hash reference with C<jd_tt>
-(TT Julian day) and C<sun_altitude> (radians, without refraction; negative below the horizon).
-
-A bad input throws C<Math::RiceMath::Sky::Error::InvalidInput>. C<NoConvergence> means that a
-contact is outside the search window.
-
-Example:
-
-    my $e = local_solar_eclipse( 2460409.26, 69.0, 0.5721, -1.6895, 150.0 );
-    printf "first contact %.4f\n", $e->{first_contact}{jd_tt} if $e;
+C<( $jd_tt, $delta_t, $latitude, $longitude, $height_m )>: TT Julian day near the eclipse,
+TT - UT1 in seconds, radians (longitude east positive), metres. Returns C<undef> when the disks
+do not overlap within C<jd_tt> +/- 0.25 day. Otherwise returns a hash reference with C<kind>
+(0 partial, 1 annular, 2 total), C<magnitude>, C<moon_sun_ratio>, and the contacts C<maximum>,
+C<first_contact>, C<second_contact>, C<third_contact> (both C<undef> for a partial eclipse) and
+C<fourth_contact>, each with C<jd_tt> and C<sun_altitude> (radians, no refraction).
+A bad input throws C<Math::RiceMath::Sky::Error::InvalidInput>.
 
 =cut
