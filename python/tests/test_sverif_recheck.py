@@ -82,9 +82,7 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
         for name, params, result in pattern.findall(path.read_text()):
             found[name] = (re.findall(r"(?:^|,)\s*(\w+)\s*:", params), result)
     # Rust only until the Python task binds them (see docs/expansion/x0[34]-*.md).
-    rust_only = (
-        "local_solar_eclipse",
-    )
+    rust_only = ("local_solar_eclipse",)
     for name in rust_only:
         _expect(found.pop(name, None) and not hasattr(sky, name), f"{name}: stale Rust-only name")
     # Bound by hand in _constellations.py (the rows are not a scalar table entry): names must agree.
