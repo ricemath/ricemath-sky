@@ -109,9 +109,9 @@ for (const line of report.filter(row => row.startsWith('| `'))) {
 
 // The module itself: declared operations exist, argument count and error kind 3 agree.
 const sky = await load(readFileSync(process.argv[2]));
-assert.deepEqual(sorted(sky.functionNames), sorted(rust.keys()));
-for (const name of sky.functionNames) assert.ok(name === 'rise_transit_set' || typeof sky.f64[name] === 'function', name);
-for (const { name } of members) assert.equal(typeof sky[name], 'function', name);
+assert.deepEqual(sorted(sky.functionNames), sorted([...rust.keys(), ...byHand]));
+for (const name of rust.keys()) assert.ok(name === 'rise_transit_set' || typeof sky.f64[name] === 'function', name);
+for (const { name } of declared) assert.equal(typeof sky[name], 'function', name);
 assert.equal(KIND.NO_CONVERGENCE, 3);
 const kind = new Uint8Array(sky.exports.memory.buffer, sky.exports.rm_sky_wasm_kind_name(3));
 assert.equal(new TextDecoder().decode(kind.subarray(0, kind.indexOf(0))), 'no_convergence');
