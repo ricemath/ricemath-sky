@@ -108,6 +108,9 @@ int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double lati
 int32_t rm_sky_constellation_at(double right_ascension, double declination, double jd_tt, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
 int32_t rm_sky_constellation_at_b1875(double right_ascension, double declination, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
 /* phases: fraction, quarter; TT Julian days. */
+/* Solar eclipse seen by an observer. Delta T seconds, angles radians, height metres.
+ * Range: jd_tt within 365250 days of J2000.0, |delta_t| <= 1e6, height_m in [-10000, 100000].
+ * Example: rm_sky_local_solar_eclipse(jd_tt, 69.2, latitude, longitude, 0.0, &out, NULL); */
 int32_t rm_sky_local_solar_eclipse(double jd_tt, double delta_t, double latitude, double longitude, double height_m, rm_sky_local_eclipse *out, rm_sky_error_detail *detail);
 /* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_next_apsis_kepler(double jd_tt, int32_t apsis, double epoch_jd_tt, double mean_anomaly, double mean_motion, double semi_major_axis, double eccentricity, rm_sky_apsis_event *out, rm_sky_error_detail *detail);

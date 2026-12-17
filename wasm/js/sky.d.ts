@@ -87,7 +87,11 @@ export interface Sky {
   /** Constellation label of a B1875.0 direction, or null when no row matches. */
   constellationAtB1875(rightAscension: number, declination: number, boundaries: readonly ConstellationBoundary[]): string | null;
   planetTransitSearch(jdTtStart: number, jdTtEnd: number, sunRadiusKm: number, planetRadiusKm: number, sun: (jdTt: number) => SkyPosition, planet: (jdTt: number) => SkyPosition): PlanetTransit | null;
-  /** Solar eclipse seen by an observer near a TT Julian day, or null. Delta T seconds, angles radians, height metres. */
+  /**
+   * Solar eclipse seen by an observer near a TT Julian day, or null. Delta T seconds, angles radians, height metres.
+   * Range: jdTt within 365250 days of J2000.0, |deltaT| <= 1e6, heightM in [-10000, 100000].
+   * Example: sky.localSolarEclipse(jdTt, 69.2, latitude, longitude, 0);
+   */
   localSolarEclipse(jdTt: number, deltaT: number, latitude: number, longitude: number, heightM: number): LocalSolarEclipse | null;
 }
 
