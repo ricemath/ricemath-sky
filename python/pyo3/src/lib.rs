@@ -427,9 +427,9 @@ fn local_eclipse(v: Option<ricemath_sky::phases::LocalSolarEclipse>) -> Option<L
     use ricemath_sky::phases::LocalSolarEclipseKind as Kind;
     v.map(|e| {
         let kind = match e.kind {
-            Kind::Partial => 1,
-            Kind::Annular => 2,
-            Kind::Total => 3,
+            Kind::Partial => 0,
+            Kind::Annular => 1,
+            Kind::Total => 2,
         };
         (
             kind,

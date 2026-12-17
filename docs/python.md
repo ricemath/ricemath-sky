@@ -161,7 +161,7 @@ Results are frozen dataclasses with these fields, in order:
 |---|---|
 | `Quarter` | IntEnum: NEW=0, FIRST_QUARTER=1, FULL=2, LAST_QUARTER=3 |
 | `Twilight` | IntEnum: CIVIL=0, NAUTICAL=1, ASTRONOMICAL=2 (Sun altitude -6, -12, -18 degrees) |
-| `LocalSolarEclipseKind` | IntEnum: PARTIAL=1, ANNULAR=2, TOTAL=3 |
+| `LocalSolarEclipseKind` | IntEnum: PARTIAL=0, ANNULAR=1, TOTAL=2 |
 | `__version__` | String from `rm_sky_version` |
 | `SkyError` | Base exception for a failed C call |
 | `InvalidInputError` | SkyError and ValueError; kind 1 |

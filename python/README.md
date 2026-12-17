@@ -958,7 +958,7 @@ print(e.kind.name, f"{e.maximum.jd_tt:.4f}", f"{e.magnitude:.3f}")
 ```
 
 ```text
-OUTPUT
+TOTAL 2460409.2809 1.018
 ```
 
 - **Method:** It computes the topocentric Sun and Moon disks of the library model and searches for the times where they touch.

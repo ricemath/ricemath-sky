@@ -8,7 +8,7 @@ from enum import IntEnum
 from ._errors import check
 from ._native import LIB, TYPES
 
-LocalSolarEclipseKind = IntEnum("LocalSolarEclipseKind", "PARTIAL ANNULAR TOTAL", start=1)
+LocalSolarEclipseKind = IntEnum("LocalSolarEclipseKind", "PARTIAL ANNULAR TOTAL", start=0)
 
 
 @dataclass(frozen=True)

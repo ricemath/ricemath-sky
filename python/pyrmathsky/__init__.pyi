@@ -163,9 +163,9 @@ def rise_transit_set(
 ) -> DayEvents: ...
 
 class LocalSolarEclipseKind(IntEnum):
-    PARTIAL = 1
-    ANNULAR = 2
-    TOTAL = 3
+    PARTIAL = 0
+    ANNULAR = 1
+    TOTAL = 2
 
 @dataclass(frozen=True)
 class LocalContact:
