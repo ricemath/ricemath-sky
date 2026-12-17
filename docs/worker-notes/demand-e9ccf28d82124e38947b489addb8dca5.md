@@ -1,3 +1,4 @@
 - Start: C and wasm bindings already exist. The gate fails on clippy unwrap_used in capi/tests/planet_events.rs.
 - Plan: fix that lint, run the gate, fix anything else it reports, and check the doc and wasm agreement test.
 - 2026-12-17T04:09:07Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: capi/tests/planet_events.rs, docs/expansion/x03-planetary-transits-planet-ap.md, docs/worker-notes/demand-e9ccf28d82124e38947b489addb8dca5.md, wasm/js/sverif_recheck.mjs, wasm/src/lib.rs.
+- 2026-12-17T04:11:08Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: capi/tests/planet_events.rs, docs/expansion/x03-planetary-transits-planet-ap.md, docs/sverif/report.md, docs/worker-notes/demand-e9ccf28d82124e38947b489addb8dca5.md, wasm/js/sverif_recheck.mjs, wasm/src/lib.rs.
