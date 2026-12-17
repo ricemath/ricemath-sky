@@ -20,3 +20,5 @@ t/21-dist.t
 t/22-pod.t
 lib/Math/RiceMath/Sky/PlanetEvents.pm
 t/04-planet-events.t
+lib/Math/RiceMath/Sky/LocalEclipse.pm
+t/05-local-eclipse.t
