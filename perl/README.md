@@ -5,6 +5,8 @@ conversions, sidereal time, Sun and Moon positions, rise and set times,
 refraction, eclipses and calendar functions. It calls a native C library
 with FFI::Platypus.
 
+Planet apsides and transits are in `Math::RiceMath::Sky::PlanetEvents`.
+
 ## Install
 
 Get the prebuilt C archive for your system from
