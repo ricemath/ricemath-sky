@@ -156,12 +156,79 @@ package body Phase_Tests is
         and then Ricemath_Sky.Image (H.Fault.Name) = "jd_tt",
         "illumination boundary");
    end Boundary;
+   --  Given the references of tests/local_solar_eclipse.rs, each field is
+   --  within the tolerance of its row (f64 only), and a bad input is named.
+   procedure Local_Eclipse (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type P.Local_Solar_Eclipse_Kind;
+      Tab : constant Fixtures.Table :=
+        Fixtures.Read ("../tests/reference/local_solar_eclipse.tsv");
+      Rows : Natural := 0;
+      Bad : constant P.Local_Results.Result :=
+        P.Local_Solar_Eclipse (2_460_409.26, 69.0, 1.6, 0.0, 0.0);
+   begin
+      Assert (not Bad.Ok and then
+        Ricemath_Sky.Image (Bad.Fault.Name) = "latitude", "bad latitude");
+      if not Wide then return; end if;
+      for R of Tab.Rows loop
+         declare
+            function Text (Name : String) return String is
+              (Fixtures.Field (Tab, R, Name));
+            function Number (Name : String) return Long_Float is
+              (Fixtures.Parse (Text (Name)).Data);
+            function Arg (Name : String) return Real is
+              (Real (Number (Name)));
+            G : constant P.Local_Results.Result := P.Local_Solar_Eclipse
+              (Arg ("jd_tt"), Arg ("delta_t"), Arg ("latitude"),
+               Arg ("longitude"), Arg ("height_m"));
+            V : constant String := Text ("variant");
+            Y, O, X, Tol : Long_Float;
+         begin
+            Assert (G.Ok, "call, line" & R.Line'Image);
+            if V = "kind" then
+               Y := (if G.Value.Has_Eclipse then Long_Float
+                 (P.Local_Solar_Eclipse_Kind'Pos
+                    (G.Value.Circumstances.Kind) + 1) else 0.0);
+            else
+               declare
+                  C : constant P.Local_Circumstances :=
+                    G.Value.Circumstances;
+                  Point : constant String :=
+                    V (V'First .. V'First +
+                         (if V (V'First) = 'm' then 2 else 1));
+                  function Of_Point (Q : P.Local_Contact) return Long_Float is
+                    (Long_Float (if Point'Length = V'Length then Q.Jd_Tt
+                                 else Q.Sun_Altitude));
+               begin
+                  Assert (C.Has_Inner or else (Point /= "c2"
+                    and then Point /= "c3"), "inner, line" & R.Line'Image);
+                  Y := (if V = "magnitude" then Long_Float (C.Magnitude)
+                        elsif V = "ratio" then Long_Float (C.Moon_Sun_Ratio)
+                        elsif Point = "max" then Of_Point (C.Maximum)
+                        elsif Point = "c1" then Of_Point (C.First_Contact)
+                        elsif Point = "c2" then Of_Point (C.Second_Contact)
+                        elsif Point = "c3" then Of_Point (C.Third_Contact)
+                        else Of_Point (C.Fourth_Contact));
+               end;
+            end if;
+            O := Number ("o");
+            X := Number ("x");
+            Tol := Number ("tol");
+            Assert (abs (Y - O) <= Tol and then
+              abs (Y - X) <= Tol + abs (X - O), V & " line" & R.Line'Image);
+            Rows := Rows + 1;
+         end;
+      end loop;
+      Assert (Rows > 50, "reference rows");
+   end Local_Eclipse;
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Boundary'Unrestricted_Access, "phase boundary");
       Register_Routine (T, Replay'Unrestricted_Access, "phase fixture replay");
       Register_Routine (T, Properties'Unrestricted_Access, "phase properties");
+      Register_Routine
+        (T, Local_Eclipse'Unrestricted_Access, "local solar eclipse");
    end Register_Tests;
    overriding function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);

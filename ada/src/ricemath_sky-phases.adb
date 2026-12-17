@@ -2,8 +2,12 @@ with Ricemath_Sky.Math;
 with Ricemath_Sky.Sun;
 with Ricemath_Sky.Moon;
 with Ricemath_Sky.Illumination;
+with Ricemath_Sky.Parallax;
+with Ricemath_Sky.Time;
 package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    package Math is new Ricemath_Sky.Math (Real);
+   package P is new Ricemath_Sky.Parallax (Real, Sky);
+   package T is new Ricemath_Sky.Time (Real, Sky);
    package S is new Ricemath_Sky.Sun (Real, Sky);
    package M is new Ricemath_Sky.Moon (Real, Sky);
    package I is new Ricemath_Sky.Illumination (Real, Sky);
@@ -110,4 +114,197 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       return (False, No_Convergence_Error
         ("no lunar quarter bracketed in ten days"));
    end Next_Moon_Quarter;
+
+   --  Local circumstances, as src/phases.rs.
+   Sun_Radius_Km : constant Real := 695_700.0;
+   Moon_Radius_Km : constant Real := 1_737.4;
+   type Vector is array (1 .. 3) of Real;
+   function Dot (A, B : Vector) return Real is
+     (A (1) * B (1) + A (2) * B (2) + A (3) * B (3));
+   type Observer is record
+      Delta_T, Latitude, Longitude, Rho_Sin, Rho_Cos : Real;
+   end record;
+   --  The two disks as the observer sees them, angles in radians.
+   type Disks is record
+      Separation, Sun, Moon, Sun_Altitude : Real;
+   end record;
+   package Disk_Results is new F.Results (Disks);
+   function Disks_At (O : Observer; Jd : Real) return Disk_Results.Result is
+      use Math.Elementary;
+      Lunar : constant M.Position_Results.Result := M.Moon_Position (Jd);
+      Solar : S.Position_Results.Result;
+      Mean, Ut1, Gast : F.Real_Results.Result;
+      Nut : F.Nutation_Results.Result;
+   begin
+      if not Lunar.Ok then return (False, Lunar.Fault); end if;
+      Solar := S.Sun_Position (Jd);
+      if not Solar.Ok then return (False, Solar.Fault); end if;
+      Mean := F.Mean_Obliquity (Jd);
+      if not Mean.Ok then return (False, Mean.Fault); end if;
+      Nut := F.Nutation (Jd);
+      if not Nut.Ok then return (False, Nut.Fault); end if;
+      Ut1 := T.Ut1_From_Tt (Jd, O.Delta_T);
+      if not Ut1.Ok then return (False, Ut1.Fault); end if;
+      Gast := F.Greenwich_Apparent_Sidereal_Time (Ut1.Value, Jd);
+      if not Gast.Ok then return (False, Gast.Fault); end if;
+      declare
+         Obliquity : constant Real := Mean.Value + Nut.Value.Obliquity;
+         Se : constant Real := Sin (Obliquity);
+         Ce : constant Real := Cos (Obliquity);
+         Lst : constant Real := Gast.Value + O.Longitude;
+         St : constant Real := Sin (Lst);
+         Ct : constant Real := Cos (Lst);
+         Sp : constant Real := Sin (O.Latitude);
+         Cp : constant Real := Cos (O.Latitude);
+         Radius : constant Real := Sky.Earth_Equatorial_Radius_Km;
+         Place : constant Vector :=
+           [Radius * O.Rho_Cos * Ct, Radius * O.Rho_Cos * St,
+            Radius * O.Rho_Sin];
+         --  Ecliptic place to equatorial vector, seen from the observer.
+         function Seen (Lon, Lat, Distance : Real) return Vector is
+            X : constant Real := Cos (Lat) * Cos (Lon);
+            Y : constant Real := Cos (Lat) * Sin (Lon);
+            Z : constant Real := Sin (Lat);
+         begin
+            return [Distance * X - Place (1),
+                    Distance * (Y * Ce - Z * Se) - Place (2),
+                    Distance * (Y * Se + Z * Ce) - Place (3)];
+         end Seen;
+         Sv : constant Vector := Seen (Solar.Value.Apparent_Longitude, 0.0,
+           Solar.Value.Distance * Sky.Astronomical_Unit_Km);
+         Mv : constant Vector := Seen (Lunar.Value.Apparent_Longitude,
+           Lunar.Value.Latitude, Lunar.Value.Distance);
+         Cross : constant Vector :=
+           [Sv (2) * Mv (3) - Sv (3) * Mv (2),
+            Sv (3) * Mv (1) - Sv (1) * Mv (3),
+            Sv (1) * Mv (2) - Sv (2) * Mv (1)];
+         Sun_Range : constant Real := Sqrt (Dot (Sv, Sv));
+      begin
+         return (True,
+           (Separation => Math.Atan2 (Sqrt (Dot (Cross, Cross)), Dot (Sv, Mv)),
+            Sun => Arcsin (Sun_Radius_Km / Sun_Range),
+            Moon => Arcsin (Moon_Radius_Km / Sqrt (Dot (Mv, Mv))),
+            Sun_Altitude => Arcsin
+              (Dot (Sv, [Cp * Ct, Cp * St, Sp]) / Sun_Range)));
+      end;
+   end Disks_At;
+
+   function Local_Solar_Eclipse
+     (Jd_Tt, Delta_T, Latitude, Longitude, Height_M : Real)
+      return Local_Results.Result
+   is
+      Checks : constant F.Error_List :=
+        [F.Check_Jd ("jd_tt", Jd_Tt), T.Check_Delta_T (Delta_T),
+         F.Check_Latitude ("latitude", Latitude),
+         F.Check_Finite ("longitude", Longitude)];
+      E : constant Error := F.First (Checks);
+      Fault : Error := (Kind => Ok);
+      Failed : exception;
+      O : Observer;
+
+      function Look (Jd : Real) return Disks is
+         D : constant Disk_Results.Result := Disks_At (O, Jd);
+      begin
+         if not D.Ok then
+            Fault := D.Fault;
+            raise Failed;
+         end if;
+         return D.Value;
+      end Look;
+
+      function Contact_At (Jd : Real) return Local_Contact is
+        ((Jd, Look (Jd).Sun_Altitude));
+
+      --  The contact between maximum Top and Last.
+      function Contact (Top, Last : Real; Inner : Boolean)
+         return Local_Contact
+      is
+         function Gap (Jd : Real) return Real is
+            D : constant Disks := Look (Jd);
+         begin
+            return D.Separation -
+              (if Inner then abs (D.Moon - D.Sun) else D.Sun + D.Moon);
+         end Gap;
+         Inside : Real := Top;
+         Outside : Real := Last;
+         Mid : Real;
+      begin
+         if Gap (Last) <= 0.0 then
+            Fault := No_Convergence_Error
+              ("a contact is outside the search window");
+            raise Failed;
+         end if;
+         while abs (Outside - Inside) > Width loop
+            Mid := (Inside + Outside) / 2.0;
+            exit when Mid = Inside or else Mid = Outside;
+            if Gap (Mid) < 0.0 then Inside := Mid;
+            else Outside := Mid; end if;
+         end loop;
+         return Contact_At ((Inside + Outside) / 2.0);
+      end Contact;
+
+      --  The time of least separation within Jd_Tt +/- 0.25 day.
+      function Maximum return Real is
+         function Square (Jd : Real) return Real is
+           (Look (Jd).Separation ** 2);
+         Step : constant Real := 1.0 / 96.0;
+         H : constant Real := 1.0 / 65_536.0;
+         Best : Real := Jd_Tt;
+         Least : Real := Real'Last;
+         A, B, Mid, Time, Value : Real;
+      begin
+         for I in -24 .. 24 loop
+            Time := Jd_Tt + Real (I) * Step;
+            Value := Square (Time);
+            if Value < Least then
+               Best := Time;
+               Least := Value;
+            end if;
+         end loop;
+         A := Best - Step;
+         B := Best + Step;
+         while B - A > Width loop
+            Mid := (A + B) / 2.0;
+            exit when Mid = A or else Mid = B;
+            if Square (Mid + H) < Square (Mid - H) then A := Mid;
+            else B := Mid; end if;
+         end loop;
+         return (A + B) / 2.0;
+      end Maximum;
+   begin
+      if E.Kind /= Ok then return (False, E); end if;
+      declare
+         Place : constant P.Observer_Results.Result :=
+           P.Geocentric_Observer (Latitude, Height_M);
+      begin
+         if not Place.Ok then return (False, Place.Fault); end if;
+         O := (Delta_T, Latitude, Math.Wrap_Tau (Longitude),
+               Place.Value.Rho_Sin, Place.Value.Rho_Cos);
+      end;
+      declare
+         Top : constant Real := Maximum;
+         D : constant Disks := Look (Top);
+         Central : constant Boolean := D.Separation < abs (D.Moon - D.Sun);
+         C : Local_Circumstances;
+      begin
+         if D.Separation >= D.Sun + D.Moon then
+            return (True, (Has_Eclipse => False));
+         end if;
+         C.Kind := (if not Central then Partial
+                    elsif D.Moon > D.Sun then Total else Annular);
+         C.Maximum := Contact_At (Top);
+         C.Magnitude := (D.Sun + D.Moon - D.Separation) / (2.0 * D.Sun);
+         C.Moon_Sun_Ratio := D.Moon / D.Sun;
+         C.Has_Inner := Central;
+         C.First_Contact := Contact (Top, Top - 0.25, False);
+         C.Second_Contact :=
+           (if Central then Contact (Top, Top - 0.25, True) else C.Maximum);
+         C.Third_Contact :=
+           (if Central then Contact (Top, Top + 0.25, True) else C.Maximum);
+         C.Fourth_Contact := Contact (Top, Top + 0.25, False);
+         return (True, (True, C));
+      end;
+   exception
+      when Failed => return (False, Fault);
+   end Local_Solar_Eclipse;
 end Ricemath_Sky.Phases;
