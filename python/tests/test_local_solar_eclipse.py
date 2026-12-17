@@ -1,4 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pytest"]
+# ///
 """Replay the references of the Rust test of local_solar_eclipse through each Python layer."""
 
 import math
