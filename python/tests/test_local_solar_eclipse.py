@@ -43,7 +43,7 @@ def _agrees(function: Callable[..., object], cells: list[str]) -> bool:
     got = _value(function(*(float(x) for x in cells[2:7])), cells[1])
     route_o, tolerance, route_x = float(cells[7]), float(cells[9]), float(cells[10])
     return abs(got - route_o) <= tolerance and abs(got - route_x) <= tolerance + abs(
-        route_x - route_o
+        route_x - route_o,
     )
 
 
