@@ -136,7 +136,7 @@ _MOON_FUNCTIONS = ("moon_topocentric", "moon_horizontal")
 
 
 def _moon_local_rows() -> list[tuple[str, str, tuple[float, ...], float, float]]:
-    """Read the rows of the two topocentric Moon functions: (function, variant, inputs, oracle, tol)."""
+    """Read the rows of the two topocentric Moon functions: function, variant, inputs, oracle, tol."""
     rows = []
     for line in _MOON_LOCAL.read_text(encoding="utf-8").splitlines():
         fields = line.split("\t")
@@ -148,7 +148,10 @@ def _moon_local_rows() -> list[tuple[str, str, tuple[float, ...], float, float]]
 
 
 @pytest.mark.parametrize(("function", "variant", "inputs", "oracle", "tol"), _moon_local_rows())
-def test_moon_local_rows(function: str, variant: str, inputs: tuple[float, ...], oracle: float, tol: float) -> None:
-    """Agree with the oracle value of each row of tests/data/moon_local.tsv within the row tolerance."""
+def test_moon_local_rows(
+    function: str, variant: str, inputs: tuple[float, ...], oracle: float, tol: float
+) -> None:
+    """Agree with the oracle value of each row of tests/data/moon_local.tsv within the tolerance."""
     result = getattr(sky, function)(*inputs)
-    assert abs(getattr(result, variant) - oracle) <= tol
+    if abs(getattr(result, variant) - oracle) > tol:
+        pytest.fail(f"{function} {variant} differs from the oracle row by more than {tol}")
