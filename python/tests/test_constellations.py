@@ -56,8 +56,7 @@ def test_errors_are_invalid_input(backend: str) -> None:
         at_b1875(1.0, 2.0, ROWS)
     with pytest.raises(sky.InvalidInputError):
         at(1.0, 0.5, math.nan, ROWS)
-    with pytest.raises(sky.InvalidInputError):
-        at_b1875(1.0, 0.5, [])
+    assert at_b1875(1.0, 0.5, []) is None
     with pytest.raises(ValueError, match="three bytes"):
         at_b1875(1.0, 0.5, [(0.0, TAU, -1.5, "Ab")])
 
