@@ -83,7 +83,7 @@ The model accepts dates within `JDSpan` days of `J2000` (ten Julian centuries ei
 | `lunar_shadow_radii` | `LunarShadowRadii` | umbra, penumbra angular radii: rad |
 | `next_lunar_eclipse` | `NextLunarEclipse` | kind, TT Julian day, separation: rad; magnitudes: lunar diameters |
 | `next_solar_eclipse` | `NextSolarEclipse` | kind, TT Julian day, axis distance: Earth equatorial radii |
-| `local_solar_eclipse` | `LocalSolarEclipse` | contacts, magnitude and Moon/Sun ratio for one observer; nil when the disks do not overlap |
+| `local_solar_eclipse` | `NewLocalSolarEclipse` | contacts, magnitude and Moon/Sun ratio for one observer; nil when the disks do not overlap |
 | `moon_rise_set` | `MoonRiseSet` | optional UT1 Julian days |
 | `sun_rise_set` | `SunRiseSet` | optional UT1 Julian days |
 | `twilight` | `NewTwilight` | optional UT1 Julian days |

@@ -536,12 +536,12 @@ func localSolarKind(central bool, moonLarger bool) LocalSolarEclipseKind {
 	return LocalSolarEclipseKindAnnular
 }
 
-// LocalSolarEclipse returns contact times and magnitude of a solar eclipse for one observer.
+// NewLocalSolarEclipse returns contact times and magnitude of a solar eclipse for one observer.
 // jdTt is a TT Julian day near the eclipse, within JDSpan of J2000 and with room for the search.
 // deltaT is TT-UT1 in seconds. latitude (north) and longitude (east) are radians. heightM is metres in [-10000, 100000].
 // A nil result means the disks do not overlap within the search. SunAltitude is geometric, without refraction; negative means below the horizon.
 // InvalidInputError names, in order, jd_tt, delta_t, latitude, longitude, height_m. NoConvergenceError means a contact is outside jd of the maximum +/- 0.25 day.
-func LocalSolarEclipse(jdTt, deltaT, latitude, longitude, heightM float64) (*LocalSolarEclipse, error) {
+func NewLocalSolarEclipse(jdTt, deltaT, latitude, longitude, heightM float64) (*LocalSolarEclipse, error) {
 	if err := firstError(checkJd("jd_tt", jdTt), checkDeltaT("delta_t", deltaT), checkLatitude("latitude", latitude), checkFinite("longitude", longitude), checkObserverHeight(heightM)); err != nil {
 		return nil, err
 	}

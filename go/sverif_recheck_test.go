@@ -30,7 +30,7 @@ var svFunctions = map[string]any{
 	"moon_illumination": NewMoonIllumination, "moon_position": NewMoonPosition, "moon_rise_set": MoonRiseSet,
 	"moon_topocentric": MoonTopocentric, "next_lunar_eclipse": NextLunarEclipse, "next_moon_apsis": NextMoonApsis,
 	"next_moon_node": NextMoonNode, "next_moon_quarter": NextMoonQuarter, "next_solar_eclipse": NextSolarEclipse,
-	"local_solar_eclipse":  LocalSolarEclipse,
+	"local_solar_eclipse":  NewLocalSolarEclipse,
 	"next_solar_longitude": NextSolarLongitude, "nutation": NewNutation, "parallactic_angle": ParallacticAngle, "phase_angle": PhaseAngle,
 	"precess_equatorial": PrecessEquatorial, "refraction_from_apparent": RefractionFromApparent, "refraction_from_true": RefractionFromTrue,
 	"rise_transit_set": RiseTransitSet, "sun_horizontal": SunHorizontal, "sun_hour_angle": SunHourAngle, "sun_position": NewSunPosition,

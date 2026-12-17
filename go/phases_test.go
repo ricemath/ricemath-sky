@@ -114,7 +114,7 @@ func TestLocalSolarEclipseAgreesWithRustReference(t *testing.T) {
 		key := args{num(col("jd_tt")), num(col("delta_t")), num(col("latitude")), num(col("longitude")), num(col("height_m"))}
 		got, ok := cache[key]
 		if !ok {
-			e, err := LocalSolarEclipse(key.jd, key.dt, key.lat, key.lon, key.h)
+			e, err := NewLocalSolarEclipse(key.jd, key.dt, key.lat, key.lon, key.h)
 			got = struct {
 				e   *LocalSolarEclipse
 				err error
@@ -138,7 +138,7 @@ func TestLocalSolarEclipseAgreesWithRustReference(t *testing.T) {
 func TestLocalSolarEclipseDallasIsTotalAndOrdered(t *testing.T) {
 	greatest := must(NextSolarEclipse(2_460_310.5))
 	lat, lon := 32.78*math.Pi/180, -96.80*math.Pi/180
-	e := must(LocalSolarEclipse(greatest.JdTt, 69, lat, lon, 150))
+	e := must(NewLocalSolarEclipse(greatest.JdTt, 69, lat, lon, 150))
 	checkPort(t, e != nil && e.Kind == LocalSolarEclipseKindTotal && e.Magnitude >= 1 && e.MoonSunRatio > 1, e)
 	checkPort(t, e.SecondContact != nil && e.ThirdContact != nil, e)
 	times := []LocalContact{e.FirstContact, *e.SecondContact, e.Maximum, *e.ThirdContact, e.FourthContact}
@@ -166,11 +166,11 @@ func TestLocalSolarEclipseRejectsInvalidInputs(t *testing.T) {
 	} {
 		a := good
 		a[tc.index] = tc.value
-		_, err := LocalSolarEclipse(a[0], a[1], a[2], a[3], a[4])
+		_, err := NewLocalSolarEclipse(a[0], a[1], a[2], a[3], a[4])
 		checkPort(t, errorMatches(err, "InvalidInput:"+tc.name), tc, err)
 	}
 	for _, latitude := range []float64{-math.Pi / 2, math.Pi / 2} {
-		_, err := LocalSolarEclipse(good[0], 69, latitude, 0, 0)
+		_, err := NewLocalSolarEclipse(good[0], 69, latitude, 0, 0)
 		checkPort(t, err == nil, latitude, err)
 	}
 }

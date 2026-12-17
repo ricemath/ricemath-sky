@@ -78,4 +78,4 @@ edge of the path can get the wrong kind.
 - Lunar limb profile: needs a data table; none with a clear licence is in the repository.
 - A search for the next eclipse seen at a place: call `next_solar_eclipse`, then this function.
 - The C, WebAssembly, Python, Perl, MATLAB and Excel forms: the Rust task asked for the crate only.
-- The Go form is `LocalSolarEclipse` in `go/phases.go`. A nil result is the Rust `Ok(None)`.
+- The Go form is `NewLocalSolarEclipse` in `go/phases.go`. A nil result is the Rust `Ok(None)`.
