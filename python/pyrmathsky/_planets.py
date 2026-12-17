@@ -168,6 +168,12 @@ def next_apsis_search(
     return ApsisEvent(out.jd_tt, out.distance)
 
 
+def _reject_position() -> SkyPosition:
+    """Raise the error for a body that returns the wrong type."""
+    message = "body must return SkyPosition"
+    raise TypeError(message)
+
+
 def _position_callback(
     source: Callable[[float], SkyPosition],
     kept: list[BaseException],
@@ -179,8 +185,7 @@ def _position_callback(
             try:
                 value = source(jd)
                 if not isinstance(value, SkyPosition):
-                    message = "body must return SkyPosition"
-                    raise TypeError(message)  # noqa: TRY301
+                    value = _reject_position()
                 out[0] = _SkyPosition(  # type: ignore[index]
                     value.right_ascension,
                     value.declination,
