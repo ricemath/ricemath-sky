@@ -215,6 +215,8 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 	params := svParameters(t)
 	// Rust only until the Go task binds them (docs/expansion/x03-planetary-transits-planet-ap.md,
 	// x06-local-circumstances-of-solar.md).
+	// constellation_at and constellation_at_b1875 are bound (constellations.go, constellations_test.go) but have no oracle
+	// tuples, so they stay out of svFunctions.
 	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search", "constellation_at", "constellation_at_b1875", "local_solar_eclipse"} {
 		svDropRustOnly(t, rust, name)
 	}

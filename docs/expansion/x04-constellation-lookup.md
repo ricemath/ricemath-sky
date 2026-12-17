@@ -45,6 +45,7 @@ so this checks the computation, not the coefficients. No real star is checked ag
   and the data terms of the candidate tables (for example the catalogue of Roman 1987) were not
   checked. A later task can add one after the owner clears its source and licence; the lookup takes
   it unchanged if it has the row form above.
-- **Bindings** for other languages. The Go, wasm and Python parity checks exempt the two functions
-  by name.
+- **Bindings** for wasm and Python. Their parity checks exempt the two functions by name. The Go port
+  is built: `go/constellations.go` has `ConstellationAt`, `ConstellationAtB1875`, `ConstellationBoundary`
+  and `JdB1875`, tested in `go/constellations_test.go` with the same made-up rows as the Rust test.
 - **A `spec/` file and generated fixtures.** They need changes in `tools/`.
