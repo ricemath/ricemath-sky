@@ -99,6 +99,7 @@ Not in this language: rise_transit_set, next_apsis_search and planet_transit_sea
 | [`LUNAR_SHADOW_RADII`](#lunar_shadow_radii) | jd_tt | row: umbra, penumbra (radians) |
 | [`NEXT_LUNAR_ECLIPSE`](#next_lunar_eclipse) | jd_tt | row: kind, jd_tt, separation (radians), umbral_magnitude, penumbral_magnitude |
 | [`NEXT_SOLAR_ECLIPSE`](#next_solar_eclipse) | jd_tt | row: kind, jd_tt, axis_distance |
+| [`LOCAL_SOLAR_ECLIPSE`](#local_solar_eclipse) | jd_tt, delta_t, latitude, longitude, height_m | row of 16: flags, kind, maximum, magnitude, contacts |
 | [`SUN_RISE_SET`](#sun_rise_set) | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set |
 | [`TWILIGHT`](#twilight) | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set |
 | [`NEXT_SOLAR_LONGITUDE`](#next_solar_longitude) | jd_tt, longitude (radians) | TT Julian day |
@@ -1131,6 +1132,31 @@ Not in this language: rise_transit_set, next_apsis_search and planet_transit_sea
 ```
 
 - **Method:** The Rust function `next_solar_eclipse` computes it. The add-in passes your numbers to that function.
+
+### `LOCAL_SOLAR_ECLIPSE`
+
+- **In plain words:** Tells you what one place sees of a solar eclipse: the contact times, the deepest point and how much of the Sun is covered.
+
+- **Call:** `=SKY.LOCAL_SOLAR_ECLIPSE(jd_tt, delta_t, latitude, longitude, height_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | number | days | TT Julian day near the eclipse | within 365250 days of J2000.0 |
+| `delta_t` | number | seconds | Delta T in seconds | at most 1e6 in size |
+| `latitude` | number | radians | Latitude in radians | finite and in [-pi/2, pi/2] |
+| `longitude` | number | radians | Longitude in radians | finite, east positive |
+| `height_m` | number | metres | Height above the ellipsoid | from -10000 to 100000 |
+
+- **Result:** One row of 16 numbers (a spill range or `INDEX`): [has_eclipse, has_second_contact, has_third_contact, kind (0 partial, 1 annular, 2 total), maximum_jd_tt, maximum_sun_altitude, magnitude, moon_sun_ratio, then the TT Julian day and Sun altitude of contacts 1 to 4]. An absent part is NaN; when the disks do not overlap, has_eclipse is 0.
+- **Errors:** `#NUM!` when an input is not a number or is outside its range. Correct the input. `#VALUE!` when the engine fails in another way (see [Errors](#errors)).
+- **Example:** `=SKY.LOCAL_SOLAR_ECLIPSE(2460409.26, 69, 0.57, -1.69, 150)`
+
+```text
+1 | 1 | 1 | 2 | 2460409.28069 | 1.12971111896 | 1.02066432402 | 1.05671820266 | 2460409.22558 | 1.05943028894 | 2460409.27921 | 1.13073594986 | 2460409.28217 | 1.12852028611 | 2460409.33629 | 0.99097892624
+```
+
+- **Method:** The Rust function `local_solar_eclipse` computes it. The add-in passes your numbers to that function.
 
 ### `SUN_RISE_SET`
 
