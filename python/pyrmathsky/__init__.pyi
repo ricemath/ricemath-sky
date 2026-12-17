@@ -119,6 +119,20 @@ def topocentric_equatorial(
     height_m: float,
     local_sidereal_time: float,
 ) -> Equatorial: ...
+def moon_topocentric(
+    jd_ut1: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+    height_m: float,
+) -> Equatorial: ...
+def moon_horizontal(
+    jd_ut1: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+    height_m: float,
+) -> Horizontal: ...
 def refraction_from_apparent(
     altitude: float,
     pressure_hpa: float,

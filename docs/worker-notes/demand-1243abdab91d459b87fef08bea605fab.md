@@ -1,2 +1,4 @@
 - Plan: check whether python/ binds the X05 functions the doc lists as built (topocentric_equatorial, refraction_from_*, sun/moon rise set, twilight, rise_transit_set, moon_topocentric/horizontal).
 - If python/ already covers them, add one line to the doc saying so; otherwise add bindings following python/ layout.
+- Turn 8: added moon_topocentric and moon_horizontal to _native.py, __init__.py/.pyi, pyo3 lib.rs and stubs, parity VALID.
+- Next: oracle-row test in python/tests/test_positions_and_events.py, then doc line, then tools/gate.sh.

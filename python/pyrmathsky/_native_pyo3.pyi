@@ -55,6 +55,20 @@ def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> floa
 def sun_position(jd_tt: float) -> tuple[float, float, float, float, float]: ...
 def moon_position(jd_tt: float) -> tuple[float, float, float, float, float, float, float]: ...
 def geocentric_observer(latitude: float, height_m: float) -> tuple[float, float]: ...
+def moon_topocentric(
+    jd_ut1: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+    height_m: float,
+) -> tuple[float, float]: ...
+def moon_horizontal(
+    jd_ut1: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+    height_m: float,
+) -> tuple[float, float]: ...
 def topocentric_equatorial(
     right_ascension: float,
     declination: float,

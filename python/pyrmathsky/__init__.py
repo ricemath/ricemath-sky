@@ -53,8 +53,10 @@ __all__ = [
     "julian_day",
     "mean_obliquity",
     "moon_illumination",
+    "moon_horizontal",
     "moon_position",
     "moon_rise_set",
+    "moon_topocentric",
     "next_moon_quarter",
     "nutation",
     "phase_angle",
@@ -175,6 +177,7 @@ moon_illumination = _public("moon_illumination")
 moon_horizontal = _public("moon_horizontal")
 moon_position = _public("moon_position")
 moon_rise_set = _public("moon_rise_set")
+moon_topocentric = _public("moon_topocentric")
 next_moon_quarter = _public("next_moon_quarter")
 nutation = _public("nutation")
 phase_angle = _public("phase_angle")
