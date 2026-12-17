@@ -875,7 +875,12 @@ mod tests {
                 t.min_separation,
             ],
         );
-        // A failing host fails the call and leaves no result.
+        Ok(())
+    }
+
+    // Given a failing host or bad inputs, when called, then the call fails and leaves no result.
+    #[test]
+    fn planet_events_errors() {
         set_host_stand_in(None);
         let mut out = vec![1.0];
         let mut d = ZERO_DETAIL;
@@ -884,7 +889,7 @@ mod tests {
             call(number("next_apsis_search"), &args, &mut out, &mut d),
             0
         );
-        assert!(out.is_empty());
+        assert_eq!(out, Vec::<f64>::new());
         let args = [PT0, 2.0, 0.0, 0.0, 0.07, 0.387, 0.2];
         assert_eq!(
             call(number("next_apsis_kepler"), &args, &mut out, &mut d),
@@ -894,7 +899,6 @@ mod tests {
             call(number("planet_transit_search"), &[1.0], &mut out, &mut d),
             100
         );
-        Ok(())
     }
 
     #[test]

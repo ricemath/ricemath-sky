@@ -191,7 +191,7 @@ fn transit(
 ) -> (
     i32,
     RmSkyTransit,
-    Option<ricemath_sky::planet_events::Transit>,
+    Result<Option<ricemath_sky::planet_events::Transit>, ricemath_sky::Error>,
 ) {
     let mut b = b;
     let q = TransitQuery {
@@ -217,8 +217,7 @@ fn transit(
                 distance: 0.7,
             })
         },
-    )
-    .unwrap();
+    );
     let mut out = RmSkyTransit::from(None);
     // SAFETY: ctx points to a live f64; output is a writable local; detail may be null.
     let c = unsafe {
@@ -241,7 +240,7 @@ fn transit(
 #[test]
 fn transit_matches_core() {
     let (c, out, want) = transit(0.002);
-    let w = want.unwrap();
+    let w = want.unwrap().unwrap();
     let (i, e) = w.interior.unwrap();
     assert_eq!((c, out.has_transit, out.has_interior), (0, 1, 1));
     assert_eq!(out.exterior_ingress.to_bits(), w.exterior_ingress.to_bits());
@@ -253,12 +252,12 @@ fn transit_matches_core() {
 
     let graze = (SUN_KM / 149_597_870.7).asin();
     let (c, out, want) = transit(graze);
-    assert!(want.unwrap().interior.is_none());
+    assert!(want.unwrap().unwrap().interior.is_none());
     assert_eq!((c, out.has_transit, out.has_interior), (0, 1, 0));
     assert!(out.interior_ingress.is_nan() && out.interior_egress.is_nan());
 
     let (c, out, want) = transit(0.02);
-    assert!(want.is_none());
+    assert!(want.unwrap().is_none());
     assert_eq!((c, out.has_transit), (0, 0));
     assert!(out.greatest.is_nan());
 }

@@ -1,0 +1,2 @@
+- Start: C and wasm bindings already exist. The gate fails on clippy unwrap_used in capi/tests/planet_events.rs.
+- Plan: fix that lint, run the gate, fix anything else it reports, and check the doc and wasm agreement test.
