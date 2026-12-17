@@ -133,7 +133,8 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       use Math.Elementary;
       Lunar : constant M.Position_Results.Result := M.Moon_Position (Jd);
       Solar : S.Position_Results.Result;
-      Mean, Ut1, Gast : F.Real_Results.Result;
+      Mean, Gast : F.Real_Results.Result;
+      Ut1 : T.Real_Results.Result;
       Nut : F.Nutation_Results.Result;
    begin
       if not Lunar.Ok then return (False, Lunar.Fault); end if;
