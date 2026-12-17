@@ -1,8 +1,9 @@
 # X04: constellation lookup
 
 Status on 2026-12-15: a search of `src/` found no constellation lookup. It is **built** in
-`src/constellations.rs` (module `ricemath_sky::constellations`, Rust crate only), without a boundary
-table. `PLAN.md` lists constellation lookup as "later, not in 0.1"; no recorded decision forbids it.
+`src/constellations.rs` (module `ricemath_sky::constellations`), without a boundary table. Python
+(ctypes and pyo3), C, wasm and Go bind the two functions. `PLAN.md` lists constellation lookup as
+"later, not in 0.1"; no recorded decision forbids it.
 
 ## Functions
 
@@ -45,7 +46,10 @@ so this checks the computation, not the coefficients. No real star is checked ag
   and the data terms of the candidate tables (for example the catalogue of Roman 1987) were not
   checked. A later task can add one after the owner clears its source and licence; the lookup takes
   it unchanged if it has the row form above.
-- **Bindings** for Python. Its parity check exempts the two functions by name. The Go port
+- **Python** is built. ctypes is `python/pyrmathsky/_constellations.py` and pyo3 is
+  `python/pyo3/src/lib.rs`: `constellation_at` and `constellation_at_b1875`.
+  `python/tests/test_constellations.py` uses made-up rows. The scalar fixture replay still skips the
+  two names, because there is no fixture file for them. **Wasm** is built in `wasm/`. The Go port
   is built: `go/constellations.go` has `ConstellationAt`, `ConstellationAtB1875`, `ConstellationBoundary`
   and `JdB1875`, tested in `go/constellations_test.go` with the same made-up rows as the Rust test.
 - **Ada port:** built. `ada/src/ricemath_sky-constellations.ads` (generic `Ricemath_Sky.Constellations`) has

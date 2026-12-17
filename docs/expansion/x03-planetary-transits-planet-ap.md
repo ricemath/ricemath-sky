@@ -71,4 +71,15 @@ gives.
   `rm_sky_next_apsis_search` and `rm_sky_planet_transit_search`; `wasm/js/sky.js` and
   `wasm/js/sky.d.ts` export the three functions. `capi/tests/planet_events.rs` and the tests in
   `wasm/src/lib.rs` compare their results with the Rust crate bit for bit.
+- **MATLAB/Octave, built.** `ricemath.sky.next_apsis_kepler`, `next_apsis_search` and
+  `planet_transit_search`; `matlab/tests/test_replay.m` compares them with Rust bit for bit.
+- **Excel (Office.js and XLL), built in part.** `SKY.NEXT_APSIS_KEPLER` only. `next_apsis_search` and
+  `planet_transit_search` take functions as inputs, which a worksheet cell cannot hold.
+- **Ada port, built.** `Ricemath_Sky.Planet_Events` (`ada/src/`) has `Next_Apsis_Kepler`,
+  `Next_Apsis_Search` and `Planet_Transit_Search`; `ada/tests/src/planet_event_tests.adb` repeats
+  the closed-form tests of the Rust crate with the same tolerances, for `Long_Float` only (a
+  `Float` Julian day is too coarse for a search).
+- **Perl binding, built.** `Math::RiceMath::Sky::PlanetEvents` calls the C library with the three
+  functions; `perl/t/04-planet-events.t` repeats the closed-form tests. It is a module of its own,
+  so the 50 replayed functions of `Math::RiceMath::Sky` do not change.
 - **Other languages.** Python has no binding for these functions.

@@ -20,12 +20,23 @@ class Binding:
     result: str
     fields: list[str]
     outs: list[tuple[str, str]]
-    callback: bool
+    handles: list[str]
 
 
-# C functions with no MATLAB surface (x03, x04: no replay fixture rows).
+# C functions with no MATLAB surface (x04: no replay fixture rows).
+# C callback parameters (type, name) that end a declaration, before `void *ctx`.
+CALLBACKS = {("rm_sky_body_fn", "body"), ("rm_sky_distance_fn", "distance"),
+             ("rm_sky_position_fn", "sun"), ("rm_sky_position_fn", "planet")}
+# What each function handle returns, for the help text.
+HANDLE_HELP = {
+    "body": "[right_ascension, declination, standard_altitude] = body(jd_tt)",
+    "distance": "distance_au = distance(jd_tt)",
+    "sun": "[right_ascension, declination, distance_au] = sun(jd_tt)",
+    "planet": "[right_ascension, declination, distance_au] = planet(jd_tt)",
+}
+
+
 NOT_IN_MATLAB = frozenset({
-    "next_apsis_kepler", "next_apsis_search", "planet_transit_search",
     "constellation_at", "constellation_at_b1875",
 })
 
@@ -46,15 +57,17 @@ def bindings() -> tuple[list[Binding], list[str]]:
         outs = []
         while args and args[-1][1].startswith("*") and args[-1][0] != "void":
             outs.insert(0, args.pop())
-        callback = args[-2:] == [("rm_sky_body_fn", "body"), ("void", "*ctx")]
-        if callback:
-            del args[-2:]
+        handles = []
+        if args and args[-1] == ("void", "*ctx"):
+            args.pop()
+            while args and args[-1] in CALLBACKS:
+                handles.insert(0, args.pop()[1])
         if not outs or any(t not in {"double", "int32_t", "uint32_t"} for t, _ in args):
             skipped.append(name)
             continue
         single = len(outs) == 1 and outs[0][1] == "*out"
         fields = structs.get(outs[0][0], []) if single else [f[1:] for _, f in outs]
-        bound.append(Binding(name, args, outs[0][0] if single else "", fields, outs, callback))
+        bound.append(Binding(name, args, outs[0][0] if single else "", fields, outs, handles))
     return bound, skipped
 
 
@@ -63,7 +76,7 @@ def dispatch(binding: Binding) -> str:
     name, inputs, result, fields = (binding.name, binding.inputs, binding.result, binding.fields)
     lines = [f"static int32_t call_{name}(const double *a, double *v, rm_sky_error_detail *d,",
              "                         void *ctx)", "{"]
-    if not binding.callback:
+    if not binding.handles:
         lines.append("    (void)ctx;")
     if result:
         lines.append(f"    {result} out = {{0}};")
@@ -76,7 +89,8 @@ def dispatch(binding: Binding) -> str:
                       "        return d->code;"]
     args = [(f"a[{i}]" if kind == "double" else f"({kind})a[{i}]")
             for i, (kind, _) in enumerate(inputs)]
-    args += ["body_adapter", "ctx"] if binding.callback else []
+    if binding.handles:
+        args += [f"{handle}_adapter" for handle in binding.handles] + ["ctx"]
     args += ["&out"] if result else [f"&{field[1:]}" for _, field in binding.outs]
     call = f"rm_sky_{name}({', '.join(args)}, d)"
     lines += [f"    const int32_t code = {call};", "    if (code == 0) {"]
@@ -91,7 +105,7 @@ def dispatch(binding: Binding) -> str:
 def wrapper(binding: Binding) -> str:
     """Emit help and a namespace function forwarding to the shared broadcaster."""
     args = ", ".join(field for _, field in binding.inputs)
-    shown = args + ", body" if binding.callback else args
+    shown = ", ".join([args, *binding.handles])
     units = "angles: radians; jd*: Julian days TT/UT1; delta_t: seconds; height_m: metres"
     output = {"delta_t": "seconds", "illuminated_fraction": "fraction",
               "julian_day": "Julian days", "tt_from_ut1": "TT Julian days",
@@ -104,20 +118,26 @@ def wrapper(binding: Binding) -> str:
             "% year: decimal years (julian_day: integer); month integer; day fractional days.\n"
             "% rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.\n"
             "% kind: twilight code 0..2; real arrays broadcast; results keep input shape.\n")
-    if binding.callback:
-        head += ("% body: function handle; [right_ascension, declination, standard_altitude] =\n"
-                 "% body(jd_tt), three real scalars; an error in body reaches the caller.\n")
+    for handle in binding.handles:
+        head += (f"% {handle}: function handle; {HANDLE_HELP[handle]},\n"
+                 "% real scalars; an error in it reaches the caller.\n")
     head += (f"% Output: {', '.join(binding.fields) or 'double in ' + output}.\n"
              "% [out, err]: C errors return [] and detail; err is [] on success.\n"
              "% Errors: ricemath:sky:<C kind name>, with Rust Display text.\n" + COPYRIGHT)
-    if not binding.callback:
+    if not binding.handles:
         return (head + f"[varargout{{1:nargout}}] = "
                 f"ricemath_sky_call('{binding.name}', {args});\nend\n")
-    return (head + "if ~isa(body, 'function_handle')\n"
-            "    error('ricemath:sky:invalid_input', 'body: expected a function handle');\n"
-            "end\n[guarded, state] = ricemath_sky_guard(body);\ntry\n"
+    for handle in binding.handles:
+        head += (f"if ~isa({handle}, 'function_handle')\n"
+                 f"    error('ricemath:sky:invalid_input', "
+                 f"'{handle}: expected a function handle');\nend\n")
+    head += "state = containers.Map();\n"
+    for handle in binding.handles:
+        head += f"{handle}_guarded = ricemath_sky_guard({handle}, state);\n"
+    guarded = ", ".join(f"{handle}_guarded" for handle in binding.handles)
+    return (head + "try\n"
             f"    [varargout{{1:nargout}}] = "
-            f"ricemath_sky_call('{binding.name}', {args}, guarded);\n"
+            f"ricemath_sky_call('{binding.name}', {args}, {guarded});\n"
             "catch caught\n    if isKey(state, 'error')\n        rethrow(state('error'));\n"
             "    end\n    rethrow(caught);\nend\nend\n")
 
@@ -130,7 +150,7 @@ def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
     for b in bound:
         fields = ", ".join(f'"{f}"' for f in b.fields) or "NULL"
         table += (f'    {{"{b.name}", {len(b.inputs)}, {len(b.fields)}, '
-                  f"{{{fields}}}, call_{b.name}, {int(b.callback)}}},\n")
+                  f"{{{fields}}}, call_{b.name}, {len(b.handles)}}},\n")
     table += "};\n"
     files = {pathlib.Path("ricemath_sky_mex_table.h"): table,
              pathlib.Path("miss_hit.cfg"): "enable: false\n"}
