@@ -85,8 +85,6 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
         "next_apsis_kepler",
         "next_apsis_search",
         "planet_transit_search",
-        "constellation_at",
-        "constellation_at_b1875",
         "local_solar_eclipse",
     )
     for name in rust_only:
