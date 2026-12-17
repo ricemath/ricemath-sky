@@ -94,15 +94,15 @@ const (
 	peMid      = 2_458_800.3
 )
 
-func peSun(float64) (SkyPosition, error) { return SkyPosition{0, 0, 1}, nil }
+func peSun(float64) (Position, error) { return Position{0, 0, 1}, nil }
 
-func pePlanet(b, distance float64) func(float64) (SkyPosition, error) {
-	return func(t float64) (SkyPosition, error) {
+func pePlanet(b, distance float64) func(float64) (Position, error) {
+	return func(t float64) (Position, error) {
 		ra := math.Mod(-peRate*(t-peMid), 2*math.Pi)
 		if ra < 0 {
 			ra += 2 * math.Pi
 		}
-		return SkyPosition{ra, b, distance}, nil
+		return Position{ra, b, distance}, nil
 	}
 }
 

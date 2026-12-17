@@ -2027,3 +2027,12 @@ SVERIF fresh wasm: 50 operations, 786 field comparisons, 377.9 ms
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+planet_events.go:204:1: cyclomatic complexity 24 of func `PlanetTransitSearch` is high (> 20) (gocyclo)
+func PlanetTransitSearch(query TransitQuery, sun, planet func(float64) (SkyPosition, error)) (*Transit, error) {
+^
+planet_events.go:28:6: exported: type name will be used as sky.SkyPosition by other packages, and that stutters; consider calling this Position (revive)
+type SkyPosition struct{ RightAscension, Declination, Distance float64 }
+     ^
+2 issues:
+* gocyclo: 1
+* revive: 1

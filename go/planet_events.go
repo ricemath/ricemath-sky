@@ -24,8 +24,8 @@ type Orbit struct{ EpochJdTt, MeanAnomaly, MeanMotion, SemiMajorAxis, Eccentrici
 // ApsisEvent is one apsis passage: TT Julian day and distance from the Sun in au.
 type ApsisEvent struct{ JdTt, Distance float64 }
 
-// SkyPosition is a geocentric place: right ascension and declination in radians, distance in au.
-type SkyPosition struct{ RightAscension, Declination, Distance float64 }
+// Position is a geocentric place: right ascension and declination in radians, distance in au.
+type Position struct{ RightAscension, Declination, Distance float64 }
 
 // TransitQuery is the window (TT Julian days, at most 30 days) and the radii (km) of a transit search.
 type TransitQuery struct{ JdTtStart, JdTtEnd, SunRadiusKm, PlanetRadiusKm float64 }
@@ -201,39 +201,14 @@ func findContact(from, limit, step float64, f func(float64) (float64, error)) (f
 }
 
 // PlanetTransitSearch finds the geocentric transit of a planet across the Sun in the query window. sun and planet give geocentric places at a TT Julian day in one frame. A nil result with a nil error means no transit. InvalidInputError for jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, dec1, dec2; NoValueError for an invalid distance or a contact outside the window; errors of the callbacks pass unchanged.
-func PlanetTransitSearch(query TransitQuery, sun, planet func(float64) (SkyPosition, error)) (*Transit, error) {
+func PlanetTransitSearch(query TransitQuery, sun, planet func(float64) (Position, error)) (*Transit, error) {
 	start, end := query.JdTtStart, query.JdTtEnd
 	if err := firstError(checkJd("jd_tt_start", start), checkJd("jd_tt_end", end),
 		inputCheck("jd_tt_end", end > start && end-start <= 30, "must be 0 to 30 days after the start"),
 		checkPositive("sun_radius_km", query.SunRadiusKm), checkPositive("planet_radius_km", query.PlanetRadiusKm)); err != nil {
 		return nil, err
 	}
-	at := func(t float64) (discs, error) {
-		s, err := sun(t)
-		if err != nil {
-			return discs{}, err
-		}
-		p, err := planet(t)
-		if err != nil {
-			return discs{}, err
-		}
-		if err := firstError(checkLatitude("dec1", s.Declination), checkLatitude("dec2", p.Declination)); err != nil {
-			return discs{}, err
-		}
-		sep, err := AngularSeparation(s.RightAscension, s.Declination, p.RightAscension, p.Declination)
-		if err != nil {
-			return discs{}, err
-		}
-		sd, err := semiDiameter(query.SunRadiusKm, s.Distance)
-		if err != nil {
-			return discs{}, err
-		}
-		pd, err := semiDiameter(query.PlanetRadiusKm, p.Distance)
-		if err != nil {
-			return discs{}, err
-		}
-		return discs{sep, sd, pd, p.Distance < s.Distance}, nil
-	}
+	at := func(t float64) (discs, error) { return discsAt(query, sun, planet, t) }
 	separation := func(t float64) (float64, error) {
 		d, err := at(t)
 		return d.separation, err
@@ -264,6 +239,38 @@ func PlanetTransitSearch(query TransitQuery, sun, planet func(float64) (SkyPosit
 	if !middle.inFront || middle.separation > middle.sun+middle.planet {
 		return nil, nil
 	}
+	return transitContacts(at, start, end, step, greatest, middle)
+}
+
+func discsAt(query TransitQuery, sun, planet func(float64) (Position, error), t float64) (discs, error) {
+	s, err := sun(t)
+	if err != nil {
+		return discs{}, err
+	}
+	p, err := planet(t)
+	if err != nil {
+		return discs{}, err
+	}
+	if err := firstError(checkLatitude("dec1", s.Declination), checkLatitude("dec2", p.Declination)); err != nil {
+		return discs{}, err
+	}
+	sep, err := AngularSeparation(s.RightAscension, s.Declination, p.RightAscension, p.Declination)
+	if err != nil {
+		return discs{}, err
+	}
+	sd, err := semiDiameter(query.SunRadiusKm, s.Distance)
+	if err != nil {
+		return discs{}, err
+	}
+	pd, err := semiDiameter(query.PlanetRadiusKm, p.Distance)
+	if err != nil {
+		return discs{}, err
+	}
+	return discs{sep, sd, pd, p.Distance < s.Distance}, nil
+}
+
+func transitContacts(at func(float64) (discs, error), start, end, step, greatest float64, middle discs) (*Transit, error) {
+	var err error
 	contact := func(inner, limit float64) (float64, error) {
 		toward := step
 		if !(limit > greatest) {
