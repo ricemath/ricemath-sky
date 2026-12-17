@@ -24,3 +24,7 @@ ada/tests/obj/
 *.stdout
 *.stderr
 *.log
+
+# R build output
+r/src/*.o
+r/src/*.so

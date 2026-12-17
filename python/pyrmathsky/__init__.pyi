@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -44,6 +44,17 @@ class Horizontal:
     altitude: float
 
 def calendar_date(jd: float) -> CalendarDate: ...
+def constellation_at(
+    right_ascension: float,
+    declination: float,
+    jd_tt: float,
+    boundaries: Sequence[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
+def constellation_at_b1875(
+    right_ascension: float,
+    declination: float,
+    boundaries: Sequence[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
 def delta_t(year: float) -> float: ...
 def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
 def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...

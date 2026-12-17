@@ -1,20 +1,21 @@
-function [guarded, state] = ricemath_sky_guard(body)
+function [guarded, state] = ricemath_sky_guard(body, state)
     % RICEMATH_SKY_GUARD Wrap a user function so that no error reaches the C library.
     % Usage: [guarded, state] = ricemath_sky_guard(body); state('error') keeps the MException.
+    % Give the same state to guard several functions of one call.
     % Copyright (c) 2026 Kevin J. Rice
-    state = containers.Map();
+    if nargin < 2
+        state = containers.Map();
+    end
     guarded = @(jd_tt) guard_run(body, state, jd_tt);
 end
 
-function [right_ascension, declination, standard_altitude] = guard_run(body, state, jd_tt)
+function varargout = guard_run(body, state, jd_tt)
     % GUARD_RUN Call body; on any error keep the exception and return NaN.
     % Copyright (c) 2026 Kevin J. Rice
     try
-        [right_ascension, declination, standard_altitude] = body(jd_tt);
+        [varargout{1:nargout}] = body(jd_tt);
     catch caught
         state('error') = caught;
-        right_ascension = NaN;
-        declination = NaN;
-        standard_altitude = NaN;
+        varargout = repmat({NaN}, 1, max(nargout, 1));
     end
 end

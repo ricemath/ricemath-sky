@@ -12,7 +12,11 @@ from pathlib import Path
 
 import pytest
 
+<<<<<<< HEAD
 FUNCTION_COUNT = 30
+=======
+FUNCTION_COUNT = 29
+>>>>>>> origin/dev-002
 MIN_EXAMPLES = 29
 MAX_DESCRIPTION = 120
 PYTHON = Path(__file__).resolve().parents[1]

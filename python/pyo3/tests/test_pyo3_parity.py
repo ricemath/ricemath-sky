@@ -22,6 +22,8 @@ NAN = math.nan
 JD = 2_451_545.0
 LAT = 0.9
 LON = -0.2
+# One made-up row that covers the whole sky. There is no real boundary table.
+_WHOLE_SKY = ((0.0, math.tau, -math.pi / 2, "Aaa"),)
 # Valid inputs for each public function (a parity check, not a fixture: both layers get them).
 VALID: dict[str, tuple[object, ...]] = {
     "calendar_date": (JD,),
@@ -50,7 +52,12 @@ VALID: dict[str, tuple[object, ...]] = {
     "sun_rise_set": (JD, 64.0, LAT, LON),
     "moon_rise_set": (JD, 64.0, LAT, LON),
     "twilight": (JD, 64.0, LAT, LON, 1),
+<<<<<<< HEAD
     "next_apsis_kepler": (JD, 0, JD - 10.0, 0.0, 0.0172, 1.0, 0.0167),
+=======
+    "constellation_at": (1.0, 0.2, JD, _WHOLE_SKY),
+    "constellation_at_b1875": (1.0, 0.2, _WHOLE_SKY),
+>>>>>>> origin/dev-002
 }
 # Inputs that make the ctypes layer raise SkyError, at least one per public function.
 BAD: list[tuple[str, tuple[object, ...]]] = [

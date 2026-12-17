@@ -111,6 +111,7 @@ def rise_transit_set(
     longitude: float,
     body: Callable[[float], _BodyState],
 ) -> _DayEvents: ...
+<<<<<<< HEAD
 
 class _SkyPosition:
     right_ascension: float
@@ -143,3 +144,16 @@ def planet_transit_search(
     sun: Callable[[float], _SkyPosition],
     planet: Callable[[float], _SkyPosition],
 ) -> _Transit | None: ...
+=======
+def constellation_at(
+    right_ascension: float,
+    declination: float,
+    jd_tt: float,
+    boundaries: list[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
+def constellation_at_b1875(
+    right_ascension: float,
+    declination: float,
+    boundaries: list[tuple[float, float, float, str | bytes]],
+) -> str | None: ...
+>>>>>>> origin/dev-002
