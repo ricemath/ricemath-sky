@@ -27,7 +27,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
-_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 50, 27, 3
+_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 51, 28, 3
 
 
 def _expect(condition: object, message: str) -> None:
@@ -87,7 +87,6 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
         "planet_transit_search",
         "constellation_at",
         "constellation_at_b1875",
-        "local_solar_eclipse",
     )
     for name in rust_only:
         _expect(found.pop(name, None) and not hasattr(sky, name), f"{name}: stale Rust-only name")
@@ -143,7 +142,12 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
         abi = [p.split(":")[0] for p in table[name] if p != "ctx:p"]
         _expect(abi == params, f"{name} ctypes arguments {abi}")
         returns = ast.unparse(stub.returns) if stub.returns else ""
-        _expect(returns == ("float" if result == "f64" else result), f"{name} returns {returns}")
+        optional = re.fullmatch(r"Option<(\w+)>", result)
+        wanted = "float" if result == "f64" else result
+        if optional:
+            result = optional[1]
+            wanted = f"{result} | None"
+        _expect(returns == wanted, f"{name} returns {returns}")
         if result != "f64":
             fields = [f.name for f in dataclasses.fields(getattr(sky, result))]
             _expect(fields == _rust_fields(result), f"{name} fields {fields}")

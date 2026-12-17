@@ -16,7 +16,7 @@ import typing
 from collections.abc import Callable
 from types import ModuleType
 
-from . import _events, _native, _positions, _time_frames
+from . import _eclipses, _events, _native, _positions, _time_frames
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
 from ._native import LibraryNotFoundError
 
@@ -28,6 +28,9 @@ __all__ = [
     "Horizontal",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "LocalContact",
+    "LocalSolarEclipse",
+    "LocalSolarEclipseKind",
     "MoonIllumination",
     "MoonPosition",
     "MoonQuarter",
@@ -51,6 +54,7 @@ __all__ = [
     "greenwich_mean_sidereal_time",
     "illuminated_fraction",
     "julian_day",
+    "local_solar_eclipse",
     "mean_obliquity",
     "moon_illumination",
     "moon_position",
@@ -72,7 +76,7 @@ __all__ = [
 
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
-    for module in (_time_frames, _positions, _events):
+    for module in (_time_frames, _positions, _events, _eclipses):
         if name in vars(module):
             return vars(module)[name]
     raise AttributeError(name)
@@ -111,10 +115,12 @@ def _pyo3_function(native: ModuleType, name: str) -> Callable[..., object]:
     ctypes_function = typing.cast("Callable[..., object]", _ctypes_public(name))
     native_function = getattr(native, name)
     kind = typing.get_type_hints(ctypes_function).get("return")
+    nested = ctypes_function is _eclipses.local_solar_eclipse
 
     @functools.wraps(ctypes_function)
     def call(*args: object, **kwargs: object) -> object:
-        return _to_public(kind, native_function(*args, **kwargs))
+        value = native_function(*args, **kwargs)
+        return _eclipses.from_values(value) if nested else _to_public(kind, value)
 
     return call
 
@@ -151,6 +157,9 @@ CalendarDate = _public("CalendarDate")
 DayEvents = _public("DayEvents")
 Equatorial = _public("Equatorial")
 Horizontal = _public("Horizontal")
+LocalContact = _public("LocalContact")
+LocalSolarEclipse = _public("LocalSolarEclipse")
+LocalSolarEclipseKind = _public("LocalSolarEclipseKind")
 MoonIllumination = _public("MoonIllumination")
 MoonPosition = _public("MoonPosition")
 MoonQuarter = _public("MoonQuarter")
@@ -170,6 +179,7 @@ greenwich_apparent_sidereal_time = _public("greenwich_apparent_sidereal_time")
 greenwich_mean_sidereal_time = _public("greenwich_mean_sidereal_time")
 illuminated_fraction = _public("illuminated_fraction")
 julian_day = _public("julian_day")
+local_solar_eclipse = _public("local_solar_eclipse")
 mean_obliquity = _public("mean_obliquity")
 moon_illumination = _public("moon_illumination")
 moon_position = _public("moon_position")

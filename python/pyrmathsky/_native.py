@@ -23,7 +23,10 @@ declination:d; moon_position_values longitude:d latitude:d distance:d parallax:d
 apparent_longitude:d right_ascension:d declination:d; observer_position rho_sin:d rho_cos:d;
 moon_illumination_values elongation:d phase_angle:d illuminated_fraction:d; moon_quarter quarter:i
 jd_tt:d; body_state right_ascension:d declination:d standard_altitude:d; day_events rise:d transit:d
-set:d has_rise:i has_transit:i has_set:i
+set:d has_rise:i has_transit:i has_set:i; local_eclipse has_eclipse:i has_second_contact:i has_third_contact:i kind:i maximum_jd_tt:d maximum_sun_altitude:d
+magnitude:d moon_sun_ratio:d first_contact_jd_tt:d first_contact_sun_altitude:d second_contact_jd_tt:d
+second_contact_sun_altitude:d third_contact_jd_tt:d third_contact_sun_altitude:d fourth_contact_jd_tt:d
+fourth_contact_sun_altitude:d
 """
 TYPES.update({"s": ct.c_char_p, "char32": ct.c_char * 32, "char128": ct.c_char * 128})
 for _line in _LAYOUTS.split(";"):
@@ -50,7 +53,7 @@ jd_tt > moon_illumination_values;next_moon_quarter jd_tt > moon_quarter;sun_rise
 delta_t latitude longitude > day_events;moon_rise_set jd_ut1_start delta_t latitude longitude >
 day_events;twilight jd_ut1_start delta_t latitude longitude kind:i > day_events;rise_transit_set
 jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events;julian_day year:i month:u day > d;
-error_kind code:i = i;error_kind_name code:i = s;version = s
+error_kind code:i = i;error_kind_name code:i = s;version = s;local_solar_eclipse jd_tt delta_t latitude longitude height_m > local_eclipse
 """
 
 

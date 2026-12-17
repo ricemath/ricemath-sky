@@ -111,3 +111,22 @@ def rise_transit_set(
     longitude: float,
     body: Callable[[float], _BodyState],
 ) -> _DayEvents: ...
+def local_solar_eclipse(
+    jd_tt: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+    height_m: float,
+) -> (
+    tuple[
+        int,
+        tuple[float, float],
+        float,
+        float,
+        tuple[float, float],
+        tuple[float, float] | None,
+        tuple[float, float] | None,
+        tuple[float, float],
+    ]
+    | None
+): ...
