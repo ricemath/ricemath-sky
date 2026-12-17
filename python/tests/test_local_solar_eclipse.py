@@ -8,7 +8,6 @@
 import math
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -29,10 +28,10 @@ _FIELDS = {
 _MIN_ROWS = 50
 
 
-def _value(result: Any, name: str) -> float:
+def _value(result: object, name: str) -> float:
     """Return one reference field of a result; NaN when the result has no such field."""
     if name == "kind":
-        return 0.0 if result is None else result.kind + 1.0  # 0 is "none" here
+        return 0.0 if result is None else getattr(result, "kind", -1.0) + 1.0  # 0 is "none" here
     item = getattr(result, _FIELDS[name.removesuffix("_alt")], None)
     if isinstance(item, float):
         return item
