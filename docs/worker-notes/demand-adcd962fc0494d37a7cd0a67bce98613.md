@@ -1,4 +1,5 @@
 What: resolve the merge conflict in tools/matlab/gen_mex.py (origin/dev-002 into this branch).
+Final: conflict resolved; tools/gate.sh ended GATE GREEN (exit 0). Launcher to commit the merged tree.
 Why: deconflict task; keep both sides' intent, then check that the generated MATLAB output agrees.
 - start: locating conflict markers.
 - resolved: NOT_IN_MATLAB = the two constellation names + local_solar_eclipse; apsis/transit names dropped (dev-002 ships their wrappers). gen_mex --check and matlab/tests/generator.mjs pass. No commit by me (launcher commits). Next: wait for tools/gate.sh.
