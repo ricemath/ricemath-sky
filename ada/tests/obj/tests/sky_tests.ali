@@ -1,0 +1,358 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty
+A -gnaty-
+A -gnatys
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_NESTED_FINALIZATION
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_UNCHECKED_ACCESS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U sky_tests%b		sky_tests.adb		d2fa85ed NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+W ricemath_sky.illumination%s  ricemath_sky-illumination.adb  ricemath_sky-illumination.ali
+Z ricemath_sky.math%s	ricemath_sky-math.adb	ricemath_sky-math.ali
+W ricemath_sky.parallax%s  ricemath_sky-parallax.adb  ricemath_sky-parallax.ali
+W ricemath_sky.refraction%s  ricemath_sky-refraction.adb  ricemath_sky-refraction.ali
+Z ricemath_sky.types%s	ricemath_sky-types.ads	ricemath_sky-types.ali
+
+U sky_tests%s		sky_tests.ads		7037f87f BN EE NE OO PK GE
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+W fixtures%s		fixtures.adb		fixtures.ali
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+W ricemath_sky.types%s	ricemath_sky-types.ads	ricemath_sky-types.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixtures.ads		20261215105239 595ae0c6 fixtures%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_sky.ads	20261215105239 1bf5862c ricemath_sky%s
+D ricemath_sky-illumination.ads  20261215105239 bcf79e7e ricemath_sky.illumination%s
+D ricemath_sky-illumination.adb  20261215105239 b29b1e6f ricemath_sky.illumination%b
+D ricemath_sky-math.ads	20261215105239 1dd9afb0 ricemath_sky.math%s
+D ricemath_sky-math.adb	20261215105239 918cb71b ricemath_sky.math%b
+D ricemath_sky-parallax.ads  20261215105239 2ae3019f ricemath_sky.parallax%s
+D ricemath_sky-parallax.adb  20261215105239 b700fed0 ricemath_sky.parallax%b
+D ricemath_sky-refraction.ads  20261215105239 28402878 ricemath_sky.refraction%s
+D ricemath_sky-refraction.adb  20261215105239 a45fd1d2 ricemath_sky.refraction%b
+D ricemath_sky-types.ads  20261215105239 7b0fd936 ricemath_sky.types%s
+D sky_tests.ads		20261215105239 1b1843cd sky_tests%s
+D sky_tests.adb		20261215105239 c04f9d6f sky_tests%b
+D system.ads		20250523110204 14286b0f system%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c Z s b [sky_tests standard 8 9 none]
+X 5 a-coinve.ads
+54I12*Extended_Index{integer}
+60R9*Vector<8|43R9>
+157V13*Element{string} 57|123s23[41|6]
+163U14*Replace_Element 57|146s31[41|6]
+318V13*First_Index{integer} 57|122s26[41|6]
+324V13*Last_Index{54I12[41|6]} 57|122s51[41|6]
+X 6 a-convec.ads
+81I12*Extended_Index{integer}
+91R9*Vector<8|43R9>
+206V13*Element{41|7R9} 57|129s40[41|11]
+560V13*First_Index{integer} 57|127s23[41|11]
+570V13*Last_Index{81I12[41|11]} 57|127s45[41|11]
+X 11 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[6|119]>
+X 30 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 31 aunit.ads
+34K9*AUnit 48e10 56|2w6 3r6 14r21 17r47 57|1r6 8r8 167r18 176r40 183r42 191r42
+. 214r38 241r11 255r47 258r14
+36P9*Message_String(string) 56|17r53 57|255r53
+44V13*Format{36P9} 57|258s20
+X 32 aunit-assertions.ads
+44K15*Assertions 155e21 57|1w12 8r14
+48U14*Assert 57|150s19 153s19 159s10 162s10 203s7 205s7 206s7 207s7 208s7
+. 210s7 223s7 226s7 229s7 233s7 236s7
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<30|53R9[145]>
+113V13*First_Failure{110R9}
+X 35 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 36 aunit-test_cases.ads
+39K15*Test_Cases 121e21 56|3w12 14r27 57|167r24 176r46 183r48 191r48 214r44
+. 241r17
+41H9*Test_Case<35|44R9> 119e14 56|14r38 57|167r35 176r57 183r59 191r59 214r55
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 57|241r28
+65U17*Register_Routine 57|243s7 245s7 247s7 249s7 251s7
+91U14*Run<35|67p14>
+98U14*Run_Test<35|53p14>
+101V13*Routine_Name{31|36P9}<35|50p13>
+X 41 fixtures.ads
+4K9*Fixtures 40e13 56|1w6 10r22 10r42 12r37 13r53 57|27r22 27r42 30r16 31r20
+. 32r9 32r25 37r15 38r15 39r15 45r24 45r44 48r20 49r9 49r25 50r16 52r24 56r37
+. 57r17 60r53 61r25 63r44 66r44 70r23 70r45 71r14 73r33 74r33 118r20 118r38
+. 119r16 129r17 132r16 137r25 149r19
+7R9*Row 10e14 56|10r51 57|27r51 45r53 70r54 129r26
+8r7*Fields{5|60R9[6]} 57|146m24
+9i7*Line{positive} 57|32r56 49r56 151r54
+12R9*Table 15e14 56|10r31 57|27r31 45r33 70r32 118r29
+13r7*Columns{5|60R9[6]} 57|122r18 122r43 123r15
+14r7*Rows{6|91R9[11]} 57|127r18 127r40 129r35
+17V13*Read{12R9} 57|118s47
+18V13*Field{string} 57|32s34 49s34 73s42 74s42 132s25 137s34
+19E9*Number_Kind 20e75 57|30r25 50r25
+20n7*Finite{19E9} 57|37r24 52r33 57r26
+20n29*Positive_Infinity{19E9} 57|38r24
+20n48*Negative_Infinity{19E9} 57|39r24
+20n67*Missing{19E9} 57|61r34
+21R9*Number 24e14 57|31r29 48r29
+22e7*Kind{19E9} 57|36r14 52r16 61m17
+23f7*Data{long_float} 57|37r59 53r37 53r48 61m43
+25V13*Parse{21R9} 57|32s18 49s18
+26R9*Outcome 29e14 56|12r46 13r62 57|56r46 60r62 63r53 66r53 71r23
+27r7*Value{21R9} 57|57m7 61m7
+28r7*Fault{46|26R9} 57|58m7 61m57
+30R9*Report 32e14 57|119r25
+31i7*Rows{natural} 57|159r25 160r43 162r25
+31i13*Failed{natural} 57|150r34
+34U14*Check_Row 57|149s28
+X 46 ricemath_sky.ads
+3K9*Ricemath_Sky 55e17 56|4r6 7r28 13r26 57|2r6 3r6 4r6 9r13 11r21 12r21
+. 13r21 58r25 60r26 223r33 226r33 229r33 233r33 236r33
+20V13*Image{string} 57|223s46 226s46 233s46 236s46
+24E9*Error_Kind 24e68 57|9r26
+24n24*Ok{24E9} 57|58r38
+26R9*Error 38e14 56|13r39 57|60r39
+26e16*Kind{24E9} 57|58m17
+32r13*Name{12R9} 57|223r61 226r61 233r61 236r61
+50V13*Error_Text{string} 57|229s46
+X 47 ricemath_sky-illumination.ads
+8k22*Illumination 44e30 57|2w19 11r34
+13R9 Result 57|63r29[11] 193r29[11] 194r29[11] 195r29[11] 196r29[11] 217r13[11]
+13b17 Ok{boolean} 57|64r12[11] 203r24[11] 205r20[11] 206r20[11] 207r20[11]
+. 223r21[11] 226r21[11] 229r21[11]
+16*13 Value{56|6F9} 57|64r29[11] 203r54[11] 205r46[11] 206r46[11] 207r41[11]
+19r13 Fault{46|26R9} 57|64r52[11] 223r55[11] 226r55[11] 229r60[11]
+28V13 Phase_Angle{13R9[57|11]} 57|79s29[11] 193s41[11] 222s14[11] 225s14[11]
+33V13 Illuminated_Fraction{13R9[57|11]} 57|81s29[11] 194s41[11] 195s41[11]
+. 228s14[11]
+40V13 Bright_Limb_Angle{13R9[57|11]} 57|83s29[11] 197s11[11]
+X 51 ricemath_sky-parallax.ads
+8k22*Parallax 48e26 57|3w19 12r34
+16R12 Result 57|86r45[51|27[57|12]] 95r47[51|28[57|12]] 200r46[51|27[57|12]]
+. 218r32[51|28[57|12]]
+16b20 Ok{boolean} 57|89r30[51|27[57|12]] 99r30[51|28[57|12]] 210r19[51|27[57|12]]
+. 233r21[51|28[57|12]]
+19r16 Value{55|78R9[56|7]} 57|90r57[51|27[57|12]] 91r35[51|27[57|12]] 101r35[51|28[57|12]]
+. 102r35[51|28[57|12]] 210r44[51|27[57|12]] 211r32[51|27[57|12]]
+22r16 Fault{46|26R9} 57|89r49[51|27[57|12]] 99r49[51|28[57|12]] 233r55[51|28[57|12]]
+27K12 Observer_Results[15] 57|86r28[12] 200r29[12]
+28K12 Equatorial_Results[15] 57|95r28[12] 218r13[12]
+35V13 Geocentric_Observer{16R12[27[57|12]]} 57|87s17[12] 201s11[12]
+44V13 Topocentric_Equatorial{16R12[28[57|12]]} 57|96s17[12] 232s14[12]
+X 53 ricemath_sky-refraction.ads
+7k22*Refraction 36e28 57|4w19 13r34
+12R9 Result 57|66r29[13] 198r29[13] 219r13[13]
+12b17 Ok{boolean} 57|67r12[13] 208r19[13] 236r21[13]
+15*13 Value{56|6F9} 57|67r29[13] 208r35[13] 208r60[13]
+18r13 Fault{46|26R9} 57|67r52[13] 236r55[13]
+28V13 Refraction_From_Apparent{12R9[57|13]} 57|105s29[13] 199s11[13]
+33V13 Refraction_From_True{12R9[57|13]} 57|107s29[13] 235s14[13]
+X 55 ricemath_sky-types.ads
+6k22*Types 164e23 56|4w19 7r41
+10f4 Pi_64{long_float} 57|16r38[56|7]
+38R9 Equatorial
+39*7 Right_Ascension{56|6F9} 57|101r41[56|7]
+40*7 Declination{56|6F9} 57|102r41[56|7]
+78R9 Observer_Position
+79*7 Rho_Sin{56|6F9} 57|90r63[56|7] 211r38[56|7]
+80*7 Rho_Cos{56|6F9} 57|91r41[56|7] 210r50[56|7]
+X 56 sky_tests.ads
+6F9 Real 7r48 11r14 12r24 57|11r48 12r44 13r46 15r31 16r20 16r28 21r19 23r25
+. 23r37 28r14 33r13 33r21 35r20 37r51 53r29 56r24 75r40 216r13 216r21 221r20
+. 260r27
+7K17 Sky[55|6] 57|11r54 12r50 13r52 16r34
+8k9*Sky_Tests 6z9 7z17 19l5 19e14 57|6b14 263l5 263t14
+10V13*Arg{6F9} 10>18 10>38 10>56 57|27b13 42l8 42t11 76s10
+10r18 T{41|12R9} 57|27b18 32r41
+10r38 R{41|7R9} 57|27b38 32r44 32r54
+10a56 Name{string} 57|27b56 32r47
+12V13*Value{41|26R9} 12>20 57|56b13 64s20 67s20 90s48 91s26 101s26 102s26
+12*20 X{6F9} 57|57r46
+13V13*Failure{41|26R9} 13>22 57|60b13 64s41 67s41 89s38 99s38
+13r22 E{46|26R9} 57|61r66
+14R9*Test<36|41R9> 32|101p14 104p14 107p13 113p13 35|57p14 60p14 36|57p14
+. 60p14 91P14 98P14 101P13 56|14e64 16P25 16r52 17P24 17r34 57|240r52 255r34
+16U25*Register_Tests<36|54p14> 16=41 57|240b25 253l8 253t22
+16r41 T{14R9} 57|240b41 243m25 245m25 247m25 249m25 251m25
+17V24*Name{31|36P9}<35|47p13> 17>30 57|255b24 261l8 261t12
+17r30 T{14R9} 57|255b30 256r28
+X 57 sky_tests.adb
+11K12 I[47|8] 63r27 79r27 81r27 83r27 193r27 193r39 194r27 194r39 195r27
+. 195r39 196r27 197r9 217r11 222r12 225r12 228r12
+12K12 P[51|8] 86r26 87r15 95r26 96r15 200r27 201r9 218r11 232r12
+13K12 R[53|7] 66r27 105r27 107r27 198r27 199r9 219r11 235r12
+15b4 Wide{boolean} 21r31 145r26 152r22 158r10
+16*4 Pi{56|6F9} 195r63 203r61
+18a4 Fixture_Path{string} 118r53
+21*4 Eps{56|6F9} 203r65 205r58 206r58 207r49 210r64 211r48
+23V13 Far{boolean} 23>18 23>21 23>31 203s40 205s36 206s36 210s35
+23*18 A{56|6F9} 24r12
+23*21 B{56|6F9} 24r16
+23*31 Tol{56|6F9} 24r21
+31r7 N{41|21R9} 36r12 37r57
+33*7 Big{56|6F9} 35m7 35r14 35r35 35r41 38r52 39r53 40r51 40r57
+45V13 Exact{boolean} 45b13 45>20 45>40 45>58 54l8 54t13 138s37
+45r20 T{41|12R9} 49r41
+45r40 R{41|7R9} 49r44 49r54
+45a58 Name{string} 49r47
+48r7 N{41|21R9} 52r14 53r35 53r46
+63V13 Real_Out{41|26R9} 63>23 79s17 81s17 83s17
+63r23 G{47|13R9[11]} 64r10 64r27 64r50
+66V13 Refr_Out{41|26R9} 66>23 105s17 107s17
+66r23 G{53|12R9[13]} 67r10 67r27 67r50
+70V13 Call{41|26R9} 70b13 70>19 70>39 109l8 109t12 149s45
+70r19 T{41|12R9} 73r49 74r49 76r15
+70r39 Row{41|7R9} 73r52 74r52 76r18
+73a7 Func{string} 78r10 80r13 82r13 84r13 93r13 104r13
+74a7 Var{string} 90r27 100r27
+75V16 A{56|6F9} 75>19 79s42 79s49 79s56 81s51 83s48 83s55 83s62 83s69 87s38
+. 87s45 96s41 96s48 96s55 96s62 96s69 97s41 105s55 105s62 105s69 107s51 107s58
+. 107s65
+75i19 K{positive} 76r49
+86r13 G{51|16R12[51|27[57|12]]} 89r28 89r47 90r55 91r33
+95r13 G{51|16R12[51|28[57|12]]} 99r28 99r47 101r33 102r33
+113V13 Float_Tol{long_float} 113>24 147s36
+113a24 Func{string} 114r10 114r37 114r43 114r57
+117U14 Replay 117b14 117>22 117>37 164l8 164t14 171s7 172s7 173s7 179s7 180s7
+. 186s7 187s7
+117a22 Func{string} 132r52 147r47 151r27 160r18 162r35
+117i37 Expected_Rows{positive} 159r32
+118r7 T{41|12R9} 122r16 122r41 123r13 127r16 127r38 129r33 132r32 137r41
+. 138r44 149r39 149r51
+119r7 Counts{41|30R9} 149m58 149r58 150r27 159r18 160r36 162r18
+120i7 Tol_Index{positive} 124m13 147r25
+122i11 I{integer} 123r32 124r26
+127i11 I{integer} 129r49
+129r13 R{41|7R9} 132r35 137r44 138r47 146m22 146r22 149r42 149r54 151r52
+130b13 Seen{boolean} 140m25 144r19
+133i20 K{integer} 135r74
+135a22 Name{string} 137r47 138r50
+166U14 Test_Illumination 166b14 167=7 174l8 174t25 243r28
+167c7 T<36|41R9> 169r28
+176U14 Test_Parallax 176b14 176=29 181l8 181t21 245r28
+176c29 T<36|41R9> 177r28
+183U14 Test_Refraction 183b14 183=31 188l8 188t23 247r28
+183c31 T<36|41R9> 184r28
+191U14 Test_Properties 191b14 191=31 212l8 212t23 249r28
+191c31 T<36|41R9> 192r28
+193r7 New_Moon{47|13R9[11]} 203r15 203r45
+194r7 Full{47|13R9[11]} 205r15 205r41
+195r7 Half{47|13R9[11]} 206r15 206r41
+196r7 Limb{47|13R9[11]} 207r15 207r36
+198r7 Ref{53|12R9[13]} 208r15 208r31 208r56
+200r7 Obs{51|16R12[51|27[57|12]]} 210r15 210r40 211r28
+214U14 Test_Errors 214b14 214=27 238l8 238t19 251r28
+214c27 T<36|41R9> 215r28
+216*7 Big{56|6F9} 221m7 221r14 221r35 221r41 222r32
+217r7 A{47|13R9[11]} 222m7 223r19 223r53 225m7 226r19 226r53 228m7 229r19
+. 229r58
+218r7 B{51|16R12[51|28[57|12]]} 232m7 233r19 233r53
+219r7 C{53|12R9[13]} 235m7 236r19 236r53
+

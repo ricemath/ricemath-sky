@@ -4,7 +4,7 @@ package Ricemath_Sky
   with SPARK_Mode => On, Pure
 is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    Max_Text : constant := 96;
 

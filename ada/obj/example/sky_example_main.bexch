@@ -1,0 +1,35 @@
+[GENERATED OBJECT FILE]
+b__sky_example_main.o
+[PROJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/ada/examples/sky_example.gpr
+20261215111640 37a478b6765227a6005dba99b00a2390
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/ada/ricemath_sky.gpr
+20261215111538 67969b4a5f153250c673cab827bc128f
+[BOUND OBJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-math.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-types.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-frames.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-illumination.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-parallax.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-riseset.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-time.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-moon.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-sun.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-phases.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/ricemath_sky-sun_events.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/ada/obj/example/sky_example.o
+/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/ada/obj/example/sky_example_main.o
+[GENERATED SOURCE FILES]
+b__sky_example_main.ads
+b__sky_example_main.adb
+b__sky_example_main.ali
+[RESULTING OPTIONS]
+-L/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/ada/obj/example/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/ada/obj/example/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-130933-17bfad4a0638482eaebf9948a8ba1709/demand-fa6a573c85184ce58ee9d8a7cbef4d5c-20261215-051537/work/obj/lib/
+-L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+-shared
+-lgnat-14
+-lm
+-ldl

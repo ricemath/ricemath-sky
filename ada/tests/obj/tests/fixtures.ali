@@ -1,0 +1,681 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty
+A -gnaty-
+A -gnatys
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTION_PROPAGATION
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IO
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+RV NO_OBSOLESCENT_FEATURES
+
+U fixtures%b		fixtures.adb		0f1349b6 NE OO PK
+W ada%s			ada.ads			ada.ali
+W ada.characters%s	a-charac.ads		a-charac.ali
+W ada.characters.handling%s  a-chahan.adb	a-chahan.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W ada.text_io%s		a-textio.adb		a-textio.ali
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+W ricemath_sky.math%s	ricemath_sky-math.adb	ricemath_sky-math.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.return_stack%s	s-retsta.ads		s-retsta.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
+
+U fixtures%s		fixtures.ads		a1defa3a EE OO PF PK
+W ada%s			ada.ads			ada.ali
+W ada.containers%s	a-contai.ads		a-contai.ali
+Z ada.containers.generic_array_sort%s
+Z ada.containers.helpers%s  a-conhel.adb	a-conhel.ali
+W ada.containers.indefinite_vectors%s
+W ada.containers.vectors%s
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.finalization%s	a-finali.ads		a-finali.ali
+Z ada.iterator_interfaces%s
+Z ada.streams%s		a-stream.adb		a-stream.ali
+W ada.strings%s		a-string.ads		a-string.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+Z ada.unchecked_deallocation%s
+W ricemath_sky%s	ricemath_sky.adb	ricemath_sky.ali
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exception_table%s  s-exctab.adb	s-exctab.ali
+Z system.finalization_masters%s  s-finmas.adb	s-finmas.ali
+Z system.pool_global%s	s-pooglo.adb		s-pooglo.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+Z system.return_stack%s	s-retsta.ads		s-retsta.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
+Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+Z system.stream_attributes%s  s-stratt.adb	s-stratt.ali
+Z system.strings.stream_ops%s  s-ststop.adb	s-ststop.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chahan.ads		20250523110204 bf752ff6 ada.characters.handling%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-cgarso.ads		20250523110204 9129bfa8 ada.containers.generic_array_sort%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-conhel.adb		20250523110204 854d323e ada.containers.helpers%b
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-coinve.adb		20250523110204 0a3cacb4 ada.containers.indefinite_vectors%b
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-convec.adb		20250523110204 b2ed0168 ada.containers.vectors%b
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
+D fixtures.ads		20261215105239 595ae0c6 fixtures%s
+D fixtures.adb		20261215105239 c00a6ee8 fixtures%b
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-c.ads		20250523110204 aac316ce interfaces.c%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_sky.ads	20261215105239 1bf5862c ricemath_sky%s
+D ricemath_sky-math.ads	20261215105239 1dd9afb0 ricemath_sky.math%s
+D ricemath_sky-math.adb	20261215105239 918cb71b ricemath_sky.math%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-atocou.adb		20250523110204 6fe685de system.atomic_counters%b
+D s-atopri.ads		20250523110204 e19c1d89 system.atomic_primitives%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-memory.ads		20250523110204 18949c1a system.memory%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250523110204 eb464a47 system.standard_library%b
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20250523110204 e251976f system.storage_pools.subpools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-string.ads		20250523110204 582aac7d system.strings%s
+D s-ststop.ads		20250523110204 c569db7c system.strings.stream_ops%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-vallfl.ads		20250523110204 944236a7 system.val_lflt%s
+D s-valrea.ads		20250523110204 f0598c00 system.val_real%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c b b b [b fixtures 4 1 none]
+G c Z s s [empty fixtures__strings 80 13 6_4]
+G c Z s s [has_element fixtures__strings 82 13 6_4]
+G c Z s s [Oeq fixtures__strings 87 24 6_4]
+G c Z s s [new_vector fixtures__strings 89 13 6_4]
+G c Z s s [to_vector fixtures__strings 92 13 6_4]
+G c Z s s [to_vector fixtures__strings 94 13 6_4]
+G c Z s s [Oconcat fixtures__strings 98 13 6_4]
+G c Z s s [Oconcat fixtures__strings 100 13 6_4]
+G c Z s s [Oconcat fixtures__strings 102 13 6_4]
+G c Z s s [Oconcat fixtures__strings 104 13 6_4]
+G c Z s s [capacity fixtures__strings 106 13 6_4]
+G c Z s s [reserve_capacity fixtures__strings 108 14 6_4]
+G c Z s s [length fixtures__strings 112 13 6_4]
+G c Z s s [set_length fixtures__strings 114 14 6_4]
+G c Z s s [is_empty fixtures__strings 118 13 6_4]
+G c Z s s [clear fixtures__strings 120 14 6_4]
+G c Z s s [constant_reference fixtures__strings 131 13 6_4]
+G c Z s s [reference fixtures__strings 136 13 6_4]
+G c Z s s [constant_reference fixtures__strings 141 13 6_4]
+G c Z s s [reference fixtures__strings 146 13 6_4]
+G c Z s s [to_cursor fixtures__strings 151 13 6_4]
+G c Z s s [to_index fixtures__strings 155 13 6_4]
+G c Z s s [element fixtures__strings 157 13 6_4]
+G c Z s s [element fixtures__strings 161 13 6_4]
+G c Z s s [replace_element fixtures__strings 163 14 6_4]
+G c Z s s [replace_element fixtures__strings 168 14 6_4]
+G c Z s s [query_element fixtures__strings 173 14 6_4]
+G c Z s s [query_element fixtures__strings 178 14 6_4]
+G c Z s s [update_element fixtures__strings 182 14 6_4]
+G c Z s s [update_element fixtures__strings 187 14 6_4]
+G c Z s s [assign fixtures__strings 192 14 6_4]
+G c Z s s [copy fixtures__strings 194 13 6_4]
+G c Z s s [move fixtures__strings 196 14 6_4]
+G c Z s s [insert_vector fixtures__strings 198 14 6_4]
+G c Z s s [insert_vector fixtures__strings 209 14 6_4]
+G c Z s s [insert_vector fixtures__strings 220 14 6_4]
+G c Z s s [insert fixtures__strings 233 14 6_4]
+G c Z s s [insert fixtures__strings 239 14 6_4]
+G c Z s s [insert fixtures__strings 245 14 6_4]
+G c Z s s [prepend_vector fixtures__strings 252 14 6_4]
+G c Z s s [prepend fixtures__strings 261 14 6_4]
+G c Z s s [append_vector fixtures__strings 266 14 6_4]
+G c Z s s [append fixtures__strings 275 14 6_4]
+G c Z s s [append fixtures__strings 280 14 6_4]
+G c Z s s [insert_space fixtures__strings 283 14 6_4]
+G c Z s s [insert_space fixtures__strings 288 14 6_4]
+G c Z s s [delete fixtures__strings 294 14 6_4]
+G c Z s s [delete fixtures__strings 299 14 6_4]
+G c Z s s [delete_first fixtures__strings 304 14 6_4]
+G c Z s s [delete_last fixtures__strings 308 14 6_4]
+G c Z s s [reverse_elements fixtures__strings 312 14 6_4]
+G c Z s s [swap fixtures__strings 314 14 6_4]
+G c Z s s [swap fixtures__strings 316 14 6_4]
+G c Z s s [first_index fixtures__strings 318 13 6_4]
+G c Z s s [first fixtures__strings 320 13 6_4]
+G c Z s s [first_element fixtures__strings 322 13 6_4]
+G c Z s s [last_index fixtures__strings 324 13 6_4]
+G c Z s s [last fixtures__strings 326 13 6_4]
+G c Z s s [last_element fixtures__strings 328 13 6_4]
+G c Z s s [next fixtures__strings 330 13 6_4]
+G c Z s s [next fixtures__strings 332 14 6_4]
+G c Z s s [previous fixtures__strings 334 13 6_4]
+G c Z s s [previous fixtures__strings 336 14 6_4]
+G c Z s s [find_index fixtures__strings 338 13 6_4]
+G c Z s s [find fixtures__strings 343 13 6_4]
+G c Z s s [reverse_find_index fixtures__strings 348 13 6_4]
+G c Z s s [reverse_find fixtures__strings 353 13 6_4]
+G c Z s s [contains fixtures__strings 358 13 6_4]
+G c Z s s [iterate fixtures__strings 362 14 6_4]
+G c Z s s [iterate fixtures__strings 366 13 6_4]
+G c Z s s [iterate fixtures__strings 369 13 6_4]
+G c Z s s [reverse_iterate fixtures__strings 374 14 6_4]
+G c Z s s [adjust fixtures__strings__implementation 90 28 407_4_6_4]
+G c Z s s [finalize fixtures__strings__implementation 93 28 407_4_6_4]
+G c Z s s [zero_counts fixtures__strings__implementation 96 17 407_4_6_4]
+G c Z s s [busy fixtures__strings__implementation 100 17 407_4_6_4]
+G c Z s s [unbusy fixtures__strings__implementation 104 17 407_4_6_4]
+G c Z s s [lock fixtures__strings__implementation 108 17 407_4_6_4]
+G c Z s s [unlock fixtures__strings__implementation 112 17 407_4_6_4]
+G c Z s s [tc_check fixtures__strings__implementation 116 17 407_4_6_4]
+G c Z s s [te_check fixtures__strings__implementation 120 17 407_4_6_4]
+G c Z s s [is_busy fixtures__strings__implementation 136 16 407_4_6_4]
+G c Z s s [is_locked fixtures__strings__implementation 140 16 407_4_6_4]
+G c Z s s [initialize fixtures__strings__implementation 161 28 407_4_6_4]
+G c Z s s [finalize fixtures__strings__implementation 162 28 407_4_6_4]
+G c Z s s [initialize fixtures__strings__implementation 167 28 407_4_6_4]
+G c Z s s [finalize fixtures__strings__implementation 168 28 407_4_6_4]
+G c Z s s [reference_control_typeDA fixtures__strings__implementation 84 12 407_4_6_4]
+G c Z s s [reference_control_typeDF fixtures__strings__implementation 84 12 407_4_6_4]
+G c Z s s [reference_control_typeIP fixtures__strings__implementation 84 12 407_4_6_4]
+G c Z s s [with_busyDF fixtures__strings__implementation 158 12 407_4_6_4]
+G c Z s s [with_busyIP fixtures__strings__implementation 158 12 407_4_6_4]
+G c Z s s [with_lockDF fixtures__strings__implementation 164 12 407_4_6_4]
+G c Z s s [with_lockIP fixtures__strings__implementation 164 12 407_4_6_4]
+G c Z s s [put_image fixtures__strings 430 14 6_4]
+G c Z s s [adjust fixtures__strings 433 25 6_4]
+G c Z s s [finalize fixtures__strings 434 25 6_4]
+G c Z s s [write fixtures__strings 436 14 6_4]
+G c Z s s [read fixtures__strings 442 14 6_4]
+G c Z s s [read fixtures__strings 456 14 6_4]
+G c Z s s [write fixtures__strings 462 14 6_4]
+G c Z s s [write fixtures__strings 481 14 6_4]
+G c Z s s [read fixtures__strings 487 14 6_4]
+G c Z s s [write fixtures__strings 503 14 6_4]
+G c Z s s [read fixtures__strings 509 14 6_4]
+G c Z s s [pseudo_reference fixtures__strings 520 13 6_4]
+G c Z s s [get_element_access fixtures__strings 527 13 6_4]
+G c Z s s [cursorIP fixtures__strings 451 9 6_4]
+G c Z s s [vectorDA fixtures__strings 424 9 6_4]
+G c Z s s [vectorDF fixtures__strings 424 9 6_4]
+G c Z s s [vectorIP fixtures__strings 424 9 6_4]
+G c Z s s [finalize fixtures__strings 543 25 6_4]
+G c Z s s [first fixtures__strings 545 24 6_4]
+G c Z s s [last fixtures__strings 546 24 6_4]
+G c Z s s [next fixtures__strings 548 24 6_4]
+G c Z s s [previous fixtures__strings 552 24 6_4]
+G c Z s s [constant_reference_typeDI fixtures__strings 471 9 6_4]
+G c Z s s [constant_reference_typeDA fixtures__strings 471 9 6_4]
+G c Z s s [constant_reference_typeDF fixtures__strings 471 9 6_4]
+G c Z s s [constant_reference_typeIP fixtures__strings 471 9 6_4]
+G c Z s s [reference_typeDI fixtures__strings 493 9 6_4]
+G c Z s s [reference_typeDA fixtures__strings 493 9 6_4]
+G c Z s s [reference_typeDF fixtures__strings 493 9 6_4]
+G c Z s s [reference_typeIP fixtures__strings 493 9 6_4]
+G c Z s s [elements_arrayIP fixtures__strings 412 9 6_4]
+G c Z s s [elements_typeIP fixtures__strings 415 9 6_4]
+G c Z s s [iteratorDF fixtures__strings 535 9 6_4]
+G c Z s s [iteratorIP fixtures__strings 535 9 6_4]
+G c Z s s [free fixtures__strings 44 14 6_4]
+G c Z s s [free fixtures__strings 47 14 6_4]
+G c Z s s [append_slow_path fixtures__strings 50 14 6_4]
+G c Z s s [rowDI fixtures 7 9 none]
+G c Z s s [rowDA fixtures 7 9 none]
+G c Z s s [rowDF fixtures 7 9 none]
+G c Z s s [rowIP fixtures 7 9 none]
+G c Z s s [has_element fixtures__row_vectors 115 13 11_4]
+G c Z s s [empty fixtures__row_vectors 125 13 11_4]
+G c Z s s [Oeq fixtures__row_vectors 127 24 11_4]
+G c Z s s [to_vector fixtures__row_vectors 136 13 11_4]
+G c Z s s [to_vector fixtures__row_vectors 139 13 11_4]
+G c Z s s [Oconcat fixtures__row_vectors 145 13 11_4]
+G c Z s s [Oconcat fixtures__row_vectors 149 13 11_4]
+G c Z s s [Oconcat fixtures__row_vectors 153 13 11_4]
+G c Z s s [Oconcat fixtures__row_vectors 157 13 11_4]
+G c Z s s [capacity fixtures__row_vectors 161 13 11_4]
+G c Z s s [reserve_capacity fixtures__row_vectors 164 14 11_4]
+G c Z s s [length fixtures__row_vectors 175 13 11_4]
+G c Z s s [set_length fixtures__row_vectors 178 14 11_4]
+G c Z s s [is_empty fixtures__row_vectors 187 13 11_4]
+G c Z s s [clear fixtures__row_vectors 190 14 11_4]
+G c Z s s [to_cursor fixtures__row_vectors 194 13 11_4]
+G c Z s s [to_index fixtures__row_vectors 201 13 11_4]
+G c Z s s [element fixtures__row_vectors 206 13 11_4]
+G c Z s s [element fixtures__row_vectors 213 13 11_4]
+G c Z s s [replace_element fixtures__row_vectors 217 14 11_4]
+G c Z s s [replace_element fixtures__row_vectors 228 14 11_4]
+G c Z s s [query_element fixtures__row_vectors 239 14 11_4]
+G c Z s s [query_element fixtures__row_vectors 250 14 11_4]
+G c Z s s [update_element fixtures__row_vectors 259 14 11_4]
+G c Z s s [update_element fixtures__row_vectors 276 14 11_4]
+G c Z s s [constant_reference fixtures__row_vectors 303 13 11_4]
+G c Z s s [reference fixtures__row_vectors 308 13 11_4]
+G c Z s s [constant_reference fixtures__row_vectors 313 13 11_4]
+G c Z s s [reference fixtures__row_vectors 318 13 11_4]
+G c Z s s [assign fixtures__row_vectors 323 14 11_4]
+G c Z s s [copy fixtures__row_vectors 325 13 11_4]
+G c Z s s [move fixtures__row_vectors 327 14 11_4]
+G c Z s s [new_vector fixtures__row_vectors 333 13 11_4]
+G c Z s s [insert_vector fixtures__row_vectors 337 14 11_4]
+G c Z s s [insert_vector fixtures__row_vectors 361 14 11_4]
+G c Z s s [insert_vector fixtures__row_vectors 378 14 11_4]
+G c Z s s [insert fixtures__row_vectors 396 14 11_4]
+G c Z s s [insert fixtures__row_vectors 404 14 11_4]
+G c Z s s [insert fixtures__row_vectors 412 14 11_4]
+G c Z s s [insert fixtures__row_vectors 421 14 11_4]
+G c Z s s [insert fixtures__row_vectors 438 14 11_4]
+G c Z s s [prepend_vector fixtures__row_vectors 449 14 11_4]
+G c Z s s [prepend fixtures__row_vectors 459 14 11_4]
+G c Z s s [append_vector fixtures__row_vectors 466 14 11_4]
+G c Z s s [append fixtures__row_vectors 476 14 11_4]
+G c Z s s [append fixtures__row_vectors 483 14 11_4]
+G c Z s s [insert_space fixtures__row_vectors 486 14 11_4]
+G c Z s s [insert_space fixtures__row_vectors 503 14 11_4]
+G c Z s s [delete fixtures__row_vectors 514 14 11_4]
+G c Z s s [delete fixtures__row_vectors 524 14 11_4]
+G c Z s s [delete_first fixtures__row_vectors 533 14 11_4]
+G c Z s s [delete_last fixtures__row_vectors 538 14 11_4]
+G c Z s s [reverse_elements fixtures__row_vectors 546 14 11_4]
+G c Z s s [swap fixtures__row_vectors 549 14 11_4]
+G c Z s s [swap fixtures__row_vectors 554 14 11_4]
+G c Z s s [first_index fixtures__row_vectors 560 13 11_4]
+G c Z s s [first fixtures__row_vectors 563 13 11_4]
+G c Z s s [first_element fixtures__row_vectors 567 13 11_4]
+G c Z s s [last_index fixtures__row_vectors 570 13 11_4]
+G c Z s s [last fixtures__row_vectors 574 13 11_4]
+G c Z s s [last_element fixtures__row_vectors 578 13 11_4]
+G c Z s s [next fixtures__row_vectors 581 13 11_4]
+G c Z s s [next fixtures__row_vectors 587 14 11_4]
+G c Z s s [previous fixtures__row_vectors 590 13 11_4]
+G c Z s s [previous fixtures__row_vectors 596 14 11_4]
+G c Z s s [find_index fixtures__row_vectors 599 13 11_4]
+G c Z s s [find fixtures__row_vectors 609 13 11_4]
+G c Z s s [reverse_find_index fixtures__row_vectors 623 13 11_4]
+G c Z s s [reverse_find fixtures__row_vectors 635 13 11_4]
+G c Z s s [contains fixtures__row_vectors 649 13 11_4]
+G c Z s s [iterate fixtures__row_vectors 654 14 11_4]
+G c Z s s [reverse_iterate fixtures__row_vectors 662 14 11_4]
+G c Z s s [iterate fixtures__row_vectors 669 13 11_4]
+G c Z s s [iterate fixtures__row_vectors 672 13 11_4]
+G c Z s s [adjust fixtures__row_vectors__implementation 90 28 726_4_11_4]
+G c Z s s [finalize fixtures__row_vectors__implementation 93 28 726_4_11_4]
+G c Z s s [zero_counts fixtures__row_vectors__implementation 96 17 726_4_11_4]
+G c Z s s [busy fixtures__row_vectors__implementation 100 17 726_4_11_4]
+G c Z s s [unbusy fixtures__row_vectors__implementation 104 17 726_4_11_4]
+G c Z s s [lock fixtures__row_vectors__implementation 108 17 726_4_11_4]
+G c Z s s [unlock fixtures__row_vectors__implementation 112 17 726_4_11_4]
+G c Z s s [tc_check fixtures__row_vectors__implementation 116 17 726_4_11_4]
+G c Z s s [te_check fixtures__row_vectors__implementation 120 17 726_4_11_4]
+G c Z s s [is_busy fixtures__row_vectors__implementation 136 16 726_4_11_4]
+G c Z s s [is_locked fixtures__row_vectors__implementation 140 16 726_4_11_4]
+G c Z s s [initialize fixtures__row_vectors__implementation 161 28 726_4_11_4]
+G c Z s s [finalize fixtures__row_vectors__implementation 162 28 726_4_11_4]
+G c Z s s [initialize fixtures__row_vectors__implementation 167 28 726_4_11_4]
+G c Z s s [finalize fixtures__row_vectors__implementation 168 28 726_4_11_4]
+G c Z s s [reference_control_typeDA fixtures__row_vectors__implementation 84 12 726_4_11_4]
+G c Z s s [reference_control_typeDF fixtures__row_vectors__implementation 84 12 726_4_11_4]
+G c Z s s [reference_control_typeIP fixtures__row_vectors__implementation 84 12 726_4_11_4]
+G c Z s s [with_busyDF fixtures__row_vectors__implementation 158 12 726_4_11_4]
+G c Z s s [with_busyIP fixtures__row_vectors__implementation 158 12 726_4_11_4]
+G c Z s s [with_lockDF fixtures__row_vectors__implementation 164 12 726_4_11_4]
+G c Z s s [with_lockIP fixtures__row_vectors__implementation 164 12 726_4_11_4]
+G c Z s s [put_image fixtures__row_vectors 747 14 11_4]
+G c Z s s [adjust fixtures__row_vectors 750 25 11_4]
+G c Z s s [finalize fixtures__row_vectors 751 25 11_4]
+G c Z s s [write fixtures__row_vectors 753 14 11_4]
+G c Z s s [read fixtures__row_vectors 759 14 11_4]
+G c Z s s [read fixtures__row_vectors 773 14 11_4]
+G c Z s s [write fixtures__row_vectors 779 14 11_4]
+G c Z s s [write fixtures__row_vectors 798 14 11_4]
+G c Z s s [read fixtures__row_vectors 804 14 11_4]
+G c Z s s [write fixtures__row_vectors 820 14 11_4]
+G c Z s s [read fixtures__row_vectors 826 14 11_4]
+G c Z s s [pseudo_reference fixtures__row_vectors 840 13 11_4]
+G c Z s s [get_element_access fixtures__row_vectors 849 13 11_4]
+G c Z s s [cursorIP fixtures__row_vectors 768 9 11_4]
+G c Z s s [vectorDA fixtures__row_vectors 741 9 11_4]
+G c Z s s [vectorDF fixtures__row_vectors 741 9 11_4]
+G c Z s s [vectorIP fixtures__row_vectors 741 9 11_4]
+G c Z s s [finalize fixtures__row_vectors 865 25 11_4]
+G c Z s s [first fixtures__row_vectors 867 24 11_4]
+G c Z s s [last fixtures__row_vectors 868 24 11_4]
+G c Z s s [next fixtures__row_vectors 870 24 11_4]
+G c Z s s [previous fixtures__row_vectors 874 24 11_4]
+G c Z s s [constant_reference_typeDI fixtures__row_vectors 788 9 11_4]
+G c Z s s [constant_reference_typeDA fixtures__row_vectors 788 9 11_4]
+G c Z s s [constant_reference_typeDF fixtures__row_vectors 788 9 11_4]
+G c Z s s [constant_reference_typeIP fixtures__row_vectors 788 9 11_4]
+G c Z s s [reference_typeDI fixtures__row_vectors 810 9 11_4]
+G c Z s s [reference_typeDA fixtures__row_vectors 810 9 11_4]
+G c Z s s [reference_typeDF fixtures__row_vectors 810 9 11_4]
+G c Z s s [reference_typeIP fixtures__row_vectors 810 9 11_4]
+G c Z s s [elements_arrayIP fixtures__row_vectors 729 9 11_4]
+G c Z s s [elements_arrayDI fixtures__row_vectors 729 9 11_4]
+G c Z s s [elements_arrayDA fixtures__row_vectors 729 9 11_4]
+G c Z s s [elements_arrayDF fixtures__row_vectors 729 9 11_4]
+G c Z s s [elements_typeDI fixtures__row_vectors 732 9 11_4]
+G c Z s s [elements_typeDF fixtures__row_vectors 732 9 11_4]
+G c Z s s [elements_typeIP fixtures__row_vectors 732 9 11_4]
+G c Z s s [iteratorDF fixtures__row_vectors 857 9 11_4]
+G c Z s s [iteratorIP fixtures__row_vectors 857 9 11_4]
+G c Z s s [free fixtures__row_vectors 44 14 11_4]
+G c Z s s [append_slow_path fixtures__row_vectors 47 14 11_4]
+G c Z s b [append_line fixtures 16 14 none]
+G c Z s b [read fixtures 17 13 none]
+G c Z s b [field fixtures 18 13 none]
+G c Z s b [parse fixtures 25 13 none]
+G c Z s b [difference fixtures 33 13 none]
+G c Z s b [check_row fixtures 34 14 none]
+G c Z s b [replay fixtures 36 13 none]
+G c Z s s [tableDI fixtures 12 9 none]
+G c Z s s [tableDA fixtures 12 9 none]
+G c Z s s [tableDF fixtures 12 9 none]
+G c Z s s [tableIP fixtures 12 9 none]
+G c Z s s [numberIP fixtures 21 9 none]
+G c Z s s [outcomeIP fixtures 26 9 none]
+G c Z s s [reportIP fixtures 30 9 none]
+G c Z b b [sqrt fixtures__math__elementary 53 13 5_4_6_4]
+G c Z b b [log fixtures__math__elementary 76 13 5_4_6_4]
+G c Z b b [log fixtures__math__elementary 80 13 5_4_6_4]
+G c Z b b [exp fixtures__math__elementary 84 13 5_4_6_4]
+G c Z b b [Oexpon fixtures__math__elementary 87 13 5_4_6_4]
+G c Z b b [sin fixtures__math__elementary 95 13 5_4_6_4]
+G c Z b b [sin fixtures__math__elementary 100 13 5_4_6_4]
+G c Z b b [cos fixtures__math__elementary 105 13 5_4_6_4]
+G c Z b b [cos fixtures__math__elementary 110 13 5_4_6_4]
+G c Z b b [tan fixtures__math__elementary 115 13 5_4_6_4]
+G c Z b b [tan fixtures__math__elementary 118 13 5_4_6_4]
+G c Z b b [cot fixtures__math__elementary 123 13 5_4_6_4]
+G c Z b b [cot fixtures__math__elementary 126 13 5_4_6_4]
+G c Z b b [arcsin fixtures__math__elementary 132 13 5_4_6_4]
+G c Z b b [arcsin fixtures__math__elementary 136 13 5_4_6_4]
+G c Z b b [arccos fixtures__math__elementary 140 13 5_4_6_4]
+G c Z b b [arccos fixtures__math__elementary 144 13 5_4_6_4]
+G c Z b b [arctan fixtures__math__elementary 148 13 5_4_6_4]
+G c Z b b [arctan fixtures__math__elementary 155 13 5_4_6_4]
+G c Z b b [arccot fixtures__math__elementary 163 13 5_4_6_4]
+G c Z b b [arccot fixtures__math__elementary 170 13 5_4_6_4]
+G c Z b b [sinh fixtures__math__elementary 178 13 5_4_6_4]
+G c Z b b [cosh fixtures__math__elementary 181 13 5_4_6_4]
+G c Z b b [tanh fixtures__math__elementary 185 13 5_4_6_4]
+G c Z b b [coth fixtures__math__elementary 189 13 5_4_6_4]
+G c Z b b [arcsinh fixtures__math__elementary 193 13 5_4_6_4]
+G c Z b b [arccosh fixtures__math__elementary 196 13 5_4_6_4]
+G c Z b b [arctanh fixtures__math__elementary 201 13 5_4_6_4]
+G c Z b b [arccoth fixtures__math__elementary 205 13 5_4_6_4]
+G c Z b b [sin fixtures__math__elementary__aux 54 13 45_4_5_4_6_4]
+G c Z b b [cos fixtures__math__elementary__aux 63 13 45_4_5_4_6_4]
+G c Z b b [tan fixtures__math__elementary__aux 72 13 45_4_5_4_6_4]
+G c Z b b [exp fixtures__math__elementary__aux 81 13 45_4_5_4_6_4]
+G c Z b b [sqrt fixtures__math__elementary__aux 90 13 45_4_5_4_6_4]
+G c Z b b [log fixtures__math__elementary__aux 99 13 45_4_5_4_6_4]
+G c Z b b [acos fixtures__math__elementary__aux 108 13 45_4_5_4_6_4]
+G c Z b b [asin fixtures__math__elementary__aux 117 13 45_4_5_4_6_4]
+G c Z b b [atan fixtures__math__elementary__aux 126 13 45_4_5_4_6_4]
+G c Z b b [sinh fixtures__math__elementary__aux 135 13 45_4_5_4_6_4]
+G c Z b b [cosh fixtures__math__elementary__aux 144 13 45_4_5_4_6_4]
+G c Z b b [tanh fixtures__math__elementary__aux 153 13 45_4_5_4_6_4]
+G c Z b b [pow fixtures__math__elementary__aux 162 13 45_4_5_4_6_4]
+G c Z b b [exp_strict fixtures__math__elementary 65 13 5_4_6_4]
+G c Z b b [local_atan fixtures__math__elementary 69 13 5_4_6_4]
+G c Z b b [atan2 fixtures__math 6 13 6_4]
+G c Z b b [floor fixtures__math 7 13 6_4]
+G c Z b b [modulo fixtures__math 9 13 6_4]
+G c Z b b [fma fixtures__math 10 13 6_4]
+G c Z b b [hypot fixtures__math 11 13 6_4]
+G c Z b b [deg_to_rad fixtures__math 12 13 6_4]
+G c Z b b [wrap_tau fixtures__math 13 13 6_4]
+G c Z b b [fma_32 fixtures__math 6 13 6_4]
+G c Z b b [fma_64 fixtures__math 8 13 6_4]
+G c Z b b [fma_extended fixtures__math 10 13 6_4]
+G c Z b b [bad fixtures 7 14 none]
+G c Z b b [error_matches fixtures 89 13 none]
+G r i none [b fixtures 4 1 none] [math ricemath_sky 4 22 none]
+G r c none [check_row fixtures 34 14 none] [image ricemath_sky 20 13 none]
+G r c none [replay fixtures 36 13 none] [image ricemath_sky 20 13 none]
+G r s error [outcomeIP fixtures 26 9 none] [errorIP ricemath_sky 26 9 none]
+G r c none [error_matches fixtures 89 13 none] [image ricemath_sky 20 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 35|1r6 2r6 6r27 11r31 36|1r6 2r6 37r14 41r7 41r31 42r17 43r26
+. 46r7 53r13 54r13 68r34
+X 3 a-charac.ads
+16K13*Characters 18e19 36|1r10 68r38
+X 4 a-chahan.ads
+43K24*Handling 454e28 36|1w21 68r49
+274V13*To_Lower{string} 36|68s58
+X 6 a-contai.ads
+16K13*Containers 28e19 35|1r10 2r10 6r31 11r35
+22I9*Count_Type<integer>
+X 10 a-coinve.ads
+47k24*Indefinite_Vectors 556e38 35|1w21 6r42
+54I12*Extended_Index{integer}
+60R9*Vector<15|43R9> 35|8r24[6] 13r25[6] 36|12r24[35|6]
+112V13*Length{6|22I9} 36|30s29[35|6] 30s59[35|6]
+118V13*Is_Empty{boolean} 36|28s20[35|6] 47s20[35|6]
+157V13*Element{string} 36|61s23[35|6] 62s29[35|6]
+280U14*Append 36|23s20[35|6] 27s14[35|6]
+318V13*First_Index{integer} 36|60s26[35|6]
+324V13*Last_Index{54I12[35|6]} 36|60s51[35|6]
+X 12 a-convec.ads
+74k24*Vectors 878e27 35|2w21 11r46
+91R9*Vector<15|43R9> 35|14r29[11]
+483U14*Append 36|33s17[35|11]
+X 17 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[10|84]>
+X 32 a-textio.ads
+58K13*Text_IO 785e16 36|2w10 37r18 41r11 41r35 42r21 43r30 46r11 53r17 54r17
+67P9*File_Type 36|37r26
+69n23*In_File{69E9} 36|41r43
+115U14*Open 36|41s19
+131U14*Close 36|46s19 54s25
+176V13*Is_Open{boolean} 36|53s25
+341V13*End_Of_File{boolean} 36|42s29
+549V13*Get_Line{string} 36|43s38
+X 35 fixtures.ads
+4K9*Fixtures 40l5 40e13 36|4b14 153l5 153t13
+5X4*Fixture_Error 36|9r13 149r16
+6K12*Strings[10|47] 8r16 13r17 36|12r16
+7R9*Row 10e14 11r65 18r35 35r22 38r55 36|33r25 58r35 98r22 135r55
+8r7*Fields{10|60R9[6]} 36|62r22
+9i7*Line{positive} 36|65r14 115r64 116r68 117r64 144r23
+11K12*Row_Vectors[12|74] 14r17
+12R9*Table 15e14 16r38 17r41 18r24 35r11 37r11 38r44 36|11r38 36r41 38r11
+. 58r24 98r11 134r11 135r44
+13r7*Columns{10|60R9[6]} 36|28r12 29m12 30r51 47r12 60r18 60r43 61r15
+14r7*Rows{12|91R9[11]} 36|33m12 140r18
+16U14*Append_Line 16=27 16>45 16>60 36|11b14 35l8 35t19 43s10
+16r27 T{12R9} 36|11b27 28r10 29m10 30r49 33m10 33r10
+16a45 Text{string} 36|11b45 13r27 15r13 15r38 15r44 16r15 16r34 18r10 18r35
+. 18r41 22r13 23r28 27r22
+16i60 Line{positive} 36|11b60 31r15 33r38
+17V13*Read{12R9} 17>19 36|36b13 57l8 57t12
+17a19 Path{string} 36|36b19 41r52
+18V13*Field{string} 18>20 18>31 18>40 36|58b13 66l8 66t13 100s33 115s43 116s45
+. 117s43 118s41 141s13
+18r20 T{12R9} 36|58b20 60r16 60r41 61r13
+18r31 R{7R9} 36|58b31 62r20 65r12
+18a40 Name{string} 36|58b40 61r37 65r35
+19E9*Number_Kind 20e75 22r14
+20n7*Finite{19E9} 36|75r16 110r35 122r32 122r59 125r51
+20n15*Not_A_Number{19E9} 36|72r36
+20n29*Positive_Infinity{19E9} 36|73r54
+20n48*Negative_Infinity{19E9} 36|74r37
+20n67*Missing{19E9} 22r29 36|71r31 106r38 124r26
+21R9*Number 24e14 25r64 27r15 36|67r64 115r26 116r28 117r26
+22e7*Kind{19E9} 36|106r31 110r27 122r25 122r52 124r18 125r44
+23f7*Data{long_float} 36|120r41 120r49 123r28 123r58 126r53 126r61 127r25
+. 127r50 127r58
+25V13*Parse{21R9} 25>20 25>35 36|67b13 79l8 79t13 115s36 116s38 117s36
+25a20 Text{string} 36|67b20 68r68 75r42 78r37
+25i35 Line{positive} 36|67b35 78r15
+26R9*Outcome 29e14 35r33 38r67 36|98r33 135r67
+27r7*Value{21R9} 36|106r25 110r21 120r35 126r47
+28r7*Fault{40|26R9} 36|105r24 108r39 109r17
+30R9*Report 32e14 35r58 39r14 36|98r58 136r14 138r16
+31i7*Rows{natural} 36|103m14 103r29 148r17
+31i13*Failed{natural} 36|131m14 131r31 143r23
+33V13*Difference{long_float} 33>25 33>28 33>44 36|80b13 88l8 88t18 120s19
+. 126s31 127s36
+33f25 Y{long_float} 36|81b7 85r48 85r60
+33f28 O{long_float} 36|81b10 85r52 85r64
+33a44 Period{string} 36|81b26 85r13 87r18
+34U14*Check_Row 35>7 35>18 35>27 35=42 36|97b14 132l8 132t17 142s13
+35r7 T{12R9} 36|98b7 100r40 115r50 116r52 117r50 118r48
+35r18 R{7R9} 36|98b18 100r43 115r53 115r62 116r55 116r66 117r53 117r62 118r51
+35r27 Got{26R9} 36|98b27 105r20 106r21 108r35 109r13 110r17 120r31 126r43
+35r42 Counts{30R9} 36|98b42 103m7 103r22 131m7 131r24
+36V13*Replay{30R9} 37>7 37>18 38^7 36|133b13 152l8 152t14
+37r7 T{12R9} 36|134b7 140r16 141r20 142r24 142r36
+37a18 Func{string} 36|134b18 141r40 149r51
+38p7 Call(26R9) 36|135b7 142r30
+38r40 T{12R9}
+38r51 R{7R9}
+X 36 fixtures.adb
+6K12 Math[41|4] 85r33
+7U14 Bad 7b14 7>19 7>36 10l8 10t11 31s10 48s10 65s7 78s10 144s16
+7i19 Line{positive} 9r49
+7a36 Why{string} 9r69
+12r7 Fields{10|60R9[35|6]} 23m13 23r13 27m7 27r7 29r23 30r22 33r30
+13i7 Start{positive} 21r16 23r34 24m13 27r28
+14i7 Last{integer} 21r25 27r37
+21i11 I{integer} 22r19 23r43 24r22
+37p7 File{32|67P9} 41m25 41r25 42r42 43r48 46m26 46r26 53r34 54m32 54r32
+38r7 T{35|12R9} 43m23 43r23 47r10 50r14
+39i7 Line{positive} 43r55 44m10 44r18 48r15
+60i11 I{integer} 61r32 62r38
+68a7 Lower{string} 71r13 72r16 73r16 73r33 74r16
+83f7 Pi{long_float} 87r46 87r64
+84f7 D{long_float} 87r42 87r54 87r72
+89V13 Error_Matches{boolean} 89>28 89>54 108s20
+89r28 Got{40|26R9} 91r34 94r18 95r38
+89a54 Want{string} 91r8 92r16 93r18 93r24 93r38 96r11 96r17 96r36
+100a7 Want{string} 104r10 107r13 108r46
+101b7 Passed{boolean} 105m10 108m10 112m10 122m13 125m16 125r26 131r57
+115r13 O{35|21R9} 120r47 122r23 127r56
+116r13 Tol{35|21R9} 122r48 123r24 123r54 127r21
+117r13 X{35|21R9} 124r16 125r42 126r59 127r48
+118a13 Period{string} 120r55 126r67 127r64
+119f13 D{long_float} 123r49
+135r40 T{35|12R9}
+135r51 R{35|7R9}
+138r7 Counts{35|30R9} 142m43 142r43 143r16 148r10 151r14
+140r11 R{35|7R9} 141r23 142r27 142r39 144r21
+X 40 ricemath_sky.ads
+3K9*Ricemath_Sky 35|3w6 28r15 36|3r6 5r13 6r24 89r34 91r45 94r29 95r18 105r37
+. 109r31 40|55e17
+20V13*Image{string} 36|95s31
+24E9*Error_Kind 36|5r26 40|24e68
+24n24*Ok{24E9} 36|105r50 109r44
+24n28*Invalid_Input{24E9} 36|94r42
+24n43*No_Value{24E9} 36|91r58
+26R9*Error 35|28r28 36|89r47 40|38e14
+26e16*Kind{24E9} 36|91r38 94r22 105r30 109r23
+32r13*Name{12R9} 36|95r42
+X 41 ricemath_sky-math.ads
+4k22*Math 36|3w19 6r37 41|14e22
+13V13*Wrap_Tau{long_float} 36|85s38[6]
+X 43 system.ads
+67M9*Address
+X 59 s-memory.ads
+51V13*Alloc{43|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{43|67M9} 103i<c,__gnat_realloc>22
+X 69 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+

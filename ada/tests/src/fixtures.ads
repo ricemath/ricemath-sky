@@ -1,0 +1,40 @@
+with Ada.Containers.Indefinite_Vectors;
+with Ada.Containers.Vectors;
+with Ricemath_Sky;
+package Fixtures with SPARK_Mode => Off is  --  float comparisons
+   Fixture_Error : exception;
+   package Strings is new Ada.Containers.Indefinite_Vectors (Positive, String);
+   type Row is record
+      Fields : Strings.Vector;
+      Line   : Positive;
+   end record;
+   package Row_Vectors is new Ada.Containers.Vectors (Positive, Row);
+   type Table is record
+      Columns : Strings.Vector;
+      Rows    : Row_Vectors.Vector;
+   end record;
+   procedure Append_Line (T : in out Table; Text : String; Line : Positive);
+   function Read (Path : String) return Table;
+   function Field (T : Table; R : Row; Name : String) return String;
+   type Number_Kind is
+     (Finite, Not_A_Number, Positive_Infinity, Negative_Infinity, Missing);
+   type Number is record
+      Kind : Number_Kind := Missing;
+      Data : Long_Float := 0.0;
+   end record;
+   function Parse (Text : String; Line : Positive := 1) return Number;
+   type Outcome is record
+      Value : Number;
+      Fault : Ricemath_Sky.Error;
+   end record;
+   type Report is record
+      Rows, Failed : Natural := 0;
+   end record;
+   function Difference (Y, O : Long_Float; Period : String) return Long_Float;
+   procedure Check_Row
+     (T : Table; R : Row; Got : Outcome; Counts : in out Report);
+   function Replay
+     (T : Table; Func : String;
+      Call : not null access function (T : Table; R : Row) return Outcome)
+      return Report;
+end Fixtures;
