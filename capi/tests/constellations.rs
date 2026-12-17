@@ -38,22 +38,18 @@ fn c_call(ra: f64, dec: f64, jd: Option<f64>, r: &[Row]) -> (i32, RmSkyConstella
         })
         .collect();
     let mut out = blank();
-    // SAFETY: the detail struct is plain data (zero is valid); rows, output, detail are valid locals.
-    let code = unsafe {
-        let mut d: RmSkyErrorDetail = core::mem::zeroed();
-        match jd {
-            None => rm_sky_constellation_at_b1875(
-                ra,
-                dec,
-                c.as_ptr(),
-                c.len(),
-                &raw mut out,
-                &raw mut d,
-            ),
-            Some(j) => {
-                rm_sky_constellation_at(ra, dec, j, c.as_ptr(), c.len(), &raw mut out, &raw mut d)
-            }
-        }
+    // SAFETY: the detail struct is plain data; zero is valid for every field.
+    let mut d: RmSkyErrorDetail = unsafe { core::mem::zeroed() };
+    // SAFETY: rows, output and detail are valid separate locals.
+    let code = match jd {
+        // SAFETY: as above.
+        None => unsafe {
+            rm_sky_constellation_at_b1875(ra, dec, c.as_ptr(), c.len(), &raw mut out, &raw mut d)
+        },
+        // SAFETY: as above.
+        Some(j) => unsafe {
+            rm_sky_constellation_at(ra, dec, j, c.as_ptr(), c.len(), &raw mut out, &raw mut d)
+        },
     };
     (code, out)
 }
@@ -133,21 +129,21 @@ fn errors_match_core() {
 #[test]
 fn null_pointers() {
     let mut out = blank();
-    // SAFETY: plain data detail; the nulls are the case under test.
-    let (a, b) = unsafe {
-        let mut d: RmSkyErrorDetail = core::mem::zeroed();
-        let a =
-            rm_sky_constellation_at_b1875(1.0, 0.5, core::ptr::null(), 3, &raw mut out, &raw mut d);
-        (
-            a,
-            rm_sky_constellation_at_b1875(
-                1.0,
-                0.5,
-                core::ptr::null(),
-                0,
-                core::ptr::null_mut(),
-                &raw mut d,
-            ),
+    // SAFETY: the detail struct is plain data; zero is valid for every field.
+    let mut d: RmSkyErrorDetail = unsafe { core::mem::zeroed() };
+    // SAFETY: the nulls are the case under test; the output and detail are valid locals.
+    let a = unsafe {
+        rm_sky_constellation_at_b1875(1.0, 0.5, core::ptr::null(), 3, &raw mut out, &raw mut d)
+    };
+    // SAFETY: a null output is reported as an error.
+    let b = unsafe {
+        rm_sky_constellation_at_b1875(
+            1.0,
+            0.5,
+            core::ptr::null(),
+            0,
+            core::ptr::null_mut(),
+            &raw mut d,
         )
     };
     assert_eq!(

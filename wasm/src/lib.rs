@@ -295,10 +295,9 @@ fn rows_after(
     n: usize,
     detail: &mut RmSkyErrorDetail,
 ) -> Result<Vec<capi::RmSkyConstellationBoundary>, i32> {
-    let rest = args
-        .get(n..)
-        .ok_or(())
-        .or_else(|()| Err(bad_call(detail, "wrong argument count")))?;
+    let Some(rest) = args.get(n..) else {
+        return Err(bad_call(detail, "wrong argument count"));
+    };
     read_rows(rest).ok_or_else(|| bad_call(detail, "invalid boundary rows"))
 }
 fn constellation_at(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
