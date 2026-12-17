@@ -87,10 +87,10 @@ macro_rules! handlers {
      appended { $($nt:expr, $nn:ident [$($na:ident),+] -> $nty:ty, $nv:ident => [$($ne:expr),+];)+ }) => {
         $(handlers!(@one $on [$($oa),+] -> $oty, $ov => [$($oe),+]);)+
         $(handlers!(@one $nn [$($na),+] -> $nty, $nv => [$($ne),+]);)+
-        /// Stable dispatch names: 52 numeric functions and the host callback at number 26.
-        pub const FUNCTION_NAMES: [&CStr; 53] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search"];
+        /// Stable dispatch names: 54 numeric functions and the host callback at number 26.
+        pub const FUNCTION_NAMES: [&CStr; 55] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search", c"constellation_at", c"constellation_at_b1875"];
         type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 53] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search];
+        const HANDLERS: [Handler; 55] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875];
     };
     (@one $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+]) => {
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
@@ -258,6 +258,68 @@ fn planet_transit_search(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErr
     };
     invoke!(rm_sky_planet_transit_search, capi::RmSkyTransit, [*start, *end, *sun_km, *planet_km, Some(sun_body), Some(planet_body), ctx], v => [f64::from(v.has_transit), f64::from(v.has_interior), v.exterior_ingress, v.interior_ingress, v.greatest, v.interior_egress, v.exterior_egress, v.min_separation], out, detail)
 }
+/// A label of three bytes travels as one number: `b0 * 65536 + b1 * 256 + b2`.
+fn pack_label(label: [u8; 3]) -> f64 {
+    f64::from(u32::from(label[0]) << 16 | u32::from(label[1]) << 8 | u32::from(label[2]))
+}
+fn unpack_label(value: f64) -> Option<[u8; 3]> {
+    let n = value
+        .to_string()
+        .parse::<u32>()
+        .ok()
+        .filter(|n| *n < 1 << 24)?;
+    let [_, a, b, c] = n.to_be_bytes();
+    Some([a, b, c])
+}
+/// Rows follow the fixed inputs, four numbers each: `ra_low`, `ra_high`, `dec_low`, packed label.
+fn read_rows(rows: &[f64]) -> Option<Vec<capi::RmSkyConstellationBoundary>> {
+    if rows.len() % 4 != 0 {
+        return None;
+    }
+    rows.chunks_exact(4)
+        .map(|r| {
+            let [ra_low, ra_high, dec_low, label] = *r else {
+                return None;
+            };
+            Some(capi::RmSkyConstellationBoundary {
+                ra_low,
+                ra_high,
+                dec_low,
+                abbreviation: unpack_label(label)?,
+            })
+        })
+        .collect()
+}
+fn rows_after(
+    args: &[f64],
+    n: usize,
+    detail: &mut RmSkyErrorDetail,
+) -> Result<Vec<capi::RmSkyConstellationBoundary>, i32> {
+    let Some(rest) = args.get(n..) else {
+        return Err(bad_call(detail, "wrong argument count"));
+    };
+    read_rows(rest).ok_or_else(|| bad_call(detail, "invalid boundary rows"))
+}
+fn constellation_at(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let rows = match rows_after(args, 3, detail) {
+        Ok(r) => r,
+        Err(c) => return c,
+    };
+    let [ra, dec, jd_tt, ..] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    invoke!(rm_sky_constellation_at, capi::RmSkyConstellation, [*ra, *dec, *jd_tt, rows.as_ptr(), rows.len()], v => [f64::from(v.has_match), if v.has_match == 0 { 0.0 } else { pack_label(v.abbreviation) }], out, detail)
+}
+fn constellation_at_b1875(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let rows = match rows_after(args, 2, detail) {
+        Ok(r) => r,
+        Err(c) => return c,
+    };
+    let [ra, dec, ..] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    invoke!(rm_sky_constellation_at_b1875, capi::RmSkyConstellation, [*ra, *dec, rows.as_ptr(), rows.len()], v => [f64::from(v.has_match), if v.has_match == 0 { 0.0 } else { pack_label(v.abbreviation) }], out, detail)
+}
 fn lunar_shadow_radii(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     let [jd_tt] = args else {
         return bad_call(detail, "wrong argument count");
@@ -368,7 +430,7 @@ exports! {
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
-    rm_sky_wasm_function_count() -> u32, "Returns 53: 52 numeric functions and the host callback.", 53;
+    rm_sky_wasm_function_count() -> u32, "Returns 55: 54 numeric functions and the host callback.", 55;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
@@ -455,7 +517,7 @@ mod tests {
     error_tests! {
         invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
         callback_wrong_count, 26, vec![], 100, "", Some("wrong argument count");
-        unknown, 53, vec![], 100, "", Some("unknown function");
+        unknown, 55, vec![], 100, "", Some("unknown function");
         wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
         fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
         nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", Some("invalid integer argument");
@@ -626,7 +688,7 @@ mod tests {
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
         expected.sort_unstable();
         assert_eq!(expected, names.as_slice());
-        for n in 0..53 {
+        for n in 0..55 {
             let mut out = vec![123.0];
             let mut detail = ZERO_DETAIL;
             assert_eq!(call(n, &[], &mut out, &mut detail), 100);
@@ -639,8 +701,8 @@ mod tests {
         // SAFETY: the C helper returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(capi::rm_sky_version()) };
         assert_eq!(version.to_str(), Ok(core_sky::VERSION));
-        assert_eq!(rm_sky_wasm_function_count(), 53);
-        assert_eq!(rm_sky_wasm_function_name(53), 0);
+        assert_eq!(rm_sky_wasm_function_count(), 55);
+        assert_eq!(rm_sky_wasm_function_name(55), 0);
         assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, field), 48);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, reason), 80);
@@ -920,5 +982,57 @@ mod tests {
                 ),
             }
         }
+    }
+
+    // Given made-up rows, when both lookups run, then wasm equals the Rust core, labels packed.
+    #[test]
+    fn constellation_lookup_matches_core() {
+        use ricemath_sky::constellations::{
+            ConstellationBoundary as Row, constellation_at, constellation_at_b1875,
+        };
+        let row = |ra_high, dec_low, abbreviation| Row {
+            ra_low: 0.0,
+            ra_high,
+            dec_low,
+            abbreviation,
+        };
+        let rows = [
+            row(3.0, 1.0, *b"Aaa"),
+            row(6.0, 0.0, *b"Bbb"),
+            row(6.2, -1.5, *b"Ccc"),
+        ];
+        let flat: Vec<f64> = rows
+            .iter()
+            .flat_map(|r| [r.ra_low, r.ra_high, r.dec_low, pack_label(r.abbreviation)])
+            .collect();
+        let wanted = |v: Option<[u8; 3]>| v.map_or([0.0, 0.0], |l| [1.0, pack_label(l)]);
+        for (ra, dec) in [
+            (1.0, 1.2),
+            (4.0, 0.5),
+            (6.25, -0.5),
+            (1.0, -1.55),
+            (2.0, -0.2),
+        ] {
+            let mut args = vec![ra, dec];
+            args.extend(&flat);
+            check_named(
+                "constellation_at_b1875",
+                &args,
+                &wanted(constellation_at_b1875(ra, dec, &rows).unwrap()),
+            );
+            let mut args = vec![ra, dec, JD + 5000.0];
+            args.extend(&flat);
+            check_named(
+                "constellation_at",
+                &args,
+                &wanted(constellation_at(ra, dec, JD + 5000.0, &rows).unwrap()),
+            );
+        }
+        let (mut out, mut d, id) = (vec![1.0], ZERO_DETAIL, number("constellation_at_b1875"));
+        // Rows that are not whole, a bad label and a missing input are bad calls.
+        for bad in [&[1.0, 0.5, 1.0][..], &[1.0, 0.5, 0.0, 1.0, 0.0, 1.5e8]] {
+            assert_eq!(call(id, bad, &mut out, &mut d), 100);
+        }
+        assert_eq!(call(id, &[1.0], &mut out, &mut d), 100);
     }
 }

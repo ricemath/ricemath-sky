@@ -54,13 +54,32 @@ const members = [
   ['nextApsisKepler', 'next_apsis_kepler', ['jdTt', 'distance']],
   ['nextApsisSearch', 'next_apsis_search', ['jdTt', 'distance']],
   ['planetTransitSearch', 'planet_transit_search', null],
+  ['constellationAt', 'constellation_at', null],
+  ['constellationAtB1875', 'constellation_at_b1875', null],
 ];
 
 /** Functions that take host callbacks: Sky members only, no F64 entry.
  * The value is the argument position of the first handle. */
 const CALLBACK_AT = Object.freeze({ rise_transit_set: 4, next_apsis_search: 3, planet_transit_search: 4 });
 /** Functions with no F64 entry: the callback functions and the orbit function that has Sky object results only. */
-const SKY_ONLY = new Set([...Object.keys(CALLBACK_AT), 'next_apsis_kepler']);
+const SKY_ONLY = new Set([...Object.keys(CALLBACK_AT), 'next_apsis_kepler', 'constellation_at', 'constellation_at_b1875']);
+
+/**
+ * Flatten boundary rows to four numbers each: raLow, raHigh, decLow and the label as b0 * 65536 + b1 * 256 + b2.
+ * @param {unknown} rows
+ * @returns {number[]}
+ */
+function flattenRows(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('boundaries must be an array');
+  return rows.flatMap(row => {
+    if (row === null || typeof row !== 'object') throw new TypeError('a boundary must be an object');
+    const { raLow, raHigh, decLow, abbreviation } = row;
+    if (![raLow, raHigh, decLow].every(v => typeof v === 'number')) throw new TypeError('boundary angles must be numbers');
+    if (typeof abbreviation !== 'string' || !/^[\x20-\x7e]{3}$/.test(abbreviation)) throw new TypeError('abbreviation must be three ASCII characters');
+    const [a, b, c] = Array.from(abbreviation, ch => ch.charCodeAt(0));
+    return [raLow, raHigh, decLow, a * 65536 + b * 256 + c];
+  });
+}
 
 /** Numeric additions to the original ABI; field order follows the audit.
  * @type {Array<[string, string[] | null]>} */
@@ -242,6 +261,14 @@ export async function load(source) {
           handles.push(register(position(sun)), register(position(planet)));
           args.length = 5;
           args[4] = handles[0];
+        }
+        if (name === 'constellation_at' || name === 'constellation_at_b1875') {
+          const fixed = name === 'constellation_at' ? 3 : 2;
+          const numbers = args.slice(0, fixed);
+          const values = call(name, [...numbers, ...flattenRows(args[fixed])]);
+          if (!values[0]) return null;
+          const n = values[1];
+          return String.fromCharCode(n >> 16, (n >> 8) & 255, n & 255);
         }
         const values = call(name, /** @type {number[]} */ (args));
         if (name === 'planet_transit_search') {

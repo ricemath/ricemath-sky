@@ -506,6 +506,155 @@ c_struct! { "Sky position state for the planet callbacks.", RmSkySkyPosition {
 c_struct! { "Planet apsis event.", RmSkyApsisEvent {
     jd_tt: f64 => "Time, TT Julian days.", distance: f64 => "Distance from the Sun, astronomical units."
 } }
+c_struct! { "One constellation boundary row, B1875.0 frame, radians; the label is three ASCII bytes.", RmSkyConstellationBoundary {
+    ra_low: f64 => "Least right ascension (included), radians.", ra_high: f64 => "Greatest right ascension (excluded), radians.",
+    dec_low: f64 => "Least declination (included), radians.", abbreviation: [u8; 3] => "Label of the constellation, three bytes."
+} }
+c_struct! { "Constellation lookup result; without a match the flag is 0 and the label is zero.", RmSkyConstellation {
+    has_match: i32 => "A row matched, dimensionless 0 or 1.", abbreviation: [u8; 3] => "Label of the matching row, three bytes."
+} }
+impl From<Option<[u8; 3]>> for RmSkyConstellation {
+    fn from(v: Option<[u8; 3]>) -> Self {
+        Self {
+            has_match: i32::from(v.is_some()),
+            abbreviation: v.unwrap_or([0; 3]),
+        }
+    }
+}
+const ROW_CHUNK: usize = 64;
+/// Reads the rows of the caller as a slice.
+///
+/// # Safety
+/// `rows` is null or valid for reading `count` rows for the whole call.
+unsafe fn rows_slice<'a>(
+    rows: *const RmSkyConstellationBoundary,
+    count: usize,
+) -> Result<&'a [RmSkyConstellationBoundary], Error> {
+    if count == 0 {
+        Ok(&[])
+    } else if rows.is_null() {
+        Err(Error::InvalidInput {
+            name: "boundaries",
+            reason: "the pointer is null",
+        })
+    } else {
+        // SAFETY: the caller promises `count` readable rows at this non-null pointer.
+        Ok(unsafe { core::slice::from_raw_parts(rows, count) })
+    }
+}
+/// Runs `lookup` on the rows in fixed chunks, with no allocation. Pass 0 checks every row and the
+/// order across chunk ends (row 0 of the buffer stands for the end of the chunk before); pass 1
+/// finds the first match. The result is the one of the whole slice.
+fn lookup_rows(
+    src: &[RmSkyConstellationBoundary],
+    lookup: impl Fn(
+        &[ricemath_sky::constellations::ConstellationBoundary],
+    ) -> Result<Option<[u8; 3]>, Error>,
+) -> Result<Option<[u8; 3]>, Error> {
+    use ricemath_sky::constellations::ConstellationBoundary as Row;
+    let blank = Row {
+        ra_low: 0.0,
+        ra_high: core::f64::consts::TAU,
+        dec_low: core::f64::consts::FRAC_PI_2,
+        abbreviation: [0; 3],
+    };
+    let mut buffer = [blank; ROW_CHUNK + 1];
+    for pass in 0..2 {
+        let mut previous = blank.dec_low;
+        for chunk in src.chunks(ROW_CHUNK) {
+            if let Some(lead) = buffer.first_mut() {
+                lead.dec_low = previous;
+            }
+            for (dst, r) in buffer.iter_mut().skip(1).zip(chunk) {
+                *dst = Row {
+                    ra_low: r.ra_low,
+                    ra_high: r.ra_high,
+                    dec_low: r.dec_low,
+                    abbreviation: r.abbreviation,
+                };
+            }
+            if pass == 0 {
+                lookup(buffer.get(..=chunk.len()).unwrap_or(&[]))?;
+            } else if let Some(hit) = lookup(buffer.get(1..=chunk.len()).unwrap_or(&[]))? {
+                return Ok(Some(hit));
+            }
+            previous = chunk.last().map_or(previous, |r| r.dec_low);
+        }
+    }
+    lookup(&[])
+}
+
+/// Constellation of a direction of the equinox of `jd_tt`, from caller rows in the B1875.0 frame.
+/// Angles in radians, `jd_tt` TT Julian days.
+///
+/// # Safety
+/// `boundaries` is null (with `count` 0) or valid for reading `count` rows. `out` is null or
+/// aligned and writable. `detail` is null or a separate writable struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_constellation_at(
+    right_ascension: f64,
+    declination: f64,
+    jd_tt: f64,
+    boundaries: *const RmSkyConstellationBoundary,
+    count: usize,
+    out: *mut RmSkyConstellation,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    let inputs = [
+        "right_ascension",
+        "declination",
+        "jd_tt",
+        "boundaries",
+        "count",
+    ];
+    // SAFETY: the caller supplies a null or aligned, writable output and readable rows.
+    let src = unsafe { rows_slice(boundaries, count) };
+    // SAFETY: the caller supplies a null or aligned, writable output.
+    let result = unsafe {
+        call(out, &inputs, || {
+            lookup_rows(src?, |rows| {
+                ricemath_sky::constellations::constellation_at(
+                    right_ascension,
+                    declination,
+                    jd_tt,
+                    rows,
+                )
+            })
+        })
+    };
+    finish(result, detail)
+}
+
+/// Constellation of a B1875.0 direction, from caller rows. Angles in radians.
+///
+/// # Safety
+/// As for `rm_sky_constellation_at`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_constellation_at_b1875(
+    right_ascension: f64,
+    declination: f64,
+    boundaries: *const RmSkyConstellationBoundary,
+    count: usize,
+    out: *mut RmSkyConstellation,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    let inputs = ["right_ascension", "declination", "boundaries", "count"];
+    // SAFETY: the caller supplies a null or aligned, writable output and readable rows.
+    let src = unsafe { rows_slice(boundaries, count) };
+    // SAFETY: the caller supplies a null or aligned, writable output.
+    let result = unsafe {
+        call(out, &inputs, || {
+            lookup_rows(src?, |rows| {
+                ricemath_sky::constellations::constellation_at_b1875(
+                    right_ascension,
+                    declination,
+                    rows,
+                )
+            })
+        })
+    };
+    finish(result, detail)
+}
 c_struct! { "Planetary transit; absent parts have flag 0 and value NaN.", RmSkyTransit {
     has_transit: i32 => "Transit present, dimensionless 0 or 1.", has_interior: i32 => "Interior contacts present, dimensionless 0 or 1.",
     exterior_ingress: f64 => "First contact, TT Julian days.", interior_ingress: f64 => "Second contact, TT Julian days.",
