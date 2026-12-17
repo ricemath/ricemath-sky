@@ -2083,3 +2083,55 @@ All checks passed!
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
     Checking pyrmathsky-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 4.90s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathsky-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 11.65s
+.......................................................................s [100%]
+71 passed, 1 skipped in 0.43s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Sky/Error.pm syntax OK
+perl/lib/Math/RiceMath/Sky/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Sky.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/Sky/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Sky/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Sky.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Sky/Error.pm source OK
+perl/lib/Math/RiceMath/Sky/FFI.pm source OK
+perl/lib/Math/RiceMath/Sky.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
