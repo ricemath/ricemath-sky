@@ -8,7 +8,7 @@ use ricemath_sky::constellations::{
 };
 use ricemath_sky_capi::*;
 
-const N: usize = 150;
+const N: u8 = 150;
 
 fn detail() -> RmSkyErrorDetail {
     // SAFETY: the detail struct is plain data; zero is a valid value of every field.
@@ -27,8 +27,8 @@ fn rows() -> Vec<ConstellationBoundary> {
         .map(|i| ConstellationBoundary {
             ra_low: 0.0,
             ra_high: if i % 3 == 0 { PI } else { TAU },
-            dec_low: FRAC_PI_2 - (i as f64 + 1.0) * PI / 300.0,
-            abbreviation: [b'A' + (i % 26) as u8, b'a' + (i / 26) as u8, b'x'],
+            dec_low: FRAC_PI_2 - (f64::from(i) + 1.0) * PI / 300.0,
+            abbreviation: [b'A' + i % 26, b'a' + i / 26, b'x'],
         })
         .collect()
 }

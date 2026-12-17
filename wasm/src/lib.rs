@@ -278,11 +278,14 @@ fn read_rows(rows: &[f64]) -> Option<Vec<capi::RmSkyConstellationBoundary>> {
     }
     rows.chunks_exact(4)
         .map(|r| {
+            let [ra_low, ra_high, dec_low, label] = *r else {
+                return None;
+            };
             Some(capi::RmSkyConstellationBoundary {
-                ra_low: r[0],
-                ra_high: r[1],
-                dec_low: r[2],
-                abbreviation: unpack_label(r[3])?,
+                ra_low,
+                ra_high,
+                dec_low,
+                abbreviation: unpack_label(label)?,
             })
         })
         .collect()

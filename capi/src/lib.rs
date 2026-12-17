@@ -522,26 +522,36 @@ impl From<Option<[u8; 3]>> for RmSkyConstellation {
     }
 }
 const ROW_CHUNK: usize = 64;
-/// Runs `lookup` on the rows in fixed chunks, with no allocation. Pass 1 checks every row and the
-/// order across chunk ends (a first row stands for the end of the last chunk); pass 2 finds the
-/// first match. The result is the one of the whole slice.
+/// Reads the rows of the caller as a slice.
 ///
 /// # Safety
-/// `rows` is null or valid for reading `count` rows.
-unsafe fn lookup_rows(
+/// `rows` is null or valid for reading `count` rows for the whole call.
+unsafe fn rows_slice<'a>(
     rows: *const RmSkyConstellationBoundary,
     count: usize,
+) -> Result<&'a [RmSkyConstellationBoundary], Error> {
+    if count == 0 {
+        Ok(&[])
+    } else if rows.is_null() {
+        Err(Error::InvalidInput {
+            name: "boundaries",
+            reason: "the pointer is null",
+        })
+    } else {
+        // SAFETY: the caller promises `count` readable rows at this non-null pointer.
+        Ok(unsafe { core::slice::from_raw_parts(rows, count) })
+    }
+}
+/// Runs `lookup` on the rows in fixed chunks, with no allocation. Pass 0 checks every row and the
+/// order across chunk ends (row 0 of the buffer stands for the end of the chunk before); pass 1
+/// finds the first match. The result is the one of the whole slice.
+fn lookup_rows(
+    src: &[RmSkyConstellationBoundary],
     lookup: impl Fn(
         &[ricemath_sky::constellations::ConstellationBoundary],
     ) -> Result<Option<[u8; 3]>, Error>,
 ) -> Result<Option<[u8; 3]>, Error> {
     use ricemath_sky::constellations::ConstellationBoundary as Row;
-    if rows.is_null() && count > 0 {
-        return Err(Error::InvalidInput {
-            name: "boundaries",
-            reason: "the pointer is null",
-        });
-    }
     let blank = Row {
         ra_low: 0.0,
         ra_high: core::f64::consts::TAU,
@@ -549,44 +559,29 @@ unsafe fn lookup_rows(
         abbreviation: [0; 3],
     };
     let mut buffer = [blank; ROW_CHUNK + 1];
-    // Pass 0 only checks: a lead row with the last declination of the chunk before stands in for it.
-    // Pass 1 looks up and stops at the first chunk with a match.
     for pass in 0..2 {
-        let mut start = 0;
-        let mut previous: Option<f64> = None;
-        loop {
-            let lead = usize::from(pass == 0 && previous.is_some());
-            if lead == 1 {
-                buffer[0] = Row {
-                    dec_low: previous.unwrap_or(blank.dec_low),
-                    ..blank
-                };
+        let mut previous = blank.dec_low;
+        for chunk in src.chunks(ROW_CHUNK) {
+            if let Some(lead) = buffer.first_mut() {
+                lead.dec_low = previous;
             }
-            let n = (count - start).min(ROW_CHUNK);
-            for i in 0..n {
-                // SAFETY: start + i < count and the caller promises `count` readable rows.
-                let r = unsafe { rows.add(start + i).read() };
-                buffer[lead + i] = Row {
+            for (dst, r) in buffer.iter_mut().skip(1).zip(chunk) {
+                *dst = Row {
                     ra_low: r.ra_low,
                     ra_high: r.ra_high,
                     dec_low: r.dec_low,
                     abbreviation: r.abbreviation,
                 };
             }
-            let hit = lookup(&buffer[..lead + n])?;
-            if pass == 1 && hit.is_some() {
-                return Ok(hit);
+            if pass == 0 {
+                lookup(buffer.get(..=chunk.len()).unwrap_or(&[]))?;
+            } else if let Some(hit) = lookup(buffer.get(1..=chunk.len()).unwrap_or(&[]))? {
+                return Ok(Some(hit));
             }
-            if n > 0 {
-                previous = Some(buffer[lead + n - 1].dec_low);
-            }
-            start += n;
-            if start >= count {
-                break;
-            }
+            previous = chunk.last().map_or(previous, |r| r.dec_low);
         }
     }
-    Ok(None)
+    lookup(&[])
 }
 
 /// Constellation of a direction of the equinox of `jd_tt`, from caller rows in the B1875.0 frame.
@@ -613,9 +608,11 @@ pub unsafe extern "C" fn rm_sky_constellation_at(
         "count",
     ];
     // SAFETY: the caller supplies a null or aligned, writable output and readable rows.
+    let src = unsafe { rows_slice(boundaries, count) };
+    // SAFETY: the caller supplies a null or aligned, writable output.
     let result = unsafe {
         call(out, &inputs, || {
-            lookup_rows(boundaries, count, |rows| {
+            lookup_rows(src?, |rows| {
                 ricemath_sky::constellations::constellation_at(
                     right_ascension,
                     declination,
@@ -643,9 +640,11 @@ pub unsafe extern "C" fn rm_sky_constellation_at_b1875(
 ) -> i32 {
     let inputs = ["right_ascension", "declination", "boundaries", "count"];
     // SAFETY: the caller supplies a null or aligned, writable output and readable rows.
+    let src = unsafe { rows_slice(boundaries, count) };
+    // SAFETY: the caller supplies a null or aligned, writable output.
     let result = unsafe {
         call(out, &inputs, || {
-            lookup_rows(boundaries, count, |rows| {
+            lookup_rows(src?, |rows| {
                 ricemath_sky::constellations::constellation_at_b1875(
                     right_ascension,
                     declination,
