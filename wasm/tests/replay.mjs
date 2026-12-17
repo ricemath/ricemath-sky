@@ -111,7 +111,7 @@ for (const line of lines) {
 
 const functions = m.functionNames;
 // The planet and constellation functions have no fixtures. The tests in wasm/src/lib.rs compare them with Rust.
-const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875']);
+const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']);
 for (const f of functions) if (!noFixtures.has(f) && !seen.has(f)) diffs.push([f, '-', 'no R line']);
 if (endCount !== rows) diffs.push(['-', '-', `R lines ${rows} != END ${endCount}`]);
 if (diffs.length) {
@@ -151,6 +151,15 @@ check(() => assert.equal(m.constellationAtB1875(4, -0.5, rowsJs), null));
 check(() => assert.equal(m.constellationAt(1, 1.2, 2451545, rowsJs), m.constellationAtB1875(...(r => [r[0], r[1]])(call('precess_equatorial', [1, 1.2, 2451545, 2415020.31352 - 25 * 365.242198781])), rowsJs)));
 check(() => assert.throws(() => m.constellationAtB1875(1, 2, rowsJs), e => e instanceof SkyError && e.field === 'declination'));
 check(() => assert.throws(() => m.constellationAtB1875(1, 0.5, [{ ...rowsJs[0], abbreviation: 'Ab' }]), TypeError));
+// The Sky object form of the local eclipse against the reference file.
+const eclipse = readFileSync(new URL('../../tests/reference/local_solar_eclipse.tsv', import.meta.url), 'utf8')
+  .split('\n').map(line => line.split('\t')).filter(c => c[0] === 'local_solar_eclipse').slice(0, 20);
+const place = eclipse[0].slice(2, 7);
+const seenEclipse = m.localSolarEclipse(...place.map(Number));
+const wantMax = eclipse.find(c => c[1] === 'max' && c.slice(2, 7).join() === place.join());
+check(() => assert.ok(Math.abs(seenEclipse.maximum.jdTt - Number(wantMax[7])) <= Number(wantMax[9])));
+check(() => assert.equal(seenEclipse.secondContact === null, seenEclipse.kind === 'partial'));
+check(() => assert.equal(m.localSolarEclipse(Number(place[0]) + 10, ...place.slice(1).map(Number)), null));
 const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
 check(() => assert.equal(m.version, /^version\s*=\s*"([^"]+)"/m.exec(cargo)[1]));
 console.log(`wasm replay: ${rows} fixture rows with equal bits, ${checks} wrapper checks`);
