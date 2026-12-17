@@ -105,7 +105,6 @@ def dispatch(binding: Binding) -> str:
 def wrapper(binding: Binding) -> str:
     """Emit help and a namespace function forwarding to the shared broadcaster."""
     args = ", ".join(field for _, field in binding.inputs)
-    handles = ", ".join(binding.handles)
     shown = ", ".join([args, *binding.handles])
     units = "angles: radians; jd*: Julian days TT/UT1; delta_t: seconds; height_m: metres"
     output = {"delta_t": "seconds", "illuminated_fraction": "fraction",
