@@ -405,6 +405,80 @@ fn rise_transit_set(
     }
 }
 
+/// The three label bytes of a boundary row: a text or a bytes object of three ASCII bytes.
+fn label_bytes(label: &Bound<'_, PyAny>) -> PyResult<[u8; 3]> {
+    let bytes: Vec<u8> = match label.extract::<String>() {
+        Ok(text) if text.is_ascii() => text.into_bytes(),
+        Ok(_) => return Err(PyValueError::new_err("a boundary label is ASCII")),
+        Err(_) => label
+            .extract::<Vec<u8>>()
+            .map_err(|_| PyTypeError::new_err("a boundary label is str or bytes"))?,
+    };
+    <[u8; 3]>::try_from(bytes).map_err(|_| PyValueError::new_err("a boundary label is three bytes"))
+}
+
+/// One boundary row as given by Python: `(ra_low, ra_high, dec_low, label)`.
+type PyRow<'py> = (f64, f64, f64, Bound<'py, PyAny>);
+
+/// Boundary rows of Python as Rust rows.
+fn boundary_rows(
+    rows: Vec<PyRow<'_>>,
+) -> PyResult<Vec<ricemath_sky::constellations::ConstellationBoundary>> {
+    rows.into_iter()
+        .map(|(ra_low, ra_high, dec_low, label)| {
+            Ok(ricemath_sky::constellations::ConstellationBoundary {
+                ra_low,
+                ra_high,
+                dec_low,
+                abbreviation: label_bytes(&label)?,
+            })
+        })
+        .collect()
+}
+
+/// The label of a match as text, or None.
+fn label_text(v: Option<[u8; 3]>) -> Option<String> {
+    v.map(|b| b.iter().map(|&c| char::from(c)).collect())
+}
+
+/// Constellation of a direction of the equinox of `jd_tt`, from rows in the B1875.0 frame:
+/// the three-letter label, or None.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (right_ascension, declination, jd_tt, boundaries))]
+fn constellation_at(
+    module: &Bound<'_, PyModule>,
+    right_ascension: f64,
+    declination: f64,
+    jd_tt: f64,
+    boundaries: Vec<PyRow<'_>>,
+) -> PyResult<Option<String>> {
+    let inputs = ["right_ascension", "declination", "jd_tt", "boundaries"];
+    let rows = boundary_rows(boundaries)?;
+    match ricemath_sky::constellations::constellation_at(right_ascension, declination, jd_tt, &rows)
+    {
+        Ok(v) => Ok(label_text(v)),
+        Err(e) => Err(to_py_err(module, &e, &inputs)?),
+    }
+}
+
+/// Constellation of a B1875.0 direction, from rows in the B1875.0 frame: the label, or None.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (right_ascension, declination, boundaries))]
+fn constellation_at_b1875(
+    module: &Bound<'_, PyModule>,
+    right_ascension: f64,
+    declination: f64,
+    boundaries: Vec<PyRow<'_>>,
+) -> PyResult<Option<String>> {
+    let inputs = ["right_ascension", "declination", "boundaries"];
+    let rows = boundary_rows(boundaries)?;
+    match ricemath_sky::constellations::constellation_at_b1875(right_ascension, declination, &rows)
+    {
+        Ok(v) => Ok(label_text(v)),
+        Err(e) => Err(to_py_err(module, &e, &inputs)?),
+    }
+}
+
 /// Adds the public functions to `m`, grouped by source module.
 fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(calendar_date, m)?)?;
@@ -434,6 +508,8 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(moon_rise_set, m)?)?;
     m.add_function(wrap_pyfunction!(twilight, m)?)?;
     m.add_function(wrap_pyfunction!(rise_transit_set, m)?)?;
+    m.add_function(wrap_pyfunction!(constellation_at, m)?)?;
+    m.add_function(wrap_pyfunction!(constellation_at_b1875, m)?)?;
     Ok(())
 }
 

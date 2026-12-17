@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function listed(kind) {
@@ -407,6 +407,8 @@ const installed = {
   'golangci-lint': 'golangci-lint@v',
   perlcritic: 'libperl-critic-perl',
   perltidy: 'perltidy',
+  R: 'r-base',
+  Rscript: 'r-base',
   ruff: 'ruff==',
   staticcheck: 'staticcheck@v',
   tsc: 'typescript@',
