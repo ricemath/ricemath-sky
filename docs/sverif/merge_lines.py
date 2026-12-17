@@ -1,9 +1,8 @@
-p = 'docs/sverif/report.md'
+from pathlib import Path
+
+report = Path("docs/sverif/report.md")
 new = {}
-for line in open('docs/sverif/new_lines.txt'):
-    line = line.rstrip('\n')
-    new[line.split(':')[0]] = line
-out = []
-for line in open(p).read().split('\n'):
-    out.append(new.get(line.split(':')[0], line))
-open(p, 'w').write('\n'.join(out))
+for line in Path("docs/sverif/new_lines.txt").read_text().splitlines():
+    new[line.split(":")[0]] = line
+lines = report.read_text().split("\n")
+report.write_text("\n".join(new.get(x.split(":")[0], x) for x in lines))
