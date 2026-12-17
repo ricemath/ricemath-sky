@@ -195,12 +195,7 @@ unsafe extern "C" fn distance_body(ctx: *mut c_void, jd_tt: f64, out: *mut f64) 
     }
     code
 }
-fn position_body(
-    ctx: *mut c_void,
-    jd_tt: f64,
-    out: *mut capi::RmSkySkyPosition,
-    step: u32,
-) -> i32 {
+fn position_body(ctx: *mut c_void, jd_tt: f64, out: *mut capi::RmSkySkyPosition, step: u32) -> i32 {
     let Some(handle) = u32::try_from(ctx.addr())
         .ok()
         .and_then(|h| h.checked_add(step))
@@ -794,6 +789,112 @@ mod tests {
             &sun_events::equinox_solstice(2024, 4).unwrap_err(),
             &["year", "k"],
         );
+    }
+
+    const PT0: f64 = 2_451_600.25;
+    const PMID: f64 = 2_458_800.3;
+    fn pdist(t: f64) -> f64 {
+        1.0 - 0.1 * (core::f64::consts::TAU * (t - PT0) / 100.0).cos()
+    }
+    fn planet_host(handle: u32, jd_tt: f64, state: &mut [f64; 3]) -> i32 {
+        match handle {
+            7 => *state = [pdist(jd_tt), 0.0, 0.0],
+            3 => *state = [0.0, 0.0, 1.0],
+            4 => {
+                let ra = (-0.02 * (jd_tt - PMID)).rem_euclid(core::f64::consts::TAU);
+                *state = [ra, 0.002, 0.7];
+            }
+            _ => return 1,
+        }
+        0
+    }
+    // Given the planet functions, when the module runs them, then results equal the core bit for bit.
+    #[test]
+    fn planet_events_match_core() -> Result<(), core_sky::Error> {
+        use core_sky::planet_events::{
+            Apsis, Orbit, SkyPosition, TransitQuery, next_apsis_kepler, next_apsis_search,
+            planet_transit_search,
+        };
+        let tau = core::f64::consts::TAU;
+        let o = Orbit {
+            epoch_jd_tt: PT0,
+            mean_anomaly: 0.0,
+            mean_motion: tau / 87.969,
+            semi_major_axis: 0.387,
+            eccentricity: 0.2056,
+        };
+        let k = next_apsis_kepler(PT0 + 1.0, Apsis::Aphelion, &o)?;
+        check_named(
+            "next_apsis_kepler",
+            &[PT0 + 1.0, 1.0, PT0, 0.0, tau / 87.969, 0.387, 0.2056],
+            &[k.jd_tt, k.distance],
+        );
+        set_host_stand_in(Some(planet_host));
+        let s = next_apsis_search(PT0 + 1.0, Apsis::Perihelion, 5.0, |t| Ok(pdist(t)))?;
+        check_named(
+            "next_apsis_search",
+            &[PT0 + 1.0, 0.0, 5.0, 7.0],
+            &[s.jd_tt, s.distance],
+        );
+        let q = TransitQuery {
+            jd_tt_start: PMID - 0.9,
+            jd_tt_end: PMID + 1.1,
+            sun_radius_km: 700_000.0,
+            planet_radius_km: 6_000.0,
+        };
+        let t = planet_transit_search(
+            &q,
+            |_| {
+                Ok(SkyPosition {
+                    right_ascension: 0.0,
+                    declination: 0.0,
+                    distance: 1.0,
+                })
+            },
+            |t| {
+                Ok(SkyPosition {
+                    right_ascension: (-0.02 * (t - PMID)).rem_euclid(tau),
+                    declination: 0.002,
+                    distance: 0.7,
+                })
+            },
+        )?
+        .unwrap();
+        let (i, e) = t.interior.unwrap();
+        check_named(
+            "planet_transit_search",
+            &[q.jd_tt_start, q.jd_tt_end, 700_000.0, 6_000.0, 3.0],
+            &[
+                1.0,
+                1.0,
+                t.exterior_ingress,
+                i,
+                t.greatest,
+                e,
+                t.exterior_egress,
+                t.min_separation,
+            ],
+        );
+        // A failing host fails the call and leaves no result.
+        set_host_stand_in(None);
+        let mut out = vec![1.0];
+        let mut d = ZERO_DETAIL;
+        let args = [PT0, 0.0, 5.0, 7.0];
+        assert_ne!(
+            call(number("next_apsis_search"), &args, &mut out, &mut d),
+            0
+        );
+        assert!(out.is_empty());
+        let args = [PT0, 2.0, 0.0, 0.0, 0.07, 0.387, 0.2];
+        assert_eq!(
+            call(number("next_apsis_kepler"), &args, &mut out, &mut d),
+            1 + 256 * 2
+        );
+        assert_eq!(
+            call(number("planet_transit_search"), &[1.0], &mut out, &mut d),
+            100
+        );
+        Ok(())
     }
 
     #[test]

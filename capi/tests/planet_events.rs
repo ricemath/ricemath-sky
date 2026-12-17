@@ -1,6 +1,6 @@
 //! The C functions of the planet events agree bit for bit with the Rust core.
-use core::ffi::c_void;
 use core::f64::consts::TAU;
+use core::ffi::c_void;
 
 use ricemath_sky::planet_events::{
     Apsis, Orbit, SkyPosition, TransitQuery, next_apsis_kepler, next_apsis_search,
@@ -186,7 +186,13 @@ fn search_matches_core() {
     assert_eq!((c, d.code), (1284, 1284));
 }
 
-fn transit(b: f64) -> (i32, RmSkyTransit, Option<ricemath_sky::planet_events::Transit>) {
+fn transit(
+    b: f64,
+) -> (
+    i32,
+    RmSkyTransit,
+    Option<ricemath_sky::planet_events::Transit>,
+) {
     let mut b = b;
     let q = TransitQuery {
         jd_tt_start: MID - 0.9,

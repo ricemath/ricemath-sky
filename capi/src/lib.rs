@@ -643,7 +643,11 @@ pub unsafe extern "C" fn rm_sky_next_apsis_search(
             let mut v = 0.0_f64;
             // SAFETY: callback accepts ctx by contract and v is aligned and writable.
             let code = unsafe { distance(ctx, t, &raw mut v) };
-            if code == 0 { Ok(v) } else { Err(CALLBACK_FAILED) }
+            if code == 0 {
+                Ok(v)
+            } else {
+                Err(CALLBACK_FAILED)
+            }
         })
     };
     let result = if !out.is_null() && distance.is_none() {
