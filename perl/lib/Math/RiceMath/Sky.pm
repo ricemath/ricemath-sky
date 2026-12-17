@@ -254,11 +254,13 @@ sub _constellation {
 }
 
 sub constellation_at_b1875 {
-    return _constellation( 'constellation_at_b1875', 'rm_sky_constellation_at_b1875', 3, @_ );
+    my @args = @_;
+    return _constellation( 'constellation_at_b1875', 'rm_sky_constellation_at_b1875', 3, @args );
 }
 
 sub constellation_at {
-    return _constellation( 'constellation_at', 'rm_sky_constellation_at', 4, @_ );
+    my @args = @_;
+    return _constellation( 'constellation_at', 'rm_sky_constellation_at', 4, @args );
 }
 
 for my $row (@TABLE) {
