@@ -6,7 +6,6 @@ package body Constellation_Tests is
    use AUnit.Assertions;
 
    package C is new Ricemath_Sky.Constellations (Real, Sky);
-   use type C.F.Equatorial_Results.Result;
 
    Pi : constant Real := Real (Sky.Pi_64);
 
@@ -122,7 +121,8 @@ package body Constellation_Tests is
    overriding function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("Constellations, digits" & Integer'Image (Real'Digits));
+      return AUnit.Format
+        ("Constellations, digits" & Integer'Image (Real'Digits));
    end Name;
 
 end Constellation_Tests;
