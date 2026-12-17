@@ -1,3 +1,6 @@
+      *> Callbacks. A CALL inside a callback must pass three items or more:
+      *> GnuCOBOL 3 keeps the item count of the last CALL, and a smaller count
+      *> sets the later parameters of the next callback to NULL.
 identification division.
 program-id. cbbody.
 data division.
@@ -24,7 +27,7 @@ linkage section.
 01 dist usage comp-2.
 procedure division using by value ctx by value jd by reference dist
 .
-    call "rmt_dist" using by value jd by reference dist
+    call "rmt_dist" using by value jd by reference dist dist
     goback.
 end program cbdist.
 
@@ -37,7 +40,7 @@ copy "rmsky-types.cpy".
 01 jd usage comp-2.
 procedure division using by value ctx by value jd
     by reference rm-sky-sky-position.
-    call "rmt_sun" using by value jd by reference rm-sky-sky-position
+    call "rmt_sun" using by value jd by reference rm-sky-sky-position rm-sky-sky-position
     goback.
 end program cbsun.
 
@@ -50,6 +53,6 @@ copy "rmsky-types.cpy".
 01 jd usage comp-2.
 procedure division using by value ctx by value jd
     by reference rm-sky-sky-position.
-    call "rmt_planet" using by value jd by reference rm-sky-sky-position
+    call "rmt_planet" using by value jd by reference rm-sky-sky-position rm-sky-sky-position
     goback.
 end program cbplanet.
