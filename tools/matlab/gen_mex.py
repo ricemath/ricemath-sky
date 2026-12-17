@@ -23,7 +23,7 @@ class Binding:
     callback: bool
 
 
-# C functions with no MATLAB surface: x03 planet apsides and transits have no replay fixture rows yet.
+# C functions with no MATLAB surface (x03 apsides and transits: no replay fixture rows).
 NOT_IN_MATLAB = frozenset({"next_apsis_kepler", "next_apsis_search", "planet_transit_search"})
 
 
