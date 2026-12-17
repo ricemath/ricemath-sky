@@ -363,6 +363,10 @@ static int32_t call_local_solar_eclipse(const double *a, double *v, rm_sky_error
         v[13] = out.third_contact_sun_altitude;
         v[14] = out.fourth_contact_jd_tt;
         v[15] = out.fourth_contact_sun_altitude;
+    }
+    return code;
+}
+
 static int32_t call_next_apsis_kepler(const double *a, double *v, rm_sky_error_detail *d,
                          void *ctx)
 {
