@@ -10,7 +10,8 @@ from time import monotonic
 import pytest
 from test_replay import FUNCTIONS, ReplayRow, from_bits, load_rows
 
-# isort: split  # both ruff configs accept this order
+# The split below keeps one order that both ruff configs accept.
+# isort: split
 import pyrmathsky as sky
 
 _MAX_SECONDS = 20.0

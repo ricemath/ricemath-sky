@@ -8,7 +8,8 @@ from dataclasses import astuple
 
 import pytest
 
-# isort: split  # both ruff configs accept this order
+# The split below keeps one order that both ruff configs accept.
+# isort: split
 import pyrmathsky as sky
 
 # Hex patterns captured from one direct Rust core run, not Python or ctypes.
