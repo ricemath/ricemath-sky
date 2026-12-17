@@ -77,11 +77,14 @@ edge of the path can get the wrong kind.
 - Position angles of the contacts: not named in the task.
 - Lunar limb profile: needs a data table; none with a clear licence is in the repository.
 - A search for the next eclipse seen at a place: call `next_solar_eclipse`, then this function.
-- The Perl form: the Rust task asked for the crate only.
 - The MATLAB/Octave form is `ricemath.sky.local_solar_eclipse` (test:
   `matlab/tests/test_local_eclipse.m`). The Excel form is `SKY.LOCAL_SOLAR_ECLIPSE`, a row of 16
   numbers, in Office.js (`excel/tests/local_eclipse.test.ts`) and in the XLL
   (`excel-xll/tests/harness.c`, bit comparison with the C form).
+- The Ada form is `Local_Solar_Eclipse` in `ada/src/ricemath_sky-phases.ads` (`Has_Eclipse` False is the Rust
+  `Ok(None)`; `Has_Inner` says if the second and third contacts exist; reference values are checked at f64
+  width only). The Perl form is `local_solar_eclipse` in `Math::RiceMath::Sky::LocalEclipse` (`undef` is
+  `Ok(None)`). Tests: `ada/tests/src/phase_tests.adb` and `perl/t/05-local-eclipse.t`.
 - The C form is `rm_sky_local_solar_eclipse` (flat struct `rm_sky_local_eclipse`; an absent part has
   flag 0 and value NaN). The JavaScript/TypeScript form is `Sky.localSolarEclipse` (null or nested
   object; no `F64` entry). Tests: `capi/tests/local_solar_eclipse.rs`, `wasm/src/lib.rs`

@@ -18,4 +18,30 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    --  Returns phase and TT day. Invalid jd_tt includes sampled dates;
    --  position errors propagate; No_Convergence if no quarter is bracketed.
    function Next_Moon_Quarter (Jd_Tt : Real) return Quarter_Results.Result;
+
+   type Local_Solar_Eclipse_Kind is (Partial, Annular, Total);
+   --  TT Julian day; altitude of the Sun centre, radians, no refraction.
+   type Local_Contact is record
+      Jd_Tt, Sun_Altitude : Real;
+   end record;
+   --  Has_Eclipse False: no overlap. Contacts 2 and 3 need Has_Inner.
+   type Local_Solar_Eclipse_Value (Has_Eclipse : Boolean := False) is record
+      case Has_Eclipse is
+         when True =>
+            Kind : Local_Solar_Eclipse_Kind;
+            --  Fraction of the Sun diameter covered; Moon over Sun diameter.
+            Magnitude, Moon_Sun_Ratio : Real;
+            Has_Inner : Boolean;
+            Maximum, First_Contact, Second_Contact : Local_Contact;
+            Third_Contact, Fourth_Contact : Local_Contact;
+         when False => null;
+      end case;
+   end record;
+   package Local_Results is new F.Results (Local_Solar_Eclipse_Value);
+   --  Within Jd_Tt +/- 0.25 day. Delta_T = TT - UT1 seconds; radians, east
+   --  positive; metres. Errors: jd_tt, delta_t, latitude, longitude,
+   --  height_m, sampled times, No_Convergence. Needs Real of f64 width.
+   function Local_Solar_Eclipse
+     (Jd_Tt, Delta_T, Latitude, Longitude, Height_M : Real)
+      return Local_Results.Result;
 end Ricemath_Sky.Phases;
