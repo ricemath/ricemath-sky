@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck libffi-platypus-perl libperl-critic-perl libtest2-suite-perl perltidy
+sudo apt-get install -y build-essential clang-tidy cppcheck gnucobol3 libffi-platypus-perl libperl-critic-perl libtest2-suite-perl perltidy
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0
