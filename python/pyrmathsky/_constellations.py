@@ -8,6 +8,7 @@ from ._errors import check
 from ._native import LIB, TYPES
 
 Row = tuple[float, float, float, str | bytes]
+_LABEL_LEN = 3
 
 
 class _Boundary(ct.Structure):
@@ -45,7 +46,7 @@ def _rows(boundaries: Sequence[Row]) -> ct.Array[_Boundary]:
     array = (_Boundary * len(boundaries))()
     for index, (ra_low, ra_high, dec_low, label) in enumerate(boundaries):
         data = label.encode("ascii") if isinstance(label, str) else bytes(label)
-        if len(data) != 3:
+        if len(data) != _LABEL_LEN:
             message = "a boundary label is three bytes"
             raise ValueError(message)
         array[index] = _Boundary(ra_low, ra_high, dec_low, (ct.c_uint8 * 3)(*data))
@@ -66,7 +67,13 @@ def constellation_at(
     """Constellation label of a direction of the equinox of jd_tt, or None; rows are B1875.0."""
     rows, detail, result = _rows(boundaries), TYPES["error_detail"](), _Match()
     code = LIB.rm_sky_constellation_at(
-        right_ascension, declination, jd_tt, rows, len(rows), ct.byref(result), ct.byref(detail)
+        right_ascension,
+        declination,
+        jd_tt,
+        rows,
+        len(rows),
+        ct.byref(result),
+        ct.byref(detail),
     )
     check(code, detail)
     return _label(result)
@@ -80,7 +87,12 @@ def constellation_at_b1875(
     """Constellation label of a B1875.0 direction, or None."""
     rows, detail, result = _rows(boundaries), TYPES["error_detail"](), _Match()
     code = LIB.rm_sky_constellation_at_b1875(
-        right_ascension, declination, rows, len(rows), ct.byref(result), ct.byref(detail)
+        right_ascension,
+        declination,
+        rows,
+        len(rows),
+        ct.byref(result),
+        ct.byref(detail),
     )
     check(code, detail)
     return _label(result)
