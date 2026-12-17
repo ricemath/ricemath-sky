@@ -216,6 +216,23 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       function Contact_At (Jd : Real) return Local_Contact is
         ((Jd, Look (Jd).Sun_Altitude));
 
+      --  Halve [Inside, Outside] until Width, keeping Test true at Inside.
+      generic
+         with function Test (Jd : Real) return Boolean;
+      function Narrow (Inside, Outside : Real) return Real;
+      function Narrow (Inside, Outside : Real) return Real is
+         In_Jd : Real := Inside;
+         Out_Jd : Real := Outside;
+         Mid : Real;
+      begin
+         while abs (Out_Jd - In_Jd) > Width loop
+            Mid := (In_Jd + Out_Jd) / 2.0;
+            exit when Mid = In_Jd or else Mid = Out_Jd;
+            if Test (Mid) then In_Jd := Mid; else Out_Jd := Mid; end if;
+         end loop;
+         return (In_Jd + Out_Jd) / 2.0;
+      end Narrow;
+
       --  The contact between maximum Top and Last.
       function Contact (Top, Last : Real; Inner : Boolean)
          return Local_Contact
@@ -226,22 +243,15 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
             return D.Separation -
               (if Inner then abs (D.Moon - D.Sun) else D.Sun + D.Moon);
          end Gap;
-         Inside : Real := Top;
-         Outside : Real := Last;
-         Mid : Real;
+         function Inside (Jd : Real) return Boolean is (Gap (Jd) < 0.0);
+         function Find is new Narrow (Inside);
       begin
          if Gap (Last) <= 0.0 then
             Fault := No_Convergence_Error
               ("a contact is outside the search window");
             raise Failed;
          end if;
-         while abs (Outside - Inside) > Width loop
-            Mid := (Inside + Outside) / 2.0;
-            exit when Mid = Inside or else Mid = Outside;
-            if Gap (Mid) < 0.0 then Inside := Mid;
-            else Outside := Mid; end if;
-         end loop;
-         return Contact_At ((Inside + Outside) / 2.0);
+         return Contact_At (Find (Top, Last));
       end Contact;
 
       --  The time of least separation within Jd_Tt +/- 0.25 day.
@@ -252,7 +262,10 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
          H : constant Real := 1.0 / 65_536.0;
          Best : Real := Jd_Tt;
          Least : Real := Real'Last;
-         A, B, Mid, Time, Value : Real;
+         Time, Value : Real;
+         function Falling (Jd : Real) return Boolean is
+           (Square (Jd + H) < Square (Jd - H));
+         function Find is new Narrow (Falling);
       begin
          for I in -24 .. 24 loop
             Time := Jd_Tt + Real (I) * Step;
@@ -262,15 +275,7 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
                Least := Value;
             end if;
          end loop;
-         A := Best - Step;
-         B := Best + Step;
-         while B - A > Width loop
-            Mid := (A + B) / 2.0;
-            exit when Mid = A or else Mid = B;
-            if Square (Mid + H) < Square (Mid - H) then A := Mid;
-            else B := Mid; end if;
-         end loop;
-         return (A + B) / 2.0;
+         return Find (Best - Step, Best + Step);
       end Maximum;
    begin
       if E.Kind /= Ok then return (False, E); end if;
