@@ -234,6 +234,37 @@ func svResultShape(fn reflect.Value, result string) (name string, parts []string
 	return name, parts, fieldType, ok
 }
 
+// svCheckResult compares one Rust result type with the Go result and its struct fields.
+func svCheckResult(t *testing.T, name, result, shape string, parts []string, fieldType reflect.Type, structs map[string]string) {
+	t.Helper()
+	switch result {
+	case "f64":
+		if shape != "float64" {
+			t.Errorf("%s: result %s", name, shape)
+		}
+	case "u32":
+		if shape != "uint32" {
+			t.Errorf("%s: result %s", name, shape)
+		}
+	case "(u32, u32)", "(f64, f64)":
+		if len(parts) != 2 || parts[0] != parts[1] {
+			t.Errorf("%s: result %s", name, shape)
+		}
+	default:
+		if shape != result {
+			t.Errorf("%s: result %s want %s", name, shape, result)
+			return
+		}
+		var fields []string
+		for i := range fieldType.NumField() {
+			fields = append(fields, strings.ToLower(fieldType.Field(i).Name))
+		}
+		if got := strings.Join(fields, " "); got != structs[result] {
+			t.Errorf("%s: fields %q want %q", name, got, structs[result])
+		}
+	}
+}
+
 // Units are part of the names (Km, M, Hpa, C, jdTt, jdUt1): equal names are equal units.
 func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 	start := time.Now()
