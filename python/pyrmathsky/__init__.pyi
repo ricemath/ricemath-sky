@@ -205,6 +205,7 @@ def local_solar_eclipse(
     longitude: float,
     height_m: float,
 ) -> LocalSolarEclipse | None: ...
+
 class Apsis(IntEnum):
     PERIHELION = 0
     APHELION = 1
