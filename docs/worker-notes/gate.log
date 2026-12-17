@@ -1122,3 +1122,209 @@ running 4 tests
 test tests::input_checks ... ok
 test tests::replay_positions_and_frames ... ok
 test tests::replay_events ... ok
+test tests::replay_calendar_moon_and_sun_exports ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.89s
+
+     Running tests/threads.rs (target/debug/build/ricemath-sky-capi/c78d81911e5037b1/out/threads-c78d81911e5037b1)
+
+running 1 test
+test tests::concurrent_fixture_calls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sky-wasm/9808c49c4d0c64aa/out/ricemath_sky_wasm-9808c49c4d0c64aa)
+
+running 73 tests
+test tests::angular_separation ... ok
+test tests::bright_limb_angle ... ok
+test tests::calendar_date ... ok
+test tests::added_integer_arguments_reject_lossy_conversions ... ok
+test tests::delta_t ... ok
+test tests::easter ... ok
+test tests::ecliptic_to_equatorial ... ok
+test tests::equation ... ok
+test tests::from_galactic ... ok
+test tests::from_unix ... ok
+test tests::equatorial_to_horizontal ... ok
+test tests::existing_exports_keep_their_function_numbers ... ok
+test tests::fractional_twilight ... ok
+test tests::greenwich_apparent_sidereal_time ... ok
+test tests::fractional_year ... ok
+test tests::callback_wrong_count ... ok
+test tests::inverse_horizontal ... ok
+test tests::greenwich_mean_sidereal_time ... ok
+test tests::illuminated_fraction ... ok
+test tests::geocentric_observer ... ok
+test tests::invalid_month ... ok
+test tests::inverse_ecliptic ... ok
+test tests::julian_day ... ok
+test tests::inverse_ecliptic_replays_existing_reference_inputs ... ok
+test tests::lunar_horizontal ... ok
+test tests::lunar_topocentric ... ok
+test tests::mean_obliquity ... ok
+test tests::moon_illumination ... ok
+test tests::nonfinite_year ... ok
+test tests::names_and_metadata ... ok
+test tests::nutation_lower_boundary ... ok
+test tests::nutation ... ok
+test tests::obliquity_lower_boundary ... ok
+test tests::obliquity_upper_boundary ... ok
+test tests::ordinal ... ok
+test tests::overflowing_month ... ok
+test tests::parallactic ... ok
+test tests::moon_position ... ok
+test tests::node ... ok
+test tests::apsis ... ok
+test tests::next_moon_quarter ... ok
+test tests::part_one_values_and_errors_match_core ... ok
+test tests::phase_angle ... ok
+test tests::nutation_upper_boundary ... ok
+test tests::rise_transit_set_invalid_handles_do_not_call_host ... ok
+test tests::refraction_from_true ... ok
+test tests::precession ... ok
+test tests::refraction_from_apparent ... ok
+test tests::resets_inputs ... ok
+test tests::rise_transit_set_host_failure ... ok
+test tests::rise_transit_set_invalid_state ... ok
+test tests::rise_transit_set_without_host ... ok
+test tests::season ... ok
+test tests::shadow ... ok
+test tests::solar_horizontal ... ok
+test tests::solar_hour ... ok
+test tests::sun_position ... ok
+test tests::solar_longitude ... ok
+test tests::to_unix ... ok
+test tests::topocentric_equatorial ... ok
+test tests::to_galactic ... ok
+test tests::tt_from_ut1 ... ok
+test tests::moon_rise_set ... ok
+test tests::lunar_eclipse ... ok
+test tests::unknown ... ok
+test tests::ut1_from_tt ... ok
+test tests::weekday ... ok
+test tests::wrong_count ... ok
+test tests::sun_rise_set ... ok
+test tests::twilight ... ok
+test tests::solar_eclipse ... ok
+test tests::rise_transit_set_nested_call ... ok
+test tests::rise_transit_set_matches_core_and_passes_handle ... ok
+
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+   Doc-tests ricemath_sky
+
+running 63 tests
+test src/frames.rs - frames::equatorial_to_ecliptic (line 270) ... ok
+test src/frames.rs - frames::galactic_to_equatorial (line 747) ... ok
+test src/frames.rs - frames::equatorial_to_horizontal (line 328) ... ok
+test src/frames.rs - frames::angular_separation (line 564) ... ok
+test src/constellations.rs - constellations::constellation_at_b1875 (line 88) ... ok
+test src/frames.rs - frames::ecliptic_to_equatorial (line 221) ... ok
+test src/constellations.rs - constellations::constellation_at (line 137) ... ok
+test src/frames.rs - frames::equatorial_to_galactic (line 704) ... ok
+test src/frames.rs - frames::greenwich_apparent_sidereal_time (line 517) ... ok
+test src/frames.rs - frames::mean_obliquity (line 125) ... ok
+test src/frames.rs - frames::parallactic_angle (line 428) ... ok
+test src/frames.rs - frames::precess_equatorial (line 638) ... ok
+test src/frames.rs - frames::horizontal_to_equatorial (line 379) ... ok
+test src/frames.rs - frames::greenwich_mean_sidereal_time (line 474) ... ok
+test src/frames.rs - frames::nutation (line 168) ... ok
+test src/illumination.rs - illumination::illuminated_fraction (line 121) ... ok
+test src/illumination.rs - illumination::phase_angle (line 61) ... ok
+test src/illumination.rs - illumination::bright_limb_angle (line 166) ... ok
+test src/moon.rs - moon::MoonPosition (line 33) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/moon.rs - moon::moon_horizontal (line 487) ... ok
+test src/lib.rs - (line 38) ... ok
+test src/moon.rs - moon::moon_position (line 127) ... ok
+test src/parallax.rs - parallax::ObserverPosition (line 32) ... ok
+test src/moon.rs - moon::moon_topocentric (line 447) ... ok
+test src/parallax.rs - parallax::geocentric_observer (line 129) ... ok
+test src/parallax.rs - parallax::topocentric_equatorial (line 188) ... ok
+test src/phases.rs - phases::MoonIllumination (line 31) ... ok
+test src/phases.rs - phases::lunar_shadow_radii (line 412) ... ok
+test src/phases.rs - phases::MoonQuarter (line 90) ... ok
+test src/phases.rs - phases::Quarter (line 59) ... ok
+test src/phases.rs - phases::moon_illumination (line 131) ... ok
+test src/planet_events.rs - planet_events::next_apsis_kepler (line 180) ... ok
+test src/moon_events.rs - moon_events::moon_rise_set (line 74) ... ok
+test src/phases.rs - phases::next_moon_quarter (line 196) ... ok
+test src/planet_events.rs - planet_events::next_apsis_search (line 267) ... ok
+test src/refraction.rs - refraction::refraction_from_apparent (line 85) ... ok
+test src/planet_events.rs - planet_events::planet_transit_search (line 418) ... ok
+test src/refraction.rs - refraction::refraction_from_true (line 152) ... ok
+test src/phases.rs - phases::next_lunar_eclipse (line 488) ... ok
+test src/riseset.rs - riseset::rise_transit_set (line 158) ... ok
+test src/sun.rs - sun::equation_of_time (line 136) ... ok
+test src/sun.rs - sun::sun_position (line 88) ... ok
+test src/sun.rs - sun::sun_horizontal (line 192) ... ok
+test src/sun_events.rs - sun_events::equinox_solstice (line 265) ... ok
+test src/sun.rs - sun::sun_hour_angle (line 164) ... ok
+test src/time.rs - time::calendar_date (line 148) ... ok
+test src/sun_events.rs - sun_events::next_solar_longitude (line 212) ... ok
+test src/sun_events.rs - sun_events::sun_rise_set (line 94) ... ok
+test src/sun_events.rs - sun_events::twilight (line 160) ... ok
+test src/time.rs - time::day_of_week (line 362) ... ok
+test src/time.rs - time::day_of_year (line 381) ... ok
+test src/time.rs - time::delta_t (line 250) ... ok
+test src/time.rs - time::gregorian_easter (line 407) ... ok
+test src/time.rs - time::jd_from_unix (line 436) ... ok
+test src/phases.rs - phases::next_moon_apsis (line 323) ... ok
+test src/time.rs - time::tt_from_ut1 (line 300) ... ok
+test src/time.rs - time::julian_day (line 96) ... ok
+test src/phases.rs - phases::next_moon_node (line 354) ... ok
+test src/time.rs - time::unix_from_jd (line 462) ... ok
+test src/time.rs - time::ut1_from_tt (line 338) ... ok
+test src/phases.rs - phases::next_solar_eclipse (line 645) ... ok
+test src/phases.rs - phases::local_solar_eclipse (line 891) ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 1.07s; merged doctests compilation took 1.00s
+   Doc-tests ricemath_sky_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_sky_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+values.tsv mean_obliquity: Report { rows: 32, error_rows: 4, absent_rows: 0, x_rows: 0, worst: 0.005551115123125783 }
+values.tsv nutation: Report { rows: 64, error_rows: 8, absent_rows: 0, x_rows: 0, worst: 0.0019839205690590223 }
+values.tsv ecliptic_to_equatorial: Report { rows: 332, error_rows: 12, absent_rows: 0, x_rows: 320, worst: 0.07527357069259845 }
+values.tsv equatorial_to_horizontal: Report { rows: 564, error_rows: 12, absent_rows: 0, x_rows: 552, worst: 0.07542047441434006 }
+values.tsv greenwich_mean_sidereal_time: Report { rows: 42, error_rows: 4, absent_rows: 0, x_rows: 38, worst: 0.2262014930893243 }
+values.tsv greenwich_apparent_sidereal_time: Report { rows: 44, error_rows: 6, absent_rows: 0, x_rows: 0, worst: 0.2255959189668788 }
+values.tsv angular_separation: Report { rows: 33, error_rows: 4, absent_rows: 0, x_rows: 29, worst: 0.15967920280428197 }
+values.tsv phase_angle: Report { rows: 35, error_rows: 5, absent_rows: 0, x_rows: 0, worst: 0.0004440892098500626 }
+values.tsv illuminated_fraction: Report { rows: 14, error_rows: 3, absent_rows: 0, x_rows: 11, worst: 0.0625 }
+values.tsv bright_limb_angle: Report { rows: 24, error_rows: 4, absent_rows: 0, x_rows: 0, worst: 0.07336261410513904 }
+values.tsv moon_position: Report { rows: 308, error_rows: 28, absent_rows: 0, x_rows: 0, worst: 0.9228728892196614 }
+values.tsv moon_rise_set: Report { rows: 144, error_rows: 12, absent_rows: 16, x_rows: 0, worst: 0.04655850861940408 }
+values.tsv geocentric_observer: Report { rows: 90, error_rows: 10, absent_rows: 0, x_rows: 0, worst: 0.11102230246251564 }
+values.tsv topocentric_equatorial: Report { rows: 254, error_rows: 14, absent_rows: 0, x_rows: 0, worst: 0.06002152345690639 }
+values.tsv moon_illumination: Report { rows: 123, error_rows: 12, absent_rows: 0, x_rows: 0, worst: 0.021402139320040686 }
+values.tsv next_moon_quarter: Report { rows: 64, error_rows: 8, absent_rows: 0, x_rows: 0, worst: 0.046566128730773926 }
+values.tsv refraction_from_apparent: Report { rows: 67, error_rows: 7, absent_rows: 0, x_rows: 60, worst: 0.04684588277553334 }
+values.tsv refraction_from_true: Report { rows: 67, error_rows: 7, absent_rows: 0, x_rows: 60, worst: 0.022957951185467916 }
+values.tsv rise_transit_set: Report { rows: 96, error_rows: 24, absent_rows: 20, x_rows: 52, worst: 0.04655873891085984 }
+values.tsv sun_position: Report { rows: 220, error_rows: 20, absent_rows: 0, x_rows: 120, worst: 0.13078427230084344 }
+values.tsv sun_rise_set: Report { rows: 117, error_rows: 12, absent_rows: 28, x_rows: 0, worst: 0.04655871916767305 }
+values.tsv twilight: Report { rows: 327, error_rows: 12, absent_rows: 76, x_rows: 0, worst: 0.04655871916767305 }
+values.tsv julian_day: Report { rows: 68, error_rows: 10, absent_rows: 0, x_rows: 0, worst: 0.0 }
+values.tsv calendar_date: Report { rows: 303, error_rows: 12, absent_rows: 0, x_rows: 0, worst: 0.0 }
+values.tsv delta_t: Report { rows: 32, error_rows: 4, absent_rows: 0, x_rows: 0, worst: 0.0002842170943040401 }
+values.tsv tt_from_ut1: Report { rows: 10, error_rows: 4, absent_rows: 0, x_rows: 0, worst: 0.0 }
+values.tsv ut1_from_tt: Report { rows: 10, error_rows: 4, absent_rows: 0, x_rows: 0, worst: 0.0 }
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-sky v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135247-2c054dcdd633468697424c58aa9ac585/demand-069a184f0f6145c1ad19328f2d9e9c6b-20261216-181240/work)
