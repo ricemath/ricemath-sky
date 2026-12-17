@@ -160,6 +160,7 @@ The table is the index. Each name links to its section.
 | [`ricemath.sky.next_moon_node`](#next_moon_node) | `ascending`, `jd_tt` |
 | [`ricemath.sky.next_moon_quarter`](#next_moon_quarter) | `quarter`, `jd_tt` |
 | [`ricemath.sky.next_solar_eclipse`](#next_solar_eclipse) | `kind`, `jd_tt`, `axis_distance` |
+| [`ricemath.sky.local_solar_eclipse`](#local_solar_eclipse) | flags, `kind`, maximum, magnitude, contacts |
 | [`ricemath.sky.next_solar_longitude`](#next_solar_longitude) | scalar double |
 | [`ricemath.sky.nutation`](#nutation) | `longitude`, `obliquity` |
 | [`ricemath.sky.parallactic_angle`](#parallactic_angle) | scalar double |
@@ -1896,6 +1897,55 @@ declination: 0.00256614258246
 - **Method:** It sums a short series for the orbit of the Earth and corrects the result for the wobble and for the speed of light.
 
 
+### `local_solar_eclipse`
+
+- **In plain words:** Tells you what one place sees of a solar eclipse: when the Moon first touches the Sun, when the eclipse is deepest, when it ends, and how much of the Sun is covered.
+
+- **Call:** `ricemath.sky.local_solar_eclipse(jd_tt, delta_t, latitude, longitude, height_m)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_tt` | real numeric array or scalar (class double or any real numeric or logical) | TT Julian days | a time near the eclipse | within 365250 days of J2000.0 |
+| `delta_t` | real numeric array or scalar (class double or any real numeric or logical) | seconds | TT minus UT1 | at most 1000000 in size |
+| `latitude` | real numeric array or scalar (class double or any real numeric or logical) | radians | geodetic latitude (north is positive) | -pi/2 to pi/2 |
+| `longitude` | real numeric array or scalar (class double or any real numeric or logical) | radians | longitude (east is positive) | finite |
+| `height_m` | real numeric array or scalar (class double or any real numeric or logical) | metres | height above the ellipsoid | -10000 to 100000 |
+
+- **Result:** a struct with these fields, each with the broadcast shape of the inputs. Times are TT Julian days and altitudes are radians. An absent part is NaN.
+  - `has_eclipse`: 1 when the disks overlap within 0.25 day of `jd_tt`, else 0
+  - `has_second_contact`, `has_third_contact`: 1 for a total or annular eclipse, else 0
+  - `kind`: 0 partial, 1 annular, 2 total
+  - `maximum_jd_tt`, `maximum_sun_altitude`: the deepest point
+  - `magnitude`: fraction of the Sun diameter covered
+  - `moon_sun_ratio`: Moon diameter divided by Sun diameter
+  - `first_contact_jd_tt`, `first_contact_sun_altitude` and the same for `second`, `third` and `fourth`: the contacts
+- A negative Sun altitude means the Sun is below the horizon. No refraction is applied.
+- **Errors:**
+  - `ricemath:sky:invalid_input` when an input is not a number or is outside its range, or the input shapes cannot broadcast together. Correct the input. In the two-output form, the call gives `[out, err]` and `err.kind_name` is `invalid_input`.
+- **Example:**
+
+```matlab
+r = ricemath.sky.local_solar_eclipse(2460409.26, 69, 0.57, -1.69, 150);
+fprintf('kind: %.12g\n', r.kind);
+fprintf('maximum_jd_tt: %.12g\n', r.maximum_jd_tt);
+fprintf('magnitude: %.12g\n', r.magnitude);
+fprintf('first_contact_jd_tt: %.12g\n', r.first_contact_jd_tt);
+fprintf('fourth_contact_jd_tt: %.12g\n', r.fourth_contact_jd_tt);
+```
+
+Printed result:
+
+```text
+kind: 2
+maximum_jd_tt: 2460409.28069
+magnitude: 1.02066432402
+first_contact_jd_tt: 2460409.22558
+fourth_contact_jd_tt: 2460409.33629
+```
+
+- **Method:** The Rust function `local_solar_eclipse` computes it.
+
 ### `sun_rise_set`
 
 - **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
@@ -2247,6 +2297,7 @@ The `ricemath.sky` binding covers every numerical C export through one MEX gatew
 | `rm_sky_next_moon_node` | `ricemath.sky.next_moon_node` |
 | `rm_sky_next_moon_quarter` | `ricemath.sky.next_moon_quarter` |
 | `rm_sky_next_solar_eclipse` | `ricemath.sky.next_solar_eclipse` |
+| `rm_sky_local_solar_eclipse` | `ricemath.sky.local_solar_eclipse` |
 | `rm_sky_next_solar_longitude` | `ricemath.sky.next_solar_longitude` |
 | `rm_sky_nutation` | `ricemath.sky.nutation` |
 | `rm_sky_parallactic_angle` | `ricemath.sky.parallactic_angle` |
