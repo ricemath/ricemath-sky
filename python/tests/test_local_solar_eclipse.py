@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay the references of the Rust test of local_solar_eclipse through each Python layer."""
 

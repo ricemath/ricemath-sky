@@ -183,17 +183,14 @@ class LocalSolarEclipse:
     third_contact: LocalContact | None
     fourth_contact: LocalContact
 
+# Local solar eclipse for one observer, or None when the disks do not overlap.
+# Range: jd_tt within 365250 days of J2000.0, |delta_t| <= 1e6 s, latitude in [-pi/2, pi/2] rad,
+# finite longitude (rad, east positive), height_m in [-10000, 100000].
+# Example: local_solar_eclipse(2460409.26, 69.0, 0.572, -1.689, 150.0)
 def local_solar_eclipse(
     jd_tt: float,
     delta_t: float,
     latitude: float,
     longitude: float,
     height_m: float,
-) -> LocalSolarEclipse | None:
-    """Local solar eclipse for one observer, or None when the disks do not overlap.
-
-    Range: jd_tt within 365250 days of J2000.0, |delta_t| <= 1e6 s, latitude in
-    [-pi/2, pi/2] rad, finite longitude (rad, east positive), height_m in [-10000, 100000].
-
-    Example: local_solar_eclipse(2460409.26, 69.0, 0.572, -1.689, 150.0)
-    """
+) -> LocalSolarEclipse | None: ...
