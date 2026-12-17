@@ -8,6 +8,8 @@ Task SKY-X05-TOPOCENTRIC-EVENTS-WITH-CALL-RS. Source: `sky/PLAN.md` ("Later, not
 Every function that the name asks for is already in the crate. Nothing was built, and no code, test,
 fixture or spec was changed.
 
+Go (`go/`): this file lists nothing built, so this part adds no function.
+
 | Item | Status | Evidence |
 |---|---|---|
 | Topocentric position of a body (parallax) | already present | `topocentric_equatorial` in `src/parallax.rs:201`; `geocentric_observer` in `src/parallax.rs:140`; spec `spec/parallax.yaml` |
