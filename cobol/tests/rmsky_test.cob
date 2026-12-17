@@ -17,9 +17,9 @@ copy "rmsky-types.cpy".
 01 fx-status pic xx.
 01 eof-flag pic x value "n".
 01 fn pic x(40).
-01 var pic x(40).
-01 cells.
-   05 cell pic x(40) occurs 7.
+01 vtag pic x(40).
+01 arg-texts.
+   05 atxt pic x(40) occurs 7.
 01 want pic x(40).
 01 o-text pic x(40).
 01 odec-text pic x(60).
@@ -153,17 +153,17 @@ replay-fixtures.
     close fx.
 
 one-row.
-    move spaces to fn var cells want o-text odec-text tol-text
+    move spaces to fn vtag arg-texts want o-text odec-text tol-text
         period-text x-text
-    unstring line-in delimited by x"09" into fn var cell(1) cell(2)
-        cell(3) cell(4) cell(5) cell(6) cell(7) want o-text odec-text
+    unstring line-in delimited by x"09" into fn vtag atxt(1) atxt(2)
+        atxt(3) atxt(4) atxt(5) atxt(6) atxt(7) want o-text odec-text
         tol-text period-text x-text
     end-unstring
     perform varying n from 1 by 1 until n > 7
         move 0 to a(n)
-        if cell(n) not = "-"
+        if atxt(n) not = "-"
             move spaces to num-text
-            string cell(n) delimited by space x"00" into num-text
+            string atxt(n) delimited by space x"00" into num-text
             call "rmt_num" using num-text a(n)
         end-if
     end-perform
@@ -180,7 +180,7 @@ one-row.
     when "calendar_date"
         call "rm_sky_calendar_date" using by value a(1)
             by reference rm-sky-calendar-date-values rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "year" move calendar-date-year to y
             when "month" move calendar-date-month to y
             when "day" move calendar-date-day to y
@@ -224,28 +224,28 @@ one-row.
     when "nutation"
         call "rm_sky_nutation" using by value a(1)
             by reference rm-sky-nutation-values rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "longitude" move nutation-longitude to y
             when "obliquity" move nutation-obliquity to y
         end-evaluate
     when "ecliptic_to_equatorial"
         call "rm_sky_ecliptic_to_equatorial" using by value a(1) by value a(2) by value a(3)
             by reference rm-sky-equatorial rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "right_ascension" move equatorial-right-ascension to y
             when "declination" move equatorial-declination to y
         end-evaluate
     when "equatorial_to_horizontal"
         call "rm_sky_equatorial_to_horizontal" using by value a(1) by value a(2) by value a(3)
             by reference rm-sky-horizontal rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "azimuth" move horizontal-azimuth to y
             when "altitude" move horizontal-altitude to y
         end-evaluate
     when "sun_position"
         call "rm_sky_sun_position" using by value a(1)
             by reference rm-sky-sun-position-values rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "true_longitude" move sun-position-true-longitude to y
             when "apparent_longitude" move sun-position-apparent-longitude to y
             when "distance" move sun-position-distance to y
@@ -255,7 +255,7 @@ one-row.
     when "moon_position"
         call "rm_sky_moon_position" using by value a(1)
             by reference rm-sky-moon-position-values rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "longitude" move moon-position-longitude to y
             when "latitude" move moon-position-latitude to y
             when "distance" move moon-position-distance to y
@@ -267,21 +267,21 @@ one-row.
     when "geocentric_observer"
         call "rm_sky_geocentric_observer" using by value a(1) by value a(2)
             by reference rm-sky-observer-position rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "rho_sin" move observer-position-rho-sin to y
             when "rho_cos" move observer-position-rho-cos to y
         end-evaluate
     when "topocentric_equatorial"
         call "rm_sky_topocentric_equatorial" using by value a(1) by value a(2) by value a(3) by value a(4) by value a(5) by value a(6)
             by reference rm-sky-equatorial rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "right_ascension" move equatorial-right-ascension to y
             when "declination" move equatorial-declination to y
         end-evaluate
     when "moon_illumination"
         call "rm_sky_moon_illumination" using by value a(1)
             by reference rm-sky-moon-illumination-values rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "elongation" move moon-illumination-elongation to y
             when "phase_angle" move moon-illumination-phase-angle to y
             when "illuminated_fraction" move moon-illumination-illuminated-fraction to y
@@ -289,14 +289,14 @@ one-row.
     when "next_moon_quarter"
         call "rm_sky_next_moon_quarter" using by value a(1)
             by reference rm-sky-moon-quarter rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "quarter" move moon-quarter-quarter to y
             when "jd_tt" move moon-quarter-jd-tt to y
         end-evaluate
     when "sun_rise_set"
         call "rm_sky_sun_rise_set" using by value a(1) by value a(2) by value a(3) by value a(4)
             by reference rm-sky-day-events rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "rise"
             when "civil/rise"
             when "nautical/rise"
@@ -319,7 +319,7 @@ one-row.
     when "moon_rise_set"
         call "rm_sky_moon_rise_set" using by value a(1) by value a(2) by value a(3) by value a(4)
             by reference rm-sky-day-events rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "rise"
             when "civil/rise"
             when "nautical/rise"
@@ -340,14 +340,14 @@ one-row.
                 move day-events-has-set to has
         end-evaluate
     when "twilight"
-        evaluate var(1:1)
+        evaluate vtag(1:1)
             when "c" move RM-SKY-TWILIGHT-CIVIL to kind
             when "n" move RM-SKY-TWILIGHT-NAUTICAL to kind
             when other move RM-SKY-TWILIGHT-ASTRONOMICAL to kind
         end-evaluate
         call "rm_sky_twilight" using by value a(1) by value a(2) by value a(3) by value a(4) by value kind
             by reference rm-sky-day-events rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "rise"
             when "civil/rise"
             when "nautical/rise"
@@ -375,7 +375,7 @@ one-row.
         set pp to entry "cbbody"
         call "rm_sky_rise_transit_set" using by value a(1) by value a(2) by value a(3) by value a(4) by value pp body-ptr
             by reference rm-sky-day-events rm-sky-error-detail returning st
-        evaluate var
+        evaluate vtag
             when "rise"
             when "civil/rise"
             when "nautical/rise"
@@ -426,7 +426,7 @@ judge-row.
     if ok = 0
         add 1 to failures
         if failures < 20
-            display "FAIL " function trim(fn) " " function trim(var)
+            display "FAIL " function trim(fn) " " function trim(vtag)
                 " status " st " row " rows-run
         end-if
     end-if.
