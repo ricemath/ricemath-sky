@@ -118,6 +118,8 @@ Status of each D1 function per present binding, read from that binding's declara
 | `moon_position` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
 | `moon_rise_set` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
 | `moon_topocentric` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `next_apsis_kepler` | exposed | missing | exposed | exposed | missing | exposed | exposed | missing | missing | missing | missing |
+| `next_apsis_search` | exposed | missing | exposed | exposed | missing | exposed | exposed | missing | missing | missing | missing |
 | `next_lunar_eclipse` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
 | `next_moon_apsis` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
 | `next_moon_node` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
@@ -127,6 +129,7 @@ Status of each D1 function per present binding, read from that binding's declara
 | `nutation` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
 | `parallactic_angle` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
 | `phase_angle` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
+| `planet_transit_search` | exposed | missing | exposed | exposed | missing | exposed | exposed | missing | missing | missing | missing |
 | `precess_equatorial` | exposed | exposed | missing | exposed | missing | missing | missing | missing | exposed | exposed | exposed |
 | `refraction_from_apparent` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
 | `refraction_from_true` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
