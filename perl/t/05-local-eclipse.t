@@ -24,8 +24,13 @@ my $file = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->up
     qw(tests reference local_solar_eclipse.tsv) );
 plan( skip_all => 'repository checkout required' ) if !-e $file;
 
-my %contact_of = ( max => 'maximum', c1 => 'first_contact', c2 => 'second_contact',
-    c3 => 'third_contact', c4 => 'fourth_contact' );
+my %contact_of = (
+    max => 'maximum',
+    c1  => 'first_contact',
+    c2  => 'second_contact',
+    c3  => 'third_contact',
+    c4  => 'fourth_contact'
+);
 
 sub value_of {
     my ( $e, $name ) = @_;
