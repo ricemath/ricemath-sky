@@ -87,10 +87,10 @@ macro_rules! handlers {
      appended { $($nt:expr, $nn:ident [$($na:ident),+] -> $nty:ty, $nv:ident => [$($ne:expr),+];)+ }) => {
         $(handlers!(@one $on [$($oa),+] -> $oty, $ov => [$($oe),+]);)+
         $(handlers!(@one $nn [$($na),+] -> $nty, $nv => [$($ne),+]);)+
-        /// Stable dispatch names: 54 numeric functions and the host callback at number 26.
-        pub const FUNCTION_NAMES: [&CStr; 55] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search", c"constellation_at", c"constellation_at_b1875"];
+        /// Stable dispatch names: 55 numeric functions and the host callback at number 26.
+        pub const FUNCTION_NAMES: [&CStr; 56] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search", c"constellation_at", c"constellation_at_b1875", c"local_solar_eclipse"];
         type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 55] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875];
+        const HANDLERS: [Handler; 56] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875, local_solar_eclipse];
     };
     (@one $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+]) => {
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
@@ -147,6 +147,12 @@ appended {
     c"next_solar_eclipse", rm_sky_next_solar_eclipse [jd_tt] -> capi::RmSkySolarEclipse, v => [f64::from(v.kind), v.jd_tt, v.axis_distance];
     c"next_solar_longitude", rm_sky_next_solar_longitude [jd_tt, longitude] -> f64, v => [v];
 }
+}
+fn local_solar_eclipse(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [jd, delta_t, latitude, longitude, height_m] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    invoke!(rm_sky_local_solar_eclipse, capi::RmSkyLocalSolarEclipse, [*jd, *delta_t, *latitude, *longitude, *height_m], v => [f64::from(v.has_eclipse), f64::from(v.has_second_contact), f64::from(v.has_third_contact), f64::from(v.kind), v.maximum_jd_tt, v.maximum_sun_altitude, v.magnitude, v.moon_sun_ratio, v.first_contact_jd_tt, v.first_contact_sun_altitude, v.second_contact_jd_tt, v.second_contact_sun_altitude, v.third_contact_jd_tt, v.third_contact_sun_altitude, v.fourth_contact_jd_tt, v.fourth_contact_sun_altitude], out, detail)
 }
 // Integer inputs share the legacy exact decimal conversion, without lossy casts.
 macro_rules! integer_handler {
