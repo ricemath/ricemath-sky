@@ -62,8 +62,12 @@ func TestConstellationInvalidInputs(t *testing.T) {
 		rows        []ConstellationBoundary
 		name        string
 	}{
-		{math.NaN(), 9, J2000, bad, "right_ascension"}, {0, 2, J2000, bad, "declination"}, {0, 0, J2000 + 1e9, bad, "jd_tt"}, {0, 0, J2000, bad, "boundaries"},
-		{0, 0, J2000, []ConstellationBoundary{cRow(1, 1, 0, "Aaa")}, "boundaries"}, {0, 0, J2000, []ConstellationBoundary{cRow(0, 7, 0, "Aaa")}, "boundaries"},
+		{math.NaN(), 9, J2000, bad, "right_ascension"},
+		{0, 2, J2000, bad, "declination"},
+		{0, 0, J2000 + 1e9, bad, "jd_tt"},
+		{0, 0, J2000, bad, "boundaries"},
+		{0, 0, J2000, []ConstellationBoundary{cRow(1, 1, 0, "Aaa")}, "boundaries"},
+		{0, 0, J2000, []ConstellationBoundary{cRow(0, 7, 0, "Aaa")}, "boundaries"},
 		{0, 0, J2000, []ConstellationBoundary{cRow(0, 1, -2, "Aaa")}, "boundaries"},
 	}
 	for _, c := range cases {
