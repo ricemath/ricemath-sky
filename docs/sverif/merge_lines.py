@@ -1,3 +1,5 @@
+"""Merge new report lines into the sverif report by line key."""
+
 from pathlib import Path
 
 report = Path("docs/sverif/report.md")

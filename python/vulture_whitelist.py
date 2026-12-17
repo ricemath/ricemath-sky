@@ -15,3 +15,6 @@ if TYPE_CHECKING:
     _ = (_stub.ra2, _stub.dec2)
     # setuptools calls has_ext_modules; standard_altitude is a public BodyState field.
     _ = (_stub.has_ext_modules, _stub.standard_altitude)
+    # Public LocalContact and LocalSolarEclipse fields that callers read.
+    _ = (_stub.sun_altitude, _stub.first_contact, _stub.second_contact)
+    _ = (_stub.third_contact, _stub.fourth_contact)
