@@ -113,13 +113,10 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`bright_limb_angle`](#bright_limb_angle) | Moon light and phases: direction of the bright limb |
 | [`moon_illumination`](#moon_illumination) | Moon light and phases: elongation, phase angle and lit fraction |
 | [`next_moon_quarter`](#next_moon_quarter) | Moon light and phases: next principal phase |
-<<<<<<< HEAD
 | [`local_solar_eclipse`](#local_solar_eclipse) | Eclipses: a solar eclipse as one observer sees it |
-=======
 | [`next_apsis_kepler`](#next_apsis_kepler) | Planet events: perihelion or aphelion from a two-body orbit |
 | [`next_apsis_search`](#next_apsis_search) | Planet events: perihelion or aphelion from a distance function |
 | [`planet_transit_search`](#planet_transit_search) | Planet events: transit of a planet across the Sun |
->>>>>>> origin/dev-002
 | [`sun_rise_set`](#sun_rise_set) | Rise, transit, set and twilight: sunrise, solar noon and sunset |
 | [`moon_rise_set`](#moon_rise_set) | Rise, transit, set and twilight: moonrise, transit and moonset |
 | [`twilight`](#twilight) | Rise, transit, set and twilight: civil, nautical or astronomical twilight |
@@ -933,24 +930,15 @@ FULL 2460394.7931
 
 - **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
 
-<<<<<<< HEAD
 ### `local_solar_eclipse`
 
 - **In plain words:** Tells you if a place sees a solar eclipse near a given time, when it starts, peaks and ends there, and how much of the Sun is covered.
 
 - **Call:** `local_solar_eclipse(jd_tt: float, delta_t: float, latitude: float, longitude: float, height_m: float) -> LocalSolarEclipse | None`
-=======
-### `next_apsis_kepler`
-
-- **In plain words:** Tells you the next time a planet is nearest to the Sun (perihelion) or farthest from it (aphelion), for a two-body orbit that you give.
-
-- **Call:** `next_apsis_kepler(jd_tt: float, apsis: Apsis | int, epoch_jd_tt: float, mean_anomaly: float, mean_motion: float, semi_major_axis: float, eccentricity: float) -> ApsisEvent`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-<<<<<<< HEAD
   | `jd_tt` | `float` | days (TT) | Julian day near the eclipse. Within 365250 days of J2000.0. |
   | `delta_t` | `float` | seconds | TT minus UT1. Its size is at most 1e6. |
   | `latitude` | `float` | radians | Geodetic latitude, from -pi/2 to pi/2. |
@@ -961,7 +949,34 @@ FULL 2460394.7931
 - **Errors:**
 
   - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside the limits of the table. Correct it: give inputs inside the limits.
-=======
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+e = sky.local_solar_eclipse(2460409.26, 69.0, math.radians(32.78), math.radians(-96.8), 150.0)
+print(e.kind.name, f"{e.maximum.jd_tt:.4f}", f"{e.magnitude:.3f}")
+```
+
+```text
+TOTAL 2460409.2809 1.018
+```
+
+- **Method:** It computes the topocentric Sun and Moon disks of the library model and searches for the times where they touch.
+
+### `next_apsis_kepler`
+
+- **In plain words:** Tells you the next time a planet is nearest to the Sun (perihelion) or farthest from it (aphelion), for a two-body orbit that you give.
+
+- **Call:** `next_apsis_kepler(jd_tt: float, apsis: Apsis | int, epoch_jd_tt: float, mean_anomaly: float, mean_motion: float, semi_major_axis: float, eccentricity: float) -> ApsisEvent`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
   | `jd_tt` | `float` | days (TT) | Search start. Within 365250 days of J2000.0. |
   | `apsis` | `Apsis` or `int` | none | `Apsis.PERIHELION` (0) or `Apsis.APHELION` (1). |
   | `epoch_jd_tt` | `float` | days (TT) | Epoch of the mean anomaly. |
@@ -974,7 +989,6 @@ FULL 2460394.7931
 - **Errors:**
 
   - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside its limits. Correct it: give inputs inside the limits of the table.
->>>>>>> origin/dev-002
   - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
 
 - **Example:**
@@ -984,17 +998,6 @@ import math
 
 import pyrmathsky as sky
 
-<<<<<<< HEAD
-e = sky.local_solar_eclipse(2460409.26, 69.0, math.radians(32.78), math.radians(-96.8), 150.0)
-print(e.kind.name, f"{e.maximum.jd_tt:.4f}", f"{e.magnitude:.3f}")
-```
-
-```text
-TOTAL 2460409.2809 1.018
-```
-
-- **Method:** It computes the topocentric Sun and Moon disks of the library model and searches for the times where they touch.
-=======
 e = sky.next_apsis_kepler(
     2451601.25, sky.Apsis.PERIHELION, 2451600.25, 0.0, math.tau / 87.969, 0.387, 0.2056
 )
@@ -1099,7 +1102,6 @@ print(f"{tr.greatest:.4f} {tr.min_separation:.6f}")
 ```
 
 - **Method:** It finds when the separation of the two centres equals the sum or the difference of the semi-diameters, by bisection, and takes the smallest separation as the greatest transit.
->>>>>>> origin/dev-002
 
 ### `sun_rise_set`
 

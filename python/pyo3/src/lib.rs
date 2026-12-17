@@ -405,7 +405,6 @@ fn rise_transit_set(
     }
 }
 
-<<<<<<< HEAD
 /// The TT Julian day and the Sun altitude of one contact.
 fn contact(c: ricemath_sky::phases::LocalContact) -> (f64, f64) {
     (c.jd_tt, c.sun_altitude)
@@ -446,7 +445,6 @@ fn local_eclipse(v: Option<ricemath_sky::phases::LocalSolarEclipse>) -> Option<L
 }
 
 math! { "Local solar eclipse near a TT Julian day: the fields of `LocalSolarEclipse`, or None.", local_solar_eclipse, ricemath_sky::phases::local_solar_eclipse, local_eclipse, (jd_tt, delta_t, latitude, longitude, height_m) }
-=======
 // Source module `planet_events`.
 
 /// The Rust apsis of the C code `apsis` (0 perihelion, 1 aphelion), or the error that the
@@ -556,7 +554,6 @@ fn next_apsis_kepler(
     }
 }
 
->>>>>>> origin/dev-002
 /// The three label bytes of a boundary row: a text or a bytes object of three ASCII bytes.
 fn label_bytes(label: &Bound<'_, PyAny>) -> PyResult<[u8; 3]> {
     let bytes: Vec<u8> = match label.extract::<String>() {
@@ -742,13 +739,10 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(moon_rise_set, m)?)?;
     m.add_function(wrap_pyfunction!(twilight, m)?)?;
     m.add_function(wrap_pyfunction!(rise_transit_set, m)?)?;
-<<<<<<< HEAD
     m.add_function(wrap_pyfunction!(local_solar_eclipse, m)?)?;
-=======
     m.add_function(wrap_pyfunction!(next_apsis_kepler, m)?)?;
     m.add_function(wrap_pyfunction!(next_apsis_search, m)?)?;
     m.add_function(wrap_pyfunction!(planet_transit_search, m)?)?;
->>>>>>> origin/dev-002
     m.add_function(wrap_pyfunction!(constellation_at, m)?)?;
     m.add_function(wrap_pyfunction!(constellation_at_b1875, m)?)?;
     Ok(())

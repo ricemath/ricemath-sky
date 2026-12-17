@@ -173,7 +173,6 @@ def rise_transit_set(
     body: Callable[[float], BodyState],
 ) -> DayEvents: ...
 
-<<<<<<< HEAD
 class LocalSolarEclipseKind(IntEnum):
     PARTIAL = 0
     ANNULAR = 1
@@ -206,7 +205,6 @@ def local_solar_eclipse(
     longitude: float,
     height_m: float,
 ) -> LocalSolarEclipse | None: ...
-=======
 class Apsis(IntEnum):
     PERIHELION = 0
     APHELION = 1
@@ -253,4 +251,3 @@ def planet_transit_search(
     sun: Callable[[float], SkyPosition],
     planet: Callable[[float], SkyPosition],
 ) -> Transit | None: ...
->>>>>>> origin/dev-002

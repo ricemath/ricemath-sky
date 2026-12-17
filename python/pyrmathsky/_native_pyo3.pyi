@@ -111,7 +111,6 @@ def rise_transit_set(
     longitude: float,
     body: Callable[[float], _BodyState],
 ) -> _DayEvents: ...
-<<<<<<< HEAD
 def local_solar_eclipse(
     jd_tt: float,
     delta_t: float,
@@ -131,7 +130,6 @@ def local_solar_eclipse(
     ]
     | None
 ): ...
-=======
 
 class _SkyPosition:
     right_ascension: float
@@ -164,7 +162,6 @@ def planet_transit_search(
     sun: Callable[[float], _SkyPosition],
     planet: Callable[[float], _SkyPosition],
 ) -> _Transit | None: ...
->>>>>>> origin/dev-002
 def constellation_at(
     right_ascension: float,
     declination: float,

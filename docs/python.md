@@ -133,13 +133,10 @@ and [function guides](guide/index.md) for domains and model limits.
 | `bright_limb_angle` | `rm_sky_bright_limb_angle` | float |
 | `moon_illumination` | `rm_sky_moon_illumination` | MoonIllumination |
 | `next_moon_quarter` | `rm_sky_next_moon_quarter` | MoonQuarter |
-<<<<<<< HEAD
 | `local_solar_eclipse` | `rm_sky_local_solar_eclipse` | LocalSolarEclipse or None |
-=======
 | `next_apsis_kepler` | `rm_sky_next_apsis_kepler` | ApsisEvent |
 | `next_apsis_search` | `rm_sky_next_apsis_search` | ApsisEvent |
 | `planet_transit_search` | `rm_sky_planet_transit_search` | Transit or None |
->>>>>>> origin/dev-002
 | `sun_rise_set` | `rm_sky_sun_rise_set` | DayEvents |
 | `moon_rise_set` | `rm_sky_moon_rise_set` | DayEvents |
 | `twilight` | `rm_sky_twilight` | DayEvents |
