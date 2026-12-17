@@ -251,8 +251,8 @@ func discsAt(query TransitQuery, sun, planet func(float64) (Position, error), t 
 	if err != nil {
 		return discs{}, err
 	}
-	if err := firstError(checkLatitude("dec1", s.Declination), checkLatitude("dec2", p.Declination)); err != nil {
-		return discs{}, err
+	if latErr := firstError(checkLatitude("dec1", s.Declination), checkLatitude("dec2", p.Declination)); latErr != nil {
+		return discs{}, latErr
 	}
 	sep, err := AngularSeparation(s.RightAscension, s.Declination, p.RightAscension, p.Declination)
 	if err != nil {
@@ -277,8 +277,8 @@ func transitContacts(at func(float64) (discs, error), start, end, step, greatest
 			toward = -step
 		}
 		return findContact(greatest, limit, toward, func(t float64) (float64, error) {
-			d, err := at(t)
-			return d.separation - (d.sun + inner*d.planet), err
+			d, atErr := at(t)
+			return d.separation - (d.sun + inner*d.planet), atErr
 		})
 	}
 	out := Transit{Greatest: greatest, MinSeparation: middle.separation}

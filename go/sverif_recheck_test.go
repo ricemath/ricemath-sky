@@ -137,7 +137,7 @@ func TestSverifErrorsAndAbsentEventsPureGo(t *testing.T) {
 }
 
 // svRust reads every public Rust function (argument names and Result value type) and struct field list.
-func svRust(t *testing.T) (map[string][2]string, map[string]string) {
+func svRust(t *testing.T) (functions map[string][2]string, structs map[string]string) {
 	t.Helper()
 	repoFile(t, "src/lib.rs") // skips or fails here when the repository is not present
 	files, err := filepath.Glob("../src/*.rs")
@@ -145,10 +145,11 @@ func svRust(t *testing.T) (map[string][2]string, map[string]string) {
 		t.Fatalf("no Rust sources: %v", err)
 	}
 	fn := regexp.MustCompile(`(?ms)^pub (?:const )?fn (\w+)(?:<[^(]*>)?\((.*?)\)\s*->\s*Result<(.*?), Error>`)
-	st := regexp.MustCompile(`(?ms)^pub struct (\w+) \{(.*?)^\}`)
+	// Closing brace is at the start of a line. A caret there is a redundant anchor for badRegexp.
+	st := regexp.MustCompile(`(?ms)^pub struct (\w+) \{(.*?\n)\}`)
 	arg := regexp.MustCompile(`(?:^|,)\s*(\w+)\s*:`)
 	field := regexp.MustCompile(`(?m)^\s*pub (\w+):`)
-	functions, structs := map[string][2]string{}, map[string]string{}
+	functions, structs = map[string][2]string{}, map[string]string{}
 	names := func(re *regexp.Regexp, text string) string {
 		matches := re.FindAllStringSubmatch(text, -1)
 		out := make([]string, 0, len(matches))

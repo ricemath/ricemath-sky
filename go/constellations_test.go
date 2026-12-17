@@ -43,11 +43,13 @@ func TestConstellationAtPrecesses(t *testing.T) {
 		t.Fatal(err)
 	}
 	row := []ConstellationBoundary{cRow(place.RightAscension-1e-6, place.RightAscension+1e-6, place.Declination-1e-6, "Hit")}
-	if got, _ := ConstellationAt(1, 0.5, J2000, row); got == nil || string(got[:]) != "Hit" {
-		t.Errorf("precessed place not found: %v", got)
+	got, err := ConstellationAt(1, 0.5, J2000, row)
+	if err != nil || got == nil || string(got[:]) != "Hit" {
+		t.Errorf("precessed place not found: %v %v", got, err)
 	}
-	if got, _ := ConstellationAt(1, 0.5, JdB1875, row); got != nil {
-		t.Errorf("unprecessed place found: %v", got)
+	got, err = ConstellationAt(1, 0.5, JdB1875, row)
+	if err != nil || got != nil {
+		t.Errorf("unprecessed place found: %v %v", got, err)
 	}
 	if want := 2415020.31352 - 25*365.242198781; math.Abs(JdB1875-want) > 1e-6 {
 		t.Errorf("JdB1875 %v", JdB1875)
