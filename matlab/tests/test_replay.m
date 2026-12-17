@@ -31,7 +31,7 @@ function test_replay(errors_only)
             kinds(end + 1) = kind;
             seen{end + 1} = fields{2};
             count = count + 1;
-            if code == 0 && ~strcmp(fields{2}, 'rise_transit_set')
+            if code == 0 && ~any(strcmp(fields{2}, callback_functions()))
                 name = fields{2};
                 if ~isfield(batches, name)
                     batches.(name) = {};
@@ -102,6 +102,11 @@ function check_row(fields)
         state = [args{5:7}];
         args = [args(1:4), {@(jd_tt) deal(state(1), state(2), state(3))}];
     end
+    if strcmp(fields{2}, 'next_apsis_search')
+        args = [args, {@event_distance}];
+    elseif strcmp(fields{2}, 'planet_transit_search')
+        args = [args, {@(jd_tt) deal(0, 0, 1), @event_planet}];
+    end
     action = str2func(['ricemath.sky.' fields{2}]);
     [value, err] = action(args{:});
     code = str2double(fields{5});
@@ -130,6 +135,25 @@ function check_row(fields)
         assert(caught.message, err.message);
     end
     assert(caught_error, 'One-output form did not throw');
+end
+
+function names = callback_functions()
+    % CALLBACK_FUNCTIONS Rows that need function handles are replayed one at a time.
+    names = {'rise_transit_set', 'next_apsis_search', 'planet_transit_search'};
+end
+
+% The two callbacks repeat the plain arithmetic of the native rows (fixture_results.rs).
+function distance = event_distance(jd_tt)
+    % EVENT_DISTANCE Distance in au with its minimum at the event time.
+    x = (jd_tt - 2451600.25) * 0.001;
+    distance = 1 + x * x;
+end
+
+function [right_ascension, declination, distance] = event_planet(jd_tt)
+    % EVENT_PLANET A planet that crosses the Sun at the event time.
+    right_ascension = (jd_tt - 2451600.25) * 0.001;
+    declination = 0.001;
+    distance = 0.3;
 end
 
 function check_detail(err, fields)

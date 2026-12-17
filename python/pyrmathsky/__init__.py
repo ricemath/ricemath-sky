@@ -16,7 +16,7 @@ import typing
 from collections.abc import Callable
 from types import ModuleType
 
-from . import _eclipses, _events, _native, _positions, _time_frames
+from . import _constellations, _eclipses, _events, _native, _positions, _time_frames
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
 from ._native import LibraryNotFoundError
 
@@ -46,6 +46,8 @@ __all__ = [
     "angular_separation",
     "bright_limb_angle",
     "calendar_date",
+    "constellation_at",
+    "constellation_at_b1875",
     "delta_t",
     "ecliptic_to_equatorial",
     "equatorial_to_horizontal",
@@ -76,7 +78,7 @@ __all__ = [
 
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
-    for module in (_time_frames, _positions, _events, _eclipses):
+    for module in (_time_frames, _positions, _events, _eclipses, _constellations):
         if name in vars(module):
             return vars(module)[name]
     raise AttributeError(name)
@@ -172,6 +174,8 @@ Twilight = _public("Twilight")
 angular_separation = _public("angular_separation")
 bright_limb_angle = _public("bright_limb_angle")
 calendar_date = _public("calendar_date")
+constellation_at = _public("constellation_at")
+constellation_at_b1875 = _public("constellation_at_b1875")
 delta_t = _public("delta_t")
 ecliptic_to_equatorial = _public("ecliptic_to_equatorial")
 equatorial_to_horizontal = _public("equatorial_to_horizontal")

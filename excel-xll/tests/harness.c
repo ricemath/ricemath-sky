@@ -77,6 +77,7 @@ typedef struct {
 #define HCALL_S2(c) rm_sky_##c(args[0], args[1], &value, NULL)
 #define HCALL_S4(c) rm_sky_##c(args[0], args[1], args[2], args[3], &value, NULL)
 #define HCALL_S6(c) rm_sky_##c(args[0], args[1], args[2], args[3], args[4], args[5], &value, NULL)
+#define HCALL_A7(c) rm_sky_##c(args[0], (int32_t)args[1], args[2], args[3], args[4], args[5], args[6], &value, NULL)
 #define HCALL_J3(c) rm_sky_##c((int32_t)args[0], (uint32_t)args[1], args[2], &value, NULL)
 #define HCALL_T5(c) rm_sky_##c(args[0], args[1], args[2], args[3], (int32_t)args[4], &value, NULL)
 #define HCALL_S3(c) rm_sky_##c(args[0], args[1], args[2], &value, NULL)
@@ -85,6 +86,7 @@ typedef struct {
 #define HPROTO_S4 XLOPER12 *(*udf)(double, double, double, double)
 #define HPROTO_S6 XLOPER12 *(*udf)(double, double, double, double, double, double)
 #define HPROTO_J3 HPROTO_S3
+#define HPROTO_A7 XLOPER12 *(*udf)(double, double, double, double, double, double, double)
 #define HPROTO_T5 XLOPER12 *(*udf)(double, double, double, double, double)
 #define HPROTO_S3 XLOPER12 *(*udf)(double, double, double)
 #define HINVOKE_S1 udf(args[0])
@@ -92,9 +94,11 @@ typedef struct {
 #define HINVOKE_S4 udf(args[0], args[1], args[2], args[3])
 #define HINVOKE_S6 udf(args[0], args[1], args[2], args[3], args[4], args[5])
 #define HINVOKE_J3 HINVOKE_S3
+#define HINVOKE_A7 udf(args[0], args[1], args[2], args[3], args[4], args[5], args[6])
 #define HINVOKE_T5 udf(args[0], args[1], args[2], args[3], args[4])
 #define HINVOKE_S3 udf(args[0], args[1], args[2])
 #define HCOUNT_double 1U
+#define HCOUNT_rm_sky_apsis_event 2U
 #define HCOUNT_rm_sky_equatorial 2U
 #define HCOUNT_rm_sky_horizontal 2U
 #define HCOUNT_rm_sky_nutation_values 2U
@@ -109,6 +113,7 @@ typedef struct {
 #define HCOUNT_rm_sky_moon_position_values 7U
 #define HCOUNT_rm_sky_moon_illumination_values 3U
 #define HOUT_double(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_rm_sky_apsis_event(v) memcpy(out, &(v), sizeof(v))
 #define HOUT_rm_sky_equatorial(v) memcpy(out, &(v), sizeof(v))
 #define HOUT_rm_sky_horizontal(v) memcpy(out, &(v), sizeof(v))
 #define HOUT_rm_sky_nutation_values(v) memcpy(out, &(v), sizeof(v))
@@ -182,6 +187,10 @@ static void good_arguments(const Row *row, double *good) {
   if (strcmp(row->proc, "xll_topocentric_equatorial") == 0) { good[2] = 384400.0; }
   if (strcmp(row->proc, "xll_julian_day") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
   if (strcmp(row->proc, "xll_twilight") == 0) { good[4] = 0.0; }
+  if (strcmp(row->proc, "xll_next_apsis_kepler") == 0) {
+    const double orbit[7] = {2460000.0, 0.0, 2451545.0, 0.5, 0.07, 0.387, 0.2};
+    memcpy(good, orbit, sizeof orbit);
+  }
 }
 static void check_row(const Row *row, FARPROC entry) {
   double good[7];

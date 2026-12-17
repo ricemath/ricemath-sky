@@ -8,23 +8,22 @@ struct binding {
     const char *name;
     int inputs;
     int fields;
-    const char *names[7];
+    const char *names[8];
     int32_t (*call)(const double *, double *, rm_sky_error_detail *, void *);
-    int callback;
+    int callbacks;
 };
 struct guard {
-    mxArray *handle;
+    mxArray *handles[2];
     int32_t status;
 };
-/* Call the guarded user handle; it catches every error, so none unwinds through the library. */
-static int32_t body_adapter(void *ctx, double jd_tt, rm_sky_body_state *out)
+/* Call one guarded user handle for `count` real scalars; the handle catches every error,
+ * so none unwinds through the library. */
+static int32_t call_handle(struct guard *guard, int which, double jd_tt, int count, double *values)
 {
-    struct guard *guard = ctx;
-    mxArray *input[2] = {guard->handle, mxCreateDoubleScalar(jd_tt)};
+    mxArray *input[2] = {guard->handles[which], mxCreateDoubleScalar(jd_tt)};
     mxArray *result[3] = {NULL, NULL, NULL};
-    double values[3] = {0};
-    guard->status = mexCallMATLAB(3, result, 2, input, "feval") == 0 ? 0 : 1;
-    for (int i = 0; i < 3; ++i) {
+    guard->status = mexCallMATLAB(count, result, 2, input, "feval") == 0 ? 0 : 1;
+    for (int i = 0; i < count; ++i) {
         if (guard->status == 0 &&
             (!mxIsDouble(result[i]) || mxIsComplex(result[i]) || mxIsSparse(result[i]) ||
              mxGetNumberOfElements(result[i]) != 1)) {
@@ -38,12 +37,46 @@ static int32_t body_adapter(void *ctx, double jd_tt, rm_sky_body_state *out)
         }
     }
     mxDestroyArray(input[1]);
-    if (guard->status == 0) {
+    return guard->status;
+}
+static int32_t body_adapter(void *ctx, double jd_tt, rm_sky_body_state *out)
+{
+    double values[3] = {0};
+    const int32_t status = call_handle(ctx, 0, jd_tt, 3, values);
+    if (status == 0) {
         out->right_ascension = values[0];
         out->declination = values[1];
         out->standard_altitude = values[2];
     }
-    return guard->status;
+    return status;
+}
+static int32_t distance_adapter(void *ctx, double jd_tt, double *out)
+{
+    double value = 0;
+    const int32_t status = call_handle(ctx, 0, jd_tt, 1, &value);
+    if (status == 0) {
+        *out = value;
+    }
+    return status;
+}
+static int32_t position(void *ctx, int which, double jd_tt, rm_sky_sky_position *out)
+{
+    double values[3] = {0};
+    const int32_t status = call_handle(ctx, which, jd_tt, 3, values);
+    if (status == 0) {
+        out->right_ascension = values[0];
+        out->declination = values[1];
+        out->distance = values[2];
+    }
+    return status;
+}
+static int32_t sun_adapter(void *ctx, double jd_tt, rm_sky_sky_position *out)
+{
+    return position(ctx, 0, jd_tt, out);
+}
+static int32_t planet_adapter(void *ctx, double jd_tt, rm_sky_sky_position *out)
+{
+    return position(ctx, 1, jd_tt, out);
 }
 static int integer_input(double value, double low, double high, const char *field,
                          int argument, rm_sky_error_detail *detail)
@@ -99,6 +132,14 @@ static mxArray *error_result(const rm_sky_error_detail *detail, const char *mess
     }
     return out;
 }
+static void release(struct guard *guard)
+{
+    for (int h = 0; h < 2; ++h) {
+        if (guard->handles[h] != NULL) {
+            mxDestroyArray(guard->handles[h]);
+        }
+    }
+}
 static mxArray *failed_result(mxArray *out, struct guard *guard, mxArray **error_out,
                               const rm_sky_error_detail *detail)
 {
@@ -108,9 +149,7 @@ static mxArray *failed_result(mxArray *out, struct guard *guard, mxArray **error
     (void)snprintf(identifier, sizeof(identifier), "ricemath:sky:%s",
                    rm_sky_error_kind_name(detail->code));
     mxDestroyArray(out);
-    if (guard->handle != NULL) {
-        mxDestroyArray(guard->handle);
-    }
+    release(guard);
     if (error_out != NULL) {
         mxDestroyArray(*error_out);
         *error_out = error_result(detail, message);
@@ -123,17 +162,20 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
 {
     const mxArray *shape = inputs[0];
     const size_t count = mxGetNumberOfElements(shape);
-    const char *names[7] = {NULL};
+    const char *names[8] = {NULL};
     for (int f = 0; f < binding->fields; ++f) { names[f] = binding->names[f]; }
     mxArray *out = binding->fields == 0
         ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                mxDOUBLE_CLASS, mxREAL)
         : mxCreateStructArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                               binding->fields, names);
-    struct guard guard = {binding->callback ? mxDuplicateArray(inputs[binding->inputs]) : NULL, 0};
+    struct guard guard = {{NULL, NULL}, 0};
+    for (int h = 0; h < binding->callbacks && h < 2; ++h) {
+        guard.handles[h] = mxDuplicateArray(inputs[binding->inputs + h]);
+    }
     for (size_t index = 0; index < count; ++index) {
-        double args[6] = {0};
-        double values[7] = {0};
+        double args[7] = {0};
+        double values[8] = {0};
         rm_sky_error_detail detail = {0};
         for (int a = 0; a < binding->inputs; ++a) {
             args[a] = mxGetPr(inputs[a])[index];
@@ -150,18 +192,18 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
             }
         }
     }
-    if (guard.handle != NULL) {
-        mxDestroyArray(guard.handle);
-    }
+    release(&guard);
     return out;
 }
 static void validate(const struct binding *binding, int nrhs, const mxArray *prhs[])
 {
-    if (nrhs != binding->inputs + 1 + binding->callback) {
+    if (nrhs != binding->inputs + 1 + binding->callbacks) {
         mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Wrong input count");
     }
-    if (binding->callback && !mxIsClass(prhs[nrhs - 1], "function_handle")) {
-        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "body: expected a function handle");
+    for (int h = binding->inputs + 1; h < nrhs; ++h) {
+        if (!mxIsClass(prhs[h], "function_handle")) {
+            mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected a function handle");
+        }
     }
     for (int a = 1; a <= binding->inputs; ++a) {
         if (!mxIsDouble(prhs[a]) || mxIsComplex(prhs[a]) || mxIsSparse(prhs[a]) ||
