@@ -405,6 +405,197 @@ fn rise_transit_set(
     }
 }
 
+// Source module `planet_events`.
+
+/// The Rust apsis of the C code `apsis` (0 perihelion, 1 aphelion), or the error that the
+/// ctypes layer raises for a code outside the C range or not 0 or 1.
+fn apsis_of(
+    module: &Bound<'_, PyModule>,
+    inputs: &[&'static str],
+    apsis: i64,
+) -> PyResult<ricemath_sky::planet_events::Apsis> {
+    use ricemath_sky::planet_events::Apsis;
+    let code: i32 = c_int(module, inputs, "apsis", apsis, I32_RANGE)?;
+    match code {
+        0 => Ok(Apsis::Perihelion),
+        1 => Ok(Apsis::Aphelion),
+        _ => Err(to_py_err(
+            module,
+            &Error::InvalidInput {
+                name: "apsis",
+                reason: "the code is not 0 or 1",
+            },
+            inputs,
+        )?),
+    }
+}
+
+/// Raises the first kept callback error with the library error as its cause, else the library
+/// error.
+fn raise_kept(
+    module: &Bound<'_, PyModule>,
+    kept: RefCell<Option<PyErr>>,
+    e: &Error,
+    inputs: &[&str],
+) -> PyResult<Py<PyAny>> {
+    let error = to_py_err(module, e, inputs)?;
+    match kept.into_inner() {
+        Some(first) => {
+            first.set_cause(module.py(), Some(error));
+            Err(first)
+        }
+        None => Err(error),
+    }
+}
+
+/// The error that the C layer gives for a callback that failed.
+const CALLBACK_FAILED: Error = Error::InvalidInput {
+    name: "callback",
+    reason: "the callback returned a nonzero code",
+};
+
+/// The position that `source` returns for `jd_tt`: an object with float attributes
+/// `right_ascension`, `declination` and `distance`.
+fn sky_position(
+    source: &Bound<'_, PyAny>,
+    jd_tt: f64,
+) -> PyResult<ricemath_sky::planet_events::SkyPosition> {
+    let state = source.call1((jd_tt,))?;
+    let field = |name: &str| -> PyResult<f64> {
+        state
+            .getattr(name)
+            .and_then(|v| v.extract::<f64>())
+            .map_err(|_| PyTypeError::new_err("body must return SkyPosition"))
+    };
+    Ok(ricemath_sky::planet_events::SkyPosition {
+        right_ascension: field("right_ascension")?,
+        declination: field("declination")?,
+        distance: field("distance")?,
+    })
+}
+
+/// Next planet perihelion (apsis 0) or aphelion (apsis 1) of a two-body orbit: `(jd_tt, distance)`.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity))]
+fn next_apsis_kepler(
+    module: &Bound<'_, PyModule>,
+    jd_tt: f64,
+    apsis: i64,
+    epoch_jd_tt: f64,
+    mean_anomaly: f64,
+    mean_motion: f64,
+    semi_major_axis: f64,
+    eccentricity: f64,
+) -> PyResult<Py<PyAny>> {
+    use ricemath_sky::planet_events::{Orbit, next_apsis_kepler};
+    let inputs = [
+        "jd_tt",
+        "apsis",
+        "epoch_jd_tt",
+        "mean_anomaly",
+        "mean_motion",
+        "semi_major_axis",
+        "eccentricity",
+    ];
+    let which = apsis_of(module, &inputs, apsis)?;
+    let orbit = Orbit {
+        epoch_jd_tt,
+        mean_anomaly,
+        mean_motion,
+        semi_major_axis,
+        eccentricity,
+    };
+    match module
+        .py()
+        .detach(|| next_apsis_kepler(jd_tt, which, &orbit))
+    {
+        Ok(v) => (v.jd_tt, v.distance).into_py_any(module.py()),
+        Err(e) => Err(to_py_err(module, &e, &inputs)?),
+    }
+}
+
+/// Next planet apsis found by search in a distance callable (TT days to au): `(jd_tt, distance)`.
+/// The GIL is kept: the search calls `distance_au`. The first exception of the callable is
+/// raised, with the library error as its cause.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (jd_tt, apsis, step_days, distance_au))]
+fn next_apsis_search(
+    module: &Bound<'_, PyModule>,
+    jd_tt: f64,
+    apsis: i64,
+    step_days: f64,
+    distance_au: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = ["jd_tt", "apsis", "step_days", "distance", "ctx"];
+    let which = apsis_of(module, &inputs, apsis)?;
+    let kept: RefCell<Option<PyErr>> = RefCell::new(None);
+    let result = ricemath_sky::planet_events::next_apsis_search(jd_tt, which, step_days, |t| {
+        distance_au
+            .call1((t,))
+            .and_then(|v| v.extract::<f64>())
+            .map_err(|err| {
+                kept.borrow_mut().get_or_insert(err);
+                CALLBACK_FAILED
+            })
+    });
+    match result {
+        Ok(v) => (v.jd_tt, v.distance).into_py_any(module.py()),
+        Err(e) => raise_kept(module, kept, &e, &inputs),
+    }
+}
+
+/// Geocentric transit across the Sun in a TT window of at most 30 days: `None` when there is
+/// none, else `(exterior_ingress, interior, greatest, exterior_egress, min_separation)` with
+/// `interior` `None` or `(ingress, egress)`. The GIL is kept; callback errors as for the search.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet))]
+fn planet_transit_search(
+    module: &Bound<'_, PyModule>,
+    jd_tt_start: f64,
+    jd_tt_end: f64,
+    sun_radius_km: f64,
+    planet_radius_km: f64,
+    sun: &Bound<'_, PyAny>,
+    planet: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    use ricemath_sky::planet_events::{TransitQuery, planet_transit_search};
+    let inputs = [
+        "jd_tt_start",
+        "jd_tt_end",
+        "sun_radius_km",
+        "planet_radius_km",
+        "sun",
+        "planet",
+        "ctx",
+    ];
+    let kept: RefCell<Option<PyErr>> = RefCell::new(None);
+    let query = TransitQuery {
+        jd_tt_start,
+        jd_tt_end,
+        sun_radius_km,
+        planet_radius_km,
+    };
+    let fetch = |source: &Bound<'_, PyAny>, t: f64| {
+        sky_position(source, t).map_err(|err| {
+            kept.borrow_mut().get_or_insert(err);
+            CALLBACK_FAILED
+        })
+    };
+    let result = planet_transit_search(&query, |t| fetch(sun, t), |t| fetch(planet, t));
+    match result {
+        Ok(None) => Ok(module.py().None()),
+        Ok(Some(v)) => (
+            v.exterior_ingress,
+            v.interior,
+            v.greatest,
+            v.exterior_egress,
+            v.min_separation,
+        )
+            .into_py_any(module.py()),
+        Err(e) => raise_kept(module, kept, &e, &inputs),
+    }
+}
+
 /// Adds the public functions to `m`, grouped by source module.
 fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(calendar_date, m)?)?;
@@ -434,6 +625,9 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(moon_rise_set, m)?)?;
     m.add_function(wrap_pyfunction!(twilight, m)?)?;
     m.add_function(wrap_pyfunction!(rise_transit_set, m)?)?;
+    m.add_function(wrap_pyfunction!(next_apsis_kepler, m)?)?;
+    m.add_function(wrap_pyfunction!(next_apsis_search, m)?)?;
+    m.add_function(wrap_pyfunction!(planet_transit_search, m)?)?;
     Ok(())
 }
 
