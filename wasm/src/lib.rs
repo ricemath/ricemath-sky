@@ -87,10 +87,10 @@ macro_rules! handlers {
      appended { $($nt:expr, $nn:ident [$($na:ident),+] -> $nty:ty, $nv:ident => [$($ne:expr),+];)+ }) => {
         $(handlers!(@one $on [$($oa),+] -> $oty, $ov => [$($oe),+]);)+
         $(handlers!(@one $nn [$($na),+] -> $nty, $nv => [$($ne),+]);)+
-        /// Stable dispatch names: 54 numeric functions and the host callback at number 26.
-        pub const FUNCTION_NAMES: [&CStr; 55] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search", c"constellation_at", c"constellation_at_b1875"];
+        /// Stable dispatch names: 55 numeric functions and the host callback at number 26.
+        pub const FUNCTION_NAMES: [&CStr; 56] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search", c"constellation_at", c"constellation_at_b1875", c"local_solar_eclipse"];
         type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 55] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875];
+        const HANDLERS: [Handler; 56] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875, local_solar_eclipse];
     };
     (@one $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+]) => {
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
@@ -147,6 +147,12 @@ appended {
     c"next_solar_eclipse", rm_sky_next_solar_eclipse [jd_tt] -> capi::RmSkySolarEclipse, v => [f64::from(v.kind), v.jd_tt, v.axis_distance];
     c"next_solar_longitude", rm_sky_next_solar_longitude [jd_tt, longitude] -> f64, v => [v];
 }
+}
+fn local_solar_eclipse(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [jd, delta_t, latitude, longitude, height_m] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    invoke!(rm_sky_local_solar_eclipse, capi::RmSkyLocalEclipse, [*jd, *delta_t, *latitude, *longitude, *height_m], v => [f64::from(v.has_eclipse), f64::from(v.has_second_contact), f64::from(v.has_third_contact), f64::from(v.kind), v.maximum_jd_tt, v.maximum_sun_altitude, v.magnitude, v.moon_sun_ratio, v.first_contact_jd_tt, v.first_contact_sun_altitude, v.second_contact_jd_tt, v.second_contact_sun_altitude, v.third_contact_jd_tt, v.third_contact_sun_altitude, v.fourth_contact_jd_tt, v.fourth_contact_sun_altitude], out, detail)
 }
 // Integer inputs share the legacy exact decimal conversion, without lossy casts.
 macro_rules! integer_handler {
@@ -430,7 +436,7 @@ exports! {
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
-    rm_sky_wasm_function_count() -> u32, "Returns 55: 54 numeric functions and the host callback.", 55;
+    rm_sky_wasm_function_count() -> u32, "Returns 56: 55 numeric functions and the host callback.", 56;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
@@ -517,7 +523,7 @@ mod tests {
     error_tests! {
         invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
         callback_wrong_count, 26, vec![], 100, "", Some("wrong argument count");
-        unknown, 55, vec![], 100, "", Some("unknown function");
+        unknown, 56, vec![], 100, "", Some("unknown function");
         wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
         fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
         nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", Some("invalid integer argument");
@@ -688,7 +694,7 @@ mod tests {
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
         expected.sort_unstable();
         assert_eq!(expected, names.as_slice());
-        for n in 0..55 {
+        for n in 0..56 {
             let mut out = vec![123.0];
             let mut detail = ZERO_DETAIL;
             assert_eq!(call(n, &[], &mut out, &mut detail), 100);
@@ -701,13 +707,47 @@ mod tests {
         // SAFETY: the C helper returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(capi::rm_sky_version()) };
         assert_eq!(version.to_str(), Ok(core_sky::VERSION));
-        assert_eq!(rm_sky_wasm_function_count(), 55);
-        assert_eq!(rm_sky_wasm_function_name(55), 0);
+        assert_eq!(rm_sky_wasm_function_count(), 56);
+        assert_eq!(rm_sky_wasm_function_name(56), 0);
         assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, field), 48);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, reason), 80);
     }
     use ricemath_sky::{frames, moon, phases, sun, sun_events, time};
+    #[test]
+    fn local_solar_eclipse_equals_rust() {
+        let id = number("local_solar_eclipse");
+        let mut seen = 0;
+        for line in include_str!("../../tests/reference/local_solar_eclipse.tsv").lines() {
+            let c: Vec<&str> = line.split('\t').collect();
+            if c.len() < 7 || c[0] != "local_solar_eclipse" || c[1] != "kind" {
+                continue;
+            }
+            let args: Vec<f64> = c[2..7].iter().filter_map(|x| x.parse().ok()).collect();
+            let (mut out, mut d) = (Vec::new(), ZERO_DETAIL);
+            let code = call(id, &args, &mut out, &mut d);
+            let Ok(want) = phases::local_solar_eclipse(args[0], args[1], args[2], args[3], args[4])
+            else {
+                assert_ne!(code, 0);
+                continue;
+            };
+            assert_eq!((code, out.len()), (0, 16));
+            assert_eq!(out[0].to_bits(), f64::from(want.is_some()).to_bits());
+            if let Some(e) = want {
+                seen += 1;
+                let got = [out[4], out[6], out[7], out[8], out[14]].map(f64::to_bits);
+                let rust = [
+                    e.maximum.jd_tt,
+                    e.magnitude,
+                    e.moon_sun_ratio,
+                    e.first_contact.jd_tt,
+                    e.fourth_contact.jd_tt,
+                ];
+                assert_eq!(got, rust.map(f64::to_bits));
+            }
+        }
+        assert!(seen > 0);
+    }
     fn number(name: &str) -> u32 {
         u32::try_from(
             FUNCTION_NAMES

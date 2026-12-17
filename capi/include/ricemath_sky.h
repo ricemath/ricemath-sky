@@ -63,6 +63,7 @@ typedef struct rm_sky_apsis_event { double jd_tt; double distance; } rm_sky_apsi
 typedef struct rm_sky_constellation_boundary { double ra_low; double ra_high; double dec_low; uint8_t abbreviation[3]; } rm_sky_constellation_boundary;
 typedef struct rm_sky_constellation { int32_t has_match; uint8_t abbreviation[3]; } rm_sky_constellation;
 typedef struct rm_sky_transit { int32_t has_transit; int32_t has_interior; double exterior_ingress; double interior_ingress; double greatest; double interior_egress; double exterior_egress; double min_separation; } rm_sky_transit;
+typedef struct rm_sky_local_eclipse { int32_t has_eclipse; int32_t has_second_contact; int32_t has_third_contact; int32_t kind; double maximum_jd_tt; double maximum_sun_altitude; double magnitude; double moon_sun_ratio; double first_contact_jd_tt; double first_contact_sun_altitude; double second_contact_jd_tt; double second_contact_sun_altitude; double third_contact_jd_tt; double third_contact_sun_altitude; double fourth_contact_jd_tt; double fourth_contact_sun_altitude; } rm_sky_local_eclipse;
 typedef int32_t (*rm_sky_position_fn)(void *ctx, double jd_tt, rm_sky_sky_position *out);
 typedef int32_t (*rm_sky_distance_fn)(void *ctx, double jd_tt, double *out);
 typedef struct rm_sky_moon_apsis { int32_t perigee; double jd_tt; double distance; } rm_sky_moon_apsis;
@@ -106,6 +107,9 @@ int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double lati
 /* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_constellation_at(double right_ascension, double declination, double jd_tt, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
 int32_t rm_sky_constellation_at_b1875(double right_ascension, double declination, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
+/* phases: fraction, quarter; TT Julian days. */
+int32_t rm_sky_local_solar_eclipse(double jd_tt, double delta_t, double latitude, double longitude, double height_m, rm_sky_local_eclipse *out, rm_sky_error_detail *detail);
+/* time: Julian days, delta T seconds, calendar. */
 int32_t rm_sky_next_apsis_kepler(double jd_tt, int32_t apsis, double epoch_jd_tt, double mean_anomaly, double mean_motion, double semi_major_axis, double eccentricity, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_apsis_search(double jd_tt, int32_t apsis, double step_days, rm_sky_distance_fn distance, void *ctx, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
 int32_t rm_sky_planet_transit_search(double jd_tt_start, double jd_tt_end, double sun_radius_km, double planet_radius_km, rm_sky_position_fn sun, rm_sky_position_fn planet, void *ctx, rm_sky_transit *out, rm_sky_error_detail *detail);
