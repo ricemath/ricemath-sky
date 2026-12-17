@@ -243,10 +243,10 @@ sub _constellation {
     my ($rows_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($padded);
     my $out        = "\0" x 8;
     my ($out_ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($out);
+    my $ffi        = ffi();                                           # registers the record classes
     my $detail     = record_class('Detail')->new;
     my $function
-        = ffi()
-        ->function(
+        = $ffi->function(
         $c_name => [ ('double') x ( $count - 1 ), 'opaque', 'size_t', 'opaque', 'rec_Detail*' ] =>
             'int' );
     my $code = $function->( @args, $rows_ptr, $n, $out_ptr, $detail );
@@ -651,7 +651,7 @@ Finds a seasonal event in a Gregorian year. Call: C<equinox_solstice($year, $k)>
 
     print equinox_solstice(2024, 0), "\n";
 
-=head1 CONSTELLATION LOOKUP
+=head2 Constellation lookup
 
 Two more functions look up a direction in boundary rows that you give. They are not in C<@EXPORT_OK>: call them by full name. No boundary table is built in. Each row is a hash reference with C<ra_low>, C<ra_high>, C<dec_low> (radians, B1875.0 frame) and C<abbreviation> (exactly 3 bytes). Rows go by non-increasing C<dec_low>. The first row with C<ra_low E<lt>= ra E<lt> ra_high> and C<dec E<gt>= dec_low> wins. Each function returns the abbreviation, or undef when no row holds the direction. Each throws C<InvalidInput> for bad input, with the checks in the order of the arguments, the rows last.
 
