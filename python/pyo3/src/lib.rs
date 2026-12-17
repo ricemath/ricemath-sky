@@ -405,6 +405,46 @@ fn rise_transit_set(
     }
 }
 
+/// The TT Julian day and the Sun altitude of one contact.
+fn contact(c: ricemath_sky::phases::LocalContact) -> (f64, f64) {
+    (c.jd_tt, c.sun_altitude)
+}
+
+/// The fields of a local solar eclipse, in declaration order; the kind code is the C code.
+type LocalEclipseFields = (
+    i32,
+    (f64, f64),
+    f64,
+    f64,
+    (f64, f64),
+    Option<(f64, f64)>,
+    Option<(f64, f64)>,
+    (f64, f64),
+);
+
+/// The fields of the local solar eclipse, `None` when there is none.
+fn local_eclipse(v: Option<ricemath_sky::phases::LocalSolarEclipse>) -> Option<LocalEclipseFields> {
+    use ricemath_sky::phases::LocalSolarEclipseKind as Kind;
+    v.map(|e| {
+        let kind = match e.kind {
+            Kind::Partial => 0,
+            Kind::Annular => 1,
+            Kind::Total => 2,
+        };
+        (
+            kind,
+            contact(e.maximum),
+            e.magnitude,
+            e.moon_sun_ratio,
+            contact(e.first_contact),
+            e.second_contact.map(contact),
+            e.third_contact.map(contact),
+            contact(e.fourth_contact),
+        )
+    })
+}
+
+math! { "Local solar eclipse near a TT Julian day: the fields of `LocalSolarEclipse`, or None.", local_solar_eclipse, ricemath_sky::phases::local_solar_eclipse, local_eclipse, (jd_tt, delta_t, latitude, longitude, height_m) }
 // Source module `planet_events`.
 
 /// The Rust apsis of the C code `apsis` (0 perihelion, 1 aphelion), or the error that the
@@ -699,6 +739,7 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(moon_rise_set, m)?)?;
     m.add_function(wrap_pyfunction!(twilight, m)?)?;
     m.add_function(wrap_pyfunction!(rise_transit_set, m)?)?;
+    m.add_function(wrap_pyfunction!(local_solar_eclipse, m)?)?;
     m.add_function(wrap_pyfunction!(next_apsis_kepler, m)?)?;
     m.add_function(wrap_pyfunction!(next_apsis_search, m)?)?;
     m.add_function(wrap_pyfunction!(planet_transit_search, m)?)?;

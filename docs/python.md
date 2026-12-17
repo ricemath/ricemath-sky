@@ -133,6 +133,7 @@ and [function guides](guide/index.md) for domains and model limits.
 | `bright_limb_angle` | `rm_sky_bright_limb_angle` | float |
 | `moon_illumination` | `rm_sky_moon_illumination` | MoonIllumination |
 | `next_moon_quarter` | `rm_sky_next_moon_quarter` | MoonQuarter |
+| `local_solar_eclipse` | `rm_sky_local_solar_eclipse` | LocalSolarEclipse or None |
 | `next_apsis_kepler` | `rm_sky_next_apsis_kepler` | ApsisEvent |
 | `next_apsis_search` | `rm_sky_next_apsis_search` | ApsisEvent |
 | `planet_transit_search` | `rm_sky_planet_transit_search` | Transit or None |
@@ -156,6 +157,8 @@ Results are frozen dataclasses with these fields, in order:
 | `ObserverPosition` | `rho_sin`, `rho_cos` (equatorial radii) |
 | `MoonIllumination` | `elongation`, `phase_angle`, `illuminated_fraction` |
 | `MoonQuarter` | `quarter` (Quarter), `jd_tt` |
+| `LocalContact` | `jd_tt`, `sun_altitude` (radians) |
+| `LocalSolarEclipse` | `kind`, `maximum`, `magnitude`, `moon_sun_ratio`, `first_contact`, `second_contact`, `third_contact`, `fourth_contact` (second and third are None for a partial eclipse) |
 | `BodyState` | `right_ascension`, `declination`, `standard_altitude` |
 | `DayEvents` | `rise`, `transit`, `set` (UT1 Julian days or None) |
 | `ApsisEvent` | `jd_tt`, `distance` (au) |
@@ -167,6 +170,7 @@ Results are frozen dataclasses with these fields, in order:
 | `Quarter` | IntEnum: NEW=0, FIRST_QUARTER=1, FULL=2, LAST_QUARTER=3 |
 | `Apsis` | IntEnum: PERIHELION=0, APHELION=1 |
 | `Twilight` | IntEnum: CIVIL=0, NAUTICAL=1, ASTRONOMICAL=2 (Sun altitude -6, -12, -18 degrees) |
+| `LocalSolarEclipseKind` | IntEnum: PARTIAL=0, ANNULAR=1, TOTAL=2 |
 | `__version__` | String from `rm_sky_version` |
 | `SkyError` | Base exception for a failed C call |
 | `InvalidInputError` | SkyError and ValueError; kind 1 |

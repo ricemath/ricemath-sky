@@ -113,6 +113,7 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`bright_limb_angle`](#bright_limb_angle) | Moon light and phases: direction of the bright limb |
 | [`moon_illumination`](#moon_illumination) | Moon light and phases: elongation, phase angle and lit fraction |
 | [`next_moon_quarter`](#next_moon_quarter) | Moon light and phases: next principal phase |
+| [`local_solar_eclipse`](#local_solar_eclipse) | Eclipses: a solar eclipse as one observer sees it |
 | [`next_apsis_kepler`](#next_apsis_kepler) | Planet events: perihelion or aphelion from a two-body orbit |
 | [`next_apsis_search`](#next_apsis_search) | Planet events: perihelion or aphelion from a distance function |
 | [`planet_transit_search`](#planet_transit_search) | Planet events: transit of a planet across the Sun |
@@ -928,6 +929,44 @@ FULL 2460394.7931
 ```
 
 - **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
+
+### `local_solar_eclipse`
+
+- **In plain words:** Tells you if a place sees a solar eclipse near a given time, when it starts, peaks and ends there, and how much of the Sun is covered.
+
+- **Call:** `local_solar_eclipse(jd_tt: float, delta_t: float, latitude: float, longitude: float, height_m: float) -> LocalSolarEclipse | None`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Julian day near the eclipse. Within 365250 days of J2000.0. |
+  | `delta_t` | `float` | seconds | TT minus UT1. Its size is at most 1e6. |
+  | `latitude` | `float` | radians | Geodetic latitude, from -pi/2 to pi/2. |
+  | `longitude` | `float` | radians | Longitude, east positive. |
+  | `height_m` | `float` | metres | Height of the observer, from -10000 to 100000. |
+
+- **Result:** Type `LocalSolarEclipse`, or `None` when the disks do not overlap for this observer within 0.25 day of `jd_tt`. Fields of `LocalSolarEclipse`: `kind: LocalSolarEclipseKind` (`PARTIAL`, `ANNULAR` or `TOTAL`), `maximum: LocalContact`, `magnitude: float` (fraction of the Sun diameter covered), `moon_sun_ratio: float`, `first_contact: LocalContact`, `second_contact: LocalContact | None`, `third_contact: LocalContact | None`, `fourth_contact: LocalContact`. A `LocalContact` has `jd_tt: float` and `sun_altitude: float` (radians, without refraction). The function does not test the horizon: a negative altitude means that the Sun is down.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside the limits of the table. Correct it: give inputs inside the limits.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import math
+
+import pyrmathsky as sky
+
+e = sky.local_solar_eclipse(2460409.26, 69.0, math.radians(32.78), math.radians(-96.8), 150.0)
+print(e.kind.name, f"{e.maximum.jd_tt:.4f}", f"{e.magnitude:.3f}")
+```
+
+```text
+TOTAL 2460409.2809 1.018
+```
+
+- **Method:** It computes the topocentric Sun and Moon disks of the library model and searches for the times where they touch.
 
 ### `next_apsis_kepler`
 
