@@ -27,7 +27,11 @@ _ROOT = Path(__file__).resolve().parents[2]
 _POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
+<<<<<<< HEAD
 _FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 51, 28, 3
+=======
+_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 53, 30, 3
+>>>>>>> origin/dev-002
 _ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
 
 
@@ -82,11 +86,15 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
         for name, params, result in pattern.findall(path.read_text()):
             found[name] = (re.findall(r"(?:^|,)\s*(\w+)\s*:", params), result)
     # Rust only until the Python task binds them (see docs/expansion/x0[34]-*.md).
+<<<<<<< HEAD
     rust_only = (
         "next_apsis_kepler",
         "next_apsis_search",
         "planet_transit_search",
     )
+=======
+    rust_only = ("local_solar_eclipse",)
+>>>>>>> origin/dev-002
     for name in rust_only:
         _expect(found.pop(name, None) and not hasattr(sky, name), f"{name}: stale Rust-only name")
     # Bound by hand in _constellations.py (the rows are not a scalar table entry): names must agree.
@@ -140,8 +148,11 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
     _expect(set(stubs) <= set(rust) and len(stubs) == _PYTHON_COUNT, "declared operations")
     lines = [line.split() for line in _native.FUNCTIONS.split(";")]
     table = {c[0]: c[1 : c.index(">")] for c in lines if ">" in c}
-    _expect(set(table) == set(stubs), "ctypes table operations")
+    callbacks = {"next_apsis_kepler", "next_apsis_search", "planet_transit_search"}
+    _expect(set(table) == set(stubs) - callbacks, "ctypes table operations")
     for name, stub in stubs.items():
+        if name in callbacks:
+            continue  # struct and callback arguments: checked by test_planet_events.py
         params, result = rust[name]
         declared = [a.arg for a in stub.args.args]
         _expect(declared == params, f"{name} stub arguments {declared}")

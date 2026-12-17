@@ -173,6 +173,7 @@ def rise_transit_set(
     body: Callable[[float], BodyState],
 ) -> DayEvents: ...
 
+<<<<<<< HEAD
 class LocalSolarEclipseKind(IntEnum):
     PARTIAL = 0
     ANNULAR = 1
@@ -205,3 +206,51 @@ def local_solar_eclipse(
     longitude: float,
     height_m: float,
 ) -> LocalSolarEclipse | None: ...
+=======
+class Apsis(IntEnum):
+    PERIHELION = 0
+    APHELION = 1
+
+@dataclass(frozen=True)
+class ApsisEvent:
+    jd_tt: float
+    distance: float
+
+@dataclass(frozen=True)
+class SkyPosition:
+    right_ascension: float
+    declination: float
+    distance: float
+
+@dataclass(frozen=True)
+class Transit:
+    exterior_ingress: float
+    interior: tuple[float, float] | None
+    greatest: float
+    exterior_egress: float
+    min_separation: float
+
+def next_apsis_kepler(
+    jd_tt: float,
+    apsis: Apsis | int,
+    epoch_jd_tt: float,
+    mean_anomaly: float,
+    mean_motion: float,
+    semi_major_axis: float,
+    eccentricity: float,
+) -> ApsisEvent: ...
+def next_apsis_search(
+    jd_tt: float,
+    apsis: Apsis | int,
+    step_days: float,
+    distance_au: Callable[[float], float],
+) -> ApsisEvent: ...
+def planet_transit_search(
+    jd_tt_start: float,
+    jd_tt_end: float,
+    sun_radius_km: float,
+    planet_radius_km: float,
+    sun: Callable[[float], SkyPosition],
+    planet: Callable[[float], SkyPosition],
+) -> Transit | None: ...
+>>>>>>> origin/dev-002

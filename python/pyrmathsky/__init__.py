@@ -16,11 +16,17 @@ import typing
 from collections.abc import Callable
 from types import ModuleType
 
+<<<<<<< HEAD
 from . import _constellations, _eclipses, _events, _native, _positions, _time_frames
+=======
+from . import _constellations, _events, _native, _planets, _positions, _time_frames
+>>>>>>> origin/dev-002
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
 from ._native import LibraryNotFoundError
 
 __all__ = [
+    "Apsis",
+    "ApsisEvent",
     "BodyState",
     "CalendarDate",
     "DayEvents",
@@ -40,7 +46,9 @@ __all__ = [
     "ObserverPosition",
     "Quarter",
     "SkyError",
+    "SkyPosition",
     "SunPosition",
+    "Transit",
     "Twilight",
     "__version__",
     "angular_separation",
@@ -61,9 +69,12 @@ __all__ = [
     "moon_illumination",
     "moon_position",
     "moon_rise_set",
+    "next_apsis_kepler",
+    "next_apsis_search",
     "next_moon_quarter",
     "nutation",
     "phase_angle",
+    "planet_transit_search",
     "refraction_from_apparent",
     "refraction_from_true",
     "rise_transit_set",
@@ -78,7 +89,11 @@ __all__ = [
 
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
+<<<<<<< HEAD
     for module in (_time_frames, _positions, _events, _eclipses, _constellations):
+=======
+    for module in (_time_frames, _positions, _events, _planets, _constellations):
+>>>>>>> origin/dev-002
         if name in vars(module):
             return vars(module)[name]
     raise AttributeError(name)
@@ -97,6 +112,12 @@ def _to_public(kind: object, value: object) -> object:
     if callable(kind) and not isinstance(kind, type):
         # A ctypes result converter (for example DayEvents): use the class it returns.
         kind = typing.get_type_hints(kind).get("return")
+    if typing.get_origin(kind) in (types.UnionType, typing.Union):
+        # An optional result: None stays None, otherwise use the dataclass of the union.
+        members = [m for m in typing.get_args(kind) if m is not type(None)]
+        if value is None or len(members) != 1:
+            return value
+        kind = members[0]
     if not (isinstance(kind, type) and dataclasses.is_dataclass(kind)):
         return value
     hints = typing.get_type_hints(kind)
@@ -155,6 +176,8 @@ def _public(name: str) -> object:
     return found
 
 
+Apsis = _public("Apsis")
+ApsisEvent = _public("ApsisEvent")
 BodyState = _public("BodyState")
 CalendarDate = _public("CalendarDate")
 DayEvents = _public("DayEvents")
@@ -169,7 +192,9 @@ MoonQuarter = _public("MoonQuarter")
 Nutation = _public("Nutation")
 ObserverPosition = _public("ObserverPosition")
 Quarter = _public("Quarter")
+SkyPosition = _public("SkyPosition")
 SunPosition = _public("SunPosition")
+Transit = _public("Transit")
 Twilight = _public("Twilight")
 angular_separation = _public("angular_separation")
 bright_limb_angle = _public("bright_limb_angle")
@@ -189,9 +214,12 @@ mean_obliquity = _public("mean_obliquity")
 moon_illumination = _public("moon_illumination")
 moon_position = _public("moon_position")
 moon_rise_set = _public("moon_rise_set")
+next_apsis_kepler = _public("next_apsis_kepler")
+next_apsis_search = _public("next_apsis_search")
 next_moon_quarter = _public("next_moon_quarter")
 nutation = _public("nutation")
 phase_angle = _public("phase_angle")
+planet_transit_search = _public("planet_transit_search")
 refraction_from_apparent = _public("refraction_from_apparent")
 refraction_from_true = _public("refraction_from_true")
 rise_transit_set = _public("rise_transit_set")

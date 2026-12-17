@@ -111,6 +111,7 @@ def rise_transit_set(
     longitude: float,
     body: Callable[[float], _BodyState],
 ) -> _DayEvents: ...
+<<<<<<< HEAD
 def local_solar_eclipse(
     jd_tt: float,
     delta_t: float,
@@ -130,6 +131,40 @@ def local_solar_eclipse(
     ]
     | None
 ): ...
+=======
+
+class _SkyPosition:
+    right_ascension: float
+    declination: float
+    distance: float
+
+_ApsisEvent: TypeAlias = tuple[float, float]
+_Transit: TypeAlias = tuple[float, tuple[float, float] | None, float, float, float]
+
+def next_apsis_kepler(
+    jd_tt: float,
+    apsis: int,
+    epoch_jd_tt: float,
+    mean_anomaly: float,
+    mean_motion: float,
+    semi_major_axis: float,
+    eccentricity: float,
+) -> _ApsisEvent: ...
+def next_apsis_search(
+    jd_tt: float,
+    apsis: int,
+    step_days: float,
+    distance_au: Callable[[float], float],
+) -> _ApsisEvent: ...
+def planet_transit_search(
+    jd_tt_start: float,
+    jd_tt_end: float,
+    sun_radius_km: float,
+    planet_radius_km: float,
+    sun: Callable[[float], _SkyPosition],
+    planet: Callable[[float], _SkyPosition],
+) -> _Transit | None: ...
+>>>>>>> origin/dev-002
 def constellation_at(
     right_ascension: float,
     declination: float,
