@@ -56,13 +56,14 @@ const members = [
   ['planetTransitSearch', 'planet_transit_search', null],
   ['constellationAt', 'constellation_at', null],
   ['constellationAtB1875', 'constellation_at_b1875', null],
+  ['localSolarEclipse', 'local_solar_eclipse', null],
 ];
 
 /** Functions that take host callbacks: Sky members only, no F64 entry.
  * The value is the argument position of the first handle. */
 const CALLBACK_AT = Object.freeze({ rise_transit_set: 4, next_apsis_search: 3, planet_transit_search: 4 });
 /** Functions with no F64 entry: the callback functions and the orbit function that has Sky object results only. */
-const SKY_ONLY = new Set([...Object.keys(CALLBACK_AT), 'next_apsis_kepler', 'constellation_at', 'constellation_at_b1875']);
+const SKY_ONLY = new Set([...Object.keys(CALLBACK_AT), 'next_apsis_kepler', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']);
 
 /**
  * Flatten boundary rows to four numbers each: raLow, raHigh, decLow and the label as b0 * 65536 + b1 * 256 + b2.
@@ -280,6 +281,21 @@ export async function load(source) {
             greatest,
             exteriorEgress: last,
             minSeparation,
+          };
+        }
+        if (name === 'local_solar_eclipse') {
+          if (!values[0]) return null;
+          /** @param {number} at */
+          const contact = at => ({ jdTt: values[at], sunAltitude: values[at + 1] });
+          return {
+            kind: ['partial', 'annular', 'total'][values[3]],
+            maximum: contact(4),
+            magnitude: values[6],
+            moonSunRatio: values[7],
+            firstContact: contact(8),
+            secondContact: values[1] ? contact(10) : null,
+            thirdContact: values[2] ? contact(12) : null,
+            fourthContact: contact(14),
           };
         }
         if (shape === null) return values[0];
