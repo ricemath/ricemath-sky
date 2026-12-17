@@ -15,7 +15,9 @@ setEngine(sky);
 await test("LOCAL_SOLAR_ECLIPSE returns the bits of the wasm member", (): void => {
   const args = [2460409.26, 69, 0.57, -1.69, 150] as const;
   const want = sky.localSolarEclipse(...args);
-  assert.ok(want !== null && want.secondContact !== null && want.thirdContact !== null);
+  assert.ok(want);
+  assert.ok(want.secondContact);
+  assert.ok(want.thirdContact);
   const at = (c: { jdTt: number; sunAltitude: number }): number[] => [c.jdTt, c.sunAltitude];
   const expected = [
     1,
