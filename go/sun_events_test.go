@@ -217,7 +217,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"moon_illumination": NewMoonIllumination, "next_moon_quarter": NextMoonQuarter, "next_moon_apsis": NextMoonApsis,
 		"next_moon_node": NextMoonNode, "lunar_shadow_radii": LunarShadowRadii, "next_lunar_eclipse": NextLunarEclipse, "next_solar_eclipse": NextSolarEclipse,
 		"local_solar_eclipse": LocalSolarEclipse,
-		"moon_rise_set": MoonRiseSet, "sun_rise_set": SunRiseSet, "twilight": NewTwilight, "next_solar_longitude": NextSolarLongitude, "equinox_solstice": EquinoxSolstice,
+		"moon_rise_set":       MoonRiseSet, "sun_rise_set": SunRiseSet, "twilight": NewTwilight, "next_solar_longitude": NextSolarLongitude, "equinox_solstice": EquinoxSolstice,
 	}
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)(?:\(|<)`)

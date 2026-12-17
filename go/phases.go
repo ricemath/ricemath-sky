@@ -79,9 +79,9 @@ const (
 	LocalSolarEclipseKindAnnular LocalSolarEclipseKind = 1
 	// LocalSolarEclipseKindTotal denotes the Moon disk covering the whole Sun disk at maximum.
 	LocalSolarEclipseKindTotal LocalSolarEclipseKind = 2
-	phaseOffset                                       = 1.0 / 128.0
-	sunRadiusKm                            = 695700.0
-	moonRadiusKm                           = 1737.4
+	phaseOffset                                      = 1.0 / 128.0
+	sunRadiusKm                                      = 695700.0
+	moonRadiusKm                                     = 1737.4
 )
 
 // String returns the phase name, or Unknown for an unrecognized value; it cannot fail.
@@ -584,13 +584,13 @@ func LocalSolarEclipse(jdTt, deltaT, latitude, longitude, heightM float64) (*Loc
 		second, third = &c2, &c3
 	}
 	return &LocalSolarEclipse{
-		Kind:           localSolarKind(central, d.moon > d.sun),
-		Maximum:        maximum,
-		Magnitude:      (float64(d.sun) + d.moon - d.separation) / (2 * d.sun),
-		MoonSunRatio:   d.moon / d.sun,
-		FirstContact:   first,
-		SecondContact:  second,
-		ThirdContact:   third,
-		FourthContact:  fourth,
+		Kind:          localSolarKind(central, d.moon > d.sun),
+		Maximum:       maximum,
+		Magnitude:     (float64(d.sun) + d.moon - d.separation) / (2 * d.sun),
+		MoonSunRatio:  d.moon / d.sun,
+		FirstContact:  first,
+		SecondContact: second,
+		ThirdContact:  third,
+		FourthContact: fourth,
 	}, nil
 }
