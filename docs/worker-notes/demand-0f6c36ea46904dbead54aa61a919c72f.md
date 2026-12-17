@@ -2,3 +2,4 @@ Plan: fix listed lint sites (python I001 import sorting, go findings), lower bas
 Fixed 3 remaining ruff I001 in python tests; go clean; baseline has 1 exception with a reason. Committing, running gate.
 - 2026-12-17T17:23:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0f6c36ea46904dbead54aa61a919c72f.md, python/tests/test_example.py, python/tests/test_package.py, python/tests/test_positions_and_events.py.
 - 2026-12-17T17:24:57Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-0f6c36ea46904dbead54aa61a919c72f.md, python/tests/test_example.py, python/tests/test_package.py, python/tests/test_positions_and_events.py.
+- 2026-12-17T17:25:59Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-0f6c36ea46904dbead54aa61a919c72f.md, python/tests/test_example.py, python/tests/test_package.py, python/tests/test_positions_and_events.py.
