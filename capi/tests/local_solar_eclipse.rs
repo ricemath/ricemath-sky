@@ -36,7 +36,7 @@ fn inputs() -> Vec<[f64; 5]> {
         .filter(|line| line.starts_with("local_solar_eclipse\t"))
         .filter_map(|line| {
             let c: Vec<&str> = line.split('\t').collect();
-            let values: Vec<f64> = c[2..7].iter().filter_map(|x| x.parse().ok()).collect();
+            let values: Vec<f64> = c.iter().skip(2).take(5).filter_map(|x| x.parse().ok()).collect();
             values.try_into().ok()
         })
         .collect();
