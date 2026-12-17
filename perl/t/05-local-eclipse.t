@@ -22,7 +22,7 @@ plan( skip_all => 'repository checkout required' ) if !-e $file;
 sub values_of {
     my ($e) = @_;
     return ( kind => 0 ) if !$e;
-    my %got = ( %{$e}, kind => $e->{kind} + 1, ratio => $e->{moon_sun_ratio} );
+    my %got   = ( %{$e}, kind => $e->{kind} + 1, ratio => $e->{moon_sun_ratio} );
     my @short = qw(max c1 c2 c3 c4);
     for my $key (qw(maximum first_contact second_contact third_contact fourth_contact)) {
         my $name = shift @short;
