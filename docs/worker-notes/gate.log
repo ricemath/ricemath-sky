@@ -2028,3 +2028,23 @@ SVERIF fresh wasm: 50 operations, 786 field comparisons, 254.1 ms
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/sky	32.202s
+ok  	ricemath.com/sky/cgo	6.040s
+?   	ricemath.com/sky/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/sky	0.005s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/sky/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkMeanObliquityGo-88     	       1	       861.0 ns/op
+BenchmarkMeanObliquityCgo-88    	       1	     33582 ns/op
+BenchmarkSunRiseSetGo-88        	       1	    105548 ns/op
+BenchmarkSunRiseSetCgo-88       	       1	    105676 ns/op
+PASS
+ok  	ricemath.com/sky/cgo	0.024s
+?   	ricemath.com/sky/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
