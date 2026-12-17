@@ -292,33 +292,7 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 			t.Errorf("%s: Option result is not a pointer", name)
 			continue
 		}
-		shape := strings.Join(parts, ", ")
-		switch result {
-		case "f64":
-			if shape != "float64" {
-				t.Errorf("%s: result %s", name, shape)
-			}
-		case "u32":
-			if shape != "uint32" {
-				t.Errorf("%s: result %s", name, shape)
-			}
-		case "(u32, u32)", "(f64, f64)":
-			if len(parts) != 2 || parts[0] != parts[1] {
-				t.Errorf("%s: result %s", name, shape)
-			}
-		default:
-			if shape != result {
-				t.Errorf("%s: result %s want %s", name, shape, result)
-				continue
-			}
-			var fields []string
-			for i := range fieldType.NumField() {
-				fields = append(fields, strings.ToLower(fieldType.Field(i).Name))
-			}
-			if got := strings.Join(fields, " "); got != structs[result] {
-				t.Errorf("%s: fields %q want %q", name, got, structs[result])
-			}
-		}
+		svCheckResult(t, name, result, strings.Join(parts, ", "), parts, fieldType, structs)
 	}
 	if time.Since(start) > 5*time.Second {
 		t.Errorf("took %v", time.Since(start))
