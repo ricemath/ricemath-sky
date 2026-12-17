@@ -104,7 +104,7 @@ for (const line of report.filter(row => row.startsWith('| `'))) {
   const name = cells[1].replaceAll('`', '');
   const status = present => (present ? 'exposed' : 'missing');
   assert.equal(cells[columns.indexOf('wasm F64')], status(numeric.some(d => d.name === name)), name);
-  assert.equal(cells[columns.indexOf('wasm Sky')], status(members.some(d => snake(d.name) === name)), name);
+  assert.equal(cells[columns.indexOf('wasm Sky')], status(declared.some(d => snake(d.name) === name)), name);
 }
 
 // The module itself: declared operations exist, argument count and error kind 3 agree.
