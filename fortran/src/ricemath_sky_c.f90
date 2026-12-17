@@ -250,21 +250,24 @@ module ricemath_sky_c
   end interface
 
   interface
-    function c_calendar_date(jd, out, detail) bind(C, name="rm_sky_calendar_date") result(code)
+    function c_calendar_date(jd, out, detail) &
+      bind(C, name="rm_sky_calendar_date") result(code)
       import
       real(c_double), value :: jd
       type(sky_calendar_date_values), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_calendar_date
-    function c_delta_t(year, out, detail) bind(C, name="rm_sky_delta_t") result(code)
+    function c_delta_t(year, out, detail) &
+      bind(C, name="rm_sky_delta_t") result(code)
       import
       real(c_double), value :: year
       real(c_double), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_delta_t
-    function c_tt_from_ut1(jd_ut1, delta_t, out, detail) bind(C, name="rm_sky_tt_from_ut1") result(code)
+    function c_tt_from_ut1(jd_ut1, delta_t, out, detail) &
+      bind(C, name="rm_sky_tt_from_ut1") result(code)
       import
       real(c_double), value :: jd_ut1
       real(c_double), value :: delta_t
@@ -272,7 +275,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_tt_from_ut1
-    function c_ut1_from_tt(jd_tt, delta_t, out, detail) bind(C, name="rm_sky_ut1_from_tt") result(code)
+    function c_ut1_from_tt(jd_tt, delta_t, out, detail) &
+      bind(C, name="rm_sky_ut1_from_tt") result(code)
       import
       real(c_double), value :: jd_tt
       real(c_double), value :: delta_t
@@ -280,21 +284,24 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_ut1_from_tt
-    function c_mean_obliquity(jd_tt, out, detail) bind(C, name="rm_sky_mean_obliquity") result(code)
+    function c_mean_obliquity(jd_tt, out, detail) &
+      bind(C, name="rm_sky_mean_obliquity") result(code)
       import
       real(c_double), value :: jd_tt
       real(c_double), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_mean_obliquity
-    function c_nutation(jd_tt, out, detail) bind(C, name="rm_sky_nutation") result(code)
+    function c_nutation(jd_tt, out, detail) &
+      bind(C, name="rm_sky_nutation") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_nutation_values), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_nutation
-    function c_ecliptic_to_equatorial(longitude, latitude, obliquity, out, detail) bind(C, name="rm_sky_ecliptic_to_equatorial") result(code)
+    function c_ecliptic_to_equatorial(longitude, latitude, obliquity, out, detail) &
+      bind(C, name="rm_sky_ecliptic_to_equatorial") result(code)
       import
       real(c_double), value :: longitude
       real(c_double), value :: latitude
@@ -303,7 +310,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_ecliptic_to_equatorial
-    function c_equatorial_to_horizontal(hour_angle, declination, latitude, out, detail) bind(C, name="rm_sky_equatorial_to_horizontal") result(code)
+    function c_equatorial_to_horizontal(hour_angle, declination, latitude, out, detail) &
+      bind(C, name="rm_sky_equatorial_to_horizontal") result(code)
       import
       real(c_double), value :: hour_angle
       real(c_double), value :: declination
@@ -312,14 +320,16 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_equatorial_to_horizontal
-    function c_greenwich_mean_sidereal_time(jd_ut1, out, detail) bind(C, name="rm_sky_greenwich_mean_sidereal_time") result(code)
+    function c_greenwich_mean_sidereal_time(jd_ut1, out, detail) &
+      bind(C, name="rm_sky_greenwich_mean_sidereal_time") result(code)
       import
       real(c_double), value :: jd_ut1
       real(c_double), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_greenwich_mean_sidereal_time
-    function c_greenwich_apparent_sidereal_time(jd_ut1, jd_tt, out, detail) bind(C, name="rm_sky_greenwich_apparent_sidereal_time") result(code)
+    function c_greenwich_apparent_sidereal_time(jd_ut1, jd_tt, out, detail) &
+      bind(C, name="rm_sky_greenwich_apparent_sidereal_time") result(code)
       import
       real(c_double), value :: jd_ut1
       real(c_double), value :: jd_tt
@@ -327,7 +337,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_greenwich_apparent_sidereal_time
-    function c_angular_separation(ra1, dec1, ra2, dec2, out, detail) bind(C, name="rm_sky_angular_separation") result(code)
+    function c_angular_separation(ra1, dec1, ra2, dec2, out, detail) &
+      bind(C, name="rm_sky_angular_separation") result(code)
       import
       real(c_double), value :: ra1
       real(c_double), value :: dec1
@@ -337,21 +348,24 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_angular_separation
-    function c_sun_position(jd_tt, out, detail) bind(C, name="rm_sky_sun_position") result(code)
+    function c_sun_position(jd_tt, out, detail) &
+      bind(C, name="rm_sky_sun_position") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_sun_position_values), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_sun_position
-    function c_moon_position(jd_tt, out, detail) bind(C, name="rm_sky_moon_position") result(code)
+    function c_moon_position(jd_tt, out, detail) &
+      bind(C, name="rm_sky_moon_position") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_moon_position_values), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_moon_position
-    function c_geocentric_observer(latitude, height_m, out, detail) bind(C, name="rm_sky_geocentric_observer") result(code)
+    function c_geocentric_observer(latitude, height_m, out, detail) &
+      bind(C, name="rm_sky_geocentric_observer") result(code)
       import
       real(c_double), value :: latitude
       real(c_double), value :: height_m
@@ -359,7 +373,9 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_geocentric_observer
-    function c_topocentric_equatorial(right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time, out, detail) bind(C, name="rm_sky_topocentric_equatorial") result(code)
+    function c_topocentric_equatorial(right_ascension, declination, distance_km, latitude,  &
+      height_m, local_sidereal_time, out, detail) &
+      bind(C, name="rm_sky_topocentric_equatorial") result(code)
       import
       real(c_double), value :: right_ascension
       real(c_double), value :: declination
@@ -371,7 +387,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_topocentric_equatorial
-    function c_refraction_from_apparent(altitude, pressure_hpa, temperature_c, out, detail) bind(C, name="rm_sky_refraction_from_apparent") result(code)
+    function c_refraction_from_apparent(altitude, pressure_hpa, temperature_c, out, detail) &
+      bind(C, name="rm_sky_refraction_from_apparent") result(code)
       import
       real(c_double), value :: altitude
       real(c_double), value :: pressure_hpa
@@ -380,7 +397,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_refraction_from_apparent
-    function c_phase_angle(elongation, sun_distance_km, moon_distance_km, out, detail) bind(C, name="rm_sky_phase_angle") result(code)
+    function c_phase_angle(elongation, sun_distance_km, moon_distance_km, out, detail) &
+      bind(C, name="rm_sky_phase_angle") result(code)
       import
       real(c_double), value :: elongation
       real(c_double), value :: sun_distance_km
@@ -389,14 +407,17 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_phase_angle
-    function c_illuminated_fraction(phase_angle, out, detail) bind(C, name="rm_sky_illuminated_fraction") result(code)
+    function c_illuminated_fraction(phase_angle, out, detail) &
+      bind(C, name="rm_sky_illuminated_fraction") result(code)
       import
       real(c_double), value :: phase_angle
       real(c_double), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_illuminated_fraction
-    function c_bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination, out, detail) bind(C, name="rm_sky_bright_limb_angle") result(code)
+    function c_bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension,  &
+      moon_declination, out, detail) &
+      bind(C, name="rm_sky_bright_limb_angle") result(code)
       import
       real(c_double), value :: sun_right_ascension
       real(c_double), value :: sun_declination
@@ -406,21 +427,24 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_bright_limb_angle
-    function c_moon_illumination(jd_tt, out, detail) bind(C, name="rm_sky_moon_illumination") result(code)
+    function c_moon_illumination(jd_tt, out, detail) &
+      bind(C, name="rm_sky_moon_illumination") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_moon_illumination_values), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_moon_illumination
-    function c_next_moon_quarter(jd_tt, out, detail) bind(C, name="rm_sky_next_moon_quarter") result(code)
+    function c_next_moon_quarter(jd_tt, out, detail) &
+      bind(C, name="rm_sky_next_moon_quarter") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_moon_quarter), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_moon_quarter
-    function c_sun_rise_set(jd_ut1_start, delta_t, latitude, longitude, out, detail) bind(C, name="rm_sky_sun_rise_set") result(code)
+    function c_sun_rise_set(jd_ut1_start, delta_t, latitude, longitude, out, detail) &
+      bind(C, name="rm_sky_sun_rise_set") result(code)
       import
       real(c_double), value :: jd_ut1_start
       real(c_double), value :: delta_t
@@ -430,7 +454,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_sun_rise_set
-    function c_moon_rise_set(jd_ut1_start, delta_t, latitude, longitude, out, detail) bind(C, name="rm_sky_moon_rise_set") result(code)
+    function c_moon_rise_set(jd_ut1_start, delta_t, latitude, longitude, out, detail) &
+      bind(C, name="rm_sky_moon_rise_set") result(code)
       import
       real(c_double), value :: jd_ut1_start
       real(c_double), value :: delta_t
@@ -440,7 +465,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_moon_rise_set
-    function c_twilight(jd_ut1_start, delta_t, latitude, longitude, kind, out, detail) bind(C, name="rm_sky_twilight") result(code)
+    function c_twilight(jd_ut1_start, delta_t, latitude, longitude, kind, out, detail) &
+      bind(C, name="rm_sky_twilight") result(code)
       import
       real(c_double), value :: jd_ut1_start
       real(c_double), value :: delta_t
@@ -451,7 +477,9 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_twilight
-    function c_rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body, ctx, out, detail) bind(C, name="rm_sky_rise_transit_set") result(code)
+    function c_rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body, ctx, out,  &
+      detail ) &
+      bind(C, name="rm_sky_rise_transit_set") result(code)
       import
       real(c_double), value :: jd_ut1_start
       real(c_double), value :: delta_t
@@ -463,7 +491,9 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_rise_transit_set
-    function c_next_apsis_kepler(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity, out, detail) bind(C, name="rm_sky_next_apsis_kepler") result(code)
+    function c_next_apsis_kepler(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion,  &
+      semi_major_axis, eccentricity, out, detail) &
+      bind(C, name="rm_sky_next_apsis_kepler") result(code)
       import
       real(c_double), value :: jd_tt
       integer(c_int32_t), value :: apsis
@@ -476,7 +506,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_apsis_kepler
-    function c_next_apsis_search(jd_tt, apsis, step_days, distance, ctx, out, detail) bind(C, name="rm_sky_next_apsis_search") result(code)
+    function c_next_apsis_search(jd_tt, apsis, step_days, distance, ctx, out, detail) &
+      bind(C, name="rm_sky_next_apsis_search") result(code)
       import
       real(c_double), value :: jd_tt
       integer(c_int32_t), value :: apsis
@@ -487,7 +518,9 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_apsis_search
-    function c_planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet, ctx, out, detail) bind(C, name="rm_sky_planet_transit_search") result(code)
+    function c_planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km,  &
+      sun, planet, ctx, out, detail) &
+      bind(C, name="rm_sky_planet_transit_search") result(code)
       import
       real(c_double), value :: jd_tt_start
       real(c_double), value :: jd_tt_end
@@ -500,7 +533,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_planet_transit_search
-    function c_julian_day(year, month, day, out, detail) bind(C, name="rm_sky_julian_day") result(code)
+    function c_julian_day(year, month, day, out, detail) &
+      bind(C, name="rm_sky_julian_day") result(code)
       import
       integer(c_int32_t), value :: year
       integer(c_int32_t), value :: month
@@ -509,7 +543,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_julian_day
-    function c_day_of_year(year, month, day, out, detail) bind(C, name="rm_sky_day_of_year") result(code)
+    function c_day_of_year(year, month, day, out, detail) &
+      bind(C, name="rm_sky_day_of_year") result(code)
       import
       integer(c_int32_t), value :: year
       integer(c_int32_t), value :: month
@@ -518,7 +553,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_day_of_year
-    function c_gregorian_easter(year, month, day, detail) bind(C, name="rm_sky_gregorian_easter") result(code)
+    function c_gregorian_easter(year, month, day, detail) &
+      bind(C, name="rm_sky_gregorian_easter") result(code)
       import
       integer(c_int32_t), value :: year
       integer(c_int32_t), intent(out) :: month
@@ -526,21 +562,24 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_gregorian_easter
-    function c_day_of_week(jd, out, detail) bind(C, name="rm_sky_day_of_week") result(code)
+    function c_day_of_week(jd, out, detail) &
+      bind(C, name="rm_sky_day_of_week") result(code)
       import
       real(c_double), value :: jd
       integer(c_int32_t), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_day_of_week
-    function c_jd_from_unix(seconds, out, detail) bind(C, name="rm_sky_jd_from_unix") result(code)
+    function c_jd_from_unix(seconds, out, detail) &
+      bind(C, name="rm_sky_jd_from_unix") result(code)
       import
       real(c_double), value :: seconds
       real(c_double), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_jd_from_unix
-    function c_moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m, out, detail) bind(C, name="rm_sky_moon_topocentric") result(code)
+    function c_moon_topocentric(jd_ut1, delta_t, latitude, longitude, height_m, out, detail) &
+      bind(C, name="rm_sky_moon_topocentric") result(code)
       import
       real(c_double), value :: jd_ut1
       real(c_double), value :: delta_t
@@ -551,14 +590,16 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_moon_topocentric
-    function c_equation_of_time(jd_tt, out, detail) bind(C, name="rm_sky_equation_of_time") result(code)
+    function c_equation_of_time(jd_tt, out, detail) &
+      bind(C, name="rm_sky_equation_of_time") result(code)
       import
       real(c_double), value :: jd_tt
       real(c_double), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_equation_of_time
-    function c_sun_hour_angle(jd_ut1, delta_t, longitude, out, detail) bind(C, name="rm_sky_sun_hour_angle") result(code)
+    function c_sun_hour_angle(jd_ut1, delta_t, longitude, out, detail) &
+      bind(C, name="rm_sky_sun_hour_angle") result(code)
       import
       real(c_double), value :: jd_ut1
       real(c_double), value :: delta_t
@@ -567,7 +608,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_sun_hour_angle
-    function c_sun_horizontal(jd_ut1_start, delta_t, latitude, longitude, out, detail) bind(C, name="rm_sky_sun_horizontal") result(code)
+    function c_sun_horizontal(jd_ut1_start, delta_t, latitude, longitude, out, detail) &
+      bind(C, name="rm_sky_sun_horizontal") result(code)
       import
       real(c_double), value :: jd_ut1_start
       real(c_double), value :: delta_t
@@ -577,35 +619,40 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_sun_horizontal
-    function c_next_moon_apsis(jd_tt, out, detail) bind(C, name="rm_sky_next_moon_apsis") result(code)
+    function c_next_moon_apsis(jd_tt, out, detail) &
+      bind(C, name="rm_sky_next_moon_apsis") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_moon_apsis), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_moon_apsis
-    function c_next_moon_node(jd_tt, out, detail) bind(C, name="rm_sky_next_moon_node") result(code)
+    function c_next_moon_node(jd_tt, out, detail) &
+      bind(C, name="rm_sky_next_moon_node") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_moon_node), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_moon_node
-    function c_next_lunar_eclipse(jd_tt, out, detail) bind(C, name="rm_sky_next_lunar_eclipse") result(code)
+    function c_next_lunar_eclipse(jd_tt, out, detail) &
+      bind(C, name="rm_sky_next_lunar_eclipse") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_lunar_eclipse), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_lunar_eclipse
-    function c_next_solar_eclipse(jd_tt, out, detail) bind(C, name="rm_sky_next_solar_eclipse") result(code)
+    function c_next_solar_eclipse(jd_tt, out, detail) &
+      bind(C, name="rm_sky_next_solar_eclipse") result(code)
       import
       real(c_double), value :: jd_tt
       type(sky_solar_eclipse), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_solar_eclipse
-    function c_next_solar_longitude(jd_tt, longitude, out, detail) bind(C, name="rm_sky_next_solar_longitude") result(code)
+    function c_next_solar_longitude(jd_tt, longitude, out, detail) &
+      bind(C, name="rm_sky_next_solar_longitude") result(code)
       import
       real(c_double), value :: jd_tt
       real(c_double), value :: longitude
@@ -613,7 +660,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_next_solar_longitude
-    function c_equinox_solstice(year, k, out, detail) bind(C, name="rm_sky_equinox_solstice") result(code)
+    function c_equinox_solstice(year, k, out, detail) &
+      bind(C, name="rm_sky_equinox_solstice") result(code)
       import
       integer(c_int32_t), value :: year
       integer(c_int32_t), value :: k
@@ -621,7 +669,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_equinox_solstice
-    function c_lunar_shadow_radii(jd_tt, umbra, penumbra, detail) bind(C, name="rm_sky_lunar_shadow_radii") result(code)
+    function c_lunar_shadow_radii(jd_tt, umbra, penumbra, detail) &
+      bind(C, name="rm_sky_lunar_shadow_radii") result(code)
       import
       real(c_double), value :: jd_tt
       real(c_double), intent(out) :: umbra
@@ -629,7 +678,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_lunar_shadow_radii
-    function c_parallactic_angle(hour_angle, declination, latitude, out, detail) bind(C, name="rm_sky_parallactic_angle") result(code)
+    function c_parallactic_angle(hour_angle, declination, latitude, out, detail) &
+      bind(C, name="rm_sky_parallactic_angle") result(code)
       import
       real(c_double), value :: hour_angle
       real(c_double), value :: declination
@@ -638,14 +688,16 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_parallactic_angle
-    function c_unix_from_jd(jd, out, detail) bind(C, name="rm_sky_unix_from_jd") result(code)
+    function c_unix_from_jd(jd, out, detail) &
+      bind(C, name="rm_sky_unix_from_jd") result(code)
       import
       real(c_double), value :: jd
       real(c_double), intent(out) :: out
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_unix_from_jd
-    function c_moon_horizontal(jd_ut1, delta_t, latitude, longitude, height_m, out, detail) bind(C, name="rm_sky_moon_horizontal") result(code)
+    function c_moon_horizontal(jd_ut1, delta_t, latitude, longitude, height_m, out, detail) &
+      bind(C, name="rm_sky_moon_horizontal") result(code)
       import
       real(c_double), value :: jd_ut1
       real(c_double), value :: delta_t
@@ -656,7 +708,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_moon_horizontal
-    function c_refraction_from_true(altitude, pressure_hpa, temperature_c, out, detail) bind(C, name="rm_sky_refraction_from_true") result(code)
+    function c_refraction_from_true(altitude, pressure_hpa, temperature_c, out, detail) &
+      bind(C, name="rm_sky_refraction_from_true") result(code)
       import
       real(c_double), value :: altitude
       real(c_double), value :: pressure_hpa
@@ -665,7 +718,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_refraction_from_true
-    function c_equatorial_to_ecliptic(right_ascension, declination, obliquity, out, detail) bind(C, name="rm_sky_equatorial_to_ecliptic") result(code)
+    function c_equatorial_to_ecliptic(right_ascension, declination, obliquity, out, detail) &
+      bind(C, name="rm_sky_equatorial_to_ecliptic") result(code)
       import
       real(c_double), value :: right_ascension
       real(c_double), value :: declination
@@ -674,7 +728,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_equatorial_to_ecliptic
-    function c_horizontal_to_equatorial(azimuth, altitude, latitude, out, detail) bind(C, name="rm_sky_horizontal_to_equatorial") result(code)
+    function c_horizontal_to_equatorial(azimuth, altitude, latitude, out, detail) &
+      bind(C, name="rm_sky_horizontal_to_equatorial") result(code)
       import
       real(c_double), value :: azimuth
       real(c_double), value :: altitude
@@ -683,7 +738,9 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_horizontal_to_equatorial
-    function c_precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to, out, detail) bind(C, name="rm_sky_precess_equatorial") result(code)
+    function c_precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to, out,  &
+      detail ) &
+      bind(C, name="rm_sky_precess_equatorial") result(code)
       import
       real(c_double), value :: right_ascension
       real(c_double), value :: declination
@@ -693,7 +750,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_precess_equatorial
-    function c_equatorial_to_galactic(right_ascension, declination, out, detail) bind(C, name="rm_sky_equatorial_to_galactic") result(code)
+    function c_equatorial_to_galactic(right_ascension, declination, out, detail) &
+      bind(C, name="rm_sky_equatorial_to_galactic") result(code)
       import
       real(c_double), value :: right_ascension
       real(c_double), value :: declination
@@ -701,7 +759,8 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_equatorial_to_galactic
-    function c_galactic_to_equatorial(longitude, latitude, out, detail) bind(C, name="rm_sky_galactic_to_equatorial") result(code)
+    function c_galactic_to_equatorial(longitude, latitude, out, detail) &
+      bind(C, name="rm_sky_galactic_to_equatorial") result(code)
       import
       real(c_double), value :: longitude
       real(c_double), value :: latitude

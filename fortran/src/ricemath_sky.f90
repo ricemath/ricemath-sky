@@ -318,7 +318,8 @@ contains
     call fill_error(code, detail, err)
   end subroutine sky_geocentric_observer
 
-  subroutine sky_topocentric_equatorial(right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time, out, err)
+  subroutine sky_topocentric_equatorial(right_ascension, declination, distance_km, latitude,  &
+      height_m, local_sidereal_time, out, err)
     real(c_double), intent(in) :: right_ascension
     real(c_double), intent(in) :: declination
     real(c_double), intent(in) :: distance_km
@@ -330,7 +331,8 @@ contains
     type(c_error_detail) :: detail
     integer(c_int32_t) :: code
     detail%code = 0
-    code = c_topocentric_equatorial(right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time, out, detail)
+    code = c_topocentric_equatorial(right_ascension, declination, distance_km, latitude,  &
+      height_m, local_sidereal_time, out, detail)
     call fill_error(code, detail, err)
   end subroutine sky_topocentric_equatorial
 
@@ -371,7 +373,8 @@ contains
     call fill_error(code, detail, err)
   end subroutine sky_illuminated_fraction
 
-  subroutine sky_bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination, out, err)
+  subroutine sky_bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension,  &
+      moon_declination, out, err)
     real(c_double), intent(in) :: sun_right_ascension
     real(c_double), intent(in) :: sun_declination
     real(c_double), intent(in) :: moon_right_ascension
@@ -381,7 +384,8 @@ contains
     type(c_error_detail) :: detail
     integer(c_int32_t) :: code
     detail%code = 0
-    code = c_bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination, out, detail)
+    code = c_bright_limb_angle(sun_right_ascension, sun_declination, moon_right_ascension,  &
+      moon_declination, out, detail)
     call fill_error(code, detail, err)
   end subroutine sky_bright_limb_angle
 
@@ -450,7 +454,8 @@ contains
     call fill_error(code, detail, err)
   end subroutine sky_twilight
 
-  subroutine sky_rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body, ctx, out, err)
+  subroutine sky_rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body, ctx, out,  &
+      err )
     real(c_double), intent(in) :: jd_ut1_start
     real(c_double), intent(in) :: delta_t
     real(c_double), intent(in) :: latitude
@@ -462,11 +467,13 @@ contains
     type(c_error_detail) :: detail
     integer(c_int32_t) :: code
     detail%code = 0
-    code = c_rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body, ctx, out, detail)
+    code = c_rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body, ctx, out,  &
+      detail )
     call fill_error(code, detail, err)
   end subroutine sky_rise_transit_set
 
-  subroutine sky_next_apsis_kepler(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity, out, err)
+  subroutine sky_next_apsis_kepler(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion,  &
+      semi_major_axis, eccentricity, out, err)
     real(c_double), intent(in) :: jd_tt
     integer(c_int32_t), intent(in) :: apsis
     real(c_double), intent(in) :: epoch_jd_tt
@@ -479,7 +486,8 @@ contains
     type(c_error_detail) :: detail
     integer(c_int32_t) :: code
     detail%code = 0
-    code = c_next_apsis_kepler(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity, out, detail)
+    code = c_next_apsis_kepler(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion,  &
+      semi_major_axis, eccentricity, out, detail)
     call fill_error(code, detail, err)
   end subroutine sky_next_apsis_kepler
 
@@ -498,7 +506,8 @@ contains
     call fill_error(code, detail, err)
   end subroutine sky_next_apsis_search
 
-  subroutine sky_planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet, ctx, out, err)
+  subroutine sky_planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km,  &
+      planet_radius_km, sun, planet, ctx, out, err)
     real(c_double), intent(in) :: jd_tt_start
     real(c_double), intent(in) :: jd_tt_end
     real(c_double), intent(in) :: sun_radius_km
@@ -511,7 +520,8 @@ contains
     type(c_error_detail) :: detail
     integer(c_int32_t) :: code
     detail%code = 0
-    code = c_planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet, ctx, out, detail)
+    code = c_planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km,  &
+      sun, planet, ctx, out, detail)
     call fill_error(code, detail, err)
   end subroutine sky_planet_transit_search
 
@@ -786,7 +796,8 @@ contains
     call fill_error(code, detail, err)
   end subroutine sky_horizontal_to_equatorial
 
-  subroutine sky_precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to, out, err)
+  subroutine sky_precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to, out,  &
+      err )
     real(c_double), intent(in) :: right_ascension
     real(c_double), intent(in) :: declination
     real(c_double), intent(in) :: jd_tt_from
@@ -796,7 +807,8 @@ contains
     type(c_error_detail) :: detail
     integer(c_int32_t) :: code
     detail%code = 0
-    code = c_precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to, out, detail)
+    code = c_precess_equatorial(right_ascension, declination, jd_tt_from, jd_tt_to, out,  &
+      detail )
     call fill_error(code, detail, err)
   end subroutine sky_precess_equatorial
 
