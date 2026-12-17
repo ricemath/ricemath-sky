@@ -9,6 +9,16 @@ use FindBin    ();
 
 use Math::RiceMath::Sky;
 
+# Given no FFI::Platypus or no native library, every test here needs the library and skips with the reason.
+my $native_reason;
+if ( !eval { require FFI::Platypus; 1 } ) {
+    $native_reason = 'FFI::Platypus is not installed';
+}
+elsif ( !eval { Math::RiceMath::Sky::FFI::library_path(); 1 } ) {
+    $native_reason = 'no native library found: set RICEMATH_SKY_LIB';
+}
+plan( skip_all => $native_reason ) if defined $native_reason;
+
 my $nan = 'nan' + 0;
 
 # Each row has fields, then two input/bit pairs from one direct Rust core run.
