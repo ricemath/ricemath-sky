@@ -6,8 +6,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmathsky as sky
 import pytest
+
+import pyrmathsky as sky
 
 ROOT = Path(__file__).resolve().parents[2]
 
