@@ -28,7 +28,7 @@ func checkBoundaries(rows []ConstellationBoundary) error {
 	return nil
 }
 
-// ConstellationAtB1875 returns the label of the first row that holds a direction of the B1875.0 mean equatorial frame, or nil when no row holds it. No precession is applied. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), boundaries (row ranges, non-increasing DecLow).
+// ConstellationAtB1875 (angles in radians) returns the label of the first row that holds a direction of the B1875.0 mean equatorial frame, or nil when no row holds it. No precession is applied. Example: one row 0..2 pi from -pi/2 gives that row for any place. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), boundaries (row ranges, non-increasing DecLow).
 func ConstellationAtB1875(rightAscension, declination float64, boundaries []ConstellationBoundary) (*[3]byte, error) {
 	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkBoundaries(boundaries)); err != nil {
 		return nil, err
@@ -43,7 +43,7 @@ func ConstellationAtB1875(rightAscension, declination float64, boundaries []Cons
 	return nil, nil
 }
 
-// ConstellationAt precesses a direction of the mean equinox of jdTt to B1875.0 with PrecessEquatorial (IAU 1976) and looks it up as ConstellationAtB1875. Proper motion is not applied. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), jdTt (finite, within JDSpan of J2000), boundaries.
+// ConstellationAt precesses a direction of the mean equinox of jdTt to B1875.0 with PrecessEquatorial (IAU 1976) and looks it up as ConstellationAtB1875. Proper motion is not applied. Example: one row 0..2 pi from -pi/2 gives that row for any place. InvalidInputError checks, in order: rightAscension (finite), declination (finite, [-pi/2, pi/2]), jdTt (finite, within JDSpan of J2000), boundaries.
 func ConstellationAt(rightAscension, declination, jdTt float64, boundaries []ConstellationBoundary) (*[3]byte, error) {
 	if err := firstError(checkFinite("right_ascension", rightAscension), checkLatitude("declination", declination), checkJd("jd_tt", jdTt)); err != nil {
 		return nil, err
