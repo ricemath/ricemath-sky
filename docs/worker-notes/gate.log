@@ -2046,3 +2046,39 @@ ok  	ricemath.com/sky/cgo	0.030s
 ?   	ricemath.com/sky/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/sky	9.314s
+?   	ricemath.com/sky/cgo	[no test files]
+?   	ricemath.com/sky/internal/fixture	[no test files]
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+24 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+.........................................s..s.................s......... [ 68%]
+.................................                                        [100%]
+102 passed, 3 skipped in 3.01s
+
+== Python: wheel build (maturin, pyo3 + ctypes layers), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathsky/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathsky-0.1.1-cp311-abi3-linux_x86_64.whl
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-136083-826eb861b40d4db4ae401fa43e479d09/demand-a5960b090c3846c2bcc281061e1bb762-20261216-223323/work/target/wheel-run/../wheel-venv
+...........                                                              [100%]
+11 passed in 0.64s
+
+== Python: pyo3 crate python/pyo3 (fmt, clippy, build, import and pytest)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
