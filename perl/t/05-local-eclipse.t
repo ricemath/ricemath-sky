@@ -10,27 +10,18 @@ use FindBin    ();
 use Math::RiceMath::Sky::FFI          ();
 use Math::RiceMath::Sky::LocalEclipse qw(local_solar_eclipse);
 
-my $native_reason;
-if ( !eval { require FFI::Platypus; 1 } ) {
-    $native_reason = 'FFI::Platypus is not installed';
-}
-elsif ( !eval { Math::RiceMath::Sky::FFI::library_path(); 1 } ) {
-    $native_reason = 'no native library found: set RICEMATH_SKY_LIB';
-}
-plan( skip_all => $native_reason ) if defined $native_reason;
+plan( skip_all => 'FFI::Platypus is not installed' ) if !eval { require FFI::Platypus; 1 };
+plan( skip_all => 'no native library found: set RICEMATH_SKY_LIB' )
+    if !eval { Math::RiceMath::Sky::FFI::library_path(); 1 };
 
 # The references of the Rust test tests/local_solar_eclipse.rs, with its tolerances.
 my $file = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
     qw(tests reference local_solar_eclipse.tsv) );
 plan( skip_all => 'repository checkout required' ) if !-e $file;
 
-my %contact_of = (
-    max => 'maximum',
-    c1  => 'first_contact',
-    c2  => 'second_contact',
-    c3  => 'third_contact',
-    c4  => 'fourth_contact'
-);
+my %contact_of;
+@contact_of{qw(max c1 c2 c3 c4)} = map {"${_}_contact"} qw(maximum first second third fourth);
+$contact_of{max} = 'maximum';
 
 sub value_of {
     my ( $e, $name ) = @_;

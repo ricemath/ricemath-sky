@@ -28,3 +28,7 @@ ada/tests/obj/
 # R build output
 r/src/*.o
 r/src/*.so
+
+# Alire build output
+ada/alire/
+ada/config/

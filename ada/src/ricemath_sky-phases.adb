@@ -132,19 +132,16 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    function Disks_At (O : Observer; Jd : Real) return Disk_Results.Result is
       use Math.Elementary;
       Lunar : constant M.Position_Results.Result := M.Moon_Position (Jd);
-      Solar : S.Position_Results.Result;
-      Mean, Gast : F.Real_Results.Result;
-      Ut1 : T.Real_Results.Result;
-      Nut : F.Nutation_Results.Result;
+      Solar : constant S.Position_Results.Result := S.Sun_Position (Jd);
+      Mean : constant F.Real_Results.Result := F.Mean_Obliquity (Jd);
+      Nut : constant F.Nutation_Results.Result := F.Nutation (Jd);
+      Ut1 : constant T.Real_Results.Result := T.Ut1_From_Tt (Jd, O.Delta_T);
+      Gast : F.Real_Results.Result;
    begin
       if not Lunar.Ok then return (False, Lunar.Fault); end if;
-      Solar := S.Sun_Position (Jd);
       if not Solar.Ok then return (False, Solar.Fault); end if;
-      Mean := F.Mean_Obliquity (Jd);
       if not Mean.Ok then return (False, Mean.Fault); end if;
-      Nut := F.Nutation (Jd);
       if not Nut.Ok then return (False, Nut.Fault); end if;
-      Ut1 := T.Ut1_From_Tt (Jd, O.Delta_T);
       if not Ut1.Ok then return (False, Ut1.Fault); end if;
       Gast := F.Greenwich_Apparent_Sidereal_Time (Ut1.Value, Jd);
       if not Gast.Ok then return (False, Gast.Fault); end if;
@@ -153,14 +150,12 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
          Se : constant Real := Sin (Obliquity);
          Ce : constant Real := Cos (Obliquity);
          Lst : constant Real := Gast.Value + O.Longitude;
-         St : constant Real := Sin (Lst);
-         Ct : constant Real := Cos (Lst);
+         St : constant Real := Sin (Lst); Ct : constant Real := Cos (Lst);
          Sp : constant Real := Sin (O.Latitude);
          Cp : constant Real := Cos (O.Latitude);
          Radius : constant Real := Sky.Earth_Equatorial_Radius_Km;
          Place : constant Vector :=
-           [Radius * O.Rho_Cos * Ct, Radius * O.Rho_Cos * St,
-            Radius * O.Rho_Sin];
+           [Radius * O.Rho_Cos * Ct, Radius * O.Rho_Cos * St, Radius * O.Rho_Sin];
          --  Ecliptic place to equatorial vector, seen from the observer.
          function Seen (Lon, Lat, Distance : Real) return Vector is
             X : constant Real := Cos (Lat) * Cos (Lon);
@@ -194,11 +189,10 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
      (Jd_Tt, Delta_T, Latitude, Longitude, Height_M : Real)
       return Local_Results.Result
    is
-      Checks : constant F.Error_List :=
-        [F.Check_Jd ("jd_tt", Jd_Tt), T.Check_Delta_T (Delta_T),
-         F.Check_Latitude ("latitude", Latitude),
-         F.Check_Finite ("longitude", Longitude)];
-      E : constant Error := F.First (Checks);
+      E : constant Error := F.First
+        ([F.Check_Jd ("jd_tt", Jd_Tt), T.Check_Delta_T (Delta_T),
+          F.Check_Latitude ("latitude", Latitude),
+          F.Check_Finite ("longitude", Longitude)]);
       Fault : Error := (Kind => Ok);
       Failed : exception;
       O : Observer;
@@ -222,8 +216,7 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       function Narrow (Inside, Outside : Real) return Real;
       function Narrow (Inside, Outside : Real) return Real is
          In_Jd : Real := Inside;
-         Out_Jd : Real := Outside;
-         Mid : Real;
+         Out_Jd, Mid : Real := Outside;
       begin
          while abs (Out_Jd - In_Jd) > Width loop
             Mid := (In_Jd + Out_Jd) / 2.0;
@@ -260,9 +253,8 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
            (Look (Jd).Separation ** 2);
          Step : constant Real := 1.0 / 96.0;
          H : constant Real := 1.0 / 65_536.0;
-         Best : Real := Jd_Tt;
-         Least : Real := Real'Last;
-         Time, Value : Real;
+         Best, Time : Real := Jd_Tt;
+         Least, Value : Real := Real'Last;
          function Falling (Jd : Real) return Boolean is
            (Square (Jd + H) < Square (Jd - H));
          function Find is new Narrow (Falling);
@@ -284,8 +276,7 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
            P.Geocentric_Observer (Latitude, Height_M);
       begin
          if not Place.Ok then return (False, Place.Fault); end if;
-         O := (Delta_T, Latitude, Math.Wrap_Tau (Longitude),
-               Place.Value.Rho_Sin, Place.Value.Rho_Cos);
+         O := (Delta_T, Latitude, Math.Wrap_Tau (Longitude), Place.Value.Rho_Sin, Place.Value.Rho_Cos);
       end;
       declare
          Top : constant Real := Maximum;

@@ -51,11 +51,6 @@ __END__
 
 Math::RiceMath::Sky::LocalEclipse - local circumstances of a solar eclipse
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Sky::LocalEclipse qw(local_solar_eclipse);
-    my $e = local_solar_eclipse( 2460409.26, 69.0, 0.5721, -1.6895, 150.0 );
-
 =head1 FUNCTIONS
 
 =head2 local_solar_eclipse
@@ -68,8 +63,9 @@ C<first_contact>, C<second_contact>, C<third_contact> (both C<undef> for a parti
 C<fourth_contact>, each with C<jd_tt> and C<sun_altitude> (radians, no refraction).
 A bad input throws C<Math::RiceMath::Sky::Error::InvalidInput>.
 
-Example (the inputs of the synopsis):
+Example:
 
+    use Math::RiceMath::Sky::LocalEclipse qw(local_solar_eclipse);
     my $e = local_solar_eclipse( 2460409.26, 69.0, 0.5721, -1.6895, 150.0 );
     printf "magnitude %.3f\n", $e->{magnitude} if defined $e;
 

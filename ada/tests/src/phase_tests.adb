@@ -173,15 +173,16 @@ package body Phase_Tests is
          declare
             function Text (Name : String) return String is
               (Fixtures.Field (Tab, R, Name));
-            function Number (Name : String) return Long_Float is
-              (Fixtures.Parse (Text (Name)).Data);
-            function Arg (Name : String) return Real is
-              (Real (Number (Name)));
+            function Number (Name : String) return Long_Float is (Fixtures.Parse (Text (Name)).Data);
+            function Arg (Name : String) return Real is (Real (Number (Name)));
             G : constant P.Local_Results.Result := P.Local_Solar_Eclipse
               (Arg ("jd_tt"), Arg ("delta_t"), Arg ("latitude"),
                Arg ("longitude"), Arg ("height_m"));
             V : constant String := Text ("variant");
-            Y, O, X, Tol : Long_Float;
+            Y : Long_Float;
+            O : constant Long_Float := Number ("o");
+            X : constant Long_Float := Number ("x");
+            Tol : constant Long_Float := Number ("tol");
          begin
             Assert (G.Ok, "call, line" & R.Line'Image);
             if V = "kind" then
@@ -210,9 +211,6 @@ package body Phase_Tests is
                         else Of_Point (C.Fourth_Contact));
                end;
             end if;
-            O := Number ("o");
-            X := Number ("x");
-            Tol := Number ("tol");
             Assert (abs (Y - O) <= Tol and then
               abs (Y - X) <= Tol + abs (X - O), V & " line" & R.Line'Image);
             Rows := Rows + 1;
