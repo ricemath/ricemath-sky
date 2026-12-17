@@ -11,6 +11,8 @@ homepage = "https://github.com/ricemath/ricemath-sky/tree/main/fortran"
 auto-executables = false
 auto-tests = true
 auto-examples = true
+# The C library of capi/. Give its folder to the linker, for example --link-flag "-L<folder>".
+link = ["ricemath_sky_capi"]
 
 [library]
 source-dir = "src"
