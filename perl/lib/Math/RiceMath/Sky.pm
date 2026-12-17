@@ -653,14 +653,17 @@ Two more functions look up a direction in boundary rows that you give. They are 
 
 =head2 constellation_at_b1875
 
-Call: C<Math::RiceMath::Sky::constellation_at_b1875( $right_ascension, $declination, \@rows )>. No precession is applied.
+Call: C<Math::RiceMath::Sky::constellation_at_b1875( $right_ascension, $declination, \@rows )>. No precession is applied. The angles are in radians. The right ascension and the declination must be finite and in range; bad input throws C<InvalidInput>. Example:
 
     my $rows = [ { ra_low => 0, ra_high => 6.28, dec_low => -1.5, abbreviation => 'Aaa' } ];
     my $name = Math::RiceMath::Sky::constellation_at_b1875( 1.0, 0.1, $rows );
 
 =head2 constellation_at
 
-Call: C<Math::RiceMath::Sky::constellation_at( $right_ascension, $declination, $jd_tt, \@rows )>. The direction is of the mean equinox of C<jd_tt> (within 365250 days of J2000.0). It is precessed to B1875.0 first (IAU 1976). Proper motion is not applied.
+Call: C<Math::RiceMath::Sky::constellation_at( $right_ascension, $declination, $jd_tt, \@rows )>. The direction is of the mean equinox of C<jd_tt> (within 365250 days of J2000.0). It is precessed to B1875.0 first (IAU 1976). Proper motion is not applied. The angles are in radians and C<jd_tt> is a TT Julian day. All inputs must be finite and in range; bad input throws C<InvalidInput>. Example:
+
+    my $rows = [ { ra_low => 0, ra_high => 6.28, dec_low => -1.5, abbreviation => 'Aaa' } ];
+    my $name = Math::RiceMath::Sky::constellation_at( 1.0, 0.1, 2_451_545.0, $rows );
 
 =head1 ERRORS
 
