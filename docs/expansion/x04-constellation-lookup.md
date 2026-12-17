@@ -45,7 +45,13 @@ so this checks the computation, not the coefficients. No real star is checked ag
   and the data terms of the candidate tables (for example the catalogue of Roman 1987) were not
   checked. A later task can add one after the owner clears its source and licence; the lookup takes
   it unchanged if it has the row form above.
-- **Bindings** for wasm and Python. Their parity checks exempt the two functions by name. The Go port
+- **Bindings** for Python. Its parity check exempts the two functions by name. The Go port
   is built: `go/constellations.go` has `ConstellationAt`, `ConstellationAtB1875`, `ConstellationBoundary`
   and `JdB1875`, tested in `go/constellations_test.go` with the same made-up rows as the Rust test.
+- **Ada port:** built. `ada/src/ricemath_sky-constellations.ads` (generic `Ricemath_Sky.Constellations`) has
+  `Constellation_At`, `Constellation_At_B1875`, `Boundary`, `Boundary_List`, `Match` and `Jd_B1875`;
+  `ada/tests/src/constellation_tests.adb` runs the same made-up rows as the Rust test, in Float and Long_Float.
+- **Perl binding:** built. `Math::RiceMath::Sky::constellation_at` and `::constellation_at_b1875` call the C
+  functions of `capi/`. Rows are hash references. They are not in `@EXPORT_OK` (the native replay stream has no
+  line for them); `perl/t/04-constellation.t` tests them and skips when the C library is missing.
 - **A `spec/` file and generated fixtures.** They need changes in `tools/`.
