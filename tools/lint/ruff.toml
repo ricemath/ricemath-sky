@@ -1,5 +1,4 @@
 line-length = 100
-src = ["python"]
 
 [lint]
 select = ["ALL"]
