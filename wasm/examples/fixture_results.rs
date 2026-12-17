@@ -268,10 +268,62 @@ const FIXTURE_TABLES: [(&str, &str); 10] = [
 const EVENT_TIME: f64 = 2_451_600.25;
 
 /// Plain arithmetic only, so that a host callback gives the same bits.
-fn event_distance(jd_tt: f64) -> Result<f64, Error> {
+fn event_distance(jd_tt: f64) -> f64 {
     let x = (jd_tt - EVENT_TIME) * 0.001;
-    Ok(1.0 + x * x)
+    1.0 + x * x
 }
+
+/// The transit row of `planet_event_rows`: fixed Sun, planet moving across its disc.
+fn transit_row() -> std::io::Result<EventRow> {
+    let query = TransitQuery {
+        jd_tt_start: EVENT_TIME - 10.0,
+        jd_tt_end: EVENT_TIME + 10.0,
+        sun_radius_km: 696_000.0,
+        planet_radius_km: 6_052.0,
+    };
+    let sun = |_| {
+        Ok(SkyPosition {
+            right_ascension: 0.0,
+            declination: 0.0,
+            distance: 1.0,
+        })
+    };
+    let planet = |jd_tt: f64| {
+        Ok(SkyPosition {
+            right_ascension: (jd_tt - EVENT_TIME) * 0.001,
+            declination: 0.001,
+            distance: 0.3,
+        })
+    };
+    let transit = planet_transit_search(&query, sun, planet)
+        .map_err(|e| std::io::Error::other(e.to_string()))?
+        .ok_or_else(|| std::io::Error::other("no transit"))?;
+    let inner = transit
+        .interior
+        .ok_or_else(|| std::io::Error::other("no interior contacts"))?;
+    Ok((
+        "planet_transit_search",
+        vec![
+            query.jd_tt_start,
+            query.jd_tt_end,
+            query.sun_radius_km,
+            query.planet_radius_km,
+        ],
+        vec![
+            1.0,
+            1.0,
+            transit.exterior_ingress,
+            inner.0,
+            transit.greatest,
+            inner.1,
+            transit.exterior_egress,
+            transit.min_separation,
+        ],
+    ))
+}
+
+/// A function name, its arguments and its results.
+type EventRow = (&'static str, Vec<f64>, Vec<f64>);
 
 /// Rows of the planet events, computed by the Rust crate; the fixture tables hold none.
 /// `matlab/tests/test_replay.m` rebuilds the callbacks of the two callback rows.
@@ -296,57 +348,16 @@ fn planet_event_rows(out: &mut impl Write) -> std::io::Result<usize> {
         ));
     }
     let before = EVENT_TIME - 40.0;
-    let event = next_apsis_search(before, Apsis::Perihelion, 10.0, event_distance).map_err(failed)?;
+    let event = next_apsis_search(before, Apsis::Perihelion, 10.0, |jd_tt| {
+        Ok(event_distance(jd_tt))
+    })
+    .map_err(failed)?;
     rows.push((
         "next_apsis_search",
         vec![before, 0.0, 10.0],
         vec![event.jd_tt, event.distance],
     ));
-    let query = TransitQuery {
-        jd_tt_start: EVENT_TIME - 10.0,
-        jd_tt_end: EVENT_TIME + 10.0,
-        sun_radius_km: 696_000.0,
-        planet_radius_km: 6_052.0,
-    };
-    let sun = |_| {
-        Ok(SkyPosition {
-            right_ascension: 0.0,
-            declination: 0.0,
-            distance: 1.0,
-        })
-    };
-    let planet = |jd_tt: f64| {
-        Ok(SkyPosition {
-            right_ascension: (jd_tt - EVENT_TIME) * 0.001,
-            declination: 0.001,
-            distance: 0.3,
-        })
-    };
-    let transit = planet_transit_search(&query, sun, planet)
-        .map_err(failed)?
-        .ok_or_else(|| std::io::Error::other("no transit"))?;
-    let inner = transit
-        .interior
-        .ok_or_else(|| std::io::Error::other("no interior contacts"))?;
-    rows.push((
-        "planet_transit_search",
-        vec![
-            query.jd_tt_start,
-            query.jd_tt_end,
-            query.sun_radius_km,
-            query.planet_radius_km,
-        ],
-        vec![
-            1.0,
-            1.0,
-            transit.exterior_ingress,
-            inner.0,
-            transit.greatest,
-            inner.1,
-            transit.exterior_egress,
-            transit.min_separation,
-        ],
-    ));
+    rows.push(transit_row()?);
     for (index, (name, args, results)) in rows.iter().enumerate() {
         writeln!(
             out,
