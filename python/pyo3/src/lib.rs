@@ -405,7 +405,6 @@ fn rise_transit_set(
     }
 }
 
-<<<<<<< HEAD
 // Source module `planet_events`.
 
 /// The Rust apsis of the C code `apsis` (0 perihelion, 1 aphelion), or the error that the
@@ -511,7 +510,10 @@ fn next_apsis_kepler(
         .detach(|| next_apsis_kepler(jd_tt, which, &orbit))
     {
         Ok(v) => (v.jd_tt, v.distance).into_py_any(module.py()),
-=======
+        Err(e) => Err(to_py_err(module, &e, &inputs)?),
+    }
+}
+
 /// The three label bytes of a boundary row: a text or a bytes object of three ASCII bytes.
 fn label_bytes(label: &Bound<'_, PyAny>) -> PyResult<[u8; 3]> {
     let bytes: Vec<u8> = match label.extract::<String>() {
@@ -564,12 +566,10 @@ fn constellation_at(
     match ricemath_sky::constellations::constellation_at(right_ascension, declination, jd_tt, &rows)
     {
         Ok(v) => Ok(label_text(v)),
->>>>>>> origin/dev-002
         Err(e) => Err(to_py_err(module, &e, &inputs)?),
     }
 }
 
-<<<<<<< HEAD
 /// Next planet apsis found by search in a distance callable (TT days to au): `(jd_tt, distance)`.
 /// The GIL is kept: the search calls `distance_au`. The first exception of the callable is
 /// raised, with the library error as its cause.
@@ -649,7 +649,9 @@ fn planet_transit_search(
         )
             .into_py_any(module.py()),
         Err(e) => raise_kept(module, kept, &e, &inputs),
-=======
+    }
+}
+
 /// Constellation of a B1875.0 direction, from rows in the B1875.0 frame: the label, or None.
 #[pyfunction(pass_module)]
 #[pyo3(signature = (right_ascension, declination, boundaries))]
@@ -665,7 +667,6 @@ fn constellation_at_b1875(
     {
         Ok(v) => Ok(label_text(v)),
         Err(e) => Err(to_py_err(module, &e, &inputs)?),
->>>>>>> origin/dev-002
     }
 }
 
@@ -698,14 +699,11 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(moon_rise_set, m)?)?;
     m.add_function(wrap_pyfunction!(twilight, m)?)?;
     m.add_function(wrap_pyfunction!(rise_transit_set, m)?)?;
-<<<<<<< HEAD
     m.add_function(wrap_pyfunction!(next_apsis_kepler, m)?)?;
     m.add_function(wrap_pyfunction!(next_apsis_search, m)?)?;
     m.add_function(wrap_pyfunction!(planet_transit_search, m)?)?;
-=======
     m.add_function(wrap_pyfunction!(constellation_at, m)?)?;
     m.add_function(wrap_pyfunction!(constellation_at_b1875, m)?)?;
->>>>>>> origin/dev-002
     Ok(())
 }
 

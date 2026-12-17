@@ -27,12 +27,8 @@ _ROOT = Path(__file__).resolve().parents[2]
 _POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
-<<<<<<< HEAD
 _FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 53, 30, 3
-=======
-_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 50, 27, 3
 _ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
->>>>>>> origin/dev-002
 
 
 def _expect(condition: object, message: str) -> None:
@@ -87,14 +83,6 @@ def _rust_functions() -> dict[str, tuple[list[str], str]]:
             found[name] = (re.findall(r"(?:^|,)\s*(\w+)\s*:", params), result)
     # Rust only until the Python task binds them (see docs/expansion/x0[34]-*.md).
     rust_only = (
-<<<<<<< HEAD
-        "constellation_at",
-        "constellation_at_b1875",
-=======
-        "next_apsis_kepler",
-        "next_apsis_search",
-        "planet_transit_search",
->>>>>>> origin/dev-002
         "local_solar_eclipse",
     )
     for name in rust_only:

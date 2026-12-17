@@ -16,11 +16,7 @@ import typing
 from collections.abc import Callable
 from types import ModuleType
 
-<<<<<<< HEAD
-from . import _events, _native, _planets, _positions, _time_frames
-=======
-from . import _constellations, _events, _native, _positions, _time_frames
->>>>>>> origin/dev-002
+from . import _constellations, _events, _native, _planets, _positions, _time_frames
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
 from ._native import LibraryNotFoundError
 
@@ -85,11 +81,7 @@ __all__ = [
 
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
-<<<<<<< HEAD
-    for module in (_time_frames, _positions, _events, _planets):
-=======
-    for module in (_time_frames, _positions, _events, _constellations):
->>>>>>> origin/dev-002
+    for module in (_time_frames, _positions, _events, _planets, _constellations):
         if name in vars(module):
             return vars(module)[name]
     raise AttributeError(name)

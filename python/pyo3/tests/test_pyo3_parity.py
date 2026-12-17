@@ -52,12 +52,9 @@ VALID: dict[str, tuple[object, ...]] = {
     "sun_rise_set": (JD, 64.0, LAT, LON),
     "moon_rise_set": (JD, 64.0, LAT, LON),
     "twilight": (JD, 64.0, LAT, LON, 1),
-<<<<<<< HEAD
     "next_apsis_kepler": (JD, 0, JD - 10.0, 0.0, 0.0172, 1.0, 0.0167),
-=======
     "constellation_at": (1.0, 0.2, JD, _WHOLE_SKY),
     "constellation_at_b1875": (1.0, 0.2, _WHOLE_SKY),
->>>>>>> origin/dev-002
 }
 # Inputs that make the ctypes layer raise SkyError, at least one per public function.
 BAD: list[tuple[str, tuple[object, ...]]] = [
