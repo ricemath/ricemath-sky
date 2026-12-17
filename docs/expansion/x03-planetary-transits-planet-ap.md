@@ -63,6 +63,10 @@ gives.
 - **A `spec/*.yaml` file with routes O, X and P and a generated fixture** (`AGENTS.md` 5.3). It needs
   changes in `tools/` (the module list of `tools/check_specs.py` and the fixture generator), which a
   function row may not edit. `tools/check_specs.py` does not check this module.
+- **Go port, built.** `go/planet_events.go` has `NextApsisKepler`, `NextApsisSearch` and
+  `PlanetTransitSearch`; `go/planet_events_test.go` repeats the closed-form tests of the Rust crate.
+  They take callbacks or structs, so the generic runner of `go/sverif_recheck_test.go` cannot call
+  them: its Rust-only list keeps their names and the counts stay 50.
 - **Other languages, C, WebAssembly.** The task asks for the Rust crate only. The binding parity
   checks (`wasm/js/sverif_recheck.mjs`, `go/sverif_recheck_test.go`,
   `python/tests/test_sverif_recheck.py`) require a binding for each public function, so each one now
