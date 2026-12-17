@@ -50,6 +50,7 @@ VALID: dict[str, tuple[object, ...]] = {
     "sun_rise_set": (JD, 64.0, LAT, LON),
     "moon_rise_set": (JD, 64.0, LAT, LON),
     "twilight": (JD, 64.0, LAT, LON, 1),
+    "next_apsis_kepler": (JD, 0, JD - 10.0, 0.0, 0.0172, 1.0, 0.0167),
 }
 # Inputs that make the ctypes layer raise SkyError, at least one per public function.
 BAD: list[tuple[str, tuple[object, ...]]] = [
@@ -104,7 +105,7 @@ def test_every_public_name_exists_in_both() -> None:
     native = _native()
     missing = [n for n in _public_functions() if not callable(getattr(native, n, None))]
     _check(not missing, f"missing in pyo3: {missing}")
-    _check(len(_public_functions()) == len(VALID) + 1, "VALID lists every public function")
+    _check(len(_public_functions()) == len(VALID) + 3, "VALID lists every public function but the three that take a callback")
     for name in ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError"):
         _check(isinstance(getattr(native, name), type), name)
 
