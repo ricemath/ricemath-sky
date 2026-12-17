@@ -957,7 +957,9 @@ import math
 
 import pyrmathsky as sky
 
-e = sky.next_apsis_kepler(2451601.25, sky.Apsis.PERIHELION, 2451600.25, 0.0, math.tau / 87.969, 0.387, 0.2056)
+e = sky.next_apsis_kepler(
+    2451601.25, sky.Apsis.PERIHELION, 2451600.25, 0.0, math.tau / 87.969, 0.387, 0.2056
+)
 print(f"{e.jd_tt:.4f} {e.distance:.4f}")
 ```
 
