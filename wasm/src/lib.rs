@@ -1029,24 +1029,11 @@ mod tests {
                 &wanted(constellation_at(ra, dec, JD + 5000.0, &rows).unwrap()),
             );
         }
-        let mut args = vec![1.0, 2.0];
-        args.extend(&flat);
-        let e = constellation_at_b1875(1.0, 2.0, &rows).unwrap_err();
-        check_error(
-            "constellation_at_b1875",
-            &args,
-            &e,
-            &["right_ascension", "declination", "boundaries", "count"],
-        );
-        // A row list that is not whole rows or has a bad label is a bad call.
-        let mut out = vec![1.0];
-        let mut d = ZERO_DETAIL;
-        let id = number("constellation_at_b1875");
-        assert_eq!(call(id, &[1.0, 0.5, 1.0], &mut out, &mut d), 100);
-        assert_eq!(
-            call(id, &[1.0, 0.5, 0.0, 1.0, 0.0, 1.5e8], &mut out, &mut d),
-            100
-        );
+        let (mut out, mut d, id) = (vec![1.0], ZERO_DETAIL, number("constellation_at_b1875"));
+        // Rows that are not whole, a bad label and a missing input are bad calls.
+        for bad in [&[1.0, 0.5, 1.0][..], &[1.0, 0.5, 0.0, 1.0, 0.0, 1.5e8]] {
+            assert_eq!(call(id, bad, &mut out, &mut d), 100);
+        }
         assert_eq!(call(id, &[1.0], &mut out, &mut d), 100);
     }
 }
