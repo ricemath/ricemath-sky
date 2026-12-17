@@ -50,6 +50,7 @@ jd_tt > moon_illumination_values;next_moon_quarter jd_tt > moon_quarter;sun_rise
 delta_t latitude longitude > day_events;moon_rise_set jd_ut1_start delta_t latitude longitude >
 day_events;twilight jd_ut1_start delta_t latitude longitude kind:i > day_events;rise_transit_set
 jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events;julian_day year:i month:u day > d;
+moon_topocentric jd_ut1 delta_t latitude longitude height_m > equatorial;moon_horizontal jd_ut1 delta_t latitude longitude height_m > horizontal;
 error_kind code:i = i;error_kind_name code:i = s;version = s
 """
 
