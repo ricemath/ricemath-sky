@@ -24,8 +24,7 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    type Local_Contact is record
       Jd_Tt, Sun_Altitude : Real;
    end record;
-   --  Has_Eclipse False: the disks do not overlap for this observer.
-   --  Second_Contact and Third_Contact are valid only when Has_Inner.
+   --  Has_Eclipse False: no overlap. Contacts 2 and 3 need Has_Inner.
    type Local_Solar_Eclipse_Value (Has_Eclipse : Boolean := False) is record
       case Has_Eclipse is
          when True =>
@@ -39,11 +38,9 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       end case;
    end record;
    package Local_Results is new F.Results (Local_Solar_Eclipse_Value);
-   --  Contacts and magnitude for an observer, within Jd_Tt +/- 0.25 day.
-   --  Delta_T = TT - UT1 seconds; geodetic latitude and east longitude in
-   --  radians; height in metres. Errors in order: jd_tt, delta_t, latitude,
-   --  longitude, height_m, then sampled times; No_Convergence if a contact
-   --  is outside the search window. Accurate only for Real of f64 width.
+   --  Within Jd_Tt +/- 0.25 day. Delta_T = TT - UT1 seconds; radians, east
+   --  positive; metres. Errors: jd_tt, delta_t, latitude, longitude,
+   --  height_m, sampled times, No_Convergence. Needs Real of f64 width.
    function Local_Solar_Eclipse
      (Jd_Tt, Delta_T, Latitude, Longitude, Height_M : Real)
       return Local_Results.Result;

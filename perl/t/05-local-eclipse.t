@@ -39,8 +39,7 @@ for my $line (@lines) {
     my ( undef, $name, @args ) = split /\t/msx, $line;
     my @input = splice @args, 0, 5;
     my ( $o, undef, $tolerance, $x ) = @args;
-    my %values = values_of( scalar local_solar_eclipse(@input) );
-    my $got    = $values{$name};
+    my $got = { values_of( scalar local_solar_eclipse(@input) ) }->{$name};
     $rows++;
     ok( defined $got
             && abs( $got - $o ) <= $tolerance

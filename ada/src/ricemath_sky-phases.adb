@@ -121,70 +121,10 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    type Vector is array (1 .. 3) of Real;
    function Dot (A, B : Vector) return Real is
      (A (1) * B (1) + A (2) * B (2) + A (3) * B (3));
-   type Observer is record
-      Delta_T, Latitude, Longitude, Rho_Sin, Rho_Cos : Real;
-   end record;
    --  The two disks as the observer sees them, angles in radians.
    type Disks is record
       Separation, Sun, Moon, Sun_Altitude : Real;
    end record;
-   package Disk_Results is new F.Results (Disks);
-   function Disks_At (O : Observer; Jd : Real) return Disk_Results.Result is
-      use Math.Elementary;
-      Lunar : constant M.Position_Results.Result := M.Moon_Position (Jd);
-      Solar : constant S.Position_Results.Result := S.Sun_Position (Jd);
-      Mean : constant F.Real_Results.Result := F.Mean_Obliquity (Jd);
-      Nut : constant F.Nutation_Results.Result := F.Nutation (Jd);
-      Ut1 : constant T.Real_Results.Result := T.Ut1_From_Tt (Jd, O.Delta_T);
-      Gast : F.Real_Results.Result;
-   begin
-      if not Lunar.Ok then return (False, Lunar.Fault); end if;
-      if not Solar.Ok then return (False, Solar.Fault); end if;
-      if not Mean.Ok then return (False, Mean.Fault); end if;
-      if not Nut.Ok then return (False, Nut.Fault); end if;
-      if not Ut1.Ok then return (False, Ut1.Fault); end if;
-      Gast := F.Greenwich_Apparent_Sidereal_Time (Ut1.Value, Jd);
-      if not Gast.Ok then return (False, Gast.Fault); end if;
-      declare
-         Obliquity : constant Real := Mean.Value + Nut.Value.Obliquity;
-         Se : constant Real := Sin (Obliquity);
-         Ce : constant Real := Cos (Obliquity);
-         Lst : constant Real := Gast.Value + O.Longitude;
-         St : constant Real := Sin (Lst); Ct : constant Real := Cos (Lst);
-         Sp : constant Real := Sin (O.Latitude);
-         Cp : constant Real := Cos (O.Latitude);
-         Radius : constant Real := Sky.Earth_Equatorial_Radius_Km;
-         Place : constant Vector :=
-           [Radius * O.Rho_Cos * Ct, Radius * O.Rho_Cos * St, Radius * O.Rho_Sin];
-         --  Ecliptic place to equatorial vector, seen from the observer.
-         function Seen (Lon, Lat, Distance : Real) return Vector is
-            X : constant Real := Cos (Lat) * Cos (Lon);
-            Y : constant Real := Cos (Lat) * Sin (Lon);
-            Z : constant Real := Sin (Lat);
-         begin
-            return [Distance * X - Place (1),
-                    Distance * (Y * Ce - Z * Se) - Place (2),
-                    Distance * (Y * Se + Z * Ce) - Place (3)];
-         end Seen;
-         Sv : constant Vector := Seen (Solar.Value.Apparent_Longitude, 0.0,
-           Solar.Value.Distance * Sky.Astronomical_Unit_Km);
-         Mv : constant Vector := Seen (Lunar.Value.Apparent_Longitude,
-           Lunar.Value.Latitude, Lunar.Value.Distance);
-         Cross : constant Vector :=
-           [Sv (2) * Mv (3) - Sv (3) * Mv (2),
-            Sv (3) * Mv (1) - Sv (1) * Mv (3),
-            Sv (1) * Mv (2) - Sv (2) * Mv (1)];
-         Sun_Range : constant Real := Sqrt (Dot (Sv, Sv));
-      begin
-         return (True,
-           (Separation => Math.Atan2 (Sqrt (Dot (Cross, Cross)), Dot (Sv, Mv)),
-            Sun => Arcsin (Sun_Radius_Km / Sun_Range),
-            Moon => Arcsin (Moon_Radius_Km / Sqrt (Dot (Mv, Mv))),
-            Sun_Altitude => Arcsin
-              (Dot (Sv, [Cp * Ct, Cp * St, Sp]) / Sun_Range)));
-      end;
-   end Disks_At;
-
    function Local_Solar_Eclipse
      (Jd_Tt, Delta_T, Latitude, Longitude, Height_M : Real)
       return Local_Results.Result
@@ -193,18 +133,72 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
         ([F.Check_Jd ("jd_tt", Jd_Tt), T.Check_Delta_T (Delta_T),
           F.Check_Latitude ("latitude", Latitude),
           F.Check_Finite ("longitude", Longitude)]);
+      Place : constant P.Observer_Results.Result :=
+        P.Geocentric_Observer (Latitude, Height_M);
       Fault : Error := (Kind => Ok);
       Failed : exception;
-      O : Observer;
-
-      function Look (Jd : Real) return Disks is
-         D : constant Disk_Results.Result := Disks_At (O, Jd);
+      procedure Fail (Cause : Error) is
       begin
-         if not D.Ok then
-            Fault := D.Fault;
-            raise Failed;
-         end if;
-         return D.Value;
+         Fault := Cause;
+         raise Failed;
+      end Fail;
+      function Look (Jd : Real) return Disks is
+         use Math.Elementary;
+         Lunar : constant M.Position_Results.Result := M.Moon_Position (Jd);
+         Solar : constant S.Position_Results.Result := S.Sun_Position (Jd);
+         Mean : constant F.Real_Results.Result := F.Mean_Obliquity (Jd);
+         Nut : constant F.Nutation_Results.Result := F.Nutation (Jd);
+         Ut1 : constant T.Real_Results.Result := T.Ut1_From_Tt (Jd, Delta_T);
+         Gast : F.Real_Results.Result;
+      begin
+         if not Lunar.Ok then Fail (Lunar.Fault); end if;
+         if not Solar.Ok then Fail (Solar.Fault); end if;
+         if not Mean.Ok then Fail (Mean.Fault); end if;
+         if not Nut.Ok then Fail (Nut.Fault); end if;
+         if not Ut1.Ok then Fail (Ut1.Fault); end if;
+         Gast := F.Greenwich_Apparent_Sidereal_Time (Ut1.Value, Jd);
+         if not Gast.Ok then Fail (Gast.Fault); end if;
+         declare
+            Obliquity : constant Real := Mean.Value + Nut.Value.Obliquity;
+            Se : constant Real := Sin (Obliquity);
+            Ce : constant Real := Cos (Obliquity);
+            Lst : constant Real := Gast.Value + Math.Wrap_Tau (Longitude);
+            St : constant Real := Sin (Lst); Ct : constant Real := Cos (Lst);
+            Sp : constant Real := Sin (Latitude);
+            Cp : constant Real := Cos (Latitude);
+            Radius : constant Real := Sky.Earth_Equatorial_Radius_Km;
+            Here : constant Vector :=
+              [Radius * Place.Value.Rho_Cos * Ct,
+               Radius * Place.Value.Rho_Cos * St,
+               Radius * Place.Value.Rho_Sin];
+            --  Ecliptic place to equatorial vector, seen from the observer.
+            function Seen (Lon, Lat, Distance : Real) return Vector is
+               X : constant Real := Cos (Lat) * Cos (Lon);
+               Y : constant Real := Cos (Lat) * Sin (Lon);
+               Z : constant Real := Sin (Lat);
+            begin
+               return [Distance * X - Here (1),
+                       Distance * (Y * Ce - Z * Se) - Here (2),
+                       Distance * (Y * Se + Z * Ce) - Here (3)];
+            end Seen;
+            Sv : constant Vector := Seen (Solar.Value.Apparent_Longitude, 0.0,
+              Solar.Value.Distance * Sky.Astronomical_Unit_Km);
+            Mv : constant Vector := Seen (Lunar.Value.Apparent_Longitude,
+              Lunar.Value.Latitude, Lunar.Value.Distance);
+            Cross : constant Vector :=
+              [Sv (2) * Mv (3) - Sv (3) * Mv (2),
+               Sv (3) * Mv (1) - Sv (1) * Mv (3),
+               Sv (1) * Mv (2) - Sv (2) * Mv (1)];
+            Sun_Range : constant Real := Sqrt (Dot (Sv, Sv));
+         begin
+            return
+              (Separation =>
+              Math.Atan2 (Sqrt (Dot (Cross, Cross)), Dot (Sv, Mv)),
+               Sun => Arcsin (Sun_Radius_Km / Sun_Range),
+               Moon => Arcsin (Moon_Radius_Km / Sqrt (Dot (Mv, Mv))),
+               Sun_Altitude => Arcsin
+                 (Dot (Sv, [Cp * Ct, Cp * St, Sp]) / Sun_Range));
+         end;
       end Look;
 
       function Contact_At (Jd : Real) return Local_Contact is
@@ -240,9 +234,8 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
          function Find is new Narrow (Inside);
       begin
          if Gap (Last) <= 0.0 then
-            Fault := No_Convergence_Error
-              ("a contact is outside the search window");
-            raise Failed;
+            Fail (No_Convergence_Error
+              ("a contact is outside the search window"));
          end if;
          return Contact_At (Find (Top, Last));
       end Contact;
@@ -271,14 +264,7 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       end Maximum;
    begin
       if E.Kind /= Ok then return (False, E); end if;
-      declare
-         Place : constant P.Observer_Results.Result :=
-           P.Geocentric_Observer (Latitude, Height_M);
-      begin
-         if not Place.Ok then return (False, Place.Fault); end if;
-         O := (Delta_T, Latitude, Math.Wrap_Tau (Longitude),
-               Place.Value.Rho_Sin, Place.Value.Rho_Cos);
-      end;
+      if not Place.Ok then return (False, Place.Fault); end if;
       declare
          Top : constant Real := Maximum;
          D : constant Disks := Look (Top);

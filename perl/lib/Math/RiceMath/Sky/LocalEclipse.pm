@@ -11,16 +11,13 @@ use Math::RiceMath::Sky::FFI qw(ffi record_class);
 our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(local_solar_eclipse);
 
-# Size of rm_sky_local_eclipse (four int32, twelve doubles).
-my $SIZE = 112;
-
 sub local_solar_eclipse {
     my @args = @_;
     croak 'local_solar_eclipse: expected 5 arguments' if @args != 5;
     my @types    = ( ('double') x 5, 'opaque', 'rec_Detail*' );
     my $function = ffi()->function( 'rm_sky_local_solar_eclipse' => \@types => 'int' );
     require FFI::Platypus::Buffer;
-    my $buffer = "\0" x $SIZE;
+    my $buffer = "\0" x 112;    # rm_sky_local_eclipse: four int32, twelve doubles
     my ($ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($buffer);
     my $detail = record_class('Detail')->new;
 

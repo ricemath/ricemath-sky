@@ -160,7 +160,6 @@ package body Phase_Tests is
    --  within the tolerance of its row (f64 only), and a bad input is named.
    procedure Local_Eclipse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      --  The variant names of the reference file, in contact order.
       type Column is (Kind, Magnitude, Ratio, Max, Max_Alt, C1, C1_Alt,
                       C2, C2_Alt, C3, C3_Alt, C4, C4_Alt);
       Tab : constant Fixtures.Table :=
