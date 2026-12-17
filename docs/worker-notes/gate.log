@@ -1,0 +1,432 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: gate prerequisite names match the block
+ok 1 - gate prerequisite names match the block
+  ---
+  duration_ms: 8.864126
+  type: 'test'
+  ...
+# Subtest: Given missing optional Excel tools, when Excel steps run, then they skip and finish green
+ok 2 - Given missing optional Excel tools, when Excel steps run, then they skip and finish green
+  ---
+  duration_ms: 19.859285
+  type: 'test'
+  ...
+# Subtest: Given an invalid Excel lint exception, when lint tools are absent, then the gate names its line
+ok 3 - Given an invalid Excel lint exception, when lint tools are absent, then the gate names its line
+  ---
+  duration_ms: 24.469371
+  type: 'test'
+  ...
+# Subtest: Given a PATH without c++, when tools/gate.sh runs, then it exits 1 before cargo
+ok 4 - Given a PATH without c++, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 16.659998
+  type: 'test'
+  ...
+# Subtest: Given a PATH without cargo, when tools/gate.sh runs, then it exits 1 before cargo
+ok 5 - Given a PATH without cargo, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 12.079233
+  type: 'test'
+  ...
+# Subtest: Given a PATH without cc, when tools/gate.sh runs, then it exits 1 before cargo
+ok 6 - Given a PATH without cc, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 14.919761
+  type: 'test'
+  ...
+# Subtest: Given a PATH without clang-tidy, when tools/gate.sh runs, then it exits 1 before cargo
+ok 7 - Given a PATH without clang-tidy, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 10.730286
+  type: 'test'
+  ...
+# Subtest: Given a PATH without cppcheck, when tools/gate.sh runs, then it exits 1 before cargo
+ok 8 - Given a PATH without cppcheck, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 17.426357
+  type: 'test'
+  ...
+# Subtest: Given a PATH without g++, when tools/gate.sh runs, then it exits 1 before cargo
+ok 9 - Given a PATH without g++, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 10.307007
+  type: 'test'
+  ...
+# Subtest: Given a PATH without gcc, when tools/gate.sh runs, then it exits 1 before cargo
+ok 10 - Given a PATH without gcc, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 15.814953
+  type: 'test'
+  ...
+# Subtest: Given a PATH without go, when tools/gate.sh runs, then it exits 1 before cargo
+ok 11 - Given a PATH without go, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 15.334259
+  type: 'test'
+  ...
+# Subtest: Given a PATH without gofumpt, when tools/gate.sh runs, then it exits 1 before cargo
+ok 12 - Given a PATH without gofumpt, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 15.486409
+  type: 'test'
+  ...
+# Subtest: Given a PATH without goimports, when tools/gate.sh runs, then it exits 1 before cargo
+ok 13 - Given a PATH without goimports, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 13.51013
+  type: 'test'
+  ...
+# Subtest: Given a PATH without golangci-lint, when tools/gate.sh runs, then it exits 1 before cargo
+ok 14 - Given a PATH without golangci-lint, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 15.851005
+  type: 'test'
+  ...
+# Subtest: Given a PATH without node, when tools/gate.sh runs, then it exits 1 before cargo
+ok 15 - Given a PATH without node, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 18.592703
+  type: 'test'
+  ...
+# Subtest: Given a PATH without perl, when tools/gate.sh runs, then it exits 1 before cargo
+ok 16 - Given a PATH without perl, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 13.859289
+  type: 'test'
+  ...
+# Subtest: Given a PATH without perlcritic, when tools/gate.sh runs, then it exits 1 before cargo
+ok 17 - Given a PATH without perlcritic, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 17.789548
+  type: 'test'
+  ...
+# Subtest: Given a PATH without perltidy, when tools/gate.sh runs, then it exits 1 before cargo
+ok 18 - Given a PATH without perltidy, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 16.470485
+  type: 'test'
+  ...
+# Subtest: Given a PATH without podchecker, when tools/gate.sh runs, then it exits 1 before cargo
+ok 19 - Given a PATH without podchecker, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 13.058784
+  type: 'test'
+  ...
+# Subtest: Given a PATH without prove, when tools/gate.sh runs, then it exits 1 before cargo
+ok 20 - Given a PATH without prove, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 20.521764
+  type: 'test'
+  ...
+# Subtest: Given a PATH without python3, when tools/gate.sh runs, then it exits 1 before cargo
+ok 21 - Given a PATH without python3, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 15.116491
+  type: 'test'
+  ...
+# Subtest: Given a PATH without ruff, when tools/gate.sh runs, then it exits 1 before cargo
+ok 22 - Given a PATH without ruff, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 17.453662
+  type: 'test'
+  ...
+# Subtest: Given a PATH without rustup, when tools/gate.sh runs, then it exits 1 before cargo
+ok 23 - Given a PATH without rustup, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 20.549894
+  type: 'test'
+  ...
+# Subtest: Given a PATH without staticcheck, when tools/gate.sh runs, then it exits 1 before cargo
+ok 24 - Given a PATH without staticcheck, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 17.427783
+  type: 'test'
+  ...
+# Subtest: Given a PATH without tsc, when tools/gate.sh runs, then it exits 1 before cargo
+ok 25 - Given a PATH without tsc, when tools/gate.sh runs, then it exits 1 before cargo
+  ---
+  duration_ms: 18.038671
+  type: 'test'
+  ...
+# Subtest: Given rustup without thumbv7em-none-eabihf, when tools/gate.sh runs, then it exits 1
+ok 26 - Given rustup without thumbv7em-none-eabihf, when tools/gate.sh runs, then it exits 1
+  ---
+  duration_ms: 17.920881
+  type: 'test'
+  ...
+# Subtest: Given rustup without wasm32-unknown-unknown, when tools/gate.sh runs, then it exits 1
+ok 27 - Given rustup without wasm32-unknown-unknown, when tools/gate.sh runs, then it exits 1
+  ---
+  duration_ms: 23.91773
+  type: 'test'
+  ...
+# Subtest: Given rustup target list fails, when tools/gate.sh runs, then it reports the failure
+ok 28 - Given rustup target list fails, when tools/gate.sh runs, then it reports the failure
+  ---
+  duration_ms: 18.051648
+  type: 'test'
+  ...
+# Subtest: Given perl without FFI::Platypus, when tools/gate.sh runs, then it exits 1
+ok 29 - Given perl without FFI::Platypus, when tools/gate.sh runs, then it exits 1
+  ---
+  duration_ms: 29.415641
+  type: 'test'
+  ...
+# Subtest: Given perl without Test2::V0, when tools/gate.sh runs, then it exits 1
+ok 30 - Given perl without Test2::V0, when tools/gate.sh runs, then it exits 1
+  ---
+  duration_ms: 37.126312
+  type: 'test'
+  ...
+# Subtest: Given python3 without pytest, when tools/gate.sh runs, then it exits 1
+ok 31 - Given python3 without pytest, when tools/gate.sh runs, then it exits 1
+  ---
+  duration_ms: 37.867751
+  type: 'test'
+  ...
+# Subtest: Given cargo fmt --version fails, when tools/gate.sh runs, then it exits 1
+ok 32 - Given cargo fmt --version fails, when tools/gate.sh runs, then it exits 1
+  ---
+  duration_ms: 33.343342
+  type: 'test'
+  ...
+# Subtest: Given cargo clippy --version fails, when tools/gate.sh runs, then it exits 1
+ok 33 - Given cargo clippy --version fails, when tools/gate.sh runs, then it exits 1
+  ---
+  duration_ms: 34.387661
+  type: 'test'
+  ...
+# Subtest: Given real or missing workflows, when the pin step runs, then it passes
+ok 34 - Given real or missing workflows, when the pin step runs, then it passes
+  ---
+  duration_ms: 167.856882
+  type: 'test'
+  ...
+# Subtest: Given the real release files, when the release step runs, then empty owner fields pass
+ok 35 - Given the real release files, when the release step runs, then empty owner fields pass
+  ---
+  duration_ms: 62.421248
+  type: 'test'
+  ...
+# Subtest: Given explicit empty owner fields in CITATION.cff, when the release step runs, then it passes
+ok 36 - Given explicit empty owner fields in CITATION.cff, when the release step runs, then it passes
+  ---
+  duration_ms: 60.043773
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid CITATION.cff doi, when the release step runs, then it fails
+ok 37 - Given filled or invalid CITATION.cff doi, when the release step runs, then it fails
+  ---
+  duration_ms: 81.885554
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid CITATION.cff orcid, when the release step runs, then it fails
+ok 38 - Given filled or invalid CITATION.cff orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 73.789832
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid CITATION.cff date-released, when the release step runs, then it fails
+ok 39 - Given filled or invalid CITATION.cff date-released, when the release step runs, then it fails
+  ---
+  duration_ms: 73.98759
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid CITATION.cff version, when the release step runs, then it fails
+ok 40 - Given filled or invalid CITATION.cff version, when the release step runs, then it fails
+  ---
+  duration_ms: 66.419797
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid CITATION.cff license, when the release step runs, then it fails
+ok 41 - Given filled or invalid CITATION.cff license, when the release step runs, then it fails
+  ---
+  duration_ms: 62.273816
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid .zenodo.json doi, when the release step runs, then it fails
+ok 42 - Given filled or invalid .zenodo.json doi, when the release step runs, then it fails
+  ---
+  duration_ms: 76.669792
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid .zenodo.json publication_date, when the release step runs, then it fails
+ok 43 - Given filled or invalid .zenodo.json publication_date, when the release step runs, then it fails
+  ---
+  duration_ms: 67.738764
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid .zenodo.json creator orcid, when the release step runs, then it fails
+ok 44 - Given filled or invalid .zenodo.json creator orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 56.086229
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid .zenodo.json title, when the release step runs, then it fails
+ok 45 - Given filled or invalid .zenodo.json title, when the release step runs, then it fails
+  ---
+  duration_ms: 62.625265
+  type: 'test'
+  ...
+# Subtest: Given filled or invalid .zenodo.json license, when the release step runs, then it fails
+ok 46 - Given filled or invalid .zenodo.json license, when the release step runs, then it fails
+  ---
+  duration_ms: 59.751254
+  type: 'test'
+  ...
+# Subtest: Given the package list of this repository, when the package step runs, then it passes
+ok 47 - Given the package list of this repository, when the package step runs, then it passes
+  ---
+  duration_ms: 250.497917
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+ok 48 - Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+  ---
+  duration_ms: 85.202617
+  type: 'test'
+  ...
+# Subtest: Given a list without LICENSE-MIT, when the package step runs, then it fails
+ok 49 - Given a list without LICENSE-MIT, when the package step runs, then it fails
+  ---
+  duration_ms: 101.531856
+  type: 'test'
+  ...
+# Subtest: Given a cargo that exits 1, when the package step runs, then it fails
+ok 50 - Given a cargo that exits 1, when the package step runs, then it fails
+  ---
+  duration_ms: 111.160213
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when checked, then a v tag publishes with the organisation token in the publish step
+ok 51 - Given the release workflow, when checked, then a v tag publishes with the organisation token in the publish step
+  ---
+  duration_ms: 2.418543
+  type: 'test'
+  ...
+# Subtest: Given the release token at job level or in another step, when checked, then the workflow fails
+ok 52 - Given the release token at job level or in another step, when checked, then the workflow fails
+  ---
+  duration_ms: 3.764877
+  type: 'test'
+  ...
+# Subtest: Given the CI workflow, when read, then push and PR run setup, prerequisites and the gate
+ok 53 - Given the CI workflow, when read, then push and PR run setup, prerequisites and the gate
+  ---
+  duration_ms: 84.125322
+  type: 'test'
+  ...
+# Subtest: Given every tool of the gate block, when the setup is read, then each is installed or in the runner image
+ok 54 - Given every tool of the gate block, when the setup is read, then each is installed or in the runner image
+  ---
+  duration_ms: 0.788912
+  type: 'test'
+  ...
+# Subtest: Given a tool name that is removed from the setup, when the check runs, then it fails and names the tool
+ok 55 - Given a tool name that is removed from the setup, when the check runs, then it fails and names the tool
+  ---
+  duration_ms: 0.600363
+  type: 'test'
+  ...
+# Subtest: Given every Cargo.lock of the repository, when the setup is read, then it fetches each one
+ok 56 - Given every Cargo.lock of the repository, when the setup is read, then it fetches each one
+  ---
+  duration_ms: 6.008643
+  type: 'test'
+  ...
+# Subtest: Given an unpinned uses line, when the pin step runs, then it fails
+ok 57 - Given an unpinned uses line, when the pin step runs, then it fails
+  ---
+  duration_ms: 152.638348
+  type: 'test'
+  ...
+# Subtest: Given optional MATLAB tools, when dispatch is checked, then each uses an existing command lookup
+ok 58 - Given optional MATLAB tools, when dispatch is checked, then each uses an existing command lookup
+  ---
+  duration_ms: 0.756088
+  type: 'test'
+  ...
+# Subtest: Given MATLAB tools absent, when lint runs, then no command error occurs
+ok 59 - Given MATLAB tools absent, when lint runs, then no command error occurs
+  ---
+  duration_ms: 12.108048
+  type: 'test'
+  ...
+# Subtest: Given MATLAB tools with failing mh_style, when lint runs, then the failure propagates
+ok 60 - Given MATLAB tools with failing mh_style, when lint runs, then the failure propagates
+  ---
+  duration_ms: 14.387049
+  type: 'test'
+  ...
+# Subtest: Given MATLAB tools with failing mh_lint, when lint runs, then the failure propagates
+ok 61 - Given MATLAB tools with failing mh_lint, when lint runs, then the failure propagates
+  ---
+  duration_ms: 17.013361
+  type: 'test'
+  ...
+# Subtest: Given MATLAB tools with failing mh_metric, when lint runs, then the failure propagates
+ok 62 - Given MATLAB tools with failing mh_metric, when lint runs, then the failure propagates
+  ---
+  duration_ms: 20.482572
+  type: 'test'
+  ...
+# Subtest: Given the checkout, when the standalone Go archive is extracted, then its module and sources are preserved
+ok 63 - Given the checkout, when the standalone Go archive is extracted, then its module and sources are preserved
+  ---
+  duration_ms: 32.926653
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2726.085644
+
+== workflow files name no retired macOS runner (macos-13, macos-14)
+
+== workflow actions are pinned by full commit hash
+
+== npm.yml: tag-only publish in environment npm, manual run is a dry run
+self-test ok
+self-test ok
+before-script-linux: ok
+
+== wheels.yml: py-v* tag trigger and the PyPI publish job
+
+== release files: CITATION.cff and .zenodo.json
+
+== Python package version equals the crate version
+
+== crates.io package: file list and size
+crates.io package: 78 files, archive 394590 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 3 files match tests/fixtures/MANIFEST
+
+== GitHub Actions pins: no old publish pin, every uses sha is 40 hex (standard-library check)
+check_action_pins self-test ok
+action pins ok
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 21 specs, 51 functions, 51 implemented, all consistent
+
+== user pages: plain words, Languages line, footer, no project text (standard-library check)
+check_pages: self-test ok
+check_pages: ok (27 functions)
+
+== public functions have Usage, Examples, See also and Result Errors sections
+check_fn_docs: 17 Rust files, required sections present
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+
+== lint standard v1
