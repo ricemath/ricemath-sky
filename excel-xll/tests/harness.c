@@ -198,7 +198,7 @@ static void good_arguments(const Row *row, double *good) {
   if (strcmp(row->proc, "xll_topocentric_equatorial") == 0) { good[2] = 384400.0; }
   if (strcmp(row->proc, "xll_julian_day") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
   if (strcmp(row->proc, "xll_twilight") == 0) { good[4] = 0.0; }
-  if (strcmp(row->proc, "xll_local_solar_eclipse") == 0) { good[0] = 2451545.0; good[1] = 64.0; good[4] = 0.0; }
+  if (strcmp(row->proc, "xll_local_solar_eclipse") == 0) { good[0] = 2460409.26; good[1] = 69.0; good[2] = 0.57; good[3] = -1.69; good[4] = 150.0; }
   if (strcmp(row->proc, "xll_next_apsis_kepler") == 0) {
     const double orbit[7] = {2460000.0, 0.0, 2451545.0, 0.5, 0.07, 0.387, 0.2};
     memcpy(good, orbit, sizeof orbit);
