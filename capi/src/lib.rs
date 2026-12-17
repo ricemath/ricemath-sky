@@ -691,7 +691,7 @@ impl From<Option<ricemath_sky::planet_events::Transit>> for RmSkyTransit {
         }
     }
 }
-c_struct! { "Local solar eclipse; absent parts have flag 0 and value NaN (kind 0).", RmSkyLocalSolarEclipse {
+c_struct! { "Local solar eclipse; absent parts have flag 0 and value NaN (kind 0).", RmSkyLocalEclipse {
     has_eclipse: i32 => "Eclipse seen, dimensionless 0 or 1.", has_second_contact: i32 => "Second contact present, 0 or 1.",
     has_third_contact: i32 => "Third contact present, 0 or 1.", kind: i32 => "Kind: 0 partial, 1 annular, 2 total.",
     maximum_jd_tt: f64 => "Maximum, TT Julian days.", maximum_sun_altitude: f64 => "Sun altitude at maximum, radians.",
