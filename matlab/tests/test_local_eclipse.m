@@ -12,8 +12,10 @@ function test_local_eclipse()
     checked = 0;
     for index = 1:numel(lines)
         fields = strsplit(strtrim(lines{index}), '\t');
-        if numel(fields) < 10 || fields{1}(1) == '#' || ~strcmp(fields{1}, 'local_solar_eclipse') ...
-                || strcmp(fields{2}, 'variant')
+        skip = numel(fields) < 10 || fields{1}(1) == '#';
+        skip = skip || ~strcmp(fields{1}, 'local_solar_eclipse');
+        skip = skip || strcmp(fields{2}, 'variant');
+        if skip
             continue
         end
         v = str2double(fields(3:7));
@@ -33,7 +35,8 @@ function test_local_eclipse()
     far = ricemath.sky.local_solar_eclipse(2460409.26 + 10, 69, 0.57, -1.69, 150);
     assert(far.has_eclipse, 0);
     assert(isnan(far.maximum_jd_tt));
-    assert_error(@() ricemath.sky.local_solar_eclipse(NaN, 69, 0.5, 0, 0), 'ricemath:sky:invalid_input');
+    bad = @() ricemath.sky.local_solar_eclipse(NaN, 69, 0.5, 0, 0);
+    assert_error(bad, 'ricemath:sky:invalid_input');
 end
 
 function assert_error(action, identifier)
