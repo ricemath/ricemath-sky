@@ -239,12 +239,14 @@ sub _constellation {
     my $rows = pop @args;
     my ( $packed, $n ) = _pack_rows($rows);
     require FFI::Platypus::Buffer;
-    my $padded = $packed . "\0" x 32;    # never a null pointer, even for no rows
+    my $padded     = $packed . "\0" x 32;    # never a null pointer, even for no rows
     my ($rows_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($padded);
-    my $out = "\0" x 8;
-    my ($out_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($out);
-    my $detail = record_class('Detail')->new;
-    my $function = ffi()->function(
+    my $out        = "\0" x 8;
+    my ($out_ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($out);
+    my $detail     = record_class('Detail')->new;
+    my $function
+        = ffi()
+        ->function(
         $c_name => [ ('double') x ( $count - 1 ), 'opaque', 'size_t', 'opaque', 'rec_Detail*' ] =>
             'int' );
     my $code = $function->( @args, $rows_ptr, $n, $out_ptr, $detail );
@@ -265,7 +267,7 @@ sub constellation_at {
 
 for my $row (@TABLE) {
     my $code = _make( @{$row} );
-    no strict 'refs';       ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
     *{ $row->[0] } = $code;
 }
 
