@@ -1102,6 +1102,47 @@
       }
     },
     {
+      "id": "LOCAL_SOLAR_ECLIPSE",
+      "name": "LOCAL_SOLAR_ECLIPSE",
+      "description": "Return the local circumstances of a solar eclipse for an observer.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day near the eclipse, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite and not above 1e6 in size.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, from -10000 to 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SUN_RISE_SET",
       "name": "SUN_RISE_SET",
       "description": "Return the Sun rise, transit and set of a day.",

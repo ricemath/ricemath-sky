@@ -527,6 +527,44 @@ export function next_lunar_eclipse(jd_tt: number): number[][] {
 export function next_solar_eclipse(jd_tt: number): number[][] {
   return call(() => row(f64().next_solar_eclipse(jd_tt), "kind", "jd_tt", "axis_distance"));
 }
+/** Return the local circumstances of a solar eclipse for an observer.
+ * @customfunction LOCAL_SOLAR_ECLIPSE
+ * @param jd_tt TT Julian day near the eclipse, finite and within 365250 days of J2000.0 (2451545).
+ * @param delta_t Delta T in seconds, finite and not above 1e6 in size.
+ * @param latitude Latitude in radians, finite and in [-pi/2, pi/2].
+ * @param longitude Longitude in radians, finite, east positive.
+ * @param height_m Height above the ellipsoid in metres, from -10000 to 100000.
+ * @returns One row of 16 numbers [has_eclipse, has_second_contact, has_third_contact, kind (0 partial, 1 annular, 2 total), maximum_jd_tt, maximum_sun_altitude, magnitude, moon_sun_ratio, first_contact_jd_tt, first_contact_sun_altitude, second_contact_jd_tt, second_contact_sun_altitude, third_contact_jd_tt, third_contact_sun_altitude, fourth_contact_jd_tt, fourth_contact_sun_altitude]; times are TT Julian days, altitudes in radians; an absent part is NaN; no overlap gives has_eclipse 0 and NaN. */
+export function local_solar_eclipse(
+  jd_tt: number,
+  delta_t: number,
+  latitude: number,
+  longitude: number,
+  height_m: number,
+): number[][] {
+  return call(() => {
+    const r = engine().localSolarEclipse(jd_tt, delta_t, latitude, longitude, height_m);
+    if (r === null) return [[0, 0, 0, 0, ...new Array<number>(12).fill(NaN)]];
+    const at = (c: { jdTt: number; sunAltitude: number } | null): number[] =>
+      c === null ? [NaN, NaN] : [c.jdTt, c.sunAltitude];
+    const kind = { partial: 0, annular: 1, total: 2 }[r.kind];
+    return [
+      [
+        1,
+        r.secondContact === null ? 0 : 1,
+        r.thirdContact === null ? 0 : 1,
+        kind,
+        ...at(r.maximum),
+        r.magnitude,
+        r.moonSunRatio,
+        ...at(r.firstContact),
+        ...at(r.secondContact),
+        ...at(r.thirdContact),
+        ...at(r.fourthContact),
+      ],
+    ];
+  });
+}
 /** Return the Sun rise, transit and set of a day.
  * @customfunction SUN_RISE_SET
  * @param jd_ut1_start UT1 Julian day of the start of the day, finite.
