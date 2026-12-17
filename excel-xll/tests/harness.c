@@ -76,6 +76,7 @@ typedef struct {
 #define HCALL_S1(c) rm_sky_##c(args[0], &value, NULL)
 #define HCALL_S2(c) rm_sky_##c(args[0], args[1], &value, NULL)
 #define HCALL_S4(c) rm_sky_##c(args[0], args[1], args[2], args[3], &value, NULL)
+#define HCALL_S5(c) rm_sky_##c(args[0], args[1], args[2], args[3], args[4], &value, NULL)
 #define HCALL_S6(c) rm_sky_##c(args[0], args[1], args[2], args[3], args[4], args[5], &value, NULL)
 #define HCALL_A7(c) rm_sky_##c(args[0], (int32_t)args[1], args[2], args[3], args[4], args[5], args[6], &value, NULL)
 #define HCALL_J3(c) rm_sky_##c((int32_t)args[0], (uint32_t)args[1], args[2], &value, NULL)
@@ -84,6 +85,7 @@ typedef struct {
 #define HPROTO_S1 XLOPER12 *(*udf)(double)
 #define HPROTO_S2 XLOPER12 *(*udf)(double, double)
 #define HPROTO_S4 XLOPER12 *(*udf)(double, double, double, double)
+#define HPROTO_S5 XLOPER12 *(*udf)(double, double, double, double, double)
 #define HPROTO_S6 XLOPER12 *(*udf)(double, double, double, double, double, double)
 #define HPROTO_J3 HPROTO_S3
 #define HPROTO_A7 XLOPER12 *(*udf)(double, double, double, double, double, double, double)
@@ -92,6 +94,7 @@ typedef struct {
 #define HINVOKE_S1 udf(args[0])
 #define HINVOKE_S2 udf(args[0], args[1])
 #define HINVOKE_S4 udf(args[0], args[1], args[2], args[3])
+#define HINVOKE_S5 udf(args[0], args[1], args[2], args[3], args[4])
 #define HINVOKE_S6 udf(args[0], args[1], args[2], args[3], args[4], args[5])
 #define HINVOKE_J3 HINVOKE_S3
 #define HINVOKE_A7 udf(args[0], args[1], args[2], args[3], args[4], args[5], args[6])
@@ -109,6 +112,7 @@ typedef struct {
 #define HCOUNT_rm_sky_calendar_date_values 3U
 #define HCOUNT_rm_sky_moon_quarter 2U
 #define HCOUNT_rm_sky_day_events 6U
+#define HCOUNT_rm_sky_local_eclipse 16U
 #define HCOUNT_rm_sky_sun_position_values 5U
 #define HCOUNT_rm_sky_moon_position_values 7U
 #define HCOUNT_rm_sky_moon_illumination_values 3U
@@ -126,6 +130,13 @@ typedef struct {
 #define HOUT_rm_sky_moon_illumination_values(v) memcpy(out, &(v), sizeof(v))
 #define HOUT_rm_sky_calendar_date_values(v) out[0] = (v).year; out[1] = (v).month; out[2] = (v).day
 #define HOUT_rm_sky_moon_quarter(v) out[0] = (v).quarter; out[1] = (v).jd_tt
+#define HOUT_rm_sky_local_eclipse(v) out[0] = (v).has_eclipse; out[1] = (v).has_second_contact; \
+  out[2] = (v).has_third_contact; out[3] = (v).kind; out[4] = (v).maximum_jd_tt; \
+  out[5] = (v).maximum_sun_altitude; out[6] = (v).magnitude; out[7] = (v).moon_sun_ratio; \
+  out[8] = (v).first_contact_jd_tt; out[9] = (v).first_contact_sun_altitude; \
+  out[10] = (v).second_contact_jd_tt; out[11] = (v).second_contact_sun_altitude; \
+  out[12] = (v).third_contact_jd_tt; out[13] = (v).third_contact_sun_altitude; \
+  out[14] = (v).fourth_contact_jd_tt; out[15] = (v).fourth_contact_sun_altitude
 #define HOUT_rm_sky_day_events(v) out[0] = (v).rise; out[1] = (v).transit; out[2] = (v).set; \
   out[3] = (v).has_rise; out[4] = (v).has_transit; out[5] = (v).has_set
 #define X(c, id, shape, type, arg_names, help)                    \
@@ -187,6 +198,7 @@ static void good_arguments(const Row *row, double *good) {
   if (strcmp(row->proc, "xll_topocentric_equatorial") == 0) { good[2] = 384400.0; }
   if (strcmp(row->proc, "xll_julian_day") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
   if (strcmp(row->proc, "xll_twilight") == 0) { good[4] = 0.0; }
+  if (strcmp(row->proc, "xll_local_solar_eclipse") == 0) { good[0] = 2460409.26; good[1] = 69.0; good[2] = 0.57; good[3] = -1.69; good[4] = 150.0; }
   if (strcmp(row->proc, "xll_next_apsis_kepler") == 0) {
     const double orbit[7] = {2460000.0, 0.0, 2451545.0, 0.5, 0.07, 0.387, 0.2};
     memcpy(good, orbit, sizeof orbit);
@@ -197,7 +209,7 @@ static void check_row(const Row *row, FARPROC entry) {
   good_arguments(row, good);
   double bad[7]; memcpy(bad, good, sizeof bad);
   bad[0] = strcmp(row->proc, "xll_julian_day") == 0 ? 10000.0 : (double)NAN;
-  double reference[7] = {0};
+  double reference[16] = {0};
   const XLOPER12 *result = row->invoke(entry, good);
   check(row->reference(good, reference) == 0, "C function code 0", row->proc);
   check(result->xltype == ((row->nout == 1U) ? xltypeNum : xltypeMulti), "result shape", row->proc);
@@ -205,7 +217,7 @@ static void check_row(const Row *row, FARPROC entry) {
   const int multi = row->nout > 1U && result->xltype == xltypeMulti && result->val.array.rows == 1 &&
                     result->val.array.columns == (int32_t)row->nout && result->val.array.lparray != NULL;
   check(scalar || multi, "one scalar or one row of numeric cells", row->proc);
-  for (size_t i = 0; i < row->nout && i < 7U && (scalar || multi); i++) {
+  for (size_t i = 0; i < row->nout && i < 16U && (scalar || multi); i++) {
     const double got = (row->nout == 1U) ? result->val.num : result->val.array.lparray[i].val.num;
     uint64_t got_bits = 0;
     uint64_t want_bits = 0;

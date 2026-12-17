@@ -88,10 +88,10 @@ XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
   return &info;
 }
 static _Thread_local XLOPER12 udf_result;
-static _Thread_local XLOPER12 udf_cells[7];
+static _Thread_local XLOPER12 udf_cells[16];
 /* Numeric fields at out: a number, a one-row array, or an error. */
 static XLOPER12 *finish(int32_t code, const double *out, size_t count) {
-  if (code != RM_SKY_OK || count < 1U || count > 7U) {
+  if (code != RM_SKY_OK || count < 1U || count > 16U) {
     const int32_t kind = code & 0xFF;
     set_kind(&udf_result, xltypeErr);
     udf_result.val.err = (kind == RM_SKY_INVALID_INPUT || kind == RM_SKY_NO_VALUE) ? xlerrNum : xlerrValue;
@@ -119,6 +119,7 @@ static int checked_integer(double value, double low, double high) {
 #define XLL_PROTO_S2(c) XLL_EXPORT XllResult xll_##c(double a, double b)
 #define XLL_PROTO_S3(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d)
 #define XLL_PROTO_S4(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e)
+#define XLL_PROTO_S5(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f)
 #define XLL_PROTO_S6(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g)
 #define XLL_PROTO_J3(c) XLL_PROTO_S3(c)
 #define XLL_PROTO_A7(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g, double h)
@@ -127,6 +128,7 @@ static int checked_integer(double value, double low, double high) {
 #define XLL_CALL_S2(c) rm_sky_##c(a, b, &value, NULL)
 #define XLL_CALL_S3(c) rm_sky_##c(a, b, d, &value, NULL)
 #define XLL_CALL_S4(c) rm_sky_##c(a, b, d, e, &value, NULL)
+#define XLL_CALL_S5(c) rm_sky_##c(a, b, d, e, f, &value, NULL)
 #define XLL_CALL_S6(c) rm_sky_##c(a, b, d, e, f, g, &value, NULL)
 #define XLL_CALL_J3(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
   !checked_integer(b, 0, UINT32_MAX) ? 513 : rm_sky_##c((int32_t)a, (uint32_t)b, d, &value, NULL))
@@ -146,6 +148,7 @@ static int checked_integer(double value, double low, double high) {
 #define XLL_PACK_rm_sky_observer_position(v) (v).rho_sin, (v).rho_cos
 #define XLL_PACK_rm_sky_calendar_date_values(v) (double)(v).year, (double)(v).month, (v).day
 #define XLL_PACK_rm_sky_moon_quarter(v) (double)(v).quarter, (v).jd_tt
+#define XLL_PACK_rm_sky_local_eclipse(v) (double)(v).has_eclipse, (double)(v).has_second_contact, (double)(v).has_third_contact, (double)(v).kind, (v).maximum_jd_tt, (v).maximum_sun_altitude, (v).magnitude, (v).moon_sun_ratio, (v).first_contact_jd_tt, (v).first_contact_sun_altitude, (v).second_contact_jd_tt, (v).second_contact_sun_altitude, (v).third_contact_jd_tt, (v).third_contact_sun_altitude, (v).fourth_contact_jd_tt, (v).fourth_contact_sun_altitude
 #define XLL_PACK_rm_sky_day_events(v) (v).rise, (v).transit, (v).set, (double)(v).has_rise, (double)(v).has_transit, (double)(v).has_set
 #define XLL_PACK_rm_sky_moon_illumination_values(v) (v).elongation, (v).phase_angle, (v).illuminated_fraction
 #define XLL_PACK_rm_sky_sun_position_values(v) (v).true_longitude, (v).apparent_longitude, (v).distance, (v).right_ascension, (v).declination

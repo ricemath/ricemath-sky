@@ -8,7 +8,7 @@ struct binding {
     const char *name;
     int inputs;
     int fields;
-    const char *names[8];
+    const char *names[16];
     int32_t (*call)(const double *, double *, rm_sky_error_detail *, void *);
     int callbacks;
 };
@@ -162,7 +162,7 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
 {
     const mxArray *shape = inputs[0];
     const size_t count = mxGetNumberOfElements(shape);
-    const char *names[8] = {NULL};
+    const char *names[16] = {NULL};
     for (int f = 0; f < binding->fields; ++f) { names[f] = binding->names[f]; }
     mxArray *out = binding->fields == 0
         ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
@@ -175,7 +175,7 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
     }
     for (size_t index = 0; index < count; ++index) {
         double args[7] = {0};
-        double values[8] = {0};
+        double values[16] = {0};
         rm_sky_error_detail detail = {0};
         for (int a = 0; a < binding->inputs; ++a) {
             args[a] = mxGetPr(inputs[a])[index];

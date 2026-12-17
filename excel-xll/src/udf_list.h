@@ -4,6 +4,7 @@
 #define XLL_TYPES_S1 "QB$"
 #define XLL_TYPES_S2 "QBB$"
 #define XLL_TYPES_S4 "QBBBB$"
+#define XLL_TYPES_S5 "QBBBBB$"
 #define XLL_TYPES_S6 "QBBBBBB$"
 #define XLL_TYPES_J3 "QBBB$"
 #define XLL_TYPES_T5 "QBBBBB$"
@@ -44,4 +45,5 @@ X(next_moon_quarter, NEXT_MOON_QUARTER, S1, rm_sky_moon_quarter, "jd_tt", "One r
 X(next_apsis_kepler, NEXT_APSIS_KEPLER, A7, rm_sky_apsis_event, "jd_tt,apsis,epoch_jd_tt,mean_anomaly,mean_motion,semi_major_axis,eccentricity", "One row: TT Julian day, distance (au) of the next apsis on a Kepler orbit; apsis 0 perihelion, 1 aphelion.")
 X(sun_rise_set, SUN_RISE_SET, S4, rm_sky_day_events, "jd_ut1_start,delta_t,latitude,longitude", "One row: rise, transit, set (UT1 JD), presence flags; UT1 JD, delta T seconds, angles rad.")
 X(twilight, TWILIGHT, T5, rm_sky_day_events, "jd_ut1_start,delta_t,latitude,longitude,kind", "One row: rise, transit, set (UT1 JD), flags; delta T seconds, angles rad; kind 0 civil, 1 nautical, 2 astronomical.")
+X(local_solar_eclipse, LOCAL_SOLAR_ECLIPSE, S5, rm_sky_local_eclipse, "jd_tt,delta_t,latitude,longitude,height_m", "One row of 16: has_eclipse, has_second, has_third, kind (0 partial, 1 annular, 2 total), max JD TT, max Sun altitude, magnitude, Moon/Sun ratio, then JD TT and Sun altitude of contacts 1 to 4; absent is NaN; angles rad, delta T s, height m.")
 #endif

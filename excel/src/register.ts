@@ -64,6 +64,7 @@ const associations: Record<string, (...args: never[]) => unknown> = {
   LUNAR_SHADOW_RADII: functions.lunar_shadow_radii,
   NEXT_LUNAR_ECLIPSE: functions.next_lunar_eclipse,
   NEXT_SOLAR_ECLIPSE: functions.next_solar_eclipse,
+  LOCAL_SOLAR_ECLIPSE: functions.local_solar_eclipse,
   SUN_RISE_SET: functions.sun_rise_set,
   TWILIGHT: functions.twilight,
   NEXT_SOLAR_LONGITUDE: functions.next_solar_longitude,

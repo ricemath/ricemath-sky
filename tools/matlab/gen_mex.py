@@ -37,7 +37,7 @@ HANDLE_HELP = {
 
 
 NOT_IN_MATLAB = frozenset({
-    "constellation_at", "constellation_at_b1875", "local_solar_eclipse",
+    "constellation_at", "constellation_at_b1875",
 })
 
 
