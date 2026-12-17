@@ -36,6 +36,20 @@ type (
 		Kind               SolarEclipseKind
 		JdTt, AxisDistance float64
 	}
+	// LocalSolarEclipseKind classifies the eclipse one observer sees; no units or error state.
+	LocalSolarEclipseKind int
+	// LocalContact is one local-eclipse instant: TT Julian day and geometric Sun altitude in radians; no error state.
+	LocalContact struct{ JdTt, SunAltitude float64 }
+	// LocalSolarEclipse holds contacts and both magnitude conventions for one observer; no error state.
+	// SecondContact and ThirdContact are nil for a partial eclipse.
+	LocalSolarEclipse struct {
+		Kind                        LocalSolarEclipseKind
+		Maximum                     LocalContact
+		Magnitude, MoonSunRatio     float64
+		FirstContact                LocalContact
+		SecondContact, ThirdContact *LocalContact
+		FourthContact               LocalContact
+	}
 )
 
 const (
@@ -59,7 +73,13 @@ const (
 	SolarEclipseKindAnnular SolarEclipseKind = 1
 	// SolarEclipseKindTotal denotes axis contact with a larger apparent Moon than Sun.
 	SolarEclipseKindTotal SolarEclipseKind = 2
-	phaseOffset                            = 1.0 / 128.0
+	// LocalSolarEclipseKindPartial denotes a Moon disk covering part of the Sun at maximum.
+	LocalSolarEclipseKindPartial LocalSolarEclipseKind = 0
+	// LocalSolarEclipseKindAnnular denotes the whole Moon disk inside the Sun disk at maximum.
+	LocalSolarEclipseKindAnnular LocalSolarEclipseKind = 1
+	// LocalSolarEclipseKindTotal denotes the Moon disk covering the whole Sun disk at maximum.
+	LocalSolarEclipseKindTotal LocalSolarEclipseKind = 2
+	phaseOffset                                       = 1.0 / 128.0
 	sunRadiusKm                            = 695700.0
 	moonRadiusKm                           = 1737.4
 )
@@ -81,6 +101,11 @@ func (k LunarEclipseKind) String() string { return phaseName(int(k), "Penumbral"
 
 // String returns the eclipse kind name, or Unknown; it cannot fail.
 func (k SolarEclipseKind) String() string { return phaseName(int(k), "Partial", "Annular", "Total") }
+
+// String returns the local eclipse kind name, or Unknown; it cannot fail.
+func (k LocalSolarEclipseKind) String() string {
+	return phaseName(int(k), "Partial", "Annular", "Total")
+}
 
 // NewMoonIllumination uses atan2(R sin(psi), Delta-R cos(psi)) and cos(i/2)^2 for radians and disk fraction. jdTt is TT; InvalidInputError names jd_tt for nonfinite/out-of-model dates; position/geometry errors propagate.
 func NewMoonIllumination(jdTt float64) (MoonIllumination, error) {
