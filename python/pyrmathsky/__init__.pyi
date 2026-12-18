@@ -47,7 +47,6 @@ class Horizontal:
 * Units: jd is a Julian day in days (TT or UT1 as named); the result is a Julian day in days.
 * Range: year is an integer in [-9999, 9999]; month is an integer in [1, 12]; day is finite.
 * Example: julian_day(2000, 1, 1.5)"""
-
 def calendar_date(jd: float) -> CalendarDate: ...
 
 """
@@ -55,7 +54,6 @@ def calendar_date(jd: float) -> CalendarDate: ...
 * Range: declination in [-pi/2, pi/2] radians; jd_tt within 365250 days of J2000.0;
 * boundaries is a sequence of (ra_lo, ra_hi, dec_lo, name) with radians.
 * Example: constellation_at(1.0, 0.3, 2451545.0, boundaries)"""
-
 def constellation_at(
     right_ascension: float,
     declination: float,
