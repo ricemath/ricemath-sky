@@ -270,28 +270,24 @@ def refraction_from_apparent(
 * Range: pressure_hpa and temperature_c finite; temperature_c above -273.15; outside the range
 * raises InvalidInputError.
 * Example: refraction_from_true(0.3, 1010.0, 10.0)"""
-
 def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...
 
 """
 * Units: elongation is in radians; distances are in kilometres; the result is in radians.
 * Range: elongation in (0, pi] radians; distances are finite and positive.
 * Example: phase_angle(1.0, 1.5e8, 384400.0)"""
-
 def phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float: ...
 
 """
 * Units: phase_angle is in radians; the result is a dimensionless fraction.
 * Range: phase_angle in [0, pi] radians; outside this range raises InvalidInputError.
 * Example: illuminated_fraction(1.0)"""
-
 def illuminated_fraction(phase_angle: float) -> float: ...
 
 """
 * Units: all four coordinates are radians; the result is the bright limb angle in radians.
 * Range: declinations in [-pi/2, pi/2] radians.
 * Example: bright_limb_angle(1.0, 0.2, 1.1, 0.25)"""
-
 def bright_limb_angle(
     sun_right_ascension: float,
     sun_declination: float,
@@ -304,7 +300,6 @@ def bright_limb_angle(
 * dimensionless fraction.
 * Range: jd_tt within 365250 days of J2000.0.
 * Example: moon_illumination(2451545.0)"""
-
 def moon_illumination(jd_tt: float) -> MoonIllumination: ...
 
 """
@@ -312,7 +307,6 @@ def moon_illumination(jd_tt: float) -> MoonIllumination: ...
 * Range: jd_tt within 365250 days of J2000.0; a search that needs later samples raises
 * InvalidInputError.
 * Example: next_moon_quarter(2451545.0)"""
-
 def next_moon_quarter(jd_tt: float) -> MoonQuarter: ...
 
 """
@@ -320,7 +314,6 @@ def next_moon_quarter(jd_tt: float) -> MoonQuarter: ...
 * are radians (east positive).
 * Range: latitude in [-pi/2, pi/2] radians; jd_ut1_start within 365250 days of J2000.0.
 * Example: sun_rise_set(2451545.0, 69.0, 0.7, -1.7)"""
-
 def sun_rise_set(
     jd_ut1_start: float,
     delta_t: float,
@@ -333,7 +326,6 @@ def sun_rise_set(
 * are radians (east positive).
 * Range: latitude in [-pi/2, pi/2] radians; jd_ut1_start within 365250 days of J2000.0.
 * Example: moon_rise_set(2451545.0, 69.0, 0.7, -1.7)"""
-
 def moon_rise_set(
     jd_ut1_start: float,
     delta_t: float,
@@ -347,7 +339,6 @@ def moon_rise_set(
 * Range: latitude in [-pi/2, pi/2] radians; kind is a Twilight value (civil, nautical or
 * astronomical).
 * Example: twilight(2451545.0, 69.0, 0.7, -1.7, Twilight.CIVIL)"""
-
 def twilight(
     jd_ut1_start: float,
     delta_t: float,
@@ -362,7 +353,6 @@ def twilight(
 * Range: latitude in [-pi/2, pi/2] radians; the body state must be finite and declination in
 * [-pi/2, pi/2].
 * Example: rise_transit_set(2451545.0, 69.0, 0.7, -1.7, body)"""
-
 def rise_transit_set(
     jd_ut1_start: float,
     delta_t: float,
@@ -399,7 +389,6 @@ class LocalSolarEclipse:
 * [-pi/2, pi/2] radians; height_m in [-10000, 100000] metres. Returns None when the disks do not
 * overlap.
 * Example: local_solar_eclipse(2460409.26, 69.0, 0.572, -1.689, 150.0)"""
-
 def local_solar_eclipse(
     jd_tt: float,
     delta_t: float,
@@ -436,7 +425,6 @@ class Transit:
 * mean_motion is in radians per day; semi_major_axis is in astronomical units.
 * Range: eccentricity in [0, 1); semi_major_axis is positive; jd_tt within 365250 days of J2000.0.
 * Example: next_apsis_kepler(2451545.0, Apsis.PERIHELION, 2451545.0, 0.1, 0.0172, 1.0, 0.0167)"""
-
 def next_apsis_kepler(
     jd_tt: float,
     apsis: Apsis | int,
@@ -452,7 +440,6 @@ def next_apsis_kepler(
 * astronomical units.
 * Range: step_days is positive and finite; jd_tt within 365250 days of J2000.0.
 * Example: next_apsis_search(2451545.0, Apsis.APHELION, 1.0, distance)"""
-
 def next_apsis_search(
     jd_tt: float,
     apsis: Apsis | int,
@@ -465,7 +452,6 @@ def next_apsis_search(
 * sun and planet return positions with angles in radians.
 * Range: jd_tt_start less than jd_tt_end; radii positive and finite.
 * Example: planet_transit_search(2451545.0, 2451645.0, 695700.0, 71492.0, sun, planet)"""
-
 def planet_transit_search(
     jd_tt_start: float,
     jd_tt_end: float,

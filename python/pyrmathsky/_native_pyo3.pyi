@@ -32,21 +32,18 @@ _DayEvents: TypeAlias = tuple[float | None, float | None, float | None]
 * Units: jd is a Julian day in days (TT or UT1 as named); the result is a Julian day in days.
 * Range: year is an integer in [-9999, 9999]; month is an integer in [1, 12]; day is finite.
 * Example: julian_day(2000, 1, 1.5)"""
-
 def calendar_date(jd: float) -> tuple[int, int, float]: ...
 
 """
 * Units: year is in years; the result is delta_t in seconds.
 * Range: year is finite and in [-9999, 9999]; out of range raises InvalidInputError.
 * Example: delta_t(2000.0)"""
-
 def delta_t(year: float) -> float: ...
 
 """
 * Units: jd_ut1 is a Julian day in days; delta_t is in seconds; the result is a Julian day (TT).
 * Range: |delta_t| at most 1e6 seconds; jd_ut1 within 365250 days of J2000.0.
 * Example: tt_from_ut1(2451545.0, 69.0)"""
-
 def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
 
 """
@@ -54,7 +51,6 @@ def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
 * (UT1).
 * Range: |delta_t| at most 1e6 seconds; jd_tt within 365250 days of J2000.0.
 * Example: ut1_from_tt(2451545.0, 69.0)"""
-
 def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...
 
 """
@@ -62,7 +58,6 @@ def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...
 * Julian day in days.
 * Range: year in [-9999, 9999]; month in [1, 12]; day is finite.
 * Example: julian_day(2000, 1, 1.5)"""
-
 def julian_day(year: int, month: int, day: float) -> float: ...
 
 # Source module frames.
