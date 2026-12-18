@@ -114,11 +114,11 @@ Status of each D1 function per present binding, read from that binding's declara
 | `local_solar_eclipse` | exposed | missing | exposed | exposed | missing | exposed | exposed | missing | missing | missing | missing |
 | `lunar_shadow_radii` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
 | `mean_obliquity` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
-| `moon_horizontal` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `moon_horizontal` | exposed | exposed | exposed | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
 | `moon_illumination` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
 | `moon_position` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
 | `moon_rise_set` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
-| `moon_topocentric` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
+| `moon_topocentric` | exposed | exposed | exposed | exposed | missing | missing | missing | exposed | exposed | exposed | missing |
 | `next_apsis_kepler` | exposed | missing | exposed | exposed | missing | exposed | exposed | missing | missing | missing | missing |
 | `next_apsis_search` | exposed | missing | exposed | exposed | missing | exposed | exposed | missing | missing | missing | missing |
 | `next_lunar_eclipse` | exposed | exposed | missing | exposed | missing | missing | missing | exposed | exposed | exposed | missing |

@@ -160,6 +160,10 @@ def test_moon_local_rows(
     tol: float,
 ) -> None:
     """Agree with the oracle value of each row of tests/data/moon_local.tsv within the tolerance."""
+    if variant == "error":
+        with pytest.raises(sky.SkyError):
+            getattr(sky, function)(*inputs)
+        return
     result = getattr(sky, function)(*inputs)
     if abs(getattr(result, variant) - oracle) > tol:
         pytest.fail(f"{function} {variant} differs from the oracle row by more than {tol}")
