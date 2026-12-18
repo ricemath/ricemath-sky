@@ -13,6 +13,7 @@ from typing import cast
 
 import pytest
 
+# isort: split
 import pyrmathsky as sky
 
 T0 = 2_451_600.25
