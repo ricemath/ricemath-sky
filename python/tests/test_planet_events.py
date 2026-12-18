@@ -11,8 +11,10 @@ from collections.abc import Callable
 from dataclasses import astuple
 from typing import cast
 
-import pyrmathsky as sky
 import pytest
+
+# isort: split
+import pyrmathsky as sky
 
 T0 = 2_451_600.25
 MID = 2_458_800.3

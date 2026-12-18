@@ -9,8 +9,10 @@ import math
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmathsky as sky
 import pytest
+
+# isort: split
+import pyrmathsky as sky
 
 PACKAGE = vars(sky)
 
