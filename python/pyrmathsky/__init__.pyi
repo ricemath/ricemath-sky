@@ -66,7 +66,6 @@ def constellation_at(
 * Range: declination in [-pi/2, pi/2] radians;
 * boundaries is a sequence of (ra_lo, ra_hi, dec_lo, name) with radians.
 * Example: constellation_at_b1875(1.0, 0.3, boundaries)"""
-
 def constellation_at_b1875(
     right_ascension: float,
     declination: float,
@@ -77,14 +76,12 @@ def constellation_at_b1875(
 * Units: year is in years; the result is delta_t in seconds.
 * Range: year is finite and in [-9999, 9999]; out of range raises InvalidInputError.
 * Example: delta_t(2000.0)"""
-
 def delta_t(year: float) -> float: ...
 
 """
 * Units: jd_ut1 is a Julian day in days; delta_t is in seconds; the result is a Julian day (TT).
 * Range: |delta_t| at most 1e6 seconds; jd_ut1 within 365250 days of J2000.0.
 * Example: tt_from_ut1(2451545.0, 69.0)"""
-
 def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
 
 """
@@ -92,28 +89,24 @@ def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
 * (UT1).
 * Range: |delta_t| at most 1e6 seconds; jd_tt within 365250 days of J2000.0.
 * Example: ut1_from_tt(2451545.0, 69.0)"""
-
 def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...
 
 """
 * Units: jd_tt is a Julian day in days (TT); the result is the mean obliquity in radians.
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: mean_obliquity(2451545.0)"""
-
 def mean_obliquity(jd_tt: float) -> float: ...
 
 """
 * Units: jd_tt is a Julian day in days (TT); longitude and obliquity are radians.
 * Range: jd_tt within 365250 days of J2000.0.
 * Example: nutation(2451545.0)"""
-
 def nutation(jd_tt: float) -> Nutation: ...
 
 """
 * Units: longitude, latitude and obliquity are radians; the result is in radians.
 * Range: latitude in [-pi/2, pi/2] radians; obliquity is finite.
 * Example: ecliptic_to_equatorial(1.0, 0.1, 0.409)"""
-
 def ecliptic_to_equatorial(longitude: float, latitude: float, obliquity: float) -> Equatorial: ...
 
 """
@@ -121,7 +114,6 @@ def ecliptic_to_equatorial(longitude: float, latitude: float, obliquity: float) 
 * Range: declination and latitude in [-pi/2, pi/2] radians; outside this range raises
 * InvalidInputError.
 * Example: equatorial_to_horizontal(0.5, 0.3, 0.7)"""
-
 def equatorial_to_horizontal(
     hour_angle: float,
     declination: float,
@@ -132,21 +124,18 @@ def equatorial_to_horizontal(
 * Units: jd_ut1 is a Julian day in days; the result is the sidereal time in radians.
 * Range: jd_ut1 within 365250 days of J2000.0.
 * Example: greenwich_mean_sidereal_time(2451545.0)"""
-
 def greenwich_mean_sidereal_time(jd_ut1: float) -> float: ...
 
 """
 * Units: jd_ut1 and jd_tt are Julian days in days; the result is the sidereal time in radians.
 * Range: jd_ut1 and jd_tt within 365250 days of J2000.0.
 * Example: greenwich_apparent_sidereal_time(2451545.0, 2451545.0)"""
-
 def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...
 
 """
 * Units: all four angles are radians; the result is an angle in radians.
 * Range: dec1 and dec2 in [-pi/2, pi/2] radians; outside this range raises InvalidInputError.
 * Example: angular_separation(0.0, 0.0, 1.0, 0.0)"""
-
 def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> float: ...
 
 """
@@ -154,7 +143,6 @@ def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> floa
 * Julian day in days.
 * Range: year in [-9999, 9999]; month in [1, 12]; day is finite.
 * Example: julian_day(2000, 1, 1.5)"""
-
 def julian_day(year: int, month: int, day: float) -> float: ...
 
 class Quarter(IntEnum):
@@ -210,21 +198,18 @@ class DayEvents(_events.DayEvents): ...
 * units.
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: sun_position(2451545.0)"""
-
 def sun_position(jd_tt: float) -> SunPosition: ...
 
 """
 * Units: jd_tt is a Julian day in days (TT); angles are radians; distance is in kilometres.
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: moon_position(2451545.0)"""
-
 def moon_position(jd_tt: float) -> MoonPosition: ...
 
 """
 * Units: latitude is in radians; height_m is in metres; rho_sin and rho_cos are dimensionless.
 * Range: latitude in [-pi/2, pi/2] radians; height_m in [-10000, 100000] metres.
 * Example: geocentric_observer(0.7, 100.0)"""
-
 def geocentric_observer(latitude: float, height_m: float) -> ObserverPosition: ...
 
 """
@@ -232,7 +217,6 @@ def geocentric_observer(latitude: float, height_m: float) -> ObserverPosition: .
 * Range: distance_km at least 10000; latitude in [-pi/2, pi/2] radians;
 * height_m in [-10000, 100000] metres.
 * Example: topocentric_equatorial(1.0, 0.3, 384400.0, 0.7, 100.0, 0.5)"""
-
 def topocentric_equatorial(
     right_ascension: float,
     declination: float,
@@ -247,7 +231,6 @@ def topocentric_equatorial(
 * radians (east positive); height_m is in metres.
 * Range: latitude in [-pi/2, pi/2] radians; height_m in [-10000, 100000] metres.
 * Example: moon_topocentric(2451545.0, 69.0, 0.7, -1.7, 100.0)"""
-
 def moon_topocentric(
     jd_ut1: float,
     delta_t: float,
@@ -261,7 +244,6 @@ def moon_topocentric(
 * radians (east positive); height_m is in metres; azimuth and altitude are radians.
 * Range: latitude in [-pi/2, pi/2] radians; height_m in [-10000, 100000] metres.
 * Example: moon_horizontal(2451545.0, 69.0, 0.7, -1.7, 100.0)"""
-
 def moon_horizontal(
     jd_ut1: float,
     delta_t: float,
@@ -276,7 +258,6 @@ def moon_horizontal(
 * Range: pressure_hpa and temperature_c finite; temperature_c above -273.15; outside the range
 * raises InvalidInputError.
 * Example: refraction_from_apparent(0.3, 1010.0, 10.0)"""
-
 def refraction_from_apparent(
     altitude: float,
     pressure_hpa: float,
