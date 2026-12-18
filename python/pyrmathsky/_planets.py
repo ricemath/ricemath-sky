@@ -140,8 +140,8 @@ def _expose(
     signature: Signature,
 ) -> None:
     """Attach the public annotations and inspect.Signature to a bound wrapper."""
-    function.__annotations__ = {**dict(params), "return": signature.return_annotation}
-    for attribute, value in (("__signature__", signature),):
+    annotations = dict(params) | {"return": signature.return_annotation}
+    for attribute, value in (("__annotations__", annotations), ("__signature__", signature)):
         setattr(function, attribute, value)
 
 
