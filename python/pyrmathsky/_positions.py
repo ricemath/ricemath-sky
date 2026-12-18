@@ -42,3 +42,15 @@ _RESULTS["moon_quarter"] = _moon_quarter
 for _line in FUNCTIONS.split(";")[11:22]:
     _name, *_inputs, _, _output = _line.split()
     globals()[_name] = _bind(_name, tuple((n, "d") for n in _inputs), _output)
+for _name, _output in (("moon_topocentric", "equatorial"), ("moon_horizontal", "horizontal")):
+    globals()[_name] = _bind(
+        _name,
+        (
+            ("jd_ut1", "d"),
+            ("delta_t", "d"),
+            ("latitude", "d"),
+            ("longitude", "d"),
+            ("height_m", "d"),
+        ),
+        _output,
+    )

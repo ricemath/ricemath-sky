@@ -106,6 +106,8 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`moon_position`](#moon_position) | Positions and observer corrections: Moon coordinates and distance in km |
 | [`geocentric_observer`](#geocentric_observer) | Positions and observer corrections: observer position on the Earth |
 | [`topocentric_equatorial`](#topocentric_equatorial) | Positions and observer corrections: coordinates as the observer sees them |
+| [`moon_topocentric`](#moon_topocentric) | Positions and observer corrections: topocentric Moon equatorial coordinates |
+| [`moon_horizontal`](#moon_horizontal) | Positions and observer corrections: topocentric Moon horizontal coordinates |
 | [`refraction_from_apparent`](#refraction_from_apparent) | Positions and observer corrections: refraction from apparent altitude |
 | [`refraction_from_true`](#refraction_from_true) | Positions and observer corrections: refraction from true altitude |
 | [`phase_angle`](#phase_angle) | Moon light and phases: Moon phase angle |
@@ -682,6 +684,78 @@ print(f"{t.right_ascension:.6f} {t.declination:.6f}")
 ```
 
 - **Method:** It subtracts the parallax shift that the position of the observer causes.
+
+### `moon_topocentric`
+
+- **In plain words:** Tells you where the Moon appears in right ascension and declination from your place on Earth.
+
+- **Call:** `moon_topocentric(jd_ut1: float, delta_t: float, latitude: float, longitude: float, height_m: float) -> Equatorial`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_ut1` | `float` | days | UT1 Julian day. Within 365250 days of J2000.0. |
+  | `delta_t` | `float` | seconds | TT minus UT1, in seconds. |
+  | `latitude` | `float` | radians | geodetic latitude of the observer, in radians. From -pi/2 to pi/2. |
+  | `longitude` | `float` | radians | east longitude of the observer, in radians. |
+  | `height_m` | `float` | metres | height of the observer, in metres. From -10000 to 100000. |
+
+- **Result:** Type `Equatorial`. An `Equatorial` with `right_ascension` and `declination`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside its range.
+  - `TypeError`. Cause: an argument has the wrong type.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+t = sky.moon_topocentric(2451545.0, 69.0, 0.7, -1.7, 100.0)
+print(f"{t.right_ascension:.6f} {t.declination:.6f}")
+```
+
+```text
+3.890458 -0.202075
+```
+
+- **Method:** It computes the Moon's geocentric position and applies the observer parallax correction.
+
+### `moon_horizontal`
+
+- **In plain words:** Tells you where the Moon appears in azimuth and altitude from your place on Earth.
+
+- **Call:** `moon_horizontal(jd_ut1: float, delta_t: float, latitude: float, longitude: float, height_m: float) -> Horizontal`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_ut1` | `float` | days | UT1 Julian day. Within 365250 days of J2000.0. |
+  | `delta_t` | `float` | seconds | TT minus UT1, in seconds. |
+  | `latitude` | `float` | radians | geodetic latitude of the observer, in radians. From -pi/2 to pi/2. |
+  | `longitude` | `float` | radians | east longitude of the observer, in radians. |
+  | `height_m` | `float` | metres | height of the observer, in metres. From -10000 to 100000. |
+
+- **Result:** Type `Horizontal`. A `Horizontal` with `azimuth` and `altitude`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside its range.
+  - `TypeError`. Cause: an argument has the wrong type.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+h = sky.moon_horizontal(2451545.0, 69.0, 0.7, -1.7, 100.0)
+print(f"{h.azimuth:.6f} {h.altitude:.6f}")
+```
+
+```text
+2.364276 0.462205
+```
+
+- **Method:** It computes the Moon's topocentric equatorial coordinates and transforms them to horizontal coordinates.
 
 ### `refraction_from_apparent`
 

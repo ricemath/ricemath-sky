@@ -59,6 +59,13 @@ Every function in the table above is already present in the Ada port and the Per
 - Ada (`ada/src/`): `Topocentric_Equatorial` (`ricemath_sky-parallax.ads:44`), `Refraction_From_Apparent` (`ricemath_sky-refraction.ads:28`), `Refraction_From_True` (`ricemath_sky-refraction.ads:33`), `Rise_Transit_Set` (`ricemath_sky-riseset.ads:45`), `Sun_Rise_Set` and `Twilight` (`ricemath_sky-sun_events.ads:15` and `:21`), `Moon_Rise_Set` (`ricemath_sky-moon_events.ads:13`), `Moon_Topocentric` and `Moon_Horizontal` (`ricemath_sky-moon.ads:17` and `:22`).
 - Perl (`perl/lib/Math/RiceMath/Sky.pm`): `topocentric_equatorial`, `refraction_from_apparent`, `refraction_from_true` and `rise_transit_set` (binding table from line 55), `moon_topocentric` and `moon_horizontal` (line 83), `moon_rise_set`, `sun_rise_set` and `twilight` (lines 85 to 98).
 
+## Python (task SKY-X05-TOPOCENTRIC-EVENTS-WITH-CALL-PY)
+
+The Python stubs `python/pyrmathsky/__init__.pyi` and `python/pyrmathsky/_native_pyo3.pyi` already
+declare every function of the table above. This task added no Python function. It documented units,
+ranges and examples for each declared Python function in those two stubs, so that the documentation
+audit in `tests/sverif.rs` (`complete_documentation_audit`) passes without report exceptions.
+
 ## Gate
 
 `tools/gate.sh` was run on this head; see the final message for the result.

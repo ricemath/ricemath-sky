@@ -286,6 +286,8 @@ math! { "Sun position at a TT Julian day; angles in radians, distance in au.", s
 math! { "Moon position at a TT Julian day; angles in radians, distance in km.", moon_position, ricemath_sky::moon::moon_position, moon, (jd_tt) }
 math! { "Observer position in equatorial radii: `(rho_sin, rho_cos)`.", geocentric_observer, ricemath_sky::parallax::geocentric_observer, observer, (latitude, height_m) }
 math! { "Topocentric coordinates: `(right_ascension, declination)` in radians.", topocentric_equatorial, ricemath_sky::parallax::topocentric_equatorial, equatorial, (right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time) }
+math! { "Topocentric Moon equatorial coordinates in radians; UT1 days, delta T seconds, height metres.", moon_topocentric, ricemath_sky::moon::moon_topocentric, equatorial, (jd_ut1, delta_t, latitude, longitude, height_m) }
+math! { "Topocentric Moon azimuth and altitude without refraction in radians; UT1 days, delta T seconds, height metres.", moon_horizontal, ricemath_sky::moon::moon_horizontal, horizontal, (jd_ut1, delta_t, latitude, longitude, height_m) }
 
 // Source module `refraction`.
 math! { "Refraction in radians from an apparent altitude, pressure (hPa) and temperature (C).", refraction_from_apparent, ricemath_sky::refraction::refraction_from_apparent, scalar, (altitude, pressure_hpa, temperature_c) }
@@ -728,6 +730,8 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(moon_position, m)?)?;
     m.add_function(wrap_pyfunction!(geocentric_observer, m)?)?;
     m.add_function(wrap_pyfunction!(topocentric_equatorial, m)?)?;
+    m.add_function(wrap_pyfunction!(moon_topocentric, m)?)?;
+    m.add_function(wrap_pyfunction!(moon_horizontal, m)?)?;
     m.add_function(wrap_pyfunction!(refraction_from_apparent, m)?)?;
     m.add_function(wrap_pyfunction!(refraction_from_true, m)?)?;
     m.add_function(wrap_pyfunction!(phase_angle, m)?)?;

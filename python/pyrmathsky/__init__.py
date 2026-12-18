@@ -62,9 +62,11 @@ __all__ = [
     "julian_day",
     "local_solar_eclipse",
     "mean_obliquity",
+    "moon_horizontal",
     "moon_illumination",
     "moon_position",
     "moon_rise_set",
+    "moon_topocentric",
     "next_apsis_kepler",
     "next_apsis_search",
     "next_moon_quarter",
@@ -204,8 +206,10 @@ julian_day = _public("julian_day")
 local_solar_eclipse = _public("local_solar_eclipse")
 mean_obliquity = _public("mean_obliquity")
 moon_illumination = _public("moon_illumination")
+moon_horizontal = _public("moon_horizontal")
 moon_position = _public("moon_position")
 moon_rise_set = _public("moon_rise_set")
+moon_topocentric = _public("moon_topocentric")
 next_apsis_kepler = _public("next_apsis_kepler")
 next_apsis_search = _public("next_apsis_search")
 next_moon_quarter = _public("next_moon_quarter")

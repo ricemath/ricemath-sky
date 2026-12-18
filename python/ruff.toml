@@ -6,6 +6,8 @@ known-first-party = ["pyrmathsky"]
 [lint.per-file-ignores]
 "**/pyrmathsky/_positions.py" = ["PLR0913", "PLR0917"]
 "**/pyrmathsky/__init__.pyi" = ["PLR0913", "PLR0917"]
+# Stub docstrings in @_doc(...) exceed 50 characters per line for units, ranges, and examples.
+"**/pyrmathsky/*.pyi" = ["PYI053"]
 # setup.py is the build script, not a package module.
 "**/setup.py" = ["INP001"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.

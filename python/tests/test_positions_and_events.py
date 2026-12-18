@@ -130,3 +130,40 @@ def test_rust_bits(row: str) -> None:
     actual = ",".join("none" if v is None else struct.pack(">d", float(v)).hex() for v in values)
     if actual != expected:
         pytest.fail(f"Rust bits differ: {row}: {actual}")
+
+
+_MOON_LOCAL = Path(__file__).resolve().parents[2] / "tests/data/moon_local.tsv"
+_MOON_FUNCTIONS = ("moon_topocentric", "moon_horizontal")
+
+
+def _moon_local_rows() -> list[tuple[str, str, tuple[float, ...], float, float]]:
+    """Read the rows of the two topocentric Moon functions.
+
+    Each row is: function, variant, inputs, oracle, tol.
+    """
+    rows = []
+    for line in _MOON_LOCAL.read_text(encoding="utf-8").splitlines():
+        fields = line.split("\t")
+        if fields[0] not in _MOON_FUNCTIONS:
+            continue
+        inputs = tuple(float(value) for value in fields[2:7])
+        rows.append((fields[0], fields[1], inputs, float(fields[8]), float(fields[10])))
+    return rows
+
+
+@pytest.mark.parametrize(("function", "variant", "inputs", "oracle", "tol"), _moon_local_rows())
+def test_moon_local_rows(
+    function: str,
+    variant: str,
+    inputs: tuple[float, ...],
+    oracle: float,
+    tol: float,
+) -> None:
+    """Agree with the oracle value of each row of tests/data/moon_local.tsv within the tolerance."""
+    if variant == "error":
+        with pytest.raises(sky.SkyError):
+            getattr(sky, function)(*inputs)
+        return
+    result = getattr(sky, function)(*inputs)
+    if abs(getattr(result, variant) - oracle) > tol:
+        pytest.fail(f"{function} {variant} differs from the oracle row by more than {tol}")

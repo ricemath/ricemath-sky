@@ -41,6 +41,8 @@ VALID: dict[str, tuple[object, ...]] = {
     "angular_separation": (0.1, 0.2, 0.3, 0.4),
     "sun_position": (JD,),
     "moon_position": (JD,),
+    "moon_topocentric": (JD, 64.0, LAT, LON, 0.0),
+    "moon_horizontal": (JD, 64.0, LAT, LON, 0.0),
     "geocentric_observer": (LAT, 100.0),
     "topocentric_equatorial": (1.0, 0.2, 384_400.0, LAT, 100.0, 2.0),
     "refraction_from_apparent": (0.1, 1010.0, 10.0),

@@ -126,6 +126,8 @@ and [function guides](guide/index.md) for domains and model limits.
 | `moon_position` | `rm_sky_moon_position` | MoonPosition |
 | `geocentric_observer` | `rm_sky_geocentric_observer` | ObserverPosition |
 | `topocentric_equatorial` | `rm_sky_topocentric_equatorial` | Equatorial |
+| `moon_topocentric` | `rm_sky_moon_topocentric` | Equatorial |
+| `moon_horizontal` | `rm_sky_moon_horizontal` | Horizontal |
 | `refraction_from_apparent` | `rm_sky_refraction_from_apparent` | float |
 | `refraction_from_true` | `rm_sky_refraction_from_true` | float |
 | `phase_angle` | `rm_sky_phase_angle` | float |
