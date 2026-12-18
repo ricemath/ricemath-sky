@@ -27,7 +27,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
 _INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
-_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 54, 35, 3
+_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 54, 33, 3
 _ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
 
 
