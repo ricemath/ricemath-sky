@@ -45,6 +45,12 @@ for _line in FUNCTIONS.split(";")[11:22]:
 for _name, _output in (("moon_topocentric", "equatorial"), ("moon_horizontal", "horizontal")):
     globals()[_name] = _bind(
         _name,
-        (("jd_ut1", "d"), ("delta_t", "d"), ("latitude", "d"), ("longitude", "d"), ("height_m", "d")),
+        (
+            ("jd_ut1", "d"),
+            ("delta_t", "d"),
+            ("latitude", "d"),
+            ("longitude", "d"),
+            ("height_m", "d"),
+        ),
         _output,
     )
