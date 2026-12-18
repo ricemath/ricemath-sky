@@ -100,6 +100,10 @@ _transit.argtypes = [
 ]
 
 
+_ORBIT_FIELDS = 5
+_BODY_FIELDS = 4
+
+
 def _apsis_code(apsis: int) -> int:
     """Return the C code of ``apsis``; an integer outside the C range is an invalid input."""
     if not -(2**31) <= apsis < 2**31:
@@ -122,16 +126,19 @@ def _run(call: Callable[[], None], kept: list[BaseException]) -> None:
 def next_apsis_kepler(
     jd_tt: float,
     apsis: Apsis | int,
-    epoch_jd_tt: float,
-    mean_anomaly: float,
-    mean_motion: float,
-    semi_major_axis: float,
-    eccentricity: float,
+    /,
+    *orbit: float,
 ) -> ApsisEvent:
-    """Next perihelion or aphelion after ``jd_tt`` of a two-body orbit."""
+    """Next perihelion or aphelion after ``jd_tt`` of a two-body orbit.
+
+    ``orbit`` is epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity.
+    """
     code = _apsis_code(apsis)
+    if len(orbit) != _ORBIT_FIELDS:
+        message = f"next_apsis_kepler takes {_ORBIT_FIELDS} orbit numbers, got {len(orbit)}"
+        raise TypeError(message)
     out, detail = _ApsisEvent(), _ERROR()
-    arguments = (jd_tt, code, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity)
+    arguments = (jd_tt, code, *orbit)
     check(_kepler(*arguments, ct.byref(out), ct.byref(detail)), detail)
     return ApsisEvent(out.jd_tt, out.distance)
 
@@ -203,12 +210,20 @@ def _position_callback(
 def planet_transit_search(
     jd_tt_start: float,
     jd_tt_end: float,
-    sun_radius_km: float,
-    planet_radius_km: float,
-    sun: Callable[[float], SkyPosition],
-    planet: Callable[[float], SkyPosition],
+    /,
+    *bodies: float | Callable[[float], SkyPosition],
 ) -> Transit | None:
-    """Find a geocentric transit in a window of at most 30 days; None when there is none."""
+    """Find a geocentric transit in a window of at most 30 days; None when there is none.
+
+    ``bodies`` is sun_radius_km, planet_radius_km, sun, planet.
+    """
+    if len(bodies) != _BODY_FIELDS:
+        message = f"planet_transit_search takes {_BODY_FIELDS} body arguments, got {len(bodies)}"
+        raise TypeError(message)
+    sun_radius_km, planet_radius_km, sun, planet = bodies
+    if not (callable(sun) and callable(planet)):
+        message = "planet_transit_search needs callable sun and planet"
+        raise TypeError(message)
     kept: list[BaseException] = []
     sun_callback = _position_callback(sun, kept)
     planet_callback = _position_callback(planet, kept)
