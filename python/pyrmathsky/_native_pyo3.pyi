@@ -229,7 +229,6 @@ def moon_illumination(jd_tt: float) -> tuple[float, float, float]: ...
 * Range: jd_tt within 365250 days of J2000.0; a search that needs later samples raises
 * InvalidInputError.
 * Example: next_moon_quarter(2451545.0)"""
-
 def next_moon_quarter(jd_tt: float) -> tuple[int, float]: ...
 
 # Source modules sun_events, moon_events and riseset.
@@ -238,7 +237,6 @@ def next_moon_quarter(jd_tt: float) -> tuple[int, float]: ...
 * are radians (east positive).
 * Range: latitude in [-pi/2, pi/2] radians; jd_ut1_start within 365250 days of J2000.0.
 * Example: sun_rise_set(2451545.0, 69.0, 0.7, -1.7)"""
-
 def sun_rise_set(
     jd_ut1_start: float,
     delta_t: float,
@@ -251,7 +249,6 @@ def sun_rise_set(
 * are radians (east positive).
 * Range: latitude in [-pi/2, pi/2] radians; jd_ut1_start within 365250 days of J2000.0.
 * Example: moon_rise_set(2451545.0, 69.0, 0.7, -1.7)"""
-
 def moon_rise_set(
     jd_ut1_start: float,
     delta_t: float,
@@ -264,7 +261,6 @@ def moon_rise_set(
 * are radians (east positive).
 * Range: latitude in [-pi/2, pi/2] radians; kind is 0 (civil), 1 (nautical) or 2 (astronomical).
 * Example: twilight(2451545.0, 69.0, 0.7, -1.7, 0)"""
-
 def twilight(
     jd_ut1_start: float,
     delta_t: float,
@@ -279,7 +275,6 @@ def twilight(
 * Range: latitude in [-pi/2, pi/2] radians; the body state must be finite and declination in
 * [-pi/2, pi/2].
 * Example: rise_transit_set(2451545.0, 69.0, 0.7, -1.7, body)"""
-
 def rise_transit_set(
     jd_ut1_start: float,
     delta_t: float,
@@ -295,7 +290,6 @@ def rise_transit_set(
 * [-pi/2, pi/2] radians; height_m in [-10000, 100000] metres. Returns None when the disks do not
 * overlap.
 * Example: local_solar_eclipse(2460409.26, 69.0, 0.572, -1.689, 150.0)"""
-
 def local_solar_eclipse(
     jd_tt: float,
     delta_t: float,
@@ -329,7 +323,6 @@ _Transit: TypeAlias = tuple[float, tuple[float, float] | None, float, float, flo
 * mean_motion is in radians per day; semi_major_axis is in astronomical units.
 * Range: eccentricity in [0, 1); semi_major_axis is positive; jd_tt within 365250 days of J2000.0.
 * Example: next_apsis_kepler(2451545.0, 0, 2451545.0, 0.1, 0.0172, 1.0, 0.0167)"""
-
 def next_apsis_kepler(
     jd_tt: float,
     apsis: int,
@@ -345,7 +338,6 @@ def next_apsis_kepler(
 * astronomical units.
 * Range: step_days is positive and finite; jd_tt within 365250 days of J2000.0.
 * Example: next_apsis_search(2451545.0, 1, 1.0, distance)"""
-
 def next_apsis_search(
     jd_tt: float,
     apsis: int,
@@ -358,7 +350,6 @@ def next_apsis_search(
 * sun and planet return positions with angles in radians.
 * Range: jd_tt_start less than jd_tt_end; radii positive and finite.
 * Example: planet_transit_search(2451545.0, 2451645.0, 695700.0, 71492.0, sun, planet)"""
-
 def planet_transit_search(
     jd_tt_start: float,
     jd_tt_end: float,
@@ -373,7 +364,6 @@ def planet_transit_search(
 * Range: declination in [-pi/2, pi/2] radians; boundaries is a list of (ra_lo, ra_hi, dec_lo,
 * name) with radians.
 * Example: constellation_at(1.0, 0.3, 2451545.0, boundaries)"""
-
 def constellation_at(
     right_ascension: float,
     declination: float,
@@ -386,7 +376,6 @@ def constellation_at(
 * Range: declination in [-pi/2, pi/2] radians; boundaries is a list of (ra_lo, ra_hi, dec_lo,
 * name) with radians.
 * Example: constellation_at_b1875(1.0, 0.3, boundaries)"""
-
 def constellation_at_b1875(
     right_ascension: float,
     declination: float,
