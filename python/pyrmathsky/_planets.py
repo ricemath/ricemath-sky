@@ -6,6 +6,7 @@ from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from enum import IntEnum
+from inspect import Parameter, Signature
 
 from ._errors import SkyError, check
 from ._native import LIB, TYPES
@@ -119,21 +120,55 @@ def _run(call: Callable[[], None], kept: list[BaseException]) -> None:
         raise
 
 
-def next_apsis_kepler(
-    jd_tt: float,
-    apsis: Apsis | int,
-    epoch_jd_tt: float,
-    mean_anomaly: float,
-    mean_motion: float,
-    semi_major_axis: float,
-    eccentricity: float,
-) -> ApsisEvent:
+def _signature(
+    params: tuple[tuple[str, object], ...],
+    return_annotation: object,
+) -> Signature:
+    """Build an inspect.Signature with positional-or-keyword parameters."""
+    return Signature(
+        [
+            Parameter(name, Parameter.POSITIONAL_OR_KEYWORD, annotation=kind)
+            for name, kind in params
+        ],
+        return_annotation=return_annotation,
+    )
+
+
+def _expose(
+    function: Callable[..., object],
+    params: tuple[tuple[str, object], ...],
+    signature: Signature,
+) -> None:
+    """Attach the public annotations and inspect.Signature to a bound wrapper."""
+    annotations = dict(params) | {"return": signature.return_annotation}
+    for attribute, value in (("__annotations__", annotations), ("__signature__", signature)):
+        setattr(function, attribute, value)
+
+
+_KEPLER_PARAMS: tuple[tuple[str, object], ...] = (
+    ("jd_tt", float),
+    ("apsis", Apsis | int),
+    ("epoch_jd_tt", float),
+    ("mean_anomaly", float),
+    ("mean_motion", float),
+    ("semi_major_axis", float),
+    ("eccentricity", float),
+)
+_KEPLER_SIGNATURE = _signature(_KEPLER_PARAMS, ApsisEvent)
+
+
+def next_apsis_kepler(*args: object, **kwargs: object) -> ApsisEvent:
     """Next perihelion or aphelion after ``jd_tt`` of a two-body orbit."""
+    bound = _KEPLER_SIGNATURE.bind(*args, **kwargs)
+    jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity = bound.args
     code = _apsis_code(apsis)
     out, detail = _ApsisEvent(), _ERROR()
     arguments = (jd_tt, code, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity)
     check(_kepler(*arguments, ct.byref(out), ct.byref(detail)), detail)
     return ApsisEvent(out.jd_tt, out.distance)
+
+
+_expose(next_apsis_kepler, _KEPLER_PARAMS, _KEPLER_SIGNATURE)
 
 
 def next_apsis_search(
@@ -200,15 +235,21 @@ def _position_callback(
     return _POSITION_FN(callback)
 
 
-def planet_transit_search(
-    jd_tt_start: float,
-    jd_tt_end: float,
-    sun_radius_km: float,
-    planet_radius_km: float,
-    sun: Callable[[float], SkyPosition],
-    planet: Callable[[float], SkyPosition],
-) -> Transit | None:
+_TRANSIT_PARAMS: tuple[tuple[str, object], ...] = (
+    ("jd_tt_start", float),
+    ("jd_tt_end", float),
+    ("sun_radius_km", float),
+    ("planet_radius_km", float),
+    ("sun", Callable[[float], SkyPosition]),
+    ("planet", Callable[[float], SkyPosition]),
+)
+_TRANSIT_SIGNATURE = _signature(_TRANSIT_PARAMS, Transit | None)
+
+
+def planet_transit_search(*args: object, **kwargs: object) -> Transit | None:
     """Find a geocentric transit in a window of at most 30 days; None when there is none."""
+    bound = _TRANSIT_SIGNATURE.bind(*args, **kwargs)
+    jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet = bound.args
     kept: list[BaseException] = []
     sun_callback = _position_callback(sun, kept)
     planet_callback = _position_callback(planet, kept)
@@ -240,3 +281,6 @@ def planet_transit_search(
         out.exterior_egress,
         out.min_separation,
     )
+
+
+_expose(planet_transit_search, _TRANSIT_PARAMS, _TRANSIT_SIGNATURE)
