@@ -35,26 +35,22 @@ _doc: Callable[[str], Callable[[Any], Any]]
 * Range: year is an integer in [-9999, 9999]; month is an integer in [1, 12]; day is finite.
 * Example: julian_day(2000, 1, 1.5)""")
 def calendar_date(jd: float) -> tuple[int, int, float]: ...
-
 @_doc("""
 * Units: year is in years; the result is delta_t in seconds.
 * Range: year is finite and in [-9999, 9999]; out of range raises InvalidInputError.
 * Example: delta_t(2000.0)""")
 def delta_t(year: float) -> float: ...
-
 @_doc("""
 * Units: jd_ut1 is a Julian day in days; delta_t is in seconds; the result is a Julian day (TT).
 * Range: |delta_t| at most 1e6 seconds; jd_ut1 within 365250 days of J2000.0.
 * Example: tt_from_ut1(2451545.0, 69.0)""")
 def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
-
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); delta_t is in seconds; the result is a Julian day
 * (UT1).
 * Range: |delta_t| at most 1e6 seconds; jd_tt within 365250 days of J2000.0.
 * Example: ut1_from_tt(2451545.0, 69.0)""")
 def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...
-
 @_doc("""
 * Units: year and month are integers; day is in days (fractional allowed); the result is a
 * Julian day in days.
@@ -68,13 +64,11 @@ def julian_day(year: int, month: int, day: float) -> float: ...
 * Range: jd_tt within 365250 days of J2000.0 (JD_SPAN); else raises InvalidInputError.
 * Example: mean_obliquity(2451545.0)""")
 def mean_obliquity(jd_tt: float) -> float: ...
-
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); longitude and obliquity are radians.
 * Range: jd_tt within 365250 days of J2000.0.
 * Example: nutation(2451545.0)""")
 def nutation(jd_tt: float) -> tuple[float, float]: ...
-
 @_doc("""
 * Units: longitude, latitude and obliquity are radians; the result is in radians.
 * Range: latitude in [-pi/2, pi/2] radians; obliquity is finite.
@@ -84,7 +78,6 @@ def ecliptic_to_equatorial(
     latitude: float,
     obliquity: float,
 ) -> tuple[float, float]: ...
-
 @_doc("""
 * Units: hour_angle, declination and latitude are radians; azimuth and altitude are radians.
 * Range: declination and latitude in [-pi/2, pi/2] radians; outside this range raises
@@ -95,19 +88,16 @@ def equatorial_to_horizontal(
     declination: float,
     latitude: float,
 ) -> tuple[float, float]: ...
-
 @_doc("""
 * Units: jd_ut1 is a Julian day in days; the result is the sidereal time in radians.
 * Range: jd_ut1 within 365250 days of J2000.0.
 * Example: greenwich_mean_sidereal_time(2451545.0)""")
 def greenwich_mean_sidereal_time(jd_ut1: float) -> float: ...
-
 @_doc("""
 * Units: jd_ut1 and jd_tt are Julian days in days; the result is the sidereal time in radians.
 * Range: jd_ut1 and jd_tt within 365250 days of J2000.0.
 * Example: greenwich_apparent_sidereal_time(2451545.0, 2451545.0)""")
 def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...
-
 @_doc("""
 * Units: all four angles are radians; the result is an angle in radians.
 * Range: dec1 and dec2 in [-pi/2, pi/2] radians; outside this range raises InvalidInputError.
@@ -121,19 +111,16 @@ def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> floa
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: sun_position(2451545.0)""")
 def sun_position(jd_tt: float) -> tuple[float, float, float, float, float]: ...
-
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); angles are radians; distance is in kilometres.
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: moon_position(2451545.0)""")
 def moon_position(jd_tt: float) -> tuple[float, float, float, float, float, float, float]: ...
-
 @_doc("""
 * Units: latitude is in radians; height_m is in metres; rho_sin and rho_cos are dimensionless.
 * Range: latitude in [-pi/2, pi/2] radians; height_m in [-10000, 100000] metres.
 * Example: geocentric_observer(0.7, 100.0)""")
 def geocentric_observer(latitude: float, height_m: float) -> tuple[float, float]: ...
-
 @_doc("""
 * Units: jd_ut1 is a Julian day in days; delta_t is in seconds; latitude and longitude are
 * radians (east positive); height_m is in metres.
@@ -146,7 +133,6 @@ def moon_topocentric(
     longitude: float,
     height_m: float,
 ) -> tuple[float, float]: ...
-
 @_doc("""
 * Units: jd_ut1 is a Julian day in days; delta_t is in seconds; latitude and longitude are
 * radians (east positive); height_m is in metres; azimuth and altitude are radians.
@@ -159,7 +145,6 @@ def moon_horizontal(
     longitude: float,
     height_m: float,
 ) -> tuple[float, float]: ...
-
 @_doc("""
 * Units: angles are radians; distance_km is in kilometres; height_m is in metres.
 * Range: distance_km at least 10000; latitude in [-pi/2, pi/2] radians;
@@ -186,7 +171,6 @@ def refraction_from_apparent(
     pressure_hpa: float,
     temperature_c: float,
 ) -> float: ...
-
 @_doc("""
 * Units: altitude is in radians; pressure_hpa is in hectopascals; temperature_c is in degrees
 * Celsius; the result is refraction in radians.
@@ -201,13 +185,11 @@ def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: fl
 * Range: elongation in (0, pi] radians; distances are finite and positive.
 * Example: phase_angle(1.0, 1.5e8, 384400.0)""")
 def phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float: ...
-
 @_doc("""
 * Units: phase_angle is in radians; the result is a dimensionless fraction.
 * Range: phase_angle in [0, pi] radians; outside this range raises InvalidInputError.
 * Example: illuminated_fraction(1.0)""")
 def illuminated_fraction(phase_angle: float) -> float: ...
-
 @_doc("""
 * Units: all four coordinates are radians; the result is the bright limb angle in radians.
 * Range: declinations in [-pi/2, pi/2] radians.
@@ -218,14 +200,12 @@ def bright_limb_angle(
     moon_right_ascension: float,
     moon_declination: float,
 ) -> float: ...
-
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); angles are radians; illuminated_fraction is a
 * dimensionless fraction.
 * Range: jd_tt within 365250 days of J2000.0.
 * Example: moon_illumination(2451545.0)""")
 def moon_illumination(jd_tt: float) -> tuple[float, float, float]: ...
-
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); the result jd_tt is in days.
 * Range: jd_tt within 365250 days of J2000.0; a search that needs later samples raises
@@ -245,7 +225,6 @@ def sun_rise_set(
     latitude: float,
     longitude: float,
 ) -> _DayEvents: ...
-
 @_doc("""
 * Units: jd_ut1_start is a Julian day in days; delta_t is in seconds; latitude and longitude
 * are radians (east positive).
@@ -257,7 +236,6 @@ def moon_rise_set(
     latitude: float,
     longitude: float,
 ) -> _DayEvents: ...
-
 @_doc("""
 * Units: jd_ut1_start is a Julian day in days; delta_t is in seconds; latitude and longitude
 * are radians (east positive).
@@ -270,7 +248,6 @@ def twilight(
     longitude: float,
     kind: int,
 ) -> _DayEvents: ...
-
 @_doc("""
 * Units: jd_ut1_start is a Julian day in days; delta_t is in seconds; latitude and longitude
 * are radians (east positive); the body callback returns angles in radians.
@@ -284,7 +261,6 @@ def rise_transit_set(
     longitude: float,
     body: Callable[[float], _BodyState],
 ) -> _DayEvents: ...
-
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); delta_t is in seconds; latitude and longitude are
 * radians (east positive); height_m is in metres; altitudes are radians.
@@ -334,7 +310,6 @@ def next_apsis_kepler(
     semi_major_axis: float,
     eccentricity: float,
 ) -> _ApsisEvent: ...
-
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); step_days is in days; distance_au returns
 * astronomical units.
@@ -346,7 +321,6 @@ def next_apsis_search(
     step_days: float,
     distance_au: Callable[[float], float],
 ) -> _ApsisEvent: ...
-
 @_doc("""
 * Units: jd_tt_start and jd_tt_end are Julian days in days (TT); radii are in kilometres;
 * sun and planet return positions with angles in radians.
@@ -360,7 +334,6 @@ def planet_transit_search(
     sun: Callable[[float], _SkyPosition],
     planet: Callable[[float], _SkyPosition],
 ) -> _Transit | None: ...
-
 @_doc("""
 * Units: right_ascension and declination are radians; jd_tt is a Julian day in days (TT).
 * Range: declination in [-pi/2, pi/2] radians; boundaries is a list of (ra_lo, ra_hi, dec_lo,
@@ -372,7 +345,6 @@ def constellation_at(
     jd_tt: float,
     boundaries: list[tuple[float, float, float, str | bytes]],
 ) -> str | None: ...
-
 @_doc("""
 * Units: right_ascension and declination are radians (epoch B1875.0).
 * Range: declination in [-pi/2, pi/2] radians; boundaries is a list of (ra_lo, ra_hi, dec_lo,
