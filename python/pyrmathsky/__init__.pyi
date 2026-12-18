@@ -80,7 +80,8 @@ def delta_t(year: float) -> float: ...
 * Example: tt_from_ut1(2451545.0, 69.0)"""
 def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
 """
-* Units: jd_tt is a Julian day in days (TT); delta_t is in seconds; the result is a Julian day (UT1).
+* Units: jd_tt is a Julian day in days (TT); delta_t is in seconds; the result is a Julian day
+* (UT1).
 * Range: |delta_t| at most 1e6 seconds; jd_tt within 365250 days of J2000.0.
 * Example: ut1_from_tt(2451545.0, 69.0)"""
 def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...
