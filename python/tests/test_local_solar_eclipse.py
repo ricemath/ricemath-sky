@@ -9,9 +9,8 @@ import math
 from collections.abc import Callable
 from pathlib import Path
 
-import pytest
-
 import pyrmathsky as sky
+import pytest
 
 PACKAGE = vars(sky)
 

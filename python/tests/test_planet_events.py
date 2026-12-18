@@ -11,9 +11,8 @@ from collections.abc import Callable
 from dataclasses import astuple
 from typing import cast
 
-import pytest
-
 import pyrmathsky as sky
+import pytest
 
 T0 = 2_451_600.25
 MID = 2_458_800.3
