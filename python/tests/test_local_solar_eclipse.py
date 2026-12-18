@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+# isort: split
 import pyrmathsky as sky
 
 PACKAGE = vars(sky)
