@@ -340,6 +340,7 @@ static int32_t call_rise_transit_set(const double *a, double *v, rm_sky_error_de
     return code;
 }
 
+// cppcheck-suppress constParameterCallback
 static int32_t call_constellation_at(const double *a, double *v, rm_sky_error_detail *d,
                          void *ctx)
 {
@@ -353,6 +354,7 @@ static int32_t call_constellation_at(const double *a, double *v, rm_sky_error_de
     return code;
 }
 
+// cppcheck-suppress constParameterCallback
 static int32_t call_constellation_at_b1875(const double *a, double *v, rm_sky_error_detail *d,
                          void *ctx)
 {
