@@ -74,6 +74,53 @@ typedef struct {
   int32_t (*reference)(const double *args, double *out);
   XLOPER12 *(*invoke)(FARPROC entry, const double *args);
 } Row;
+/* Replay arrays contain fixed arguments followed by four numbers per boundary. */
+static size_t constellation_nargs;
+static int32_t constellation_reference(const double *args, double *out, int epoch) {
+  const size_t fixed = epoch != 0 ? 3U : 2U;
+  const size_t count = (constellation_nargs - fixed) / 4U;
+  rm_sky_constellation_boundary boundaries[256];
+  if (count > 256U) { return -1; }
+  for (size_t i = 0; i < count; i++) {
+    const double *r = args + fixed + i * 4U;
+    const uint32_t label = (uint32_t)r[3];
+    boundaries[i].ra_low = r[0]; boundaries[i].ra_high = r[1]; boundaries[i].dec_low = r[2];
+    boundaries[i].abbreviation[0] = (uint8_t)(label >> 16);
+    boundaries[i].abbreviation[1] = (uint8_t)((label >> 8) & 255U);
+    boundaries[i].abbreviation[2] = (uint8_t)(label & 255U);
+  }
+  rm_sky_constellation value = {0};
+  const int32_t code = epoch != 0 ? rm_sky_constellation_at(args[0], args[1], args[2], boundaries, count, &value, NULL) :
+                                  rm_sky_constellation_at_b1875(args[0], args[1], boundaries, count, &value, NULL);
+  out[0] = value.has_match;
+  out[1] = (double)((uint32_t)value.abbreviation[0] * 65536U + (uint32_t)value.abbreviation[1] * 256U + value.abbreviation[2]);
+  return code;
+}
+static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epoch) {
+  XLOPER12 cells[1024] = {0};
+  const size_t fixed = epoch != 0 ? 3U : 2U;
+  const size_t count = constellation_nargs - fixed;
+  if (count > 1024U) { return NULL; }
+  for (size_t i = 0; i < count; i++) { cells[i].xltype = xltypeNum; cells[i].val.num = args[fixed + i]; }
+  XLOPER12 matrix = {0};
+  matrix.xltype = count == 0U ? xltypeNil : xltypeMulti;
+  matrix.val.array.lparray = cells;
+  matrix.val.array.rows = (int32_t)(count / 4U);
+  matrix.val.array.columns = 4;
+  XLOPER12 *(*udf2)(double, double, const XLOPER12 *) = NULL;
+  XLOPER12 *(*udf3)(double, double, double, const XLOPER12 *) = NULL;
+  memcpy((void *)&udf2, (const void *)&entry, sizeof udf2);
+  memcpy((void *)&udf3, (const void *)&entry, sizeof udf3);
+  return epoch != 0 ? udf3(args[0], args[1], args[2], &matrix) : udf2(args[0], args[1], &matrix);
+}
+#define HCALL_C2(c) constellation_reference(args, out, 0)
+#define HCALL_C3(c) constellation_reference(args, out, 1)
+#define HPROTO_C2 XLOPER12 *(*udf)(double, double, const XLOPER12 *)
+#define HPROTO_C3 XLOPER12 *(*udf)(double, double, double, const XLOPER12 *)
+#define HINVOKE_C2 constellation_invoke(entry, args, 0)
+#define HINVOKE_C3 constellation_invoke(entry, args, 1)
+#define HCOUNT_rm_sky_constellation 2U
+#define HOUT_rm_sky_constellation(v) (void)(v)
 #define HCALL_S1(c) rm_sky_##c(args[0], &value, NULL)
 #define HCALL_S2(c) rm_sky_##c(args[0], args[1], &value, NULL)
 #define HCALL_S4(c) rm_sky_##c(args[0], args[1], args[2], args[3], &value, NULL)
@@ -167,7 +214,7 @@ static int replay_hex(char *text, double *values, size_t *count) {
   for (const char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
     char *end = NULL;
     const uint64_t bits = strtoull(part, &end, 16);
-    if (*count == 7U || strlen(part) != 16U || end == NULL || *end != '\0') { return 0; }
+    if (*count == 1030U || strlen(part) != 16U || end == NULL || *end != '\0') { return 0; }
     memcpy(&values[*count], &bits, sizeof bits);
     (*count)++;
   }
@@ -210,8 +257,8 @@ static int replay_line(HMODULE xll, char *line) {
   if (count < 6U || strcmp(fields[0], "R") != 0) { return -1; }
   const Row *row = replay_row(fields[1]);
   if (row == NULL) { return 0; }
-  double args[7] = {0};
-  double want[7] = {0};
+  double args[1030] = {0};
+  double want[1030] = {0};
   size_t nargs = 0;
   size_t nout = 0;
   char *end = NULL;
@@ -219,12 +266,18 @@ static int replay_line(HMODULE xll, char *line) {
   FARPROC entry = GetProcAddress(xll, row->proc);
   if (entry == NULL || end == NULL || *end != '\0' || code < 0 || 
       !replay_hex(fields[3], args, &nargs) || !replay_hex(fields[5], want, &nout)) { return -1; }
-  if (nargs != strlen(row->types) - 2U) { return -1; }
+  if (strncmp(fields[1], "constellation_at", 16U) == 0) {
+    const size_t fixed = strcmp(fields[1], "constellation_at") == 0 ? 3U : 2U;
+    if (nargs < fixed || (nargs - fixed) % 4U != 0U) { return -1; }
+    constellation_nargs = nargs;
+    double native[2] = {0};
+    if (row->reference(args, native) != code) { return -1; }
+  } else if (nargs != strlen(row->types) - 2U) { return -1; }
   return replay_equal(row->invoke(entry, args), (int)code, want, nout) ? 1 : -1;
 }
 static void check_coverage(void) {
   const char *const required[] = {
-    "mean_obliquity", "nutation", "ecliptic_to_equatorial", "equatorial_to_ecliptic",
+    "constellation_at", "constellation_at_b1875", "mean_obliquity", "nutation", "ecliptic_to_equatorial", "equatorial_to_ecliptic",
     "equatorial_to_horizontal", "horizontal_to_equatorial", "parallactic_angle",
     "greenwich_mean_sidereal_time", "greenwich_apparent_sidereal_time", "angular_separation",
     "precess_equatorial", "equatorial_to_galactic", "galactic_to_equatorial", "phase_angle",
@@ -241,13 +294,14 @@ static void replay(HMODULE xll, const char *path) {
   FILE *stream = path != NULL ? fopen(path, "r") : NULL;
   check(stream != NULL, "results file opens", path != NULL ? path : "(missing)");
   if (stream == NULL) { return; }
-  char line[2048];
-  char original[2048];
+  char line[20000];
+  char original[20000];
   unsigned total = 0;
   unsigned matched = 0;
   unsigned skipped = 0;
   unsigned differences = 0;
   unsigned declared = 0;
+  unsigned constellation_rows = 0;
   int ended = 0;
   while (fgets(line, sizeof line, stream) != NULL) {
     if (strncmp(line, "END ", 4) == 0) {
@@ -257,6 +311,7 @@ static void replay(HMODULE xll, const char *path) {
       break;
     }
     total++;
+    if (strncmp(line, "R\tconstellation_at", 18U) == 0) { constellation_rows++; }
     memcpy(original, line, strlen(line) + 1U);
     const int status = replay_line(xll, line);
     if (status > 0) { matched++; }
@@ -269,6 +324,7 @@ static void replay(HMODULE xll, const char *path) {
   check(ended && declared == total && total > 0U && ferror(stream) == 0 && fgetc(stream) == EOF,
         "R count matches END and stream ends", "");
   check(differences == 0U, "fixture replay bits and errors", "");
+  check(constellation_rows == 67U, "all representable constellation fixtures replay", "");
   (void)fclose(stream);
   (void)printf("replay: %u lines, %u equal, %u unregistered, %u differences\n", total, matched, skipped, differences);
 }
@@ -317,6 +373,7 @@ static void good_arguments(const Row *row, double *good) {
   }
 }
 static void check_row(const Row *row, FARPROC entry) {
+  if (strstr(row->proc, "constellation_at") != NULL) { return; } // Covered by oracle matrix replay.
   double good[7];
   good_arguments(row, good);
   double bad[7]; memcpy(bad, good, sizeof bad);
