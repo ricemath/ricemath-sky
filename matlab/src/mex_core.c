@@ -11,10 +11,13 @@ struct binding {
     const char *names[16];
     int32_t (*call)(const double *, double *, rm_sky_error_detail *, void *);
     int callbacks;
+    int rows;
 };
 struct guard {
     mxArray *handles[2];
     int32_t status;
+    const rm_sky_constellation_boundary *rows;
+    size_t count;
 };
 /* Call one guarded user handle for `count` real scalars; the handle catches every error,
  * so none unwinds through the library. */
@@ -158,6 +161,37 @@ static mxArray *failed_result(mxArray *out, struct guard *guard, mxArray **error
     mexErrMsgIdAndTxt(identifier, "%s", message);
     return NULL;
 }
+/* Read an N x 4 table (ra_low, ra_high, dec_low, packed label) into C rows. */
+static int read_rows(const mxArray *table, int argument, struct guard *guard,
+                     rm_sky_error_detail *detail)
+{
+    static const rm_sky_constellation_boundary none[1] = {{0.0, 0.0, 0.0, {0, 0, 0}}};
+    const size_t count = mxGetM(table) * (mxGetN(table) == 0 ? 0 : 1);
+    const double *data = mxGetPr(table);
+    rm_sky_constellation_boundary *rows = NULL;
+    guard->rows = none;
+    guard->count = 0;
+    if (count == 0) {
+        return 1;
+    }
+    rows = mxMalloc(count * sizeof(*rows));
+    for (size_t r = 0; r < count; ++r) {
+        const double label = data[3 * count + r];
+        if (!integer_input(label, 0.0, 16777215.0, "boundaries", argument, detail)) {
+            return 0;
+        }
+        const uint32_t packed = (uint32_t)label;
+        rows[r].ra_low = data[r];
+        rows[r].ra_high = data[count + r];
+        rows[r].dec_low = data[2 * count + r];
+        rows[r].abbreviation[0] = (uint8_t)(packed >> 16);
+        rows[r].abbreviation[1] = (uint8_t)((packed >> 8) & 255U);
+        rows[r].abbreviation[2] = (uint8_t)(packed & 255U);
+    }
+    guard->rows = rows;
+    guard->count = count;
+    return 1;
+}
 static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[], mxArray **error_out)
 {
     const mxArray *shape = inputs[0];
@@ -169,9 +203,15 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
                                mxDOUBLE_CLASS, mxREAL)
         : mxCreateStructArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                               binding->fields, names);
-    struct guard guard = {{NULL, NULL}, 0};
+    struct guard guard = {{NULL, NULL}, 0, NULL, 0};
     for (int h = 0; h < binding->callbacks && h < 2; ++h) {
         guard.handles[h] = mxDuplicateArray(inputs[binding->inputs + h]);
+    }
+    if (binding->rows) {
+        rm_sky_error_detail bad = {0};
+        if (!read_rows(inputs[binding->inputs], binding->inputs, &guard, &bad)) {
+            return failed_result(out, &guard, error_out, &bad);
+        }
     }
     for (size_t index = 0; index < count; ++index) {
         double args[7] = {0};
@@ -197,10 +237,10 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
 }
 static void validate(const struct binding *binding, int nrhs, const mxArray *prhs[])
 {
-    if (nrhs != binding->inputs + 1 + binding->callbacks) {
+    if (nrhs != binding->inputs + 1 + binding->callbacks + binding->rows) {
         mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Wrong input count");
     }
-    for (int h = binding->inputs + 1; h < nrhs; ++h) {
+    for (int h = binding->inputs + 1; h < nrhs && binding->rows == 0; ++h) {
         if (!mxIsClass(prhs[h], "function_handle")) {
             mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected a function handle");
         }
@@ -212,6 +252,15 @@ static void validate(const struct binding *binding, int nrhs, const mxArray *prh
                    (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected matching full real doubles");
         }
+    }
+}
+static void validate_table(const struct binding *binding, const mxArray *prhs[])
+{
+    const mxArray *table = prhs[binding->inputs + 1];
+    if (!mxIsDouble(table) || mxIsComplex(table) || mxIsSparse(table) ||
+        mxGetNumberOfDimensions(table) != 2 ||
+        (mxGetNumberOfElements(table) != 0 && mxGetN(table) != 4)) {
+        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected an N x 4 full real table");
     }
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
@@ -241,6 +290,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     for (size_t i = 0; i < count; ++i) {
         if (strcmp(name, bindings[i].name) == 0) {
             validate(&bindings[i], nrhs, prhs);
+            if (bindings[i].rows) {
+                validate_table(&bindings[i], prhs);
+            }
             plhs[0] = evaluate(&bindings[i], prhs + 1, nlhs == 2 ? &plhs[1] : NULL);
             return;
         }

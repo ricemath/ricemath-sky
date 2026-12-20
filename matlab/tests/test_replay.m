@@ -62,7 +62,9 @@ function finish_replay(batches, differences, seen, count, errors_only)
     if ~errors_only
         bound = ricemath_sky_mex('functions');
         % local_solar_eclipse has no native R line; test_local_eclipse checks it.
-        elsewhere = {'version', 'local_solar_eclipse'};
+        % The constellation functions take row tables; test_constellations replays their fixture.
+        elsewhere = {'version', 'local_solar_eclipse', 'constellation_at', ...
+                     'constellation_at_b1875'};
         assert(isempty(setdiff(bound, [seen, elsewhere])), 'Bound function has no R line');
         fprintf('MATLAB replay: %d rows, %d functions, %d differences\n', ...
                 count, numel(unique(seen)), numel(differences));

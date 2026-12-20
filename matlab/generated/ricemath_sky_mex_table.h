@@ -340,6 +340,34 @@ static int32_t call_rise_transit_set(const double *a, double *v, rm_sky_error_de
     return code;
 }
 
+static int32_t call_constellation_at(const double *a, double *v, rm_sky_error_detail *d,
+                         void *ctx)
+{
+    struct guard *table = ctx;
+    table->status = 0; /* no handle runs here */
+    rm_sky_constellation out = {0};
+    const int32_t code = rm_sky_constellation_at(a[0], a[1], a[2], table->rows, table->count, &out, d);
+    if (code == 0) {
+        v[0] = out.has_match;
+        v[1] = out.has_match != 0 ? (double)(((uint32_t)out.abbreviation[0] << 16) | ((uint32_t)out.abbreviation[1] << 8) | ((uint32_t)out.abbreviation[2] << 0)) : 0.0;
+    }
+    return code;
+}
+
+static int32_t call_constellation_at_b1875(const double *a, double *v, rm_sky_error_detail *d,
+                         void *ctx)
+{
+    struct guard *table = ctx;
+    table->status = 0; /* no handle runs here */
+    rm_sky_constellation out = {0};
+    const int32_t code = rm_sky_constellation_at_b1875(a[0], a[1], table->rows, table->count, &out, d);
+    if (code == 0) {
+        v[0] = out.has_match;
+        v[1] = out.has_match != 0 ? (double)(((uint32_t)out.abbreviation[0] << 16) | ((uint32_t)out.abbreviation[1] << 8) | ((uint32_t)out.abbreviation[2] << 0)) : 0.0;
+    }
+    return code;
+}
+
 static int32_t call_local_solar_eclipse(const double *a, double *v, rm_sky_error_detail *d,
                          void *ctx)
 {
@@ -751,58 +779,60 @@ static int32_t call_galactic_to_equatorial(const double *a, double *v, rm_sky_er
     return code;
 }
 static const struct binding bindings[] = {
-    {"calendar_date", 1, 3, {"year", "month", "day"}, call_calendar_date, 0},
-    {"delta_t", 1, 0, {NULL}, call_delta_t, 0},
-    {"tt_from_ut1", 2, 0, {NULL}, call_tt_from_ut1, 0},
-    {"ut1_from_tt", 2, 0, {NULL}, call_ut1_from_tt, 0},
-    {"mean_obliquity", 1, 0, {NULL}, call_mean_obliquity, 0},
-    {"nutation", 1, 2, {"longitude", "obliquity"}, call_nutation, 0},
-    {"ecliptic_to_equatorial", 3, 2, {"right_ascension", "declination"}, call_ecliptic_to_equatorial, 0},
-    {"equatorial_to_horizontal", 3, 2, {"azimuth", "altitude"}, call_equatorial_to_horizontal, 0},
-    {"greenwich_mean_sidereal_time", 1, 0, {NULL}, call_greenwich_mean_sidereal_time, 0},
-    {"greenwich_apparent_sidereal_time", 2, 0, {NULL}, call_greenwich_apparent_sidereal_time, 0},
-    {"angular_separation", 4, 0, {NULL}, call_angular_separation, 0},
-    {"sun_position", 1, 5, {"true_longitude", "apparent_longitude", "distance", "right_ascension", "declination"}, call_sun_position, 0},
-    {"moon_position", 1, 7, {"longitude", "latitude", "distance", "parallax", "apparent_longitude", "right_ascension", "declination"}, call_moon_position, 0},
-    {"geocentric_observer", 2, 2, {"rho_sin", "rho_cos"}, call_geocentric_observer, 0},
-    {"topocentric_equatorial", 6, 2, {"right_ascension", "declination"}, call_topocentric_equatorial, 0},
-    {"refraction_from_apparent", 3, 0, {NULL}, call_refraction_from_apparent, 0},
-    {"phase_angle", 3, 0, {NULL}, call_phase_angle, 0},
-    {"illuminated_fraction", 1, 0, {NULL}, call_illuminated_fraction, 0},
-    {"bright_limb_angle", 4, 0, {NULL}, call_bright_limb_angle, 0},
-    {"moon_illumination", 1, 3, {"elongation", "phase_angle", "illuminated_fraction"}, call_moon_illumination, 0},
-    {"next_moon_quarter", 1, 2, {"quarter", "jd_tt"}, call_next_moon_quarter, 0},
-    {"sun_rise_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_sun_rise_set, 0},
-    {"moon_rise_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_moon_rise_set, 0},
-    {"twilight", 5, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_twilight, 0},
-    {"rise_transit_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_rise_transit_set, 1},
-    {"local_solar_eclipse", 5, 16, {"has_eclipse", "has_second_contact", "has_third_contact", "kind", "maximum_jd_tt", "maximum_sun_altitude", "magnitude", "moon_sun_ratio", "first_contact_jd_tt", "first_contact_sun_altitude", "second_contact_jd_tt", "second_contact_sun_altitude", "third_contact_jd_tt", "third_contact_sun_altitude", "fourth_contact_jd_tt", "fourth_contact_sun_altitude"}, call_local_solar_eclipse, 0},
-    {"next_apsis_kepler", 7, 2, {"jd_tt", "distance"}, call_next_apsis_kepler, 0},
-    {"next_apsis_search", 3, 2, {"jd_tt", "distance"}, call_next_apsis_search, 1},
-    {"planet_transit_search", 4, 8, {"has_transit", "has_interior", "exterior_ingress", "interior_ingress", "greatest", "interior_egress", "exterior_egress", "min_separation"}, call_planet_transit_search, 2},
-    {"julian_day", 3, 0, {NULL}, call_julian_day, 0},
-    {"day_of_year", 3, 0, {NULL}, call_day_of_year, 0},
-    {"gregorian_easter", 1, 2, {"month", "day"}, call_gregorian_easter, 0},
-    {"day_of_week", 1, 0, {NULL}, call_day_of_week, 0},
-    {"jd_from_unix", 1, 0, {NULL}, call_jd_from_unix, 0},
-    {"moon_topocentric", 5, 2, {"right_ascension", "declination"}, call_moon_topocentric, 0},
-    {"equation_of_time", 1, 0, {NULL}, call_equation_of_time, 0},
-    {"sun_hour_angle", 3, 0, {NULL}, call_sun_hour_angle, 0},
-    {"sun_horizontal", 4, 2, {"azimuth", "altitude"}, call_sun_horizontal, 0},
-    {"next_moon_apsis", 1, 3, {"perigee", "jd_tt", "distance"}, call_next_moon_apsis, 0},
-    {"next_moon_node", 1, 2, {"ascending", "jd_tt"}, call_next_moon_node, 0},
-    {"next_lunar_eclipse", 1, 5, {"kind", "jd_tt", "separation", "umbral_magnitude", "penumbral_magnitude"}, call_next_lunar_eclipse, 0},
-    {"next_solar_eclipse", 1, 3, {"kind", "jd_tt", "axis_distance"}, call_next_solar_eclipse, 0},
-    {"next_solar_longitude", 2, 0, {NULL}, call_next_solar_longitude, 0},
-    {"equinox_solstice", 2, 0, {NULL}, call_equinox_solstice, 0},
-    {"lunar_shadow_radii", 1, 2, {"umbra", "penumbra"}, call_lunar_shadow_radii, 0},
-    {"parallactic_angle", 3, 0, {NULL}, call_parallactic_angle, 0},
-    {"unix_from_jd", 1, 0, {NULL}, call_unix_from_jd, 0},
-    {"moon_horizontal", 5, 2, {"azimuth", "altitude"}, call_moon_horizontal, 0},
-    {"refraction_from_true", 3, 0, {NULL}, call_refraction_from_true, 0},
-    {"equatorial_to_ecliptic", 3, 2, {"longitude", "latitude"}, call_equatorial_to_ecliptic, 0},
-    {"horizontal_to_equatorial", 3, 2, {"hour_angle", "declination"}, call_horizontal_to_equatorial, 0},
-    {"precess_equatorial", 4, 2, {"right_ascension", "declination"}, call_precess_equatorial, 0},
-    {"equatorial_to_galactic", 2, 2, {"longitude", "latitude"}, call_equatorial_to_galactic, 0},
-    {"galactic_to_equatorial", 2, 2, {"right_ascension", "declination"}, call_galactic_to_equatorial, 0},
+    {"calendar_date", 1, 3, {"year", "month", "day"}, call_calendar_date, 0, 0},
+    {"delta_t", 1, 0, {NULL}, call_delta_t, 0, 0},
+    {"tt_from_ut1", 2, 0, {NULL}, call_tt_from_ut1, 0, 0},
+    {"ut1_from_tt", 2, 0, {NULL}, call_ut1_from_tt, 0, 0},
+    {"mean_obliquity", 1, 0, {NULL}, call_mean_obliquity, 0, 0},
+    {"nutation", 1, 2, {"longitude", "obliquity"}, call_nutation, 0, 0},
+    {"ecliptic_to_equatorial", 3, 2, {"right_ascension", "declination"}, call_ecliptic_to_equatorial, 0, 0},
+    {"equatorial_to_horizontal", 3, 2, {"azimuth", "altitude"}, call_equatorial_to_horizontal, 0, 0},
+    {"greenwich_mean_sidereal_time", 1, 0, {NULL}, call_greenwich_mean_sidereal_time, 0, 0},
+    {"greenwich_apparent_sidereal_time", 2, 0, {NULL}, call_greenwich_apparent_sidereal_time, 0, 0},
+    {"angular_separation", 4, 0, {NULL}, call_angular_separation, 0, 0},
+    {"sun_position", 1, 5, {"true_longitude", "apparent_longitude", "distance", "right_ascension", "declination"}, call_sun_position, 0, 0},
+    {"moon_position", 1, 7, {"longitude", "latitude", "distance", "parallax", "apparent_longitude", "right_ascension", "declination"}, call_moon_position, 0, 0},
+    {"geocentric_observer", 2, 2, {"rho_sin", "rho_cos"}, call_geocentric_observer, 0, 0},
+    {"topocentric_equatorial", 6, 2, {"right_ascension", "declination"}, call_topocentric_equatorial, 0, 0},
+    {"refraction_from_apparent", 3, 0, {NULL}, call_refraction_from_apparent, 0, 0},
+    {"phase_angle", 3, 0, {NULL}, call_phase_angle, 0, 0},
+    {"illuminated_fraction", 1, 0, {NULL}, call_illuminated_fraction, 0, 0},
+    {"bright_limb_angle", 4, 0, {NULL}, call_bright_limb_angle, 0, 0},
+    {"moon_illumination", 1, 3, {"elongation", "phase_angle", "illuminated_fraction"}, call_moon_illumination, 0, 0},
+    {"next_moon_quarter", 1, 2, {"quarter", "jd_tt"}, call_next_moon_quarter, 0, 0},
+    {"sun_rise_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_sun_rise_set, 0, 0},
+    {"moon_rise_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_moon_rise_set, 0, 0},
+    {"twilight", 5, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_twilight, 0, 0},
+    {"rise_transit_set", 4, 6, {"rise", "transit", "set", "has_rise", "has_transit", "has_set"}, call_rise_transit_set, 1, 0},
+    {"constellation_at", 3, 2, {"has_match", "abbreviation"}, call_constellation_at, 0, 1},
+    {"constellation_at_b1875", 2, 2, {"has_match", "abbreviation"}, call_constellation_at_b1875, 0, 1},
+    {"local_solar_eclipse", 5, 16, {"has_eclipse", "has_second_contact", "has_third_contact", "kind", "maximum_jd_tt", "maximum_sun_altitude", "magnitude", "moon_sun_ratio", "first_contact_jd_tt", "first_contact_sun_altitude", "second_contact_jd_tt", "second_contact_sun_altitude", "third_contact_jd_tt", "third_contact_sun_altitude", "fourth_contact_jd_tt", "fourth_contact_sun_altitude"}, call_local_solar_eclipse, 0, 0},
+    {"next_apsis_kepler", 7, 2, {"jd_tt", "distance"}, call_next_apsis_kepler, 0, 0},
+    {"next_apsis_search", 3, 2, {"jd_tt", "distance"}, call_next_apsis_search, 1, 0},
+    {"planet_transit_search", 4, 8, {"has_transit", "has_interior", "exterior_ingress", "interior_ingress", "greatest", "interior_egress", "exterior_egress", "min_separation"}, call_planet_transit_search, 2, 0},
+    {"julian_day", 3, 0, {NULL}, call_julian_day, 0, 0},
+    {"day_of_year", 3, 0, {NULL}, call_day_of_year, 0, 0},
+    {"gregorian_easter", 1, 2, {"month", "day"}, call_gregorian_easter, 0, 0},
+    {"day_of_week", 1, 0, {NULL}, call_day_of_week, 0, 0},
+    {"jd_from_unix", 1, 0, {NULL}, call_jd_from_unix, 0, 0},
+    {"moon_topocentric", 5, 2, {"right_ascension", "declination"}, call_moon_topocentric, 0, 0},
+    {"equation_of_time", 1, 0, {NULL}, call_equation_of_time, 0, 0},
+    {"sun_hour_angle", 3, 0, {NULL}, call_sun_hour_angle, 0, 0},
+    {"sun_horizontal", 4, 2, {"azimuth", "altitude"}, call_sun_horizontal, 0, 0},
+    {"next_moon_apsis", 1, 3, {"perigee", "jd_tt", "distance"}, call_next_moon_apsis, 0, 0},
+    {"next_moon_node", 1, 2, {"ascending", "jd_tt"}, call_next_moon_node, 0, 0},
+    {"next_lunar_eclipse", 1, 5, {"kind", "jd_tt", "separation", "umbral_magnitude", "penumbral_magnitude"}, call_next_lunar_eclipse, 0, 0},
+    {"next_solar_eclipse", 1, 3, {"kind", "jd_tt", "axis_distance"}, call_next_solar_eclipse, 0, 0},
+    {"next_solar_longitude", 2, 0, {NULL}, call_next_solar_longitude, 0, 0},
+    {"equinox_solstice", 2, 0, {NULL}, call_equinox_solstice, 0, 0},
+    {"lunar_shadow_radii", 1, 2, {"umbra", "penumbra"}, call_lunar_shadow_radii, 0, 0},
+    {"parallactic_angle", 3, 0, {NULL}, call_parallactic_angle, 0, 0},
+    {"unix_from_jd", 1, 0, {NULL}, call_unix_from_jd, 0, 0},
+    {"moon_horizontal", 5, 2, {"azimuth", "altitude"}, call_moon_horizontal, 0, 0},
+    {"refraction_from_true", 3, 0, {NULL}, call_refraction_from_true, 0, 0},
+    {"equatorial_to_ecliptic", 3, 2, {"longitude", "latitude"}, call_equatorial_to_ecliptic, 0, 0},
+    {"horizontal_to_equatorial", 3, 2, {"hour_angle", "declination"}, call_horizontal_to_equatorial, 0, 0},
+    {"precess_equatorial", 4, 2, {"right_ascension", "declination"}, call_precess_equatorial, 0, 0},
+    {"equatorial_to_galactic", 2, 2, {"longitude", "latitude"}, call_equatorial_to_galactic, 0, 0},
+    {"galactic_to_equatorial", 2, 2, {"right_ascension", "declination"}, call_galactic_to_equatorial, 0, 0},
 };
