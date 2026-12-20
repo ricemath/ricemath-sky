@@ -5,6 +5,7 @@ import difflib
 import pathlib
 import re
 from dataclasses import dataclass
+from itertools import starmap
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
@@ -118,7 +119,7 @@ def dispatch(binding: Binding) -> str:
     call = f"rm_sky_{name}({', '.join(args)}, d)"
     lines += [f"    const int32_t code = {call};", "    if (code == 0) {"]
     if result:
-        lines += [store(i, f) for i, f in enumerate(fields or [""])]
+        lines += list(starmap(store, enumerate(fields or [""])))
     else:
         lines += [f"        v[{i}] = {f};" for i, f in enumerate(fields)]
     return "\n".join([*lines, "    }", "    return code;", "}\n"])
