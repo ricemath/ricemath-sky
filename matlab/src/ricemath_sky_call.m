@@ -7,11 +7,7 @@ function varargout = ricemath_sky_call(name, varargin)
         value = varargin{index};
         if iscell(value)
             % A one-cell argument is a row table: checked, never broadcast.
-            table = value{1};
-            if ~isnumeric(table) || ~isreal(table) || issparse(table) || ndims(table) ~= 2 || ...
-                    (~isempty(table) && columns(table) ~= 4)
-                error('ricemath:sky:invalid_input', 'boundaries: expected an N x 4 real table');
-            end
+            table = check_table(value{1});
             varargin{index} = double(table);
             tables(end + 1) = index;
             continue
@@ -39,4 +35,12 @@ function varargout = ricemath_sky_call(name, varargin)
         error(['ricemath:sky:' err.kind_name], '%s', err.message);
     end
     varargout = {out, err};
+end
+
+function table = check_table(table)
+    % CHECK_TABLE Accept a full real N x 4 numeric table, or an empty one.
+    if ~isnumeric(table) || ~isreal(table) || issparse(table) || ndims(table) ~= 2 || ...
+            (~isempty(table) && columns(table) ~= 4)
+        error('ricemath:sky:invalid_input', 'boundaries: expected an N x 4 real table');
+    end
 end
