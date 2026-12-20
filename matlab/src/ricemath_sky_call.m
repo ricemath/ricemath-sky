@@ -38,7 +38,8 @@ function varargout = ricemath_sky_call(name, varargin)
 end
 
 function table = check_table(table)
-    % CHECK_TABLE Accept a full real N x 4 numeric table, or an empty one.
+    % CHECK_TABLE Accept a full real N x 4 numeric table (radians), or an empty one.
+    % Example: table = check_table(zeros(0, 4)); an invalid table is an error.
     if ~isnumeric(table) || ~isreal(table) || issparse(table) || ndims(table) ~= 2 || ...
             (~isempty(table) && columns(table) ~= 4)
         error('ricemath:sky:invalid_input', 'boundaries: expected an N x 4 real table');
