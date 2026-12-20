@@ -116,6 +116,20 @@ static XLOPER12 *finish(int32_t code, const double *out, size_t count) {
 static int checked_integer(double value, double low, double high) {
   return value >= low && value <= high && (double)(int64_t)value == value;
 }
+static int boundary_row(const XLOPER12 *cells, rm_sky_constellation_boundary *row) {
+  for (size_t j = 0; j < 4U; j++) {
+    if (cells[j].xltype != xltypeNum) { return 0; }
+  }
+  if (!checked_integer(cells[3].val.num, 0, 16777215)) { return 0; }
+  const uint32_t label = (uint32_t)cells[3].val.num;
+  row->ra_low = cells[0].val.num;
+  row->ra_high = cells[1].val.num;
+  row->dec_low = cells[2].val.num;
+  row->abbreviation[0] = (uint8_t)(label >> 16);
+  row->abbreviation[1] = (uint8_t)((label >> 8) & 255U);
+  row->abbreviation[2] = (uint8_t)(label & 255U);
+  return 1;
+}
 /* Convert a numeric four-column range; nil/missing is an empty boundary table. */
 static int32_t lookup_rows(double ra, double dec, double jd, int epoch,
                       const XLOPER12 *matrix, rm_sky_constellation *value) {
@@ -134,18 +148,7 @@ static int32_t lookup_rows(double ra, double dec, double jd, int epoch,
     if (rows == NULL) { return invalid; }
   }
   for (size_t i = 0; i < count; i++) {
-    const XLOPER12 *cells = &matrix->val.array.lparray[i * 4U];
-    for (size_t j = 0; j < 4U; j++) {
-      if (cells[j].xltype != xltypeNum) { free(rows); return invalid; }
-    }
-    if (!checked_integer(cells[3].val.num, 0, 16777215)) { free(rows); return invalid; }
-    const uint32_t label = (uint32_t)cells[3].val.num;
-    rows[i].ra_low = cells[0].val.num;
-    rows[i].ra_high = cells[1].val.num;
-    rows[i].dec_low = cells[2].val.num;
-    rows[i].abbreviation[0] = (uint8_t)(label >> 16);
-    rows[i].abbreviation[1] = (uint8_t)((label >> 8) & 255U);
-    rows[i].abbreviation[2] = (uint8_t)(label & 255U);
+    if (!boundary_row(&matrix->val.array.lparray[i * 4U], &rows[i])) { free(rows); return invalid; }
   }
   const int32_t code = epoch != 0 ? rm_sky_constellation_at(ra, dec, jd, rows, count, value, NULL) :
                                   rm_sky_constellation_at_b1875(ra, dec, rows, count, value, NULL);

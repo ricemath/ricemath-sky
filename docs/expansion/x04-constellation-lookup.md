@@ -58,4 +58,12 @@ so this checks the computation, not the coefficients. No real star is checked ag
 - **Perl binding:** built. `Math::RiceMath::Sky::constellation_at` and `::constellation_at_b1875` call the C
   functions of `capi/`. Rows are hash references. They are not in `@EXPORT_OK` (the native replay stream has no
   line for them); `perl/t/04-constellation.t` tests them and skips when the C library is missing.
-- **A `spec/` file and generated fixtures.** They need changes in `tools/`.
+- **Spec and fixtures:** built. `spec/constellations.yaml` and the generated
+  `tests/fixtures/constellations.tsv` define both lookup functions with made-up boundary rows.
+- **Excel Office.js and XLL:** built. `SKY.CONSTELLATION_AT` and
+  `SKY.CONSTELLATION_AT_B1875` take a four-column numeric boundary matrix and return
+  `[has_match, packed_label]`. Labels pack three ASCII bytes as `b0*65536+b1*256+b2`.
+  `wasm/examples/fixture_results.rs --constellations` checks oracle outcomes and emits
+  native result bits; wasm, Office.js and Wine XLL replay all 67 representable rows.
+  The two null-pointer fixtures belong to the C tests because Excel takes values.
+  C errors retain their exact status in wasm and map to Excel cell errors on both routes.
