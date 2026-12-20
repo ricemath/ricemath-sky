@@ -93,6 +93,6 @@ await test("the results file holds one line for every row of a fixture file it c
     const count = lines.filter((l) =>
       l.id.startsWith(`${name.split("/").pop() ?? ""}.tsv:`),
     ).length;
-    if (count > 0) assert.equal(count, rows.length, name);
+    if (count > 0 || name.endsWith("/constellations")) assert.equal(count, rows.length, name);
   }
 });
