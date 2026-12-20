@@ -33,6 +33,7 @@ await test("every result line of a bound function replays with equal bits", (): 
   let replayed = 0;
   const unbound = new Map<string, number>();
   for (const line of lines) {
+    if (line.name.startsWith("constellation_at")) continue; // Matrix rows replay in constellations.test.ts.
     const fn = bound[line.name];
     if (typeof fn !== "function") {
       unbound.set(line.name, (unbound.get(line.name) ?? 0) + 1);

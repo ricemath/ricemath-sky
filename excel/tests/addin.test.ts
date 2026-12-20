@@ -30,7 +30,7 @@ await test("functions-json --check passes on the repository", (): void => {
   const json = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
     functions: unknown[];
   };
-  assert.equal(json.functions.length, 51);
+  assert.equal(json.functions.length, 53);
 });
 
 await test("one changed @param fails --check and names the function", (): void => {

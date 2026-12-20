@@ -18,6 +18,8 @@ const codes = (): Record<ExcelErrorCode, string> => ({
 
 // One map: custom function id -> implementation. The test keeps it equal to functions.json.
 const associations: Record<string, (...args: never[]) => unknown> = {
+  CONSTELLATION_AT: functions.constellation_at,
+  CONSTELLATION_AT_B1875: functions.constellation_at_b1875,
   MEAN_OBLIQUITY: functions.mean_obliquity,
   NUTATION: functions.nutation,
   ECLIPTIC_TO_EQUATORIAL: functions.ecliptic_to_equatorial,

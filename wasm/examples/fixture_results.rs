@@ -431,8 +431,61 @@ fn fixture_results(out: &mut impl Write, details: bool) -> std::io::Result<usize
     Ok(count)
 }
 
+/// Oracle inputs plus native result bits, isolated from older scalar replay consumers.
+fn constellation_results(out: &mut impl Write) -> std::io::Result<usize> {
+    let mut count = 0;
+    for line in include_str!("../../tests/fixtures/constellations.tsv")
+        .lines().filter(|l| l.starts_with("constellation_at"))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[5].starts_with("NULL:") { continue; } // No pointer inputs in Excel.
+        let number = |s: &str| s.parse::<f64>().map_err(std::io::Error::other);
+        let mut args = vec![number(f[2])?, number(f[3])?];
+        if f[0] == "constellation_at" { args.push(number(f[4])?); }
+        if f[5] != "-" {
+            for row in f[5].split(';') {
+                let r: Vec<&str> = row.split(',').collect();
+                args.extend([number(r[0])?, number(r[1])?, number(r[2])?]);
+                let bytes = r[3].as_bytes();
+                let label = bytes.iter().fold(0_u32, |v, b| (v << 8) | u32::from(*b));
+                args.push(f64::from(label));
+            }
+        }
+        let id = FUNCTION_NAMES.iter().position(|n| n.to_str() == Ok(f[0]))
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| std::io::Error::other("missing constellation handler"))?;
+        let mut result = Vec::new();
+        let mut detail = empty_detail();
+        let code = call(id, &args, &mut result, &mut detail);
+        let field = text(&detail.field);
+        if !outcome_ok(f[6], "", code, &result, &field) {
+            return Err(std::io::Error::other(format!("unexpected constellation outcome: {}", f[1])));
+        }
+        if code == 0 {
+            let label = f[7].bytes().fold(0_u32, |v, b| (v << 8) | u32::from(b));
+            let expected = if f[7] == "-" { vec![0.0, 0.0] } else { vec![1.0, f64::from(label)] };
+            if result != expected { return Err(std::io::Error::other("oracle label differs")); }
+        }
+        writeln!(out, "R\t{}\tconstellations.tsv:{}\t{}\t{code}\t{}\t{}",
+            f[0], f[1], hex(&args), if code == 0 { hex(&result) } else { "-".into() },
+            if field.is_empty() { "-" } else { &field })?;
+        count += 1;
+    }
+    Ok(count)
+}
+
 fn main() -> ExitCode {
     let mode = std::env::args().nth(1);
+    if matches!(mode.as_deref(), Some("--constellations" | "--excel")) {
+        set_host_stand_in(Some(stand_in));
+        let mut out = std::io::stdout().lock();
+        let result = (|| {
+            let base = if mode.as_deref() == Some("--excel") { fixture_results(&mut out, false)? } else { 0 };
+            let count = base + constellation_results(&mut out)?;
+            writeln!(out, "END {count}")
+        })();
+        return if result.is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE };
+    }
     if matches!(mode.as_deref(), Some("--matlab" | "--perl")) {
         set_host_stand_in(Some(stand_in));
         let mut out = std::io::stdout().lock();

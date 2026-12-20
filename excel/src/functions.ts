@@ -652,3 +652,32 @@ export function next_solar_longitude(jd_tt: number, longitude: number): number {
 export function equinox_solstice(year: number, k: number): number {
   return call(() => f64().equinox_solstice(year, k));
 }
+
+/** Look up a direction using B1875 boundary rows.
+ * @customfunction CONSTELLATION_AT
+ * @param right_ascension Right ascension in radians, finite.
+ * @param declination Declination in radians, in [-pi/2, pi/2].
+ * @param jd_tt Equinox epoch as a TT Julian day within 365250 days of J2000.
+ * @param boundaries Rows [ra_low, ra_high, dec_low, packed_label], radians, north to south. Label is three ASCII bytes packed as b0*65536+b1*256+b2; an empty matrix is allowed.
+ * @returns One row [has_match, packed_label]; both zero when no row matches. */
+export function constellation_at(
+  right_ascension: number,
+  declination: number,
+  jd_tt: number,
+  boundaries: number[][],
+): number[][] {
+  return call(() => [Array.from(engine().call("constellation_at", [right_ascension, declination, jd_tt, ...boundaries.flat()]))]);
+}
+/** Look up a B1875 direction using boundary rows.
+ * @customfunction CONSTELLATION_AT_B1875
+ * @param right_ascension Right ascension in radians, finite.
+ * @param declination Declination in radians, in [-pi/2, pi/2].
+ * @param boundaries Rows [ra_low, ra_high, dec_low, packed_label], radians, north to south. Label is three ASCII bytes packed as b0*65536+b1*256+b2; an empty matrix is allowed.
+ * @returns One row [has_match, packed_label]; both zero when no row matches. */
+export function constellation_at_b1875(
+  right_ascension: number,
+  declination: number,
+  boundaries: number[][],
+): number[][] {
+  return call(() => [Array.from(engine().call("constellation_at_b1875", [right_ascension, declination, ...boundaries.flat()]))]);
+}

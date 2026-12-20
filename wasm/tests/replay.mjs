@@ -39,7 +39,8 @@ const seen = new Set();
 const target = process.env.CARGO_TARGET_DIR ?? fileURLToPath(new URL('../../target', import.meta.url));
 const native = resolve(target, 'debug/examples', process.platform === 'win32' ? 'fixture_results.exe' : 'fixture_results');
 const supplemental = execFileSync(native, ['--appended'], { encoding: 'utf8', timeout: 10000 });
-const lines = [readFileSync(0, 'utf8'), supplemental].flatMap(stream => {
+const constellationStream = execFileSync(native, ['--constellations'], { encoding: 'utf8', timeout: 10000 });
+const lines = [readFileSync(0, 'utf8'), supplemental, constellationStream].flatMap(stream => {
   const entries = stream.split('\n').filter(Boolean);
   const end = entries.pop();
   assert.equal(end, `END ${entries.length}`, 'native replay stream count');
@@ -84,7 +85,7 @@ for (const line of lines) {
       gotField = text(d + 48) || '-';
     }
   }
-  if (!state) {
+  if (!state && !name.startsWith('constellation_at')) {
     // Given native Rust results, the packaged f64 namespace must preserve every bit
     // and positioned error, including the snake_case object field order.
     let namedCode = 0, namedResults = [], namedField = '-';
@@ -110,8 +111,8 @@ for (const line of lines) {
 }
 
 const functions = m.functionNames;
-// The planet and constellation functions have no fixtures. The tests in wasm/src/lib.rs compare them with Rust.
-const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']);
+// The planet functions and local eclipse have no scalar fixtures. The tests in wasm/src/lib.rs compare them with Rust.
+const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'local_solar_eclipse']);
 for (const f of functions) if (!noFixtures.has(f) && !seen.has(f)) diffs.push([f, '-', 'no R line']);
 if (endCount !== rows) diffs.push(['-', '-', `R lines ${rows} != END ${endCount}`]);
 if (diffs.length) {
