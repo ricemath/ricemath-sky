@@ -2,8 +2,20 @@ function varargout = ricemath_sky_call(name, varargin)
     % RICEMATH_SKY_CALL Convert real numeric inputs to double and broadcast shapes.
     % Copyright (c) 2026 Kevin J. Rice
     shape = 0;
+    tables = [];
     for index = 1:numel(varargin)
         value = varargin{index};
+        if iscell(value)
+            % A one-cell argument is a row table: checked, never broadcast.
+            table = value{1};
+            if ~isnumeric(table) || ~isreal(table) || issparse(table) || ndims(table) ~= 2 || ...
+                    (~isempty(table) && columns(table) ~= 4)
+                error('ricemath:sky:invalid_input', 'boundaries: expected an N x 4 real table');
+            end
+            varargin{index} = double(table);
+            tables(end + 1) = index;
+            continue
+        end
         if isa(value, 'function_handle')
             continue
         end
@@ -18,7 +30,7 @@ function varargout = ricemath_sky_call(name, varargin)
         end
     end
     for index = 1:numel(varargin)
-        if ~isa(varargin{index}, 'function_handle')
+        if ~isa(varargin{index}, 'function_handle') && ~any(index == tables)
             varargin{index} = bsxfun(@times, varargin{index}, ones(size(shape)));
         end
     end
