@@ -439,41 +439,48 @@ fn constellation_results(out: &mut impl Write) -> std::io::Result<usize> {
         .filter(|l| l.starts_with("constellation_at"))
     {
         let f: Vec<&str> = line.split('\t').collect();
-        if f[5].starts_with("NULL:") {
+        let [name, case, ra, dec, jd, boundaries, error, matched] = f.as_slice() else {
+            return Err(std::io::Error::other(
+                "invalid constellation fixture columns",
+            ));
+        };
+        if boundaries.starts_with("NULL:") {
             continue;
         } // No pointer inputs in Excel.
         let number = |s: &str| s.parse::<f64>().map_err(std::io::Error::other);
-        let mut args = vec![number(f[2])?, number(f[3])?];
-        if f[0] == "constellation_at" {
-            args.push(number(f[4])?);
+        let mut args = vec![number(ra)?, number(dec)?];
+        if *name == "constellation_at" {
+            args.push(number(jd)?);
         }
-        if f[5] != "-" {
-            for row in f[5].split(';') {
+        if *boundaries != "-" {
+            for row in boundaries.split(';') {
                 let r: Vec<&str> = row.split(',').collect();
-                args.extend([number(r[0])?, number(r[1])?, number(r[2])?]);
-                let bytes = r[3].as_bytes();
+                let [low, high, dec, label] = r.as_slice() else {
+                    return Err(std::io::Error::other("invalid boundary fixture columns"));
+                };
+                args.extend([number(low)?, number(high)?, number(dec)?]);
+                let bytes = label.as_bytes();
                 let label = bytes.iter().fold(0_u32, |v, b| (v << 8) | u32::from(*b));
                 args.push(f64::from(label));
             }
         }
         let id = FUNCTION_NAMES
             .iter()
-            .position(|n| n.to_str() == Ok(f[0]))
+            .position(|n| n.to_str() == Ok(*name))
             .and_then(|n| u32::try_from(n).ok())
             .ok_or_else(|| std::io::Error::other("missing constellation handler"))?;
         let mut result = Vec::new();
         let mut detail = empty_detail();
         let code = call(id, &args, &mut result, &mut detail);
         let field = text(&detail.field);
-        if !outcome_ok(f[6], "", code, &result, &field) {
+        if !outcome_ok(error, "", code, &result, &field) {
             return Err(std::io::Error::other(format!(
-                "unexpected constellation outcome: {}",
-                f[1]
+                "unexpected constellation outcome: {case}"
             )));
         }
         if code == 0 {
-            let label = f[7].bytes().fold(0_u32, |v, b| (v << 8) | u32::from(b));
-            let expected = if f[7] == "-" {
+            let label = matched.bytes().fold(0_u32, |v, b| (v << 8) | u32::from(b));
+            let expected = if *matched == "-" {
                 vec![0.0, 0.0]
             } else {
                 vec![1.0, f64::from(label)]
@@ -485,8 +492,8 @@ fn constellation_results(out: &mut impl Write) -> std::io::Result<usize> {
         writeln!(
             out,
             "R\t{}\tconstellations.tsv:{}\t{}\t{code}\t{}\t{}",
-            f[0],
-            f[1],
+            name,
+            case,
             hex(&args),
             if code == 0 { hex(&result) } else { "-".into() },
             if field.is_empty() { "-" } else { &field }
@@ -496,25 +503,29 @@ fn constellation_results(out: &mut impl Write) -> std::io::Result<usize> {
     Ok(count)
 }
 
+fn excel_results(with_scalar: bool) -> ExitCode {
+    set_host_stand_in(Some(stand_in));
+    let mut out = std::io::stdout().lock();
+    let result = (|| {
+        let base = if with_scalar {
+            fixture_results(&mut out, false)?
+        } else {
+            0
+        };
+        let count = base + constellation_results(&mut out)?;
+        writeln!(out, "END {count}")
+    })();
+    if result.is_ok() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
 fn main() -> ExitCode {
     let mode = std::env::args().nth(1);
     if matches!(mode.as_deref(), Some("--constellations" | "--excel")) {
-        set_host_stand_in(Some(stand_in));
-        let mut out = std::io::stdout().lock();
-        let result = (|| {
-            let base = if mode.as_deref() == Some("--excel") {
-                fixture_results(&mut out, false)?
-            } else {
-                0
-            };
-            let count = base + constellation_results(&mut out)?;
-            writeln!(out, "END {count}")
-        })();
-        return if result.is_ok() {
-            ExitCode::SUCCESS
-        } else {
-            ExitCode::FAILURE
-        };
+        return excel_results(mode.as_deref() == Some("--excel"));
     }
     if matches!(mode.as_deref(), Some("--matlab" | "--perl")) {
         set_host_stand_in(Some(stand_in));

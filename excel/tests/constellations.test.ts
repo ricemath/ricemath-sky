@@ -15,31 +15,42 @@ setEngine(sky);
 const lines = readResults(resultsPath).filter((line) => line.name.startsWith("constellation_at"));
 
 await test("Office.js replays every representable constellation oracle row with Rust bits and C status", (): void => {
-  const fixture = readFileSync(new URL("../../tests/fixtures/constellations.tsv", import.meta.url), "utf8")
-    .split("\n").filter((line) => line.startsWith("constellation_at") && !line.includes("\tNULL:"));
+  const fixture = readFileSync(
+    new URL("../../tests/fixtures/constellations.tsv", import.meta.url),
+    "utf8",
+  )
+    .split("\n")
+    .filter((line) => line.startsWith("constellation_at") && !line.includes("\tNULL:"));
   assert.equal(lines.length, fixture.length);
   for (const line of lines) {
     const fixed = line.name === "constellation_at" ? 3 : 2;
     const boundaries = Array.from({ length: (line.args.length - fixed) / 4 }, (_, i) =>
-      line.args.slice(fixed + i * 4, fixed + (i + 1) * 4));
+      line.args.slice(fixed + i * 4, fixed + (i + 1) * 4),
+    );
     const fn = functions[line.name as "constellation_at" | "constellation_at_b1875"];
     assert.equal(typeof fn, "function");
-    const invoke = (): number[][] => line.name === "constellation_at"
-      ? functions.constellation_at(line.args[0]!, line.args[1]!, line.args[2]!, boundaries)
-      : functions.constellation_at_b1875(line.args[0]!, line.args[1]!, boundaries);
+    const invoke = (): number[][] =>
+      line.name === "constellation_at"
+        ? functions.constellation_at(line.args[0]!, line.args[1]!, line.args[2]!, boundaries)
+        : functions.constellation_at_b1875(line.args[0]!, line.args[1]!, boundaries);
     if (line.code === 0) {
       assert.ok(line.values);
       assert.deepEqual(invoke().flat().map(numberToBits), line.values.map(numberToBits), line.id);
     } else {
-      assert.throws(() => sky.call(line.name, line.args), (error: unknown) =>
-        error instanceof SkyError && error.code === line.code, line.id);
+      assert.throws(
+        () => sky.call(line.name, line.args),
+        (error: unknown) => error instanceof SkyError && error.code === line.code,
+        line.id,
+      );
       assert.throws(invoke, { message: /^#NUM!/ }, line.id);
     }
   }
 });
 
 await test("Excel manifest registers both constellation functions with matrix inputs", (): void => {
-  const manifest = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const manifest = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string; parameters: { name: string; dimensionality: string }[] }[];
   };
   for (const id of ["CONSTELLATION_AT", "CONSTELLATION_AT_B1875"]) {

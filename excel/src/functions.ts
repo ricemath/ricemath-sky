@@ -664,9 +664,18 @@ export function constellation_at(
   right_ascension: number,
   declination: number,
   jd_tt: number,
-  boundaries: number[][],
+  boundaries: number[][] = [],
 ): number[][] {
-  return call(() => [Array.from(engine().call("constellation_at", [right_ascension, declination, jd_tt, ...boundaries.flat()]))]);
+  return call(() => [
+    Array.from(
+      engine().call("constellation_at", [
+        right_ascension,
+        declination,
+        jd_tt,
+        ...boundaries.flat(),
+      ]),
+    ),
+  ]);
 }
 /** Look up a B1875 direction using boundary rows.
  * @customfunction CONSTELLATION_AT_B1875
@@ -677,7 +686,11 @@ export function constellation_at(
 export function constellation_at_b1875(
   right_ascension: number,
   declination: number,
-  boundaries: number[][],
+  boundaries: number[][] = [],
 ): number[][] {
-  return call(() => [Array.from(engine().call("constellation_at_b1875", [right_ascension, declination, ...boundaries.flat()]))]);
+  return call(() => [
+    Array.from(
+      engine().call("constellation_at_b1875", [right_ascension, declination, ...boundaries.flat()]),
+    ),
+  ]);
 }
