@@ -503,6 +503,20 @@ fn constellation_results(out: &mut impl Write) -> std::io::Result<usize> {
     Ok(count)
 }
 
+fn binding_results(out: &mut impl Write, mode: &str) -> std::io::Result<usize> {
+    if mode == "--constellations" {
+        constellation_results(out)
+    } else {
+        fixture_results(out, mode == "--matlab").and_then(|count| {
+            if mode == "--excel" {
+                constellation_results(out).map(|extra| count + extra)
+            } else {
+                Ok(count)
+            }
+        })
+    }
+}
+
 fn main() -> ExitCode {
     let mode = std::env::args().nth(1);
     if matches!(
@@ -511,18 +525,7 @@ fn main() -> ExitCode {
     ) {
         set_host_stand_in(Some(stand_in));
         let mut out = std::io::stdout().lock();
-        let result = if mode.as_deref() == Some("--constellations") {
-            constellation_results(&mut out)
-        } else {
-            fixture_results(&mut out, mode.as_deref() == Some("--matlab")).and_then(|count| {
-                if mode.as_deref() == Some("--excel") {
-                    constellation_results(&mut out).map(|extra| count + extra)
-                } else {
-                    Ok(count)
-                }
-            })
-        };
-        return match result {
+        return match binding_results(&mut out, mode.as_deref().unwrap_or_default()) {
             Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
             result => {
                 let _ = writeln!(
