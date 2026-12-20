@@ -128,8 +128,11 @@ static int32_t lookup_rows(double ra, double dec, double jd, int epoch,
     count = (size_t)matrix->val.array.rows;
   } else if (matrix->xltype != xltypeNil && matrix->xltype != xltypeMissing) { return invalid; }
   if (count > SIZE_MAX / sizeof(rm_sky_constellation_boundary)) { return invalid; }
-  rm_sky_constellation_boundary *rows = count == 0U ? NULL : malloc(count * sizeof *rows);
-  if (count != 0U && rows == NULL) { return invalid; }
+  rm_sky_constellation_boundary *rows = NULL;
+  if (count != 0U) {
+    rows = malloc(count * sizeof *rows);
+    if (rows == NULL) { return invalid; }
+  }
   for (size_t i = 0; i < count; i++) {
     const XLOPER12 *cells = &matrix->val.array.lparray[i * 4U];
     for (size_t j = 0; j < 4U; j++) {

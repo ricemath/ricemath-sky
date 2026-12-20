@@ -14,8 +14,8 @@
 #define XLL_TYPES_S3 "QBBB$"
 #endif
 #ifdef X
-X(constellation_at, CONSTELLATION_AT, C3, rm_sky_constellation, "right_ascension,declination,jd_tt,boundaries", "One row: has_match, packed_label. Angles rad; epoch TT JD. Boundary matrix: ra_low, ra_high, dec_low, b0*65536+b1*256+b2, north to south.")
-X(constellation_at_b1875, CONSTELLATION_AT_B1875, C2, rm_sky_constellation, "right_ascension,declination,boundaries", "One row: has_match, packed_label. B1875 angles rad. Boundary matrix: ra_low, ra_high, dec_low, b0*65536+b1*256+b2, north to south.")
+X(constellation_at, CONSTELLATION_AT, C3, rm_sky_constellation, "right_ascension,declination,jd_tt,boundaries", "Row: has_match, packed_label. Radians, finite; epoch TT JD. Matrix columns: ra_low, ra_high, dec_low, b0*65536+b1*256+b2; north to south. Example: see docs/excel.md CONSTELLATION_AT.")
+X(constellation_at_b1875, CONSTELLATION_AT_B1875, C2, rm_sky_constellation, "right_ascension,declination,boundaries", "Row: has_match, packed_label. B1875 radians, finite. Matrix columns: ra_low, ra_high, dec_low, b0*65536+b1*256+b2; north to south. Example: see docs/excel.md CONSTELLATION_AT_B1875.")
 X(mean_obliquity, MEAN_OBLIQUITY, S1, double, "jd_tt", "Mean obliquity of the ecliptic in radians. jd_tt: TT Julian day.")
 X(nutation, NUTATION, S1, rm_sky_nutation_values, "jd_tt", "Nutation as one row: longitude, obliquity, both in radians. jd_tt: TT Julian day.")
 X(ecliptic_to_equatorial, ECLIPTIC_TO_EQUATORIAL, S3, rm_sky_equatorial, "longitude,latitude,obliquity", "One row: right ascension, declination in radians. Inputs in radians.")

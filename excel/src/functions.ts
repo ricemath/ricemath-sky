@@ -661,7 +661,7 @@ function boundaryValues(boundaries: number[][], position: number): number[] {
   return boundaries.flat();
 }
 
-/** Look up a direction using B1875 boundary rows.
+/** Look up a direction using B1875 boundary rows. Example: constellation_at(1, 0, 2451545, []).
  * @customfunction CONSTELLATION_AT
  * @param right_ascension Right ascension in radians, finite.
  * @param declination Declination in radians, in [-pi/2, pi/2].
@@ -685,7 +685,7 @@ export function constellation_at(
     ),
   ]);
 }
-/** Look up a B1875 direction using boundary rows.
+/** Look up a B1875 direction using boundary rows. Example: constellation_at_b1875(1, 0, []).
  * @customfunction CONSTELLATION_AT_B1875
  * @param right_ascension Right ascension in radians, finite.
  * @param declination Declination in radians, in [-pi/2, pi/2].

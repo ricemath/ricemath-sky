@@ -1320,7 +1320,7 @@
     {
       "id": "CONSTELLATION_AT",
       "name": "CONSTELLATION_AT",
-      "description": "Look up a direction using B1875 boundary rows.",
+      "description": "Look up a direction using B1875 boundary rows. Example: constellation_at(1, 0, 2451545, []).",
       "parameters": [
         {
           "name": "right_ascension",
@@ -1355,7 +1355,7 @@
     {
       "id": "CONSTELLATION_AT_B1875",
       "name": "CONSTELLATION_AT_B1875",
-      "description": "Look up a B1875 direction using boundary rows.",
+      "description": "Look up a B1875 direction using boundary rows. Example: constellation_at_b1875(1, 0, []).",
       "parameters": [
         {
           "name": "right_ascension",
