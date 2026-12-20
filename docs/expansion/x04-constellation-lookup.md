@@ -63,7 +63,5 @@ so this checks the computation, not the coefficients. No real star is checked ag
 - **Excel Office.js and XLL:** built. `SKY.CONSTELLATION_AT` and
   `SKY.CONSTELLATION_AT_B1875` take a four-column numeric boundary matrix and return
   `[has_match, packed_label]`. Labels pack three ASCII bytes as `b0*65536+b1*256+b2`.
-  `wasm/examples/fixture_results.rs --constellations` checks oracle outcomes and emits
-  native result bits; wasm, Office.js and Wine XLL replay all 67 representable rows.
-  The two null-pointer fixtures belong to the C tests because Excel takes values.
-  C errors retain their exact status in wasm and map to Excel cell errors on both routes.
+  Both routes replay native Rust bits for all 67 representable oracle rows and map
+  C status codes to Excel errors. The two null-pointer fixtures are tested in C.
