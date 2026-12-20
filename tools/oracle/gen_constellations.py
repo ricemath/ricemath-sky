@@ -105,11 +105,9 @@ def margin(ra: mp.mpf, dec: mp.mpf, table: list[tuple[float, float, float, str]]
     return min([abs(ra - e) for e in edges_ra] + [abs(dec - e) for e in edges_dec])
 
 
-def add(fn: str, case: str, ra: float, dec: float, jd: float | None, table: str, error: str,
-        match: str) -> None:
-    """Append one row."""
-    OUT.append([fn, case, repr(ra), repr(dec), "-" if jd is None else repr(jd), table, error,
-                match])
+def add(fn: str, case: str, ra: float, dec: float, jd: float | None, *cells: str) -> None:
+    """Append one row; cells are the table, the error and the match."""
+    OUT.append([fn, case, repr(ra), repr(dec), "-" if jd is None else repr(jd), *cells])
 
 
 def b1875_rows() -> None:
@@ -144,7 +142,8 @@ def precessed_rows() -> None:
     targets = [("below_dec_edge", 0.1, 0.3 - 0.002), ("above_dec_edge", 0.1, 0.3 + 0.002),
                ("west_of_ra_edge", math.pi - 0.003, 0.8), ("east_of_ra_edge", math.pi + 0.003, 0.8),
                ("near_north_cap", 1.0, 1.2 + 0.002), ("below_north_cap", 1.0, 1.2 - 0.002),
-               ("near_south_pole", 4.0, -HALF_PI + 0.003), ("near_north_pole", 2.0, HALF_PI - 0.003),
+               ("near_south_pole", 4.0, -HALF_PI + 0.003),
+               ("near_north_pole", 2.0, HALF_PI - 0.003),
                ("equator_edge", 5.0, -0.3 + 0.002), ("below_equator_edge", 5.0, -0.3 - 0.002)]
     differ = 0
     for ename, jd in epochs:
@@ -152,7 +151,8 @@ def precessed_rows() -> None:
             ra_in, dec_in = (float(v) for v in precess_o(tra, tdec, JD_B1875, jd))
             o_ra, o_dec = precess_o(ra_in, dec_in, jd, JD_B1875)
             s_ra, s_dec = precess_s(ra_in, dec_in, jd, JD_B1875)
-            if abs(o_ra - s_ra) * mp.cos(o_dec) > mp.mpf("1e-30") or abs(o_dec - s_dec) > mp.mpf("1e-30"):
+            tol = mp.mpf("1e-30")
+            if abs(o_ra - s_ra) * mp.cos(o_dec) > tol or abs(o_dec - s_dec) > tol:
                 sys.exit("gen_constellations: routes O and S differ")
             m = margin(o_ra, o_dec, TABLE)
             if m < MARGIN:
@@ -188,13 +188,19 @@ def main() -> None:
     precessed_rows()
     py = ".".join(str(v) for v in sys.version_info[:3])
     head = [
-        f"# generator: tools/oracle/gen_constellations.py {VERSION}; python {py}; "
-        f"mpmath {mp.__version__}; date {date}",
-        f"# file: constellation lookup rows; {len(OUT)} rows; route O: mpmath at 40 digits; "
-        "route S: rotation matrices; route X: float64 spherical form",
+        (
+            f"# generator: tools/oracle/gen_constellations.py {VERSION}; python {py}; "
+            f"mpmath {mp.__version__}; date {date}"
+        ),
+        (
+            f"# file: constellation lookup rows; {len(OUT)} rows; route O: mpmath at 40 digits; "
+            "route S: rotation matrices; route X: float64 spherical form"
+        ),
         "# the boundary rows are MADE UP for these tests; they are not the IAU boundary table",
-        "# rows: '-' empty table; 'NULL:n' null pointer with count n; else "
-        "ra_low,ra_high,dec_low,label joined by ';' (B1875.0 frame, radians, north to south)",
+        (
+            "# rows: '-' empty table; 'NULL:n' null pointer with count n; else "
+            "ra_low,ra_high,dec_low,label joined by ';' (B1875.0 frame, radians, north to south)"
+        ),
         "# error: '-' (status 0) or InvalidInput:<name>; match: label, or '-' for no row",
         "# inputs are kept away from every edge by 1e-7 rad, except the B1875 edge cases",
     ]
