@@ -14,7 +14,7 @@ Add the latest release to your module:
 go get ricemath.com/sky@latest
 ```
 
-Add a fixed release. Replace `<version>` with a version, for example `0.1.1`:
+Add a fixed release. Replace `<version>` with a version, for example `0.1.2`:
 
 ```sh
 go get ricemath.com/sky@v<version>

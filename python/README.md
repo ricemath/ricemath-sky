@@ -1524,7 +1524,7 @@ The Moon is correct to about 10 arcseconds.
 
 Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) file.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - This page explains each function in plain words, with its inputs, result, errors and an example.
 - Constellation lookup from rows that you supply: `constellation_at` and `constellation_at_b1875`. The library still has no constellation table.

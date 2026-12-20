@@ -71,10 +71,11 @@ fn readme_has_release_notes_footer_and_no_progress_table() {
         .split_once("\n## Release notes\n")
         .and_then(|parts| parts.1.split("\n## ").next())
         .expect("release notes");
+    assert!(notes.contains("0.1.2 (2026-12-14)"));
     assert!(notes.contains("0.1.1 (2026-12-08)"));
     assert!(notes.contains("0.1.0 (2026-12-08)"));
     assert!(
-        notes.find("0.1.1").unwrap() < notes.find("0.1.0").unwrap(),
+        notes.find("0.1.2").unwrap() < notes.find("0.1.0").unwrap(),
         "newest first"
     );
     for text in [

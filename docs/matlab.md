@@ -2249,7 +2249,7 @@ fprintf('%s\n', ricemath.sky.version());
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version string of the compiled library.

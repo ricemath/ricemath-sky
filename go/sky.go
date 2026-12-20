@@ -3,7 +3,7 @@ package sky
 import "math"
 
 // Version is the version of the Rust crate ported by this package.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 const (
 	// J2000 is the Julian day of 2000 January 1, 12 h TT.

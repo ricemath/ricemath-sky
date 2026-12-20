@@ -60,7 +60,7 @@ sub command_ok {
 command_ok( $^X,        'Makefile.PL' );
 command_ok( $make_path, 'distcheck' );
 command_ok( $make_path, 'dist' );
-my @archives = glob 'Math-RiceMath-Sky-v0.1.1.tar.gz';
+my @archives = glob 'Math-RiceMath-Sky-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was made' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 chdir $original or croak "restore directory: $!";

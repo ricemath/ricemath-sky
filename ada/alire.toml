@@ -11,7 +11,7 @@ angles are in radians. A failed call returns an error value, not an
 exception. The library works with Float and Long_Float. Page and examples:
 https://ricemath.com/sky
 """
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/sky"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]

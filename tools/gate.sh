@@ -582,8 +582,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
   CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
     --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
-  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.1-cp311-abi3-*.whl' | sort)
-  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.1-cp311-abi3-*.whl, found: $wheels"
+  wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.2-cp311-abi3-*.whl' | sort)
+  [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.2-cp311-abi3-*.whl, found: $wheels"
   # Read the whole list first: with pipefail, an early exit of "grep -q" in a pipe breaks the writer.
   listing=$(python3 -m zipfile -l "$wheels")
   grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' <<<"$listing" || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"
@@ -643,11 +643,11 @@ PERL_SA_SRC=$(mktemp -d)
 PERL_SA_RUN=$(mktemp -d)
 cp -R perl/. "$PERL_SA_SRC/"
 (cd "$PERL_SA_SRC" && perl Makefile.PL && make distcheck && make dist && make distmeta)
-test -s "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.1.tar.gz" || fail "Math-RiceMath-Sky-v0.1.1.tar.gz was not made"
-tar -xzf "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.1.tar.gz" -C "$PERL_SA_RUN"
+test -s "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.2.tar.gz" || fail "Math-RiceMath-Sky-v0.1.2.tar.gz was not made"
+tar -xzf "$PERL_SA_SRC/Math-RiceMath-Sky-v0.1.2.tar.gz" -C "$PERL_SA_RUN"
 PERL_SA_LIB="$PWD/target/release/libricemath_sky_capi.so"
 test -f "$PERL_SA_LIB" || fail "built C library is missing: $PERL_SA_LIB"
-(cd "$PERL_SA_RUN/Math-RiceMath-Sky-v0.1.1" && perl Makefile.PL && RICEMATH_SKY_LIB="$PERL_SA_LIB" make test)
+(cd "$PERL_SA_RUN/Math-RiceMath-Sky-v0.1.2" && perl Makefile.PL && RICEMATH_SKY_LIB="$PERL_SA_LIB" make test)
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS

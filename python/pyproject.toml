@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathsky"
-version = "0.1.1"
+version = "0.1.2"
 description = "Find where the Sun and Moon are, when they rise and set, and the Moon phase."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

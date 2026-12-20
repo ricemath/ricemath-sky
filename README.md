@@ -1138,7 +1138,7 @@ For the list of sources, what was read and the licences, see [PROVENANCE.md](htt
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) has all releases for all languages.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - This page has a section for each function, with plain words, inputs, result, errors, an example and the method.
 
