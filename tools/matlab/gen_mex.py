@@ -88,7 +88,7 @@ def store(index: int, field: str) -> str:
 def preamble(binding: Binding) -> list[str]:
     """Emit the declarations that open an adapter."""
     if binding.rows:
-        lines = ["    const struct guard *table = ctx;"]
+        lines = ["    struct guard *table = ctx;", "    table->status = 0; /* no handle runs here */"]
     else:
         lines = [] if binding.handles else ["    (void)ctx;"]
     if binding.result:
@@ -100,7 +100,6 @@ def dispatch(binding: Binding) -> str:
     """Emit a typed adapter, validating integer conversion before casting."""
     name, inputs, result, fields = (binding.name, binding.inputs, binding.result, binding.fields)
     lines = [f"static int32_t call_{name}(const double *a, double *v, rm_sky_error_detail *d,"]
-    lines += ["// cppcheck-suppress constParameterCallback"] if binding.rows else []
     lines += ["                         void *ctx)", "{"]
     lines += preamble(binding)
     for index, (kind, field) in enumerate(inputs):

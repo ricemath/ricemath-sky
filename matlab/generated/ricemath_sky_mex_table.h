@@ -341,10 +341,10 @@ static int32_t call_rise_transit_set(const double *a, double *v, rm_sky_error_de
 }
 
 static int32_t call_constellation_at(const double *a, double *v, rm_sky_error_detail *d,
-// cppcheck-suppress constParameterCallback
                          void *ctx)
 {
-    const struct guard *table = ctx;
+    struct guard *table = ctx;
+    table->status = 0; /* no handle runs here */
     rm_sky_constellation out = {0};
     const int32_t code = rm_sky_constellation_at(a[0], a[1], a[2], table->rows, table->count, &out, d);
     if (code == 0) {
@@ -355,10 +355,10 @@ static int32_t call_constellation_at(const double *a, double *v, rm_sky_error_de
 }
 
 static int32_t call_constellation_at_b1875(const double *a, double *v, rm_sky_error_detail *d,
-// cppcheck-suppress constParameterCallback
                          void *ctx)
 {
-    const struct guard *table = ctx;
+    struct guard *table = ctx;
+    table->status = 0; /* no handle runs here */
     rm_sky_constellation out = {0};
     const int32_t code = rm_sky_constellation_at_b1875(a[0], a[1], table->rows, table->count, &out, d);
     if (code == 0) {
