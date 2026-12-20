@@ -1,3 +1,4 @@
+import { SkyError } from "../../wasm/js/sky.js";
 import { call, engine } from "./engine.ts";
 
 const f64 = (): ReturnType<typeof engine>["f64"] => engine().f64;
@@ -651,4 +652,47 @@ export function next_solar_longitude(jd_tt: number, longitude: number): number {
  * @returns TT Julian day, in days. */
 export function equinox_solstice(year: number, k: number): number {
   return call(() => f64().equinox_solstice(year, k));
+}
+
+function boundaryLookup(name: string, args: number[], boundaries: number[][]): number[][] {
+  return call(() => {
+    if (boundaries.some((boundary) => boundary.length !== 4)) {
+      throw new SkyError(
+        (args.length + 1) * 256 + 1,
+        "invalid_input",
+        "boundaries",
+        "expected four columns",
+      );
+    }
+    return [Array.from(engine().call(name, [...args, ...boundaries.flat()]))];
+  });
+}
+
+/** Look up a direction using B1875 boundary rows. Example: constellation_at(1, 0, 2451545, []).
+ * @customfunction CONSTELLATION_AT
+ * @param right_ascension Right ascension in radians, finite.
+ * @param declination Declination in radians, in [-pi/2, pi/2].
+ * @param jd_tt Equinox epoch as a TT Julian day within 365250 days of J2000.
+ * @param boundaries Rows [ra_low, ra_high, dec_low, packed_label], radians, north to south. Label is three ASCII bytes packed as b0*65536+b1*256+b2; an empty matrix is allowed.
+ * @returns One row [has_match, packed_label]; both zero when no row matches. */
+export function constellation_at(
+  right_ascension: number,
+  declination: number,
+  jd_tt: number,
+  boundaries: number[][] = [],
+): number[][] {
+  return boundaryLookup("constellation_at", [right_ascension, declination, jd_tt], boundaries);
+}
+/** Look up a B1875 direction using boundary rows. Example: constellation_at_b1875(1, 0, []).
+ * @customfunction CONSTELLATION_AT_B1875
+ * @param right_ascension Right ascension in radians, finite.
+ * @param declination Declination in radians, in [-pi/2, pi/2].
+ * @param boundaries Rows [ra_low, ra_high, dec_low, packed_label], radians, north to south. Label is three ASCII bytes packed as b0*65536+b1*256+b2; an empty matrix is allowed.
+ * @returns One row [has_match, packed_label]; both zero when no row matches. */
+export function constellation_at_b1875(
+  right_ascension: number,
+  declination: number,
+  boundaries: number[][] = [],
+): number[][] {
+  return boundaryLookup("constellation_at_b1875", [right_ascension, declination], boundaries);
 }

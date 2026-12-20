@@ -431,12 +431,101 @@ fn fixture_results(out: &mut impl Write, details: bool) -> std::io::Result<usize
     Ok(count)
 }
 
+/// Oracle inputs plus native result bits, isolated from older scalar replay consumers.
+fn constellation_results(out: &mut impl Write) -> std::io::Result<usize> {
+    let mut count = 0;
+    for line in include_str!("../../tests/fixtures/constellations.tsv")
+        .lines()
+        .filter(|l| l.starts_with("constellation_at"))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let [name, case, ra, dec, jd, boundaries, error, matched] = f.as_slice() else {
+            return Err(std::io::Error::other(
+                "invalid constellation fixture columns",
+            ));
+        };
+        if boundaries.starts_with("NULL:") {
+            continue;
+        } // No pointer inputs in Excel.
+        let number = |s: &str| s.parse::<f64>().map_err(std::io::Error::other);
+        let mut args = vec![number(ra)?, number(dec)?];
+        if *name == "constellation_at" {
+            args.push(number(jd)?);
+        }
+        if *boundaries != "-" {
+            for row in boundaries.split(';') {
+                let r: Vec<&str> = row.split(',').collect();
+                let [low, high, dec, label] = r.as_slice() else {
+                    return Err(std::io::Error::other("invalid boundary fixture columns"));
+                };
+                args.extend([number(low)?, number(high)?, number(dec)?]);
+                let bytes = label.as_bytes();
+                let label = bytes.iter().fold(0_u32, |v, b| (v << 8) | u32::from(*b));
+                args.push(f64::from(label));
+            }
+        }
+        let id = FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_str() == Ok(*name))
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| std::io::Error::other("missing constellation handler"))?;
+        let mut result = Vec::new();
+        let mut detail = empty_detail();
+        let code = call(id, &args, &mut result, &mut detail);
+        let field = text(&detail.field);
+        if !outcome_ok(error, "", code, &result, &field) {
+            return Err(std::io::Error::other(format!(
+                "unexpected constellation outcome: {case}"
+            )));
+        }
+        if code == 0 {
+            let label = matched.bytes().fold(0_u32, |v, b| (v << 8) | u32::from(b));
+            let expected = if *matched == "-" {
+                vec![0.0, 0.0]
+            } else {
+                vec![1.0, f64::from(label)]
+            };
+            if result != expected {
+                return Err(std::io::Error::other("oracle label differs"));
+            }
+        }
+        writeln!(
+            out,
+            "R\t{}\tconstellations.tsv:{}\t{}\t{code}\t{}\t{}",
+            name,
+            case,
+            hex(&args),
+            if code == 0 { hex(&result) } else { "-".into() },
+            if field.is_empty() { "-" } else { &field }
+        )?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+fn binding_results(out: &mut impl Write, mode: &str) -> std::io::Result<usize> {
+    if mode == "--constellations" {
+        constellation_results(out)
+    } else {
+        fixture_results(out, mode == "--matlab").and_then(|count| {
+            if mode == "--excel" {
+                constellation_results(out).map(|extra| count + extra)
+            } else {
+                Ok(count)
+            }
+        })
+    }
+}
+
 fn main() -> ExitCode {
     let mode = std::env::args().nth(1);
-    if matches!(mode.as_deref(), Some("--matlab" | "--perl")) {
+    if matches!(
+        mode.as_deref(),
+        Some("--matlab" | "--perl" | "--constellations" | "--excel")
+    ) {
         set_host_stand_in(Some(stand_in));
         let mut out = std::io::stdout().lock();
-        return match fixture_results(&mut out, mode.as_deref() == Some("--matlab")) {
+        return match binding_results(&mut out, mode.as_deref().unwrap_or_default()) {
             Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
             result => {
                 let _ = writeln!(

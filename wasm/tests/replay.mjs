@@ -39,7 +39,8 @@ const seen = new Set();
 const target = process.env.CARGO_TARGET_DIR ?? fileURLToPath(new URL('../../target', import.meta.url));
 const native = resolve(target, 'debug/examples', process.platform === 'win32' ? 'fixture_results.exe' : 'fixture_results');
 const supplemental = execFileSync(native, ['--appended'], { encoding: 'utf8', timeout: 10000 });
-const lines = [readFileSync(0, 'utf8'), supplemental].flatMap(stream => {
+const constellationStream = execFileSync(native, ['--constellations'], { encoding: 'utf8', timeout: 10000 });
+const lines = [readFileSync(0, 'utf8'), supplemental, constellationStream].flatMap(stream => {
   const entries = stream.split('\n').filter(Boolean);
   const end = entries.pop();
   assert.equal(end, `END ${entries.length}`, 'native replay stream count');
@@ -84,7 +85,25 @@ for (const line of lines) {
       gotField = text(d + 48) || '-';
     }
   }
-  if (!state) {
+  if (name.startsWith('constellation_at')) {
+    const fixed = name === 'constellation_at' ? 3 : 2;
+    const boundaries = [];
+    for (let i = fixed; i < args.length; i += 4) {
+      const label = args[i + 3];
+      boundaries.push({ raLow: args[i], raHigh: args[i + 1], decLow: args[i + 2],
+        abbreviation: String.fromCharCode(label >> 16, (label >> 8) & 255, label & 255) });
+    }
+    const fn = name === 'constellation_at' ? m.constellationAt : m.constellationAtB1875;
+    if (Number(codeText) === 0) {
+      const value = fn(...args.slice(0, fixed), boundaries);
+      const packed = value === null ? 0 : [...value].reduce((n, c) => n * 256 + c.charCodeAt(0), 0);
+      assert.equal(bitsOf([value === null ? 0 : 1, packed]), resText, `${name} ${id}: Sky bits`);
+    } else {
+      assert.throws(() => fn(...args.slice(0, fixed), boundaries),
+        e => e instanceof SkyError && e.code === Number(codeText), `${name} ${id}: Sky status`);
+    }
+  }
+  if (!state && !name.startsWith('constellation_at')) {
     // Given native Rust results, the packaged f64 namespace must preserve every bit
     // and positioned error, including the snake_case object field order.
     let namedCode = 0, namedResults = [], namedField = '-';
@@ -110,8 +129,8 @@ for (const line of lines) {
 }
 
 const functions = m.functionNames;
-// The planet and constellation functions have no fixtures. The tests in wasm/src/lib.rs compare them with Rust.
-const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']);
+// The planet functions and local eclipse have no scalar fixtures. The tests in wasm/src/lib.rs compare them with Rust.
+const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'local_solar_eclipse']);
 for (const f of functions) if (!noFixtures.has(f) && !seen.has(f)) diffs.push([f, '-', 'no R line']);
 if (endCount !== rows) diffs.push(['-', '-', `R lines ${rows} != END ${endCount}`]);
 if (diffs.length) {

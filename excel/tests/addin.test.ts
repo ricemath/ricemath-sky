@@ -28,9 +28,14 @@ await test("functions-json --check passes on the repository", (): void => {
   const root = scratch();
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const json = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
-    functions: unknown[];
+    functions: { id: string; parameters: { dimensionality: string }[] }[];
   };
-  assert.equal(json.functions.length, 51);
+  assert.equal(json.functions.length, 53);
+  for (const id of ["CONSTELLATION_AT", "CONSTELLATION_AT_B1875"]) {
+    const entries = json.functions.filter((fn) => fn.id === id);
+    assert.equal(entries.length, 1, id);
+    assert.equal(entries[0]?.parameters.at(-1)?.dimensionality, "matrix");
+  }
 });
 
 await test("one changed @param fails --check and names the function", (): void => {

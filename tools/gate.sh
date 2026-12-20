@@ -729,7 +729,8 @@ else
 fi
 step "Excel: custom functions under Node over the wasm module"
 if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_sky_wasm.wasm ]; then
-  RICEMATH_SKY_WASM="$PWD/target/wasm/ricemath_sky_wasm.wasm" RICEMATH_SKY_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+  cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results -- --excel > target/wasm/excel_results.tsv
+  RICEMATH_SKY_WASM="$PWD/target/wasm/ricemath_sky_wasm.wasm" RICEMATH_SKY_RESULTS="$PWD/target/wasm/excel_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 else
   echo "SKIPPED: node or wasm target missing"
 fi
@@ -776,7 +777,7 @@ step "XLL: UDF harness under wine"
 if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"
 elif ! command -v wine >/dev/null 2>&1; then xll_skip "wine is missing"
 else
-  cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/xll/fixture_results.tsv
+  cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results -- --excel > target/xll/fixture_results.tsv
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sky.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"

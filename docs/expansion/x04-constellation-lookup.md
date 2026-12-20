@@ -58,4 +58,6 @@ so this checks the computation, not the coefficients. No real star is checked ag
 - **Perl binding:** built. `Math::RiceMath::Sky::constellation_at` and `::constellation_at_b1875` call the C
   functions of `capi/`. Rows are hash references. They are not in `@EXPORT_OK` (the native replay stream has no
   line for them); `perl/t/04-constellation.t` tests them and skips when the C library is missing.
-- **A `spec/` file and generated fixtures.** They need changes in `tools/`.
+- **Spec and fixtures:** built. `spec/constellations.yaml` and the generated
+  `tests/fixtures/constellations.tsv` define both lookup functions with made-up boundary rows.
+- **Excel Office.js and XLL:** built. `SKY.CONSTELLATION_AT` and `SKY.CONSTELLATION_AT_B1875` accept numeric boundary matrices; see [Excel](../excel.md) for packing and output.

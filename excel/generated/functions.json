@@ -1316,6 +1316,70 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CONSTELLATION_AT",
+      "name": "CONSTELLATION_AT",
+      "description": "Look up a direction using B1875 boundary rows. Example: constellation_at(1, 0, 2451545, []).",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt",
+          "description": "Equinox epoch as a TT Julian day within 365250 days of J2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "boundaries",
+          "description": "Rows [ra_low, ra_high, dec_low, packed_label], radians, north to south. Label is three ASCII bytes packed as b0*65536+b1*256+b2; an empty matrix is allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONSTELLATION_AT_B1875",
+      "name": "CONSTELLATION_AT_B1875",
+      "description": "Look up a B1875 direction using boundary rows. Example: constellation_at_b1875(1, 0, []).",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "boundaries",
+          "description": "Rows [ra_low, ra_high, dec_low, packed_label], radians, north to south. Label is three ASCII bytes packed as b0*65536+b1*256+b2; an empty matrix is allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

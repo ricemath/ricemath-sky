@@ -10,7 +10,7 @@ The library answers everyday questions about the sky. When does the Sun rise at 
 
 Excel has two routes. Both give the same function names `SKY.<NAME>`. Load only one of them in a workbook.
 
-- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 50 functions that are below.
+- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 53 functions that are below.
 - **XLL add-in.** Choose it for 64-bit Excel for Windows (desktop). It needs no web server and is faster for large sheets. It is not signed. It has fewer functions than the Office add-in. See [the XLL page](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md) for its steps and its function table.
 
 Neither add-in is in a store or a package registry. You build it from a checkout of the repository. These are owner steps for the Office add-in. You need Node.js 22.6 or later and the Rust toolchain with the `wasm32-unknown-unknown` target:
@@ -1250,6 +1250,33 @@ Not in this language: rise_transit_set, next_apsis_search and planet_transit_sea
 ```
 
 - **Method:** The Rust function `equinox_solstice` computes it. The add-in passes your numbers to that function.
+
+### `CONSTELLATION_AT`
+
+`SKY.CONSTELLATION_AT(right_ascension, declination, jd_tt, boundaries)` looks up a
+mean equatorial direction at epoch `jd_tt` (TT Julian day, within 365250 days of
+J2000). Angles are radians; declination is in [-pi/2, pi/2]. Supply a four-column
+numeric range: `ra_low`, `ra_high`, `dec_low`, `packed_label`, ordered north to south.
+Pack three ASCII bytes as `b0*65536+b1*256+b2`. No IAU table is included.
+The result is one row `[has_match, packed_label]`, both zero for no match.
+
+**Error example:** `=SKY.CONSTELLATION_AT(1, 2, 2451545)`
+
+```text
+#NUM!: invalid_input (code 513): declination: must be finite and in [-pi/2, pi/2]
+```
+
+### `CONSTELLATION_AT_B1875`
+
+`SKY.CONSTELLATION_AT_B1875(right_ascension, declination, boundaries)` uses the
+same numeric boundary range and result as `CONSTELLATION_AT`. The input direction
+is already in B1875.0. Angles are radians; declination is in [-pi/2, pi/2].
+
+**Error example:** `=SKY.CONSTELLATION_AT_B1875(1, 2)`
+
+```text
+#NUM!: invalid_input (code 513): declination: must be finite and in [-pi/2, pi/2]
+```
 
 ## Errors
 
