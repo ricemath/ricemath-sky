@@ -1263,7 +1263,7 @@ The result is one row `[has_match, packed_label]`, both zero for no match.
 **Error example:** `=SKY.CONSTELLATION_AT(1, 2, 2451545)`
 
 ```text
-#NUM!: invalid_input (code 513): declination: must be in [-pi/2, pi/2]
+#NUM!: invalid_input (code 513): declination: must be finite and in [-pi/2, pi/2]
 ```
 
 ### `CONSTELLATION_AT_B1875`
@@ -1275,7 +1275,7 @@ is already in B1875.0. Angles are radians; declination is in [-pi/2, pi/2].
 **Error example:** `=SKY.CONSTELLATION_AT_B1875(1, 2)`
 
 ```text
-#NUM!: invalid_input (code 513): declination: must be in [-pi/2, pi/2]
+#NUM!: invalid_input (code 513): declination: must be finite and in [-pi/2, pi/2]
 ```
 
 ## Errors

@@ -85,6 +85,24 @@ for (const line of lines) {
       gotField = text(d + 48) || '-';
     }
   }
+  if (name.startsWith('constellation_at')) {
+    const fixed = name === 'constellation_at' ? 3 : 2;
+    const boundaries = [];
+    for (let i = fixed; i < args.length; i += 4) {
+      const label = args[i + 3];
+      boundaries.push({ raLow: args[i], raHigh: args[i + 1], decLow: args[i + 2],
+        abbreviation: String.fromCharCode(label >> 16, (label >> 8) & 255, label & 255) });
+    }
+    const fn = name === 'constellation_at' ? m.constellationAt : m.constellationAtB1875;
+    if (Number(codeText) === 0) {
+      const value = fn(...args.slice(0, fixed), boundaries);
+      const packed = value === null ? 0 : [...value].reduce((n, c) => n * 256 + c.charCodeAt(0), 0);
+      assert.equal(bitsOf([value === null ? 0 : 1, packed]), resText, `${name} ${id}: Sky bits`);
+    } else {
+      assert.throws(() => fn(...args.slice(0, fixed), boundaries),
+        e => e instanceof SkyError && e.code === Number(codeText), `${name} ${id}: Sky status`);
+    }
+  }
   if (!state && !name.startsWith('constellation_at')) {
     // Given native Rust results, the packaged f64 namespace must preserve every bit
     // and positioned error, including the snake_case object field order.
