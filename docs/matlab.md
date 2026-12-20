@@ -128,6 +128,8 @@ The table is the index. Each name links to its section.
 | [`ricemath.sky.angular_separation`](#angular_separation) | scalar double |
 | [`ricemath.sky.bright_limb_angle`](#bright_limb_angle) | scalar double |
 | [`ricemath.sky.calendar_date`](#calendar_date) | `year`, `month`, `day` |
+| [`ricemath.sky.constellation_at`](#constellation_at) | `has_match`, `abbreviation` |
+| [`ricemath.sky.constellation_at_b1875`](#constellation_at_b1875) | `has_match`, `abbreviation` |
 | [`ricemath.sky.day_of_week`](#day_of_week) | scalar double |
 | [`ricemath.sky.day_of_year`](#day_of_year) | scalar double |
 | [`ricemath.sky.delta_t`](#delta_t) | scalar double |
@@ -286,6 +288,50 @@ day: 21
 
 - **Method:** It reverses the day count of `julian_day`.
 
+
+### `constellation_at`
+
+- **In plain words:** Finds the first boundary row that contains a direction after the C library precesses it to B1875.0.
+- **Call:** `ricemath.sky.constellation_at(right_ascension, declination, jd_tt, boundaries)`
+- **Inputs:** Right ascension and declination in radians, the mean equinox as a TT Julian day, and an N x 4 boundary matrix. Each row holds `ra_low`, `ra_high`, `dec_low` in radians and a three-byte label packed as `65536*a + 256*b + c`. Right ascension intervals include the lower bound and exclude the upper bound; declination includes the lower bound. Rows must have valid ranges and non-increasing `dec_low`. Use `[]` for an empty table. One table serves all broadcast direction inputs. No boundary table is bundled.
+- **Result:** A struct with `has_match` and `abbreviation` (the packed label). Both are zero when no row matches.
+- **Errors:** Invalid coordinates, dates outside the model range, or invalid boundary rows return the C status and full detail in `[result, err]`. The one-output form throws. A matrix with a shape other than N x 4 is rejected by the wrapper.
+- **Example:** An empty table has no match.
+
+```matlab
+[result, err] = ricemath.sky.constellation_at(1, 0.5, 2451545, []);
+fprintf('%d %d %d\n', result.has_match, result.abbreviation, isempty(err));
+```
+
+Printed result:
+
+```text
+0 0 1
+```
+
+- **Method:** Calls the existing C library, including its precession and first-row lookup. Proper motion is not applied.
+
+### `constellation_at_b1875`
+
+- **In plain words:** Finds the first boundary row that contains a direction already expressed in the B1875.0 mean equatorial frame.
+- **Call:** `ricemath.sky.constellation_at_b1875(right_ascension, declination, boundaries)`
+- **Inputs:** Right ascension and declination in radians and the same N x 4 boundary matrix as `constellation_at`. Direction inputs broadcast; the table is shared by every point.
+- **Result:** A struct with `has_match` and `abbreviation` (the packed three-byte label), both zero when no row matches.
+- **Errors:** Invalid coordinates or boundary rows return the C status and full detail in `[result, err]`. The one-output form throws. A matrix with a shape other than N x 4 is rejected by the wrapper.
+- **Example:** An empty table has no match.
+
+```matlab
+[result, err] = ricemath.sky.constellation_at_b1875(1, 0.5, []);
+fprintf('%d %d %d\n', result.has_match, result.abbreviation, isempty(err));
+```
+
+Printed result:
+
+```text
+0 0 1
+```
+
+- **Method:** Calls the existing C library's first-row lookup without precession.
 
 ### `day_of_week`
 
