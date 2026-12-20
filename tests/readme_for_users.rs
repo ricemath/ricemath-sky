@@ -75,7 +75,7 @@ fn readme_has_release_notes_footer_and_no_progress_table() {
     assert!(notes.contains("0.1.1 (2026-12-08)"));
     assert!(notes.contains("0.1.0 (2026-12-08)"));
     assert!(
-        notes.find("0.1.1").unwrap() < notes.find("0.1.0").unwrap(),
+        notes.find("0.1.2").unwrap() < notes.find("0.1.0").unwrap(),
         "newest first"
     );
     for text in [
