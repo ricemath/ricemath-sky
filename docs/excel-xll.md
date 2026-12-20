@@ -21,7 +21,12 @@ The table below is the XLL's complete set; Office.js exposes additional function
 
 ## Functions
 
-All inputs are Excel numbers passed as C `double`. Calendar year, month and twilight
+Constellation boundaries are four-column numeric ranges: `ra_low`, `ra_high`, `dec_low`,
+`packed_label`, in radians and ordered north to south. Pack three ASCII label bytes as
+`b0*65536+b1*256+b2`. Supply your own rows; no IAU boundary table is bundled. A nil or
+missing range means no rows. The result is `[has_match, packed_label]`, both zero if absent.
+
+All other inputs are Excel numbers passed as C `double`. Calendar year, month and twilight
 kind must be whole numbers. Angles are radians; latitude and declination are in
 [-pi/2, pi/2], longitude is positive east, and azimuth runs from north towards east.
 `jd_tt` is a TT Julian day; `jd_ut1` and `jd_ut1_start` are UT1 Julian days.
@@ -44,6 +49,8 @@ The callback-based `rise_transit_set` is not exposed as a worksheet function.
 
 | Excel name | Arguments (units, range) | Result | C function |
 |---|---|---|---|
+| `SKY.CONSTELLATION_AT` | right_ascension, declination (radians), jd_tt, boundaries (four-column numeric matrix) | row: has_match, packed_label | `rm_sky_constellation_at` |
+| `SKY.CONSTELLATION_AT_B1875` | right_ascension, declination (B1875 radians), boundaries (four-column numeric matrix) | row: has_match, packed_label | `rm_sky_constellation_at_b1875` |
 | `SKY.MEAN_OBLIQUITY` | jd_tt (TT Julian day, within 365250 days of 2451545) | obliquity, radians | `rm_sky_mean_obliquity` |
 | `SKY.NUTATION` | jd_tt | row: longitude, obliquity (radians) | `rm_sky_nutation` |
 | `SKY.ECLIPTIC_TO_EQUATORIAL` | longitude, latitude, obliquity (radians; latitude and obliquity in [-pi/2, pi/2]) | row: right_ascension, declination | `rm_sky_ecliptic_to_equatorial` |
