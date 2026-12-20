@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+# The boundary rows of the fixtures and tests are MADE UP. They are not the IAU boundary table.
+name: constellations
+module: constellations
+status: implemented
+row: SKY-X04-CONSTELLATION-LOOKUP-MLXL
+functions: [constellation_at, constellation_at_b1875]
+signatures: |
+  pub fn constellation_at(right_ascension: f64, declination: f64, jd_tt: f64, boundaries: &[ConstellationBoundary]) -> Result<Option<[u8; 3]>, Error>
+  pub fn constellation_at_b1875(right_ascension: f64, declination: f64, boundaries: &[ConstellationBoundary]) -> Result<Option<[u8; 3]>, Error>
+summary: "label of the first boundary row (B1875.0 frame, caller rows, north to south) that holds a direction; constellation_at first precesses the direction from the epoch jd_tt to B1875.0 (IAU 1976)"
+fixture: constellations.tsv constellation_at
+formula: "precession to B1875.0 with the IAU 1976 angles zeta, z, theta; right ascension reduced to [0, 2 pi); the first row with ra_low <= ra < ra_high and dec >= dec_low wins; no row gives None. The boundary rows of the fixtures are made up and are not the IAU boundary table; no table is built in"
+range_note: "radians; jd_tt within 365250 days of J2000.0; rows 0 <= ra_low < ra_high <= 2 pi, dec_low in [-pi/2, pi/2] and not increasing (else InvalidInput boundaries); the label is exact (no tolerance); fixture inputs are 1e-7 rad or more from every edge, except the B1875 edge cases"
+citations:
+  - source: "Delporte 1930, the constellation boundaries of the IAU in the B1875.0 frame; method only, no table taken; not read"
+    locator: "missing"
+    read: none
+  - source: "Roman 1987, the lookup of a place in the rows of a boundary table; method only, no table taken; not read"
+    locator: "missing"
+    read: none
+  - source: "Lieske et al. 1977, the IAU 1976 precession angles; written from memory; not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), oracle values only; source not read"
+    locator: "oracle values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits: spherical precession to B1875.0 and the first-row rule on made-up rows (tools/oracle/gen_constellations.py)"
+    test: tests/constellations.rs
+  - route: X
+    what: "float64 spherical precession of the generator; the label must agree (checked by the generator)"
+    test: tests/constellations.rs
+  - route: P
+    what: "an empty table gives no row; a null row pointer with a count is an error; the generator route S (rotation matrices) agrees with route O"
+    test: tests/constellations.rs
+types: [f64]
