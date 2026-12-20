@@ -1,4 +1,5 @@
 /* Excel XLL (64-bit Windows) over the static library of capi/. Only msvcrt C functions. */
+#include <stdlib.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -115,6 +116,45 @@ static XLOPER12 *finish(int32_t code, const double *out, size_t count) {
 static int checked_integer(double value, double low, double high) {
   return value >= low && value <= high && (double)(int64_t)value == value;
 }
+/* Convert a numeric four-column range; nil/missing is an empty boundary table. */
+static int32_t lookup(double ra, double dec, double jd, int epoch,
+                      const XLOPER12 *matrix, rm_sky_constellation *value) {
+  const int32_t invalid = epoch != 0 ? 1025 : 769;
+  size_t count = 0;
+  if (matrix == NULL) { return invalid; }
+  if (matrix->xltype == xltypeMulti) {
+    if (matrix->val.array.rows < 0 || matrix->val.array.columns != 4 ||
+        (matrix->val.array.rows > 0 && matrix->val.array.lparray == NULL)) { return invalid; }
+    count = (size_t)matrix->val.array.rows;
+  } else if (matrix->xltype != xltypeNil && matrix->xltype != xltypeMissing) { return invalid; }
+  if (count > SIZE_MAX / sizeof(rm_sky_constellation_boundary)) { return invalid; }
+  rm_sky_constellation_boundary *rows = count == 0U ? NULL : malloc(count * sizeof *rows);
+  if (count != 0U && rows == NULL) { return invalid; }
+  for (size_t i = 0; i < count; i++) {
+    const XLOPER12 *cells = &matrix->val.array.lparray[i * 4U];
+    for (size_t j = 0; j < 4U; j++) {
+      if (cells[j].xltype != xltypeNum) { free(rows); return invalid; }
+    }
+    if (!checked_integer(cells[3].val.num, 0, 16777215)) { free(rows); return invalid; }
+    const uint32_t label = (uint32_t)cells[3].val.num;
+    rows[i].ra_low = cells[0].val.num;
+    rows[i].ra_high = cells[1].val.num;
+    rows[i].dec_low = cells[2].val.num;
+    rows[i].abbreviation[0] = (uint8_t)(label >> 16);
+    rows[i].abbreviation[1] = (uint8_t)((label >> 8) & 255U);
+    rows[i].abbreviation[2] = (uint8_t)(label & 255U);
+  }
+  const int32_t code = epoch != 0 ? rm_sky_constellation_at(ra, dec, jd, rows, count, value, NULL) :
+                                  rm_sky_constellation_at_b1875(ra, dec, rows, count, value, NULL);
+  free(rows);
+  return code;
+}
+#define XLL_PROTO_C2(c) XLL_EXPORT XllResult xll_##c(double a, double b, const XLOPER12 *matrix)
+#define XLL_PROTO_C3(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, const XLOPER12 *matrix)
+#define XLL_CALL_C2(c) lookup(a, b, 0.0, 0, matrix, &value)
+#define XLL_CALL_C3(c) lookup(a, b, d, 1, matrix, &value)
+#define XLL_PACK_rm_sky_constellation(v) (v).has_match, \
+  (double)((uint32_t)(v).abbreviation[0] * 65536U + (uint32_t)(v).abbreviation[1] * 256U + (v).abbreviation[2])
 #define XLL_PROTO_S1(c) XLL_EXPORT XllResult xll_##c(double a)
 #define XLL_PROTO_S2(c) XLL_EXPORT XllResult xll_##c(double a, double b)
 #define XLL_PROTO_S3(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d)
