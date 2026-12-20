@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { load } from "../../wasm/js/sky.js";
+import { load, SkyError } from "../../wasm/js/sky.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { numberToBits, readFixtureRows, readResults } from "./lib/fixtures.ts";
@@ -33,17 +33,28 @@ await test("every result line of a bound function replays with equal bits", (): 
   let replayed = 0;
   const unbound = new Map<string, number>();
   for (const line of lines) {
-    if (line.name.startsWith("constellation_at")) continue; // Matrix rows replay in constellations.test.ts.
     const fn = bound[line.name];
     if (typeof fn !== "function") {
       unbound.set(line.name, (unbound.get(line.name) ?? 0) + 1);
       continue;
     }
-    const call = (): unknown => (fn as (...a: number[]) => unknown)(...line.args);
+    let args: unknown[] = line.args;
+    if (line.name.startsWith("constellation_at")) {
+      const fixed = line.name === "constellation_at" ? 3 : 2;
+      const boundaries = Array.from({ length: (line.args.length - fixed) / 4 }, (_, i) =>
+        line.args.slice(fixed + i * 4, fixed + (i + 1) * 4),
+      );
+      args = [...line.args.slice(0, fixed), boundaries];
+    }
+    const call = (): unknown => (fn as (...a: unknown[]) => unknown)(...args);
     if (line.code === 0) {
       assert.ok(line.values, line.id);
       assert.deepEqual(bitsOf(flatten(call())), bitsOf(line.values), line.id);
     } else {
+      if (line.name.startsWith("constellation_at")) {
+        assert.throws(() => sky.call(line.name, line.args),
+          (error: unknown) => error instanceof SkyError && error.code === line.code, line.id);
+      }
       const expected = (line.code & 255) === 1 || (line.code & 255) === 2 ? "#NUM!" : "#VALUE!";
       assert.throws(call, { message: new RegExp(`^${expected.replace("!", "\\!")}`) }, line.id);
     }
@@ -71,8 +82,10 @@ await test("the results file holds one line for every row of a fixture file it c
     "tests/fixtures/values",
     "tests/data/calendar",
     "tests/data/frame_inverses",
+    "tests/fixtures/constellations",
   ]) {
-    const rows = readFixtureRows(new URL(`../../${name}.tsv`, import.meta.url).pathname);
+    const rows = readFixtureRows(new URL(`../../${name}.tsv`, import.meta.url).pathname)
+      .filter((row) => !row.some((cell) => cell.startsWith("NULL:")));
     const count = lines.filter((l) =>
       l.id.startsWith(`${name.split("/").pop() ?? ""}.tsv:`),
     ).length;
