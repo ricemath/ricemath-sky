@@ -1140,11 +1140,11 @@ Each function that can fail returns an `error` as its last value. The error is o
 
 ## Release notes
 
-Versions: a release is the git tag `go/v<version>`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version 0 makes no promise of stability. See [CHANGELOG.md](CHANGELOG.md).
+Versions: a release is the git tag `go/v<version>`, for example `go/v0.1.2`. The version is the version of the Rust crate. Version 0 makes no promise of stability. See [CHANGELOG.md](CHANGELOG.md).
 
 Newest first. These are the changes that a user of Go can see. The [full list](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) has all languages.
 
-- **0.1.1:** the first Go release. It has the 27 functions of the library and more. Install it with `go get ricemath.com/sky@latest`.
+- **0.1.2:** the first Go release. It has the 27 functions of the library and more. Install it with `go get ricemath.com/sky@latest`.
 - **Unreleased:** a plain-language page for every function.
 - The 27 functions are the same as in the Rust crate `ricemath-sky` 0.1.0 and 0.1.1 (2026-12-08).
 

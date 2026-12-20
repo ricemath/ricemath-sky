@@ -8,7 +8,7 @@ use File::Basename ();
 use File::Spec     ();
 use Math::RiceMath::Sky::Error;
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(ffi library_path library_names find_library record_class fields_of);
 
 my $DOUBLE = 'double';

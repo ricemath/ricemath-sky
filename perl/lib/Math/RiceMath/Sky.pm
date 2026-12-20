@@ -8,7 +8,7 @@ use Exporter 'import';
 use Math::RiceMath::Sky::Error;
 use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Public function table: name, C symbol, argument names, result ('double' or a record layout).
 my @TABLE = (
@@ -281,7 +281,7 @@ Math::RiceMath::Sky - astronomy calculations for time, coordinates, the Sun and 
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 
