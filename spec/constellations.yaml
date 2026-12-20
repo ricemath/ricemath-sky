@@ -23,7 +23,7 @@ citations:
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), oracle values only; source not read"
-    locator: "oracle values only"
+    locator: "oracle values only; not read"
     read: none
 validation:
   - route: O
