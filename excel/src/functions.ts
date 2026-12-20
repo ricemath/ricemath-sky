@@ -654,11 +654,18 @@ export function equinox_solstice(year: number, k: number): number {
   return call(() => f64().equinox_solstice(year, k));
 }
 
-function boundaryValues(boundaries: number[][], position: number): number[] {
-  if (boundaries.some((boundary) => boundary.length !== 4)) {
-    throw new SkyError(position * 256 + 1, "invalid_input", "boundaries", "expected four columns");
-  }
-  return boundaries.flat();
+function boundaryLookup(name: string, args: number[], boundaries: number[][]): number[][] {
+  return call(() => {
+    if (boundaries.some((boundary) => boundary.length !== 4)) {
+      throw new SkyError(
+        (args.length + 1) * 256 + 1,
+        "invalid_input",
+        "boundaries",
+        "expected four columns",
+      );
+    }
+    return [Array.from(engine().call(name, [...args, ...boundaries.flat()]))];
+  });
 }
 
 /** Look up a direction using B1875 boundary rows. Example: constellation_at(1, 0, 2451545, []).
@@ -674,16 +681,7 @@ export function constellation_at(
   jd_tt: number,
   boundaries: number[][] = [],
 ): number[][] {
-  return call(() => [
-    Array.from(
-      engine().call("constellation_at", [
-        right_ascension,
-        declination,
-        jd_tt,
-        ...boundaryValues(boundaries, 4),
-      ]),
-    ),
-  ]);
+  return boundaryLookup("constellation_at", [right_ascension, declination, jd_tt], boundaries);
 }
 /** Look up a B1875 direction using boundary rows. Example: constellation_at_b1875(1, 0, []).
  * @customfunction CONSTELLATION_AT_B1875
@@ -696,13 +694,5 @@ export function constellation_at_b1875(
   declination: number,
   boundaries: number[][] = [],
 ): number[][] {
-  return call(() => [
-    Array.from(
-      engine().call("constellation_at_b1875", [
-        right_ascension,
-        declination,
-        ...boundaryValues(boundaries, 3),
-      ]),
-    ),
-  ]);
+  return boundaryLookup("constellation_at_b1875", [right_ascension, declination], boundaries);
 }
