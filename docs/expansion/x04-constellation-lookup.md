@@ -60,6 +60,4 @@ so this checks the computation, not the coefficients. No real star is checked ag
   line for them); `perl/t/04-constellation.t` tests them and skips when the C library is missing.
 - **Spec and fixtures:** built. `spec/constellations.yaml` and the generated
   `tests/fixtures/constellations.tsv` define both lookup functions with made-up boundary rows.
-- **Excel Office.js and XLL:** built. `SKY.CONSTELLATION_AT` and
-  `SKY.CONSTELLATION_AT_B1875` take a four-column numeric boundary matrix and return
-  `[has_match, packed_label]`. Labels pack three ASCII bytes as `b0*65536+b1*256+b2`.
+- **Excel Office.js and XLL:** built. `SKY.CONSTELLATION_AT` and `SKY.CONSTELLATION_AT_B1875` accept numeric boundary matrices; see [Excel](../excel.md) for packing and output.
