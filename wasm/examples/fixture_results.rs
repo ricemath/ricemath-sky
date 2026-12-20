@@ -503,34 +503,26 @@ fn constellation_results(out: &mut impl Write) -> std::io::Result<usize> {
     Ok(count)
 }
 
-fn excel_results(with_scalar: bool) -> ExitCode {
-    set_host_stand_in(Some(stand_in));
-    let mut out = std::io::stdout().lock();
-    let result = (|| {
-        let base = if with_scalar {
-            fixture_results(&mut out, false)?
-        } else {
-            0
-        };
-        let count = base + constellation_results(&mut out)?;
-        writeln!(out, "END {count}")
-    })();
-    if result.is_ok() {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
-    }
-}
-
 fn main() -> ExitCode {
     let mode = std::env::args().nth(1);
-    if matches!(mode.as_deref(), Some("--constellations" | "--excel")) {
-        return excel_results(mode.as_deref() == Some("--excel"));
-    }
-    if matches!(mode.as_deref(), Some("--matlab" | "--perl")) {
+    if matches!(
+        mode.as_deref(),
+        Some("--matlab" | "--perl" | "--constellations" | "--excel")
+    ) {
         set_host_stand_in(Some(stand_in));
         let mut out = std::io::stdout().lock();
-        return match fixture_results(&mut out, mode.as_deref() == Some("--matlab")) {
+        let result = if mode.as_deref() == Some("--constellations") {
+            constellation_results(&mut out)
+        } else {
+            fixture_results(&mut out, mode.as_deref() == Some("--matlab")).and_then(|count| {
+                if mode.as_deref() == Some("--excel") {
+                    constellation_results(&mut out).map(|extra| count + extra)
+                } else {
+                    Ok(count)
+                }
+            })
+        };
+        return match result {
             Ok(count) if writeln!(out, "END {count}").is_ok() => ExitCode::SUCCESS,
             result => {
                 let _ = writeln!(

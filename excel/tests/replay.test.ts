@@ -52,8 +52,11 @@ await test("every result line of a bound function replays with equal bits", (): 
       assert.deepEqual(bitsOf(flatten(call())), bitsOf(line.values), line.id);
     } else {
       if (line.name.startsWith("constellation_at")) {
-        assert.throws(() => sky.call(line.name, line.args),
-          (error: unknown) => error instanceof SkyError && error.code === line.code, line.id);
+        assert.throws(
+          () => sky.call(line.name, line.args),
+          (error: unknown) => error instanceof SkyError && error.code === line.code,
+          line.id,
+        );
       }
       const expected = (line.code & 255) === 1 || (line.code & 255) === 2 ? "#NUM!" : "#VALUE!";
       assert.throws(call, { message: new RegExp(`^${expected.replace("!", "\\!")}`) }, line.id);
@@ -84,8 +87,9 @@ await test("the results file holds one line for every row of a fixture file it c
     "tests/data/frame_inverses",
     "tests/fixtures/constellations",
   ]) {
-    const rows = readFixtureRows(new URL(`../../${name}.tsv`, import.meta.url).pathname)
-      .filter((row) => !row.some((cell) => cell.startsWith("NULL:")));
+    const rows = readFixtureRows(new URL(`../../${name}.tsv`, import.meta.url).pathname).filter(
+      (row) => !row.some((cell) => cell.startsWith("NULL:")),
+    );
     const count = lines.filter((l) =>
       l.id.startsWith(`${name.split("/").pop() ?? ""}.tsv:`),
     ).length;
