@@ -1,5 +1,5 @@
 function test_constellations()
-    % TEST_CONSTELLATIONS Given the oracle fixture rows, the wrappers return the C results and errors.
+    % TEST_CONSTELLATIONS Given the oracle rows, the wrappers return the C results and errors.
     % Copyright (c) 2026 Kevin J. Rice
     path = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures', ...
                     'constellations.tsv');
@@ -84,7 +84,8 @@ end
 
 %!test
 %! % Row arrays broadcast over the point inputs; one table serves every point.
-%! table = [0 2*pi 0.3 65536*78 + 256*101 + 97; 0 2*pi -1.5707963267948966 65536*83 + 256*116 + 104];
+%! table = [0 2*pi 0.3 65536*78 + 256*101 + 97; ...
+%!          0 2*pi -1.5707963267948966 65536*83 + 256*116 + 104];
 %! [value, err] = ricemath.sky.constellation_at_b1875([1 2; 3 4], 0.5, table);
 %! assert(isempty(err));
 %! assert(size(value), [2 2]);
