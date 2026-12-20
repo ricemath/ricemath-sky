@@ -104,7 +104,7 @@ int32_t rm_sky_sun_rise_set(double jd_ut1_start, double delta_t, double latitude
 int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
-/* time: Julian days, delta T seconds, calendar. */
+/* constellations: radians; TT Julian days; boundary rows as a row array and its length. */
 int32_t rm_sky_constellation_at(double right_ascension, double declination, double jd_tt, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
 int32_t rm_sky_constellation_at_b1875(double right_ascension, double declination, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
 /* phases: fraction, quarter; TT Julian days. */

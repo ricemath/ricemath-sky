@@ -15,7 +15,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
 NEEDED = ["tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"]
-HEADER = "# generator: tools/oracle/gen_fixtures.py "
+HEADER = "# generator: tools/oracle/gen_"
 
 
 def check_entry(digest: str, rows: str, rel: str) -> list[str]:

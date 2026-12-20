@@ -167,3 +167,106 @@ fn a_j2000_direction_is_looked_up_at_its_b1875_place() {
         assert_eq!(constellation_at_b1875(ra, dec, &around), Ok(None));
     }
 }
+
+// Replay of tests/fixtures/constellations.tsv (made by tools/oracle/gen_constellations.py; the
+// rows of its tables are made up, not the IAU table). The crate is not used to make the file.
+const FIXTURE: &str = include_str!("fixtures/constellations.tsv");
+
+fn number(text: &str) -> f64 {
+    text.parse::<f64>().unwrap_or(f64::NAN)
+}
+
+fn fixture_rows(text: &str) -> Vec<ConstellationBoundary> {
+    text.split(';')
+        .map(|item| {
+            let part: Vec<&str> = item.split(',').collect();
+            let mut name = [0_u8; 3];
+            name.copy_from_slice(part[3].as_bytes());
+            row(number(part[0]), number(part[1]), number(part[2]), name)
+        })
+        .collect()
+}
+
+#[test]
+fn fixture_rows_replay_for_both_functions() {
+    let mut replayed = 0;
+    let mut empty_tables = 0;
+    let mut precession_rows = 0;
+    for line in FIXTURE.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[5].starts_with("NULL:") {
+            continue; // a null pointer exists only at the C boundary (capi tests)
+        }
+        let rows = if f[5] == "-" {
+            Vec::new()
+        } else {
+            fixture_rows(f[5])
+        };
+        if rows.is_empty() {
+            empty_tables += 1;
+        }
+        let (ra, dec) = (number(f[2]), number(f[3]));
+        let got = if f[0] == "constellation_at" {
+            precession_rows += 1;
+            constellation_at(ra, dec, number(f[4]), &rows)
+        } else {
+            constellation_at_b1875(ra, dec, &rows)
+        };
+        if let Some(name) = f[6].strip_prefix("InvalidInput:") {
+            assert_eq!(name_of(got), name, "{line}");
+        } else {
+            let want = if f[7] == "-" {
+                None
+            } else {
+                f[7].as_bytes().try_into().ok()
+            };
+            assert_eq!(got, Ok(want), "{line}");
+        }
+        replayed += 1;
+    }
+    assert!(replayed >= 60 && empty_tables >= 2 && precession_rows >= 40);
+}
+
+#[test]
+fn fixture_covers_edge_cases() {
+    let cases = |c: &str| FIXTURE.lines().any(|l| l.split('\t').nth(1) == Some(c));
+    for case in [
+        "empty_table",
+        "null_rows_nonzero_count",
+        "ra_edge_pi",
+        "dec_on_low_edge",
+        "pole_north",
+        "near_north_pole",
+        "pole_south",
+        "near_south_pole",
+        "j2000_below_dec_edge",
+        "y1900_west_of_ra_edge",
+        "y2100_near_south_pole",
+    ] {
+        assert!(cases(case), "{case}");
+    }
+}
+
+#[test]
+fn sources_state_made_up_rows_and_clear_licence() {
+    let spec = include_str!("../spec/constellations.yaml");
+    let provenance = include_str!("../PROVENANCE.md");
+    assert!(spec.contains("MADE UP") && spec.contains("not the IAU boundary table"));
+    assert!(provenance.contains("made up") && provenance.contains("not the IAU boundary table"));
+    for name in ["Delporte 1930", "Roman 1987"] {
+        let at = spec.find(name).expect("cited");
+        assert!(
+            spec[at..].lines().take(3).any(|l| l.contains("read: none")),
+            "{name}"
+        );
+    }
+    for text in [spec, FIXTURE] {
+        assert!(!text.contains("GPL") && !text.contains("CeCILL"));
+    }
+}
+
+#[test]
+fn fixture_states_that_its_rows_are_made_up() {
+    assert!(FIXTURE.contains("MADE UP"));
+    assert!(FIXTURE.contains("not the IAU boundary table"));
+}
