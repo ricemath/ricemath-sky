@@ -7,8 +7,8 @@ function varargout = constellation_at(right_ascension, declination, jd_tt, bound
 % year: decimal years (julian_day: integer); month integer; day fractional days.
 % rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.
 % kind: twilight code 0..2; real arrays broadcast; results keep input shape.
-% boundaries: N x 4 matrix, one row per boundary: ra_low, ra_high, dec_low (radians)
-% and the label packed as 65536*a + 256*b + c; [] is an empty table.
+% boundaries: N x 4 matrix, one row per boundary: ra_low, ra_high, dec_low
+% (radians) and the label packed as 65536*a + 256*b + c; [] is an empty table.
 % abbreviation: the packed label of the match, 0 when has_match is 0.
 % Output: has_match, abbreviation.
 % [out, err]: C errors return [] and detail; err is [] on success.

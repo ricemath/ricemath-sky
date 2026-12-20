@@ -348,7 +348,7 @@ static int32_t call_constellation_at(const double *a, double *v, rm_sky_error_de
     const int32_t code = rm_sky_constellation_at(a[0], a[1], a[2], table->rows, table->count, &out, d);
     if (code == 0) {
         v[0] = out.has_match;
-        v[1] = out.has_match != 0 ? (double)(((uint32_t)out.abbreviation[0] << 16) | ((uint32_t)out.abbreviation[1] << 8) | (uint32_t)out.abbreviation[2]) : 0.0;
+        v[1] = out.has_match != 0 ? (double)(((uint32_t)out.abbreviation[0] << 16) | ((uint32_t)out.abbreviation[1] << 8) | ((uint32_t)out.abbreviation[2] << 0)) : 0.0;
     }
     return code;
 }
@@ -361,7 +361,7 @@ static int32_t call_constellation_at_b1875(const double *a, double *v, rm_sky_er
     const int32_t code = rm_sky_constellation_at_b1875(a[0], a[1], table->rows, table->count, &out, d);
     if (code == 0) {
         v[0] = out.has_match;
-        v[1] = out.has_match != 0 ? (double)(((uint32_t)out.abbreviation[0] << 16) | ((uint32_t)out.abbreviation[1] << 8) | (uint32_t)out.abbreviation[2]) : 0.0;
+        v[1] = out.has_match != 0 ? (double)(((uint32_t)out.abbreviation[0] << 16) | ((uint32_t)out.abbreviation[1] << 8) | ((uint32_t)out.abbreviation[2] << 0)) : 0.0;
     }
     return code;
 }

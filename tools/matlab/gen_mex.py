@@ -77,19 +77,31 @@ def bindings() -> tuple[list[Binding], list[str]]:
     return bound, skipped
 
 
+def store(index: int, field: str) -> str:
+    """Emit the assignment of one result field; a label is packed into one double."""
+    if field == PACKED:
+        parts = " | ".join(f"((uint32_t)out.{field}[{i}] << {16 - 8 * i})" for i in range(3))
+        return f"        v[{index}] = out.has_match != 0 ? (double)({parts}) : 0.0;"
+    return f"        v[{index}] = out{'.' + field if field else ''};"
+
+
+def preamble(binding: Binding) -> list[str]:
+    """Emit the declarations that open an adapter."""
+    if binding.rows:
+        lines = ["    const struct guard *table = ctx;"]
+    else:
+        lines = [] if binding.handles else ["    (void)ctx;"]
+    if binding.result:
+        return [*lines, f"    {binding.result} out = {{0}};"]
+    return lines + [f"    {kind} {field[1:]} = 0;" for kind, field in binding.outs]
+
+
 def dispatch(binding: Binding) -> str:
     """Emit a typed adapter, validating integer conversion before casting."""
     name, inputs, result, fields = (binding.name, binding.inputs, binding.result, binding.fields)
     lines = [f"static int32_t call_{name}(const double *a, double *v, rm_sky_error_detail *d,",
              "                         void *ctx)", "{"]
-    if binding.rows:
-        lines.append("    const struct guard *table = ctx;")
-    elif not binding.handles:
-        lines.append("    (void)ctx;")
-    if result:
-        lines.append(f"    {result} out = {{0}};")
-    else:
-        lines += [f"    {kind} {field[1:]} = 0;" for kind, field in binding.outs]
+    lines += preamble(binding)
     for index, (kind, field) in enumerate(inputs):
         if kind != "double":
             low, high = ("INT32_MIN", "INT32_MAX") if kind == "int32_t" else ("0", "UINT32_MAX")
@@ -105,12 +117,7 @@ def dispatch(binding: Binding) -> str:
     call = f"rm_sky_{name}({', '.join(args)}, d)"
     lines += [f"    const int32_t code = {call};", "    if (code == 0) {"]
     if result:
-        for i, f in enumerate(fields or [""]):
-            if f == PACKED:
-                lines.append(f"        v[{i}] = out.has_match != 0 ? (double)(((uint32_t)out.{f}[0] << 16) | "
-                             f"((uint32_t)out.{f}[1] << 8) | (uint32_t)out.{f}[2]) : 0.0;")
-            else:
-                lines.append(f"        v[{i}] = out{'.' + f if f else ''};")
+        lines += [store(i, f) for i, f in enumerate(fields or [""])]
     else:
         lines += [f"        v[{i}] = {f};" for i, f in enumerate(fields)]
     return "\n".join([*lines, "    }", "    return code;", "}\n"])
@@ -136,8 +143,8 @@ def wrapper(binding: Binding) -> str:
             "% rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.\n"
             "% kind: twilight code 0..2; real arrays broadcast; results keep input shape.\n")
     if binding.rows:
-        head += ("% boundaries: N x 4 matrix, one row per boundary: ra_low, ra_high, dec_low (radians)\n"
-                 "% and the label packed as 65536*a + 256*b + c; [] is an empty table.\n"
+        head += ("% boundaries: N x 4 matrix, one row per boundary: ra_low, ra_high, dec_low\n"
+                 "% (radians) and the label packed as 65536*a + 256*b + c; [] is an empty table.\n"
                  "% abbreviation: the packed label of the match, 0 when has_match is 0.\n")
     for handle in binding.handles:
         head += (f"% {handle}: function handle; {HANDLE_HELP[handle]},\n"
