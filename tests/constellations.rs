@@ -228,6 +228,41 @@ fn fixture_rows_replay_for_both_functions() {
 }
 
 #[test]
+fn fixture_covers_edge_cases() {
+    let cases = |c: &str| FIXTURE.lines().any(|l| l.split('\t').nth(1) == Some(c));
+    for case in [
+        "empty_table",
+        "null_rows_nonzero_count",
+        "ra_edge_pi",
+        "dec_on_low_edge",
+        "pole_north",
+        "near_north_pole",
+        "pole_south",
+        "near_south_pole",
+        "j2000_below_dec_edge",
+        "y1900_west_of_ra_edge",
+        "y2100_near_south_pole",
+    ] {
+        assert!(cases(case), "{case}");
+    }
+}
+
+#[test]
+fn sources_state_made_up_rows_and_clear_licence() {
+    let spec = include_str!("../spec/constellations.yaml");
+    let provenance = include_str!("../PROVENANCE.md");
+    assert!(spec.contains("MADE UP") && spec.contains("not the IAU boundary table"));
+    assert!(provenance.contains("made up") && provenance.contains("not the IAU boundary table"));
+    for name in ["Delporte 1930", "Roman 1987"] {
+        let at = spec.find(name).expect("cited");
+        assert!(spec[at..].lines().take(3).any(|l| l.contains("read: none")), "{name}");
+    }
+    for text in [spec, FIXTURE] {
+        assert!(!text.contains("GPL") && !text.contains("CeCILL"));
+    }
+}
+
+#[test]
 fn fixture_states_that_its_rows_are_made_up() {
     assert!(FIXTURE.contains("MADE UP"));
     assert!(FIXTURE.contains("not the IAU boundary table"));

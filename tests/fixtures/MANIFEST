@@ -2,3 +2,5 @@
 7fdd74704d6a7823da486d83a95f1397d6e72fe7a7b1e8ca33a12db43a02c204  3484  tests/fixtures/values.tsv
 17810c9b4c49915618893b2169d23a84d4086a4d1a96367f7a0bd8c466ba2b99  0  tools/oracle/formulas.py
 b9b38dbfdfcc09599418e50eef4c3de3dd592451c63598d1971920befbb19d73  0  tools/oracle/gen_fixtures.py
+446f4a70b8455c18271a879350221868b287ee7bd217432403229c11a5dffc7a  69  tests/fixtures/constellations.tsv
+369d6bb8a0d54dac9e4c184aa4ed09b3196793eeee396e5499f12496c4264c58  0  tools/oracle/gen_constellations.py
