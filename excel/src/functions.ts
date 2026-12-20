@@ -1,3 +1,4 @@
+import { SkyError } from "../../wasm/js/sky.js";
 import { call, engine } from "./engine.ts";
 
 const f64 = (): ReturnType<typeof engine>["f64"] => engine().f64;
@@ -653,6 +654,13 @@ export function equinox_solstice(year: number, k: number): number {
   return call(() => f64().equinox_solstice(year, k));
 }
 
+function boundaryValues(boundaries: number[][], position: number): number[] {
+  if (boundaries.some((boundary) => boundary.length !== 4)) {
+    throw new SkyError(position * 256 + 1, "invalid_input", "boundaries", "expected four columns");
+  }
+  return boundaries.flat();
+}
+
 /** Look up a direction using B1875 boundary rows.
  * @customfunction CONSTELLATION_AT
  * @param right_ascension Right ascension in radians, finite.
@@ -672,7 +680,7 @@ export function constellation_at(
         right_ascension,
         declination,
         jd_tt,
-        ...boundaries.flat(),
+        ...boundaryValues(boundaries, 4),
       ]),
     ),
   ]);
@@ -690,7 +698,11 @@ export function constellation_at_b1875(
 ): number[][] {
   return call(() => [
     Array.from(
-      engine().call("constellation_at_b1875", [right_ascension, declination, ...boundaries.flat()]),
+      engine().call("constellation_at_b1875", [
+        right_ascension,
+        declination,
+        ...boundaryValues(boundaries, 3),
+      ]),
     ),
   ]);
 }

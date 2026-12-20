@@ -413,6 +413,28 @@ static void check_integer_inputs(HMODULE xll) {
     }
   }
 }
+static void check_constellation_matrices(HMODULE xll) {
+  FARPROC entry = GetProcAddress(xll, "xll_constellation_at_b1875");
+  XLOPER12 *(*udf)(double, double, const XLOPER12 *) = NULL;
+  if (entry == NULL) { check(0, "constellation export", ""); return; }
+  memcpy((void *)&udf, (const void *)&entry, sizeof udf);
+  XLOPER12 matrix = {0};
+  matrix.xltype = xltypeMulti;
+  matrix.val.array.rows = 1; matrix.val.array.columns = 3;
+  const XLOPER12 *result = udf(1.0, 0.0, &matrix);
+  check(result->xltype == xltypeErr && result->val.err == xlerrNum, "ragged boundary matrix rejected", "");
+  matrix.val.array.columns = 4;
+  result = udf(1.0, 0.0, &matrix);
+  check(result->xltype == xltypeErr && result->val.err == xlerrNum, "null matrix cells rejected", "");
+  XLOPER12 cells[4] = {0};
+  matrix.val.array.lparray = cells;
+  result = udf(1.0, 0.0, &matrix);
+  check(result->xltype == xltypeErr && result->val.err == xlerrNum, "nonnumeric boundary cells rejected", "");
+  for (size_t i = 0; i < 4U; i++) { cells[i].xltype = xltypeNum; }
+  cells[3].val.num = 16777216.0;
+  result = udf(1.0, 0.0, &matrix);
+  check(result->xltype == xltypeErr && result->val.err == xlerrNum, "packed label overflow rejected", "");
+}
 int main(int argc, char **argv) {
   WCHAR wide[MAX_PATH];
   WCHAR full[MAX_PATH];
@@ -430,6 +452,7 @@ int main(int argc, char **argv) {
     check_registration();
     check_docs(xll);
     check_coverage();
+    check_constellation_matrices(xll);
     check_integer_inputs(xll);
     replay(xll, argc > 2 ? argv[2] : NULL);
     check(free_calls == 1, "host module name freed", "");

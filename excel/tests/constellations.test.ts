@@ -31,8 +31,17 @@ await test("Office.js replays every representable constellation oracle row with 
     assert.equal(typeof fn, "function");
     const invoke = (): number[][] =>
       line.name === "constellation_at"
-        ? functions.constellation_at(line.args[0]!, line.args[1]!, line.args[2]!, boundaries)
-        : functions.constellation_at_b1875(line.args[0]!, line.args[1]!, boundaries);
+        ? functions.constellation_at(
+            line.args[0] ?? Number.NaN,
+            line.args[1] ?? Number.NaN,
+            line.args[2] ?? Number.NaN,
+            boundaries,
+          )
+        : functions.constellation_at_b1875(
+            line.args[0] ?? Number.NaN,
+            line.args[1] ?? Number.NaN,
+            boundaries,
+          );
     if (line.code === 0) {
       assert.ok(line.values);
       assert.deepEqual(invoke().flat().map(numberToBits), line.values.map(numberToBits), line.id);
@@ -57,5 +66,18 @@ await test("Excel manifest registers both constellation functions with matrix in
     const entries = manifest.functions.filter((fn) => fn.id === id);
     assert.equal(entries.length, 1, id);
     assert.equal(entries[0]?.parameters.at(-1)?.dimensionality, "matrix");
+  }
+});
+
+await test("constellation matrices reject ragged rows and allow an empty table", (): void => {
+  assert.deepEqual(functions.constellation_at_b1875(1, 0, []), [[0, 0]]);
+  assert.deepEqual(functions.constellation_at(1, 0, 2451545, []), [[0, 0]]);
+  for (const boundaries of [[[0, 1, 0]], [[0, 1, 0, 1, 2]]]) {
+    assert.throws(() => functions.constellation_at_b1875(1, 0, boundaries), {
+      message: /^#NUM!.*code 769/,
+    });
+    assert.throws(() => functions.constellation_at(1, 0, 2451545, boundaries), {
+      message: /^#NUM!.*code 1025/,
+    });
   }
 });
