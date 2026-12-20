@@ -145,7 +145,9 @@ def wrapper(binding: Binding) -> str:
     if binding.rows:
         head += ("% boundaries: N x 4 matrix, one row per boundary: ra_low, ra_high, dec_low\n"
                  "% (radians) and the label packed as 65536*a + 256*b + c; [] is an empty table.\n"
-                 "% abbreviation: the packed label of the match, 0 when has_match is 0.\n")
+                 "% abbreviation: the packed label of the match, 0 when has_match is 0.\n"
+                 f"% Example: r = ricemath.sky.{binding.name}"
+                 f"({shown.replace('boundaries', '[]')});\n")
     for handle in binding.handles:
         head += (f"% {handle}: function handle; {HANDLE_HELP[handle]},\n"
                  "% real scalars; an error in it reaches the caller.\n")

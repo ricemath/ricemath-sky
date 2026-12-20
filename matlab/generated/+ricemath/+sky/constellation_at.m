@@ -10,6 +10,7 @@ function varargout = constellation_at(right_ascension, declination, jd_tt, bound
 % boundaries: N x 4 matrix, one row per boundary: ra_low, ra_high, dec_low
 % (radians) and the label packed as 65536*a + 256*b + c; [] is an empty table.
 % abbreviation: the packed label of the match, 0 when has_match is 0.
+% Example: r = ricemath.sky.constellation_at(right_ascension, declination, jd_tt, []);
 % Output: has_match, abbreviation.
 % [out, err]: C errors return [] and detail; err is [] on success.
 % Errors: ricemath:sky:<C kind name>, with Rust Display text.
