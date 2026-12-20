@@ -1,8 +1,0 @@
-SKY-X04-CONSTELLATION-LOOKUP-MLXL-1: spec, oracle fixtures and row-array section
-
-Add spec/constellations.yaml, tools/oracle/gen_constellations.py (mpmath only, made-up
-boundary rows), tests/fixtures/constellations.tsv with MANIFEST lines, the module
-constellations in tools/check_specs.py, a constellations section for row-array calls in
-tools/gen_capi.py, replay and licence tests in tests/constellations.rs, PROVENANCE rows.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
