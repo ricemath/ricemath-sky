@@ -21,9 +21,10 @@ class Binding:
     fields: list[str]
     outs: list[tuple[str, str]]
     handles: list[str]
+    rows: bool = False
 
 
-# C functions with no MATLAB surface (x04: no replay fixture rows).
+# C functions with no MATLAB surface (none today).
 # C callback parameters (type, name) that end a declaration, before `void *ctx`.
 CALLBACKS = {("rm_sky_body_fn", "body"), ("rm_sky_distance_fn", "distance"),
              ("rm_sky_position_fn", "sun"), ("rm_sky_position_fn", "planet")}
@@ -36,15 +37,17 @@ HANDLE_HELP = {
 }
 
 
-NOT_IN_MATLAB = frozenset({
-    "constellation_at", "constellation_at_b1875",
-})
+NOT_IN_MATLAB: frozenset[str] = frozenset()
+# A boundary row array (`const T *name, size_t count`) is one N x 4 matrix argument:
+# ra_low, ra_high, dec_low and the label packed as 65536*a + 256*b + c (as in the wasm layer).
+ROW_ARRAY = ("const rm_sky_constellation_boundary", "*boundaries")
+PACKED = "abbreviation"
 
 
 def bindings() -> tuple[list[Binding], list[str]]:
     """Parse declarations; list any form that has no binding (none today)."""
     header = (ROOT / "capi/include/ricemath_sky.h").read_text()
-    structs = {name: re.findall(r"\w+ (\w+);", body)
+    structs = {name: re.findall(r"\w+ (\w+)(?:\[\d+\])?;", body)
                for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\}", header)}
     bound, skipped = [], []
     for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", header):
@@ -57,6 +60,9 @@ def bindings() -> tuple[list[Binding], list[str]]:
         outs = []
         while args and args[-1][1].startswith("*") and args[-1][0] != "void":
             outs.insert(0, args.pop())
+        rows = len(args) >= 2 and args[-2] == ROW_ARRAY and args[-1] == ("size_t", "count")
+        if rows:
+            del args[-2:]
         handles = []
         if args and args[-1] == ("void", "*ctx"):
             args.pop()
@@ -67,7 +73,7 @@ def bindings() -> tuple[list[Binding], list[str]]:
             continue
         single = len(outs) == 1 and outs[0][1] == "*out"
         fields = structs.get(outs[0][0], []) if single else [f[1:] for _, f in outs]
-        bound.append(Binding(name, args, outs[0][0] if single else "", fields, outs, handles))
+        bound.append(Binding(name, args, outs[0][0] if single else "", fields, outs, handles, rows))
     return bound, skipped
 
 
@@ -76,7 +82,9 @@ def dispatch(binding: Binding) -> str:
     name, inputs, result, fields = (binding.name, binding.inputs, binding.result, binding.fields)
     lines = [f"static int32_t call_{name}(const double *a, double *v, rm_sky_error_detail *d,",
              "                         void *ctx)", "{"]
-    if not binding.handles:
+    if binding.rows:
+        lines.append("    const struct guard *table = ctx;")
+    elif not binding.handles:
         lines.append("    (void)ctx;")
     if result:
         lines.append(f"    {result} out = {{0}};")
@@ -89,14 +97,20 @@ def dispatch(binding: Binding) -> str:
                       "        return d->code;"]
     args = [(f"a[{i}]" if kind == "double" else f"({kind})a[{i}]")
             for i, (kind, _) in enumerate(inputs)]
+    if binding.rows:
+        args += ["table->rows", "table->count"]
     if binding.handles:
         args += [f"{handle}_adapter" for handle in binding.handles] + ["ctx"]
     args += ["&out"] if result else [f"&{field[1:]}" for _, field in binding.outs]
     call = f"rm_sky_{name}({', '.join(args)}, d)"
     lines += [f"    const int32_t code = {call};", "    if (code == 0) {"]
     if result:
-        lines += [f"        v[{i}] = out{'.' + f if f else ''};"
-                  for i, f in enumerate(fields or [""])]
+        for i, f in enumerate(fields or [""]):
+            if f == PACKED:
+                lines.append(f"        v[{i}] = out.has_match != 0 ? (double)(((uint32_t)out.{f}[0] << 16) | "
+                             f"((uint32_t)out.{f}[1] << 8) | (uint32_t)out.{f}[2]) : 0.0;")
+            else:
+                lines.append(f"        v[{i}] = out{'.' + f if f else ''};")
     else:
         lines += [f"        v[{i}] = {f};" for i, f in enumerate(fields)]
     return "\n".join([*lines, "    }", "    return code;", "}\n"])
@@ -106,6 +120,9 @@ def wrapper(binding: Binding) -> str:
     """Emit help and a namespace function forwarding to the shared broadcaster."""
     args = ", ".join(field for _, field in binding.inputs)
     shown = ", ".join([args, *binding.handles])
+    if binding.rows:
+        shown = f"{args}, boundaries"
+        args = f"{args}, {{boundaries}}"
     units = "angles: radians; jd*: Julian days TT/UT1; delta_t: seconds; height_m: metres"
     output = {"delta_t": "seconds", "illuminated_fraction": "fraction",
               "julian_day": "Julian days", "tt_from_ut1": "TT Julian days",
@@ -118,6 +135,10 @@ def wrapper(binding: Binding) -> str:
             "% year: decimal years (julian_day: integer); month integer; day fractional days.\n"
             "% rho*: equatorial radii; events: UT1 days; has_*: flags; quarter: code 0..3.\n"
             "% kind: twilight code 0..2; real arrays broadcast; results keep input shape.\n")
+    if binding.rows:
+        head += ("% boundaries: N x 4 matrix, one row per boundary: ra_low, ra_high, dec_low (radians)\n"
+                 "% and the label packed as 65536*a + 256*b + c; [] is an empty table.\n"
+                 "% abbreviation: the packed label of the match, 0 when has_match is 0.\n")
     for handle in binding.handles:
         head += (f"% {handle}: function handle; {HANDLE_HELP[handle]},\n"
                  "% real scalars; an error in it reaches the caller.\n")
@@ -150,7 +171,7 @@ def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
     for b in bound:
         fields = ", ".join(f'"{f}"' for f in b.fields) or "NULL"
         table += (f'    {{"{b.name}", {len(b.inputs)}, {len(b.fields)}, '
-                  f"{{{fields}}}, call_{b.name}, {len(b.handles)}}},\n")
+                  f"{{{fields}}}, call_{b.name}, {len(b.handles)}, {int(b.rows)}}},\n")
     table += "};\n"
     files = {pathlib.Path("ricemath_sky_mex_table.h"): table,
              pathlib.Path("miss_hit.cfg"): "enable: false\n"}
