@@ -255,7 +255,10 @@ fn sources_state_made_up_rows_and_clear_licence() {
     assert!(provenance.contains("made up") && provenance.contains("not the IAU boundary table"));
     for name in ["Delporte 1930", "Roman 1987"] {
         let at = spec.find(name).expect("cited");
-        assert!(spec[at..].lines().take(3).any(|l| l.contains("read: none")), "{name}");
+        assert!(
+            spec[at..].lines().take(3).any(|l| l.contains("read: none")),
+            "{name}"
+        );
     }
     for text in [spec, FIXTURE] {
         assert!(!text.contains("GPL") && !text.contains("CeCILL"));
