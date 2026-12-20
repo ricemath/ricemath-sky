@@ -88,7 +88,8 @@ def store(index: int, field: str) -> str:
 def preamble(binding: Binding) -> list[str]:
     """Emit the declarations that open an adapter."""
     if binding.rows:
-        lines = ["    struct guard *table = ctx;", "    table->status = 0; /* no handle runs here */"]
+        lines = ["    struct guard *table = ctx;",
+                 "    table->status = 0; /* no handle runs here */"]
     else:
         lines = [] if binding.handles else ["    (void)ctx;"]
     if binding.result:
