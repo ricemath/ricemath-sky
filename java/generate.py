@@ -8,26 +8,27 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = (ROOT / "capi/include/ricemath_sky.h").read_text()
 
 
-def camel(name):
+def camel(name: str) -> str:
     """Map a C name to lower camel case."""
     parts = name.split("_")
     return parts[0] + "".join(p.title() for p in parts[1:])
 
 
-def title(name):
+def title(name: str) -> str:
     """Map a C type to a nested Java record name."""
     return "".join(
         p.title() for p in name.removeprefix("rm_sky_").removesuffix("_values").split("_")
     )
 
 
-def arguments(params):
+def arguments(params: str) -> list[tuple[str, str]]:
     """Parse named C parameters, rejecting an unsupported declaration."""
     args = []
     for param in params.split(","):
         match = re.fullmatch(r"(.+?)\s+(\*?\w+)", param.strip())
         if match is None:
-            raise ValueError(f"Unsupported C parameter: {param}")
+            message = f"Unsupported C parameter: {param}"
+            raise ValueError(message)
         args.append(match.groups())
     return args
 
@@ -70,7 +71,10 @@ lines = [
     "import java.lang.foreign.MemorySegment;",
     "import java.lang.foreign.ValueLayout;",
     "",
-    "/** Astronomy functions over the stateless C library. Angles are radians; times are Julian days.",
+    (
+        "/** Astronomy functions over the stateless C library. "
+        "Angles are radians; times are Julian days."
+    ),
     " * TT and UT1 are identified in argument names; delta T is seconds.",
     " * Moon and observer distances are km, Sun distances au, heights metres.",
     " * Each method owns a confined arena and releases it before returning.",
@@ -79,7 +83,7 @@ lines = [
     "    private Sky() {}",
     "",
 ]
-for cname, (jname, fields, size) in STRUCTS.items():
+for cname, (jname, fields, _size) in STRUCTS.items():
     lines += [
         f"    /** C type {{@code {cname}}}; units follow the enclosing class.",
         *[f"     * @param {camel(n)} the C {n} field" for _, n, _, _, _, _ in fields],
@@ -88,10 +92,14 @@ for cname, (jname, fields, size) in STRUCTS.items():
     params = ", ".join(f"{jt} {camel(n)}" for _, n, _, jt, _, _ in fields)
     lines += [
         f"    public record {jname}({params}) {{",
-        f"        static final MemoryLayout LAYOUT = Native.struct({', '.join(f[4] for f in fields)});",
+        (
+            "        static final MemoryLayout LAYOUT = "
+            f"Native.struct({', '.join(f[4] for f in fields)});"
+        ),
     ]
     reads = [
-        f"new String(p.asSlice({offset}, {length}).toArray(Native.B), java.nio.charset.StandardCharsets.ISO_8859_1)"
+        f"new String(p.asSlice({offset}, {length}).toArray(Native.B), "
+        "java.nio.charset.StandardCharsets.ISO_8859_1)"
         if length
         else f"p.get({layout}, {offset})"
         for ct, n, length, jt, layout, offset in fields
@@ -105,13 +113,19 @@ for cname, (jname, fields, size) in STRUCTS.items():
         lines += ["    }", ""]
         continue
     lines += ["        void write(MemorySegment p) {"]
-    for ct, n, length, jt, layout, offset in fields:
+    for _ct, n, length, _jt, layout, offset in fields:
         v = camel(n)
         if length:
             lines += [
                 f"            if ({v}.length() != {length} || {v}.chars().anyMatch(c -> c > 255))",
-                f'                throw new IllegalArgumentException("{n} must contain {length} bytes");',
-                f"            for (int i = 0; i < {length}; i++) p.set(Native.B, {offset} + i, (byte) {v}.charAt(i));",
+                (
+                    "                throw new IllegalArgumentException("
+                    f'"{n} must contain {length} bytes");'
+                ),
+                (
+                    f"            for (int i = 0; i < {length}; i++) "
+                    f"p.set(Native.B, {offset} + i, (byte) {v}.charAt(i));"
+                ),
             ]
         else:
             lines += [f"            p.set({layout}, {offset}, {v});"]
@@ -122,12 +136,15 @@ callbacks = {
     "rm_sky_distance_fn": ("Distance", "double", "double"),
     "rm_sky_position_fn": ("Position", "SkyPosition", "rm_sky_sky_position"),
 }
-for jname, ret, ct in callbacks.values():
+for jname, ret, _ct in callbacks.values():
     lines += [
         f"    /** A synchronous {jname.lower()} callback, called on the invoking thread. */",
         "    @FunctionalInterface",
         f"    public interface {jname} {{",
-        f"        /** Evaluate at a TT Julian day. @param jdTt TT Julian day @return {ret} result */",
+        (
+            "        /** Evaluate at a TT Julian day. "
+            f"@param jdTt TT Julian day @return {ret} result */"
+        ),
         f"        {ret} at(double jdTt);",
         "    }",
         "",
@@ -185,9 +202,15 @@ for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", HEADER):
             layouts.append("ValueLayout.ADDRESS")
             nativeargs.append("table")
             setup += [
-                "            var table = arena.allocate(ConstellationBoundary.LAYOUT, Math.max(1, boundaries.length));",
+                (
+                    "            var table = arena.allocate(ConstellationBoundary.LAYOUT, "
+                    "Math.max(1, boundaries.length));"
+                ),
                 "            for (int i = 0; i < boundaries.length; i++)",
-                "                boundaries[i].write(table.asSlice(i * ConstellationBoundary.LAYOUT.byteSize(), ConstellationBoundary.LAYOUT));",
+                (
+                    "                boundaries[i].write(table.asSlice("
+                    "i * ConstellationBoundary.LAYOUT.byteSize(), ConstellationBoundary.LAYOUT));"
+                ),
             ]
         elif ct == "size_t":
             layouts.append("Native.SIZE_T")
@@ -213,8 +236,8 @@ for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", HEADER):
         "            var detail = arena.allocate(208, 8);",
     ]
     outreads = []
-    for ct, n in outs:
-        n = n.lstrip("*")
+    for ct, output_name in outs:
+        n = output_name.lstrip("*")
         if ct in TYPES:
             jt, kind, size = TYPES[ct]
             layout = "Native." + kind
@@ -232,7 +255,10 @@ for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", HEADER):
         f"                new MemoryLayout[] {{{', '.join(layouts)}}}, {', '.join(nativeargs)});",
         *checks,
         "            Native.finish(code, detail);",
-        f"            return {outreads[0] if len(outreads) == 1 else 'new ' + ret + '(' + ', '.join(outreads) + ')'};",
+        (
+            "            return "
+            f"{outreads[0] if len(outreads) == 1 else 'new ' + ret + '(' + ', '.join(outreads) + ')'};"
+        ),
         "        }",
         "    }",
         "",
@@ -242,19 +268,28 @@ lines += [
     "    /** Decode a diagnostic C code without exposing a status return.",
     "     * @param code diagnostic code @return decoded error category */",
     "    public static SkyException.Kind errorKind(int code) {",
-    '        int kind = (int) Native.invoke("error_kind", Native.I, new MemoryLayout[] {Native.I}, code);',
+    (
+        '        int kind = (int) Native.invoke("error_kind", Native.I, '
+        "new MemoryLayout[] {Native.I}, code);"
+    ),
     "        return SkyException.Kind.of(kind);",
     "    }",
     "    /** Get the C error category name. @param code diagnostic code @return category name */",
     '    @SuppressWarnings("restricted") // Static NUL-terminated C string; read before returning.',
     "    public static String errorKindName(int code) {",
-    '        var p = (MemorySegment) Native.invoke("error_kind_name", ValueLayout.ADDRESS, new MemoryLayout[] {Native.I}, code);',
+    (
+        '        var p = (MemorySegment) Native.invoke("error_kind_name", ValueLayout.ADDRESS, '
+        "new MemoryLayout[] {Native.I}, code);"
+    ),
     "        return p.reinterpret(64).getString(0);",
     "    }",
     "    /** Get the native version. @return version string */",
     '    @SuppressWarnings("restricted") // Static NUL-terminated C string; read before returning.',
     "    public static String version() {",
-    '        var p = (MemorySegment) Native.invoke("version", ValueLayout.ADDRESS, new MemoryLayout[0]);',
+    (
+        '        var p = (MemorySegment) Native.invoke("version", '
+        "ValueLayout.ADDRESS, new MemoryLayout[0]);"
+    ),
     "        return p.reinterpret(64).getString(0);",
     "    }",
     "",
@@ -266,21 +301,36 @@ for name in ("constellation_at", "constellation_at_b1875"):
         "     * @param rightAscension right ascension in radians",
         "     * @param declination declination in radians",
         *(["     * @param jdTt TT Julian day"] if has_jd else []),
-        "     * @param boundaries rows of raLow, raHigh, decLow (radians), and a three-byte label packed as an integer",
+        (
+            "     * @param boundaries rows of raLow, raHigh, decLow (radians), "
+            "and a three-byte label packed as an integer"
+        ),
         "     * @return matching label and presence flag",
         "     */",
         f"    public static Constellation {camel(name)}(double rightAscension, double declination, "
         + ("double jdTt, " if has_jd else "")
         + "double[] boundaries) {",
-        '        if (boundaries.length % 4 != 0) throw new IllegalArgumentException("boundary rows need four values");',
+        (
+            "        if (boundaries.length % 4 != 0) "
+            'throw new IllegalArgumentException("boundary rows need four values");'
+        ),
         "        var rows = new ConstellationBoundary[boundaries.length / 4];",
         "        for (int i = 0; i < rows.length; i++) {",
         "            double value = boundaries[4 * i + 3];",
         "            if (!(value >= 0 && value <= 16777215 && value == Math.rint(value)))",
-        '                throw new IllegalArgumentException("label must be an unsigned 24-bit integer");',
+        (
+            "                throw new IllegalArgumentException("
+            '"label must be an unsigned 24-bit integer");'
+        ),
         "            int label = (int) value;",
-        "            String text = new String(new char[] {(char) (label >> 16), (char) ((label >> 8) & 255), (char) (label & 255)});",
-        "            rows[i] = new ConstellationBoundary(boundaries[4 * i], boundaries[4 * i + 1], boundaries[4 * i + 2], text);",
+        (
+            "            String text = new String(new char[] {(char) (label >> 16), "
+            "(char) ((label >> 8) & 255), (char) (label & 255)});"
+        ),
+        (
+            "            rows[i] = new ConstellationBoundary(boundaries[4 * i], "
+            "boundaries[4 * i + 1], boundaries[4 * i + 2], text);"
+        ),
         "        }",
         f"        return {camel(name)}(rightAscension, declination, "
         + ("jdTt, " if has_jd else "")
@@ -339,8 +389,8 @@ for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", HEADER):
     ]
     reference += ["    {", "        rm_sky_error_detail detail = {0};"]
     reads = []
-    for ct, n in outs:
-        n = n.lstrip("*")
+    for ct, output_name in outs:
+        n = output_name.lstrip("*")
         reference += [f"        {ct} {n} = {{0}};"]
         if ct in TYPES:
             reads.append(n)
