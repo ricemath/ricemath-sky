@@ -589,7 +589,7 @@ Result fields: `int hasMatch, String abbreviation`.
 
 `LocalEclipse localSolarEclipse(double jdTt, double deltaT, double latitude, double longitude, double heightM)`
 
-Find the next locally visible solar eclipse after jdTt (TT Julian days). Supply delta T in seconds, observer latitude and longitude in radians, and heightM in metres. Return visibility flags, kind (0 partial, 1 annular, 2 total), maximum and contact times in TT days, Sun altitudes and position angles in radians, magnitude, and moonSunRatio. Missing contacts are NaN.
+Compute local solar eclipse circumstances from jdTt (TT Julian days). Supply delta T in seconds, observer latitude and longitude in radians, and heightM in metres. Return visibility flags, kind (0 partial, 1 annular, 2 total), maximum and contact times in TT days, Sun altitudes in radians, magnitude, and moonSunRatio. hasEclipse is 0 when there is no local eclipse; missing contacts are NaN.
 
 Result fields: `int hasEclipse, int hasSecondContact, int hasThirdContact, int kind, double maximumJdTt, double maximumSunAltitude, double magnitude, double moonSunRatio, double firstContactJdTt, double firstContactSunAltitude, double secondContactJdTt, double secondContactSunAltitude, double thirdContactJdTt, double thirdContactSunAltitude, double fourthContactJdTt, double fourthContactSunAltitude`.
 
