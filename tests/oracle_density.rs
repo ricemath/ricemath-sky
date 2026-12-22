@@ -1,13 +1,7 @@
 //! Check oracle sampling and CLI guards without requiring oracle packages.
 use std::process::Command;
 
-#[test]
-fn density_preserves_points_and_rejects_fixture_destinations() {
-    if Command::new("python3").arg("--version").output().is_err() {
-        println!("SKIP: python3 cannot start");
-        return;
-    }
-    let script = r##"
+const SCRIPT: &str = r##"
 import argparse
 import ast
 import pathlib
@@ -76,8 +70,15 @@ assert args.density == 10
 assert args.out == pathlib.Path("target/dense")
 assert parse(["--date", "2026-12-01"]).density == 1
 "##;
+
+#[test]
+fn density_preserves_points_and_rejects_fixture_destinations() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     let output = Command::new("python3")
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", SCRIPT])
         .output()
         .expect("python3 is required by the repository gate");
     assert!(
