@@ -89,6 +89,11 @@
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `SKY`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. Java rows edit `java/`, the Java steps of `tools/gate.sh`, and the named user pages.
+    Use Java 22 FFM, no JNI or third-party package; compile with `--release 22`,
+    `-Xlint:all -Werror`, and run the plain Java tests with native access enabled.
+    User page navigation changes may update each existing user page and `tools/check_pages.py`.
+
 ## 6. Where things are
 
 | Path | Content |

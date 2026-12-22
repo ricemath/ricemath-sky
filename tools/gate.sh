@@ -36,6 +36,10 @@ Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+require_tool javac
+require_tool java
+require_tool javadoc
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -455,6 +459,16 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Java: Java 22 FFM, header coverage, fixture replay, callbacks, threads and user page"
+python3 -I java/generate.py --check
+mkdir -p target/java target/java-doc
+javac -J-XX:-UsePerfData --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sky/*.java java/src/test/java/com/ricemath/sky/*.java
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/java/reference
+for test in BindingTest NativeComparisonTest PageTest LoaderTest; do
+  java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib="$PWD/target/release/libricemath_sky_capi.so" -cp target/java "com.ricemath.sky.$test"
+done
+javadoc -J-XX:-UsePerfData --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/sky/*.java
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sky-wasm
