@@ -22,10 +22,24 @@ public final class SkyException extends RuntimeException {
         }
     }
 
-    private final int code, set;
-    private final long expected, found, index;
-    private final double expectedValue, foundValue;
-    private final String field, reason;
+    /** Diagnostic C code. */
+    private final int code;
+    /** Presence flags. */
+    private final int set;
+    /** Expected count. */
+    private final long expected;
+    /** Actual count. */
+    private final long found;
+    /** Index. */
+    private final long index;
+    /** Expected numerical value. */
+    private final double expectedValue;
+    /** Actual numerical value. */
+    private final double foundValue;
+    /** Core field name. */
+    private final String field;
+    /** Core failure reason. */
+    private final String reason;
 
     SkyException(int code, MemorySegment detail) {
         super(Kind.of(code) + ": " + Native.text(detail, 48, 32) + ": " + Native.text(detail, 80, 128));
