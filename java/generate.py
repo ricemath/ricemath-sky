@@ -19,6 +19,17 @@ def title(name):
     return "".join(p.title() for p in name.removeprefix("rm_sky_").removesuffix("_values").split("_"))
 
 
+def arguments(params):
+    """Parse named C parameters, rejecting an unsupported declaration."""
+    args = []
+    for param in params.split(','):
+        match = re.fullmatch(r'(.+?)\s+(\*?\w+)', param.strip())
+        if match is None:
+            raise ValueError(f'Unsupported C parameter: {param}')
+        args.append(match.groups())
+    return args
+
+
 TYPES = {"double": ("double", "D", 8), "int32_t": ("int", "I", 4),
          "uint32_t": ("int", "I", 4), "uint64_t": ("long", "L", 8)}
 STRUCTS = {}
@@ -54,11 +65,13 @@ for cname, (jname, fields, size) in STRUCTS.items():
     params = ', '.join(f'{jt} {camel(n)}' for _, n, _, jt, _, _ in fields)
     lines += [f'    public record {jname}({params}) {{',
               f'        static final MemoryLayout LAYOUT = Native.struct({", ".join(f[4] for f in fields)});']
-    reads = []
-    for ct, n, length, jt, layout, offset in fields:
-        reads.append(f'new String(p.asSlice({offset}, {length}).toArray(Native.B), java.nio.charset.StandardCharsets.ISO_8859_1)' if length else f'p.get({layout}, {offset})')
-    lines += [f'        static {jname} read(MemorySegment p) {{', f'            return new {jname}({", ".join(reads)});', '        }',
-              '        void write(MemorySegment p) {']
+    reads = [f'new String(p.asSlice({offset}, {length}).toArray(Native.B), java.nio.charset.StandardCharsets.ISO_8859_1)' if length else f'p.get({layout}, {offset})'
+             for ct, n, length, jt, layout, offset in fields]
+    lines += [f'        static {jname} read(MemorySegment p) {{', f'            return new {jname}({", ".join(reads)});', '        }']
+    if cname not in {'rm_sky_body_state', 'rm_sky_sky_position', 'rm_sky_constellation_boundary'}:
+        lines += ['    }', '']
+        continue
+    lines += ['        void write(MemorySegment p) {']
     for ct, n, length, jt, layout, offset in fields:
         v = camel(n)
         if length:
@@ -72,7 +85,7 @@ for cname, (jname, fields, size) in STRUCTS.items():
 callbacks = {'rm_sky_body_fn': ('Body', 'BodyState', 'rm_sky_body_state'),
              'rm_sky_distance_fn': ('Distance', 'double', 'double'),
              'rm_sky_position_fn': ('Position', 'SkyPosition', 'rm_sky_sky_position')}
-for cb, (jname, ret, ct) in callbacks.items():
+for jname, ret, ct in callbacks.values():
     lines += [f'    /** A synchronous {jname.lower()} callback, called on the invoking thread. */',
               '    @FunctionalInterface', f'    public interface {jname} {{',
               f'        /** Evaluate at a TT Julian day. @param jdTt TT Julian day @return {ret} result */',
@@ -80,14 +93,14 @@ for cb, (jname, ret, ct) in callbacks.items():
 
 extras = {'gregorian_easter': ('Easter', [('int', 'month'), ('int', 'day')]),
           'lunar_shadow_radii': ('ShadowRadii', [('double', 'umbra'), ('double', 'penumbra')])}
-for _, (jname, fields) in extras.items():
-    lines += [f'    /** Multiple scalar outputs.', *[f'     * @param {n} the {n} output' for t, n in fields],
+for jname, fields in extras.values():
+    lines += ['    /** Multiple scalar outputs.', *[f'     * @param {n} the {n} output' for t, n in fields],
               '     */', f'    public record {jname}({", ".join(t + " " + n for t, n in fields)}) {{}}', '']
 
 for name, params in re.findall(r'int32_t rm_sky_(\w+)\(([^;]+)\);', HEADER):
     if name == 'error_kind':
         continue
-    args = [re.match(r'(.+?)\s+(\*?\w+)$', p.strip()).groups() for p in params.split(',')]
+    args = arguments(params)
     assert args.pop() == ('rm_sky_error_detail', '*detail')
     outs = []
     while args and args[-1][1].startswith('*') and args[-1][0] != 'void':
@@ -156,7 +169,7 @@ lines += ['    /** Decode a diagnostic C code without exposing a status return.'
           '    public static String version() {',
           '        var p = (MemorySegment) Native.invoke("version", ValueLayout.ADDRESS, new MemoryLayout[0]);',
           '        return p.reinterpret(64).getString(0);', '    }', '']
-for name in ['constellation_at', 'constellation_at_b1875']:
+for name in ('constellation_at', 'constellation_at_b1875'):
     has_jd = name == 'constellation_at'
     lines += ['    /** Look up a direction using a flat boundary table.',
               '     * @param rightAscension right ascension in radians',
@@ -177,7 +190,7 @@ for name in ['constellation_at', 'constellation_at_b1875']:
               '        }', f'        return {camel(name)}(rightAscension, declination, ' + ('jdTt, ' if has_jd else '') + 'rows);',
               '    }', '']
 lines += ['}']
-text = re.sub(r' (?=@(?:param|return|throws)\b)', '\n     * ', '\n'.join(lines)) + '\n'
+text = re.sub(r'(?<=\S) (?=@(?:param|return|throws)\b)', '\n     * ', '\n'.join(lines)) + '\n'
 path = ROOT / 'java/src/main/java/com/ricemath/sky/Sky.java'
 if '--check' in sys.argv:
     if not path.exists() or path.read_text() != text:
@@ -197,7 +210,7 @@ values = {'year': '2024', 'month': '6', 'day': '21', 'delta_t': '64.0',
 for name, params in re.findall(r'int32_t rm_sky_(\w+)\(([^;]+)\);', HEADER):
     if name == 'error_kind' or 'void *ctx' in params or 'size_t count' in params:
         continue
-    args = [re.match(r'(.+?)\s+(\*?\w+)$', p.strip()).groups() for p in params.split(',')]
+    args = arguments(params)
     args.pop()
     outs = []
     while args and args[-1][1].startswith('*'):

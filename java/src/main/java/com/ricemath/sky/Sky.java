@@ -24,10 +24,6 @@ public final class Sky {
         static Equatorial read(MemorySegment p) {
             return new Equatorial(p.get(Native.D, 0), p.get(Native.D, 8));
         }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, rightAscension);
-            p.set(Native.D, 8, declination);
-        }
     }
 
     /** C type {@code rm_sky_horizontal}; units follow the enclosing class.
@@ -41,10 +37,6 @@ public final class Sky {
         static Horizontal read(MemorySegment p) {
             return new Horizontal(p.get(Native.D, 0), p.get(Native.D, 8));
         }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, azimuth);
-            p.set(Native.D, 8, altitude);
-        }
     }
 
     /** C type {@code rm_sky_nutation_values}; units follow the enclosing class.
@@ -57,10 +49,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D);
         static Nutation read(MemorySegment p) {
             return new Nutation(p.get(Native.D, 0), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, longitude);
-            p.set(Native.D, 8, obliquity);
         }
     }
 
@@ -76,11 +64,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.I, Native.I, Native.D);
         static CalendarDate read(MemorySegment p) {
             return new CalendarDate(p.get(Native.I, 0), p.get(Native.I, 4), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, year);
-            p.set(Native.I, 4, month);
-            p.set(Native.D, 8, day);
         }
     }
 
@@ -100,13 +83,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D, Native.D, Native.D, Native.D);
         static SunPosition read(MemorySegment p) {
             return new SunPosition(p.get(Native.D, 0), p.get(Native.D, 8), p.get(Native.D, 16), p.get(Native.D, 24), p.get(Native.D, 32));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, trueLongitude);
-            p.set(Native.D, 8, apparentLongitude);
-            p.set(Native.D, 16, distance);
-            p.set(Native.D, 24, rightAscension);
-            p.set(Native.D, 32, declination);
         }
     }
 
@@ -131,15 +107,6 @@ public final class Sky {
         static MoonPosition read(MemorySegment p) {
             return new MoonPosition(p.get(Native.D, 0), p.get(Native.D, 8), p.get(Native.D, 16), p.get(Native.D, 24), p.get(Native.D, 32), p.get(Native.D, 40), p.get(Native.D, 48));
         }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, longitude);
-            p.set(Native.D, 8, latitude);
-            p.set(Native.D, 16, distance);
-            p.set(Native.D, 24, parallax);
-            p.set(Native.D, 32, apparentLongitude);
-            p.set(Native.D, 40, rightAscension);
-            p.set(Native.D, 48, declination);
-        }
     }
 
     /** C type {@code rm_sky_observer_position}; units follow the enclosing class.
@@ -152,10 +119,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D);
         static ObserverPosition read(MemorySegment p) {
             return new ObserverPosition(p.get(Native.D, 0), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, rhoSin);
-            p.set(Native.D, 8, rhoCos);
         }
     }
 
@@ -172,11 +135,6 @@ public final class Sky {
         static MoonIllumination read(MemorySegment p) {
             return new MoonIllumination(p.get(Native.D, 0), p.get(Native.D, 8), p.get(Native.D, 16));
         }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, elongation);
-            p.set(Native.D, 8, phaseAngle);
-            p.set(Native.D, 16, illuminatedFraction);
-        }
     }
 
     /** C type {@code rm_sky_moon_quarter}; units follow the enclosing class.
@@ -189,10 +147,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.I, Native.D);
         static MoonQuarter read(MemorySegment p) {
             return new MoonQuarter(p.get(Native.I, 0), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, quarter);
-            p.set(Native.D, 8, jdTt);
         }
     }
 
@@ -235,14 +189,6 @@ public final class Sky {
         static DayEvents read(MemorySegment p) {
             return new DayEvents(p.get(Native.D, 0), p.get(Native.D, 8), p.get(Native.D, 16), p.get(Native.I, 24), p.get(Native.I, 28), p.get(Native.I, 32));
         }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, rise);
-            p.set(Native.D, 8, transit);
-            p.set(Native.D, 16, set);
-            p.set(Native.I, 24, hasRise);
-            p.set(Native.I, 28, hasTransit);
-            p.set(Native.I, 32, hasSet);
-        }
     }
 
     /** C type {@code rm_sky_ecliptic}; units follow the enclosing class.
@@ -255,10 +201,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D);
         static Ecliptic read(MemorySegment p) {
             return new Ecliptic(p.get(Native.D, 0), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, longitude);
-            p.set(Native.D, 8, latitude);
         }
     }
 
@@ -273,10 +215,6 @@ public final class Sky {
         static HourAngleDeclination read(MemorySegment p) {
             return new HourAngleDeclination(p.get(Native.D, 0), p.get(Native.D, 8));
         }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, hourAngle);
-            p.set(Native.D, 8, declination);
-        }
     }
 
     /** C type {@code rm_sky_galactic}; units follow the enclosing class.
@@ -289,10 +227,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D);
         static Galactic read(MemorySegment p) {
             return new Galactic(p.get(Native.D, 0), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, longitude);
-            p.set(Native.D, 8, latitude);
         }
     }
 
@@ -326,10 +260,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D);
         static ApsisEvent read(MemorySegment p) {
             return new ApsisEvent(p.get(Native.D, 0), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.D, 0, jdTt);
-            p.set(Native.D, 8, distance);
         }
     }
 
@@ -369,12 +299,6 @@ public final class Sky {
         static Constellation read(MemorySegment p) {
             return new Constellation(p.get(Native.I, 0), new String(p.asSlice(4, 3).toArray(Native.B), java.nio.charset.StandardCharsets.ISO_8859_1));
         }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, hasMatch);
-            if (abbreviation.length() != 3 || abbreviation.chars().anyMatch(c -> c > 255))
-                throw new IllegalArgumentException("abbreviation must contain 3 bytes");
-            for (int i = 0; i < 3; i++) p.set(Native.B, 4 + i, (byte) abbreviation.charAt(i));
-        }
     }
 
     /** C type {@code rm_sky_transit}; units follow the enclosing class.
@@ -399,16 +323,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.I, Native.I, Native.D, Native.D, Native.D, Native.D, Native.D, Native.D);
         static Transit read(MemorySegment p) {
             return new Transit(p.get(Native.I, 0), p.get(Native.I, 4), p.get(Native.D, 8), p.get(Native.D, 16), p.get(Native.D, 24), p.get(Native.D, 32), p.get(Native.D, 40), p.get(Native.D, 48));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, hasTransit);
-            p.set(Native.I, 4, hasInterior);
-            p.set(Native.D, 8, exteriorIngress);
-            p.set(Native.D, 16, interiorIngress);
-            p.set(Native.D, 24, greatest);
-            p.set(Native.D, 32, interiorEgress);
-            p.set(Native.D, 40, exteriorEgress);
-            p.set(Native.D, 48, minSeparation);
         }
     }
 
@@ -451,24 +365,6 @@ public final class Sky {
         static LocalEclipse read(MemorySegment p) {
             return new LocalEclipse(p.get(Native.I, 0), p.get(Native.I, 4), p.get(Native.I, 8), p.get(Native.I, 12), p.get(Native.D, 16), p.get(Native.D, 24), p.get(Native.D, 32), p.get(Native.D, 40), p.get(Native.D, 48), p.get(Native.D, 56), p.get(Native.D, 64), p.get(Native.D, 72), p.get(Native.D, 80), p.get(Native.D, 88), p.get(Native.D, 96), p.get(Native.D, 104));
         }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, hasEclipse);
-            p.set(Native.I, 4, hasSecondContact);
-            p.set(Native.I, 8, hasThirdContact);
-            p.set(Native.I, 12, kind);
-            p.set(Native.D, 16, maximumJdTt);
-            p.set(Native.D, 24, maximumSunAltitude);
-            p.set(Native.D, 32, magnitude);
-            p.set(Native.D, 40, moonSunRatio);
-            p.set(Native.D, 48, firstContactJdTt);
-            p.set(Native.D, 56, firstContactSunAltitude);
-            p.set(Native.D, 64, secondContactJdTt);
-            p.set(Native.D, 72, secondContactSunAltitude);
-            p.set(Native.D, 80, thirdContactJdTt);
-            p.set(Native.D, 88, thirdContactSunAltitude);
-            p.set(Native.D, 96, fourthContactJdTt);
-            p.set(Native.D, 104, fourthContactSunAltitude);
-        }
     }
 
     /** C type {@code rm_sky_moon_apsis}; units follow the enclosing class.
@@ -484,11 +380,6 @@ public final class Sky {
         static MoonApsis read(MemorySegment p) {
             return new MoonApsis(p.get(Native.I, 0), p.get(Native.D, 8), p.get(Native.D, 16));
         }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, perigee);
-            p.set(Native.D, 8, jdTt);
-            p.set(Native.D, 16, distance);
-        }
     }
 
     /** C type {@code rm_sky_moon_node}; units follow the enclosing class.
@@ -501,10 +392,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.I, Native.D);
         static MoonNode read(MemorySegment p) {
             return new MoonNode(p.get(Native.I, 0), p.get(Native.D, 8));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, ascending);
-            p.set(Native.D, 8, jdTt);
         }
     }
 
@@ -525,13 +412,6 @@ public final class Sky {
         static LunarEclipse read(MemorySegment p) {
             return new LunarEclipse(p.get(Native.I, 0), p.get(Native.D, 8), p.get(Native.D, 16), p.get(Native.D, 24), p.get(Native.D, 32));
         }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, kind);
-            p.set(Native.D, 8, jdTt);
-            p.set(Native.D, 16, separation);
-            p.set(Native.D, 24, umbralMagnitude);
-            p.set(Native.D, 32, penumbralMagnitude);
-        }
     }
 
     /** C type {@code rm_sky_solar_eclipse}; units follow the enclosing class.
@@ -546,11 +426,6 @@ public final class Sky {
         static final MemoryLayout LAYOUT = Native.struct(Native.I, Native.D, Native.D);
         static SolarEclipse read(MemorySegment p) {
             return new SolarEclipse(p.get(Native.I, 0), p.get(Native.D, 8), p.get(Native.D, 16));
-        }
-        void write(MemorySegment p) {
-            p.set(Native.I, 0, kind);
-            p.set(Native.D, 8, jdTt);
-            p.set(Native.D, 16, axisDistance);
         }
     }
 
