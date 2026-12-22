@@ -18,6 +18,15 @@ public final class BindingTest {
         if (!ok) throw new AssertionError(message);
     }
 
+    private static double number(String text) {
+        return switch (text) {
+            case "nan" -> Double.NaN;
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(text);
+        };
+    }
+
     private static String camel(String name) {
         var parts = name.split("_");
         var out = new StringBuilder(parts[0]);
@@ -53,17 +62,17 @@ public final class BindingTest {
         var args = new Object[types.length];
         for (int i = 0; i < args.length; i++) {
             if (types[i] == Sky.Body.class) {
-                var body = new Sky.BodyState(Double.parseDouble(columns[6]),
-                    Double.parseDouble(columns[7]), Double.parseDouble(columns[8]));
+                var body = new Sky.BodyState(number(columns[6]),
+                    number(columns[7]), number(columns[8]));
                 args[i] = (Sky.Body) jd -> body;
             } else if (name.equals("twilight") && i == 4) {
                 args[i] = switch (variant.split("/")[0]) {
                     case "civil" -> 0; case "nautical" -> 1; default -> 2;
                 };
             } else if (types[i] == int.class) {
-                args[i] = (int) Double.parseDouble(columns[i + 2]);
+                args[i] = (int) number(columns[i + 2]);
             } else {
-                args[i] = Double.parseDouble(columns[i + 2]);
+                args[i] = number(columns[i + 2]);
             }
         }
         try { return method.invoke(null, args); }
@@ -98,10 +107,10 @@ public final class BindingTest {
             } else {
                 check(error.equals("-"), "expected error: " + line);
                 double actual = field(result, part);
-                double expected = Double.parseDouble(c[10]);
+                double expected = number(c[10]);
                 double delta = actual - expected;
                 if (c[13].equals("tau")) delta = Math.IEEEremainder(delta, 2 * Math.PI);
-                check(Math.abs(delta) <= Double.parseDouble(c[12]), line + " -> " + actual);
+                check(Math.abs(delta) <= number(c[12]), line + " -> " + actual);
             }
             rows++;
         }
