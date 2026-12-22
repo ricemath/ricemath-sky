@@ -14,9 +14,7 @@ public final class Sky {
     private Sky() {}
 
     /** C type {@code rm_sky_equatorial}; units follow the enclosing class.
-     *
      * @param rightAscension the C right_ascension field
-     *
      * @param declination the C declination field
      */
     public record Equatorial(double rightAscension, double declination) {
@@ -27,9 +25,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_horizontal}; units follow the enclosing class.
-     *
      * @param azimuth the C azimuth field
-     *
      * @param altitude the C altitude field
      */
     public record Horizontal(double azimuth, double altitude) {
@@ -40,9 +36,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_nutation_values}; units follow the enclosing class.
-     *
      * @param longitude the C longitude field
-     *
      * @param obliquity the C obliquity field
      */
     public record Nutation(double longitude, double obliquity) {
@@ -53,11 +47,8 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_calendar_date_values}; units follow the enclosing class.
-     *
      * @param year the C year field
-     *
      * @param month the C month field
-     *
      * @param day the C day field
      */
     public record CalendarDate(int year, int month, double day) {
@@ -68,15 +59,10 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_sun_position_values}; units follow the enclosing class.
-     *
      * @param trueLongitude the C true_longitude field
-     *
      * @param apparentLongitude the C apparent_longitude field
-     *
      * @param distance the C distance field
-     *
      * @param rightAscension the C right_ascension field
-     *
      * @param declination the C declination field
      */
     public record SunPosition(double trueLongitude, double apparentLongitude, double distance, double rightAscension, double declination) {
@@ -87,19 +73,12 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_moon_position_values}; units follow the enclosing class.
-     *
      * @param longitude the C longitude field
-     *
      * @param latitude the C latitude field
-     *
      * @param distance the C distance field
-     *
      * @param parallax the C parallax field
-     *
      * @param apparentLongitude the C apparent_longitude field
-     *
      * @param rightAscension the C right_ascension field
-     *
      * @param declination the C declination field
      */
     public record MoonPosition(double longitude, double latitude, double distance, double parallax, double apparentLongitude, double rightAscension, double declination) {
@@ -110,9 +89,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_observer_position}; units follow the enclosing class.
-     *
      * @param rhoSin the C rho_sin field
-     *
      * @param rhoCos the C rho_cos field
      */
     public record ObserverPosition(double rhoSin, double rhoCos) {
@@ -123,11 +100,8 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_moon_illumination_values}; units follow the enclosing class.
-     *
      * @param elongation the C elongation field
-     *
      * @param phaseAngle the C phase_angle field
-     *
      * @param illuminatedFraction the C illuminated_fraction field
      */
     public record MoonIllumination(double elongation, double phaseAngle, double illuminatedFraction) {
@@ -138,9 +112,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_moon_quarter}; units follow the enclosing class.
-     *
      * @param quarter the C quarter field
-     *
      * @param jdTt the C jd_tt field
      */
     public record MoonQuarter(int quarter, double jdTt) {
@@ -151,11 +123,8 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_body_state}; units follow the enclosing class.
-     *
      * @param rightAscension the C right_ascension field
-     *
      * @param declination the C declination field
-     *
      * @param standardAltitude the C standard_altitude field
      */
     public record BodyState(double rightAscension, double declination, double standardAltitude) {
@@ -171,17 +140,11 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_day_events}; units follow the enclosing class.
-     *
      * @param rise the C rise field
-     *
      * @param transit the C transit field
-     *
      * @param set the C set field
-     *
      * @param hasRise the C has_rise field
-     *
      * @param hasTransit the C has_transit field
-     *
      * @param hasSet the C has_set field
      */
     public record DayEvents(double rise, double transit, double set, int hasRise, int hasTransit, int hasSet) {
@@ -192,9 +155,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_ecliptic}; units follow the enclosing class.
-     *
      * @param longitude the C longitude field
-     *
      * @param latitude the C latitude field
      */
     public record Ecliptic(double longitude, double latitude) {
@@ -205,9 +166,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_hour_angle_declination}; units follow the enclosing class.
-     *
      * @param hourAngle the C hour_angle field
-     *
      * @param declination the C declination field
      */
     public record HourAngleDeclination(double hourAngle, double declination) {
@@ -218,9 +177,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_galactic}; units follow the enclosing class.
-     *
      * @param longitude the C longitude field
-     *
      * @param latitude the C latitude field
      */
     public record Galactic(double longitude, double latitude) {
@@ -231,11 +188,8 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_sky_position}; units follow the enclosing class.
-     *
      * @param rightAscension the C right_ascension field
-     *
      * @param declination the C declination field
-     *
      * @param distance the C distance field
      */
     public record SkyPosition(double rightAscension, double declination, double distance) {
@@ -251,9 +205,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_apsis_event}; units follow the enclosing class.
-     *
      * @param jdTt the C jd_tt field
-     *
      * @param distance the C distance field
      */
     public record ApsisEvent(double jdTt, double distance) {
@@ -264,13 +216,9 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_constellation_boundary}; units follow the enclosing class.
-     *
      * @param raLow the C ra_low field
-     *
      * @param raHigh the C ra_high field
-     *
      * @param decLow the C dec_low field
-     *
      * @param abbreviation the C abbreviation field
      */
     public record ConstellationBoundary(double raLow, double raHigh, double decLow, String abbreviation) {
@@ -289,9 +237,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_constellation}; units follow the enclosing class.
-     *
      * @param hasMatch the C has_match field
-     *
      * @param abbreviation the C abbreviation field
      */
     public record Constellation(int hasMatch, String abbreviation) {
@@ -302,21 +248,13 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_transit}; units follow the enclosing class.
-     *
      * @param hasTransit the C has_transit field
-     *
      * @param hasInterior the C has_interior field
-     *
      * @param exteriorIngress the C exterior_ingress field
-     *
      * @param interiorIngress the C interior_ingress field
-     *
      * @param greatest the C greatest field
-     *
      * @param interiorEgress the C interior_egress field
-     *
      * @param exteriorEgress the C exterior_egress field
-     *
      * @param minSeparation the C min_separation field
      */
     public record Transit(int hasTransit, int hasInterior, double exteriorIngress, double interiorIngress, double greatest, double interiorEgress, double exteriorEgress, double minSeparation) {
@@ -327,37 +265,21 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_local_eclipse}; units follow the enclosing class.
-     *
      * @param hasEclipse the C has_eclipse field
-     *
      * @param hasSecondContact the C has_second_contact field
-     *
      * @param hasThirdContact the C has_third_contact field
-     *
      * @param kind the C kind field
-     *
      * @param maximumJdTt the C maximum_jd_tt field
-     *
      * @param maximumSunAltitude the C maximum_sun_altitude field
-     *
      * @param magnitude the C magnitude field
-     *
      * @param moonSunRatio the C moon_sun_ratio field
-     *
      * @param firstContactJdTt the C first_contact_jd_tt field
-     *
      * @param firstContactSunAltitude the C first_contact_sun_altitude field
-     *
      * @param secondContactJdTt the C second_contact_jd_tt field
-     *
      * @param secondContactSunAltitude the C second_contact_sun_altitude field
-     *
      * @param thirdContactJdTt the C third_contact_jd_tt field
-     *
      * @param thirdContactSunAltitude the C third_contact_sun_altitude field
-     *
      * @param fourthContactJdTt the C fourth_contact_jd_tt field
-     *
      * @param fourthContactSunAltitude the C fourth_contact_sun_altitude field
      */
     public record LocalEclipse(int hasEclipse, int hasSecondContact, int hasThirdContact, int kind, double maximumJdTt, double maximumSunAltitude, double magnitude, double moonSunRatio, double firstContactJdTt, double firstContactSunAltitude, double secondContactJdTt, double secondContactSunAltitude, double thirdContactJdTt, double thirdContactSunAltitude, double fourthContactJdTt, double fourthContactSunAltitude) {
@@ -368,11 +290,8 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_moon_apsis}; units follow the enclosing class.
-     *
      * @param perigee the C perigee field
-     *
      * @param jdTt the C jd_tt field
-     *
      * @param distance the C distance field
      */
     public record MoonApsis(int perigee, double jdTt, double distance) {
@@ -383,9 +302,7 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_moon_node}; units follow the enclosing class.
-     *
      * @param ascending the C ascending field
-     *
      * @param jdTt the C jd_tt field
      */
     public record MoonNode(int ascending, double jdTt) {
@@ -396,15 +313,10 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_lunar_eclipse}; units follow the enclosing class.
-     *
      * @param kind the C kind field
-     *
      * @param jdTt the C jd_tt field
-     *
      * @param separation the C separation field
-     *
      * @param umbralMagnitude the C umbral_magnitude field
-     *
      * @param penumbralMagnitude the C penumbral_magnitude field
      */
     public record LunarEclipse(int kind, double jdTt, double separation, double umbralMagnitude, double penumbralMagnitude) {
@@ -415,11 +327,8 @@ public final class Sky {
     }
 
     /** C type {@code rm_sky_solar_eclipse}; units follow the enclosing class.
-     *
      * @param kind the C kind field
-     *
      * @param jdTt the C jd_tt field
-     *
      * @param axisDistance the C axis_distance field
      */
     public record SolarEclipse(int kind, double jdTt, double axisDistance) {
@@ -457,27 +366,20 @@ public final class Sky {
     }
 
     /** Multiple scalar outputs.
-     *
      * @param month the month output
-     *
      * @param day the day output
      */
     public record Easter(int month, int day) {}
 
     /** Multiple scalar outputs.
-     *
      * @param umbra the umbra output
-     *
      * @param penumbra the penumbra output
      */
     public record ShadowRadii(double umbra, double penumbra) {}
 
     /** Call {@code rm_sky_calendar_date}.
-     *
      * @param jd C input jd; units follow the enclosing class
-     *
      * @return CalendarDate result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static CalendarDate calendarDate(double jd) {
@@ -492,11 +394,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_delta_t}.
-     *
      * @param year C input year; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double deltaT(double year) {
@@ -511,13 +410,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_tt_from_ut1}.
-     *
      * @param jdUt1 C input jdUt1; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double ttFromUt1(double jdUt1, double deltaT) {
@@ -532,13 +427,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_ut1_from_tt}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double ut1FromTt(double jdTt, double deltaT) {
@@ -553,11 +444,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_mean_obliquity}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double meanObliquity(double jdTt) {
@@ -572,11 +460,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_nutation}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return Nutation result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Nutation nutation(double jdTt) {
@@ -591,15 +476,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_ecliptic_to_equatorial}.
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param obliquity C input obliquity; units follow the enclosing class
-     *
      * @return Equatorial result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Equatorial eclipticToEquatorial(double longitude, double latitude, double obliquity) {
@@ -614,15 +494,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_equatorial_to_horizontal}.
-     *
      * @param hourAngle C input hourAngle; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @return Horizontal result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Horizontal equatorialToHorizontal(double hourAngle, double declination, double latitude) {
@@ -637,11 +512,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_greenwich_mean_sidereal_time}.
-     *
      * @param jdUt1 C input jdUt1; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double greenwichMeanSiderealTime(double jdUt1) {
@@ -656,13 +528,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_greenwich_apparent_sidereal_time}.
-     *
      * @param jdUt1 C input jdUt1; units follow the enclosing class
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double greenwichApparentSiderealTime(double jdUt1, double jdTt) {
@@ -677,17 +545,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_angular_separation}.
-     *
      * @param ra1 C input ra1; units follow the enclosing class
-     *
      * @param dec1 C input dec1; units follow the enclosing class
-     *
      * @param ra2 C input ra2; units follow the enclosing class
-     *
      * @param dec2 C input dec2; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double angularSeparation(double ra1, double dec1, double ra2, double dec2) {
@@ -702,11 +564,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_sun_position}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return SunPosition result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static SunPosition sunPosition(double jdTt) {
@@ -721,11 +580,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_moon_position}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return MoonPosition result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static MoonPosition moonPosition(double jdTt) {
@@ -740,13 +596,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_geocentric_observer}.
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param heightM C input heightM; units follow the enclosing class
-     *
      * @return ObserverPosition result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static ObserverPosition geocentricObserver(double latitude, double heightM) {
@@ -761,21 +613,13 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_topocentric_equatorial}.
-     *
      * @param rightAscension C input rightAscension; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @param distanceKm C input distanceKm; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param heightM C input heightM; units follow the enclosing class
-     *
      * @param localSiderealTime C input localSiderealTime; units follow the enclosing class
-     *
      * @return Equatorial result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Equatorial topocentricEquatorial(double rightAscension, double declination, double distanceKm, double latitude, double heightM, double localSiderealTime) {
@@ -790,15 +634,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_refraction_from_apparent}.
-     *
      * @param altitude C input altitude; units follow the enclosing class
-     *
      * @param pressureHpa C input pressureHpa; units follow the enclosing class
-     *
      * @param temperatureC C input temperatureC; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double refractionFromApparent(double altitude, double pressureHpa, double temperatureC) {
@@ -813,15 +652,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_phase_angle}.
-     *
      * @param elongation C input elongation; units follow the enclosing class
-     *
      * @param sunDistanceKm C input sunDistanceKm; units follow the enclosing class
-     *
      * @param moonDistanceKm C input moonDistanceKm; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double phaseAngle(double elongation, double sunDistanceKm, double moonDistanceKm) {
@@ -836,11 +670,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_illuminated_fraction}.
-     *
      * @param phaseAngle C input phaseAngle; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double illuminatedFraction(double phaseAngle) {
@@ -855,17 +686,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_bright_limb_angle}.
-     *
      * @param sunRightAscension C input sunRightAscension; units follow the enclosing class
-     *
      * @param sunDeclination C input sunDeclination; units follow the enclosing class
-     *
      * @param moonRightAscension C input moonRightAscension; units follow the enclosing class
-     *
      * @param moonDeclination C input moonDeclination; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double brightLimbAngle(double sunRightAscension, double sunDeclination, double moonRightAscension, double moonDeclination) {
@@ -880,11 +705,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_moon_illumination}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return MoonIllumination result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static MoonIllumination moonIllumination(double jdTt) {
@@ -899,11 +721,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_moon_quarter}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return MoonQuarter result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static MoonQuarter nextMoonQuarter(double jdTt) {
@@ -918,17 +737,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_sun_rise_set}.
-     *
      * @param jdUt1Start C input jdUt1Start; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @return DayEvents result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static DayEvents sunRiseSet(double jdUt1Start, double deltaT, double latitude, double longitude) {
@@ -943,17 +756,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_moon_rise_set}.
-     *
      * @param jdUt1Start C input jdUt1Start; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @return DayEvents result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static DayEvents moonRiseSet(double jdUt1Start, double deltaT, double latitude, double longitude) {
@@ -968,19 +775,12 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_twilight}.
-     *
      * @param jdUt1Start C input jdUt1Start; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @param kind C input kind; units follow the enclosing class
-     *
      * @return DayEvents result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static DayEvents twilight(double jdUt1Start, double deltaT, double latitude, double longitude, int kind) {
@@ -995,19 +795,12 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_rise_transit_set}.
-     *
      * @param jdUt1Start C input jdUt1Start; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @param body C input body; units follow the enclosing class
-     *
      * @return DayEvents result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static DayEvents riseTransitSet(double jdUt1Start, double deltaT, double latitude, double longitude, Body body) {
@@ -1024,17 +817,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_constellation_at}.
-     *
      * @param rightAscension C input rightAscension; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @param boundaries C input boundaries; units follow the enclosing class
-     *
      * @return Constellation result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Constellation constellationAt(double rightAscension, double declination, double jdTt, ConstellationBoundary[] boundaries) {
@@ -1052,15 +839,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_constellation_at_b1875}.
-     *
      * @param rightAscension C input rightAscension; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @param boundaries C input boundaries; units follow the enclosing class
-     *
      * @return Constellation result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Constellation constellationAtB1875(double rightAscension, double declination, ConstellationBoundary[] boundaries) {
@@ -1078,19 +860,12 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_local_solar_eclipse}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @param heightM C input heightM; units follow the enclosing class
-     *
      * @return LocalEclipse result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static LocalEclipse localSolarEclipse(double jdTt, double deltaT, double latitude, double longitude, double heightM) {
@@ -1105,23 +880,14 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_apsis_kepler}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @param apsis C input apsis; units follow the enclosing class
-     *
      * @param epochJdTt C input epochJdTt; units follow the enclosing class
-     *
      * @param meanAnomaly C input meanAnomaly; units follow the enclosing class
-     *
      * @param meanMotion C input meanMotion; units follow the enclosing class
-     *
      * @param semiMajorAxis C input semiMajorAxis; units follow the enclosing class
-     *
      * @param eccentricity C input eccentricity; units follow the enclosing class
-     *
      * @return ApsisEvent result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static ApsisEvent nextApsisKepler(double jdTt, int apsis, double epochJdTt, double meanAnomaly, double meanMotion, double semiMajorAxis, double eccentricity) {
@@ -1136,17 +902,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_apsis_search}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @param apsis C input apsis; units follow the enclosing class
-     *
      * @param stepDays C input stepDays; units follow the enclosing class
-     *
      * @param distance C input distance; units follow the enclosing class
-     *
      * @return ApsisEvent result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static ApsisEvent nextApsisSearch(double jdTt, int apsis, double stepDays, Distance distance) {
@@ -1163,21 +923,13 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_planet_transit_search}.
-     *
      * @param jdTtStart C input jdTtStart; units follow the enclosing class
-     *
      * @param jdTtEnd C input jdTtEnd; units follow the enclosing class
-     *
      * @param sunRadiusKm C input sunRadiusKm; units follow the enclosing class
-     *
      * @param planetRadiusKm C input planetRadiusKm; units follow the enclosing class
-     *
      * @param sun C input sun; units follow the enclosing class
-     *
      * @param planet C input planet; units follow the enclosing class
-     *
      * @return Transit result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Transit planetTransitSearch(double jdTtStart, double jdTtEnd, double sunRadiusKm, double planetRadiusKm, Position sun, Position planet) {
@@ -1196,15 +948,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_julian_day}.
-     *
      * @param year C input year; units follow the enclosing class
-     *
      * @param month C input month; units follow the enclosing class
-     *
      * @param day C input day; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double julianDay(int year, int month, double day) {
@@ -1219,15 +966,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_day_of_year}.
-     *
      * @param year C input year; units follow the enclosing class
-     *
      * @param month C input month; units follow the enclosing class
-     *
      * @param day C input day; units follow the enclosing class
-     *
      * @return int result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static int dayOfYear(int year, int month, int day) {
@@ -1242,11 +984,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_gregorian_easter}.
-     *
      * @param year C input year; units follow the enclosing class
-     *
      * @return Easter result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Easter gregorianEaster(int year) {
@@ -1262,11 +1001,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_day_of_week}.
-     *
      * @param jd C input jd; units follow the enclosing class
-     *
      * @return int result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static int dayOfWeek(double jd) {
@@ -1281,11 +1017,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_jd_from_unix}.
-     *
      * @param seconds C input seconds; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double jdFromUnix(double seconds) {
@@ -1300,19 +1033,12 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_moon_topocentric}.
-     *
      * @param jdUt1 C input jdUt1; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @param heightM C input heightM; units follow the enclosing class
-     *
      * @return Equatorial result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Equatorial moonTopocentric(double jdUt1, double deltaT, double latitude, double longitude, double heightM) {
@@ -1327,11 +1053,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_equation_of_time}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double equationOfTime(double jdTt) {
@@ -1346,15 +1069,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_sun_hour_angle}.
-     *
      * @param jdUt1 C input jdUt1; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double sunHourAngle(double jdUt1, double deltaT, double longitude) {
@@ -1369,17 +1087,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_sun_horizontal}.
-     *
      * @param jdUt1 C input jdUt1; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @return Horizontal result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Horizontal sunHorizontal(double jdUt1, double deltaT, double latitude, double longitude) {
@@ -1394,11 +1106,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_moon_apsis}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return MoonApsis result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static MoonApsis nextMoonApsis(double jdTt) {
@@ -1413,11 +1122,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_moon_node}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return MoonNode result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static MoonNode nextMoonNode(double jdTt) {
@@ -1432,11 +1138,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_lunar_eclipse}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return LunarEclipse result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static LunarEclipse nextLunarEclipse(double jdTt) {
@@ -1451,11 +1154,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_solar_eclipse}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return SolarEclipse result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static SolarEclipse nextSolarEclipse(double jdTt) {
@@ -1470,13 +1170,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_next_solar_longitude}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double nextSolarLongitude(double jdTt, double longitude) {
@@ -1491,13 +1187,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_equinox_solstice}.
-     *
      * @param year C input year; units follow the enclosing class
-     *
      * @param k C input k; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double equinoxSolstice(int year, int k) {
@@ -1512,11 +1204,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_lunar_shadow_radii}.
-     *
      * @param jdTt C input jdTt; units follow the enclosing class
-     *
      * @return ShadowRadii result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static ShadowRadii lunarShadowRadii(double jdTt) {
@@ -1532,15 +1221,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_parallactic_angle}.
-     *
      * @param hourAngle C input hourAngle; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double parallacticAngle(double hourAngle, double declination, double latitude) {
@@ -1555,11 +1239,8 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_unix_from_jd}.
-     *
      * @param jd C input jd; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double unixFromJd(double jd) {
@@ -1574,19 +1255,12 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_moon_horizontal}.
-     *
      * @param jdUt1 C input jdUt1; units follow the enclosing class
-     *
      * @param deltaT C input deltaT; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @param heightM C input heightM; units follow the enclosing class
-     *
      * @return Horizontal result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Horizontal moonHorizontal(double jdUt1, double deltaT, double latitude, double longitude, double heightM) {
@@ -1601,15 +1275,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_refraction_from_true}.
-     *
      * @param altitude C input altitude; units follow the enclosing class
-     *
      * @param pressureHpa C input pressureHpa; units follow the enclosing class
-     *
      * @param temperatureC C input temperatureC; units follow the enclosing class
-     *
      * @return double result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static double refractionFromTrue(double altitude, double pressureHpa, double temperatureC) {
@@ -1624,15 +1293,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_equatorial_to_ecliptic}.
-     *
      * @param rightAscension C input rightAscension; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @param obliquity C input obliquity; units follow the enclosing class
-     *
      * @return Ecliptic result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Ecliptic equatorialToEcliptic(double rightAscension, double declination, double obliquity) {
@@ -1647,15 +1311,10 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_horizontal_to_equatorial}.
-     *
      * @param azimuth C input azimuth; units follow the enclosing class
-     *
      * @param altitude C input altitude; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @return HourAngleDeclination result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static HourAngleDeclination horizontalToEquatorial(double azimuth, double altitude, double latitude) {
@@ -1670,17 +1329,11 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_precess_equatorial}.
-     *
      * @param rightAscension C input rightAscension; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @param jdTtFrom C input jdTtFrom; units follow the enclosing class
-     *
      * @param jdTtTo C input jdTtTo; units follow the enclosing class
-     *
      * @return Equatorial result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Equatorial precessEquatorial(double rightAscension, double declination, double jdTtFrom, double jdTtTo) {
@@ -1695,13 +1348,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_equatorial_to_galactic}.
-     *
      * @param rightAscension C input rightAscension; units follow the enclosing class
-     *
      * @param declination C input declination; units follow the enclosing class
-     *
      * @return Galactic result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Galactic equatorialToGalactic(double rightAscension, double declination) {
@@ -1716,13 +1365,9 @@ public final class Sky {
     }
 
     /** Call {@code rm_sky_galactic_to_equatorial}.
-     *
      * @param longitude C input longitude; units follow the enclosing class
-     *
      * @param latitude C input latitude; units follow the enclosing class
-     *
      * @return Equatorial result copied into Java
-     *
      * @throws SkyException if the C library rejects an input or cannot find an answer
      */
     public static Equatorial galacticToEquatorial(double longitude, double latitude) {
@@ -1737,7 +1382,6 @@ public final class Sky {
     }
 
     /** Decode a diagnostic C code without exposing a status return.
-     *
      * @param code diagnostic code
      * @return decoded error category */
     public static SkyException.Kind errorKind(int code) {
@@ -1761,15 +1405,10 @@ public final class Sky {
     }
 
     /** Look up a direction using a flat boundary table.
-     *
      * @param rightAscension right ascension in radians
-     *
      * @param declination declination in radians
-     *
      * @param jdTt TT Julian day
-     *
      * @param boundaries rows of raLow, raHigh, decLow (radians), and a three-byte label packed as an integer
-     *
      * @return matching label and presence flag
      */
     public static Constellation constellationAt(double rightAscension, double declination, double jdTt, double[] boundaries) {
@@ -1787,13 +1426,9 @@ public final class Sky {
     }
 
     /** Look up a direction using a flat boundary table.
-     *
      * @param rightAscension right ascension in radians
-     *
      * @param declination declination in radians
-     *
      * @param boundaries rows of raLow, raHigh, decLow (radians), and a three-byte label packed as an integer
-     *
      * @return matching label and presence flag
      */
     public static Constellation constellationAtB1875(double rightAscension, double declination, double[] boundaries) {

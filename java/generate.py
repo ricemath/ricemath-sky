@@ -190,7 +190,7 @@ for name in ('constellation_at', 'constellation_at_b1875'):
               '        }', f'        return {camel(name)}(rightAscension, declination, ' + ('jdTt, ' if has_jd else '') + 'rows);',
               '    }', '']
 lines += ['}']
-text = re.sub(r'(?<=\S) (?=@(?:param|return|throws)\b)', '\n     * ', '\n'.join(lines)) + '\n'
+text = re.sub(r'(?<=[^\s*]) (?=@(?:param|return|throws)\b)', '\n     * ', '\n'.join(lines)) + '\n'
 path = ROOT / 'java/src/main/java/com/ricemath/sky/Sky.java'
 if '--check' in sys.argv:
     if not path.exists() or path.read_text() != text:
