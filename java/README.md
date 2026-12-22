@@ -621,17 +621,17 @@ Result fields: `int hasTransit, int hasInterior, double exteriorIngress, double 
 
 `int dayOfYear(int year, int month, int day)`
 
-**Inputs:** `year` (int32), `month`, `day` (uint32).
+**Inputs:** `year` (integer), `month`, `day` (integer).
 
-**Result:** uint32, ordinal day 1 through 366.
+**Result:** int, ordinal day 1 through 366.
 
 ### `gregorianEaster`
 
 `Easter gregorianEaster(int year)`
 
-**Inputs:** `year` (int32, 1583 through 9999).
+**Inputs:** `year` (integer, 1583 through 9999).
 
-**Result:** separate uint32 `month` and `day` pointers.
+**Result:** an `Easter` record with integer `month` and `day`.
 
 Result fields: `int month, int day`.
 
@@ -641,7 +641,7 @@ Result fields: `int month, int day`.
 
 **Inputs:** `jd` (Julian days).
 
-**Result:** uint32, Sunday = 0 through Saturday = 6.
+**Result:** int, Sunday = 0 through Saturday = 6.
 
 ### `jdFromUnix`
 
@@ -739,7 +739,7 @@ Result fields: `int kind, double jdTt, double axisDistance`.
 
 `double equinoxSolstice(int year, int k)`
 
-**Inputs:** `year` (int32), `k` (uint32: 0 March, 1 June, 2 September, 3 December).
+**Inputs:** `year` (integer), `k` (uint32: 0 March, 1 June, 2 September, 3 December).
 
 **Result:** double, TT days.
 
@@ -749,7 +749,7 @@ Result fields: `int kind, double jdTt, double axisDistance`.
 
 **Inputs:** `jdTt`.
 
-**Result:** separate double `umbra`, `penumbra` pointers, rad.
+**Result:** a `ShadowRadii` record with `umbra` and `penumbra` in radians.
 
 Result fields: `double umbra, double penumbra`.
 
