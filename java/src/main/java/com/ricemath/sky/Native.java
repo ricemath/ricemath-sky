@@ -100,6 +100,11 @@ final class Native {
         if (code != 0) throw new SkyException(code, detail);
     }
 
+    @SuppressWarnings("unchecked") // Preserve the original callback throwable after the C frame has returned.
+    private static <T extends Throwable> void throwAgain(Throwable failure) throws T {
+        throw (T) failure;
+    }
+
     static final class Callback {
         private final DoubleFunction<?> function;
         private final BiConsumer<Object, MemorySegment> writer;
@@ -124,9 +129,7 @@ final class Native {
             } catch (NoSuchMethodException | IllegalAccessException e) { throw new AssertionError(e); }
         }
         void rethrow() {
-            if (failure instanceof RuntimeException e) throw e;
-            if (failure instanceof Error e) throw e;
-            if (failure != null) throw new AssertionError("Callback failed", failure);
+            if (failure != null) Native.<RuntimeException>throwAgain(failure);
         }
     }
 }

@@ -346,7 +346,7 @@ public final class Sky {
     public record ConstellationBoundary(double raLow, double raHigh, double decLow, String abbreviation) {
         static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D, Native.D, MemoryLayout.sequenceLayout(3, Native.B));
         static ConstellationBoundary read(MemorySegment p) {
-            return new ConstellationBoundary(p.get(Native.D, 0), p.get(Native.D, 8), p.get(Native.D, 16), Native.text(p, 24, 3));
+            return new ConstellationBoundary(p.get(Native.D, 0), p.get(Native.D, 8), p.get(Native.D, 16), new String(p.asSlice(24, 3).toArray(Native.B), java.nio.charset.StandardCharsets.ISO_8859_1));
         }
         void write(MemorySegment p) {
             p.set(Native.D, 0, raLow);
@@ -367,7 +367,7 @@ public final class Sky {
     public record Constellation(int hasMatch, String abbreviation) {
         static final MemoryLayout LAYOUT = Native.struct(Native.I, MemoryLayout.sequenceLayout(3, Native.B));
         static Constellation read(MemorySegment p) {
-            return new Constellation(p.get(Native.I, 0), Native.text(p, 4, 3));
+            return new Constellation(p.get(Native.I, 0), new String(p.asSlice(4, 3).toArray(Native.B), java.nio.charset.StandardCharsets.ISO_8859_1));
         }
         void write(MemorySegment p) {
             p.set(Native.I, 0, hasMatch);

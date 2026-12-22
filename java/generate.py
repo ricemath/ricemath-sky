@@ -56,7 +56,7 @@ for cname, (jname, fields, size) in STRUCTS.items():
               f'        static final MemoryLayout LAYOUT = Native.struct({", ".join(f[4] for f in fields)});']
     reads = []
     for ct, n, length, jt, layout, offset in fields:
-        reads.append(f'Native.text(p, {offset}, {length})' if length else f'p.get({layout}, {offset})')
+        reads.append(f'new String(p.asSlice({offset}, {length}).toArray(Native.B), java.nio.charset.StandardCharsets.ISO_8859_1)' if length else f'p.get({layout}, {offset})')
     lines += [f'        static {jname} read(MemorySegment p) {{', f'            return new {jname}({", ".join(reads)});', '        }',
               '        void write(MemorySegment p) {']
     for ct, n, length, jt, layout, offset in fields:
