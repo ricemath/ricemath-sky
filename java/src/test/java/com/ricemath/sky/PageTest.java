@@ -30,7 +30,7 @@ public final class PageTest {
                 "--release", "22", "-Xlint:all", "-Werror", "-cp", "target/java", "-d", output.toString(), file.toString());
             if (code != 0) throw new AssertionError("page example compilation failed");
             var process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "--enable-native-access=ALL-UNNAMED", "-Dricemath.sky.lib=" + System.getProperty("ricemath.sky.lib"),
+                "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED", "-Dricemath.sky.lib=" + System.getProperty("ricemath.sky.lib"),
                 "-cp", "target/java" + java.io.File.pathSeparator + output, "Example").start();
             String actual = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             String errors = new String(process.getErrorStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);

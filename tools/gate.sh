@@ -463,12 +463,12 @@ diff -u target/capi/example.expected target/capi/example-shared.actual
 step "Java: Java 22 FFM, header coverage, fixture replay, callbacks, threads and user page"
 python3 -I java/generate.py --check
 mkdir -p target/java target/java-doc
-javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sky/*.java java/src/test/java/com/ricemath/sky/*.java
+javac -J-XX:-UsePerfData --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sky/*.java java/src/test/java/com/ricemath/sky/*.java
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/java/reference
 for test in BindingTest NativeComparisonTest PageTest LoaderTest; do
-  java --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib="$PWD/target/release/libricemath_sky_capi.so" -cp target/java "com.ricemath.sky.$test"
+  java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib="$PWD/target/release/libricemath_sky_capi.so" -cp target/java "com.ricemath.sky.$test"
 done
-javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/sky/*.java
+javadoc -J-XX:-UsePerfData --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/sky/*.java
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sky-wasm

@@ -15,6 +15,7 @@ public final class LoaderTest {
                               String classpath, boolean success) throws Exception {
         var command = new ArrayList<String>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        command.add("-XX:-UsePerfData");
         command.add("--enable-native-access=ALL-UNNAMED");
         command.add("-Djava.library.path=" + path);
         if (property != null) command.add("-Dricemath.sky.lib=" + property);
