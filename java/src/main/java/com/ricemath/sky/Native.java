@@ -18,11 +18,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.DoubleFunction;
 
+@SuppressWarnings("restricted") // The FFM boundary validates layouts and confines every call.
 final class Native {
     static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
     static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong L = ValueLayout.JAVA_LONG;
     static final ValueLayout.OfByte B = ValueLayout.JAVA_BYTE;
+    static final MemoryLayout SIZE_T = Linker.nativeLinker().canonicalLayouts().get("size_t");
+    static Object count(int size) {
+        if (SIZE_T.byteSize() == 8) return Long.valueOf(size);
+        return Integer.valueOf(size);
+    }
     private Native() {}
 
     static MemoryLayout struct(MemoryLayout... fields) {
