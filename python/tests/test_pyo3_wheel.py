@@ -19,7 +19,17 @@ import pyrmathsky as sky
 
 PYTHON = Path(__file__).resolve().parents[1]
 REPO = PYTHON.parent
-PLATFORMS = ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64"]
+PLATFORMS = [
+    "linux-x86_64",
+    "linux-aarch64",
+    "linux-i686",
+    "musllinux-x86_64",
+    "musllinux-aarch64",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-x64",
+    "windows-arm64",
+]
 ERRORS = ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError")
 # A child process that blocks pyrmathsky._native_pyo3, imports pyrmathsky and prints what it sees.
 BLOCKED_IMPORT = """
@@ -139,11 +149,11 @@ def test_pyproject_builds_with_maturin() -> None:
 def test_wheel_workflow_has_no_publish_step_and_no_secret() -> None:
     """Scenario: wheel workflow has no publish step and no secret."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    _check("PyO3/maturin-action@" in text, '"PyO3/maturin-action@" in text')
+    _check("maturin build --release --locked" in text, '"maturin build --release --locked" in text')
     _check("cibuildwheel" not in text, '"cibuildwheel" not in text')
     _check(
-        re.findall(r"\{name: ([\w-]+),", text) == PLATFORMS,
-        're.findall(r"\\(name: ([\\w-]+),", text) == PLATFORMS',
+        re.findall(r"\{\s*name: ([\w-]+),", text) == PLATFORMS,
+        're.findall(r"\\(\\s*name: ([\\w-]+),", text) == PLATFORMS',
     )
     _check("secrets." not in text, '"secrets." not in text')
     for word in ("twine", "maturin upload"):

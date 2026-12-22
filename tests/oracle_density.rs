@@ -3,7 +3,11 @@ use std::process::Command;
 
 #[test]
 fn density_preserves_points_and_rejects_fixture_destinations() {
-    if std::process::Command::new("python3").arg("--version").output().is_err() {
+    if std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_err()
+    {
         println!("SKIP: python3 cannot start");
         return;
     }
