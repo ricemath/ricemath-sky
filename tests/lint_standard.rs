@@ -3,6 +3,10 @@ use std::process::Command;
 
 #[test]
 fn fixed_configuration_and_exception_guards() {
+    if std::process::Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given malformed lint inputs, when checked, then each violation is reported.
     let script = r#"
 import pathlib
