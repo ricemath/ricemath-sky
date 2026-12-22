@@ -464,7 +464,10 @@ step "Java: Java 22 FFM, header coverage, fixture replay, callbacks, threads and
 python3 -I java/generate.py --check
 mkdir -p target/java target/java-doc
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sky/*.java java/src/test/java/com/ricemath/sky/*.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib="$PWD/target/release/libricemath_sky_capi.so" -cp target/java com.ricemath.sky.BindingTest
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/java/reference
+for test in BindingTest NativeComparisonTest PageTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib="$PWD/target/release/libricemath_sky_capi.so" -cp target/java "com.ricemath.sky.$test"
+done
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/sky/*.java
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"

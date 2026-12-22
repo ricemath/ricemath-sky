@@ -160,7 +160,9 @@ ascension, declination in radians, distance in au). Each takes one TT Julian day
 
 **Method:** It uses a fixed rule that is stated in the crate documentation. It is an estimate, and it is less sure for years far from today.
 
-### `tt_from_ut1`
+### `ttFromUt1`
+
+`double ttFromUt1(double jdUt1, double deltaT)`
 
 **In plain words:** Changes a time on the Earth-turning scale (UT1) to the smooth scale (TT). You need it when you have a clock time and a function asks for TT.
 
@@ -174,7 +176,9 @@ ascension, declination in radians, distance in au). Each takes one TT Julian day
 
 **Method:** It adds `delta_t`, changed to days, to the Julian day.
 
-### `ut1_from_tt`
+### `ut1FromTt`
+
+`double ut1FromTt(double jdTt, double deltaT)`
 
 **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
 
@@ -564,6 +568,254 @@ ascension, declination in radians, distance in au). Each takes one TT Julian day
 ### `version`
 
 `String version()` returns the native library version. It takes no input.
+
+### `constellationAt`
+
+`Constellation constellationAt(double rightAscension, double declination, double jdTt, double[] boundaries)`
+
+Find the constellation label of a mean equatorial direction at jdTt (TT Julian days). Right ascension and declination are radians. Supply B1875 boundary rows as records or a flat double array. The direction is precessed to B1875. Return hasMatch and abbreviation; hasMatch is 0 when no row matches.
+
+Result fields: `int hasMatch, String abbreviation`.
+
+### `constellationAtB1875`
+
+`Constellation constellationAtB1875(double rightAscension, double declination, double[] boundaries)`
+
+Find the first matching boundary row for a B1875 direction. Right ascension and declination are radians. Supply boundary rows ordered north to south, with 0 <= raLow < raHigh <= 2 pi and decLow from -pi/2 to pi/2. Return hasMatch and abbreviation; an empty table gives no match.
+
+Result fields: `int hasMatch, String abbreviation`.
+
+### `localSolarEclipse`
+
+`LocalEclipse localSolarEclipse(double jdTt, double deltaT, double latitude, double longitude, double heightM)`
+
+Find the next locally visible solar eclipse after jdTt (TT Julian days). Supply delta T in seconds, observer latitude and longitude in radians, and heightM in metres. Return visibility flags, kind (0 partial, 1 annular, 2 total), maximum and contact times in TT days, Sun altitudes and position angles in radians, magnitude, and moonSunRatio. Missing contacts are NaN.
+
+Result fields: `int hasEclipse, int hasSecondContact, int hasThirdContact, int kind, double maximumJdTt, double maximumSunAltitude, double magnitude, double moonSunRatio, double firstContactJdTt, double firstContactSunAltitude, double secondContactJdTt, double secondContactSunAltitude, double thirdContactJdTt, double thirdContactSunAltitude, double fourthContactJdTt, double fourthContactSunAltitude`.
+
+### `nextApsisKepler`
+
+`ApsisEvent nextApsisKepler(double jdTt, int apsis, double epochJdTt, double meanAnomaly, double meanMotion, double semiMajorAxis, double eccentricity)`
+
+Find a two-body orbit apsis after jdTt (TT Julian days). apsis is 0 for perihelion, 1 for aphelion. Supply epochJdTt in TT days, meanAnomaly in radians at that epoch, meanMotion in radians per day, semiMajorAxis in au, and dimensionless eccentricity in [0, 1). Return jdTt in TT days and distance in au.
+
+Result fields: `double jdTt, double distance`.
+
+### `nextApsisSearch`
+
+`ApsisEvent nextApsisSearch(double jdTt, int apsis, double stepDays, Distance distance)`
+
+Find a distance minimum or maximum after jdTt (TT Julian days). apsis is 0 for perihelion, 1 for aphelion. stepDays is positive days. The Distance callback returns au for a TT Julian day. Return jdTt in TT days and distance in au.
+
+Result fields: `double jdTt, double distance`.
+
+### `planetTransitSearch`
+
+`Transit planetTransitSearch(double jdTtStart, double jdTtEnd, double sunRadiusKm, double planetRadiusKm, Position sun, Position planet)`
+
+Find a planet crossing the Sun during [jdTtStart, jdTtEnd], TT Julian days. Supply Sun and planet radii in km and Position callbacks returning right ascension and declination in radians and distance in au. Return hasTransit, hasInterior, five contact times in TT days, and minSeparation in radians. Missing contacts are NaN.
+
+Result fields: `int hasTransit, int hasInterior, double exteriorIngress, double interiorIngress, double greatest, double interiorEgress, double exteriorEgress, double minSeparation`.
+
+### `dayOfYear`
+
+`int dayOfYear(int year, int month, int day)`
+
+**Inputs:** `year` (int32), `month`, `day` (uint32).
+
+**Result:** uint32, ordinal day 1 through 366.
+
+### `gregorianEaster`
+
+`Easter gregorianEaster(int year)`
+
+**Inputs:** `year` (int32, 1583 through 9999).
+
+**Result:** separate uint32 `month` and `day` pointers.
+
+Result fields: `int month, int day`.
+
+### `dayOfWeek`
+
+`int dayOfWeek(double jd)`
+
+**Inputs:** `jd` (Julian days).
+
+**Result:** uint32, Sunday = 0 through Saturday = 6.
+
+### `jdFromUnix`
+
+`double jdFromUnix(double seconds)`
+
+**Inputs:** `seconds` (Unix, excluding leap seconds).
+
+**Result:** double, Julian days.
+
+### `moonTopocentric`
+
+`Equatorial moonTopocentric(double jdUt1, double deltaT, double latitude, double longitude, double heightM)`
+
+**Inputs:** `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` (m).
+
+**Result:** `Equatorial`, rad.
+
+Result fields: `double rightAscension, double declination`.
+
+### `equationOfTime`
+
+`double equationOfTime(double jdTt)`
+
+**Inputs:** `jdTt`.
+
+**Result:** double, rad, apparent minus mean solar time.
+
+### `sunHourAngle`
+
+`double sunHourAngle(double jdUt1, double deltaT, double longitude)`
+
+**Inputs:** `jd_ut1`, `delta_t`, `longitude`.
+
+**Result:** double, rad westward in [0, 2 pi).
+
+### `sunHorizontal`
+
+`Horizontal sunHorizontal(double jdUt1, double deltaT, double latitude, double longitude)`
+
+**Inputs:** `jd_ut1`, `delta_t`, `latitude`, `longitude`.
+
+**Result:** `Horizontal`, rad, no refraction.
+
+Result fields: `double azimuth, double altitude`.
+
+### `nextMoonApsis`
+
+`MoonApsis nextMoonApsis(double jdTt)`
+
+**Inputs:** `jdTt`.
+
+**Result:** `MoonApsis`: int32 `perigee` flag (0/1), TT `jdTt`, `distance` in km.
+
+Result fields: `int perigee, double jdTt, double distance`.
+
+### `nextMoonNode`
+
+`MoonNode nextMoonNode(double jdTt)`
+
+**Inputs:** `jdTt`.
+
+**Result:** `MoonNode`: int32 `ascending` flag (0/1), TT `jdTt`.
+
+Result fields: `int ascending, double jdTt`.
+
+### `nextLunarEclipse`
+
+`LunarEclipse nextLunarEclipse(double jdTt)`
+
+**Inputs:** `jdTt`.
+
+**Result:** `LunarEclipse`: int32 `kind` (0 penumbral, 1 partial, 2 total), TT `jdTt`, `separation` in rad, `umbralMagnitude`, `penumbralMagnitude` in lunar diameters.
+
+Result fields: `int kind, double jdTt, double separation, double umbralMagnitude, double penumbralMagnitude`.
+
+### `nextSolarEclipse`
+
+`SolarEclipse nextSolarEclipse(double jdTt)`
+
+**Inputs:** `jdTt`.
+
+**Result:** `SolarEclipse`: int32 `kind` (0 partial, 1 annular, 2 total), TT `jdTt`, `axisDistance` in Earth equatorial radii.
+
+Result fields: `int kind, double jdTt, double axisDistance`.
+
+### `nextSolarLongitude`
+
+`double nextSolarLongitude(double jdTt, double longitude)`
+
+**Inputs:** `jdTt`, `longitude`.
+
+**Result:** double, TT days.
+
+### `equinoxSolstice`
+
+`double equinoxSolstice(int year, int k)`
+
+**Inputs:** `year` (int32), `k` (uint32: 0 March, 1 June, 2 September, 3 December).
+
+**Result:** double, TT days.
+
+### `lunarShadowRadii`
+
+`ShadowRadii lunarShadowRadii(double jdTt)`
+
+**Inputs:** `jdTt`.
+
+**Result:** separate double `umbra`, `penumbra` pointers, rad.
+
+Result fields: `double umbra, double penumbra`.
+
+### `parallacticAngle`
+
+`double parallacticAngle(double hourAngle, double declination, double latitude)`
+
+Find the angle of the vertical circle relative to the declination circle. Inputs are hour angle, declination and observer latitude in radians. Return radians.
+
+### `unixFromJd`
+
+`double unixFromJd(double jd)`
+
+**Inputs:** `jd` (Unix calendar scale).
+
+**Result:** double, Unix seconds.
+
+### `moonHorizontal`
+
+`Horizontal moonHorizontal(double jdUt1, double deltaT, double latitude, double longitude, double heightM)`
+
+**Inputs:** `jd_ut1`, `delta_t`, `latitude`, `longitude`, `height_m` (m).
+
+**Result:** `Horizontal`, rad, no refraction.
+
+Result fields: `double azimuth, double altitude`.
+
+### `equatorialToEcliptic`
+
+`Ecliptic equatorialToEcliptic(double rightAscension, double declination, double obliquity)`
+
+Convert right ascension and declination to ecliptic longitude and latitude. All inputs, including obliquity, and results are radians.
+
+Result fields: `double longitude, double latitude`.
+
+### `horizontalToEquatorial`
+
+`HourAngleDeclination horizontalToEquatorial(double azimuth, double altitude, double latitude)`
+
+Convert azimuth and altitude for an observer latitude to hour angle and declination. Inputs and results are radians.
+
+Result fields: `double hourAngle, double declination`.
+
+### `precessEquatorial`
+
+`Equatorial precessEquatorial(double rightAscension, double declination, double jdTtFrom, double jdTtTo)`
+
+Move right ascension and declination between mean equatorial epochs. Coordinates are radians; jdTtFrom and jdTtTo are TT Julian days. Return right ascension and declination in radians.
+
+Result fields: `double rightAscension, double declination`.
+
+### `equatorialToGalactic`
+
+`Galactic equatorialToGalactic(double rightAscension, double declination)`
+
+Convert J2000 mean equatorial right ascension and declination in radians to galactic longitude and latitude in radians.
+
+Result fields: `double longitude, double latitude`.
+
+### `galacticToEquatorial`
+
+`Equatorial galacticToEquatorial(double longitude, double latitude)`
+
+Convert galactic longitude and latitude in radians to J2000 mean equatorial right ascension and declination in radians.
+
+Result fields: `double rightAscension, double declination`.
 
 ## Release notes
 
