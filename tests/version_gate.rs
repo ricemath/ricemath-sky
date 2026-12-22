@@ -19,6 +19,10 @@ fn run_step(folder: &Path) -> Output {
 
 #[test]
 fn gate_step_passes_equal_versions_and_fails_different_ones() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     let real = run_step(Path::new("."));
     assert!(real.status.success(), "{real:?}");
 
