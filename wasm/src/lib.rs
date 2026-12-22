@@ -701,7 +701,8 @@ mod tests {
             assert_eq!(out.len(), 0);
             assert_eq!(text(&detail.reason), "wrong argument count");
         }
-        assert_eq!(kind_name(100), c"bad_call".as_ptr());
+        // SAFETY: the helper returns a static NUL-terminated string.
+        assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         // SAFETY: the C helpers return static NUL-terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(513)) }, c"invalid_input");
         // SAFETY: the C helper returns a static NUL-terminated version string.
