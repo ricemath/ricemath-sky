@@ -118,6 +118,47 @@ public final class BindingTest {
         System.out.println("replay: " + rows + " rows");
     }
 
+    private static void constellations() throws Exception {
+        int rows = 0, guarded = 0;
+        for (String line : Files.readAllLines(Path.of("tests/fixtures/constellations.tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function")) continue;
+            String[] c = line.split("\t");
+            if (c[5].startsWith("NULL:")) {
+                try {
+                    Sky.constellationAtB1875(1, 0, (Sky.ConstellationBoundary[]) null);
+                    throw new AssertionError("null array accepted");
+                } catch (NullPointerException expected) { guarded++; }
+                continue;
+            }
+            String[] parts = c[5].equals("-") ? new String[0] : c[5].split(";");
+            var table = new Sky.ConstellationBoundary[parts.length];
+            var flat = new double[parts.length * 4];
+            for (int i = 0; i < parts.length; i++) {
+                String[] f = parts[i].split(",");
+                table[i] = new Sky.ConstellationBoundary(number(f[0]), number(f[1]), number(f[2]), f[3]);
+                for (int j = 0; j < 3; j++) flat[4 * i + j] = number(f[j]);
+                flat[4 * i + 3] = (f[3].charAt(0) << 16) | (f[3].charAt(1) << 8) | f[3].charAt(2);
+            }
+            boolean b1875 = c[0].equals("constellation_at_b1875");
+            try {
+                var actual = b1875 ? Sky.constellationAtB1875(number(c[2]), number(c[3]), table)
+                    : Sky.constellationAt(number(c[2]), number(c[3]), number(c[4]), table);
+                var packed = b1875 ? Sky.constellationAtB1875(number(c[2]), number(c[3]), flat)
+                    : Sky.constellationAt(number(c[2]), number(c[3]), number(c[4]), flat);
+                check(actual.equals(packed), "boundary overloads " + line);
+                check(c[6].equals("-"), "expected error " + line);
+                check(actual.hasMatch() == (c[7].equals("-") ? 0 : 1), line);
+                if (actual.hasMatch() != 0) check(actual.abbreviation().equals(c[7]), line);
+            } catch (SkyException e) {
+                check(c[6].startsWith("InvalidInput:") && e.field().equals(c[6].substring(13))
+                    && e.kind() == SkyException.Kind.INVALID_INPUT, line + " -> " + e);
+            }
+            rows++;
+        }
+        check(rows + guarded == 69 && guarded == 2, "all constellation rows accounted for");
+        System.out.println("constellations: " + rows + " rows; " + guarded + " null pointers guarded by Java");
+    }
+
     private static void errors() {
         try { Sky.julianDay(2024, 13, 1); throw new AssertionError("expected error"); }
         catch (SkyException e) {
@@ -138,6 +179,37 @@ public final class BindingTest {
             Sky.riseTransitSet(2451545, 64, 0.5, 0, jd -> { throw failure; });
             throw new AssertionError("callback exception lost");
         } catch (IllegalStateException e) { check(e == failure, "same callback exception"); }
+        try {
+            Sky.nextApsisSearch(2451545, 0, 1, jd -> { throw failure; });
+            throw new AssertionError("distance exception lost");
+        } catch (IllegalStateException e) { check(e == failure, "same distance exception"); }
+        Sky.Position sun = jd -> new Sky.SkyPosition(0, 0, 1);
+        Sky.Position planet = jd -> new Sky.SkyPosition(0, 0, 0.7);
+        try {
+            Sky.planetTransitSearch(2451545, 2451546, 700000, 6000,
+                jd -> { throw failure; }, planet);
+            throw new AssertionError("sun exception lost");
+        } catch (IllegalStateException e) { check(e == failure, "same sun exception"); }
+        var fatal = new AssertionError("callback error");
+        try {
+            Sky.planetTransitSearch(2451545, 2451546, 700000, 6000,
+                sun, jd -> { throw fatal; });
+            throw new AssertionError("planet error lost");
+        } catch (AssertionError e) { check(e == fatal, "same planet error"); }
+        var apsis = Sky.nextApsisSearch(2451546, 0, 2,
+            jd -> 1 - 0.1 * Math.cos(2 * Math.PI * (jd - 2451545) / 100));
+        check(Math.abs(apsis.jdTt() - 2451645) < 1e-6 && Math.abs(apsis.distance() - 0.9) < 1e-14,
+            "distance callback result");
+        double mid = 2458800.3;
+        var transit = Sky.planetTransitSearch(mid - 1, mid + 1, 700000, 6000, sun,
+            jd -> new Sky.SkyPosition((-0.02 * (jd - mid) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), 0, 0.7));
+        check(transit.hasTransit() == 1 && transit.hasInterior() == 1
+            && Math.abs(transit.greatest() - mid) < 1e-6, "position callback result");
+        var nested = Sky.riseTransitSet(2451545, 64, 0.5, 0, jd -> {
+            Sky.meanObliquity(jd);
+            return new Sky.BodyState(1, 0, 0);
+        });
+        check(nested.hasTransit() == 1, "nested native call in callback");
         System.out.println("callbacks: passed");
     }
 
@@ -164,6 +236,6 @@ public final class BindingTest {
 
     /** Run all binding checks. @param args unused */
     public static void main(String[] args) throws Throwable {
-        coverage(); replay(); errors(); callbacks(); threads();
+        coverage(); replay(); constellations(); errors(); callbacks(); threads();
     }
 }
