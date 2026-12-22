@@ -40,24 +40,34 @@ public final class SkyException extends RuntimeException {
         reason = Native.text(detail, 80, 128);
     }
 
-    /** Return the decoded category. @return error kind */
+    /** Return the decoded category.
+     * @return error kind */
     public Kind kind() { return Kind.of(code); }
-    /** Return the diagnostic C code. @return encoded kind and argument position */
+    /** Return the diagnostic C code.
+     * @return encoded kind and argument position */
     public int code() { return code; }
-    /** Return the presence bitmask (1, 2, 4, 8, 16). @return detail flags */
+    /** Return the presence bitmask (1, 2, 4, 8, 16).
+     * @return detail flags */
     public int set() { return set; }
-    /** Return the expected count as unsigned long bits, valid with flag 1. @return expected count */
+    /** Return the expected count as unsigned long bits, valid with flag 1.
+     * @return expected count */
     public long expected() { return expected; }
-    /** Return the found count as unsigned long bits, valid with flag 2. @return found count */
+    /** Return the found count as unsigned long bits, valid with flag 2.
+     * @return found count */
     public long found() { return found; }
-    /** Return the index as unsigned long bits, valid with flag 4. @return index */
+    /** Return the index as unsigned long bits, valid with flag 4.
+     * @return index */
     public long index() { return index; }
-    /** Return the expected value, valid with flag 8. @return expected value */
+    /** Return the expected value, valid with flag 8.
+     * @return expected value */
     public double expectedValue() { return expectedValue; }
-    /** Return the found value, valid with flag 16. @return found value */
+    /** Return the found value, valid with flag 16.
+     * @return found value */
     public double foundValue() { return foundValue; }
-    /** Return the core input name. @return field name */
+    /** Return the core input name.
+     * @return field name */
     public String field() { return field; }
-    /** Return the core explanation. @return error reason */
+    /** Return the core explanation.
+     * @return error reason */
     public String reason() { return reason; }
 }

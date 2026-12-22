@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in javac java javadoc c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -35,6 +35,10 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+
+require_tool javac
+require_tool java
+require_tool javadoc
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
