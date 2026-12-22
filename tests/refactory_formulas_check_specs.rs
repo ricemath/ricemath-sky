@@ -63,11 +63,7 @@ fn run_ruff(command: &mut Command) -> Option<Output> {
 
 #[test]
 fn cleared_files_test_handles_missing_ruff() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }
@@ -100,11 +96,7 @@ assert not faults, faults
 
 #[test]
 fn lint_checker_does_not_require_a_writable_ruff_cache() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }

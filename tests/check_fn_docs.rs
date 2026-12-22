@@ -23,11 +23,7 @@ const DOCS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
 fn missing_sections_fail_with_location_and_each_heading_is_checked() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }
@@ -55,11 +51,7 @@ fn missing_sections_fail_with_location_and_each_heading_is_checked() {
 
 #[test]
 fn result_requires_errors_after_multiline_signature() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }
@@ -78,11 +70,7 @@ fn result_requires_errors_after_multiline_signature() {
 
 #[test]
 fn functions_without_result_returns_pass_without_errors() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }
@@ -97,11 +85,7 @@ fn functions_without_result_returns_pass_without_errors() {
 
 #[test]
 fn unrelated_docs_and_example_headings_do_not_count() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }
@@ -122,11 +106,7 @@ fn unrelated_docs_and_example_headings_do_not_count() {
 
 #[test]
 fn crate_documentation_passes() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }
@@ -145,11 +125,7 @@ fn crate_documentation_passes() {
 
 #[test]
 fn comments_and_strings_are_not_public_functions() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }

@@ -18,11 +18,7 @@ fn cleared_findings_leave_the_ruff_baseline() {
 
 #[test]
 fn fixture_checker_preserves_diagnostics() {
-    if std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if Command::new("python3").arg("--version").output().is_err() {
         println!("SKIP: python3 cannot start");
         return;
     }
