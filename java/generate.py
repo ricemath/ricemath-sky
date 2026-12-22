@@ -250,15 +250,13 @@ for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", HEADER):
         nativeargs.append(n)
     layouts.append("ValueLayout.ADDRESS")
     nativeargs.append("detail")
+    result = outreads[0] if len(outreads) == 1 else "new " + ret + "(" + ", ".join(outreads) + ")"
     lines += [
         f'            int code = (int) Native.invoke("{name}", Native.I,',
         f"                new MemoryLayout[] {{{', '.join(layouts)}}}, {', '.join(nativeargs)});",
         *checks,
         "            Native.finish(code, detail);",
-        (
-            "            return "
-            f"{outreads[0] if len(outreads) == 1 else 'new ' + ret + '(' + ', '.join(outreads) + ')'};"
-        ),
+        f"            return {result};",
         "        }",
         "    }",
         "",
