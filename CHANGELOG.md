@@ -8,10 +8,6 @@ This file lists what is new for a user of each release.
 - Go, Perl, MATLAB and Octave, and Excel: you can use the library from these languages. Build each one from a checkout of the repository. They are in no package registry.
 - Plain-language pages for every function: `docs/pages/functions.md`.
 
-### Python package `pyrmathsky`: Breaking changes
-
-- None. The lint exceptions PLR0913 and PLR0917 are removed from `python/ruff.toml`. No function needed them: ruff passes without them, so no call changed. Each old call is the same as the new call.
-
 ## JavaScript and TypeScript package `@ricemath/sky` 0.1.1 (2026-12-11)
 
 - First release on npm.
