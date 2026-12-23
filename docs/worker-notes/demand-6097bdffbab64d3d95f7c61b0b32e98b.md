@@ -39,3 +39,5 @@ Go staticcheck and golangci-lint passed with zero issues using temporary caches;
 Go race tests, benchmarks, cross builds, and standalone module tests passed. Gate is now testing Python bindings; no further source changes.
 
 Python package, wheel, and PyO3 checks passed. Gate is testing Perl bindings; S603 remains the sole unresolved requested finding.
+
+Perl repository and standalone package tests and R tests passed. MATLAB generation and lint checks passed; Octave tests are running.
