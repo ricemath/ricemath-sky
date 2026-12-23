@@ -7,16 +7,21 @@
 //! degree in longitude for the years 1900 to 2100. Angles are radians. A longitude or a
 //! right ascension is in `[0, 2 pi)`. The distance is in astronomical units.
 
-use core::f64::consts::{PI, TAU};
+use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000};
+use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000, JD_SPAN, SECONDS_PER_DAY};
 use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
 use crate::frames::{
-    Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal, greenwich_apparent_sidereal_time,
-    mean_obliquity, nutation,
+    Horizontal, HorizontalU, ecl_eq_d, ecliptic_to_equatorial, eq_hor_d, equatorial_to_horizontal,
+    gmst_d, greenwich_apparent_sidereal_time, mean_obliquity, mean_obliquity_d, nutation,
+    nutation_d, pair1, pair2,
 };
 use crate::math::{deg_to_rad, wrap_tau};
 use crate::time::tt_from_ut1;
+use crate::uncertain::{
+    Correlation, Dual, Field, Input, Measured, Propagated, PropagatedField, Uncertain,
+    UncertainError, check_corr, check_std, field, input, join, near_limit, output, run1, run2, split,
+};
 
 /// The position of the Sun at a TT Julian day (geocentric, equinox of the date).
 ///
