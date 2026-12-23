@@ -1,5 +1,5 @@
 //! Numbers with an uncertainty for the functions of part 2: parallax. Gradients against central
-//! differences of the plain call, value bits, exact inputs and the near_limit warning.
+//! differences of the plain call, value bits, exact inputs and the `near_limit` warning.
 
 use ricemath_sky::parallax as p;
 use ricemath_sky::uncertain::{Measured, WarningKind};
@@ -33,7 +33,7 @@ fn observer_exact_inputs_give_zero() {
 
 #[test]
 fn observer_near_limit_warns() {
-    let r = p::geocentric_observer_u(m(1.5707, 0.01), m(0.0, 1.0)).unwrap();
+    let r = p::geocentric_observer_u(m(1.57, 0.01), m(0.0, 1.0)).unwrap();
     let w = r.rho_sin.unwrap().warning.unwrap();
     assert_eq!(w.kind, WarningKind::NearLimit);
     assert_eq!(w.input, "latitude");
@@ -107,15 +107,15 @@ fn refraction_bits_gradient_and_exact() {
     assert_eq!(u.value.to_bits(), pl(x[0], x[1], x[2]).to_bits());
     let g = r::refraction_from_apparent_propagate(x, [0.0; 3], None).unwrap();
     assert_eq!(g.output.std_dev, 0.0);
-    for i in 0..3 {
+    for (i, gi) in g.gradient.iter().enumerate() {
         let d = refr_fd(&pl, x, i);
-        assert!((d - g.gradient[i]).abs() < 1e-7 * d.abs(), "input {i}");
+        assert!((d - gi).abs() < 1e-7 * d.abs(), "input {i}");
     }
     let pt = |a, p, t| r::refraction_from_true(a, p, t).unwrap();
     let g = r::refraction_from_true_propagate(x, [0.0; 3], None).unwrap();
-    for i in 0..3 {
+    for (i, gi) in g.gradient.iter().enumerate() {
         let d = refr_fd(&pt, x, i);
-        assert!((d - g.gradient[i]).abs() < 1e-7 * d.abs(), "true input {i}");
+        assert!((d - gi).abs() < 1e-7 * d.abs(), "true input {i}");
     }
 }
 
