@@ -720,12 +720,13 @@ fn delta_t_piece(k: usize, y: f64) -> (f64, f64) {
     if let Some(&(_, _, origin, c)) = k.checked_sub(1).and_then(|i| SEGMENTS.get(i)) {
         let t = y - origin;
         let v = c.iter().rev().fold(0.0, |acc, a| acc * t + a);
-        let d = c
-            .iter()
-            .enumerate()
-            .skip(1)
-            .rev()
-            .fold(0.0, |acc, (i, a)| acc * t + *a * i as f64);
+        // d = sum of k a_k t^(k-1)
+        let (mut d, mut k, mut pw) = (0.0, 0.0, 1.0);
+        for a in c.iter().skip(1) {
+            k += 1.0;
+            d += k * a * pw;
+            pw *= t;
+        }
         return (v, d);
     }
     let u = (y - 1820.0) / 100.0;
