@@ -133,3 +133,48 @@ fn refraction_bad_std_dev() {
     let e = r::refraction_from_true_propagate([0.3, 1000.0, 5.0], [0.0, f64::INFINITY, 0.0], None);
     assert!(format!("{}", e.unwrap_err()).contains("pressure_hpa"));
 }
+
+use ricemath_sky::time as t;
+use ricemath_sky::uncertain::UncertainError;
+
+#[test]
+fn time_simple_functions_bits_and_gradient() {
+    let u = t::tt_from_ut1_propagate([2_451_545.0, 69.0], [1e-6, 1.0], None).unwrap();
+    assert_eq!(
+        u.output.value.to_bits(),
+        t::tt_from_ut1(2_451_545.0, 69.0).unwrap().to_bits()
+    );
+    assert_eq!(u.gradient, [1.0, 1.0 / 86_400.0]);
+    let u = t::ut1_from_tt_propagate([2_451_545.0, 69.0], [0.0, 0.0], None).unwrap();
+    assert_eq!(u.gradient, [1.0, -1.0 / 86_400.0]);
+    assert_eq!(u.output.std_dev, 0.0);
+    let u = t::jd_from_unix_u(m(1e9, 2.0)).unwrap();
+    assert_eq!(u.value.to_bits(), t::jd_from_unix(1e9).unwrap().to_bits());
+    assert!((u.std_dev - 2.0 / 86_400.0).abs() < 1e-18);
+    let u = t::unix_from_jd_u(m(2_451_545.0, 1e-3)).unwrap();
+    assert!((u.std_dev - 86.4).abs() < 1e-9);
+    let u = t::julian_day_u(2000, 1, m(1.5, 0.25)).unwrap();
+    assert_eq!(u.value.to_bits(), t::julian_day(2000, 1, 1.5).unwrap().to_bits());
+    assert_eq!(u.std_dev, 0.25);
+}
+
+#[test]
+fn delta_t_gradient_and_seams() {
+    let g = t::delta_t_propagate([2010.0], [0.1], None).unwrap();
+    let h = 1e-5;
+    let d = (t::delta_t(2010.0 + h).unwrap() - t::delta_t(2010.0 - h).unwrap()) / (2.0 * h);
+    assert!((d - g.gradient[0]).abs() < 1e-6);
+    assert_eq!(g.output.value.to_bits(), t::delta_t(2010.0).unwrap().to_bits());
+    // Near 1986 the pieces meet with a step of a few hundredths of a second: with a small
+    // standard deviation the step is a jump and the only output is unavailable.
+    let near = t::delta_t_u(m(1986.0, 0.5));
+    match near {
+        Ok(r) => {
+            assert_eq!(r.warning.unwrap().kind, WarningKind::NearLimit);
+            assert!(r.std_dev > 0.0);
+        }
+        Err(e) => assert!(matches!(e, UncertainError::Unavailable(_))),
+    }
+    // Away from every seam there is no warning.
+    assert!(t::delta_t_u(m(1995.0, 0.1)).unwrap().warning.is_none());
+}
