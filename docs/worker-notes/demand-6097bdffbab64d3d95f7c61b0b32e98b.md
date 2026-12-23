@@ -32,3 +32,5 @@ Temporary npm cache resolved packaging; JavaScript replay passed with equal bits
 Third gate run uses temporary cache paths and passes its early stages. Owner decision remains limited to the dynamic, checksum-verified subprocess invocation.
 
 Third run again passed Java and bit-identical JavaScript replay; continuing into Go lint with temporary caches. No source changes since the passing focused test.
+
+Go staticcheck and golangci-lint passed with zero issues using temporary caches; gate is running Go race tests and one benchmark iteration.
