@@ -41,3 +41,5 @@ Go race tests, benchmarks, cross builds, and standalone module tests passed. Gat
 Python package, wheel, and PyO3 checks passed. Gate is testing Perl bindings; S603 remains the sole unresolved requested finding.
 
 Perl repository and standalone package tests and R tests passed. MATLAB generation and lint checks passed; Octave tests are running.
+
+Octave replay passed 13094 rows with zero differences; Excel checks and equal-bit replay passed. Gate is now checking the Windows XLL binding.
