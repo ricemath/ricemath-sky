@@ -618,7 +618,7 @@ let separation = ricemath_sky::frames::angular_separation_u(m(1.0, 1e-6), m(0.2,
 println!("{separation}");
 ```
 
-Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equatorial_to_ecliptic, equatorial_to_horizontal, horizontal_to_equatorial, parallactic_angle, greenwich_mean_sidereal_time, greenwich_apparent_sidereal_time, angular_separation, precess_equatorial, equatorial_to_galactic, galactic_to_equatorial, phase_angle, illuminated_fraction, bright_limb_angle.
+Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equatorial_to_ecliptic, equatorial_to_horizontal, horizontal_to_equatorial, parallactic_angle, greenwich_mean_sidereal_time, greenwich_apparent_sidereal_time, angular_separation, precess_equatorial, equatorial_to_galactic, galactic_to_equatorial, phase_angle, illuminated_fraction, bright_limb_angle, next_apsis_kepler, moon_position, moon_topocentric, moon_horizontal.
 
 **Warning near a limit:** when the value plus or minus 2 standard deviations leaves the range of an input (a declination or latitude beyond pi/2, a phase angle outside 0 to pi, a distance below 0, a Julian day beyond 365250 days from J2000), the result is complete and has a `near_limit` warning that names the input.
 
