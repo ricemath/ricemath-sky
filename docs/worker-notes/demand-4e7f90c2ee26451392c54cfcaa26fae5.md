@@ -6,3 +6,4 @@ The 50-digit generator output matches the prior implementation exactly. The full
 Vulture no longer reports any of the listed unused protocol methods or parameters. The full gate has passed lint checks and is progressing through workspace tests without failures.
 The first gate reached WebAssembly README tests, then npm pack failed because the home npm cache is read-only. Rerunning with a writable temporary npm cache; no project settings need to change.
 The full gate rerun with a writable npm cache is still running; monitoring its direct output for the final result.
+The writable npm cache resolved the README failure. Java and WebAssembly checks pass; staticcheck next hit a read-only home cache. Rerunning with temporary XDG and Go lint caches as well.
