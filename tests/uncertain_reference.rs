@@ -1,5 +1,5 @@
-//! Replay of tests/data/uncertain_reference.tsv (mpmath, 50 digits): each gradient of the
-//! `_propagate` forms and each `_u` std_dev agrees with the reference.
+//! Replay of `tests/data/uncertain_reference.tsv` (mpmath, 50 digits): each gradient of the
+//! `_propagate` forms and each `_u` `std_dev` agrees with the reference.
 //! Tolerance: relative 1e-9 plus 1e-12 absolute (the reference is rounded to 25 digits and
 //! the crate calculates in f64; the derivatives are closed forms, so 1e-9 holds with margin).
 
