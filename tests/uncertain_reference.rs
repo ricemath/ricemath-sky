@@ -15,7 +15,9 @@ fn close(got: f64, want: f64) -> bool {
 }
 
 fn check<const N: usize>(name: &str, x: &[f64], want: &[f64], got: &PropagatedField<N>) {
-    let p = got.as_ref().unwrap_or_else(|_| panic!("{name}: unavailable"));
+    let p = got
+        .as_ref()
+        .unwrap_or_else(|_| panic!("{name}: unavailable"));
     for i in 0..N {
         assert!(
             close(p.gradient[i], want[i]),
@@ -52,7 +54,8 @@ fn reference_rows_agree() {
                 check(c[0], &x, &g, &r[out]);
             }
             "equatorial_to_horizontal" => {
-                let r = f::equatorial_to_horizontal_propagate(pick::<3>(&x), pick(&u), None).unwrap();
+                let r =
+                    f::equatorial_to_horizontal_propagate(pick::<3>(&x), pick(&u), None).unwrap();
                 check(c[0], &x, &g, &r[out]);
             }
             "angular_separation" => {
@@ -81,5 +84,8 @@ fn u_form_matches_propagate_std_dev() {
     let u = il::illuminated_fraction_u(m(2.0)).unwrap();
     let p = il::illuminated_fraction_propagate([2.0], [SD], None).unwrap();
     assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
-    assert_eq!(u.value.to_bits(), il::illuminated_fraction(2.0).unwrap().to_bits());
+    assert_eq!(
+        u.value.to_bits(),
+        il::illuminated_fraction(2.0).unwrap().to_bits()
+    );
 }
