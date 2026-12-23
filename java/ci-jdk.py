@@ -1,5 +1,6 @@
 """Install a matching Java 25 JDK on release runners (never called by the offline gate)."""
 
+import hashlib
 import json
 import os
 import pathlib
@@ -22,8 +23,6 @@ with urllib.request.urlopen(url, timeout=60) as response:
 archive = root / package["name"]
 with urllib.request.urlopen(package["link"], timeout=120) as response:
     archive.write_bytes(response.read())
-import hashlib
-
 if hashlib.sha256(archive.read_bytes()).hexdigest() != package["checksum"]:
     raise SystemExit("JDK checksum mismatch")
 if system == "windows":
