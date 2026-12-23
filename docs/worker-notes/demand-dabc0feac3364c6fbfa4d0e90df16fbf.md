@@ -22,3 +22,4 @@ Offline gate continuing with all tool caches in target; current check: == Go: te
 Go lint now passes with writable caches. The gate is still in the existing Go race-detector/benchmark stage with no new output or failure; waiting for its result.
 Offline gate continuing with all tool caches in target; current check: == Go: the module alone (a copy of go/ outside the repository). Waiting for completion or a concrete failure.
 Offline gate continuing with all tool caches in target; current check: == Python: pyo3 crate python/pyo3 (fmt, clippy, build, import and pytest). Waiting for completion or a concrete failure.
+Offline gate continuing with all tool caches in target; current check: == R: package installs and testthat replays the fixture results (r/). Waiting for completion or a concrete failure.
