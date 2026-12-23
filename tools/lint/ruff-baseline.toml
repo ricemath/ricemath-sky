@@ -2,6 +2,3 @@ extend = "ruff.toml"
 
 # Findings of ruff that the seed did not fix, per file. This table only shrinks.
 [lint.extend-per-file-ignores]
-# The program is the java binary of the archive whose checksum was verified;
-# its path is known only at run time, and no shell is used.
-"java/ci-jdk.py" = ["S603"]
