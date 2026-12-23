@@ -88,6 +88,13 @@ fn hz2(h: ricemath_sky::Horizontal) -> Vec<f64> {
 
 /// The pinned scalar calls: name, three points (lists of arguments), and the call.
 fn calls() -> Vec<Call> {
+    let mut v = calls_frames();
+    v.extend(calls_sky());
+    v.extend(calls_sun());
+    v
+}
+
+fn calls_frames() -> Vec<Call> {
     vec![
         ("mean_obliquity", t3(), |a| Ok(vec![mean_obliquity(a[0])?])),
         ("nutation", t3(), |a| {
@@ -138,6 +145,11 @@ fn calls() -> Vec<Call> {
         ("galactic_to_equatorial", ang3(2), |a| {
             galactic_to_equatorial(a[0], a[1]).map(eq2)
         }),
+    ]
+}
+
+fn calls_sky() -> Vec<Call> {
+    vec![
         (
             "phase_angle",
             vec![
@@ -194,6 +206,11 @@ fn calls() -> Vec<Call> {
         ("refraction_from_true", refr3(), |a| {
             Ok(vec![refraction_from_true(a[0], a[1], a[2])?])
         }),
+    ]
+}
+
+fn calls_sun() -> Vec<Call> {
+    vec![
         ("sun_position", t3(), |a| {
             sun_position(a[0]).map(|s| {
                 vec![
@@ -331,7 +348,7 @@ fn header_lines() -> Vec<String> {
         if decl.is_empty() && t.starts_with("typedef") {
             continue;
         }
-        if decl.is_empty() && (t.starts_with("*") || t.starts_with("/") || !t.contains("rm_sky_")) {
+        if decl.is_empty() && (t.starts_with('*') || t.starts_with('/') || !t.contains("rm_sky_")) {
             continue;
         }
         decl.push(' ');
