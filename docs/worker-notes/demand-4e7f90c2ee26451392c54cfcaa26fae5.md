@@ -19,3 +19,4 @@ Final gate has passed both Rust modes, C, COBOL and Java and reached WebAssembly
 WebAssembly and npm now pass. Go staticcheck encountered another read-only default cache; rerunning with temporary XDG, Go build and golangci-lint cache paths as runtime environment values, preserving repository configuration.
 Gate rerun with writable runtime caches is progressing; monitoring direct output for a complete zero-exit GATE GREEN result.
 Complete gate continues with writable runtime caches; no new test failure or further code edit has occurred.
+Gate has again passed Rust, C, COBOL and Java; proceeding through WebAssembly and Go using writable caches.
