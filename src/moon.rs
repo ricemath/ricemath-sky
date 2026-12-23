@@ -778,6 +778,10 @@ pub fn moon_position_u(jd_tt: Measured<f64>) -> Result<MoonPositionU, UncertainE
 /// let r = ricemath_sky::moon::moon_position_propagate([2_451_545.0], [1e-4], None).unwrap();
 /// assert!(r[2].is_ok());
 /// ```
+///
+/// # See also
+///
+/// [`moon_position`], [`moon_position_u`]
 pub fn moon_position_propagate(
     x: [f64; 1],
     u: [f64; 1],

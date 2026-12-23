@@ -463,6 +463,10 @@ pub fn next_apsis_kepler_u(
 /// # Errors
 ///
 /// The error of the plain call, or a bad standard deviation or correlation matrix.
+///
+/// # See also
+///
+/// [`next_apsis_kepler`], [`next_apsis_kepler_u`]
 pub fn next_apsis_kepler_propagate(
     apsis: Apsis,
     x: [f64; 6],
