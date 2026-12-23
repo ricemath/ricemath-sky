@@ -20,11 +20,12 @@ const distance = (a, b, period) => {
   return Math.abs(r > Math.PI ? r - tau : r);
 };
 
+// uncertain_reference.tsv has its own replay in tests/uncertain_reference.rs.
 export async function checkF64Fixtures(sky, contract) {
   const start = performance.now();
   const data = new URL('../../tests/data/', import.meta.url);
   const tables = [new URL('../../tests/fixtures/values.tsv', import.meta.url),
-    ...(await readdir(data)).filter(name => name.endsWith('.tsv')).sort().map(name => new URL(name, data))];
+    ...(await readdir(data)).filter(name => name.endsWith('.tsv') && name !== 'uncertain_reference.tsv').sort().map(name => new URL(name, data))];
   const shapes = new Map(contract.map(([name, , keys]) => [name, keys]));
   const seen = new Set(), errors = new Set();
   let rows = 0, errorRows = 0, absentRows = 0;
