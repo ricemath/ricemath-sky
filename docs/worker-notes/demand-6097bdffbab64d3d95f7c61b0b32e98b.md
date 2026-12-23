@@ -30,3 +30,5 @@ Rerun passed Rust/no_std, C, and Java checks and reached JavaScript packaging wi
 Temporary npm cache resolved packaging; JavaScript replay passed with equal bits. Gate then failed because staticcheck could not write its default cache. Rerunning with temporary npm, XDG, staticcheck, and golangci caches.
 
 Third gate run uses temporary cache paths and passes its early stages. Owner decision remains limited to the dynamic, checksum-verified subprocess invocation.
+
+Third run again passed Java and bit-identical JavaScript replay; continuing into Go lint with temporary caches. No source changes since the passing focused test.
