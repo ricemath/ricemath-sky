@@ -975,7 +975,7 @@ macro_rules! pair2 {
         }
     };
 }
-pub(crate) use {pair1, pair2};
+pub(crate) use pair1;
 
 const MEAN_OBLIQUITY_IN: [Input; 1] = [input!("jd_tt", JD_LO, JD_HI)];
 fn run_mean_obliquity(
