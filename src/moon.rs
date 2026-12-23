@@ -8,13 +8,20 @@
 //! Angles are radians. A longitude or a right ascension is in `[0, 2 pi)`. The distance is
 //! in kilometres.
 
-use crate::constants::{DAYS_PER_JULIAN_CENTURY, EARTH_EQUATORIAL_RADIUS_KM, J2000};
+use crate::constants::{
+    DAYS_PER_JULIAN_CENTURY, EARTH_EQUATORIAL_RADIUS_KM, J2000, JD_SPAN, SECONDS_PER_DAY,
+};
 use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
 use crate::frames::{
-    Equatorial, Horizontal, ecliptic_to_equatorial, equatorial_to_horizontal,
-    greenwich_apparent_sidereal_time, mean_obliquity, nutation,
+    Equatorial, EquatorialU, Horizontal, HorizontalU, ecl_eq_d, ecliptic_to_equatorial,
+    eq_hor_d, equatorial_to_horizontal, gmst_d, greenwich_apparent_sidereal_time, mean_obliquity,
+    mean_obliquity_d, nutation, nutation_d, pair2,
 };
 use crate::math::{deg_to_rad, wrap_tau};
+use crate::uncertain::{
+    Correlation, Dual, Field, Input, Measured, PropagatedField, UncertainError, check_corr,
+    check_std, field, input, join, near_limit, output, run2, split,
+};
 
 /// The geocentric position of the Moon at a TT Julian day (equinox of the date).
 ///
@@ -509,3 +516,331 @@ pub fn moon_horizontal(
     let lst = wrap_tau(greenwich_apparent_sidereal_time(jd_ut1, tt)? + wrap_tau(longitude));
     equatorial_to_horizontal(lst - q.right_ascension, q.declination, latitude)
 }
+
+// Numbers with an uncertainty: the `_u` and `_propagate` forms. The series, the wrap of an angle
+// to `[0, 2 pi)` and the removal of whole turns have no seam: a wrap changes a value by a whole
+// turn and no derivative.
+
+/// The uncertain form of [`MoonPosition`]: each output is available or has a reason.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MoonPositionU {
+    /// The ecliptic longitude, radians.
+    pub longitude: Field<f64>,
+    /// The ecliptic latitude, radians.
+    pub latitude: Field<f64>,
+    /// The distance, kilometres.
+    pub distance: Field<f64>,
+    /// The horizontal parallax, radians.
+    pub parallax: Field<f64>,
+    /// The apparent longitude, radians.
+    pub apparent_longitude: Field<f64>,
+    /// The apparent right ascension, radians.
+    pub right_ascension: Field<f64>,
+    /// The apparent declination, radians.
+    pub declination: Field<f64>,
+}
+
+struct DualArgs<const N: usize> {
+    mean_longitude: Dual<N>,
+    elongation: Dual<N>,
+    solar_anomaly: Dual<N>,
+    lunar_anomaly: Dual<N>,
+    latitude_argument: Dual<N>,
+    additive_one: Dual<N>,
+    additive_two: Dual<N>,
+    additive_three: Dual<N>,
+    eccentricity: Dual<N>,
+}
+
+/// An argument in degrees with its derivative; the value keeps the turns removed.
+fn poly_d<const N: usize>(t: Dual<N>, c: [f64; 5]) -> Dual<N> {
+    let p = (((t * c[4] + c[3]) * t + c[2]) * t + c[1]) * t + c[0];
+    Dual {
+        v: reduce_degrees(p.v),
+        g: p.g,
+    }
+}
+
+fn dual_args<const N: usize>(t: Dual<N>) -> DualArgs<N> {
+    let lin = |a: f64, b: f64| {
+        let p = t * b + a;
+        Dual {
+            v: reduce_degrees(p.v),
+            g: p.g,
+        }
+    };
+    DualArgs {
+        mean_longitude: poly_d(
+            t,
+            [218.316_447_7, 481_267.881_234_21, -0.001_578_6, 1.0 / 538_841.0, -1.0 / 65_194_000.0],
+        ),
+        elongation: poly_d(
+            t,
+            [297.850_192_1, 445_267.111_403_4, -0.001_881_9, 1.0 / 545_868.0, -1.0 / 113_065_000.0],
+        ),
+        solar_anomaly: poly_d(
+            t,
+            [357.529_109_2, 35_999.050_290_9, -0.000_153_6, 1.0 / 24_490_000.0, 0.0],
+        ),
+        lunar_anomaly: poly_d(
+            t,
+            [134.963_396_4, 477_198.867_505_5, 0.008_741_4, 1.0 / 69_699.0, -1.0 / 14_712_000.0],
+        ),
+        latitude_argument: poly_d(
+            t,
+            [93.272_095_0, 483_202.017_523_3, -0.003_653_9, -1.0 / 3_526_000.0, 1.0 / 863_310_000.0],
+        ),
+        additive_one: lin(119.75, 131.849),
+        additive_two: lin(53.09, 479_264.290),
+        additive_three: lin(313.45, 481_266.484),
+        eccentricity: (t * -0.000_007_4 + -0.002_516) * t + 1.0,
+    }
+}
+
+fn term_angle_d<const N: usize>(arg: &DualArgs<N>, d: i32, m: i32, l: i32, f: i32) -> Dual<N> {
+    (arg.elongation * f64::from(d)
+        + arg.solar_anomaly * f64::from(m)
+        + arg.lunar_anomaly * f64::from(l)
+        + arg.latitude_argument * f64::from(f))
+    .deg_to_rad()
+}
+
+fn weight_d<const N: usize>(ecc: Dual<N>, solar_coeff: i32) -> Dual<N> {
+    let mut w = Dual::c(1.0);
+    for _ in 0..solar_coeff.unsigned_abs() {
+        w = w * ecc;
+    }
+    w
+}
+
+fn sin_deg_d<const N: usize>(x: Dual<N>) -> Dual<N> {
+    x.deg_to_rad().sin()
+}
+
+/// The seven outputs of [`moon_position`] with their derivatives, in the order of the fields.
+fn moon_position_d<const N: usize>(jd: Dual<N>) -> [Dual<N>; 7] {
+    let t = (jd + -J2000) / DAYS_PER_JULIAN_CENTURY;
+    let arg = dual_args(t);
+    let mut ls = Dual::c(0.0);
+    let mut ds = Dual::c(0.0);
+    for &(d, m, l, f, sc, cc) in &LONGITUDE_DISTANCE {
+        let angle = term_angle_d(&arg, d, m, l, f);
+        let w = weight_d(arg.eccentricity, m);
+        ls = ls + (w * angle.sin()) * f64::from(sc);
+        ds = ds + (w * angle.cos()) * f64::from(cc);
+    }
+    ls = ls
+        + sin_deg_d(arg.additive_one) * 3_958.0
+        + sin_deg_d(arg.mean_longitude - arg.latitude_argument) * 1_962.0
+        + sin_deg_d(arg.additive_two) * 318.0;
+    let mut bs = Dual::c(0.0);
+    for &(d, m, l, f, sc) in &LATITUDE {
+        let angle = term_angle_d(&arg, d, m, l, f);
+        bs = bs + (weight_d(arg.eccentricity, m) * angle.sin()) * f64::from(sc);
+    }
+    let (mean, node, lunar) = (arg.mean_longitude, arg.latitude_argument, arg.lunar_anomaly);
+    bs = bs - sin_deg_d(mean) * 2_235.0
+        + sin_deg_d(arg.additive_three) * 382.0
+        + sin_deg_d(arg.additive_one - node) * 175.0
+        + sin_deg_d(arg.additive_one + node) * 175.0
+        + sin_deg_d(mean - lunar) * 127.0
+        - sin_deg_d(mean + lunar) * 115.0;
+    let longitude = (mean + ls / 1_000_000.0).deg_to_rad();
+    let latitude = (bs / 1_000_000.0).deg_to_rad();
+    let distance = ds / 1_000.0 + 385_000.56;
+    let ratio = EARTH_EQUATORIAL_RADIUS_KM / distance.v;
+    // d asin(a / r) = -a / r^2 / sqrt(1 - (a / r)^2) dr
+    let k = -ratio / distance.v / libm::sqrt(1.0 - ratio * ratio);
+    let parallax = Dual {
+        v: libm::asin(ratio),
+        g: distance.g.map(|g| k * g),
+    };
+    let (dpsi, deps) = nutation_d(jd);
+    let apparent = longitude + dpsi;
+    let [ra, dec] = ecl_eq_d(apparent, latitude, mean_obliquity_d(jd) + deps);
+    [longitude, latitude, distance, parallax, apparent, ra, dec]
+}
+
+const MOON_POSITION_IN: [Input; 1] = [input!("jd_tt", J2000 - JD_SPAN, J2000 + JD_SPAN)];
+
+fn run_moon_position(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<[PropagatedField<1>; 7], UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &MOON_POSITION_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let p = moon_position(x[0])?;
+    let d = moon_position_d(Dual::<1>::var(x[0], 0));
+    let w = near_limit(&x, &u, &MOON_POSITION_IN);
+    let v = [
+        p.longitude,
+        p.latitude,
+        p.distance,
+        p.parallax,
+        p.apparent_longitude,
+        p.right_ascension,
+        p.declination,
+    ];
+    Ok(core::array::from_fn(|i| {
+        output(v[i], d[i].g, &u, corr, &MOON_POSITION_IN, w, strict)
+    }))
+}
+
+/// Uncertain form of [`moon_position`]: one [`Measured`] TT Julian day. The values have the bits
+/// of the plain result.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A std_dev is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, or a bad standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::moon::moon_position_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = moon_position_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.distance.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`moon_position`]
+pub fn moon_position_u(jd_tt: Measured<f64>) -> Result<MoonPositionU, UncertainError> {
+    let [a, b, c, d, e, f, g] = run_moon_position(&[jd_tt], None, false)?;
+    Ok(MoonPositionU {
+        longitude: field(a),
+        latitude: field(b),
+        distance: field(c),
+        parallax: field(d),
+        apparent_longitude: field(e),
+        right_ascension: field(f),
+        declination: field(g),
+    })
+}
+
+/// The `_propagate` form of [`moon_position`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient of each output.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the value, the standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::moon::moon_position_propagate([2_451_545.0], [1e-4], None).unwrap();
+/// assert!(r[2].is_ok());
+/// ```
+pub fn moon_position_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<[PropagatedField<1>; 7], UncertainError> {
+    let m = join(&x, &u, &MOON_POSITION_IN)?;
+    run_moon_position(&m, corr, true)
+}
+
+const MOON_LOCAL_IN: [Input; 5] = [
+    input!("jd_ut1", J2000 - JD_SPAN, J2000 + JD_SPAN),
+    input!("delta_t", -1e6, 1e6),
+    input!("latitude", -core::f64::consts::FRAC_PI_2, core::f64::consts::FRAC_PI_2),
+    input!("longitude", f64::NEG_INFINITY, f64::INFINITY),
+    input!("height_m", -10_000.0, 100_000.0),
+];
+
+/// Topocentric right ascension, declination and local sidereal time, with derivatives.
+fn moon_topocentric_d(x: [Dual<5>; 5]) -> ([Dual<5>; 2], Dual<5>) {
+    let [j, dt, lat, lon, h] = x;
+    let tt = j + dt / SECONDS_PER_DAY;
+    let m = moon_position_d(tt);
+    let (dpsi, deps) = nutation_d(tt);
+    let eps = mean_obliquity_d(tt) + deps;
+    let lst = gmst_d(j) + dpsi * eps.cos() + lon;
+    (crate::parallax::topo_d(m[5], m[6], m[2], lat, h, lst), lst)
+}
+
+fn run_moon_topocentric(
+    m: &[Measured<f64>; 5],
+    corr: Option<&Correlation<5>>,
+    strict: bool,
+) -> Result<[PropagatedField<5>; 2], UncertainError> {
+    run2(
+        &MOON_LOCAL_IN,
+        m,
+        corr,
+        strict,
+        |[j, dt, lat, lon, h]| {
+            moon_topocentric(j, dt, lat, lon, h).map(|q| (q.right_ascension, q.declination))
+        },
+        |x| moon_topocentric_d(x).0,
+    )
+}
+pair2!(
+    "moon",
+    "moon_topocentric",
+    moon_topocentric_u,
+    moon_topocentric_propagate,
+    run_moon_topocentric,
+    MOON_LOCAL_IN,
+    5,
+    EquatorialU {
+        right_ascension,
+        declination
+    },
+    jd_ut1 = "2451545.0",
+    delta_t = "64.0",
+    latitude = "0.5",
+    longitude = "0.1",
+    height_m = "100.0"
+);
+
+fn run_moon_horizontal(
+    m: &[Measured<f64>; 5],
+    corr: Option<&Correlation<5>>,
+    strict: bool,
+) -> Result<[PropagatedField<5>; 2], UncertainError> {
+    run2(
+        &MOON_LOCAL_IN,
+        m,
+        corr,
+        strict,
+        |[j, dt, lat, lon, h]| moon_horizontal(j, dt, lat, lon, h).map(|q| (q.azimuth, q.altitude)),
+        |x| {
+            let ([ra, dec], lst) = moon_topocentric_d(x);
+            eq_hor_d(lst - ra, dec, x[2])
+        },
+    )
+}
+pair2!(
+    "moon",
+    "moon_horizontal",
+    moon_horizontal_u,
+    moon_horizontal_propagate,
+    run_moon_horizontal,
+    MOON_LOCAL_IN,
+    5,
+    HorizontalU { azimuth, altitude },
+    jd_ut1 = "2451545.0",
+    delta_t = "64.0",
+    latitude = "0.5",
+    longitude = "0.1",
+    height_m = "100.0"
+);
