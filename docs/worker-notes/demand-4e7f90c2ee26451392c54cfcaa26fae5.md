@@ -5,3 +5,4 @@ Replaced the unused arithmetic Protocol with mpmath.mpf annotations; lint standa
 The 50-digit generator output matches the prior implementation exactly. The full gate has passed the retained lint failure point and is running the Rust suites; vulture is available as a separate command rather than a system Python module.
 Vulture no longer reports any of the listed unused protocol methods or parameters. The full gate has passed lint checks and is progressing through workspace tests without failures.
 The first gate reached WebAssembly README tests, then npm pack failed because the home npm cache is read-only. Rerunning with a writable temporary npm cache; no project settings need to change.
+The full gate rerun with a writable npm cache is still running; monitoring its direct output for the final result.
