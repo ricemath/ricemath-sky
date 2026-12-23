@@ -1,3 +1,4 @@
 I will resolve the retained lint and type-check findings in the existing plain-call implementation.
 I will preserve the pinned API data, library behavior, and task acceptance criteria.
 I will run focused checks first, then the declared project gate and record its result.
+The lint baseline check and three active plain-API tests pass; importing the public mpf alias did not fix Pyright, so I am using the underlying class only for annotations while keeping runtime constructors unchanged.

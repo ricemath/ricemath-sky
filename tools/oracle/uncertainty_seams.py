@@ -11,13 +11,19 @@ result, else jump. The typical std_dev below is an assumption of this document, 
 measured value, and is printed in the header line of each table.
 """
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from functools import partial
+from typing import TYPE_CHECKING
 
 import mpmath
-from mpmath import mpf
+
+if TYPE_CHECKING:
+    from mpmath.ctx_mp_python import mpf as Mpf
 
 mpmath.mp.dps = 50
+mpf = mpmath.mpf
 
 # (first, end, origin, coefficients) as in SEGMENTS of src/time.rs
 SEGMENTS = [
@@ -50,20 +56,20 @@ DELTA_T_STD = mpf("0.1")  # assumed typical std_dev of delta_t in seconds
 REFRACTION_STD = mpf("0.5") * mpmath.pi / 180 / 60  # assumed 0.5 arcminute in radians
 
 
-def poly(seg: tuple[int, int, int, list[mpf]], y: mpf) -> mpf:
+def poly(seg: tuple[int, int, int, list[Mpf]], y: Mpf) -> Mpf:
     """Evaluate the polynomial of a delta-T segment."""
     t = y - seg[2]
     return sum(c * t**i for i, c in enumerate(seg[3]))
 
 
-def parabola(y: mpf, *, with_tail: bool) -> mpf:
+def parabola(y: Mpf, *, with_tail: bool) -> Mpf:
     """Evaluate the long-term parabola and optional linear tail."""
     u = (y - 1820) / 100
     v = 32 * u * u - 20
     return v + (mpf("0.5628") * (y - 2150) if with_tail else 0)
 
 
-def delta_t_side(y: mpf, side: int) -> Callable[[mpf], mpf]:
+def delta_t_side(y: Mpf, side: int) -> Callable[[Mpf], Mpf]:
     """Return the branch just below (side=-1) or at/above (side=+1) y."""
     probe = y + side * mpf("1e-30")
     for seg in SEGMENTS:
@@ -75,10 +81,10 @@ def delta_t_side(y: mpf, side: int) -> Callable[[mpf], mpf]:
 
 def seam_row(
     name: str,
-    at: mpf,
-    sides: tuple[Callable[[mpf], mpf], Callable[[mpf], mpf]],
+    at: Mpf,
+    sides: tuple[Callable[[Mpf], Mpf], Callable[[Mpf], Mpf]],
     *,
-    std: mpf,
+    std: Mpf,
     unit: str,
 ) -> str:
     """Format a seam's step, one-sided slopes and classification."""
@@ -120,13 +126,13 @@ def main() -> None:
         print(refraction_row(name, a, b, k))
 
 
-def refraction_row(name: str, a: mpf, b: mpf, k: mpf) -> str:
+def refraction_row(name: str, a: Mpf, b: Mpf, k: Mpf) -> str:
     """Calculate a refraction clamp seam with locally bound coefficients."""
 
-    def bend(h: mpf) -> mpf:
+    def bend(h: Mpf) -> Mpf:
         return h + a / (h + b) - 90
 
-    def raw(h: mpf) -> mpf:
+    def raw(h: Mpf) -> Mpf:
         return k / mpmath.tan(mpmath.radians(h + a / (h + b)))
 
     h0 = mpmath.findroot(bend, 89)
