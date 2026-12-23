@@ -29,6 +29,10 @@ class Real(Protocol):
         """Add another real value."""
         ...
 
+    def __radd__(self, other: int, /) -> Self:
+        """Add an integer on the left."""
+        ...
+
     def __sub__(self, other: Real | int, /) -> Self:
         """Subtract another real value."""
         ...
@@ -41,8 +45,8 @@ class Real(Protocol):
         """Multiply by an integer on the left."""
         ...
 
-    def __truediv__(self, other: int, /) -> Self:
-        """Divide by an integer."""
+    def __truediv__(self, other: Real | int, /) -> Self:
+        """Divide by another real value."""
         ...
 
     def __pow__(self, other: int, /) -> Self:

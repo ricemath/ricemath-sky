@@ -2,3 +2,4 @@ I will resolve the retained lint and type-check findings in the existing plain-c
 I will preserve the pinned API data, library behavior, and task acceptance criteria.
 I will run focused checks first, then the declared project gate and record its result.
 The lint baseline check and three active plain-API tests pass; importing the public mpf alias did not fix Pyright, so I am using the underlying class only for annotations while keeping runtime constructors unchanged.
+The first full gate hit a lint regression while annotations were being edited. The public and base mpmath types lack usable static arithmetic declarations; I added a small structural arithmetic protocol and will rerun the gate after static checks pass.
