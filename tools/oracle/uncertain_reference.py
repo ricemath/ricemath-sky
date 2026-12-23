@@ -89,7 +89,7 @@ def main() -> None:
     rows = []
     for name, fn, out, points in CASES:
         for pt in points:
-            x = [Real(v) for v in pt]
+            x = [mp.mpf(v) for v in pt]
             grad = []
             for i in range(len(x)):
                 order = tuple(1 if j == i else 0 for j in range(len(x)))
