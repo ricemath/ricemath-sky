@@ -3,3 +3,4 @@ Read the repository plan and provenance before changing code; preserve the platf
 Start with loader/package checks, then implement and run the focused Java checks and offline project gate.
 No publication, network fetch, or git writes will be performed.
 Confirmed the five-target C matrix and existing loader fallbacks; the new workflow contract test fails because maven.yml is absent. Updating the resource path and adding jar-only replay next.
+Implemented the POM, private platform resource extraction, metadata check, workflow assembly/replay/publish jobs, and jar-only gate replay. The original loader failed the new platform diagnostic check as expected; compiling the implementation and checking cleanup next.
