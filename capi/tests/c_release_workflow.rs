@@ -134,23 +134,36 @@ fn docs_explain_prebuilt_archives_and_checksum_verification() -> Result<(), std:
 }
 
 #[test]
-fn nuget_workflow_publishes_only_on_a_version_tag_with_pinned_actions() -> Result<(), std::io::Error> {
+fn nuget_workflow_publishes_only_on_a_version_tag_with_pinned_actions() -> Result<(), std::io::Error>
+{
     // Given nuget.yml, when read, then only a v* tag publishes, every action has a full commit id,
     // and no `uses:` line names a workflow of another repository.
     let source = read(".github/workflows/nuget.yml")?;
     assert!(source.contains("    tags: ['v*']\n"));
     assert!(source.contains("  workflow_dispatch:\n"));
     assert!(source.contains("    environment: nuget\n"));
-    assert!(source.contains("    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n"));
+    assert!(source.contains(
+        "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n"
+    ));
     assert_eq!(source.matches("dotnet nuget push").count(), 1);
     assert_eq!(source.matches("--skip-duplicate").count(), 1);
-    for line in source.lines().filter(|line| line.trim_start().trim_start_matches("- ").starts_with("uses:")) {
+    for line in source.lines().filter(|line| {
+        line.trim_start()
+            .trim_start_matches("- ")
+            .starts_with("uses:")
+    }) {
         let reference = line.split("uses:").nth(1).unwrap_or("").trim();
         let (name, rest) = reference.split_once('@').unwrap_or((reference, ""));
         let commit: String = rest.chars().take_while(char::is_ascii_hexdigit).collect();
         assert_eq!(commit.len(), 40, "action without a full commit id: {line}");
-        assert!(!name.contains(".github/workflows/"), "reusable workflow: {line}");
-        assert!(!name.starts_with("ricemath/"), "own repository workflow: {line}");
+        assert!(
+            !name.contains(".github/workflows/"),
+            "reusable workflow: {line}"
+        );
+        assert!(
+            !name.starts_with("ricemath/"),
+            "own repository workflow: {line}"
+        );
     }
     Ok(())
 }
