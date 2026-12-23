@@ -1,0 +1,1 @@
+- Plan: make gate run Ada tests (GPR_PROJECT_PATH adds gpr dirs, missing gprbuild/AUnit fails by name), fix Float f32 bound in ada/tests/src/sun_event_tests.adb, document in docs/ada.md, run gate.
