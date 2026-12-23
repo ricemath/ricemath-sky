@@ -104,6 +104,9 @@ pub struct MoonQuarter {
     pub jd_tt: f64,
 }
 
+/// Gives the elongation, the phase angle and the lit fraction of the Moon at a TT time in one
+/// call. Use it to show how lit the Moon is.
+///
 /// Computes lunar elongation, phase angle and illuminated fraction at `jd_tt`.
 ///
 /// Citation: source: none read (see `spec/phases.yaml`); locator: missing; read: none.
@@ -138,6 +141,8 @@ pub struct MoonQuarter {
 ///
 /// [`next_moon_quarter`] searches for the next principal phase;
 /// [`crate::phase_angle`] and [`crate::illuminated_fraction`] accept geometry directly.
+///
+/// Background: [Lunar phase](https://en.wikipedia.org/wiki/Lunar_phase).
 pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error> {
     check_jd("jd_tt", jd_tt)?;
     let s = sun_position(jd_tt)?;
@@ -165,6 +170,9 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
     Ok(if r > PI { r - TAU } else { r })
 }
 
+/// Finds the next new Moon, first quarter, full Moon or last quarter after a TT time, and when it
+/// happens.
+///
 /// Finds the next new Moon, first quarter, full Moon or last quarter after `jd_tt`.
 ///
 /// Citation: source: none read (see `spec/phases.yaml`); locator: missing; read: none.
@@ -204,6 +212,8 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 ///
 /// [`moon_illumination`] evaluates phase geometry without a time search;
 /// [`crate::ut1_from_tt`] converts the returned TT time with a supplied delta T.
+///
+/// Background: [Lunar phase](https://en.wikipedia.org/wiki/Lunar_phase).
 pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     check_jd("jd_tt", jd_tt)?;
     let q = longitude_difference(jd_tt)?;

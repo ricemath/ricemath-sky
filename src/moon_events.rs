@@ -24,6 +24,9 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
     })
 }
 
+/// Finds when the Moon rises, crosses the meridian and sets on a day at a place. Some days have
+/// no moonrise or no moonset.
+///
 /// Moonrise, lunar upper transit and moonset in the UT1 day that starts at `jd_ut1_start`.
 ///
 /// Citation: source: none read (see `spec/moon_events.yaml`); locator: missing; read: none.
@@ -87,6 +90,8 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 /// [`crate::moon_position`] gives the instantaneous geocentric lunar position;
 /// [`crate::rise_transit_set`] accepts a custom body and horizon definition;
 /// [`crate::sun_rise_set`] searches for solar events.
+///
+/// Background: [Moonrise and moonset](https://en.wikipedia.org/wiki/Moonrise_and_moonset).
 pub fn moon_rise_set(
     jd_ut1_start: f64,
     delta_t: f64,

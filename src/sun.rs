@@ -45,6 +45,9 @@ pub struct SunPosition {
     pub declination: f64,
 }
 
+/// Gives where the Sun is on the sky at a TT time, with its distance in astronomical units. Use
+/// it for sunrise, shadows and solar panels.
+///
 /// The position of the Sun at a TT Julian day `jd_tt` (geocentric, equinox of the date).
 ///
 /// Citation: source: none read (see `spec/sun.yaml`); locator: missing; read: none.
@@ -95,6 +98,8 @@ pub struct SunPosition {
 ///
 /// [`crate::moon_position`] gives the lunar position; [`crate::sun_rise_set`] gives
 /// daily solar events; [`crate::tt_from_ut1`] converts the input time scale.
+///
+/// Background: [Position of the Sun](https://en.wikipedia.org/wiki/Position_of_the_Sun).
 pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;

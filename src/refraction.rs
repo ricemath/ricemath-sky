@@ -44,6 +44,9 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
     arcmin.to_radians()
 }
 
+/// Gives how much the air lifts a body, from the height that you see. Use it to find the true
+/// height.
+///
 /// The atmospheric refraction in radians for an apparent altitude: Bennett's cotangent form.
 ///
 /// Citation: source: none read (see `spec/refraction.yaml`); locator: missing; read: none.
@@ -97,6 +100,8 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
 ///
 /// [`refraction_from_true`] starts from an airless altitude;
 /// [`crate::equatorial_to_horizontal`] supplies an airless horizontal direction.
+///
+/// Background: [Atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 pub fn refraction_from_apparent(
     altitude: f64,
     pressure_hpa: f64,
@@ -110,6 +115,9 @@ pub fn refraction_from_apparent(
     Ok(scaled_radians(raw, pressure_hpa, temperature_c))
 }
 
+/// Gives how much the air lifts a body, from the true height. Use it to find the height that you
+/// will see.
+///
 /// The atmospheric refraction in radians for a true (airless) altitude: Saemundsson's
 /// cotangent form.
 ///
@@ -160,6 +168,8 @@ pub fn refraction_from_apparent(
 ///
 /// [`refraction_from_apparent`] starts from an observed apparent altitude;
 /// [`crate::equatorial_to_horizontal`] supplies the true altitude to correct.
+///
+/// Background: [Atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 pub fn refraction_from_true(
     altitude: f64,
     pressure_hpa: f64,

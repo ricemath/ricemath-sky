@@ -46,6 +46,9 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
     })
 }
 
+/// Finds when the Sun rises, crosses the meridian and sets on a day at a place. Use it for
+/// sunrise and sunset times.
+///
 /// Sunrise, upper transit and sunset in the UT1 day that starts at `jd_ut1_start`.
 ///
 /// Citation: source: none read (see `spec/sun_events.yaml`); locator: missing; read: none.
@@ -105,6 +108,8 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
 ///
 /// [`twilight`] finds dawn and dusk; [`crate::sun_position`] gives instantaneous
 /// coordinates; [`crate::rise_transit_set`] accepts a custom body callback.
+///
+/// Background: [Sunrise](https://en.wikipedia.org/wiki/Sunrise).
 pub fn sun_rise_set(
     jd_ut1_start: f64,
     delta_t: f64,
@@ -116,6 +121,9 @@ pub fn sun_rise_set(
     })
 }
 
+/// Finds when the sky gets light (dawn) and dark (dusk) on a day at a place, for civil, nautical
+/// or astronomical twilight.
+///
 /// Dawn, solar noon and dusk of one twilight in the UT1 day that starts at `jd_ut1_start`.
 ///
 /// Citation: source: none read (see `spec/sun_events.yaml`); locator: missing; read: none.
@@ -169,6 +177,8 @@ pub fn sun_rise_set(
 ///
 /// [`sun_rise_set`] uses the sunrise altitude; [`crate::sun_position`] gives
 /// instantaneous coordinates; [`crate::rise_transit_set`] accepts a custom body.
+///
+/// Background: [Twilight](https://en.wikipedia.org/wiki/Twilight).
 pub fn twilight(
     jd_ut1_start: f64,
     delta_t: f64,

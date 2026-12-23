@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" font-family="sans-serif" font-size="14" fill="none" stroke="currentColor" stroke-width="1.5">
+<title>Azimuth and altitude</title>
+<desc>A top view and a side view. In the top view, azimuth is the angle from north, turning towards east, to the direction of a body. In the side view, altitude is the angle from the horizon up to the body. Illustration, not to scale.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs>
+<circle cx="150" cy="160" r="110"/>
+<path d="M150 160V50" stroke-dasharray="5 4"/>
+<path d="M150 160L228 82" marker-end="url(#a)"/>
+<path d="M150 118A42 42 0 0 1 180 130" stroke="#d98a3a" stroke-width="2.5"/>
+<g fill="currentColor" stroke="none">
+<text x="142" y="40">N</text><text x="266" y="165">E</text><text x="142" y="292">S</text><text x="20" y="165">W</text>
+<text x="232" y="78">body</text>
+<text x="168" y="108" fill="#d98a3a">azimuth</text>
+<text x="60" y="325">Top view: look down on the observer.</text>
+<text x="350" y="325">Side view.</text>
+<text x="470" y="95">body</text>
+<text x="520" y="228" fill="#d98a3a">altitude</text>
+<text x="350" y="262">horizon</text>
+<text x="350" y="60">zenith</text>
+</g>
+<circle cx="150" cy="160" r="3" fill="currentColor"/>
+<path d="M350 240H570"/>
+<path d="M360 240V70" stroke-dasharray="5 4"/>
+<path d="M360 240L520 110" marker-end="url(#a)"/>
+<path d="M440 240A80 80 0 0 0 428 196" stroke="#d98a3a" stroke-width="2.5"/>
+</svg>

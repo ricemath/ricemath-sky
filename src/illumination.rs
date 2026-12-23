@@ -30,6 +30,9 @@ fn check_distance(name: &'static str, v: f64) -> Result<(), Error> {
     }
 }
 
+/// Gives the angle Sun-Moon-Earth, seen from the Moon, from the elongation and the distances. Use
+/// it to find how lit the Moon is.
+///
 /// The phase angle of the Moon, radians in `[0, pi]`:
 ///
 /// Citation: source: none read (see `spec/illumination.yaml`); locator: missing; read: none.
@@ -68,6 +71,8 @@ fn check_distance(name: &'static str, v: f64) -> Result<(), Error> {
 ///
 /// [`illuminated_fraction`] converts phase angle to a disc fraction;
 /// [`crate::moon_illumination`] computes the geometry from a TT date.
+///
+/// Background: [Phase angle](https://en.wikipedia.org/wiki/Phase_angle_(astronomy)).
 pub fn phase_angle(
     elongation: f64,
     sun_distance_km: f64,
@@ -93,6 +98,8 @@ pub fn phase_angle(
     Ok(libm::atan2(sun * s, moon - sun * c))
 }
 
+/// Gives how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit), from the phase angle.
+///
 /// The illuminated fraction of the disc, from 0 at a new Moon to 1 at a full Moon:
 ///
 /// Citation: source: none read (see `spec/illumination.yaml`); locator: missing; read: none.
@@ -130,12 +137,17 @@ pub fn phase_angle(
 ///
 /// [`phase_angle`] derives the input from elongation and distances;
 /// [`crate::moon_illumination`] computes the fraction at a TT date.
+///
+/// Background: [Lunar phase](https://en.wikipedia.org/wiki/Lunar_phase).
 pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
     check_zero_pi("phase_angle", phase_angle)?;
     let half = libm::cos(phase_angle / 2.0);
     Ok(half * half)
 }
 
+/// Gives which way the lit edge of the Moon points, from the positions of the Sun and the Moon.
+/// Use it to draw the Moon with the right tilt.
+///
 /// The position angle of the bright limb, radians in `[0, 2 pi)`, from the north towards the east:
 ///
 /// Citation: source: none read (see `spec/illumination.yaml`); locator: missing; read: none.
@@ -173,6 +185,8 @@ pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
 ///
 /// [`crate::sun_position`] and [`crate::moon_position`] supply apparent equatorial
 /// positions; [`illuminated_fraction`] gives the lit fraction rather than orientation.
+///
+/// Background: [Position angle](https://en.wikipedia.org/wiki/Position_angle).
 pub fn bright_limb_angle(
     sun_right_ascension: f64,
     sun_declination: f64,

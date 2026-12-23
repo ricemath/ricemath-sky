@@ -92,6 +92,9 @@ fn observer_position(latitude: f64, height_m: f64) -> ObserverPosition {
     }
 }
 
+/// Gives the place of an observer as seen from the centre of the Earth, for the flattened shape
+/// of the Earth. Use it before the parallax correction.
+///
 /// The geocentric position of an observer on the Earth ellipsoid, in equatorial radii.
 ///
 /// Citation: source: none read (see `spec/parallax.yaml`); locator: missing; read: none.
@@ -137,12 +140,17 @@ fn observer_position(latitude: f64, height_m: f64) -> ObserverPosition {
 ///
 /// [`topocentric_equatorial`] uses this observer model to correct a direction;
 /// [`crate::equatorial_to_horizontal`] rotates a direction into the local sky.
+///
+/// Background: [Geodetic coordinates](https://en.wikipedia.org/wiki/Geodetic_coordinates).
 pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error> {
     check_latitude("latitude", latitude)?;
     check_height(height_m)?;
     Ok(observer_position(latitude, height_m))
 }
 
+/// Gives where a near body, such as the Moon, appears from your place and not from the centre of
+/// the Earth. Use it for a body that is close.
+///
 /// The topocentric right ascension and declination of a body at a known distance.
 ///
 /// Citation: source: none read (see `spec/parallax.yaml`); locator: missing; read: none.
@@ -198,6 +206,8 @@ pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosit
 /// [`geocentric_observer`] exposes the observer vector;
 /// [`crate::moon_position`] supplies geocentric lunar coordinates and distance;
 /// [`crate::equatorial_to_horizontal`] gives azimuth and altitude after correction.
+///
+/// Background: [Parallax](https://en.wikipedia.org/wiki/Parallax).
 pub fn topocentric_equatorial(
     right_ascension: f64,
     declination: f64,
