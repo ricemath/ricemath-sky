@@ -15,9 +15,9 @@ from collections.abc import Callable
 from functools import partial
 
 import mpmath
+from mpmath import mpf
 
 mpmath.mp.dps = 50
-mpf = mpmath.mpf
 
 # (first, end, origin, coefficients) as in SEGMENTS of src/time.rs
 SEGMENTS = [
