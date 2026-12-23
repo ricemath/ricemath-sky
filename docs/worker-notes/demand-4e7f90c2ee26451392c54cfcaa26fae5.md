@@ -9,3 +9,5 @@ The generator runs successfully and an in-memory comparison confirms identical s
 The no_std suite, C smoke and independent-oracle checks, COBOL replay, and Java header/error/callback/thread checks pass. The full gate is still progressing through the remaining language bindings.
 The gate reached wasm README package tests and failed because npm's default home cache is read-only. I will rerun with npm_config_cache under the writable temporary directory; this needs no repository or service configuration change.
 The final gate rerun uses a temporary npm cache and has passed fixture, page, API-documentation, Rust formatting, Clippy, and baseline checks again. No new code or fixture changes were needed.
+The rerun remains green through the repeated Rust suites. I am waiting for the final binding and packaging checks with the writable npm cache.
+The writable npm cache fixed the wasm README tests. The next environmental blocker is Staticcheck's home cache; I will set XDG_CACHE_HOME and GOLANGCI_LINT_CACHE to writable temporary paths and rerun the unchanged full gate.
