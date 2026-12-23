@@ -18,8 +18,8 @@ import mpmath
 
 Real = Any
 
-mpmath.mp.prec = 170
 mp = mpmath
+setattr(mp.mp, "dps", 50)
 
 
 def ecl_ra(lon: Real, lat: Real, eps: Real) -> Real:
