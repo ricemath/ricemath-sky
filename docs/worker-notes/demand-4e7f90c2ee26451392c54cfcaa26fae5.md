@@ -3,3 +3,4 @@ I will preserve the pinned API data, library behavior, and task acceptance crite
 I will run focused checks first, then the declared project gate and record its result.
 The lint baseline check and three active plain-API tests pass; importing the public mpf alias did not fix Pyright, so I am using the underlying class only for annotations while keeping runtime constructors unchanged.
 The first full gate hit a lint regression while annotations were being edited. The public and base mpmath types lack usable static arithmetic declarations; I added a small structural arithmetic protocol and will rerun the gate after static checks pass.
+The focused plain-API and lint-regression tests pass. I completed the structural protocol and the nonempty polynomial-sum annotation; the full gate is running again with no further calculation changes planned.

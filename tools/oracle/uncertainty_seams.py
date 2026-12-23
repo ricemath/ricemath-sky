@@ -14,7 +14,7 @@ measured value, and is printed in the header line of each table.
 from __future__ import annotations
 
 from functools import partial
-from typing import TYPE_CHECKING, Protocol, Self
+from typing import TYPE_CHECKING, Protocol, Self, cast
 
 import mpmath
 
@@ -103,7 +103,8 @@ REFRACTION_STD = mpf("0.5") * mpmath.pi / 180 / 60  # assumed 0.5 arcminute in r
 def poly(seg: tuple[int, int, int, list[Real]], y: Real) -> Real:
     """Evaluate the polynomial of a delta-T segment."""
     t = y - seg[2]
-    return sum(c * t**i for i, c in enumerate(seg[3]))
+    # Every segment has coefficients, so the sum is a real rather than the initial int 0.
+    return cast("Real", sum(c * t**i for i, c in enumerate(seg[3])))
 
 
 def parabola(y: Real, *, with_tail: bool) -> Real:
