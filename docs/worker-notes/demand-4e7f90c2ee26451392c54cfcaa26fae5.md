@@ -21,3 +21,4 @@ Gate rerun with writable runtime caches is progressing; monitoring direct output
 Complete gate continues with writable runtime caches; no new test failure or further code edit has occurred.
 Gate has again passed Rust, C, COBOL and Java; proceeding through WebAssembly and Go using writable caches.
 Go staticcheck and golangci-lint passed with temporary caches; gate is running Go race tests and benchmarks. No remaining retained code finding has reproduced.
+Go race tests and benchmarks passed; cross-platform Go builds are running before the remaining bindings.
