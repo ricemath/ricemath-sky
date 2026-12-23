@@ -18,3 +18,5 @@ The temporary cache settings resolved both environmental failures. Go Staticchec
 Go race tests and cross builds passed, and Python lint/format checks passed. The full Python binding suite is progressing without failures; I am waiting for the remaining gate steps.
 Python completed with 4457 passed and 6 skipped; wheel tests passed 11 and PyO3 tests passed 83 with 1 skipped. Perl syntax, documentation, and lint checks passed, and its test suite is running.
 Perl passed 763 repository tests and 543 distribution tests. The gate advanced through R replay and MATLAB generation, style, lint, and gateway checks; Octave replay is running.
+MATLAB/Octave replay passed 13094 rows across 53 functions with zero differences. Excel passed all 26 tests, lint, metadata, and build checks. The gate is now on the XLL cross-build and lint checks.
+Completed: the full tools/gate.sh run exited 0 with last line GATE GREEN using temporary writable npm/XDG/Go lint caches. Pyright reports 0 errors, Ruff and focused tests pass, and seam output is unchanged by the type declarations. XLL finished 498 checks with 0 failures.
