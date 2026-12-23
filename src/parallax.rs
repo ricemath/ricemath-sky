@@ -11,10 +11,10 @@
 use crate::constants::{EARTH_EQUATORIAL_RADIUS_KM, EARTH_FLATTENING};
 use crate::error::{Error, check_finite, check_latitude, invalid};
 use crate::frames::{Equatorial, EquatorialU, pair2};
+use crate::math::wrap_tau;
 use crate::uncertain::{
     Correlation, Dual, Input, Measured, PropagatedField, UncertainError, field, input, join, run2,
 };
-use crate::math::wrap_tau;
 
 /// The position of an observer in Earth equatorial radii: `rho sin(phi')` and `rho cos(phi')`.
 ///
@@ -268,10 +268,7 @@ fn observer_d<const N: usize>(lat: Dual<N>, height_m: Dual<N>) -> (Dual<N>, Dual
     let (sin_lat, cos_lat) = (lat.sin(), lat.cos());
     let u = (sin_lat * one_minus_f).atan2(cos_lat);
     let h = height_m / (EARTH_EQUATORIAL_RADIUS_KM * METRES_PER_KM);
-    (
-        u.sin() * one_minus_f + h * sin_lat,
-        u.cos() + h * cos_lat,
-    )
+    (u.sin() * one_minus_f + h * sin_lat, u.cos() + h * cos_lat)
 }
 
 const OBSERVER_IN: [Input; 2] = [

@@ -13,7 +13,7 @@ use crate::constants::{JD_CALENDAR_END, JD_CALENDAR_MIN, SECONDS_PER_DAY};
 use crate::error::{Error, check_delta_t, check_finite, invalid};
 use crate::frames::pair1;
 use crate::uncertain::{
-    Correlation, Input, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning,
+    Correlation, Input, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind, check_corr, check_std, input, join, near_limit, output, run1, split,
 };
 
@@ -699,6 +699,10 @@ pub fn julian_day_u(
 /// # Errors
 ///
 /// The error of the plain call, or a bad standard deviation or correlation matrix.
+///
+/// # See also
+///
+/// [`julian_day`]
 pub fn julian_day_propagate(
     year: i32,
     month: u32,

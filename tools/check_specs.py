@@ -175,6 +175,14 @@ def _check_spec(
     return errors
 
 
+def _plain_name(name: str) -> str:
+    """Map `<name>_u`, `<name>_u_f32` or `<name>_propagate` to `<name>`; other names stay."""
+    for suffix in ("_u_f32", "_propagate", "_u"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
 def main() -> None:
     """Check every spec and exit 1 when any fault is found."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
@@ -187,7 +195,7 @@ def main() -> None:
     errors += [
         f"src/{mod}.rs: pub fn {name} is in no spec"
         for name, mod in fns.items()
-        if name not in owner
+        if name not in owner and _plain_name(name) not in owner
     ]
     errors += [
         f"tests/fixtures: function {name} is in no spec"

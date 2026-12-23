@@ -67,9 +67,8 @@ fn topocentric_value_bits_and_gradient() {
         let (mut a, mut b) = (x, x);
         a[i] += h;
         b[i] -= h;
-        let f = |y: [f64; 6]| {
-            p::topocentric_equatorial(y[0], y[1], y[2], y[3], y[4], y[5]).unwrap()
-        };
+        let f =
+            |y: [f64; 6]| p::topocentric_equatorial(y[0], y[1], y[2], y[3], y[4], y[5]).unwrap();
         let (fa, fb) = (f(a), f(b));
         let dr = (fa.right_ascension - fb.right_ascension) / (2.0 * h);
         let dd = (fa.declination - fb.declination) / (2.0 * h);
@@ -154,7 +153,10 @@ fn time_simple_functions_bits_and_gradient() {
     let u = t::unix_from_jd_u(m(2_451_545.0, 1e-3)).unwrap();
     assert!((u.std_dev - 86.4).abs() < 1e-9);
     let u = t::julian_day_u(2000, 1, m(1.5, 0.25)).unwrap();
-    assert_eq!(u.value.to_bits(), t::julian_day(2000, 1, 1.5).unwrap().to_bits());
+    assert_eq!(
+        u.value.to_bits(),
+        t::julian_day(2000, 1, 1.5).unwrap().to_bits()
+    );
     assert_eq!(u.std_dev, 0.25);
 }
 
@@ -164,7 +166,10 @@ fn delta_t_gradient_and_seams() {
     let h = 1e-5;
     let d = (t::delta_t(2010.0 + h).unwrap() - t::delta_t(2010.0 - h).unwrap()) / (2.0 * h);
     assert!((d - g.gradient[0]).abs() < 1e-6);
-    assert_eq!(g.output.value.to_bits(), t::delta_t(2010.0).unwrap().to_bits());
+    assert_eq!(
+        g.output.value.to_bits(),
+        t::delta_t(2010.0).unwrap().to_bits()
+    );
     // Near 1986 the pieces meet with a step of a few hundredths of a second: with a small
     // standard deviation the step is a jump and the only output is unavailable.
     let near = t::delta_t_u(m(1986.0, 0.5));

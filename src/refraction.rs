@@ -16,8 +16,8 @@ use core::f64::consts::FRAC_PI_2;
 use crate::error::{Error, invalid};
 use crate::frames::pair1;
 use crate::uncertain::{
-    Correlation, Input, Measured, Propagated, UncertainError, Warning, WarningKind, check_corr,
-    check_std, input, join, near_limit, output, split, Uncertain,
+    Correlation, Input, Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind,
+    check_corr, check_std, input, join, near_limit, output, split,
 };
 
 /// The lowest accepted altitude: -2 degrees, in radians.
