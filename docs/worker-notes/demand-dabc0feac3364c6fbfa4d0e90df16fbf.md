@@ -15,3 +15,4 @@ First full gate passed Java but stopped at the existing wasm npm-pack test becau
 Offline gate continuing with writable caches; current check: == cargo test. Waiting for completion or a concrete failure.
 Offline gate continuing with writable caches; current check: == Java: Java 22 FFM, header coverage, fixture replay, callbacks, threads and user page. Waiting for completion or a concrete failure.
 Second gate reached Go lint, then staticcheck hit another read-only home cache. Added XDG and golangci cache overrides to the test environment and restarted the full gate; source changes remain limited to the task.
+Offline gate continuing with all tool caches in target; current check: == cargo test. Waiting for completion or a concrete failure.
