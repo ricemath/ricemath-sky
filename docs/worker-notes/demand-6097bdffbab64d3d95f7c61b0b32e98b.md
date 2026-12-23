@@ -43,3 +43,5 @@ Python package, wheel, and PyO3 checks passed. Gate is testing Perl bindings; S6
 Perl repository and standalone package tests and R tests passed. MATLAB generation and lint checks passed; Octave tests are running.
 
 Octave replay passed 13094 rows with zero differences; Excel checks and equal-bit replay passed. Gate is now checking the Windows XLL binding.
+
+Final: full gate passed with GATE GREEN using temporary caches. Four Ruff findings cleared; S603 remains visible pending the owner decision in NEEDS_OWNER.json. Focused offline test passed 12 cases; APIs, core arithmetic, fixtures, and baselines are unchanged from initial base 5044f949.
