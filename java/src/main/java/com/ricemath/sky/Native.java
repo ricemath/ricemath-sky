@@ -14,6 +14,7 @@ import java.lang.invoke.MethodType;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.DoubleFunction;
@@ -60,23 +61,57 @@ final class Native {
             try { return SymbolLookup.libraryLookup(Path.of(path).toAbsolutePath(), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         }
-        try (var input = Native.class.getResourceAsStream("/com/ricemath/sky/_lib/" + filename)) {
+        String platform = platform();
+        try (var input = Native.class.getResourceAsStream("/native/" + platform + "/" + filename)) {
             if (input != null) {
-                Path extracted = Files.createTempFile("ricemath-sky-", "-" + filename);
-                extracted.toFile().deleteOnExit();
-                Files.copy(input, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(extracted, Arena.global());
+                Path folder = Files.getFileStore(Path.of(System.getProperty("java.io.tmpdir")))
+                    .supportsFileAttributeView("posix")
+                    ? Files.createTempDirectory("ricemath-sky-", java.nio.file.attribute.PosixFilePermissions
+                        .asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")))
+                    : Files.createTempDirectory("ricemath-sky-");
+                Path extracted = folder.resolve(filename);
+                Arena arena = Arena.ofShared();
+                try {
+                    Files.copy(input, extracted);
+                    SymbolLookup symbols = SymbolLookup.libraryLookup(extracted, arena);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        arena.close();
+                        removeExtracted(extracted, folder);
+                    }, "ricemath-sky-cleanup"));
+                    return symbols;
+                } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
+                    arena.close();
+                    removeExtracted(extracted, folder);
+                    throw e;
+                }
             }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         try {
             System.loadLibrary("ricemath_sky_capi");
             return SymbolLookup.loaderLookup();
         } catch (UnsatisfiedLinkError e) { failures.add(e); }
-        var error = new UnsatisfiedLinkError("Cannot load " + filename
+        var error = new UnsatisfiedLinkError("Cannot load " + filename + " for " + platform
             + "; set -Dricemath.sky.lib=/path/" + filename
             + " or RICEMATH_SKY_LIB, or put it on java.library.path");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    private static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : os;
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        arch = switch (arch) { case "amd64" -> "x86_64"; case "arm64" -> "aarch64"; default -> arch; };
+        return os + "-" + arch;
+    }
+
+    private static void removeExtracted(Path library, Path folder) {
+        try { Files.deleteIfExists(library); Files.deleteIfExists(folder); }
+        catch (IOException e) {
+            // A host may still hold the library open; retry during the VM's final exit cleanup.
+            folder.toFile().deleteOnExit();
+            library.toFile().deleteOnExit();
+        }
     }
 
     static Object invoke(String name, MemoryLayout result, MemoryLayout[] parameters, Object... args) {
