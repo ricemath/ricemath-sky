@@ -292,7 +292,7 @@ a='py''rm'
 b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
-ruff check --no-cache --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+ruff check --no-cache --config tools/lint/ruff-baseline.toml java/ci-jdk.py $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 

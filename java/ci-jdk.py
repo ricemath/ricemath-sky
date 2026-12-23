@@ -21,13 +21,21 @@ url = f"https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture={arch}
 with urllib.request.urlopen(url, timeout=60) as response:
     package = json.load(response)[0]["binary"]["package"]
 archive = root / package["name"]
-with urllib.request.urlopen(package["link"], timeout=120) as response:
+# The metadata supplies an HTTPS download; never interpret another URL scheme.
+if not package["link"].startswith("https://"):
+    message = "JDK download URL must use HTTPS"
+    raise SystemExit(message)
+with urllib.request.urlopen(
+    f"https://{package['link'].removeprefix('https://')}", timeout=120
+) as response:
     archive.write_bytes(response.read())
 if hashlib.sha256(archive.read_bytes()).hexdigest() != package["checksum"]:
-    raise SystemExit("JDK checksum mismatch")
+    message = "JDK checksum mismatch"
+    raise SystemExit(message)
 if system == "windows":
-    with zipfile.ZipFile(archive) as packed:
-        packed.extractall(root)
+    with zipfile.ZipFile(archive) as zipped:
+        for member in zipped.infolist():
+            zipped.extract(member, root)
 else:
     with tarfile.open(archive) as packed:
         packed.extractall(root, filter="data")
@@ -37,4 +45,5 @@ with pathlib.Path(os.environ["GITHUB_ENV"]).open("a") as output:
     output.write(f"JAVA_HOME={home}\n")
 with pathlib.Path(os.environ["GITHUB_PATH"]).open("a") as output:
     output.write(f"{home / 'bin'}\n")
+# Keep argv[0] as the actual JDK path. Checksum verification above is the trust boundary.
 subprocess.run([str(java), "-version"], check=True)
