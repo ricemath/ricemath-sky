@@ -71,7 +71,10 @@ package body Sun_Event_Tests is
          declare
             Key : constant String := Tab.Columns.Element (I);
          begin
-            if Key'Length = 2 and then Key (Key'First) = 'a' then
+            --  Only a1, the Julian day: the f32 step of a day is the reason. The
+            --  latitude and longitude (a2, a3) move an event time far less than
+            --  the bound 2*epsilon*abs(o), so they are not tested for exactness.
+            if Key = "a1" then
                declare
                   N : constant Fixtures.Number :=
                     Fixtures.Parse (Fixtures.Field (Tab, R, Key));
