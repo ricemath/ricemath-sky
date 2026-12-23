@@ -819,6 +819,8 @@ pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatoria
 // ---------------------------------------------------------------------------------------------
 
 /// The result of [`nutation_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NutationU {
     /// Nutation in longitude, radians.
@@ -933,6 +935,8 @@ macro_rules! pair1 {
 
         #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
             "deviations, an optional correlation matrix, and the full gradient.\n\n",
+            "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n",
+            "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n",
             "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\n",
             "matrix, or the output is unavailable.")]
         pub fn $p(
@@ -966,6 +970,8 @@ macro_rules! pair2 {
 
         #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
             "deviations, an optional correlation matrix, and the full gradient of each output.\n\n",
+            "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n",
+            "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n",
             "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\nmatrix.")]
         pub fn $p(
             x: [f64; $n],
