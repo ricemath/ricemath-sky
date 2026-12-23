@@ -12,24 +12,43 @@ API to call the C library. It needs Java 22 or newer and no third-party package.
 
 ## Install
 
-Get the [Java source](https://github.com/ricemath/ricemath-sky/tree/main/java)
-and the C shared library for your platform. The native file is
-`libricemath_sky_capi.so` on Linux, `libricemath_sky_capi.dylib` on macOS,
-or `ricemath_sky_capi.dll` on Windows. Its architecture must match your JVM.
+Add the dependency with Maven:
 
-From the source directory, compile the package and your program:
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-sky</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-sky:0.1.2")
+```
+
+Run Java 22 or newer with `--enable-native-access=ALL-UNNAMED`. The jar includes
+Linux (x86_64, aarch64), macOS (x86_64, aarch64), and Windows (x86_64) libraries.
+The native architecture must match your JVM. Windows aarch64 is not bundled.
+No separate C library installation is required on these platforms.
+
+The loader tries, in order, the file named by `ricemath.sky.lib`, the file named
+by `RICEMATH_SKY_LIB`, the jar resource `native/<os>-<arch>/<file>`, and the system
+library path (`java.library.path`). The native file is `libricemath_sky_capi.so`
+on Linux, `libricemath_sky_capi.dylib` on macOS, or `ricemath_sky_capi.dll` on Windows.
+A packed library is extracted into a private temporary directory and removed
+when the process exits. A failed attempt allows the next source to run.
+If the jar does not hold your platform, the error names the platform and
+`ricemath.sky.lib`; use that property with an absolute path to your own C build.
+
+For source builds:
 
 ```sh
 javac --release 22 -Xlint:all -Werror -d classes java/src/main/java/com/ricemath/sky/*.java
 javac --release 22 -cp classes -d classes Example.java
 java --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib=/absolute/path/libricemath_sky_capi.so -cp classes Example
 ```
-
-The loader tries, in order, the file named by `ricemath.sky.lib`, the file named
-by `RICEMATH_SKY_LIB`, a jar resource at `/com/ricemath/sky/_lib/` with the native
-file name, and the system library path (`java.library.path`). A failed attempt
-allows the next source to run. A packed library is extracted to a temporary
-file and loaded for the process lifetime. Native libraries are trusted code.
 
 ## Example
 
