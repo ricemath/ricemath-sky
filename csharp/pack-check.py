@@ -28,7 +28,7 @@ def main(rids: list[str]) -> int:
             "license": r'<license type="expression">MIT OR Apache-2\.0</license>',
             "readme": r"<readme>README\.md</readme>",
             "repository": r'<repository [^>]*url="https://github\.com/ricemath/ricemath-sky"',
-            "project url": r"<projectUrl>https://ricemath\.com</projectUrl>",
+            "project url": r"<projectUrl>https://ricemath\.com/?</projectUrl>",
         }.items():
             if not re.search(pattern, spec):
                 errors.append(f"nuspec has no {field}")
