@@ -922,23 +922,15 @@ macro_rules! pair1 {
     ($module:literal, $plain:literal, $u:ident, $p:ident, $run:ident, $inputs:ident, $n:literal,
      $($a:ident = $ex:literal),+) => {
         #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each input, in\n",
-            "the same order. The value has the bits of the plain result.\n\n",
-            "# Usage\n\nGive an exact input as `Measured::exact`.\n\n",
-            "# Errors\n\nThe error of the plain call, or the only output is unavailable.\n\n",
-            "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n",
-            "let m = |v| Measured::new(v, 1e-6).unwrap();\n",
-            "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n",
-            "assert!(r.unwrap().std_dev >= 0.0);\n```\n\n# See also\n\n[`", $plain, "`]")]
+            "the same order. The value has the bits of the plain result.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nGive an exact input as `Measured::exact`.\n\n", "# Errors\n\nThe error of the plain call, or the only output is unavailable.\n\n", "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n", "let m = |v| Measured::new(v, 1e-6).unwrap();\n", "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n", "assert!(r.unwrap().std_dev >= 0.0);\n```\n\n# See also\n\n[`", $plain, "`]")]
         pub fn $u($($a: Measured<f64>),+) -> Result<Uncertain<f64>, UncertainError> {
             $run(&[$($a),+], None, false).map(|p| p.output)
         }
 
         #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
-            "deviations, an optional correlation matrix, and the full gradient.\n\n",
-            "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n",
-            "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n",
-            "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\n",
-            "matrix, or the output is unavailable.")]
+            "deviations, an optional correlation matrix, and the full gradient.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n", "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n", "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\n", "matrix, or the output is unavailable.")]
         pub fn $p(
             x: [f64; $n],
             u: [f64; $n],
@@ -956,23 +948,16 @@ macro_rules! pair2 {
      $ty:ident { $f0:ident, $f1:ident }, $($a:ident = $ex:literal),+) => {
         #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each input, in\n",
             "the same order. Each output is available or has a reason. The values have the\n",
-            "bits of the plain result.\n\n",
-            "# Usage\n\nGive an exact input as `Measured::exact`.\n\n",
-            "# Errors\n\nThe error of the plain call.\n\n",
-            "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n",
-            "let m = |v| Measured::new(v, 1e-6).unwrap();\n",
-            "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n",
-            "assert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
+            "bits of the plain result.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nGive an exact input as `Measured::exact`.\n\n", "# Errors\n\nThe error of the plain call.\n\n", "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n", "let m = |v| Measured::new(v, 1e-6).unwrap();\n", "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n", "assert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
         pub fn $u($($a: Measured<f64>),+) -> Result<$ty, UncertainError> {
             let [a, b] = $run(&[$($a),+], None, false)?;
             Ok($ty { $f0: field(a), $f1: field(b) })
         }
 
         #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
-            "deviations, an optional correlation matrix, and the full gradient of each output.\n\n",
-            "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n",
-            "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n",
-            "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\nmatrix.")]
+            "deviations, an optional correlation matrix, and the full gradient of each output.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n", "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n", "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\nmatrix.")]
         pub fn $p(
             x: [f64; $n],
             u: [f64; $n],
