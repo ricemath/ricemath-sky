@@ -1,0 +1,4 @@
+Inspect the repository rules and the JDK helper's five recorded Ruff findings.
+Preserve the JDK helper's behavior while removing those findings and baseline entries.
+Run focused lint and behavior checks, then the configured project gate.
+Keep fixture data, public APIs, arithmetic, and the task plan unchanged.
