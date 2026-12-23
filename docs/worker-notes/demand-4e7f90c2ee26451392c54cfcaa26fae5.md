@@ -22,3 +22,4 @@ Complete gate continues with writable runtime caches; no new test failure or fur
 Gate has again passed Rust, C, COBOL and Java; proceeding through WebAssembly and Go using writable caches.
 Go staticcheck and golangci-lint passed with temporary caches; gate is running Go race tests and benchmarks. No remaining retained code finding has reproduced.
 Go race tests and benchmarks passed; cross-platform Go builds are running before the remaining bindings.
+Go cross builds and standalone-module tests passed, as did Python lint and ctypes tests. Gate is building and replaying the Python wheel.
