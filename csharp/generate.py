@@ -193,7 +193,7 @@ def gen_methods(out: list[str], natives: list[str]) -> None:
                 raise ValueError((name, ct))
         outvars = []
         for ct, n in outs:
-            v = n.lstrip("*")
+            v = "result" if n == "*out" else n.lstrip("*")
             nat = SCALARS[ct] if ct in SCALARS else native_name(ct)
             nargs.append(f"{nat}* {v}")
             outvars.append((ct, v, nat))
