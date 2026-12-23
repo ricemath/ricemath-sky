@@ -1,0 +1,220 @@
+S constellations pub fn constellation_at_b1875(right_ascension: f64, declination: f64, boundaries: &[ConstellationBoundary]) -> Result<Option<[u8; 3]>, Error>
+S constellations pub fn constellation_at(right_ascension: f64, declination: f64, jd_tt: f64, boundaries: &[ConstellationBoundary]) -> Result<Option<[u8; 3]>, Error>
+S frames pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error>
+S frames pub fn nutation(jd_tt: f64) -> Result<Nutation, Error>
+S frames pub fn ecliptic_to_equatorial(longitude: f64, latitude: f64, obliquity: f64) -> Result<Equatorial, Error>
+S frames pub fn equatorial_to_ecliptic(right_ascension: f64, declination: f64, obliquity: f64) -> Result<Ecliptic, Error>
+S frames pub fn equatorial_to_horizontal(hour_angle: f64, declination: f64, latitude: f64) -> Result<Horizontal, Error>
+S frames pub fn horizontal_to_equatorial(azimuth: f64, altitude: f64, latitude: f64) -> Result<HourAngleDeclination, Error>
+S frames pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Result<f64, Error>
+S frames pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error>
+S frames pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, Error>
+S frames pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f64, Error>
+S frames pub fn precess_equatorial(right_ascension: f64, declination: f64, jd_tt_from: f64, jd_tt_to: f64) -> Result<Equatorial, Error>
+S frames pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<Galactic, Error>
+S frames pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatorial, Error>
+S illumination pub fn phase_angle(elongation: f64, sun_distance_km: f64, moon_distance_km: f64) -> Result<f64, Error>
+S illumination pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error>
+S illumination pub fn bright_limb_angle(sun_right_ascension: f64, sun_declination: f64, moon_right_ascension: f64, moon_declination: f64) -> Result<f64, Error>
+S moon pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error>
+S moon pub fn moon_topocentric(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64) -> Result<Equatorial, Error>
+S moon pub fn moon_horizontal(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64) -> Result<Horizontal, Error>
+S moon_events pub fn moon_rise_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<DayEvents, Error>
+S parallax pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error>
+S parallax pub fn topocentric_equatorial(right_ascension: f64, declination: f64, distance_km: f64, latitude: f64, height_m: f64, local_sidereal_time: f64) -> Result<Equatorial, Error>
+S phases pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error>
+S phases pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error>
+S phases pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error>
+S phases pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error>
+S phases pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error>
+S phases pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error>
+S phases pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error>
+S phases pub fn local_solar_eclipse(jd_tt: f64, delta_t: f64, latitude: f64, longitude: f64, height_m: f64) -> Result<Option<LocalSolarEclipse>, Error>
+S planet_events pub fn next_apsis_kepler(jd_tt: f64, apsis: Apsis, orbit: &Orbit) -> Result<ApsisEvent, Error>
+S planet_events pub fn next_apsis_search<F>(jd_tt: f64, apsis: Apsis, step_days: f64, mut distance_au: F) -> Result<ApsisEvent, Error> where F: FnMut(f64) -> Result<f64, Error>,
+S planet_events pub fn planet_transit_search<S, P>(query: &TransitQuery, mut sun: S, mut planet: P) -> Result<Option<Transit>, Error> where S: FnMut(f64) -> Result<SkyPosition, Error>, P: FnMut(f64) -> Result<SkyPosition, Error>,
+S refraction pub fn refraction_from_apparent(altitude: f64, pressure_hpa: f64, temperature_c: f64) -> Result<f64, Error>
+S refraction pub fn refraction_from_true(altitude: f64, pressure_hpa: f64, temperature_c: f64) -> Result<f64, Error>
+S riseset pub fn rise_transit_set<F>(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, body: F) -> Result<DayEvents, Error> where F: Fn(f64) -> Result<BodyState, Error>,
+S sun pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error>
+S sun pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error>
+S sun pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error>
+S sun pub fn sun_horizontal(jd_ut1: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<Horizontal, Error>
+S sun_events pub fn sun_rise_set(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64) -> Result<DayEvents, Error>
+S sun_events pub fn twilight(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, kind: Twilight) -> Result<DayEvents, Error>
+S sun_events pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error>
+S sun_events pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error>
+S time pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error>
+S time pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error>
+S time pub fn delta_t(year: f64) -> Result<f64, Error>
+S time pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error>
+S time pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error>
+S time pub fn day_of_week(jd: f64) -> Result<u32, Error>
+S time pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error>
+S time pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error>
+S time pub fn jd_from_unix(seconds: f64) -> Result<f64, Error>
+S time pub fn unix_from_jd(jd: f64) -> Result<f64, Error>
+C int32_t rm_sky_calendar_date(double jd, rm_sky_calendar_date_values *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_delta_t(double year, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_tt_from_ut1(double jd_ut1, double delta_t, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_ut1_from_tt(double jd_tt, double delta_t, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_mean_obliquity(double jd_tt, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_nutation(double jd_tt, rm_sky_nutation_values *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_ecliptic_to_equatorial(double longitude, double latitude, double obliquity, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_equatorial_to_horizontal(double hour_angle, double declination, double latitude, rm_sky_horizontal *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_greenwich_mean_sidereal_time(double jd_ut1, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_greenwich_apparent_sidereal_time(double jd_ut1, double jd_tt, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_angular_separation(double ra1, double dec1, double ra2, double dec2, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_sun_position(double jd_tt, rm_sky_sun_position_values *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_moon_position(double jd_tt, rm_sky_moon_position_values *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_geocentric_observer(double latitude, double height_m, rm_sky_observer_position *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_topocentric_equatorial(double right_ascension, double declination, double distance_km, double latitude, double height_m, double local_sidereal_time, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_refraction_from_apparent(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_phase_angle(double elongation, double sun_distance_km, double moon_distance_km, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_illuminated_fraction(double phase_angle, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_bright_limb_angle(double sun_right_ascension, double sun_declination, double moon_right_ascension, double moon_declination, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_moon_illumination(double jd_tt, rm_sky_moon_illumination_values *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_moon_quarter(double jd_tt, rm_sky_moon_quarter *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_sun_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_constellation_at(double right_ascension, double declination, double jd_tt, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_constellation_at_b1875(double right_ascension, double declination, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_local_solar_eclipse(double jd_tt, double delta_t, double latitude, double longitude, double height_m, rm_sky_local_eclipse *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_apsis_kepler(double jd_tt, int32_t apsis, double epoch_jd_tt, double mean_anomaly, double mean_motion, double semi_major_axis, double eccentricity, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_apsis_search(double jd_tt, int32_t apsis, double step_days, rm_sky_distance_fn distance, void *ctx, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_planet_transit_search(double jd_tt_start, double jd_tt_end, double sun_radius_km, double planet_radius_km, rm_sky_position_fn sun, rm_sky_position_fn planet, void *ctx, rm_sky_transit *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_julian_day(int32_t year, uint32_t month, double day, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_day_of_year(int32_t year, uint32_t month, uint32_t day, uint32_t *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_gregorian_easter(int32_t year, uint32_t *month, uint32_t *day, rm_sky_error_detail *detail);
+C int32_t rm_sky_day_of_week(double jd, uint32_t *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_jd_from_unix(double seconds, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_moon_topocentric(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_equation_of_time(double jd_tt, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_sun_hour_angle(double jd_ut1, double delta_t, double longitude, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_sun_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, rm_sky_horizontal *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_moon_apsis(double jd_tt, rm_sky_moon_apsis *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_moon_node(double jd_tt, rm_sky_moon_node *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_lunar_eclipse(double jd_tt, rm_sky_lunar_eclipse *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_solar_eclipse(double jd_tt, rm_sky_solar_eclipse *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_next_solar_longitude(double jd_tt, double longitude, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_equinox_solstice(int32_t year, uint32_t k, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_lunar_shadow_radii(double jd_tt, double *umbra, double *penumbra, rm_sky_error_detail *detail);
+C int32_t rm_sky_error_kind(int32_t code);
+C const char *rm_sky_error_kind_name(int32_t code);
+C const char *rm_sky_version(void);
+C int32_t rm_sky_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_unix_from_jd(double jd, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_moon_horizontal(double jd_ut1, double delta_t, double latitude, double longitude, double height_m, rm_sky_horizontal *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_refraction_from_true(double altitude, double pressure_hpa, double temperature_c, double *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_equatorial_to_ecliptic(double right_ascension, double declination, double obliquity, rm_sky_ecliptic *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_horizontal_to_equatorial(double azimuth, double altitude, double latitude, rm_sky_hour_angle_declination *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_precess_equatorial(double right_ascension, double declination, double jd_tt_from, double jd_tt_to, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination, rm_sky_galactic *out, rm_sky_error_detail *detail);
+C int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);
+R mean_obliquity 0 4142b42c80000000 => 3fda2e9395ca7c40 | 3ed1749d
+R mean_obliquity 1 4142c2bc20000000 => 3fda2dd146c4ce2d | 3ed16e8a
+R mean_obliquity 2 41429da060000000 => 3fda2fc076d11cd6 | 3ed17e04
+R nutation 0 4142b42c80000000 => bf11d524b5277f55,befd49e973eae230 | b88ea926,b7ea4f4c
+R nutation 1 4142c2bc20000000 => bf16e9a9dac3b172,beb6711169ccfa35 | b8b74d4f,b5b3888b
+R nutation 2 41429da060000000 => befe8f81713b320d,3f0597547c134c5a | b7f47c0c,382cbaa4
+R ecliptic_to_equatorial 0 3fe6666666666666,3fd3333333333333,3fd999999999999a => 3fe1b8767d5fcead,3fe131efa1962101 | 3f0dc3b4,3f098f7d
+R ecliptic_to_equatorial 1 4000cccccccccccd,bfe0000000000000,3feccccccccccccd => 40006c8d9f3b078f,3fd330dc5b4ccd80 | 4003646d,3e9986e3
+R ecliptic_to_equatorial 2 4010cccccccccccd,3fe999999999999a,bfd3333333333333 => 400fb70f568f2479,3ff0b706bf6ac458 | 407db87b,3f85b836
+R equatorial_to_ecliptic 0 3fe6666666666666,3fd3333333333333,3fd999999999999a => 3fe80773c52cd1e7,3fa0a8174e182c99 | 3f403b9e,3d0540ba
+R equatorial_to_ecliptic 1 4000cccccccccccd,bfe0000000000000,3feccccccccccccd => 40076fdc358228d9,bff19b7a432d9f59 | 403b7ee2,bf8cdbd2
+R equatorial_to_ecliptic 2 4010cccccccccccd,3fe999999999999a,bfd3333333333333 => 401138977d7341aa,3fe0f8ed73fa8f12 | 4089c4bc,3f07c76c
+R equatorial_to_horizontal 0 3fe6666666666666,3fd3333333333333,3fd999999999999a => 4012c4f15dd3b0f0,3fed0bca1b5128f5 | 4096278b,3f685e51
+R equatorial_to_horizontal 1 4000cccccccccccd,bfe0000000000000,3feccccccccccccd => 40131bac81f4a0fa,bfe6aec07f15ceb6 | 4098dd64,bf357604
+R equatorial_to_horizontal 2 4010cccccccccccd,3fe999999999999a,bfd3333333333333 => 3fe9bf1848dccc1f,bfe2308a26f65bf9 | 3f4df8c2,bf118451
+R horizontal_to_equatorial 0 3fe6666666666666,3fd3333333333333,3fd999999999999a => 4012c4f15dd3b0f0,3fed0bca1b5128f5 | 4096278b,3f685e51
+R horizontal_to_equatorial 1 4000cccccccccccd,bfe0000000000000,3feccccccccccccd => 40131bac81f4a0fa,bfe6aec07f15ceb6 | 4098dd64,bf357604
+R horizontal_to_equatorial 2 4010cccccccccccd,3fe999999999999a,bfd3333333333333 => 3fe9bf1848dccc1f,bfe2308a26f65bf9 | 3f4df8c2,bf118451
+R parallactic_angle 0 3fe6666666666666,3fd3333333333333,3fd999999999999a => 3ff4d27a4b076b1d | 3fa693d2
+R parallactic_angle 1 4000cccccccccccd,bfe0000000000000,3feccccccccccccd => 3fe91ee934fcb211 | 3f48f74a
+R parallactic_angle 2 4010cccccccccccd,3fe999999999999a,bfd3333333333333 => bff6a727c3762887 | bfb5393e
+R greenwich_mean_sidereal_time 0 4142b42c80000000 => 40139470b64f8e0f | 409ca386
+R greenwich_mean_sidereal_time 1 4142c2bc20000000 => 400628eb433ae74b | 4031475a
+R greenwich_mean_sidereal_time 2 41429da060000000 => 40172bcadfe9d813 | 40b95e57
+R greenwich_apparent_sidereal_time 0 4142b42c80000000,4142b42c8016f007 => 4013946059d322a7 | 409ca303
+R greenwich_apparent_sidereal_time 1 4142c2bc20000000,4142c2bc2016f007 => 400628c137b286ac | 4031460a
+R greenwich_apparent_sidereal_time 2 41429da060000000,41429da06016f007 => 40172bc3dd83d843 | 40b95e1f
+R angular_separation 0 3fe6666666666666,3fd3333333333333,3fd999999999999a,3fc999999999999a => 3fd3a90e3778b92f | 3e9d4872
+R angular_separation 1 4000cccccccccccd,bfe0000000000000,3feccccccccccccd,3fe3333333333333 => 3ff943c457b27641 | 3fca1e23
+R angular_separation 2 4010cccccccccccd,3fe999999999999a,bfd3333333333333,3ff0000000000000 => 3ff04d816c8fc21d | 3f826c0b
+R precess_equatorial 0 3fe6666666666666,3fd3333333333333,4142b42c80000000,4142c2bc40000000 => 3fe68f0cfabd4a56,3fd34c008c938ed4 | 3f347868,3e9a6004
+R precess_equatorial 1 4000cccccccccccd,bfe0000000000000,4142c2bc40000000,4142b42c80000000 => 4000c55ddb72b854,bfdfefa542f325de | 40062aef,beff7d2a
+R precess_equatorial 2 4010cccccccccccd,3fe999999999999a,41429da040000000,4142d83840000000 => 4010d847c5703131,3fe979dde86ad2d8 | 4086c23e,3f4bceef
+R equatorial_to_galactic 0 3fe6666666666666,3fd3333333333333 => 4005e6bed3433330,bfe57240e7ef7ccf | 402f35f7,bf2b9207
+R equatorial_to_galactic 1 4000cccccccccccd,bfe0000000000000 => 40112e02d662d450,3f9021f30f990d07 | 40897017,3c810f98
+R equatorial_to_galactic 2 4010cccccccccccd,3fe999999999999a => 3ff4384cf6acbb18,3fead64de8058d6f | 3fa1c268,3f56b26f
+R galactic_to_equatorial 0 3fe6666666666666,3fd3333333333333 => 4012e17deedfd679,3fcf25e4114d0acc | 40970bef,3e792f21
+R galactic_to_equatorial 1 4000cccccccccccd,bfe0000000000000 => 3fc68ab18b11fa9a,3fe315354c5c4541 | 3e34558c,3f18a9aa
+R galactic_to_equatorial 2 4010cccccccccccd,3fe999999999999a => 40059b2dc4b61633,3fa3db5d05a70dd7 | 402cd96e,3d1edae8
+R phase_angle 0 3fe0000000000000,41a1d56e00000000,4117764000000000 => 40051f7400cd6580 | 4028fba0
+R phase_angle 1 3ff8000000000000,41a0b07600000000,4116954000000000 => 3ffa3929da702f47 | 3fd1c94f
+R phase_angle 2 4006666666666666,41a21eac00000000,41186a0000000000 => 3fd5ce3f19ada629 | 3eae71f9
+R illuminated_fraction 0 3fd3333333333333 => 3fef490eea1784dc | 3f7a4877
+R illuminated_fraction 1 3ff3333333333333 => 3fe5cc37a50ede75 | 3f2e61bd
+R illuminated_fraction 2 4007333333333333 => 3f8dbd248b97e6ee | 3c6de924
+R bright_limb_angle 0 3fe6666666666666,3fd3333333333333,3fd999999999999a,3fc999999999999a => 3ff34582cace5fea | 3f9a2c16
+R bright_limb_angle 1 4000cccccccccccd,bfe0000000000000,3feccccccccccccd,3fe3333333333333 => 40017842b503368e | 400bc216
+R bright_limb_angle 2 4010cccccccccccd,3fe999999999999a,bfd3333333333333,3ff0000000000000 => 40156ccc50b754c7 | 40ab6663
+R moon_position 0 4142b42c80000000 => 400f2e617087dbae,3fb71b021f44adc9,411890333fe27113,3f903ac241ff4770,400f2e3dc63e715f,400f0f1a4a73e091,bfc858638d67f6b3 | 4079730c,3db8d811,48c4819a,3c81d612,407971ee,407878d2,be42c31c
+R moon_position 1 4142c2bc20000000 => 40076ac629346229,3fb6feeddcff7105,41169a6dda176e5a,3f91a312d5bd728a,40076a9855e0aca2,4007d68e17285b7e,3fc56e25c1af17fe | 403b5631,3db7f76f,48b4d36f,3c8d1897,403b54c3,403eb471,3e2b712e
+R moon_position 2 41429da060000000 => 3fe0ae95f53764d8,3f92edfde8833862,4118b387f4b0bfb9,3f90238b1b99710a,3fe0ae58d6348262,3fde9b69c42031fb,3fcbbecb66fafdc6 | 3f0574b0,3c976fef,48c59c40,3c811c59,3f0572c7,3ef4db4e,3e5df65b
+R moon_topocentric 0 4142b42c80000000,4050000000000000,3fe999999999999a,3fd3333333333333,4059000000000000 => 400ef90b14b87ab5,bfc9d7503913d164 | 4077c859,be4eba82
+R moon_topocentric 1 4142c2bc20000000,4051400000000000,bfe3333333333333,4000000000000000,0000000000000000 => 4007ba2d6177e39a,3fc6915486345bc9 | 403dd16b,3e348aa4
+R moon_topocentric 2 41429da060000000,4044000000000000,3fd999999999999a,bff8000000000000,407f400000000000 => 3fdf32f8679fa7d0,3fcaaf4b8852ea99 | 3ef997c3,3e557a5c
+R moon_horizontal 0 4142b42c80000000,4050000000000000,3fe999999999999a,3fd3333333333333,4059000000000000 => 4011949f4719a9c0,3f97efc1f310c3e6 | 408ca4fa,3cbf7e10
+R moon_horizontal 1 4142c2bc20000000,4051400000000000,bfe3333333333333,4000000000000000,0000000000000000 => 4012eae9beec5563,bfd29df6fc85b4d6 | 4097574e,be94efb8
+R moon_horizontal 2 41429da060000000,4044000000000000,3fd999999999999a,bff8000000000000,407f400000000000 => 3fec65923bd7fc8d,bfe5c76533c0882b | 3f632c92,bf2e3b2a
+R geocentric_observer 0 0000000000000000,0000000000000000 => 0000000000000000,3ff0000000000000 | 00000000,3f800000
+R geocentric_observer 1 3fe999999999999a,408f400000000000 => 3fe6d83e2bcb0df0,3fe6562c29735433 | 3f36c1f1,3f32b161
+R geocentric_observer 2 bff3333333333333,40af400000000000 => bfedbb1697114084,3fd745ee548c25b9 | bf6dd8b5,3eba2f73
+R topocentric_equatorial 0 3fe6666666666666,3fd3333333333333,4117764000000000,3fe999999999999a,4059000000000000,3ff199999999999a => 3fe63f4b5a4a7ac7,3fd2ab8f364c95f5 | 3f31fa5b,3e955c7a
+R topocentric_equatorial 1 4000cccccccccccd,bfe0000000000000,4116954000000000,bfe3333333333333,0000000000000000,4008000000000000 => 4000b28010b82958,bfdfb8f0b0eb7ed1 | 40059401,befdc786
+R topocentric_equatorial 2 4010cccccccccccd,3fe999999999999a,41186a0000000000,3fd999999999999a,407f400000000000,4014000000000000 => 4010bd1382e20089,3fe9b25a1b37733d | 4085e89c,3f4d92d1
+R refraction_from_apparent 0 3fe0000000000000,408f900000000000,4024000000000000 => 3f4149f63a1948fc | 3a0a4fb2
+R refraction_from_apparent 1 3fb999999999999a,408c200000000000,c014000000000000 => 3f63d48bf41058ae | 3b1ea460
+R refraction_from_apparent 2 3ff3333333333333,408faa0000000000,4039000000000000 => 3f1c194ba69293ac | 38e0ca5d
+R refraction_from_true 0 3fe0000000000000,408f900000000000,4024000000000000 => 3f4192e2353b43f1 | 3a0c9712
+R refraction_from_true 1 3fb999999999999a,408c200000000000,c014000000000000 => 3f63875bc9331a3f | 3b1c3ade
+R refraction_from_true 2 3ff3333333333333,408faa0000000000,4039000000000000 => 3f1c9a1fac9b024a | 38e4d0fd
+R sun_position 0 4142b42c80000000 => 40139309bc94d9d8,401392ddcc212d34,3fef77433fb72060,4013a3206380780c,bfd9ba41d8c0d3e9 | 409c984e,409c96ee,3f7bba1a,409d1903,becdd20f
+R sun_position 1 4142c2bc20000000 => 3ff37c96851ed05b,3ff37bd6e887d6a5,3ff038aff2f6cd9b,3ff305a64205b2f2,3fd87a2f07ac1b1f | 3f9be4b4,3f9bdeb7,3f81c580,3f982d32,3ec3d178
+R sun_position 2 41429da060000000 => 3ff1a1305cea23d0,3ff1a0af9a1024a8,3ff034920d3d012f,3ff10ecbd880a84d,3fd7385c282ecea9 | 3f8d0983,3f8d057d,3f81a490,3f88765f,3eb9c2e1
+R equation_of_time 0 4142b42c80000000 => bf8d7ef273ca6a00 | bc6bf794
+R equation_of_time 1 4142c2bc20000000 => 3f84f11a3c995787 | 3c2788d2
+R equation_of_time 2 41429da060000000 => 3f8d2a831f118000 | 3c695419
+R sun_hour_angle 0 4142b42c80000000,4050000000000000,3fd3333333333333 => 3fd246f6b8709860 | 3e9237b6
+R sun_hour_angle 1 4142c2bc20000000,4051400000000000,4000000000000000 => 400ca5e69eab636c | 40652f35
+R sun_hour_angle 2 41429da060000000,4044000000000000,bff8000000000000 => 4009d01d892a6388 | 404e80ec
+R sun_horizontal 0 4142b42c80000000,4050000000000000,3fe999999999999a,3fd3333333333333 => 400b5cc3a760f6bb,3fd5d4b7a6116a12 | 405ae61d,3eaea5bd
+R sun_horizontal 1 4142c2bc20000000,4051400000000000,bfe3333333333333,4000000000000000 => 3fff8152ee3e8273,bff20d8fc7b4dc32 | 3ffc0a97,bf906c7e
+R sun_horizontal 2 41429da060000000,4044000000000000,3fd999999999999a,bff8000000000000 => 3fbd57c19f751ba8,bfe9b62d2b7426f4 | 3deabe0d,bf4db169
+R next_solar_longitude 0 4142b42c80000000,3fe0000000000000 => 4142b46271fcc451 | 4a15a314
+R next_solar_longitude 1 4142c2bc20000000,4008000000000000 => 4142c2f1604b9c63 | 4a16178b
+R next_solar_longitude 2 41429da060000000,4018000000000000 => 41429e2e84158c51 | 4a14f174
+R moon_illumination 0 4142b42c80000000 => 3feff38db5baaf9c,4001206050230256,3fcd767f70462bbd | 3f7f9c6e,40090303,3e6bb3fc
+R moon_illumination 1 4142c2bc20000000 => 3ffb570c6942e8e1,3ff6e30319675970,3fe23d154f33c259 | 3fdab863,3fb71819,3f11e8aa
+R moon_illumination 2 41429da060000000 => 3fe29528a3ebc408,400479af2e0ef306,3fb515f10492e644 | 3f14a945,4023cd79,3da8af88
+R delta_t 0 409db20000000000 => c000750bf500c87d | c003a860
+R delta_t 1 409f190000000000 => 404c87514b2ce155 | 42643a8a
+R delta_t 2 409f900000000000 => 4051e65604189375 | 428f32b0
+R tt_from_ut1 0 4142b42c80000000,4050000000000000 => 4142b42c801845c9 | 4a15a164
+R tt_from_ut1 1 4142c2bc20000000,4051400000000000 => 4142c2bc201a2b3c | 4a1615e1
+R tt_from_ut1 2 41429da060000000,4044000000000000 => 41429da0600f2b9d | 4a14ed03
+R ut1_from_tt 0 4142b42c80000000,4050000000000000 => 4142b42c7fe7ba37 | 4a15a164
+R ut1_from_tt 1 4142c2bc20000000,4051400000000000 => 4142c2bc1fe5d4c4 | 4a1615e1
+R ut1_from_tt 2 41429da060000000,4044000000000000 => 41429da05ff0d463 | 4a14ed03
+R jd_from_unix 0 0000000000000000 => 41429ec5c0000000 | 4a14f62e
+R jd_from_unix 1 41d7d78400000000 => 4142c2f1025ed098 | 4a161788
+R jd_from_unix 2 c1cdcd6500000000 => 4142882ab684bda1 | 4a144156
+R unix_from_jd 0 4142b42c80000000 => 41cc36f620000000 | 4e61b7b1
+R unix_from_jd 1 4142c2bc20000000 => 41d7b4a7c8000000 | 4ebda53e
+R unix_from_jd 2 41429da060000000 => c1882c6100000000 | cc416308
+R calendar_date 0 4142b42c80000000 => 409f400000000000,3ff0000000000000,3ff8000000000000 | 44fa0000,3f800000,3fc00000
+R calendar_date 1 4142c2bc20000000 => 409f900000000000,4014000000000000,403ec00000000000 | 44fc8000,40a00000,41f60000
+R calendar_date 2 41429da060000000 => 409ec00000000000,4014000000000000,4038400000000000 | 44f60000,40a00000,41c20000

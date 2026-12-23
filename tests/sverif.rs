@@ -931,6 +931,8 @@ fn generator_source_hashes(report: &str, first: &str, second: &str) {
     assert!(second.contains(precision) && precision == "40 digits");
     let cells = report_cells(report, "generator");
     let mut sources = files_under("tools/oracle", ".py");
+    // The seam oracle prints a separate 50-digit analysis, not fresh-reference fixtures.
+    sources.retain(|source| source != "tools/oracle/uncertainty_seams.py");
     sources.push("tools/sverif/fresh_points.py".into());
     assert_eq!(cells.len(), sources.len());
     for source in &sources {
