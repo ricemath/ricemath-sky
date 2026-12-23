@@ -8,3 +8,4 @@ Pyright reports zero errors and Ruff passes without exceptions. The gate has pas
 The generator runs successfully and an in-memory comparison confirms identical seam output with the added type declarations removed. The gate passed standard-mode Rust tests, C and wasm tests, doctests, and validation-report replay; no_std checks are running.
 The no_std suite, C smoke and independent-oracle checks, COBOL replay, and Java header/error/callback/thread checks pass. The full gate is still progressing through the remaining language bindings.
 The gate reached wasm README package tests and failed because npm's default home cache is read-only. I will rerun with npm_config_cache under the writable temporary directory; this needs no repository or service configuration change.
+The final gate rerun uses a temporary npm cache and has passed fixture, page, API-documentation, Rust formatting, Clippy, and baseline checks again. No new code or fixture changes were needed.
