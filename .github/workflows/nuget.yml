@@ -1,0 +1,152 @@
+name: NuGet
+
+# A v* tag builds, tests and publishes the package RiceMath.Sky. A manual start builds and tests only.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-24.04
+            file: libricemath_sky_capi.so
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+            file: libricemath_sky_capi.so
+          - rid: osx-x64
+            os: macos-15-intel
+            file: libricemath_sky_capi.dylib
+          - rid: osx-arm64
+            os: macos-15
+            file: libricemath_sky_capi.dylib
+          - rid: win-x64
+            os: windows-2025
+            file: ricemath_sky_capi.dll
+          - rid: win-arm64
+            os: windows-11-arm
+            file: ricemath_sky_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - name: Fetch locked dependencies before the build
+        run: cargo fetch --locked
+      - name: Build and stage the C library
+        run: |
+          cargo build --locked --release -j 2 -p ricemath-sky-capi
+          mkdir -p 'staged/runtimes/${{ matrix.rid }}/native'
+          cp 'target/release/${{ matrix.file }}' 'staged/runtimes/${{ matrix.rid }}/native/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.rid }}
+          path: staged/runtimes/
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          merge-multiple: true
+          path: target/nuget-native/runtimes
+      - name: Pack the six platforms into one package and check it
+        run: |
+          test "$(find target/nuget-native/runtimes -type f | wc -l)" -eq 6
+          dotnet pack csharp/src/RiceMath.Sky.csproj -c Release -nologo -v q -o target/nupkg
+          python3 -I csharp/pack-check.py linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64 win-arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: target/nupkg/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/nupkg
+      - name: Replay the C# tests from the package, with no library variable
+        run: bash csharp/package-tests/run.sh
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag and look for this version on NuGet
+        id: nuget
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the version $version of Cargo.toml"
+            exit 1
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+            "https://api.nuget.org/v3-flatcontainer/ricemath.sky/$version/ricemath.sky.nuspec")
+          case "$status" in
+            200) echo "Version $version is already on NuGet; nothing to publish"; echo publish=false >> "$GITHUB_OUTPUT" ;;
+            404) echo publish=true >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Unexpected NuGet status $status"; exit 1 ;;
+          esac
+      - name: Check the secret
+        if: steps.nuget.outputs.publish == 'true'
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo "::error::The secret NUGET_API_KEY is not set in the environment nuget. Add it, then run this job again."
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.nuget.outputs.publish == 'true'
+        with:
+          name: nuget-package
+          path: target/nupkg
+      - name: Push the tested package
+        if: steps.nuget.outputs.publish == 'true'
+        run: |
+          dotnet nuget push target/nupkg/RiceMath.Sky.*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate

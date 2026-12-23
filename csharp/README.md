@@ -18,6 +18,10 @@ Add the package to your project:
 dotnet add package RiceMath.Sky
 ```
 
+The package holds the C library for these platforms, in `runtimes/<rid>/native`: linux-x64,
+linux-arm64, osx-x64, osx-arm64, win-x64 and win-arm64. No platform is left out. You install no
+C library yourself.
+
 The assembly needs the file `libricemath_sky_capi.so` (Linux), `libricemath_sky_capi.dylib`
 (macOS) or `ricemath_sky_capi.dll` (Windows). It looks for the file in this order:
 
