@@ -63,6 +63,7 @@ pub mod riseset;
 pub mod sun;
 pub mod sun_events;
 pub mod time;
+pub mod uncertain;
 
 pub use error::Error;
 pub use frames::{Equatorial, Horizontal, Nutation};
