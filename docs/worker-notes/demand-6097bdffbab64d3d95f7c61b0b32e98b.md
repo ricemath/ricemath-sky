@@ -14,3 +14,7 @@ Four findings are cleared. Restored exact subprocess arguments after existing re
 Clippy and the lint-standard checker pass with zero baseline exceptions. Ruff reports only S603; public API and arithmetic files remain unchanged. The gate has passed prerequisites and lint stages and is running the workspace tests.
 
 Verified against initial base 5044f949: only helper, offline test, required notes, and owner-question file differ. All baseline, API, core, and fixture files are identical. Gate workspace replay tests are running.
+
+Focused Ruff check confirms EM101, TRY003, S202, and S310 are clear. Existing workflow JDK regression and new offline test pass; workspace Rust and C tests continue passing.
+
+Gate workspace Rust, C replay, and wasm unit tests passed. Continuing the required no_std and binding checks; no further code changes planned pending owner decision.
