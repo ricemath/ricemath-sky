@@ -21,7 +21,7 @@ result = subprocess.run(['ruff', 'check', '--no-cache', '--config',
 assert result.returncode == 1, result
 assert [finding['code'] for finding in json.loads(result.stdout)] == ['S603']
 baseline = (root / 'tools/lint/ruff-baseline.toml').read_text()
-assert '\"java/ci-jdk.py\" = [\"S603\"]' in baseline
+assert '"java/ci-jdk.py" = ["S603"]' in baseline
 for reason in ['checksum', 'run time', 'no shell']:
     assert reason in baseline, reason
 faults = []
@@ -55,7 +55,9 @@ fn gate_checks_the_release_jdk_installer() {
     let gate = fs::read_to_string("tools/gate.sh").unwrap();
     let ruff = gate
         .lines()
-        .find(|line| line.starts_with("ruff check --no-cache --config tools/lint/ruff-baseline.toml"))
+        .find(|line| {
+            line.starts_with("ruff check --no-cache --config tools/lint/ruff-baseline.toml")
+        })
         .unwrap();
     assert!(ruff.split_whitespace().any(|word| word == "java/ci-jdk.py"));
 }

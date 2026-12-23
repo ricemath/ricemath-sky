@@ -14,6 +14,7 @@ R4 per file, the lint names of the expect attributes plus each NOLINT, NOLINTNEX
 R5 tools/lint/ruff-baseline.toml holds only `extend = "ruff.toml"` and the table
    [lint.extend-per-file-ignores]; when ruff is on PATH, the (file, code) pairs that
    `ruff check --config tools/lint/ruff.toml` reports over the .py files of tools/ and tests/
+   and the release JDK installer java/ci-jdk.py
    equal the pairs of that table.
 R6 --self-test: a temporary copy (no target/) passes, and fails after each of three faults.
 
@@ -304,6 +305,8 @@ def check_r5(root: pathlib.Path, faults: list[str]) -> None:
         if (root / d).is_dir()
         for p in files(root / d, ".py")
     ]
+    if (root / "java/ci-jdk.py").is_file():
+        py.append("java/ci-jdk.py")
     res = run_ruff(root, py)
     if res is None:
         return
