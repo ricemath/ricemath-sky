@@ -344,7 +344,8 @@ pub fn sun_position_u(jd_tt: Measured<f64>) -> Result<SunPositionU, UncertainErr
 ///
 /// # Usage
 ///
-/// Pass the value, the standard deviation and, optionally, a matrix.
+/// Pass the Julian day, its standard deviation in days and, optionally, a matrix. The angles
+/// are in radians and the distance is in astronomical units.
 ///
 /// # Errors
 ///
