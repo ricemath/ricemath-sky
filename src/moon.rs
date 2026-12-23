@@ -527,18 +527,32 @@ pub fn moon_horizontal(
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MoonPositionU {
     /// The ecliptic longitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: Field<f64>,
     /// The ecliptic latitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub latitude: Field<f64>,
     /// The distance, kilometres.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub distance: Field<f64>,
     /// The horizontal parallax, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub parallax: Field<f64>,
     /// The apparent longitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub apparent_longitude: Field<f64>,
     /// The apparent right ascension, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub right_ascension: Field<f64>,
     /// The apparent declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: Field<f64>,
 }
 
@@ -766,7 +780,8 @@ pub fn moon_position_u(jd_tt: Measured<f64>) -> Result<MoonPositionU, UncertainE
 ///
 /// # Usage
 ///
-/// Pass the value, the standard deviation and, optionally, a matrix.
+/// Pass the value, the standard deviation and, optionally, a matrix. The outputs are in
+/// radians, and the distance is in kilometres.
 ///
 /// # Errors
 ///
