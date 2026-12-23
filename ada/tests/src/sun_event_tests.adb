@@ -67,28 +67,16 @@ package body Sun_Event_Tests is
    is
       use type Fixtures.Number_Kind;
    begin
-      for I in Tab.Columns.First_Index .. Tab.Columns.Last_Index loop
-         declare
-            Key : constant String := Tab.Columns.Element (I);
-         begin
-            --  Only a1, the Julian day: the f32 step of a day is the reason. The
-            --  latitude and longitude (a2, a3) move an event time far less than
-            --  the bound 2*epsilon*abs(o), so they are not tested for exactness.
-            if Key = "a1" then
-               declare
-                  N : constant Fixtures.Number :=
-                    Fixtures.Parse (Fixtures.Field (Tab, R, Key));
-               begin
-                  if N.Kind = Fixtures.Finite
-                    and then Long_Float (Real (N.Data)) /= N.Data
-                  then
-                     return False;
-                  end if;
-               end;
-            end if;
-         end;
-      end loop;
-      return True;
+      --  Only a1, the Julian day: the f32 step of a day is the reason. The
+      --  latitude and longitude (a2, a3) move an event time far less than
+      --  the bound 2*epsilon*abs(o), so they are not tested for exactness.
+      declare
+         N : constant Fixtures.Number :=
+           Fixtures.Parse (Fixtures.Field (Tab, R, "a1"));
+      begin
+         return N.Kind /= Fixtures.Finite
+           or else Long_Float (Real (N.Data)) = N.Data;
+      end;
    end Exact_Inputs;
    --  f32 rule (Float only). Value and absent rows are replayed only when
    --  their inputs are exact in f32: a Julian day in f32 has steps of 0.125
