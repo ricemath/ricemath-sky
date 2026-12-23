@@ -12,3 +12,4 @@ Added six POM rejection cases and ensured the gate jar contains production class
 The gate has reached C replay after Rust std/no_std tests. Added executable offline checks for missing publish secrets and Central responses (existing version, 404, server error, wrong tag); Maven packaging awaits uncached plugins on online CI, while local jar-tool replay remains offline.
 The gate passed Java jar replay (3484 fixture rows), metadata rejections, native comparison and loader cleanup. Existing Central versions now skip credential checks entirely; unexpected HTTP statuses fail closed. Final workflow checks are rerun after that refinement.
 First full gate passed Java but stopped at the existing wasm npm-pack test because the home npm cache is read-only. Rerunning the unchanged gate with workspace npm/Go caches; no out-of-scope fix is needed.
+Offline gate continuing with writable caches; current check: == cargo test. Waiting for completion or a concrete failure.
