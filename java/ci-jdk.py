@@ -10,7 +10,6 @@ import tarfile
 import urllib.request
 import zipfile
 
-
 system = {"Linux": "linux", "Darwin": "mac", "Windows": "windows"}[platform.system()]
 arch = {"amd64": "x64", "x86_64": "x64", "arm64": "aarch64", "aarch64": "aarch64"}[
     platform.machine().lower()
