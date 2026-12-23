@@ -30,6 +30,10 @@ impl Measured<f64> {
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
     ///
+    /// # Usage
+    ///
+    /// Make one `Measured` for each real input of a `_u` function.
+    ///
     /// # Examples
     ///
     /// ```
@@ -38,6 +42,10 @@ impl Measured<f64> {
     /// assert_eq!(m.value(), 2.0);
     /// assert!(Measured::new(2.0, -1.0).is_err());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`]
     pub fn new(value: f64, std_dev: f64) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= 0.0 {
             Ok(Self { value, std_dev })
@@ -47,6 +55,21 @@ impl Measured<f64> {
     }
 
     /// An exact number: `std_dev` is 0.
+    ///
+    /// # Usage
+    ///
+    /// For an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sky::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.5).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`]
     #[must_use]
     pub fn exact(value: f64) -> Self {
         Self {
@@ -56,12 +79,42 @@ impl Measured<f64> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the nominal value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sky::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.5).value(), 1.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`]
     #[must_use]
     pub fn value(&self) -> f64 {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sky::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.5).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`]
     #[must_use]
     pub fn std_dev(&self) -> f64 {
         self.std_dev

@@ -921,11 +921,12 @@ macro_rules! pair1 {
      $($a:ident = $ex:literal),+) => {
         #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each input, in\n",
             "the same order. The value has the bits of the plain result.\n\n",
+            "# Usage\n\nGive an exact input as `Measured::exact`.\n\n",
             "# Errors\n\nThe error of the plain call, or the only output is unavailable.\n\n",
             "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n",
             "let m = |v| Measured::new(v, 1e-6).unwrap();\n",
             "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n",
-            "assert!(r.unwrap().std_dev >= 0.0);\n```")]
+            "assert!(r.unwrap().std_dev >= 0.0);\n```\n\n# See also\n\n[`", $plain, "`]")]
         pub fn $u($($a: Measured<f64>),+) -> Result<Uncertain<f64>, UncertainError> {
             $run(&[$($a),+], None, false).map(|p| p.output)
         }
@@ -952,11 +953,12 @@ macro_rules! pair2 {
         #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each input, in\n",
             "the same order. Each output is available or has a reason. The values have the\n",
             "bits of the plain result.\n\n",
+            "# Usage\n\nGive an exact input as `Measured::exact`.\n\n",
             "# Errors\n\nThe error of the plain call.\n\n",
             "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n",
             "let m = |v| Measured::new(v, 1e-6).unwrap();\n",
             "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n",
-            "assert!(r.is_ok());\n```")]
+            "assert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
         pub fn $u($($a: Measured<f64>),+) -> Result<$ty, UncertainError> {
             let [a, b] = $run(&[$($a),+], None, false)?;
             Ok($ty { $f0: field(a), $f1: field(b) })
