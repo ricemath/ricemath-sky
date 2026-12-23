@@ -22,6 +22,10 @@ include = [
 [lib]
 name = "ricemath_sky"
 
+[[bench]]
+name = "plain_calls"
+harness = false
+
 [features]
 default = ["std"]
 std = []
