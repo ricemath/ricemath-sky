@@ -26,3 +26,5 @@ Gate passed Java and bit-identical JavaScript fixture replay, then npm pack fail
 Rerun with temporary npm cache passes prerequisites, clippy, lint standard, and workspace replay checks so far. No new baseline entry was added; four of five requested Ruff findings are cleared.
 
 Rerun passed Rust/no_std, C, and Java checks and reached JavaScript packaging with the writable npm cache. Waiting for the remaining gate stages.
+
+Temporary npm cache resolved packaging; JavaScript replay passed with equal bits. Gate then failed because staticcheck could not write its default cache. Rerunning with temporary npm, XDG, staticcheck, and golangci caches.
