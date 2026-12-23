@@ -161,14 +161,14 @@ import contextlib, io, os, pathlib, tempfile, tomllib, urllib.error
 from unittest.mock import patch
 script = ${JSON.stringify(python)}
 version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
-for status, tag in [(200, 'v' + version), (404, 'v' + version), (500, 'v' + version), (404, 'v0.0.0')]:
+for status, tag in [(200, 'v' + version), (404, 'v' + version), (500, 'v' + version), (204, 'v' + version), (404, 'v0.0.0')]:
     with tempfile.TemporaryDirectory() as temporary:
         output = pathlib.Path(temporary) / 'output'
         def response(url, timeout):
             assert f'/{version}/ricemath-sky-{version}.pom' in url
-            if status != 200:
+            if status not in (200, 204):
                 raise urllib.error.HTTPError(url, status, 'test', {}, None)
-            return contextlib.nullcontext(type('Response', (), {'status': 200})())
+            return contextlib.nullcontext(type('Response', (), {'status': status})())
         with patch.dict(os.environ, {'GITHUB_REF_NAME': tag, 'GITHUB_OUTPUT': str(output)}), patch('urllib.request.urlopen', side_effect=response), contextlib.redirect_stdout(io.StringIO()) as messages:
             try:
                 exec(compile(script, 'central-check', 'exec'), {})
@@ -177,7 +177,7 @@ for status, tag in [(200, 'v' + version), (404, 'v' + version), (500, 'v' + vers
                 if status == 200:
                     assert 'already on Maven Central' in messages.getvalue()
             except (SystemExit, urllib.error.HTTPError):
-                assert status == 500 or tag != 'v' + version
+                assert status in (204, 500) or tag != 'v' + version
                 assert not output.exists()
 print('Central check: existing, absent, server error and mismatched tag passed')
 `], { encoding: 'utf8', timeout: 10000 });

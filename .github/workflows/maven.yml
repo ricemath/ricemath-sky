@@ -136,15 +136,6 @@ jobs:
       MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check required secrets
-        shell: bash
-        run: |
-          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD GPG_PRIVATE_KEY MAVEN_GPG_PASSPHRASE; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::Missing $name in the maven-central environment"
-              exit 1
-            fi
-          done
       - name: Check tag and skip a version already on Maven Central
         id: central
         shell: bash
@@ -161,7 +152,9 @@ jobs:
           url = f'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-sky/{version}/ricemath-sky-{version}.pom'
           try:
               with urllib.request.urlopen(url, timeout=30) as response:
-                  exists = response.status == 200
+                  if response.status != 200:
+                      raise SystemExit(f'Unexpected Maven Central status: {response.status}')
+                  exists = True
           except urllib.error.HTTPError as error:
               if error.code != 404:
                   raise
@@ -171,6 +164,16 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f'publish={str(not exists).lower()}\n')
           PY
+      - name: Check required secrets
+        if: steps.central.outputs.publish == 'true'
+        shell: bash
+        run: |
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD GPG_PRIVATE_KEY MAVEN_GPG_PASSPHRASE; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing $name in the maven-central environment"
+              exit 1
+            fi
+          done
       - name: Install the JDK
         if: steps.central.outputs.publish == 'true'
         run: python3 java/ci-jdk.py
