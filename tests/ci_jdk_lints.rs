@@ -2,10 +2,7 @@
 
 use std::process::Command;
 
-#[test]
-fn jdk_installation_preserves_release_runner_behavior() {
-    // Given local archives, when installed, then exports and version checks stay intact.
-    let script = r#"
+const INSTALLATION_CASES: &str = r#"
 import hashlib
 import io
 import json
@@ -87,8 +84,12 @@ for system, machine, suffix in [('Linux', 'x86_64', ''),
             assert keywords['check'] is True
 print('JDK installer: 12 offline platform and failure cases passed')
 "#;
+
+#[test]
+fn jdk_installation_preserves_release_runner_behavior() {
+    // Given local archives, when installed, then exports and version checks stay intact.
     let output = Command::new("python3")
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", INSTALLATION_CASES])
         .output()
         .unwrap();
     assert!(

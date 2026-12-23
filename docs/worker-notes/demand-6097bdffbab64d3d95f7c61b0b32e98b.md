@@ -8,3 +8,5 @@ Confirmed five Ruff findings; both baseline files already contain no entries for
 Ruff and formatting now pass with no suppressions; added offline platform, checksum, URL-scheme, and Java-exit regression checks. Gate is running.
 
 Focused Rust tests passed (2 tests, 0.28 s). Gate exposed an existing requirement that argv[0] preserve the full discovered Java path; restored that behavior. Investigating the remaining subprocess false positive without weakening lint rules.
+
+Four findings are cleared. Restored exact subprocess arguments after existing regression failure; requested an owner decision in NEEDS_OWNER.json for the remaining S603 policy conflict. Offline behavior test passes all 12 cases.
