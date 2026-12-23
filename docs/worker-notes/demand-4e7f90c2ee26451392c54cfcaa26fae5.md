@@ -11,3 +11,4 @@ The gate reached wasm README package tests and failed because npm's default home
 The final gate rerun uses a temporary npm cache and has passed fixture, page, API-documentation, Rust formatting, Clippy, and baseline checks again. No new code or fixture changes were needed.
 The rerun remains green through the repeated Rust suites. I am waiting for the final binding and packaging checks with the writable npm cache.
 The writable npm cache fixed the wasm README tests. The next environmental blocker is Staticcheck's home cache; I will set XDG_CACHE_HOME and GOLANGCI_LINT_CACHE to writable temporary paths and rerun the unchanged full gate.
+The gate is running with all identified tool caches in temporary storage. The code repair remains limited to static typing in the seam generator; no library source or pinned data changed.
