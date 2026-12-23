@@ -222,261 +222,6 @@ pub fn next_apsis_kepler(jd_tt: f64, apsis: Apsis, orbit: &Orbit) -> Result<Apsi
     })
 }
 
-// ---------------------------------------------------------------------------------------------
-// Numbers with an uncertainty: the `_u` and `_propagate` forms of `next_apsis_kepler`.
-// ---------------------------------------------------------------------------------------------
-
-const APSIS_IN: [Input; 6] = [
-    input!("jd_tt", 2_451_545.0 - 365_250.0, 2_451_545.0 + 365_250.0),
-    input!(
-        "epoch_jd_tt",
-        2_451_545.0 - 365_250.0,
-        2_451_545.0 + 365_250.0
-    ),
-    input!("mean_anomaly", f64::NEG_INFINITY, f64::INFINITY),
-    input!("mean_motion", 0.0, f64::INFINITY),
-    input!("semi_major_axis", 0.0, f64::INFINITY),
-    input!("eccentricity", 0.0, 1.0),
-];
-
-/// The elements of an [`Orbit`] as measured numbers, for [`next_apsis_kepler_u`].
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct OrbitU {
-    /// The epoch of `mean_anomaly`, TT Julian day.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub epoch_jd_tt: Measured<f64>,
-    /// The mean anomaly at the epoch, radians.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub mean_anomaly: Measured<f64>,
-    /// The mean motion, radians per day.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub mean_motion: Measured<f64>,
-    /// The semi-major axis, au.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub semi_major_axis: Measured<f64>,
-    /// The eccentricity, in `[0, 1)`.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub eccentricity: Measured<f64>,
-}
-
-impl OrbitU {
-    /// The measured elements from a plain [`Orbit`] and one standard deviation for each field.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    ///
-    /// # Usage
-    ///
-    /// `std_dev` is in the order epoch, mean anomaly, mean motion, semi-major axis, eccentricity.
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError`] when a standard deviation is negative, infinite or NaN.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_sky::planet_events::{Orbit, OrbitU};
-    /// let o = Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 1.0, mean_motion: 0.017,
-    ///     semi_major_axis: 1.0, eccentricity: 0.0167 };
-    /// assert!(OrbitU::new_u(&o, [0.0; 5]).is_ok());
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`next_apsis_kepler_u`]
-    pub fn new_u(orbit: &Orbit, std_dev: [f64; 5]) -> Result<Self, UncertainError> {
-        let [a, b, c, d, e] = std_dev;
-        Ok(Self {
-            epoch_jd_tt: Measured::new(orbit.epoch_jd_tt, a)?,
-            mean_anomaly: Measured::new(orbit.mean_anomaly, b)?,
-            mean_motion: Measured::new(orbit.mean_motion, c)?,
-            semi_major_axis: Measured::new(orbit.semi_major_axis, d)?,
-            eccentricity: Measured::new(orbit.eccentricity, e)?,
-        })
-    }
-}
-
-/// The result of [`next_apsis_kepler_u`]: each output is available or has a reason.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ApsisEventU {
-    /// The time, TT Julian day.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub jd_tt: Field<f64>,
-    /// The distance from the Sun, au.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub distance: Field<f64>,
-}
-
-fn run_apsis(
-    apsis: Apsis,
-    m: &[Measured<f64>; 6],
-    corr: Option<&Correlation<6>>,
-    strict: bool,
-) -> Result<[PropagatedField<6>; 2], UncertainError> {
-    let (x, u) = split(m);
-    check_std(&u, &APSIS_IN)?;
-    if let Some(c) = corr {
-        check_corr(c)?;
-    }
-    let [jd, ep, m0, n, a, e] = x;
-    let orbit = Orbit {
-        epoch_jd_tt: ep,
-        mean_anomaly: m0,
-        mean_motion: n,
-        semi_major_axis: a,
-        eccentricity: e,
-    };
-    let plain = next_apsis_kepler(jd, apsis, &orbit)?;
-    let (target, factor, dfactor) = match apsis {
-        Apsis::Perihelion => (0.0, 1.0 - e, -1.0),
-        Apsis::Aphelion => (PI, 1.0 + e, 1.0),
-    };
-    let warning = near_limit(&x, &u, &APSIS_IN);
-    let dt = jd - ep;
-    let w = wrap_tau(target - wrap_tau(m0 + n * dt));
-    // d(time) for a wrapped offset `w`: the offset has the slope -d(now) and the 1/n factor.
-    let time_grad = |w: f64| [0.0, 1.0, -1.0 / n, -dt / n - w / (n * n), 0.0, 0.0];
-    let mut grad = time_grad(w);
-    let mut time_warning = warning;
-    // SEAM: the time jumps by one period where `now` passes the apsis.
-    let now_grad = [n, -n, 1.0, dt, 0.0, 0.0];
-    let now_sd = sigma(&now_grad, &u, corr, &APSIS_IN, false).unwrap_or(0.0);
-    let from_seam = wrap_tau(m0 + n * dt - target);
-    let near = from_seam.min(TAU - from_seam);
-    let mut time_unavailable = None;
-    if now_sd > 0.0 && near <= 2.0 * now_sd {
-        let w2 = if w > PI { w - TAU } else { w + TAU };
-        let (g1, g2) = (time_grad(w), time_grad(w2));
-        let s1 = sigma(&g1, &u, corr, &APSIS_IN, strict).unwrap_or(0.0);
-        let s2 = sigma(&g2, &u, corr, &APSIS_IN, strict).unwrap_or(0.0);
-        let (best, big) = if s2 > s1 { (g2, s2) } else { (g1, s1) };
-        let step = TAU / n;
-        if step > 0.01 * big {
-            time_unavailable = Some(Unavailable {
-                reason: "the time jumps by one orbital period within 2 standard deviations of the apsis",
-            });
-        } else {
-            let k = (big + step) / big;
-            grad = best.map(|g| g * k);
-            time_warning = warning.or(Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: "mean_anomaly",
-            }));
-        }
-    }
-    let time = match time_unavailable {
-        Some(r) => Err(r),
-        None => output(plain.jd_tt, grad, &u, corr, &APSIS_IN, time_warning, strict),
-    };
-    let dist_grad = [0.0, 0.0, 0.0, 0.0, factor, a * dfactor];
-    let dist = output(
-        plain.distance,
-        dist_grad,
-        &u,
-        corr,
-        &APSIS_IN,
-        warning,
-        strict,
-    );
-    Ok([time, dist])
-}
-
-/// Uncertain form of [`next_apsis_kepler`]: the time and the orbit as [`Measured`] numbers. The
-/// apsis stays plain. The values have the bits of the plain result. The time is unavailable
-/// where it jumps by one period within 2 standard deviations of the apsis.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-///
-/// # Usage
-///
-/// Give an exact element as `Measured::exact`. Inputs: `jd_tt`, then the fields of [`OrbitU`].
-///
-/// # Errors
-///
-/// The error of the plain call, or a bad standard deviation.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_sky::planet_events::{Apsis, OrbitU, next_apsis_kepler_u};
-/// use ricemath_sky::uncertain::Measured;
-/// let m = |v| Measured::new(v, 1e-6).unwrap();
-/// let o = OrbitU { epoch_jd_tt: m(2_451_545.0), mean_anomaly: m(1.0), mean_motion: m(0.017),
-///     semi_major_axis: m(1.0), eccentricity: m(0.0167) };
-/// let r = next_apsis_kepler_u(m(2_451_545.0), Apsis::Perihelion, &o).unwrap();
-/// assert!(r.distance.is_ok());
-/// ```
-///
-/// # See also
-///
-/// [`next_apsis_kepler`]
-pub fn next_apsis_kepler_u(
-    jd_tt: Measured<f64>,
-    apsis: Apsis,
-    orbit: &OrbitU,
-) -> Result<ApsisEventU, UncertainError> {
-    let m = [
-        jd_tt,
-        orbit.epoch_jd_tt,
-        orbit.mean_anomaly,
-        orbit.mean_motion,
-        orbit.semi_major_axis,
-        orbit.eccentricity,
-    ];
-    let [t, d] = run_apsis(apsis, &m, None, false)?;
-    Ok(ApsisEventU {
-        jd_tt: field(t),
-        distance: field(d),
-    })
-}
-
-/// The `_propagate` form of [`next_apsis_kepler`]: arrays of values and standard deviations in
-/// the order `jd_tt`, `epoch_jd_tt`, `mean_anomaly`, `mean_motion`, `semi_major_axis`,
-/// `eccentricity`; an optional correlation matrix; the full gradient of each output.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-///
-/// # Usage
-///
-/// Pass the values, the standard deviations and, if inputs are linked, a matrix.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_sky::planet_events::{Apsis, next_apsis_kepler_propagate};
-/// let x = [2_451_545.0, 2_451_545.0, 1.0, 0.017, 1.0, 0.0167];
-/// let r = next_apsis_kepler_propagate(Apsis::Aphelion, x, [1e-6; 6], None).unwrap();
-/// assert!(r[1].is_ok());
-/// ```
-///
-/// # Errors
-///
-/// The error of the plain call, or a bad standard deviation or correlation matrix.
-///
-/// # See also
-///
-/// [`next_apsis_kepler`], [`next_apsis_kepler_u`]
-pub fn next_apsis_kepler_propagate(
-    apsis: Apsis,
-    x: [f64; 6],
-    u: [f64; 6],
-    corr: Option<&Correlation<6>>,
-) -> Result<[PropagatedField<6>; 2], UncertainError> {
-    let m = join(&x, &u, &APSIS_IN)?;
-    run_apsis(apsis, &m, corr, true)
-}
-
 /// The minimum of `f` in `[lo, hi]` by golden-section search.
 fn golden_min<F: FnMut(f64) -> Result<f64, Error>>(
     mut lo: f64,
@@ -772,4 +517,259 @@ where
         exterior_egress,
         min_separation: middle.separation,
     }))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms of `next_apsis_kepler`.
+// ---------------------------------------------------------------------------------------------
+
+const APSIS_IN: [Input; 6] = [
+    input!("jd_tt", 2_451_545.0 - 365_250.0, 2_451_545.0 + 365_250.0),
+    input!(
+        "epoch_jd_tt",
+        2_451_545.0 - 365_250.0,
+        2_451_545.0 + 365_250.0
+    ),
+    input!("mean_anomaly", f64::NEG_INFINITY, f64::INFINITY),
+    input!("mean_motion", 0.0, f64::INFINITY),
+    input!("semi_major_axis", 0.0, f64::INFINITY),
+    input!("eccentricity", 0.0, 1.0),
+];
+
+/// The elements of an [`Orbit`] as measured numbers, for [`next_apsis_kepler_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OrbitU {
+    /// The epoch of `mean_anomaly`, TT Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub epoch_jd_tt: Measured<f64>,
+    /// The mean anomaly at the epoch, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub mean_anomaly: Measured<f64>,
+    /// The mean motion, radians per day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub mean_motion: Measured<f64>,
+    /// The semi-major axis, au.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub semi_major_axis: Measured<f64>,
+    /// The eccentricity, in `[0, 1)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub eccentricity: Measured<f64>,
+}
+
+impl OrbitU {
+    /// The measured elements from a plain [`Orbit`] and one standard deviation for each field.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    ///
+    /// # Usage
+    ///
+    /// `std_dev` is in the order epoch, mean anomaly, mean motion, semi-major axis, eccentricity.
+    ///
+    /// # Errors
+    ///
+    /// [`UncertainError`] when a standard deviation is negative, infinite or NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sky::planet_events::{Orbit, OrbitU};
+    /// let o = Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 1.0, mean_motion: 0.017,
+    ///     semi_major_axis: 1.0, eccentricity: 0.0167 };
+    /// assert!(OrbitU::new_u(&o, [0.0; 5]).is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`next_apsis_kepler_u`]
+    pub fn new_u(orbit: &Orbit, std_dev: [f64; 5]) -> Result<Self, UncertainError> {
+        let [a, b, c, d, e] = std_dev;
+        Ok(Self {
+            epoch_jd_tt: Measured::new(orbit.epoch_jd_tt, a)?,
+            mean_anomaly: Measured::new(orbit.mean_anomaly, b)?,
+            mean_motion: Measured::new(orbit.mean_motion, c)?,
+            semi_major_axis: Measured::new(orbit.semi_major_axis, d)?,
+            eccentricity: Measured::new(orbit.eccentricity, e)?,
+        })
+    }
+}
+
+/// The result of [`next_apsis_kepler_u`]: each output is available or has a reason.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ApsisEventU {
+    /// The time, TT Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: Field<f64>,
+    /// The distance from the Sun, au.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub distance: Field<f64>,
+}
+
+fn run_apsis(
+    apsis: Apsis,
+    m: &[Measured<f64>; 6],
+    corr: Option<&Correlation<6>>,
+    strict: bool,
+) -> Result<[PropagatedField<6>; 2], UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &APSIS_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let [jd, ep, m0, n, a, e] = x;
+    let orbit = Orbit {
+        epoch_jd_tt: ep,
+        mean_anomaly: m0,
+        mean_motion: n,
+        semi_major_axis: a,
+        eccentricity: e,
+    };
+    let plain = next_apsis_kepler(jd, apsis, &orbit)?;
+    let (target, factor, dfactor) = match apsis {
+        Apsis::Perihelion => (0.0, 1.0 - e, -1.0),
+        Apsis::Aphelion => (PI, 1.0 + e, 1.0),
+    };
+    let warning = near_limit(&x, &u, &APSIS_IN);
+    let dt = jd - ep;
+    let w = wrap_tau(target - wrap_tau(m0 + n * dt));
+    // d(time) for a wrapped offset `w`: the offset has the slope -d(now) and the 1/n factor.
+    let time_grad = |w: f64| [0.0, 1.0, -1.0 / n, -dt / n - w / (n * n), 0.0, 0.0];
+    let mut grad = time_grad(w);
+    let mut time_warning = warning;
+    // SEAM: the time jumps by one period where `now` passes the apsis.
+    let now_grad = [n, -n, 1.0, dt, 0.0, 0.0];
+    let now_sd = sigma(&now_grad, &u, corr, &APSIS_IN, false).unwrap_or(0.0);
+    let from_seam = wrap_tau(m0 + n * dt - target);
+    let near = from_seam.min(TAU - from_seam);
+    let mut time_unavailable = None;
+    if now_sd > 0.0 && near <= 2.0 * now_sd {
+        let w2 = if w > PI { w - TAU } else { w + TAU };
+        let (g1, g2) = (time_grad(w), time_grad(w2));
+        let s1 = sigma(&g1, &u, corr, &APSIS_IN, strict).unwrap_or(0.0);
+        let s2 = sigma(&g2, &u, corr, &APSIS_IN, strict).unwrap_or(0.0);
+        let (best, big) = if s2 > s1 { (g2, s2) } else { (g1, s1) };
+        let step = TAU / n;
+        if step > 0.01 * big {
+            time_unavailable = Some(Unavailable {
+                reason: "the time jumps by one orbital period within 2 standard deviations of the apsis",
+            });
+        } else {
+            let k = (big + step) / big;
+            grad = best.map(|g| g * k);
+            time_warning = warning.or(Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "mean_anomaly",
+            }));
+        }
+    }
+    let time = match time_unavailable {
+        Some(r) => Err(r),
+        None => output(plain.jd_tt, grad, &u, corr, &APSIS_IN, time_warning, strict),
+    };
+    let dist_grad = [0.0, 0.0, 0.0, 0.0, factor, a * dfactor];
+    let dist = output(
+        plain.distance,
+        dist_grad,
+        &u,
+        corr,
+        &APSIS_IN,
+        warning,
+        strict,
+    );
+    Ok([time, dist])
+}
+
+/// Uncertain form of [`next_apsis_kepler`]: the time and the orbit as [`Measured`] numbers. The
+/// apsis stays plain. The values have the bits of the plain result. The time is unavailable
+/// where it jumps by one period within 2 standard deviations of the apsis.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact element as `Measured::exact`. Inputs: `jd_tt`, then the fields of [`OrbitU`].
+///
+/// # Errors
+///
+/// The error of the plain call, or a bad standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::planet_events::{Apsis, OrbitU, next_apsis_kepler_u};
+/// use ricemath_sky::uncertain::Measured;
+/// let m = |v| Measured::new(v, 1e-6).unwrap();
+/// let o = OrbitU { epoch_jd_tt: m(2_451_545.0), mean_anomaly: m(1.0), mean_motion: m(0.017),
+///     semi_major_axis: m(1.0), eccentricity: m(0.0167) };
+/// let r = next_apsis_kepler_u(m(2_451_545.0), Apsis::Perihelion, &o).unwrap();
+/// assert!(r.distance.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_apsis_kepler`]
+pub fn next_apsis_kepler_u(
+    jd_tt: Measured<f64>,
+    apsis: Apsis,
+    orbit: &OrbitU,
+) -> Result<ApsisEventU, UncertainError> {
+    let m = [
+        jd_tt,
+        orbit.epoch_jd_tt,
+        orbit.mean_anomaly,
+        orbit.mean_motion,
+        orbit.semi_major_axis,
+        orbit.eccentricity,
+    ];
+    let [t, d] = run_apsis(apsis, &m, None, false)?;
+    Ok(ApsisEventU {
+        jd_tt: field(t),
+        distance: field(d),
+    })
+}
+
+/// The `_propagate` form of [`next_apsis_kepler`]: arrays of values and standard deviations in
+/// the order `jd_tt`, `epoch_jd_tt`, `mean_anomaly`, `mean_motion`, `semi_major_axis`,
+/// `eccentricity`; an optional correlation matrix; the full gradient of each output.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the values, the standard deviations and, if inputs are linked, a matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::planet_events::{Apsis, next_apsis_kepler_propagate};
+/// let x = [2_451_545.0, 2_451_545.0, 1.0, 0.017, 1.0, 0.0167];
+/// let r = next_apsis_kepler_propagate(Apsis::Aphelion, x, [1e-6; 6], None).unwrap();
+/// assert!(r[1].is_ok());
+/// ```
+///
+/// # Errors
+///
+/// The error of the plain call, or a bad standard deviation or correlation matrix.
+///
+/// # See also
+///
+/// [`next_apsis_kepler`], [`next_apsis_kepler_u`]
+pub fn next_apsis_kepler_propagate(
+    apsis: Apsis,
+    x: [f64; 6],
+    u: [f64; 6],
+    corr: Option<&Correlation<6>>,
+) -> Result<[PropagatedField<6>; 2], UncertainError> {
+    let m = join(&x, &u, &APSIS_IN)?;
+    run_apsis(apsis, &m, corr, true)
 }
