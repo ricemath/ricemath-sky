@@ -2,4 +2,6 @@ extend = "ruff.toml"
 
 # Findings of ruff that the seed did not fix, per file. This table only shrinks.
 [lint.extend-per-file-ignores]
+# Permanent exception (SKY-REFACTORY-23-CI-JDK): the argument is the JDK that the script
+# unpacked after its checksum check, and its path is only known at run time; there is no shell.
 "java/ci-jdk.py" = ["S603"]
