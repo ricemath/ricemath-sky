@@ -4,6 +4,8 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Rust: numbers with an uncertainty for `sun_position`, `equation_of_time`, `sun_hour_angle` and `sun_horizontal`: `name_u` and `name_propagate`. The plain calls do not change.
+
 - Rust: numbers with an uncertainty for the functions of `frames` and `illumination`: `name_u` and `name_propagate`. The plain calls do not change.
 - C library: a static and a shared library with a header file, for all 27 functions. Build it from a checkout of the repository.
 - Go, Perl, MATLAB and Octave, and Excel: you can use the library from these languages. Build each one from a checkout of the repository. They are in no package registry.

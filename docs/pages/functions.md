@@ -622,6 +622,8 @@ Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equa
 
 **Warning near a limit:** when the value plus or minus 2 standard deviations leaves the range of an input (a declination or latitude beyond pi/2, a phase angle outside 0 to pi, a distance below 0, a Julian day beyond 365250 days from J2000), the result is complete and has a `near_limit` warning that names the input.
 
+**Sun:** sun_position, equation_of_time, sun_hour_angle and sun_horizontal also have this form, in the module `sun`. They have no seam. The azimuth is unavailable at the zenith when an input has a standard deviation above 0. The functions of the Moon events, the phases and the Sun events are not in this form yet.
+
 **Corners:** these functions have no seam. Every piece is smooth, and a wrapped angle jumps by a whole turn only.
 
 **Outputs that are unavailable:** at a point where an output has no single slope (the zenith for azimuth and altitude, a separation of 0, a pole for an angle of longitude) an output with an input of standard deviation above 0 is unavailable, with a reason that names the input. A function with one output gives an error.

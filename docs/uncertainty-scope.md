@@ -21,4 +21,6 @@ Which functions have a `_u` and a `_propagate` form, and where the formula has a
 |---|---|---|
 | `next_apsis_kepler` | yes | none; the implicit derivative of the apsis condition; ranges of the orbit elements |
 | `moon_position` | yes | none (smooth); the wrap of an angle to `[0, 2 pi)` changes a value by a whole turn and no derivative; range of `jd_tt` |
+| `sun_position`, `equation_of_time`, `sun_hour_angle`, `sun_horizontal` | yes (part 3) | none (smooth); the wrap of an angle changes a value by a whole turn and no derivative; ranges of `jd_tt`, `jd_ut1`, `delta_t`, `latitude`; the azimuth has no slope at the zenith |
+| `moon_rise_set`, `phases` functions, `sun_rise_set`, `twilight`, `next_solar_longitude` | not yet | later part-3 row: root searches need the implicit derivative |
 | `moon_topocentric`, `moon_horizontal` | yes | none; ranges of `jd_ut1`, `delta_t`, `latitude`, `height_m`; the azimuth has no slope at the zenith (output unavailable when the input has std_dev > 0) |
