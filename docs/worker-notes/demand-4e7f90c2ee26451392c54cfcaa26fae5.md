@@ -17,3 +17,4 @@ Final gate rerun is progressing with a writable npm cache; monitoring its direct
 Monitoring the final gate rerun; library and binding tests continue to pass, and no new code changes are required.
 Final gate has passed both Rust modes, C, COBOL and Java and reached WebAssembly/npm validation with the writable cache.
 WebAssembly and npm now pass. Go staticcheck encountered another read-only default cache; rerunning with temporary XDG, Go build and golangci-lint cache paths as runtime environment values, preserving repository configuration.
+Gate rerun with writable runtime caches is progressing; monitoring direct output for a complete zero-exit GATE GREEN result.
