@@ -1,6 +1,129 @@
+# ricemath-sky, for C# and .NET
+
 {{LANGUAGES}}
+
+`ricemath-sky` is a library of astronomy math. It finds Sun and Moon positions,
+rise and set times, twilight, Moon phases, eclipses, and calendar dates.
+It needs no network or ephemeris file. The Sun model is accurate to about
+0.01 degree; the Moon model to about 10 arcseconds.
+
+The assembly is `RiceMath.Sky` (namespace `RiceMath.Sky`, target `net10.0`). It calls the
+C library of ricemath-sky with source-generated P/Invoke. It needs no third-party package.
+
+## Install
+
+Add the package to your project:
+
+```text
+dotnet add package RiceMath.Sky
+```
+
+The assembly needs the file `libricemath_sky_capi.so` (Linux), `libricemath_sky_capi.dylib`
+(macOS) or `ricemath_sky_capi.dll` (Windows). It looks for the file in this order:
+
+1. The file named by the environment variable `RICEMATH_SKY_LIB`.
+2. The `runtimes/<os>-<arch>/native` folder of the package, or the folder of the assembly.
+3. The system library search path.
+
+When none works, the error message names `RICEMATH_SKY_LIB` and the expected file name.
+
+## Example
+
+Save this complete program as `Program.cs`:
+
+```csharp
+using System;
+using System.Globalization;
+using RiceMath.Sky;
+
+double jd = Sky.JulianDay(2024, 6, 21.0);
+double dt = Sky.DeltaT(2024.5);
+double tt = Sky.TtFromUt1(jd, dt);
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"JD UT1: {jd:F9}"));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Delta T: {dt:F9} s"));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"JD TT: {tt:F9}"));
+```
+
+Output:
+
+```text
+JD UT1: 2460482.500000000
+Delta T: 74.167962250 s
+JD TT: 2460482.500858426
+```
+
+The same call in F#:
+
+```fsharp
+open RiceMath.Sky
+
+let jd = Sky.JulianDay(2024, 6u, 21.0)
+printfn "JD UT1: %.9f" jd
+```
+
+The same call in Visual Basic:
+
+```vb
+Imports RiceMath.Sky
+
+Module Example
+    Sub Main()
+        Dim jd As Double = Sky.JulianDay(2024, 6UI, 21.0)
+        Console.WriteLine("JD UT1: " & jd.ToString("F9", Globalization.CultureInfo.InvariantCulture))
+    End Sub
+End Module
+```
+
+## Errors
+
+A failed call throws `SkyException`. No method returns a status number. The exception has
+`Kind` (the enum `SkyErrorKind`), `Field` (the input that failed), `Reason`, `Code`, `Set`,
+`Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. `Set` tells which of the last
+five fields hold a value: 1 for `Expected`, 2 for `Found`, 4 for `Index`, 8 for
+`ExpectedValue`, 16 for `FoundValue`.
+
+```csharp
+try
+{
+    Sky.JulianDay(2024, 13, 1.0);
+}
+catch (SkyException error)
+{
+    Console.WriteLine($"{error.Kind}: {error.Field}: {error.Reason}");
+}
+```
+
+Output:
+
+```text
+InvalidInput: month: must be in 1 ..= 12
+```
+
+## Functions
+
+Every function is a static method of `Sky`. Floating-point values are `double`. The C library
+has no `float` form, so no method has a `float` overload. Angles are radians. A Julian day has
+the time scale of the argument name. Delta T is in seconds. Moon and observer distances are in
+km, Sun distances in au, heights in metres, pressure in hPa and temperature in degrees Celsius.
+Longitude is positive east.
+
+A result with several values is a `readonly record struct`, for example `Equatorial`. A flag
+such as `HasRise` is a `bool`; an absent event has `false` and a NaN time. A boundary table is a
+`ReadOnlySpan<ConstellationBoundary>`. A callback is a delegate (`BodyFunc`, `DistanceFunc`,
+`PositionFunc`) that runs on the calling thread. When the delegate throws, the search stops and
+the same exception is thrown again after the C call returns. The methods keep no state, so they
+can run on many threads at once.
+
+Functions that cannot be called from C#: none. Each function of the C library has a method.
 
 {{FUNCTIONS}}
 {{NOTIN}}
+
+## Release notes
+
+Version 0.1.2 adds the C# and .NET binding with typed results, error details, callbacks and
+concurrent calls over the full C function surface.
+
+Source: https://github.com/ricemath/ricemath-sky/tree/main/csharp
 
 {{FOOTER}}
