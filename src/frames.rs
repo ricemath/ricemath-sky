@@ -824,54 +824,88 @@ pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatoria
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NutationU {
     /// Nutation in longitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: Field<f64>,
     /// Nutation in obliquity, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub obliquity: Field<f64>,
 }
 
 /// The result of [`ecliptic_to_equatorial_u`], [`horizontal_to_equatorial_u`] (as hour angle),
 /// [`precess_equatorial_u`] and [`galactic_to_equatorial_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EquatorialU {
     /// Right ascension, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub right_ascension: Field<f64>,
     /// Declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: Field<f64>,
 }
 
 /// The result of [`equatorial_to_ecliptic_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EclipticU {
     /// Ecliptic longitude, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: Field<f64>,
     /// Ecliptic latitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub latitude: Field<f64>,
 }
 
 /// The result of [`equatorial_to_horizontal_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HorizontalU {
     /// Azimuth, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub azimuth: Field<f64>,
     /// Altitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub altitude: Field<f64>,
 }
 
 /// The result of [`horizontal_to_equatorial_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HourAngleDeclinationU {
     /// Hour angle, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub hour_angle: Field<f64>,
     /// Declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub declination: Field<f64>,
 }
 
 /// The result of [`equatorial_to_galactic_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GalacticU {
     /// Galactic longitude, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub longitude: Field<f64>,
     /// Galactic latitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub latitude: Field<f64>,
 }
 
@@ -924,6 +958,8 @@ macro_rules! pair1 {
         #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each input, in\n",
             "the same order. The value has the bits of the plain result.\n\n")]
         #[doc = concat!("\n", "# Usage\n\nGive an exact input as `Measured::exact`.\n\n", "# Errors\n\nThe error of the plain call, or the only output is unavailable.\n\n", "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n", "let m = |v| Measured::new(v, 1e-6).unwrap();\n", "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n", "assert!(r.unwrap().std_dev >= 0.0);\n```\n\n# See also\n\n[`", $plain, "`]")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         pub fn $u($($a: Measured<f64>),+) -> Result<Uncertain<f64>, UncertainError> {
             $run(&[$($a),+], None, false).map(|p| p.output)
         }
@@ -931,6 +967,8 @@ macro_rules! pair1 {
         #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
             "deviations, an optional correlation matrix, and the full gradient.\n\n")]
         #[doc = concat!("\n", "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n", "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n", "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\n", "matrix, or the output is unavailable.")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         pub fn $p(
             x: [f64; $n],
             u: [f64; $n],
@@ -950,6 +988,8 @@ macro_rules! pair2 {
             "the same order. Each output is available or has a reason. The values have the\n",
             "bits of the plain result.\n\n")]
         #[doc = concat!("\n", "# Usage\n\nGive an exact input as `Measured::exact`.\n\n", "# Errors\n\nThe error of the plain call.\n\n", "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n", "let m = |v| Measured::new(v, 1e-6).unwrap();\n", "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n", "assert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         pub fn $u($($a: Measured<f64>),+) -> Result<$ty, UncertainError> {
             let [a, b] = $run(&[$($a),+], None, false)?;
             Ok($ty { $f0: field(a), $f1: field(b) })
@@ -958,6 +998,8 @@ macro_rules! pair2 {
         #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
             "deviations, an optional correlation matrix, and the full gradient of each output.\n\n")]
         #[doc = concat!("\n", "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n", "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n", "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\nmatrix.")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         pub fn $p(
             x: [f64; $n],
             u: [f64; $n],

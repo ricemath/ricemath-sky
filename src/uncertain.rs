@@ -16,6 +16,8 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 use crate::error::Error;
 
 /// A value with a standard deviation (same unit as the value). `std_dev` 0 is an exact input.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
     value: T,
@@ -46,6 +48,8 @@ impl Measured<f64> {
     /// # See also
     ///
     /// [`Measured::exact`]
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub fn new(value: f64, std_dev: f64) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= 0.0 {
             Ok(Self { value, std_dev })
@@ -70,6 +74,8 @@ impl Measured<f64> {
     /// # See also
     ///
     /// [`Measured::new`]
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     #[must_use]
     pub fn exact(value: f64) -> Self {
         Self {
@@ -94,6 +100,8 @@ impl Measured<f64> {
     /// # See also
     ///
     /// [`Measured::std_dev`]
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     #[must_use]
     pub fn value(&self) -> f64 {
         self.value
@@ -115,6 +123,8 @@ impl Measured<f64> {
     /// # See also
     ///
     /// [`Measured::value`]
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     #[must_use]
     pub fn std_dev(&self) -> f64 {
         self.std_dev
@@ -122,6 +132,8 @@ impl Measured<f64> {
 }
 
 /// The kind of a warning.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum WarningKind {
@@ -130,11 +142,17 @@ pub enum WarningKind {
 }
 
 /// A warning that names the input.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Warning {
     /// The kind.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub kind: WarningKind,
     /// The name of the input.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub input: &'static str,
 }
 
@@ -145,14 +163,22 @@ impl fmt::Display for Warning {
 }
 
 /// A result with a standard deviation and an optional warning.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[must_use]
 pub struct Uncertain<T> {
     /// The value (the bits of the plain result).
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub value: T,
     /// The standard deviation.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub std_dev: T,
     /// A warning, when there is one.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub warning: Option<Warning>,
 }
 
@@ -167,9 +193,13 @@ impl<T: fmt::Display> fmt::Display for Uncertain<T> {
 }
 
 /// An output that has no correct standard deviation, with the reason.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unavailable {
     /// The reason.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub reason: &'static str,
 }
 
@@ -180,9 +210,13 @@ impl fmt::Display for Unavailable {
 }
 
 /// One output of a function with more outputs.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 
 /// The error of an uncertain call.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 pub enum UncertainError {
@@ -228,19 +262,29 @@ impl From<Error> for UncertainError {
 }
 
 /// The result of a `_propagate` form with one output.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[must_use]
 pub struct Propagated<T, const N: usize> {
     /// The output.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub output: Uncertain<T>,
     /// The full partial derivatives, one for each input, also of an exact input.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub gradient: [T; N],
 }
 
 /// One output of a `_propagate` form with more outputs.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 pub type PropagatedField<const N: usize> = Result<Propagated<f64, N>, Unavailable>;
 
 /// A correlation matrix of `N` inputs.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 pub type Correlation<const N: usize> = [[f64; N]; N];
 
 /// The description of one input: name, reason text and range.
