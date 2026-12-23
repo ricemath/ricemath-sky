@@ -39,9 +39,8 @@ fn check_grad<const N: usize>(
 ) {
     for (k, o) in outs.iter().enumerate() {
         let o = o.as_ref().expect("available");
-        for i in 0..N {
+        for (i, got) in o.gradient.iter().enumerate() {
             let want = fd(plain, x, i, k);
-            let got = o.gradient[i];
             let tol = 1e-5 * (1.0 + want.abs());
             assert!(
                 (got - want).abs() <= tol,
@@ -63,12 +62,7 @@ fn two<const N: usize>(
 
 #[test]
 fn gradients_match_central_differences() {
-    let u = |n: usize| vec![1e-3; n];
-    let u1 = [1e-3];
-    let u3 = [1e-3; 3];
-    let u2 = [1e-3; 2];
-    let u4 = [1e-3; 4];
-    let _ = u;
+    let (u1, u2) = ([1e-3], [1e-3; 2]);
 
     let x = [2_458_000.5];
     check_grad(
@@ -95,6 +89,11 @@ fn gradients_match_central_differences() {
         x,
         &one(f::greenwich_apparent_sidereal_time_propagate(x, u2, None)),
     );
+}
+
+#[test]
+fn gradients_match_central_differences_angles() {
+    let u3 = [1e-3; 3];
     let x = [1.0, 0.2, 0.409];
     check_grad(
         &|a| {
@@ -138,6 +137,11 @@ fn gradients_match_central_differences() {
         x,
         &one(f::parallactic_angle_propagate(x, u3, None)),
     );
+}
+
+#[test]
+fn gradients_match_central_differences_rest() {
+    let (u1, u2, u4) = ([1e-3], [1e-3; 2], [1e-3; 4]);
     let x = [1.0, 0.2, 1.3, 0.4];
     check_grad(
         &|a| vec![f::angular_separation(a[0], a[1], a[2], a[3]).unwrap()],
@@ -288,7 +292,7 @@ impl Rng {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
@@ -296,10 +300,14 @@ impl Rng {
     }
 }
 
+fn count(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap_or(0))
+}
+
 fn mc_std(samples: &[f64], nominal: f64) -> f64 {
     let d: Vec<f64> = samples.iter().map(|s| wrap_diff(s - nominal)).collect();
-    let mean = d.iter().sum::<f64>() / d.len() as f64;
-    (d.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (d.len() as f64 - 1.0)).sqrt()
+    let mean = d.iter().sum::<f64>() / count(d.len());
+    (d.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (count(d.len()) - 1.0)).sqrt()
 }
 
 #[test]
