@@ -7,3 +7,5 @@ Focused plain API tests pass (3 passed, 1 intentional generator ignored, 0.01 s)
 Full gate has passed prerequisites, fixture integrity, specs, page checks, Rust formatting, Clippy and both lint-standard checks; continuing through C and other binding validation.
 C lint, JavaScript lint, Python lint and shell lint have passed; full workspace tests are running after successful compilation. No library sources, pinned data or lint baselines were changed.
 Full gate passed retained lint failures but stopped in tests/sverif.rs reference_provenance_inventory (14 citation lines versus expected 15). Inspecting the assertion and repository provenance before fixing the stale test within tests/ scope.
+The inventory failure is generator_source_hashes: it counts the new seam analysis as a fresh-reference fixture generator. Kept existing fixture-generator hash requirements and excluded the independent 50-digit seam report oracle from that 40-digit fixture inventory; running the full sverif test file.
+All 22 sverif tests pass in 2.98 s after separating the seam analysis from the fixture-generator inventory. Restarted the complete declared gate for final acceptance evidence.
