@@ -34,7 +34,7 @@ impl Measured<f64> {
     ///
     /// # Usage
     ///
-    /// Make one `Measured` for each real input of a `_u` function.
+    /// Make one `Measured` for each real input of a `_u` function. Both numbers have the unit of the input (for example radian or degree, as the function says); the range of `std_dev` is at least 0.
     ///
     /// # Examples
     ///
@@ -58,7 +58,8 @@ impl Measured<f64> {
         }
     }
 
-    /// An exact number: `std_dev` is 0.
+    #[must_use]
+    /// An exact number: `std_dev` is 0. The value has the unit of the input, such as radian or degree, and is not checked here (range: any finite or non-finite number).
     ///
     /// # Usage
     ///
@@ -76,7 +77,6 @@ impl Measured<f64> {
     /// [`Measured::new`]
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    #[must_use]
     pub fn exact(value: f64) -> Self {
         Self {
             value,
@@ -84,7 +84,8 @@ impl Measured<f64> {
         }
     }
 
-    /// The value.
+    #[must_use]
+    /// The value, in the unit of the input, such as radian or degree (range: not checked).
     ///
     /// # Usage
     ///
@@ -102,12 +103,12 @@ impl Measured<f64> {
     /// [`Measured::std_dev`]
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    #[must_use]
     pub fn value(&self) -> f64 {
         self.value
     }
 
-    /// The standard deviation.
+    #[must_use]
+    /// The standard deviation, in the unit of the input, such as radian or degree (range: at least 0).
     ///
     /// # Usage
     ///
@@ -125,7 +126,6 @@ impl Measured<f64> {
     /// [`Measured::value`]
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    #[must_use]
     pub fn std_dev(&self) -> f64 {
         self.std_dev
     }
@@ -174,7 +174,7 @@ pub struct Uncertain<T> {
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub value: T,
-    /// The standard deviation.
+    /// The standard deviation, in the unit of the input, such as radian or degree (range: at least 0).
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub std_dev: T,
