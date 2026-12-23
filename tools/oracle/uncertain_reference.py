@@ -19,7 +19,7 @@ import mpmath
 Real = Any
 
 mp = mpmath
-setattr(mp.mp, "dps", 50)
+mp.mp.dps = 50  # type: ignore[attr-defined]
 
 
 def ecl_ra(lon: Real, lat: Real, eps: Real) -> Real:
