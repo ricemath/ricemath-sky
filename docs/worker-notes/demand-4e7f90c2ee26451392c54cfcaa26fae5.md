@@ -26,3 +26,5 @@ Go cross builds and standalone-module tests passed, as did Python lint and ctype
 Python wheel and PyO3 validation passed. Perl syntax, documentation and lint checks passed; Perl tests are running.
 Perl and R validation passed; MATLAB generated-file checks and lint passed. Gate is running Octave integration tests.
 MATLAB/Octave and Excel add-in checks passed; XLL binding builds and tests are the current gate stage.
+XLL cross build and static checks passed; Wine UDF harness is running as the final binding validation stage.
+Final validation complete: tools/gate.sh exited 0 and ended with GATE GREEN using temporary writable runtime caches; XLL harness reported 498 checks and 0 failures. Retained lint findings and stale oracle inventory are resolved, with no library, pinned-data or lint-baseline edits.
