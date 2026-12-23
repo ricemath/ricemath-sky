@@ -3,6 +3,7 @@ with Ada.Strings.Fixed;
 with Fixtures;
 with Sky_Tests;
 with Ricemath_Sky.Sun_Events;
+with Ada.Text_IO;
 with Ricemath_Sky.Time;
 with Ricemath_Sky.Sun;
 with Ricemath_Sky.Math;
