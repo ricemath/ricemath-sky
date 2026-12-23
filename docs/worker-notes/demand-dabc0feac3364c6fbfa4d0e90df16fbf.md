@@ -4,3 +4,4 @@ Start with loader/package checks, then implement and run the focused Java checks
 No publication, network fetch, or git writes will be performed.
 Confirmed the five-target C matrix and existing loader fallbacks; the new workflow contract test fails because maven.yml is absent. Updating the resource path and adding jar-only replay next.
 Implemented the POM, private platform resource extraction, metadata check, workflow assembly/replay/publish jobs, and jar-only gate replay. The original loader failed the new platform diagnostic check as expected; compiling the implementation and checking cleanup next.
+Focused loader, metadata, and workflow checks passed. Started the full offline gate; added process-exit cleanup and private-directory checks plus a missing-platform jar probe.
