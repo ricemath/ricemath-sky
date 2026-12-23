@@ -276,3 +276,106 @@ mod apsis {
         assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "eccentricity"));
     }
 }
+
+// ---- moon_position, moon_topocentric, moon_horizontal ------------------------------------
+
+mod moon {
+    use super::m;
+    use ricemath_sky::moon::{
+        moon_horizontal, moon_horizontal_propagate, moon_horizontal_u, moon_position,
+        moon_position_propagate, moon_position_u, moon_topocentric, moon_topocentric_propagate,
+        moon_topocentric_u,
+    };
+    use ricemath_sky::uncertain::WarningKind;
+
+    const JD: f64 = 2_458_000.3;
+    const L: [f64; 5] = [JD, 69.0, 0.7, 0.3, 120.0];
+    const STEP: [f64; 5] = [1e-3, 1.0, 1e-5, 1e-5, 1.0];
+
+    fn pos(j: f64) -> [f64; 7] {
+        let p = moon_position(j).unwrap();
+        [
+            p.longitude,
+            p.latitude,
+            p.distance,
+            p.parallax,
+            p.apparent_longitude,
+            p.right_ascension,
+            p.declination,
+        ]
+    }
+
+    #[test]
+    fn position_bits_exact_and_gradient() {
+        let r = moon_position_u(m(JD, 1e-4)).unwrap();
+        let p = moon_position(JD).unwrap();
+        assert_eq!(r.distance.unwrap().value.to_bits(), p.distance.to_bits());
+        assert_eq!(r.right_ascension.unwrap().value.to_bits(), p.right_ascension.to_bits());
+        let z = moon_position_propagate([JD], [0.0], None).unwrap();
+        let g = moon_position_propagate([JD], [1e-4], None).unwrap();
+        let (up, dn) = (pos(JD + 1e-3), pos(JD - 1e-3));
+        for i in 0..7 {
+            assert_eq!(z[i].unwrap().output.std_dev, 0.0);
+            let fd = (up[i] - dn[i]) / 2e-3;
+            let gi = g[i].unwrap().gradient[0];
+            assert!((fd - gi).abs() < 1e-5 * gi.abs().max(1e-3), "output {i}: {fd} {gi}");
+        }
+    }
+
+    #[test]
+    fn position_errors_and_limit() {
+        assert!(ricemath_sky::uncertain::Measured::new(JD, -1.0).is_err());
+        let r = moon_position_u(m(2_451_545.0 + 365_250.0 - 1e-5, 1e-5)).unwrap();
+        assert_eq!(r.distance.unwrap().warning.unwrap().kind, WarningKind::NearLimit);
+        assert!(moon_position_u(ricemath_sky::uncertain::Measured::exact(f64::NAN)).is_err());
+    }
+
+    #[test]
+    fn local_bits_exact_and_gradient() {
+        let a = L.map(|v| m(v, 1e-6));
+        let t = moon_topocentric(L[0], L[1], L[2], L[3], L[4]).unwrap();
+        let h = moon_horizontal(L[0], L[1], L[2], L[3], L[4]).unwrap();
+        let ru = moon_topocentric_u(a[0], a[1], a[2], a[3], a[4]).unwrap();
+        assert_eq!(ru.right_ascension.unwrap().value.to_bits(), t.right_ascension.to_bits());
+        let hu = moon_horizontal_u(a[0], a[1], a[2], a[3], a[4]).unwrap();
+        assert_eq!(hu.altitude.unwrap().value.to_bits(), h.altitude.to_bits());
+        let zt = moon_topocentric_propagate(L, [0.0; 5], None).unwrap();
+        assert_eq!(zt[0].unwrap().output.std_dev, 0.0);
+        let gt = moon_topocentric_propagate(L, [1e-6; 5], None).unwrap();
+        let gh = moon_horizontal_propagate(L, [1e-6; 5], None).unwrap();
+        let f = |x: [f64; 5]| {
+            let t = moon_topocentric(x[0], x[1], x[2], x[3], x[4]).unwrap();
+            let h = moon_horizontal(x[0], x[1], x[2], x[3], x[4]).unwrap();
+            [t.right_ascension, t.declination, h.azimuth, h.altitude]
+        };
+        for i in 0..5 {
+            let (mut up, mut dn) = (L, L);
+            up[i] += STEP[i];
+            dn[i] -= STEP[i];
+            let (hi, lo) = (f(up), f(dn));
+            let grads = [
+                gt[0].unwrap().gradient[i],
+                gt[1].unwrap().gradient[i],
+                gh[0].unwrap().gradient[i],
+                gh[1].unwrap().gradient[i],
+            ];
+            for k in 0..4 {
+                let fd = (hi[k] - lo[k]) / (2.0 * STEP[i]);
+                assert!((fd - grads[k]).abs() < 1e-5 * grads[k].abs().max(1e-3), "{k} {i}");
+            }
+        }
+    }
+
+    #[test]
+    fn local_limit_warns() {
+        let r = moon_topocentric_u(
+            m(L[0], 1e-6),
+            m(L[1], 1.0),
+            m(1.5707, 0.01),
+            m(L[3], 1e-6),
+            m(L[4], 1.0),
+        )
+        .unwrap();
+        assert_eq!(r.declination.unwrap().warning.unwrap().input, "latitude");
+    }
+}
