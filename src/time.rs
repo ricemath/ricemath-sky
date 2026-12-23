@@ -11,6 +11,11 @@
 
 use crate::constants::{JD_CALENDAR_END, JD_CALENDAR_MIN, SECONDS_PER_DAY};
 use crate::error::{Error, check_delta_t, check_finite, invalid};
+use crate::frames::pair1;
+use crate::uncertain::{
+    Correlation, Input, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning,
+    WarningKind, check_corr, check_std, input, join, near_limit, output, run1, split,
+};
 
 /// A date of the proleptic Gregorian calendar with the time of day as the fraction of the
 /// day.
@@ -495,6 +500,303 @@ pub fn unix_from_jd(jd: f64) -> Result<f64, Error> {
     calendar_date(jd)?;
     Ok((jd - 2_440_587.5) * SECONDS_PER_DAY)
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms. Out of scope (see
+// `docs/uncertainty-scope.md`): `day_of_week` (an integer output) and `calendar_date` (integer
+// year and month, and a day number that jumps at each midnight).
+// ---------------------------------------------------------------------------------------------
+
+const JD_IN: Input = input!("jd", JD_CALENDAR_MIN, JD_CALENDAR_END);
+
+const TT_FROM_UT1_IN: [Input; 2] = [
+    input!("jd_ut1", f64::NEG_INFINITY, f64::INFINITY),
+    input!("delta_t", -1e6, 1e6),
+];
+fn run_tt_from_ut1(
+    m: &[Measured<f64>; 2],
+    corr: Option<&Correlation<2>>,
+    strict: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    run1(
+        &TT_FROM_UT1_IN,
+        m,
+        corr,
+        strict,
+        |[a, d]| tt_from_ut1(a, d),
+        |[a, d]| a + d / SECONDS_PER_DAY,
+    )
+}
+pair1!(
+    "time",
+    "tt_from_ut1",
+    tt_from_ut1_u,
+    tt_from_ut1_propagate,
+    run_tt_from_ut1,
+    TT_FROM_UT1_IN,
+    2,
+    jd_ut1 = "2451545.0",
+    delta_t = "69.0"
+);
+
+const UT1_FROM_TT_IN: [Input; 2] = [
+    input!("jd_tt", f64::NEG_INFINITY, f64::INFINITY),
+    input!("delta_t", -1e6, 1e6),
+];
+fn run_ut1_from_tt(
+    m: &[Measured<f64>; 2],
+    corr: Option<&Correlation<2>>,
+    strict: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    run1(
+        &UT1_FROM_TT_IN,
+        m,
+        corr,
+        strict,
+        |[a, d]| ut1_from_tt(a, d),
+        |[a, d]| a + -(d / SECONDS_PER_DAY),
+    )
+}
+pair1!(
+    "time",
+    "ut1_from_tt",
+    ut1_from_tt_u,
+    ut1_from_tt_propagate,
+    run_ut1_from_tt,
+    UT1_FROM_TT_IN,
+    2,
+    jd_tt = "2451545.0",
+    delta_t = "69.0"
+);
+
+const JD_FROM_UNIX_IN: [Input; 1] = [input!(
+    "seconds",
+    (JD_CALENDAR_MIN - 2_440_587.5) * SECONDS_PER_DAY,
+    (JD_CALENDAR_END - 2_440_587.5) * SECONDS_PER_DAY
+)];
+fn run_jd_from_unix(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    run1(
+        &JD_FROM_UNIX_IN,
+        m,
+        corr,
+        strict,
+        |[a]| jd_from_unix(a),
+        |[a]| a / SECONDS_PER_DAY + 2_440_587.5,
+    )
+}
+pair1!(
+    "time",
+    "jd_from_unix",
+    jd_from_unix_u,
+    jd_from_unix_propagate,
+    run_jd_from_unix,
+    JD_FROM_UNIX_IN,
+    1,
+    seconds = "0.0"
+);
+
+const UNIX_FROM_JD_IN: [Input; 1] = [JD_IN];
+fn run_unix_from_jd(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    run1(
+        &UNIX_FROM_JD_IN,
+        m,
+        corr,
+        strict,
+        |[a]| unix_from_jd(a),
+        |[a]| (a + -2_440_587.5) * SECONDS_PER_DAY,
+    )
+}
+pair1!(
+    "time",
+    "unix_from_jd",
+    unix_from_jd_u,
+    unix_from_jd_propagate,
+    run_unix_from_jd,
+    UNIX_FROM_JD_IN,
+    1,
+    jd = "2451545.0"
+);
+
+const JULIAN_DAY_IN: [Input; 1] = [input!("day", 1.0, 32.0)];
+fn run_julian_day(
+    year: i32,
+    month: u32,
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let last = match i32::try_from(month) {
+        Ok(k) if (1..=12).contains(&k) => f64::from(days_in_month(year, k)),
+        _ => 31.0,
+    };
+    let inputs = [input!("day", 1.0, last + 1.0)];
+    run1(
+        &inputs,
+        m,
+        corr,
+        strict,
+        |[d]| julian_day(year, month, d),
+        |[d]| d + 0.0,
+    )
+}
+
+/// Uncertain form of [`julian_day`]: the day of the month is a [`Measured`]; year and month stay
+/// plain. The value has the bits of the plain result.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`.
+///
+/// # Errors
+///
+/// The error of the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::uncertain::Measured;
+/// let r = ricemath_sky::time::julian_day_u(2000, 1, Measured::new(1.5, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`julian_day`]
+pub fn julian_day_u(
+    year: i32,
+    month: u32,
+    day: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    run_julian_day(year, month, &[day], None, false).map(|p| p.output)
+}
+
+/// The `_propagate` form of [`julian_day`]: the day of the month with its standard deviation, an
+/// optional correlation matrix, and the full gradient.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the value and the standard deviation of the day.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::time::julian_day_propagate(2000, 1, [1.5], [0.01], None).unwrap();
+/// assert_eq!(r.gradient, [1.0]);
+/// ```
+///
+/// # Errors
+///
+/// The error of the plain call, or a bad standard deviation or correlation matrix.
+pub fn julian_day_propagate(
+    year: i32,
+    month: u32,
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let m = join(&x, &u, &JULIAN_DAY_IN)?;
+    run_julian_day(year, month, &m, corr, true)
+}
+
+/// One piece of the `delta_t` formula: the value and the derivative of piece `k` at `y`
+/// (the piece is extended past its own years).
+fn delta_t_piece(k: usize, y: f64) -> (f64, f64) {
+    if let Some(&(_, _, origin, c)) = k.checked_sub(1).and_then(|i| SEGMENTS.get(i)) {
+        let t = y - origin;
+        let v = c.iter().rev().fold(0.0, |acc, a| acc * t + a);
+        let d = c
+            .iter()
+            .enumerate()
+            .skip(1)
+            .rev()
+            .fold(0.0, |acc, (i, a)| acc * t + *a * i as f64);
+        return (v, d);
+    }
+    let u = (y - 1820.0) / 100.0;
+    let v = 32.0 * u * u - 20.0;
+    let d = 64.0 * u / 100.0;
+    if k == 7 {
+        (v + 0.5628 * (y - 2150.0), d + 0.5628)
+    } else {
+        (v, d)
+    }
+}
+
+/// The first year of each piece after piece 0: pieces 0 to 8 meet at these years.
+const DELTA_T_EDGES: [f64; 8] = [
+    1900.0, 1920.0, 1941.0, 1961.0, 1986.0, 2005.0, 2050.0, 2150.0,
+];
+
+const DELTA_T_IN: [Input; 1] = [input!("year", -9999.0, 9999.0)];
+
+fn run_delta_t(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &DELTA_T_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let value = delta_t(x[0])?;
+    let (y, sd) = (x[0], u[0]);
+    let piece_at = |v: f64| DELTA_T_EDGES.iter().filter(|e| v >= **e).count();
+    let (first, last) = (piece_at(y - 2.0 * sd), piece_at(y + 2.0 * sd));
+    let own = piece_at(y);
+    let mut best = (own, libm::fabs(delta_t_piece(own, y).1) * sd);
+    let mut step = 0.0_f64;
+    for k in first..=last {
+        let g = libm::fabs(delta_t_piece(k, y).1) * sd;
+        if g > best.1 {
+            best = (k, g);
+        }
+        if k > first {
+            let edge = DELTA_T_EDGES.get(k - 1).copied().unwrap_or(y);
+            let s = libm::fabs(delta_t_piece(k, edge).0 - delta_t_piece(k - 1, edge).0);
+            step = step.max(s);
+        }
+    }
+    let mut w = near_limit(&[y], &u, &DELTA_T_IN);
+    let mut grad = [delta_t_piece(own, y).1];
+    if sd > 0.0 && last > first {
+        if step > 0.01 * best.1 {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "delta_t jumps within 2 standard deviations of year",
+            }));
+        }
+        let g = delta_t_piece(best.0, y).1;
+        let total = best.1 + step;
+        grad = [if best.1 > 0.0 { g * total / best.1 } else { g }];
+        w = w.or(Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "year",
+        }));
+    }
+    output(value, grad, &u, corr, &DELTA_T_IN, w, strict).map_err(UncertainError::Unavailable)
+}
+pair1!(
+    "time",
+    "delta_t",
+    delta_t_u,
+    delta_t_propagate,
+    run_delta_t,
+    DELTA_T_IN,
+    1,
+    year = "2020.0"
+);
 
 #[cfg(test)]
 mod tests {
