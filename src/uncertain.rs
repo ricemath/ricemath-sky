@@ -138,6 +138,8 @@ impl Measured<f64> {
 #[non_exhaustive]
 pub enum WarningKind {
     /// The nominal value plus or minus 2 standard deviations leaves the range of an input.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     NearLimit,
 }
 
@@ -221,18 +223,30 @@ pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 #[non_exhaustive]
 pub enum UncertainError {
     /// A standard deviation that is negative, infinite or NaN (`input` is empty when unknown).
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     BadStdDev {
         /// The name of the input.
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         input: &'static str,
     },
     /// A correlation matrix that is not valid.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     BadCorrelation {
         /// What is wrong.
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
         reason: &'static str,
     },
     /// The only output is unavailable.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Unavailable(Unavailable),
     /// The plain call fails with this error.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Plain(Error),
 }
 
