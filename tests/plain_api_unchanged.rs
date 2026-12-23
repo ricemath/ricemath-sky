@@ -31,12 +31,12 @@ type Out = Result<Vec<f64>, Error>;
 type Call = (&'static str, Vec<Vec<f64>>, fn(&[f64]) -> Out);
 
 fn f32_bits(v: f64) -> u32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the f32 result bits are pinned on purpose"
-    )]
-    let n = v as f32;
-    n.to_bits()
+    // 1074 fractional digits represent every finite binary64 value exactly in decimal.
+    // Parsing that exact value rounds directly to binary32 without a narrowing cast.
+    format!("{v:.1074}")
+        .parse::<f32>()
+        .expect("finite scalar result as f32")
+        .to_bits()
 }
 
 fn ang3(n: usize) -> Vec<Vec<f64>> {
