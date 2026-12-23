@@ -607,6 +607,25 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Pass the TT time to [ut1_from_tt](#ut1_from_tt) and then to [calendar_date](#calendar_date) to show it. [moon_illumination](#moon_illumination) tells you how lit the Moon is at a time you choose.
 
+## Numbers with an uncertainty (Rust)
+
+Each function below has a form that takes a number with a standard deviation for each input and gives a result with a standard deviation. The plain call does not change. In Rust, `name_u` takes one `Measured` for each input, in the same order, and `name_propagate` takes arrays and an optional correlation matrix and also gives the gradient. The value of the result is the plain result, bit for bit. A standard deviation of 0 is an exact input.
+
+```rust
+use ricemath_sky::uncertain::Measured;
+let m = |v, s| Measured::new(v, s).unwrap();
+let separation = ricemath_sky::frames::angular_separation_u(m(1.0, 1e-6), m(0.2, 1e-6), m(1.3, 1e-6), m(0.4, 1e-6)).unwrap();
+println!("{separation}");
+```
+
+Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equatorial_to_ecliptic, equatorial_to_horizontal, horizontal_to_equatorial, parallactic_angle, greenwich_mean_sidereal_time, greenwich_apparent_sidereal_time, angular_separation, precess_equatorial, equatorial_to_galactic, galactic_to_equatorial, phase_angle, illuminated_fraction, bright_limb_angle.
+
+**Warning near a limit:** when the value plus or minus 2 standard deviations leaves the range of an input (a declination or latitude beyond pi/2, a phase angle outside 0 to pi, a distance below 0, a Julian day beyond 365250 days from J2000), the result is complete and has a `near_limit` warning that names the input.
+
+**Corners:** these functions have no seam. Every piece is smooth, and a wrapped angle jumps by a whole turn only.
+
+**Outputs that are unavailable:** at a point where an output has no single slope (the zenith for azimuth and altitude, a separation of 0, a pole for an angle of longitude) an output with an input of standard deviation above 0 is unavailable, with a reason that names the input. A function with one output gives an error.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

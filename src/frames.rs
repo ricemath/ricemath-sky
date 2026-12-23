@@ -14,9 +14,13 @@
 
 use core::f64::consts::PI;
 
-use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000};
+use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000, JD_SPAN};
 use crate::error::{Error, check_finite, check_jd, check_latitude};
 use crate::math::{deg_to_rad, wrap_tau};
+use crate::uncertain::{
+    Correlation, Dual, Field, Input, Measured, Propagated, PropagatedField, Uncertain,
+    UncertainError, field, input, join, run1, run2,
+};
 
 /// An equatorial direction: right ascension in `[0, 2 pi)` and declination, radians.
 ///
@@ -805,3 +809,715 @@ pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatoria
         declination: libm::atan2(z1, libm::hypot(x, y)),
     })
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms of the functions above.
+// The value is the plain result (same bits). The gradient comes from exact forward-mode
+// derivatives of the same formulas. The wrap to [0, 2 pi) and the removal of whole turns do not
+// change a derivative. No formula of this module has a seam: every piece is smooth, and a jump
+// of a wrapped angle is a whole turn.
+// ---------------------------------------------------------------------------------------------
+
+/// The result of [`nutation_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NutationU {
+    /// Nutation in longitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub longitude: Field<f64>,
+    /// Nutation in obliquity, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub obliquity: Field<f64>,
+}
+
+/// The result of [`ecliptic_to_equatorial_u`], [`horizontal_to_equatorial_u`] (as hour angle),
+/// [`precess_equatorial_u`] and [`galactic_to_equatorial_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EquatorialU {
+    /// Right ascension, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub right_ascension: Field<f64>,
+    /// Declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub declination: Field<f64>,
+}
+
+/// The result of [`equatorial_to_ecliptic_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EclipticU {
+    /// Ecliptic longitude, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub longitude: Field<f64>,
+    /// Ecliptic latitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub latitude: Field<f64>,
+}
+
+/// The result of [`equatorial_to_horizontal_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HorizontalU {
+    /// Azimuth, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub azimuth: Field<f64>,
+    /// Altitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub altitude: Field<f64>,
+}
+
+/// The result of [`horizontal_to_equatorial_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HourAngleDeclinationU {
+    /// Hour angle, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub hour_angle: Field<f64>,
+    /// Declination, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub declination: Field<f64>,
+}
+
+/// The result of [`equatorial_to_galactic_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GalacticU {
+    /// Galactic longitude, radians in `[0, 2 pi)`.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub longitude: Field<f64>,
+    /// Galactic latitude, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub latitude: Field<f64>,
+}
+
+const ANY: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
+const LAT_LO: f64 = -core::f64::consts::FRAC_PI_2;
+const LAT_HI: f64 = core::f64::consts::FRAC_PI_2;
+const JD_LO: f64 = J2000 - JD_SPAN;
+const JD_HI: f64 = J2000 + JD_SPAN;
+
+fn jd_centuries<const N: usize>(jd: Dual<N>) -> Dual<N> {
+    (jd + -J2000) / DAYS_PER_JULIAN_CENTURY
+}
+
+fn mean_obliquity_d<const N: usize>(jd: Dual<N>) -> Dual<N> {
+    let t = jd_centuries(jd);
+    ((((t * 0.001_813 + -0.000_59) * t) + -46.815_0) * t + 84_381.448) * ARCSEC
+}
+
+fn nutation_d<const N: usize>(jd: Dual<N>) -> (Dual<N>, Dual<N>) {
+    let t = jd_centuries(jd);
+    let omega =
+        ((((t / 450_000.0 + 0.002_070_8) * t) + -1_934.136_261) * t + 125.044_52).deg_to_rad();
+    let sun = (t * 36_000.769_8 + 280.466_5).deg_to_rad();
+    let moon = (t * 481_267.881_3 + 218.316_5).deg_to_rad();
+    let dpsi = omega.sin() * -17.20
+        + (sun * 2.0).sin() * -1.32
+        + (moon * 2.0).sin() * -0.23
+        + (omega * 2.0).sin() * 0.21;
+    let deps = omega.cos() * 9.20
+        + (sun * 2.0).cos() * 0.57
+        + (moon * 2.0).cos() * 0.10
+        + (omega * 2.0).cos() * -0.09;
+    (dpsi * ARCSEC, deps * ARCSEC)
+}
+
+fn gmst_d<const N: usize>(jd: Dual<N>) -> Dual<N> {
+    let d = jd + -J2000;
+    let t = d / DAYS_PER_JULIAN_CENTURY;
+    let fraction = d + -libm::floor(d.v);
+    let theta = (fraction * 360.0 + 280.460_618_37)
+        + d * 0.985_647_366_29
+        + t * t * ((t / 38_710_000.0) * -1.0 + 0.000_387_933);
+    theta.deg_to_rad()
+}
+
+/// Defines the `_u` and `_propagate` forms of a function with one output.
+macro_rules! pair1 {
+    ($module:literal, $plain:literal, $u:ident, $p:ident, $run:ident, $inputs:ident, $n:literal,
+     $($a:ident = $ex:literal),+) => {
+        #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each input, in\n",
+            "the same order. The value has the bits of the plain result.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nGive an exact input as `Measured::exact`.\n\n", "# Errors\n\nThe error of the plain call, or the only output is unavailable.\n\n", "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n", "let m = |v| Measured::new(v, 1e-6).unwrap();\n", "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n", "assert!(r.unwrap().std_dev >= 0.0);\n```\n\n# See also\n\n[`", $plain, "`]")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
+        pub fn $u($($a: Measured<f64>),+) -> Result<Uncertain<f64>, UncertainError> {
+            $run(&[$($a),+], None, false).map(|p| p.output)
+        }
+
+        #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
+            "deviations, an optional correlation matrix, and the full gradient.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n", "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n", "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\n", "matrix, or the output is unavailable.")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
+        pub fn $p(
+            x: [f64; $n],
+            u: [f64; $n],
+            corr: Option<&Correlation<$n>>,
+        ) -> Result<Propagated<f64, $n>, UncertainError> {
+            let m = join(&x, &u, &$inputs)?;
+            $run(&m, corr, true)
+        }
+    };
+}
+
+/// Defines the `_u` and `_propagate` forms of a function with two outputs.
+macro_rules! pair2 {
+    ($module:literal, $plain:literal, $u:ident, $p:ident, $run:ident, $inputs:ident, $n:literal,
+     $ty:ident { $f0:ident, $f1:ident }, $($a:ident = $ex:literal),+) => {
+        #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each input, in\n",
+            "the same order. Each output is available or has a reason. The values have the\n",
+            "bits of the plain result.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nGive an exact input as `Measured::exact`.\n\n", "# Errors\n\nThe error of the plain call.\n\n", "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n", "let m = |v| Measured::new(v, 1e-6).unwrap();\n", "let r = ricemath_sky::", $module, "::", stringify!($u), "(", $("m(", $ex, "), ",)+ ");\n", "assert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
+        pub fn $u($($a: Measured<f64>),+) -> Result<$ty, UncertainError> {
+            let [a, b] = $run(&[$($a),+], None, false)?;
+            Ok($ty { $f0: field(a), $f1: field(b) })
+        }
+
+        #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
+            "deviations, an optional correlation matrix, and the full gradient of each output.\n\n")]
+        #[doc = concat!("\n", "# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n", "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([", $($ex, ", ",)+ "], [1e-6; ", $n, "], None);\nlet _ = r;\n```\n\n", "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation\nmatrix.")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
+        pub fn $p(
+            x: [f64; $n],
+            u: [f64; $n],
+            corr: Option<&Correlation<$n>>,
+        ) -> Result<[PropagatedField<$n>; 2], UncertainError> {
+            let m = join(&x, &u, &$inputs)?;
+            $run(&m, corr, true)
+        }
+    };
+}
+pub(crate) use pair1;
+
+const MEAN_OBLIQUITY_IN: [Input; 1] = [input!("jd_tt", JD_LO, JD_HI)];
+fn run_mean_obliquity(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    run1(
+        &MEAN_OBLIQUITY_IN,
+        m,
+        corr,
+        strict,
+        |[a]| mean_obliquity(a),
+        |[a]| mean_obliquity_d(a),
+    )
+}
+pair1!(
+    "frames",
+    "mean_obliquity",
+    mean_obliquity_u,
+    mean_obliquity_propagate,
+    run_mean_obliquity,
+    MEAN_OBLIQUITY_IN,
+    1,
+    jd_tt = "2451545.0"
+);
+
+const NUTATION_IN: [Input; 1] = [input!("jd_tt", JD_LO, JD_HI)];
+fn run_nutation(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<[PropagatedField<1>; 2], UncertainError> {
+    run2(
+        &NUTATION_IN,
+        m,
+        corr,
+        strict,
+        |[a]| nutation(a).map(|n| (n.longitude, n.obliquity)),
+        |[a]| {
+            let (p, e) = nutation_d(a);
+            [p, e]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "nutation",
+    nutation_u,
+    nutation_propagate,
+    run_nutation,
+    NUTATION_IN,
+    1,
+    NutationU {
+        longitude,
+        obliquity
+    },
+    jd_tt = "2451545.0"
+);
+
+const ECL_EQ_IN: [Input; 3] = [
+    input!("longitude", ANY.0, ANY.1),
+    input!("latitude", LAT_LO, LAT_HI),
+    input!("obliquity", LAT_LO, LAT_HI),
+];
+fn run_ecl_eq(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<[PropagatedField<3>; 2], UncertainError> {
+    run2(
+        &ECL_EQ_IN,
+        m,
+        corr,
+        strict,
+        |[l, b, e]| ecliptic_to_equatorial(l, b, e).map(|r| (r.right_ascension, r.declination)),
+        |[l, b, e]| {
+            let (sl, cl, sb, cb, se, ce) = (l.sin(), l.cos(), b.sin(), b.cos(), e.sin(), e.cos());
+            let x = cb * cl;
+            let y = cb * sl * ce - sb * se;
+            let z = sb * ce + cb * se * sl;
+            [y.atan2(x), z.atan2(x.hypot(y))]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "ecliptic_to_equatorial",
+    ecliptic_to_equatorial_u,
+    ecliptic_to_equatorial_propagate,
+    run_ecl_eq,
+    ECL_EQ_IN,
+    3,
+    EquatorialU {
+        right_ascension,
+        declination
+    },
+    longitude = "1.0",
+    latitude = "0.2",
+    obliquity = "0.409"
+);
+
+const EQ_ECL_IN: [Input; 3] = [
+    input!("right_ascension", ANY.0, ANY.1),
+    input!("declination", LAT_LO, LAT_HI),
+    input!("obliquity", LAT_LO, LAT_HI),
+];
+fn run_eq_ecl(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<[PropagatedField<3>; 2], UncertainError> {
+    run2(
+        &EQ_ECL_IN,
+        m,
+        corr,
+        strict,
+        |[a, d, e]| equatorial_to_ecliptic(a, d, e).map(|r| (r.longitude, r.latitude)),
+        |[a, d, e]| {
+            let (sa, ca, sd, cd, se, ce) = (a.sin(), a.cos(), d.sin(), d.cos(), e.sin(), e.cos());
+            let x = cd * ca;
+            let y = cd * sa * ce + sd * se;
+            let z = sd * ce - cd * sa * se;
+            [y.atan2(x), z.atan2(x.hypot(y))]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "equatorial_to_ecliptic",
+    equatorial_to_ecliptic_u,
+    equatorial_to_ecliptic_propagate,
+    run_eq_ecl,
+    EQ_ECL_IN,
+    3,
+    EclipticU {
+        longitude,
+        latitude
+    },
+    right_ascension = "1.0",
+    declination = "0.2",
+    obliquity = "0.409"
+);
+
+const EQ_HOR_IN: [Input; 3] = [
+    input!("hour_angle", ANY.0, ANY.1),
+    input!("declination", LAT_LO, LAT_HI),
+    input!("latitude", LAT_LO, LAT_HI),
+];
+fn run_eq_hor(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<[PropagatedField<3>; 2], UncertainError> {
+    run2(
+        &EQ_HOR_IN,
+        m,
+        corr,
+        strict,
+        |[h, d, p]| equatorial_to_horizontal(h, d, p).map(|r| (r.azimuth, r.altitude)),
+        |[h, d, p]| {
+            let (sh, ch, sd, cd, sp, cp) = (h.sin(), h.cos(), d.sin(), d.cos(), p.sin(), p.cos());
+            let x = sd * cp - cd * sp * ch;
+            let y = -(cd * sh);
+            let z = sp * sd + cp * cd * ch;
+            [y.atan2(x), z.atan2(x.hypot(y))]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "equatorial_to_horizontal",
+    equatorial_to_horizontal_u,
+    equatorial_to_horizontal_propagate,
+    run_eq_hor,
+    EQ_HOR_IN,
+    3,
+    HorizontalU { azimuth, altitude },
+    hour_angle = "1.0",
+    declination = "0.2",
+    latitude = "0.8"
+);
+
+const HOR_EQ_IN: [Input; 3] = [
+    input!("azimuth", ANY.0, ANY.1),
+    input!("altitude", LAT_LO, LAT_HI),
+    input!("latitude", LAT_LO, LAT_HI),
+];
+fn run_hor_eq(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<[PropagatedField<3>; 2], UncertainError> {
+    run2(
+        &HOR_EQ_IN,
+        m,
+        corr,
+        strict,
+        |[a, h, p]| horizontal_to_equatorial(a, h, p).map(|r| (r.hour_angle, r.declination)),
+        |[a, h, p]| {
+            let (sa, ca, sh, ch, sp, cp) = (a.sin(), a.cos(), h.sin(), h.cos(), p.sin(), p.cos());
+            let x = ch * ca;
+            let y = ch * sa;
+            let sd = cp * x + sp * sh;
+            let ch_dec = -(sp * x) + cp * sh;
+            [(-y).atan2(ch_dec), sd.atan2(y.hypot(ch_dec))]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "horizontal_to_equatorial",
+    horizontal_to_equatorial_u,
+    horizontal_to_equatorial_propagate,
+    run_hor_eq,
+    HOR_EQ_IN,
+    3,
+    HourAngleDeclinationU {
+        hour_angle,
+        declination
+    },
+    azimuth = "1.0",
+    altitude = "0.5",
+    latitude = "0.8"
+);
+
+const PARALLACTIC_IN: [Input; 3] = [
+    input!("hour_angle", ANY.0, ANY.1),
+    input!("declination", LAT_LO, LAT_HI),
+    input!("latitude", LAT_LO, LAT_HI),
+];
+fn run_parallactic(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    run1(
+        &PARALLACTIC_IN,
+        m,
+        corr,
+        strict,
+        |[h, d, p]| parallactic_angle(h, d, p),
+        |[h, d, p]| {
+            let (sh, ch, sd, cd, sp, cp) = (h.sin(), h.cos(), d.sin(), d.cos(), p.sin(), p.cos());
+            (sh * cp).atan2(sp * cd - cp * sd * ch)
+        },
+    )
+}
+pair1!(
+    "frames",
+    "parallactic_angle",
+    parallactic_angle_u,
+    parallactic_angle_propagate,
+    run_parallactic,
+    PARALLACTIC_IN,
+    3,
+    hour_angle = "1.0",
+    declination = "0.2",
+    latitude = "0.8"
+);
+
+const GMST_IN: [Input; 1] = [input!("jd_ut1", JD_LO, JD_HI)];
+fn run_gmst(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    run1(
+        &GMST_IN,
+        m,
+        corr,
+        strict,
+        |[a]| greenwich_mean_sidereal_time(a),
+        |[a]| gmst_d(a),
+    )
+}
+pair1!(
+    "frames",
+    "greenwich_mean_sidereal_time",
+    greenwich_mean_sidereal_time_u,
+    greenwich_mean_sidereal_time_propagate,
+    run_gmst,
+    GMST_IN,
+    1,
+    jd_ut1 = "2451545.0"
+);
+
+const GAST_IN: [Input; 2] = [
+    input!("jd_ut1", JD_LO, JD_HI),
+    input!("jd_tt", JD_LO, JD_HI),
+];
+fn run_gast(
+    m: &[Measured<f64>; 2],
+    corr: Option<&Correlation<2>>,
+    strict: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    run1(
+        &GAST_IN,
+        m,
+        corr,
+        strict,
+        |[a, b]| greenwich_apparent_sidereal_time(a, b),
+        |[a, b]| {
+            let (dpsi, deps) = nutation_d(b);
+            let eps = mean_obliquity_d(b) + deps;
+            gmst_d(a) + dpsi * eps.cos()
+        },
+    )
+}
+pair1!(
+    "frames",
+    "greenwich_apparent_sidereal_time",
+    greenwich_apparent_sidereal_time_u,
+    greenwich_apparent_sidereal_time_propagate,
+    run_gast,
+    GAST_IN,
+    2,
+    jd_ut1 = "2451545.0",
+    jd_tt = "2451545.0"
+);
+
+const SEPARATION_IN: [Input; 4] = [
+    input!("ra1", ANY.0, ANY.1),
+    input!("dec1", LAT_LO, LAT_HI),
+    input!("ra2", ANY.0, ANY.1),
+    input!("dec2", LAT_LO, LAT_HI),
+];
+fn run_separation(
+    m: &[Measured<f64>; 4],
+    corr: Option<&Correlation<4>>,
+    strict: bool,
+) -> Result<Propagated<f64, 4>, UncertainError> {
+    run1(
+        &SEPARATION_IN,
+        m,
+        corr,
+        strict,
+        |[a, b, c, d]| angular_separation(a, b, c, d),
+        |[ra1, d1, ra2, d2]| {
+            let da = ra2 - ra1;
+            let (s1, c1, s2, c2) = (d1.sin(), d1.cos(), d2.sin(), d2.cos());
+            let (sa, ca) = (da.sin(), da.cos());
+            let num = (c2 * sa).hypot(c1 * s2 - s1 * c2 * ca);
+            num.atan2(s1 * s2 + c1 * c2 * ca)
+        },
+    )
+}
+pair1!(
+    "frames",
+    "angular_separation",
+    angular_separation_u,
+    angular_separation_propagate,
+    run_separation,
+    SEPARATION_IN,
+    4,
+    ra1 = "1.0",
+    dec1 = "0.2",
+    ra2 = "1.3",
+    dec2 = "0.4"
+);
+
+const PRECESS_IN: [Input; 4] = [
+    input!("right_ascension", ANY.0, ANY.1),
+    input!("declination", LAT_LO, LAT_HI),
+    input!("jd_tt_from", JD_LO, JD_HI),
+    input!("jd_tt_to", JD_LO, JD_HI),
+];
+fn run_precess(
+    m: &[Measured<f64>; 4],
+    corr: Option<&Correlation<4>>,
+    strict: bool,
+) -> Result<[PropagatedField<4>; 2], UncertainError> {
+    run2(
+        &PRECESS_IN,
+        m,
+        corr,
+        strict,
+        |[a, d, f, t]| precess_equatorial(a, d, f, t).map(|r| (r.right_ascension, r.declination)),
+        |[ra, dec, from, to]| {
+            let t0 = jd_centuries(from);
+            let t = jd_centuries(to) - t0;
+            let base = ((t0 * -0.000_139 + 1.396_56) * t0) + 2_306.218_1;
+            let zeta = ((((t * 0.017_998 + (t0 * -0.000_344 + 0.301_88)) * t) + base) * t) * ARCSEC;
+            let z = ((((t * 0.018_203 + (t0 * 0.000_066 + 1.094_68)) * t) + base) * t) * ARCSEC;
+            let theta_base = ((t0 * -0.000_217 + -0.853_30) * t0) + 2_004.310_9;
+            let theta =
+                ((((t * -0.041_833 - (t0 * 0.000_217 + 0.426_65)) * t) + theta_base) * t) * ARCSEC;
+            let (sd, cd) = (dec.sin(), dec.cos());
+            let a = ra + zeta;
+            let (x1, y1, z1) = (cd * a.cos(), cd * a.sin(), sd);
+            let (st, ct) = (theta.sin(), theta.cos());
+            let (x2, z2) = (ct * x1 - st * z1, st * x1 + ct * z1);
+            let (sz, cz) = (z.sin(), z.cos());
+            let x3 = cz * x2 - sz * y1;
+            let y3 = sz * x2 + cz * y1;
+            [y3.atan2(x3), z2.atan2(x3.hypot(y3))]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "precess_equatorial",
+    precess_equatorial_u,
+    precess_equatorial_propagate,
+    run_precess,
+    PRECESS_IN,
+    4,
+    EquatorialU {
+        right_ascension,
+        declination
+    },
+    right_ascension = "1.0",
+    declination = "0.2",
+    jd_tt_from = "2451545.0",
+    jd_tt_to = "2460000.0"
+);
+
+const EQ_GAL_IN: [Input; 2] = [
+    input!("right_ascension", ANY.0, ANY.1),
+    input!("declination", LAT_LO, LAT_HI),
+];
+fn run_eq_gal(
+    m: &[Measured<f64>; 2],
+    corr: Option<&Correlation<2>>,
+    strict: bool,
+) -> Result<[PropagatedField<2>; 2], UncertainError> {
+    run2(
+        &EQ_GAL_IN,
+        m,
+        corr,
+        strict,
+        |[a, d]| equatorial_to_galactic(a, d).map(|r| (r.longitude, r.latitude)),
+        |[ra, dec]| {
+            let ap = deg_to_rad(GALACTIC_POLE_RA_DEG);
+            let dp = deg_to_rad(GALACTIC_POLE_DEC_DEG);
+            let (sd, cd) = (dec.sin(), dec.cos());
+            let da = ra + -ap;
+            let (x1, y1, z1) = (cd * da.cos(), cd * da.sin(), sd);
+            let (sp, cp) = (libm::sin(dp), libm::cos(dp));
+            let x2 = x1 * sp - z1 * cp;
+            let z2 = x1 * cp + z1 * sp;
+            [
+                -(y1.atan2(-x2)) + deg_to_rad(GALACTIC_NCP_LONGITUDE_DEG),
+                z2.atan2(x2.hypot(y1)),
+            ]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "equatorial_to_galactic",
+    equatorial_to_galactic_u,
+    equatorial_to_galactic_propagate,
+    run_eq_gal,
+    EQ_GAL_IN,
+    2,
+    GalacticU {
+        longitude,
+        latitude
+    },
+    right_ascension = "1.0",
+    declination = "0.2"
+);
+
+const GAL_EQ_IN: [Input; 2] = [
+    input!("longitude", ANY.0, ANY.1),
+    input!("latitude", LAT_LO, LAT_HI),
+];
+fn run_gal_eq(
+    m: &[Measured<f64>; 2],
+    corr: Option<&Correlation<2>>,
+    strict: bool,
+) -> Result<[PropagatedField<2>; 2], UncertainError> {
+    run2(
+        &GAL_EQ_IN,
+        m,
+        corr,
+        strict,
+        |[l, b]| galactic_to_equatorial(l, b).map(|r| (r.right_ascension, r.declination)),
+        |[lon, lat]| {
+            let ap = deg_to_rad(GALACTIC_POLE_RA_DEG);
+            let dp = deg_to_rad(GALACTIC_POLE_DEC_DEG);
+            let phi = -lon + deg_to_rad(GALACTIC_NCP_LONGITUDE_DEG);
+            let (sb, cb) = (lat.sin(), lat.cos());
+            let (x2, y2, z2) = (-(cb * phi.cos()), cb * phi.sin(), sb);
+            let (sp, cp) = (libm::sin(dp), libm::cos(dp));
+            let x1 = x2 * sp + z2 * cp;
+            let z1 = z2 * sp - x2 * cp;
+            let (sa, ca) = (libm::sin(ap), libm::cos(ap));
+            let x = x1 * ca - y2 * sa;
+            let y = x1 * sa + y2 * ca;
+            [y.atan2(x), z1.atan2(x.hypot(y))]
+        },
+    )
+}
+pair2!(
+    "frames",
+    "galactic_to_equatorial",
+    galactic_to_equatorial_u,
+    galactic_to_equatorial_propagate,
+    run_gal_eq,
+    GAL_EQ_IN,
+    2,
+    EquatorialU {
+        right_ascension,
+        declination
+    },
+    longitude = "1.0",
+    latitude = "0.2"
+);
