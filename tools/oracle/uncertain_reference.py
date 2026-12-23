@@ -19,7 +19,6 @@ import mpmath
 Real = Any
 
 mp = mpmath
-mp.mp.dps = 50  # type: ignore[attr-defined]
 
 
 def ecl_ra(lon: Real, lat: Real, eps: Real) -> Real:
@@ -87,15 +86,16 @@ CASES = [
 def main() -> None:
     """Write the TSV."""
     rows = []
-    for name, fn, out, points in CASES:
-        for pt in points:
-            x = [mp.mpf(v) for v in pt]
-            grad = []
-            for i in range(len(x)):
-                order = tuple(1 if j == i else 0 for j in range(len(x)))
-                grad.append(mp.nstr(mp.diff(fn, x, order), 25))
-            pad = [""] * (4 - len(pt))
-            rows.append([name, str(out), *[repr(v) for v in pt], *pad, *grad, *pad])
+    with mp.workdps(50):
+        for name, fn, out, points in CASES:
+            for pt in points:
+                x = [mp.mpf(v) for v in pt]
+                grad = []
+                for i in range(len(x)):
+                    order = tuple(1 if j == i else 0 for j in range(len(x)))
+                    grad.append(mp.nstr(mp.diff(fn, x, order), 25))
+                pad = [""] * (4 - len(pt))
+                rows.append([name, str(out), *[repr(v) for v in pt], *pad, *grad, *pad])
     path = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
     head = [
         f"# generator: tools/oracle/uncertain_reference.py 1.0; mpmath {mp.__version__}; 50 digits",
