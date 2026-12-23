@@ -31,14 +31,23 @@ type Out = Result<Vec<f64>, Error>;
 type Call = (&'static str, Vec<Vec<f64>>, fn(&[f64]) -> Out);
 
 fn f32_bits(v: f64) -> u32 {
-    #[expect(clippy::cast_possible_truncation, reason = "the f32 result bits are pinned on purpose")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the f32 result bits are pinned on purpose"
+    )]
     let n = v as f32;
     n.to_bits()
 }
 
 fn ang3(n: usize) -> Vec<Vec<f64>> {
-    let base = [[0.7, 0.3, 0.4, 0.2], [2.1, -0.5, 0.9, 0.6], [4.2, 0.8, -0.3, 1.0]];
-    base.iter().map(|r| r.iter().take(n).copied().collect()).collect()
+    let base = [
+        [0.7, 0.3, 0.4, 0.2],
+        [2.1, -0.5, 0.9, 0.6],
+        [4.2, 0.8, -0.3, 1.0],
+    ];
+    base.iter()
+        .map(|r| r.iter().take(n).copied().collect())
+        .collect()
 }
 
 fn t3() -> Vec<Vec<f64>> {
@@ -54,11 +63,19 @@ fn obs() -> Vec<Vec<f64>> {
 }
 
 fn dt3() -> Vec<Vec<f64>> {
-    vec![vec![2_451_545.0, 64.0], vec![2_459_000.25, 69.0], vec![2_440_000.75, 40.0]]
+    vec![
+        vec![2_451_545.0, 64.0],
+        vec![2_459_000.25, 69.0],
+        vec![2_440_000.75, 40.0],
+    ]
 }
 
 fn refr3() -> Vec<Vec<f64>> {
-    vec![vec![0.5, 1010.0, 10.0], vec![0.1, 900.0, -5.0], vec![1.2, 1013.25, 25.0]]
+    vec![
+        vec![0.5, 1010.0, 10.0],
+        vec![0.1, 900.0, -5.0],
+        vec![1.2, 1013.25, 25.0],
+    ]
 }
 
 fn eq2(e: ricemath_sky::Equatorial) -> Vec<f64> {
@@ -73,7 +90,9 @@ fn hz2(h: ricemath_sky::Horizontal) -> Vec<f64> {
 fn calls() -> Vec<Call> {
     vec![
         ("mean_obliquity", t3(), |a| Ok(vec![mean_obliquity(a[0])?])),
-        ("nutation", t3(), |a| nutation(a[0]).map(|n| vec![n.longitude, n.obliquity])),
+        ("nutation", t3(), |a| {
+            nutation(a[0]).map(|n| vec![n.longitude, n.obliquity])
+        }),
         ("ecliptic_to_equatorial", ang3(3), |a| {
             ecliptic_to_equatorial(a[0], a[1], a[2]).map(eq2)
         }),
@@ -86,16 +105,18 @@ fn calls() -> Vec<Call> {
         ("horizontal_to_equatorial", ang3(3), |a| {
             horizontal_to_equatorial(a[0], a[1], a[2]).map(|h| vec![h.hour_angle, h.declination])
         }),
-        ("parallactic_angle", ang3(3), |a| Ok(vec![parallactic_angle(a[0], a[1], a[2])?])),
+        ("parallactic_angle", ang3(3), |a| {
+            Ok(vec![parallactic_angle(a[0], a[1], a[2])?])
+        }),
         ("greenwich_mean_sidereal_time", t3(), |a| {
             Ok(vec![greenwich_mean_sidereal_time(a[0])?])
         }),
         (
             "greenwich_apparent_sidereal_time",
             vec![
-                vec![2_451_545.0, 2_451_545.0007],
-                vec![2_459_000.25, 2_459_000.2507],
-                vec![2_440_000.75, 2_440_000.7507],
+                vec![2_451_545.0, 2_451_545.000_7],
+                vec![2_459_000.25, 2_459_000.250_7],
+                vec![2_440_000.75, 2_440_000.750_7],
             ],
             |a| Ok(vec![greenwich_apparent_sidereal_time(a[0], a[1])?]),
         ),
@@ -114,7 +135,9 @@ fn calls() -> Vec<Call> {
         ("equatorial_to_galactic", ang3(2), |a| {
             equatorial_to_galactic(a[0], a[1]).map(|g| vec![g.longitude, g.latitude])
         }),
-        ("galactic_to_equatorial", ang3(2), |a| galactic_to_equatorial(a[0], a[1]).map(eq2)),
+        ("galactic_to_equatorial", ang3(2), |a| {
+            galactic_to_equatorial(a[0], a[1]).map(eq2)
+        }),
         (
             "phase_angle",
             vec![
@@ -124,9 +147,11 @@ fn calls() -> Vec<Call> {
             ],
             |a| Ok(vec![phase_angle(a[0], a[1], a[2])?]),
         ),
-        ("illuminated_fraction", vec![vec![0.3], vec![1.2], vec![2.9]], |a| {
-            Ok(vec![illuminated_fraction(a[0])?])
-        }),
+        (
+            "illuminated_fraction",
+            vec![vec![0.3], vec![1.2], vec![2.9]],
+            |a| Ok(vec![illuminated_fraction(a[0])?]),
+        ),
         ("bright_limb_angle", ang3(4), |a| {
             Ok(vec![bright_limb_angle(a[0], a[1], a[2], a[3])?])
         }),
@@ -143,11 +168,17 @@ fn calls() -> Vec<Call> {
                 ]
             })
         }),
-        ("moon_topocentric", obs(), |a| moon_topocentric(a[0], a[1], a[2], a[3], a[4]).map(eq2)),
-        ("moon_horizontal", obs(), |a| moon_horizontal(a[0], a[1], a[2], a[3], a[4]).map(hz2)),
-        ("geocentric_observer", vec![vec![0.0, 0.0], vec![0.8, 1000.0], vec![-1.2, 4000.0]], |a| {
-            geocentric_observer(a[0], a[1]).map(|o| vec![o.rho_sin, o.rho_cos])
+        ("moon_topocentric", obs(), |a| {
+            moon_topocentric(a[0], a[1], a[2], a[3], a[4]).map(eq2)
         }),
+        ("moon_horizontal", obs(), |a| {
+            moon_horizontal(a[0], a[1], a[2], a[3], a[4]).map(hz2)
+        }),
+        (
+            "geocentric_observer",
+            vec![vec![0.0, 0.0], vec![0.8, 1000.0], vec![-1.2, 4000.0]],
+            |a| geocentric_observer(a[0], a[1]).map(|o| vec![o.rho_sin, o.rho_cos]),
+        ),
         (
             "topocentric_equatorial",
             vec![
@@ -165,30 +196,53 @@ fn calls() -> Vec<Call> {
         }),
         ("sun_position", t3(), |a| {
             sun_position(a[0]).map(|s| {
-                vec![s.true_longitude, s.apparent_longitude, s.distance, s.right_ascension, s.declination]
+                vec![
+                    s.true_longitude,
+                    s.apparent_longitude,
+                    s.distance,
+                    s.right_ascension,
+                    s.declination,
+                ]
             })
         }),
-        ("equation_of_time", t3(), |a| Ok(vec![equation_of_time(a[0])?])),
-        ("sun_hour_angle", obs().iter().map(|o| vec![o[0], o[1], o[3]]).collect(), |a| {
-            Ok(vec![sun_hour_angle(a[0], a[1], a[2])?])
-        }),
-        ("sun_horizontal", obs().iter().map(|o| o[..4].to_vec()).collect(), |a| {
-            sun_horizontal(a[0], a[1], a[2], a[3]).map(hz2)
+        ("equation_of_time", t3(), |a| {
+            Ok(vec![equation_of_time(a[0])?])
         }),
         (
+            "sun_hour_angle",
+            obs().iter().map(|o| vec![o[0], o[1], o[3]]).collect(),
+            |a| Ok(vec![sun_hour_angle(a[0], a[1], a[2])?]),
+        ),
+        (
+            "sun_horizontal",
+            obs().iter().map(|o| o[..4].to_vec()).collect(),
+            |a| sun_horizontal(a[0], a[1], a[2], a[3]).map(hz2),
+        ),
+        (
             "next_solar_longitude",
-            vec![vec![2_451_545.0, 0.5], vec![2_459_000.25, 3.0], vec![2_440_000.75, 6.0]],
+            vec![
+                vec![2_451_545.0, 0.5],
+                vec![2_459_000.25, 3.0],
+                vec![2_440_000.75, 6.0],
+            ],
             |a| Ok(vec![next_solar_longitude(a[0], a[1])?]),
         ),
         ("moon_illumination", t3(), |a| {
-            moon_illumination(a[0]).map(|m| vec![m.elongation, m.phase_angle, m.illuminated_fraction])
+            moon_illumination(a[0])
+                .map(|m| vec![m.elongation, m.phase_angle, m.illuminated_fraction])
         }),
-        ("delta_t", vec![vec![1900.5], vec![1990.25], vec![2020.0]], |a| Ok(vec![delta_t(a[0])?])),
+        (
+            "delta_t",
+            vec![vec![1900.5], vec![1990.25], vec![2020.0]],
+            |a| Ok(vec![delta_t(a[0])?]),
+        ),
         ("tt_from_ut1", dt3(), |a| Ok(vec![tt_from_ut1(a[0], a[1])?])),
         ("ut1_from_tt", dt3(), |a| Ok(vec![ut1_from_tt(a[0], a[1])?])),
-        ("jd_from_unix", vec![vec![0.0], vec![1.6e9], vec![-1.0e9]], |a| {
-            Ok(vec![jd_from_unix(a[0])?])
-        }),
+        (
+            "jd_from_unix",
+            vec![vec![0.0], vec![1.6e9], vec![-1.0e9]],
+            |a| Ok(vec![jd_from_unix(a[0])?]),
+        ),
         ("unix_from_jd", t3(), |a| Ok(vec![unix_from_jd(a[0])?])),
         ("calendar_date", t3(), |a| {
             calendar_date(a[0]).map(|c| vec![f64::from(c.year), f64::from(c.month), c.day])
@@ -197,7 +251,10 @@ fn calls() -> Vec<Call> {
 }
 
 fn hex64(v: &[f64]) -> String {
-    v.iter().map(|x| format!("{:016x}", x.to_bits())).collect::<Vec<_>>().join(",")
+    v.iter()
+        .map(|x| format!("{:016x}", x.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 /// One line per call point: `R name point args => f64 bits | f32 bits`.
@@ -207,14 +264,23 @@ fn result_lines() -> Vec<String> {
         for (i, p) in points.iter().enumerate() {
             let r = f(p).unwrap_or_else(|e| panic!("{name} point {i} failed: {e:?}"));
             let narrow: Vec<String> = r.iter().map(|v| format!("{:08x}", f32_bits(*v))).collect();
-            lines.push(format!("R {name} {i} {} => {} | {}", hex64(p), hex64(&r), narrow.join(",")));
+            lines.push(format!(
+                "R {name} {i} {} => {} | {}",
+                hex64(p),
+                hex64(&r),
+                narrow.join(",")
+            ));
         }
     }
     lines
 }
 
 fn squeeze(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(").replace(", )", ")")
+    s.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .replace("( ", "(")
+        .replace(", )", ")")
 }
 
 /// One line per public function of `src/`: `S module signature`, white space squeezed.
@@ -228,7 +294,11 @@ fn signature_lines() -> Vec<String> {
     files.sort();
     let mut lines = Vec::new();
     for path in files {
-        let module = path.file_stem().expect("stem").to_string_lossy().into_owned();
+        let module = path
+            .file_stem()
+            .expect("stem")
+            .to_string_lossy()
+            .into_owned();
         let text = fs::read_to_string(&path).expect("read source");
         let mut sig = String::new();
         let mut open = false;
@@ -261,7 +331,7 @@ fn header_lines() -> Vec<String> {
         if decl.is_empty() && t.starts_with("typedef") {
             continue;
         }
-        if decl.is_empty() && !t.contains("rm_sky_") {
+        if decl.is_empty() && (t.starts_with("*") || t.starts_with("/") || !t.contains("rm_sky_")) {
             continue;
         }
         decl.push(' ');
@@ -290,11 +360,23 @@ fn key(line: &str) -> String {
         Some("R") => format!("result {} point {}", words[1], words[2]),
         Some("S") => {
             let at = words.iter().position(|w| *w == "fn").map_or(2, |p| p + 1);
-            format!("{}::{}", words[1], words[at].split('(').next().unwrap_or(""))
+            format!(
+                "{}::{}",
+                words[1],
+                words[at].split('(').next().unwrap_or("")
+            )
         }
         _ => {
-            let name = words.iter().find(|w| w.contains("rm_sky_")).copied().unwrap_or("");
-            name.trim_start_matches('*').split('(').next().unwrap_or("").to_string()
+            let name = words
+                .iter()
+                .find(|w| w.contains("rm_sky_"))
+                .copied()
+                .unwrap_or("");
+            name.trim_start_matches('*')
+                .split('(')
+                .next()
+                .unwrap_or("")
+                .to_string()
         }
     }
 }
@@ -310,7 +392,10 @@ fn differences(data: &str, now: &[String]) -> Vec<String> {
         if !now.iter().any(|l| l == line) {
             let k = key(line);
             let found = now.iter().any(|l| key(l) == k);
-            problems.push(format!("{}: {k}", if found { "changed" } else { "missing" }));
+            problems.push(format!(
+                "{}: {k}",
+                if found { "changed" } else { "missing" }
+            ));
         }
     }
     problems
@@ -319,18 +404,31 @@ fn differences(data: &str, now: &[String]) -> Vec<String> {
 #[test]
 fn plain_api_is_unchanged() {
     let problems = differences(&pinned(), &all_lines());
-    assert!(problems.is_empty(), "plain API differs from the pinned data:\n{}", problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "plain API differs from the pinned data:\n{}",
+        problems.join("\n")
+    );
 }
 
 #[test]
 fn a_changed_pinned_line_is_named() {
     let now = all_lines();
-    let first = now.iter().find(|l| l.starts_with("R mean_obliquity")).expect("line");
+    let first = now
+        .iter()
+        .find(|l| l.starts_with("R mean_obliquity"))
+        .expect("line");
     let altered = first.replacen("=> ", "=> 0", 1);
     let problems = differences(&altered, &now);
-    assert_eq!(problems, vec!["changed: result mean_obliquity point 0".to_string()]);
+    assert_eq!(
+        problems,
+        vec!["changed: result mean_obliquity point 0".to_string()]
+    );
     let gone = "S sun fn removed_function(x: f64) -> f64".to_string();
-    assert_eq!(differences(&gone, &now), vec!["missing: sun::removed_function".to_string()]);
+    assert_eq!(
+        differences(&gone, &now),
+        vec!["missing: sun::removed_function".to_string()]
+    );
 }
 
 #[test]
