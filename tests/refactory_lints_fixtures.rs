@@ -18,6 +18,10 @@ fn cleared_findings_leave_the_ruff_baseline() {
 
 #[test]
 fn fixture_checker_preserves_diagnostics() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given valid and damaged manifests, when checked, then success and each fault stay observable.
     let script = r"
 import contextlib

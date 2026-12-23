@@ -23,6 +23,10 @@ const DOCS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
 fn missing_sections_fail_with_location_and_each_heading_is_checked() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given an undocumented public function, when checked, then all missing sections are named.
     let output = check("missing", "pub fn missing() {}\n");
     let error = String::from_utf8(output.stderr).unwrap();
@@ -47,6 +51,10 @@ fn missing_sections_fail_with_location_and_each_heading_is_checked() {
 
 #[test]
 fn result_requires_errors_after_multiline_signature() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given a Result return, when Errors is absent/present, then the check fails/passes.
     let signature = "#[must_use]\npub fn f<T>(\n x: T,\n)\n -> core::result::Result<T, E>\nwhere T: Copy\n{ loop {} }";
     let output = check("result_missing", &format!("{DOCS}{signature}"));
@@ -62,6 +70,10 @@ fn result_requires_errors_after_multiline_signature() {
 
 #[test]
 fn functions_without_result_returns_pass_without_errors() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given private helpers and complete docs, when checked, then no Errors heading is required.
     let source = format!("fn a() {{}}\npub(crate) fn b() {{}}\n{DOCS}pub fn c() {{}}\n");
     assert!(check("private", &source).status.success());
@@ -73,6 +85,10 @@ fn functions_without_result_returns_pass_without_errors() {
 
 #[test]
 fn unrelated_docs_and_example_headings_do_not_count() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given unrelated or fenced headings, when checked, then missing real headings still fail.
     for (index, source) in [
         format!("{DOCS}struct Other;\npub fn f() {{}}"),
@@ -90,6 +106,10 @@ fn unrelated_docs_and_example_headings_do_not_count() {
 
 #[test]
 fn crate_documentation_passes() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given the crate, when the gate checker scans src recursively, then it succeeds.
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
@@ -105,6 +125,10 @@ fn crate_documentation_passes() {
 
 #[test]
 fn comments_and_strings_are_not_public_functions() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given function-like text in comments and strings, when checked, then it is ignored.
     let source = r##"
 /*

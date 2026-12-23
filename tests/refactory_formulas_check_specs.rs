@@ -63,6 +63,10 @@ fn run_ruff(command: &mut Command) -> Option<Output> {
 
 #[test]
 fn cleared_files_test_handles_missing_ruff() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given no executables on PATH, when R5's Ruff launcher runs, then it reports no output.
     // Clear PATH inside the host interpreter instead of restarting a foreign test binary.
     let script = r"
@@ -92,6 +96,10 @@ assert not faults, faults
 
 #[test]
 fn lint_checker_does_not_require_a_writable_ruff_cache() {
+    if Command::new("python3").arg("--version").output().is_err() {
+        println!("SKIP: python3 cannot start");
+        return;
+    }
     // Given a cache path that is a regular file, when R5 checks the strict baseline,
     // then it passes without attempting to create a cache directory.
     let script = r"

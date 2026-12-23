@@ -101,24 +101,9 @@ need(/^\s*tags:\s*\['py-v\*'\]\s*$/m.test(text), "trigger must be tags ['py-v*']
 need(!/['"]?v\*['"]?\s*[\],]/.test(text.replace(/'py-v\*'/g, '')), 'a v* tag trigger must not remain');
 need(/^\s*workflow_dispatch:\s*$/m.test(text), 'workflow_dispatch trigger is missing');
 
-// The maturin container runs as root, so a cargo run after its step would leave target/release
-// unwritable for the runner user. Returns the offending lines of a later step's run text.
-const cargoAfterMaturin = (source) => {
-  const all = source.split('\n');
-  const maturin = all.findIndex((line) => /uses:\s*PyO3\/maturin-action@/.test(line));
-  if (maturin < 0) return ['no PyO3/maturin-action step'];
-  const next = all.findIndex((line, index) => index > maturin && /^      - /.test(line));
-  if (next < 0) return [];
-  const found = [];
-  for (let i = next; i < all.length && !/^  \S/.test(all[i]); i++) {
-    if (!/^\s*#/.test(all[i]) && /\bcargo\b/.test(all[i])) found.push(`${i + 1}: ${all[i].trim()}`);
-  }
-  return found;
-};
-need(cargoAfterMaturin(text).length === 0, `no step after PyO3/maturin-action may run cargo: ${cargoAfterMaturin(text).join('; ')}`);
-const lateCargo = '      - name: late cargo\n        shell: bash\n        run: cargo build\n';
-const mutated = text.replace('      - uses: actions/upload-artifact@', lateCargo + '      - uses: actions/upload-artifact@');
-need(mutated !== text && cargoAfterMaturin(mutated).length > 0, 'self-test: a cargo step after PyO3/maturin-action must be found');
+// The template builds each wheel with the maturin module (no maturin-action), in the pypa image or on the runner.
+need(/maturin build --release --locked/.test(text), 'the wheels job must run maturin build --release --locked');
+need(!/uses:\s*PyO3\/maturin-action@/.test(text), 'the wheels job must not use PyO3/maturin-action');
 
 const start = lines.findIndex((line) => /^  publish:\s*$/.test(line));
 need(start >= 0, 'job publish is missing');
