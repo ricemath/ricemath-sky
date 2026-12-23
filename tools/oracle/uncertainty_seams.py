@@ -14,14 +14,53 @@ measured value, and is printed in the header line of each table.
 from __future__ import annotations
 
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, Self
 
 import mpmath
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from mpmath.ctx_mp_python import _mpf
+
+class Real(Protocol):
+    """Arithmetic used here by mpmath's dynamically constructed real-number type."""
+
+    def __add__(self, other: Real | int, /) -> Self:
+        """Add another real value."""
+        ...
+
+    def __sub__(self, other: Real | int, /) -> Self:
+        """Subtract another real value."""
+        ...
+
+    def __mul__(self, other: Real | int, /) -> Self:
+        """Multiply by another real value."""
+        ...
+
+    def __rmul__(self, other: int, /) -> Self:
+        """Multiply by an integer on the left."""
+        ...
+
+    def __truediv__(self, other: int, /) -> Self:
+        """Divide by an integer."""
+        ...
+
+    def __pow__(self, other: int, /) -> Self:
+        """Raise to an integer power."""
+        ...
+
+    def __abs__(self) -> Self:
+        """Return the absolute value."""
+        ...
+
+    def __lt__(self, other: Real | int, /) -> bool:
+        """Compare with a real value."""
+        ...
+
+    def __le__(self, other: Real | int, /) -> bool:
+        """Compare with a real value inclusively."""
+        ...
+
 
 mpmath.mp.dps = 50
 mpf = mpmath.mpf
@@ -57,20 +96,20 @@ DELTA_T_STD = mpf("0.1")  # assumed typical std_dev of delta_t in seconds
 REFRACTION_STD = mpf("0.5") * mpmath.pi / 180 / 60  # assumed 0.5 arcminute in radians
 
 
-def poly(seg: tuple[int, int, int, list[_mpf]], y: _mpf) -> _mpf:
+def poly(seg: tuple[int, int, int, list[Real]], y: Real) -> Real:
     """Evaluate the polynomial of a delta-T segment."""
     t = y - seg[2]
     return sum(c * t**i for i, c in enumerate(seg[3]))
 
 
-def parabola(y: _mpf, *, with_tail: bool) -> _mpf:
+def parabola(y: Real, *, with_tail: bool) -> Real:
     """Evaluate the long-term parabola and optional linear tail."""
     u = (y - 1820) / 100
     v = 32 * u * u - 20
     return v + (mpf("0.5628") * (y - 2150) if with_tail else 0)
 
 
-def delta_t_side(y: _mpf, side: int) -> Callable[[_mpf], _mpf]:
+def delta_t_side(y: Real, side: int) -> Callable[[Real], Real]:
     """Return the branch just below (side=-1) or at/above (side=+1) y."""
     probe = y + side * mpf("1e-30")
     for seg in SEGMENTS:
@@ -82,10 +121,10 @@ def delta_t_side(y: _mpf, side: int) -> Callable[[_mpf], _mpf]:
 
 def seam_row(
     name: str,
-    at: _mpf,
-    sides: tuple[Callable[[_mpf], _mpf], Callable[[_mpf], _mpf]],
+    at: Real,
+    sides: tuple[Callable[[Real], Real], Callable[[Real], Real]],
     *,
-    std: _mpf,
+    std: Real,
     unit: str,
 ) -> str:
     """Format a seam's step, one-sided slopes and classification."""
@@ -127,13 +166,13 @@ def main() -> None:
         print(refraction_row(name, a, b, k))
 
 
-def refraction_row(name: str, a: _mpf, b: _mpf, k: _mpf) -> str:
+def refraction_row(name: str, a: Real, b: Real, k: Real) -> str:
     """Calculate a refraction clamp seam with locally bound coefficients."""
 
-    def bend(h: _mpf) -> _mpf:
+    def bend(h: Real) -> Real:
         return h + a / (h + b) - 90
 
-    def raw(h: _mpf) -> _mpf:
+    def raw(h: Real) -> Real:
         return k / mpmath.tan(mpmath.radians(h + a / (h + b)))
 
     h0 = mpmath.findroot(bend, 89)
