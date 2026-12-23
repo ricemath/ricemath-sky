@@ -3,7 +3,6 @@ with Ada.Strings.Fixed;
 with Fixtures;
 with Sky_Tests;
 with Ricemath_Sky.Sun_Events;
-with Ada.Text_IO;
 with Ricemath_Sky.Time;
 with Ricemath_Sky.Sun;
 with Ricemath_Sky.Math;
@@ -139,7 +138,6 @@ package body Sun_Event_Tests is
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
                if Counts.Failed > 0 and First_Bad = 0 then
                   First_Bad := R.Line;
-                  Ada.Text_IO.Put_Line ("DBG " & Fixtures.Field (Tab, R, "o") & " " & Long_Float'Image (Call (Tab, R).Value.Data) & " " & Call (Tab, R).Value.Kind'Image);
                end if;
             end if;
          end;
@@ -179,7 +177,6 @@ package body Sun_Event_Tests is
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
                if Counts.Failed > 0 and First_Bad = 0 then
                   First_Bad := R.Line;
-                  Ada.Text_IO.Put_Line ("DBG " & Fixtures.Field (Tab, R, "o") & " " & Long_Float'Image (Call (Tab, R).Value.Data) & " " & Call (Tab, R).Value.Kind'Image);
                end if;
             end if;
          end;
