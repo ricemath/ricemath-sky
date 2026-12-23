@@ -14,6 +14,11 @@
 use core::f64::consts::FRAC_PI_2;
 
 use crate::error::{Error, invalid};
+use crate::frames::pair1;
+use crate::uncertain::{
+    Correlation, Input, Measured, Propagated, UncertainError, Warning, WarningKind, check_corr,
+    check_std, input, join, near_limit, output, split, Uncertain,
+};
 
 /// The lowest accepted altitude: -2 degrees, in radians.
 const MIN_ALTITUDE: f64 = -2.0 * (core::f64::consts::PI / 180.0);
@@ -182,3 +187,100 @@ pub fn refraction_from_true(
     let raw = 1.02 / libm::tan(bend.to_radians());
     Ok(scaled_radians(raw, pressure_hpa, temperature_c))
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms. The derivatives are written out
+// from the formula. The one seam is the clamp `max(raw, 0)` where the raw refraction crosses 0
+// (altitude near the zenith). The value is continuous there (0 on both sides, step 0), so it is
+// a CORNER: within 2 standard deviations of `raw` the full gradient of the side that is not
+// clamped is used and the result has the near_limit warning. The standard deviation is the
+// larger one, plus the step 0.
+// ---------------------------------------------------------------------------------------------
+
+const REFRACTION_IN: [Input; 3] = [
+    input!("altitude", MIN_ALTITUDE, FRAC_PI_2),
+    input!("pressure_hpa", 0.0, f64::INFINITY),
+    input!("temperature_c", -273.0, f64::INFINITY),
+];
+
+/// `a / tan(bend)` with `bend = h + c1 / (h + c2)` degrees: the plain call, as a run with gradient.
+fn run_refraction(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+    plain: impl FnOnce(f64, f64, f64) -> Result<f64, Error>,
+    (a, c1, c2): (f64, f64, f64),
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &REFRACTION_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let value = plain(x[0], x[1], x[2])?;
+    let h = x[0].to_degrees();
+    let bend = (h + c1 / (h + c2)).to_radians();
+    let raw = a / libm::tan(bend);
+    let sin_b = libm::sin(bend);
+    let draw = -a / (sin_b * sin_b) * (1.0 - c1 / ((h + c2) * (h + c2)));
+    let k = (core::f64::consts::PI / 180.0) / 60.0;
+    let (p, t) = (x[1] / 1_010.0, 283.0 / (273.0 + x[2]));
+    let sigma_raw = libm::fabs(draw) * u[0];
+    let corner = u[0] > 0.0 && libm::fabs(raw) <= 2.0 * sigma_raw;
+    let mut w = near_limit(&x, &u, &REFRACTION_IN);
+    let grad = if raw > 0.0 || corner {
+        if corner && w.is_none() {
+            w = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "altitude",
+            });
+        }
+        [
+            k * p * t * draw,
+            k * raw * t / 1_010.0,
+            -k * raw * p * t / (273.0 + x[2]),
+        ]
+    } else {
+        [0.0; 3]
+    };
+    output(value, grad, &u, corr, &REFRACTION_IN, w, strict).map_err(UncertainError::Unavailable)
+}
+
+fn run_from_apparent(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    run_refraction(m, corr, strict, refraction_from_apparent, (1.0, 7.31, 4.4))
+}
+pair1!(
+    "refraction",
+    "refraction_from_apparent",
+    refraction_from_apparent_u,
+    refraction_from_apparent_propagate,
+    run_from_apparent,
+    REFRACTION_IN,
+    3,
+    altitude = "0.5",
+    pressure_hpa = "1010.0",
+    temperature_c = "10.0"
+);
+
+fn run_from_true(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    run_refraction(m, corr, strict, refraction_from_true, (1.02, 10.3, 5.11))
+}
+pair1!(
+    "refraction",
+    "refraction_from_true",
+    refraction_from_true_u,
+    refraction_from_true_propagate,
+    run_from_true,
+    REFRACTION_IN,
+    3,
+    altitude = "0.5",
+    pressure_hpa = "1010.0",
+    temperature_c = "10.0"
+);

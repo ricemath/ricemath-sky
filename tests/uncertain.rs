@@ -89,3 +89,47 @@ fn topocentric_bad_std_dev_names_input() {
     .unwrap_err();
     assert!(format!("{e}").contains("distance_km"));
 }
+
+use ricemath_sky::refraction as r;
+
+fn refr_fd(f: &dyn Fn(f64, f64, f64) -> f64, x: [f64; 3], i: usize) -> f64 {
+    let h = [1e-7, 1e-3, 1e-4][i];
+    let (mut a, mut b) = (x, x);
+    a[i] += h;
+    b[i] -= h;
+    (f(a[0], a[1], a[2]) - f(b[0], b[1], b[2])) / (2.0 * h)
+}
+
+#[test]
+fn refraction_bits_gradient_and_exact() {
+    let x = [0.3, 1000.0, 5.0];
+    let pl = |a, p, t| r::refraction_from_apparent(a, p, t).unwrap();
+    let u = r::refraction_from_apparent_u(m(x[0], 1e-4), m(x[1], 1.0), m(x[2], 1.0)).unwrap();
+    assert_eq!(u.value.to_bits(), pl(x[0], x[1], x[2]).to_bits());
+    let g = r::refraction_from_apparent_propagate(x, [0.0; 3], None).unwrap();
+    assert_eq!(g.output.std_dev, 0.0);
+    for i in 0..3 {
+        let d = refr_fd(&pl, x, i);
+        assert!((d - g.gradient[i]).abs() < 1e-7 * d.abs(), "input {i}");
+    }
+    let pt = |a, p, t| r::refraction_from_true(a, p, t).unwrap();
+    let g = r::refraction_from_true_propagate(x, [0.0; 3], None).unwrap();
+    for i in 0..3 {
+        let d = refr_fd(&pt, x, i);
+        assert!((d - g.gradient[i]).abs() < 1e-7 * d.abs(), "true input {i}");
+    }
+}
+
+#[test]
+fn refraction_zenith_corner_warns() {
+    let z = core::f64::consts::FRAC_PI_2;
+    let u = r::refraction_from_apparent_u(m(z - 1e-4, 1e-3), m(1010.0, 1.0), m(10.0, 1.0)).unwrap();
+    assert_eq!(u.warning.unwrap().kind, WarningKind::NearLimit);
+    assert!(u.std_dev > 0.0);
+}
+
+#[test]
+fn refraction_bad_std_dev() {
+    let e = r::refraction_from_true_propagate([0.3, 1000.0, 5.0], [0.0, f64::INFINITY, 0.0], None);
+    assert!(format!("{}", e.unwrap_err()).contains("pressure_hpa"));
+}
