@@ -13,3 +13,4 @@ The gate has reached C replay after Rust std/no_std tests. Added executable offl
 The gate passed Java jar replay (3484 fixture rows), metadata rejections, native comparison and loader cleanup. Existing Central versions now skip credential checks entirely; unexpected HTTP statuses fail closed. Final workflow checks are rerun after that refinement.
 First full gate passed Java but stopped at the existing wasm npm-pack test because the home npm cache is read-only. Rerunning the unchanged gate with workspace npm/Go caches; no out-of-scope fix is needed.
 Offline gate continuing with writable caches; current check: == cargo test. Waiting for completion or a concrete failure.
+Offline gate continuing with writable caches; current check: == Java: Java 22 FFM, header coverage, fixture replay, callbacks, threads and user page. Waiting for completion or a concrete failure.
