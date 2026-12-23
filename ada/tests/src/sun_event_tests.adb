@@ -139,6 +139,9 @@ package body Sun_Event_Tests is
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
                if Counts.Failed > 0 and First_Bad = 0 then
                   First_Bad := R.Line;
+                  declare G : constant Fixtures.Outcome := Call (Tab, R); begin
+                     Ada.Text_IO.Put_Line ("DBG kind=" & G.Value.Kind'Image & " fault=" & G.Fault.Kind'Image & " got=" & Long_Float'Image (G.Value.Data) & " o=" & Fixtures.Field (Tab, R, "o") & " want=" & Fixtures.Field (Tab, R, "error"));
+                  end;
                end if;
             end if;
          end;
@@ -178,6 +181,9 @@ package body Sun_Event_Tests is
                Fixtures.Check_Row (Tab, R, Call (Tab, R), Counts);
                if Counts.Failed > 0 and First_Bad = 0 then
                   First_Bad := R.Line;
+                  declare G : constant Fixtures.Outcome := Call (Tab, R); begin
+                     Ada.Text_IO.Put_Line ("DBG kind=" & G.Value.Kind'Image & " fault=" & G.Fault.Kind'Image & " got=" & Long_Float'Image (G.Value.Data) & " o=" & Fixtures.Field (Tab, R, "o") & " want=" & Fixtures.Field (Tab, R, "error"));
+                  end;
                end if;
             end if;
          end;
