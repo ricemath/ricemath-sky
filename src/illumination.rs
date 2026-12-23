@@ -10,7 +10,11 @@
 use core::f64::consts::PI;
 
 use crate::error::{Error, check_finite, check_latitude, invalid};
+use crate::frames::pair1;
 use crate::math::wrap_tau;
+use crate::uncertain::{
+    Correlation, Input, Measured, Propagated, Uncertain, UncertainError, input, join, run1,
+};
 
 /// Rejects an angle that is not finite or not inside `[0, pi]`.
 fn check_zero_pi(name: &'static str, v: f64) -> Result<(), Error> {
@@ -203,3 +207,112 @@ pub fn bright_limb_angle(
     let (sa, ca) = (libm::sin(da), libm::cos(da));
     Ok(wrap_tau(libm::atan2(c0 * sa, s0 * c - c0 * s * ca)))
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms of the functions above.
+// The value is the plain result (same bits); the gradient is exact. The scaling of the two
+// distances in `phase_angle` does not change a value or a derivative. No seam.
+// ---------------------------------------------------------------------------------------------
+
+const ZP: (f64, f64) = (0.0, PI);
+const LAT: (f64, f64) = (-core::f64::consts::FRAC_PI_2, core::f64::consts::FRAC_PI_2);
+
+const PHASE_IN: [Input; 3] = [
+    input!("elongation", ZP.0, ZP.1),
+    input!("sun_distance_km", 0.0, f64::INFINITY),
+    input!("moon_distance_km", 0.0, f64::INFINITY),
+];
+fn run_phase(
+    m: &[Measured<f64>; 3],
+    corr: Option<&Correlation<3>>,
+    strict: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    run1(
+        &PHASE_IN,
+        m,
+        corr,
+        strict,
+        |[e, s, d]| phase_angle(e, s, d),
+        |[e, s, d]| (s * e.sin()).atan2(d - s * e.cos()),
+    )
+}
+pair1!(
+    "illumination",
+    "phase_angle",
+    phase_angle_u,
+    phase_angle_propagate,
+    run_phase,
+    PHASE_IN,
+    3,
+    elongation = "1.0",
+    sun_distance_km = "149597870.7",
+    moon_distance_km = "384400.0"
+);
+
+const FRACTION_IN: [Input; 1] = [input!("phase_angle", ZP.0, ZP.1)];
+fn run_fraction(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    run1(
+        &FRACTION_IN,
+        m,
+        corr,
+        strict,
+        |[a]| illuminated_fraction(a),
+        |[a]| {
+            let half = (a / 2.0).cos();
+            half * half
+        },
+    )
+}
+pair1!(
+    "illumination",
+    "illuminated_fraction",
+    illuminated_fraction_u,
+    illuminated_fraction_propagate,
+    run_fraction,
+    FRACTION_IN,
+    1,
+    phase_angle = "1.0"
+);
+
+const LIMB_IN: [Input; 4] = [
+    input!("sun_right_ascension", f64::NEG_INFINITY, f64::INFINITY),
+    input!("sun_declination", LAT.0, LAT.1),
+    input!("moon_right_ascension", f64::NEG_INFINITY, f64::INFINITY),
+    input!("moon_declination", LAT.0, LAT.1),
+];
+fn run_limb(
+    m: &[Measured<f64>; 4],
+    corr: Option<&Correlation<4>>,
+    strict: bool,
+) -> Result<Propagated<f64, 4>, UncertainError> {
+    run1(
+        &LIMB_IN,
+        m,
+        corr,
+        strict,
+        |[a, b, c, d]| bright_limb_angle(a, b, c, d),
+        |[ra0, d0, ra, d]| {
+            let da = ra0 - ra;
+            let (s0, c0, s, c) = (d0.sin(), d0.cos(), d.sin(), d.cos());
+            let (sa, ca) = (da.sin(), da.cos());
+            (c0 * sa).atan2(s0 * c - c0 * s * ca)
+        },
+    )
+}
+pair1!(
+    "illumination",
+    "bright_limb_angle",
+    bright_limb_angle_u,
+    bright_limb_angle_propagate,
+    run_limb,
+    LIMB_IN,
+    4,
+    sun_right_ascension = "1.0",
+    sun_declination = "0.2",
+    moon_right_ascension = "1.3",
+    moon_declination = "0.1"
+);

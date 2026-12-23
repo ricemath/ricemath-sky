@@ -152,11 +152,12 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
-                write!(f, "std_dev is negative, infinite or NaN")
-            }
             Self::BadStdDev { input } => {
-                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+                if input.is_empty() {
+                    write!(f, "std_dev is negative, infinite or NaN")
+                } else {
+                    write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+                }
             }
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(u) => u.fmt(f),
@@ -348,12 +349,12 @@ pub(crate) fn check_std<const N: usize>(
 pub(crate) fn check_corr<const N: usize>(r: &Correlation<N>) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if at2(r, i, i) != 1.0 {
+        if !at2(r, i, i).is_finite() || libm::fabs(at2(r, i, i) - 1.0) > 0.0 {
             return bad("has a diagonal other than 1");
         }
         for j in 0..N {
             let a = at2(r, i, j);
-            if !a.is_finite() || a != at2(r, j, i) {
+            if !a.is_finite() || libm::fabs(a - at2(r, j, i)) > 0.0 {
                 return bad("is not symmetric");
             }
         }
@@ -474,11 +475,6 @@ pub(crate) fn field<const N: usize>(p: PropagatedField<N>) -> Field<f64> {
     p.map(|p| p.output)
 }
 
-/// A `Field` as the only output of a function.
-pub(crate) fn single<const N: usize>(p: PropagatedField<N>) -> Result<Uncertain<f64>, UncertainError> {
-    field(p).map_err(UncertainError::Unavailable)
-}
-
 /// The values and standard deviations of `N` measured inputs.
 pub(crate) fn split<const N: usize>(m: &[Measured<f64>; N]) -> ([f64; N], [f64; N]) {
     let mut x = [0.0; N];
@@ -489,7 +485,6 @@ pub(crate) fn split<const N: usize>(m: &[Measured<f64>; N]) -> ([f64; N], [f64; 
     }
     (x, u)
 }
-
 
 /// A function with one output: the plain call gives the value, the duals give the gradient.
 pub(crate) fn run1<const N: usize>(
