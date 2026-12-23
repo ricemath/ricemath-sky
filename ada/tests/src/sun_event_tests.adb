@@ -140,7 +140,9 @@ package body Sun_Event_Tests is
                if Counts.Failed > 0 and First_Bad = 0 then
                   First_Bad := R.Line;
                   declare G : constant Fixtures.Outcome := Call (Tab, R); begin
-                     Ada.Text_IO.Put_Line ("DBG kind=" & G.Value.Kind'Image & " fault=" & G.Fault.Kind'Image & " got=" & Long_Float'Image (G.Value.Data) & " o=" & Fixtures.Field (Tab, R, "o") & " want=" & Fixtures.Field (Tab, R, "error"));
+                     Ada.Text_IO.Put_Line ("DBG " & G.Value.Kind'Image & G.Fault.Kind'Image);
+                     Ada.Text_IO.Put_Line ("DBG " & Long_Float'Image (G.Value.Data));
+                     Ada.Text_IO.Put_Line ("DBG " & Fixtures.Field (Tab, R, "o") & " " & Fixtures.Field (Tab, R, "error"));
                   end;
                end if;
             end if;
@@ -182,7 +184,9 @@ package body Sun_Event_Tests is
                if Counts.Failed > 0 and First_Bad = 0 then
                   First_Bad := R.Line;
                   declare G : constant Fixtures.Outcome := Call (Tab, R); begin
-                     Ada.Text_IO.Put_Line ("DBG kind=" & G.Value.Kind'Image & " fault=" & G.Fault.Kind'Image & " got=" & Long_Float'Image (G.Value.Data) & " o=" & Fixtures.Field (Tab, R, "o") & " want=" & Fixtures.Field (Tab, R, "error"));
+                     Ada.Text_IO.Put_Line ("DBG " & G.Value.Kind'Image & G.Fault.Kind'Image);
+                     Ada.Text_IO.Put_Line ("DBG " & Long_Float'Image (G.Value.Data));
+                     Ada.Text_IO.Put_Line ("DBG " & Fixtures.Field (Tab, R, "o") & " " & Fixtures.Field (Tab, R, "error"));
                   end;
                end if;
             end if;
