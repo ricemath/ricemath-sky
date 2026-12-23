@@ -28,3 +28,5 @@ Rerun with temporary npm cache passes prerequisites, clippy, lint standard, and 
 Rerun passed Rust/no_std, C, and Java checks and reached JavaScript packaging with the writable npm cache. Waiting for the remaining gate stages.
 
 Temporary npm cache resolved packaging; JavaScript replay passed with equal bits. Gate then failed because staticcheck could not write its default cache. Rerunning with temporary npm, XDG, staticcheck, and golangci caches.
+
+Third gate run uses temporary cache paths and passes its early stages. Owner decision remains limited to the dynamic, checksum-verified subprocess invocation.
