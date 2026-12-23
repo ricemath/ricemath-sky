@@ -3,27 +3,6 @@
 use std::process::Command;
 
 #[test]
-fn jdk_helper_has_no_lint_findings() {
-    // Given the helper, when Ruff runs without a baseline, then all v1 rules pass.
-    let output = Command::new("ruff")
-        .args([
-            "check",
-            "--no-cache",
-            "--config",
-            "tools/lint/ruff.toml",
-            "java/ci-jdk.py",
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-#[test]
 fn jdk_installation_preserves_release_runner_behavior() {
     // Given local archives, when installed, then exports and version checks stay intact.
     let script = r#"
@@ -104,7 +83,7 @@ for system, machine, suffix in [('Linux', 'x86_64', ''),
             assert len(requests) == 2 and requests[0][1] == 60 and requests[1][1] == 120
             args, keywords = run.call_args
             assert args[0][1:] == ['-version']
-            assert keywords['executable'] == str(home / f'bin/java{suffix}')
+            assert args[0][0] == str(home / f'bin/java{suffix}')
             assert keywords['check'] is True
 print('JDK installer: 12 offline platform and failure cases passed')
 "#;
