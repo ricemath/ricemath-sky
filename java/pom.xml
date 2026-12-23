@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-sky</artifactId>
+  <version>0.1.2</version>
+  <name>ricemath-sky</name>
+  <description>Astronomy math for Java over the bundled ricemath-sky C library.</description>
+  <url>https://ricemath.com</url>
+  <licenses>
+    <license><name>MIT</name><url>https://opensource.org/licenses/MIT</url><distribution>repo</distribution></license>
+    <license><name>Apache-2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0</url><distribution>repo</distribution></license>
+  </licenses>
+  <developers>
+    <developer><id>kevin</id><name>Kevin J. Rice</name><url>https://ricemath.com</url></developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/ricemath/ricemath-sky.git</connection>
+    <developerConnection>scm:git:https://github.com/ricemath/ricemath-sky.git</developerConnection>
+    <url>https://github.com/ricemath/ricemath-sky</url>
+  </scm>
+  <properties>
+    <maven.compiler.release>22</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <resource><directory>..</directory><includes><include>LICENSE-MIT</include><include>LICENSE-APACHE</include><include>NOTICE</include></includes><targetPath>META-INF</targetPath></resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
+        <configuration><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs></configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId><version>3.3.1</version>
+        <executions><execution><goals><goal>jar-no-fork</goal></goals></execution></executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-javadoc-plugin</artifactId><version>3.11.2</version>
+        <configuration><doclint>all</doclint><failOnWarnings>true</failOnWarnings></configuration>
+        <executions><execution><goals><goal>jar</goal></goals></execution></executions>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <profile>
+      <id>central</id>
+      <build><plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId><artifactId>maven-gpg-plugin</artifactId><version>3.2.7</version>
+          <configuration><bestPractices>true</bestPractices></configuration>
+          <executions><execution><phase>verify</phase><goals><goal>sign</goal></goals></execution></executions>
+        </plugin>
+        <plugin>
+          <groupId>org.sonatype.central</groupId><artifactId>central-publishing-maven-plugin</artifactId><version>0.8.0</version>
+          <extensions>true</extensions>
+          <configuration><publishingServerId>central</publishingServerId><autoPublish>true</autoPublish><waitUntil>published</waitUntil></configuration>
+        </plugin>
+      </plugins></build>
+    </profile>
+  </profiles>
+</project>
