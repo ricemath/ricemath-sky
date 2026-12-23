@@ -1,0 +1,91 @@
+//! Numbers with an uncertainty for the functions of part 2: parallax. Gradients against central
+//! differences of the plain call, value bits, exact inputs and the near_limit warning.
+
+use ricemath_sky::parallax as p;
+use ricemath_sky::uncertain::{Measured, WarningKind};
+
+fn m(v: f64, s: f64) -> Measured<f64> {
+    Measured::new(v, s).unwrap()
+}
+
+#[test]
+fn observer_value_bits_and_gradient() {
+    let (lat, h) = (0.7, 250.0);
+    let plain = p::geocentric_observer(lat, h).unwrap();
+    let r = p::geocentric_observer_u(m(lat, 1e-6), m(h, 1.0)).unwrap();
+    assert_eq!(r.rho_sin.unwrap().value.to_bits(), plain.rho_sin.to_bits());
+    assert_eq!(r.rho_cos.unwrap().value.to_bits(), plain.rho_cos.to_bits());
+    let g = p::geocentric_observer_propagate([lat, h], [1e-6, 1.0], None).unwrap();
+    let e = 1e-6;
+    let a = p::geocentric_observer(lat + e, h).unwrap();
+    let b = p::geocentric_observer(lat - e, h).unwrap();
+    let d = (a.rho_sin - b.rho_sin) / (2.0 * e);
+    let got = g[0].unwrap().gradient[0];
+    assert!((d - got).abs() < 1e-8 * got.abs().max(1.0));
+}
+
+#[test]
+fn observer_exact_inputs_give_zero() {
+    let r = p::geocentric_observer_u(Measured::exact(0.3), Measured::exact(0.0)).unwrap();
+    assert_eq!(r.rho_sin.unwrap().std_dev, 0.0);
+    assert_eq!(r.rho_cos.unwrap().std_dev, 0.0);
+}
+
+#[test]
+fn observer_near_limit_warns() {
+    let r = p::geocentric_observer_u(m(1.5707, 0.01), m(0.0, 1.0)).unwrap();
+    let w = r.rho_sin.unwrap().warning.unwrap();
+    assert_eq!(w.kind, WarningKind::NearLimit);
+    assert_eq!(w.input, "latitude");
+}
+
+#[test]
+fn topocentric_value_bits_and_gradient() {
+    let x = [1.0, 0.2, 384_400.0, 0.5, 100.0, 1.5];
+    let plain = p::topocentric_equatorial(x[0], x[1], x[2], x[3], x[4], x[5]).unwrap();
+    let s = [1e-6, 1e-6, 10.0, 1e-6, 1.0, 1e-6];
+    let r = p::topocentric_equatorial_u(
+        m(x[0], s[0]),
+        m(x[1], s[1]),
+        m(x[2], s[2]),
+        m(x[3], s[3]),
+        m(x[4], s[4]),
+        m(x[5], s[5]),
+    )
+    .unwrap();
+    assert_eq!(
+        r.right_ascension.unwrap().value.to_bits(),
+        plain.right_ascension.to_bits()
+    );
+    assert_eq!(
+        r.declination.unwrap().value.to_bits(),
+        plain.declination.to_bits()
+    );
+    let g = p::topocentric_equatorial_propagate(x, s, None).unwrap();
+    for i in 0..6 {
+        let h = if i == 2 { 1.0 } else { 1e-6 };
+        let (mut a, mut b) = (x, x);
+        a[i] += h;
+        b[i] -= h;
+        let f = |y: [f64; 6]| {
+            p::topocentric_equatorial(y[0], y[1], y[2], y[3], y[4], y[5]).unwrap()
+        };
+        let (fa, fb) = (f(a), f(b));
+        let dr = (fa.right_ascension - fb.right_ascension) / (2.0 * h);
+        let dd = (fa.declination - fb.declination) / (2.0 * h);
+        let (gr, gd) = (g[0].unwrap().gradient[i], g[1].unwrap().gradient[i]);
+        assert!((dr - gr).abs() < 1e-7 * gr.abs().max(1e-3), "ra {i}");
+        assert!((dd - gd).abs() < 1e-7 * gd.abs().max(1e-3), "dec {i}");
+    }
+}
+
+#[test]
+fn topocentric_bad_std_dev_names_input() {
+    let e = p::topocentric_equatorial_propagate(
+        [1.0, 0.2, 384_400.0, 0.5, 100.0, 1.5],
+        [0.0, 0.0, f64::NAN, 0.0, 0.0, 0.0],
+        None,
+    )
+    .unwrap_err();
+    assert!(format!("{e}").contains("distance_km"));
+}
