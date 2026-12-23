@@ -4,8 +4,6 @@ extend = "../tools/lint/ruff.toml"
 known-first-party = ["pyrmathsky"]
 
 [lint.per-file-ignores]
-"**/pyrmathsky/_positions.py" = ["PLR0913", "PLR0917"]
-"**/pyrmathsky/__init__.pyi" = ["PLR0913", "PLR0917"]
 # Stub docstrings in @_doc(...) exceed 50 characters per line for units, ranges, and examples.
 "**/pyrmathsky/*.pyi" = ["PYI053"]
 # setup.py is the build script, not a package module.
@@ -20,7 +18,5 @@ known-first-party = ["pyrmathsky"]
 "**/tests/test_pyo3_wheel.py" = ["SLF001", "S603"]
 # _public and _ctypes_public return a class or a function.
 "**/pyrmathsky/__init__.py" = ["ANN401"]
-# The planet functions take the orbit or the two position callables as plain arguments.
-"**/pyrmathsky/_planets.py" = ["PLR0913", "PLR0917"]
 # Closed-form tests compare with fixed tolerances and use plain asserts.
 "**/tests/test_planet_events.py" = ["INP001", "S101", "PLR2004", "SLF001"]
