@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RiceMath.Sky</AssemblyName>
+    <RootNamespace>RiceMath.Sky</RootNamespace>
+    <Version>0.1.2</Version>
+    <Description>Astronomy math for .NET over the ricemath-sky C library.</Description>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

@@ -21,7 +21,7 @@ LANGUAGES = (
     f"[Java]({_B}java/README.md) | [Ada]({_B}docs/ada.md) | "
     f"[Kotlin (under construction)]({_U}kotlin) | [Fortran (under construction)]({_U}fortran) | "
     f"[MATLAB and Octave]({_B}docs/matlab.md) | "
-    f"[C# and .NET (under construction)]({_U}csharp) | [Excel]({_B}docs/excel.md) | "
+    f"[C# and .NET]({_B}csharp/README.md) | [Excel]({_B}docs/excel.md) | "
     f"[PHP (under construction)]({_U}php) | [Swift (under construction)]({_U}swift) | "
     f"[Visual Basic (under construction)]({_U}vb)"
 )
@@ -39,7 +39,7 @@ BANNED = (
 )
 PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
-    "r/README.md", "java/README.md",
+    "r/README.md", "java/README.md", "csharp/README.md",
 ]
 PAGE_GLOBS = ["docs/*.md", "docs/pages/*.md"]
 PARTS = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
