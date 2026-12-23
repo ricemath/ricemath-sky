@@ -11,6 +11,14 @@ import java.util.jar.JarOutputStream;
 public final class LoaderTest {
     private LoaderTest() {}
 
+    private static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : os;
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+        return os + "-" + arch;
+    }
+
     private static void probe(String property, String environment, String path,
                               String classpath, boolean success) throws Exception {
         var command = new ArrayList<String>();
@@ -30,7 +38,8 @@ public final class LoaderTest {
         }
         String text = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         if (success ? process.exitValue() != 0 : process.exitValue() != 2
-            || !text.contains("ricemath.sky.lib") || !text.contains(System.mapLibraryName("ricemath_sky_capi")))
+            || !text.contains("ricemath.sky.lib") || !text.contains(platform())
+            || !text.contains(System.mapLibraryName("ricemath_sky_capi")))
             throw new AssertionError("loader probe: " + text);
     }
 
@@ -59,7 +68,7 @@ public final class LoaderTest {
                 Files.copy(file, output);
                 output.closeEntry();
             }
-            output.putNextEntry(new JarEntry("com/ricemath/sky/_lib/" + System.mapLibraryName("ricemath_sky_capi")));
+            output.putNextEntry(new JarEntry("native/" + platform() + "/" + System.mapLibraryName("ricemath_sky_capi")));
             Files.copy(Path.of(library), output);
             output.closeEntry();
         }

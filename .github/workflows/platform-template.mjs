@@ -59,3 +59,22 @@ test('Given the CI guide, when read, then it records this library and its replay
   }
   assert.ok(text.includes('15fc77b485c44db343662499f8178473234f911f'));
 });
+
+
+test('Given Maven workflow, when inspected, then only version tags publish with pinned actions and the C platform matrix', () => {
+  const text = workflow('maven');
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(text, /environment: maven-central/);
+  for (const target of workflow('c-release').matchAll(/- target: (\S+)/g))
+    assert.ok(text.includes(`- target: ${target[1]}`), target[1]);
+  assert.match(text, /--enable-native-access=ALL-UNNAMED/);
+  assert.match(text, /BindingTest/);
+  assert.match(text, /MAVEN_CENTRAL_USERNAME/);
+  assert.match(text, /MAVEN_CENTRAL_PASSWORD/);
+  assert.match(text, /GPG_PRIVATE_KEY/);
+  assert.match(text, /GPG_PASSPHRASE/);
+  assert.match(text, /already on Maven Central/);
+  assert.match(text, /needs: replay/);
+  assert.doesNotMatch(text, /uses: ricemath\//);
+});
