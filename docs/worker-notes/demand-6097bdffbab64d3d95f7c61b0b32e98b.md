@@ -18,3 +18,5 @@ Verified against initial base 5044f949: only helper, offline test, required note
 Focused Ruff check confirms EM101, TRY003, S202, and S310 are clear. Existing workflow JDK regression and new offline test pass; workspace Rust and C tests continue passing.
 
 Gate workspace Rust, C replay, and wasm unit tests passed. Continuing the required no_std and binding checks; no further code changes planned pending owner decision.
+
+Workspace and host no_std tests passed; gate is continuing documentation and binding checks. S603 remains visible, with no new lint exceptions or call indirection.
