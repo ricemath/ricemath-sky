@@ -40,6 +40,7 @@ require_tool javac
 require_tool java
 require_tool javadoc
 require_tool jar
+require_tool dotnet
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -470,6 +471,13 @@ jar --create --file target/ricemath-sky.jar -C target/java-jar com -C target/jav
 env -u RICEMATH_SKY_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/ricemath-sky.jar:target/java com.ricemath.sky.BindingTest
 javadoc -J-XX:-UsePerfData --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/sky/*.java
+
+step "C#: build without a package source, format check, header coverage, fixture replay, callbacks, threads and user page"
+python3 -I csharp/generate.py --check
+dotnet restore csharp/tests/RiceMath.Sky.Tests.csproj -nologo -v q
+dotnet build csharp/tests/RiceMath.Sky.Tests.csproj -nologo -v q --no-restore -warnaserror
+dotnet format csharp/tests/RiceMath.Sky.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" dotnet target/csharp/bin/RiceMath.Sky.Tests/Debug/net10.0/RiceMath.Sky.Tests.dll
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sky-wasm
