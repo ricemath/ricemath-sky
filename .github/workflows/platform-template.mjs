@@ -128,3 +128,58 @@ print('JDK installer: five platforms and checksum rejection passed')
 `], { encoding: 'utf8', timeout: 10000 });
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
 });
+
+function mavenScript(name) {
+  const step = workflow('maven').split(`      - name: ${name}\n`)[1];
+  assert.ok(step, name);
+  const match = step.match(/        run: \|\n((?:          .*\n|\n)+)/);
+  assert.ok(match, name);
+  return match[1].replace(/^          /gm, '');
+}
+
+test('Given missing publish secrets, when the publish check runs, then it names each missing environment value', () => {
+  const script = mavenScript('Check required secrets');
+  const secrets = { MAVEN_CENTRAL_USERNAME: 'test', MAVEN_CENTRAL_PASSWORD: 'test',
+    GPG_PRIVATE_KEY: 'test', MAVEN_GPG_PASSPHRASE: 'test' };
+  for (const name of Object.keys(secrets)) {
+    const result = spawnSync('bash', ['-euc', script], {
+      encoding: 'utf8', timeout: 5000, env: { ...process.env, ...secrets, [name]: '' },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, new RegExp(`Missing ${name} in the maven-central environment`));
+  }
+  assert.equal(spawnSync('bash', ['-euc', script], {
+    encoding: 'utf8', timeout: 5000, env: { ...process.env, ...secrets },
+  }).status, 0);
+});
+
+test('Given existing or absent Central versions, when checked offline, then only a 404 permits publication and bad tags fail', () => {
+  const script = mavenScript('Check tag and skip a version already on Maven Central');
+  const python = script.split("python3 - <<'PY'\n")[1].split('\nPY')[0];
+  const result = spawnSync('python3', ['-c', `
+import contextlib, io, os, pathlib, tempfile, tomllib, urllib.error
+from unittest.mock import patch
+script = ${JSON.stringify(python)}
+version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+for status, tag in [(200, 'v' + version), (404, 'v' + version), (500, 'v' + version), (404, 'v0.0.0')]:
+    with tempfile.TemporaryDirectory() as temporary:
+        output = pathlib.Path(temporary) / 'output'
+        def response(url, timeout):
+            assert f'/{version}/ricemath-sky-{version}.pom' in url
+            if status != 200:
+                raise urllib.error.HTTPError(url, status, 'test', {}, None)
+            return contextlib.nullcontext(type('Response', (), {'status': 200})())
+        with patch.dict(os.environ, {'GITHUB_REF_NAME': tag, 'GITHUB_OUTPUT': str(output)}), patch('urllib.request.urlopen', side_effect=response), contextlib.redirect_stdout(io.StringIO()) as messages:
+            try:
+                exec(compile(script, 'central-check', 'exec'), {})
+                assert status in (200, 404) and tag == 'v' + version
+                assert output.read_text() == ('publish=false\\n' if status == 200 else 'publish=true\\n')
+                if status == 200:
+                    assert 'already on Maven Central' in messages.getvalue()
+            except (SystemExit, urllib.error.HTTPError):
+                assert status == 500 or tag != 'v' + version
+                assert not output.exists()
+print('Central check: existing, absent, server error and mismatched tag passed')
+`], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
