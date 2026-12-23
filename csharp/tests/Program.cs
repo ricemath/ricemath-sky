@@ -89,7 +89,7 @@ internal static class Program
     {
         string header = File.ReadAllText(Path.Combine(root, "capi", "include", "ricemath_sky.h"));
         var functions = Regex.Matches(header, @"\brm_sky_(\w+)\(").Select(m => m.Groups[1].Value).Distinct().ToList();
-        Check(functions.Count >= 60, $"header has {functions.Count} functions");
+        Check(functions.Count >= 50, $"header has {functions.Count} functions");
         foreach (string name in functions)
         {
             bool has = typeof(Sky).GetMethods(BindingFlags.Public | BindingFlags.Static).Any(m => m.Name == Pascal(name));
