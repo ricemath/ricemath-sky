@@ -24,3 +24,4 @@ Go staticcheck and golangci-lint passed with temporary caches; gate is running G
 Go race tests and benchmarks passed; cross-platform Go builds are running before the remaining bindings.
 Go cross builds and standalone-module tests passed, as did Python lint and ctypes tests. Gate is building and replaying the Python wheel.
 Python wheel and PyO3 validation passed. Perl syntax, documentation and lint checks passed; Perl tests are running.
+Perl and R validation passed; MATLAB generated-file checks and lint passed. Gate is running Octave integration tests.
