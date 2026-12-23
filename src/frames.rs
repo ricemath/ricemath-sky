@@ -919,12 +919,12 @@ fn jd_centuries<const N: usize>(jd: Dual<N>) -> Dual<N> {
     (jd + -J2000) / DAYS_PER_JULIAN_CENTURY
 }
 
-fn mean_obliquity_d<const N: usize>(jd: Dual<N>) -> Dual<N> {
+pub(crate) fn mean_obliquity_d<const N: usize>(jd: Dual<N>) -> Dual<N> {
     let t = jd_centuries(jd);
     ((((t * 0.001_813 + -0.000_59) * t) + -46.815_0) * t + 84_381.448) * ARCSEC
 }
 
-fn nutation_d<const N: usize>(jd: Dual<N>) -> (Dual<N>, Dual<N>) {
+pub(crate) fn nutation_d<const N: usize>(jd: Dual<N>) -> (Dual<N>, Dual<N>) {
     let t = jd_centuries(jd);
     let omega =
         ((((t / 450_000.0 + 0.002_070_8) * t) + -1_934.136_261) * t + 125.044_52).deg_to_rad();
@@ -941,7 +941,25 @@ fn nutation_d<const N: usize>(jd: Dual<N>) -> (Dual<N>, Dual<N>) {
     (dpsi * ARCSEC, deps * ARCSEC)
 }
 
-fn gmst_d<const N: usize>(jd: Dual<N>) -> Dual<N> {
+/// Right ascension and declination with derivatives, from longitude, latitude and obliquity.
+pub(crate) fn ecl_eq_d<const N: usize>(l: Dual<N>, b: Dual<N>, e: Dual<N>) -> [Dual<N>; 2] {
+    let (sl, cl, sb, cb, se, ce) = (l.sin(), l.cos(), b.sin(), b.cos(), e.sin(), e.cos());
+    let x = cb * cl;
+    let y = cb * sl * ce - sb * se;
+    let z = sb * ce + cb * se * sl;
+    [y.atan2(x), z.atan2(x.hypot(y))]
+}
+
+/// Azimuth and altitude with derivatives, from hour angle, declination and latitude.
+pub(crate) fn eq_hor_d<const N: usize>(h: Dual<N>, d: Dual<N>, p: Dual<N>) -> [Dual<N>; 2] {
+    let (sh, ch, sd, cd, sp, cp) = (h.sin(), h.cos(), d.sin(), d.cos(), p.sin(), p.cos());
+    let x = sd * cp - cd * sp * ch;
+    let y = -(cd * sh);
+    let z = sp * sd + cp * cd * ch;
+    [y.atan2(x), z.atan2(x.hypot(y))]
+}
+
+pub(crate) fn gmst_d<const N: usize>(jd: Dual<N>) -> Dual<N> {
     let d = jd + -J2000;
     let t = d / DAYS_PER_JULIAN_CENTURY;
     let fraction = d + -libm::floor(d.v);
@@ -1011,6 +1029,7 @@ macro_rules! pair2 {
     };
 }
 pub(crate) use pair1;
+pub(crate) use pair2;
 
 const MEAN_OBLIQUITY_IN: [Input; 1] = [input!("jd_tt", JD_LO, JD_HI)];
 fn run_mean_obliquity(
@@ -1087,13 +1106,7 @@ fn run_ecl_eq(
         corr,
         strict,
         |[l, b, e]| ecliptic_to_equatorial(l, b, e).map(|r| (r.right_ascension, r.declination)),
-        |[l, b, e]| {
-            let (sl, cl, sb, cb, se, ce) = (l.sin(), l.cos(), b.sin(), b.cos(), e.sin(), e.cos());
-            let x = cb * cl;
-            let y = cb * sl * ce - sb * se;
-            let z = sb * ce + cb * se * sl;
-            [y.atan2(x), z.atan2(x.hypot(y))]
-        },
+        |[l, b, e]| ecl_eq_d(l, b, e),
     )
 }
 pair2!(
@@ -1171,13 +1184,7 @@ fn run_eq_hor(
         corr,
         strict,
         |[h, d, p]| equatorial_to_horizontal(h, d, p).map(|r| (r.azimuth, r.altitude)),
-        |[h, d, p]| {
-            let (sh, ch, sd, cd, sp, cp) = (h.sin(), h.cos(), d.sin(), d.cos(), p.sin(), p.cos());
-            let x = sd * cp - cd * sp * ch;
-            let y = -(cd * sh);
-            let z = sp * sd + cp * cd * ch;
-            [y.atan2(x), z.atan2(x.hypot(y))]
-        },
+        |[h, d, p]| eq_hor_d(h, d, p),
     )
 }
 pair2!(

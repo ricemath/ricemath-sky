@@ -10,8 +10,11 @@
 
 use crate::constants::{EARTH_EQUATORIAL_RADIUS_KM, EARTH_FLATTENING};
 use crate::error::{Error, check_finite, check_latitude, invalid};
-use crate::frames::Equatorial;
+use crate::frames::{Equatorial, EquatorialU, pair2};
 use crate::math::wrap_tau;
+use crate::uncertain::{
+    Correlation, Dual, Input, Measured, PropagatedField, UncertainError, field, input, join, run2,
+};
 
 /// The position of an observer in Earth equatorial radii: `rho sin(phi')` and `rho cos(phi')`.
 ///
@@ -235,3 +238,137 @@ pub fn topocentric_equatorial(
         declination: libm::atan2(z, libm::hypot(x, y)),
     })
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbers with an uncertainty: the `_u` and `_propagate` forms. Every piece is smooth, so there
+// is no seam. The wrap of the right ascension does not change a derivative. The atan2 has no
+// slope only where both its arguments are 0, which the distance limit keeps away from the body
+// vector of a real input.
+// ---------------------------------------------------------------------------------------------
+
+/// The result of [`geocentric_observer_u`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ObserverPositionU {
+    /// `rho sin(phi')`, in equatorial radii.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub rho_sin: crate::uncertain::Field<f64>,
+    /// `rho cos(phi')`, in equatorial radii.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub rho_cos: crate::uncertain::Field<f64>,
+}
+
+const HALF_PI: f64 = core::f64::consts::FRAC_PI_2;
+
+pub(crate) fn observer_d<const N: usize>(lat: Dual<N>, height_m: Dual<N>) -> (Dual<N>, Dual<N>) {
+    let one_minus_f = 1.0 - EARTH_FLATTENING;
+    let (sin_lat, cos_lat) = (lat.sin(), lat.cos());
+    let u = (sin_lat * one_minus_f).atan2(cos_lat);
+    let h = height_m / (EARTH_EQUATORIAL_RADIUS_KM * METRES_PER_KM);
+    (u.sin() * one_minus_f + h * sin_lat, u.cos() + h * cos_lat)
+}
+
+const OBSERVER_IN: [Input; 2] = [
+    input!("latitude", -HALF_PI, HALF_PI),
+    input!("height_m", HEIGHT_MIN_M, HEIGHT_MAX_M),
+];
+fn run_observer(
+    m: &[Measured<f64>; 2],
+    corr: Option<&Correlation<2>>,
+    strict: bool,
+) -> Result<[PropagatedField<2>; 2], UncertainError> {
+    run2(
+        &OBSERVER_IN,
+        m,
+        corr,
+        strict,
+        |[a, h]| geocentric_observer(a, h).map(|o| (o.rho_sin, o.rho_cos)),
+        |[a, h]| {
+            let (s, c) = observer_d(a, h);
+            [s, c]
+        },
+    )
+}
+pair2!(
+    "parallax",
+    "geocentric_observer",
+    geocentric_observer_u,
+    geocentric_observer_propagate,
+    run_observer,
+    OBSERVER_IN,
+    2,
+    ObserverPositionU { rho_sin, rho_cos },
+    latitude = "0.5",
+    height_m = "100.0"
+);
+
+/// Topocentric right ascension and declination with derivatives.
+pub(crate) fn topo_d<const N: usize>(
+    ra: Dual<N>,
+    dec: Dual<N>,
+    d: Dual<N>,
+    lat: Dual<N>,
+    h: Dual<N>,
+    lst: Dual<N>,
+) -> [Dual<N>; 2] {
+    let (rho_sin, rho_cos) = observer_d(lat, h);
+    // scale = a / distance_km; d scale = -a / distance_km^2 d distance_km
+    let scale = Dual {
+        v: EARTH_EQUATORIAL_RADIUS_KM / d.v,
+        g: d.g.map(|g| -EARTH_EQUATORIAL_RADIUS_KM / (d.v * d.v) * g),
+    };
+    let (sin_dec, cos_dec) = (dec.sin(), dec.cos());
+    let hour = lst - ra;
+    let x = cos_dec * hour.cos() + -(rho_cos * scale);
+    let y = cos_dec * hour.sin();
+    let z = sin_dec + -(rho_sin * scale);
+    [lst + -y.atan2(x), z.atan2(x.hypot(y))]
+}
+
+const TOPO_IN: [Input; 6] = [
+    input!("right_ascension", f64::NEG_INFINITY, f64::INFINITY),
+    input!("declination", -HALF_PI, HALF_PI),
+    input!("distance_km", DISTANCE_MIN_KM, f64::INFINITY),
+    input!("latitude", -HALF_PI, HALF_PI),
+    input!("height_m", HEIGHT_MIN_M, HEIGHT_MAX_M),
+    input!("local_sidereal_time", f64::NEG_INFINITY, f64::INFINITY),
+];
+fn run_topo(
+    m: &[Measured<f64>; 6],
+    corr: Option<&Correlation<6>>,
+    strict: bool,
+) -> Result<[PropagatedField<6>; 2], UncertainError> {
+    run2(
+        &TOPO_IN,
+        m,
+        corr,
+        strict,
+        |[ra, dec, d, lat, h, lst]| {
+            topocentric_equatorial(ra, dec, d, lat, h, lst)
+                .map(|q| (q.right_ascension, q.declination))
+        },
+        |[ra, dec, d, lat, h, lst]| topo_d(ra, dec, d, lat, h, lst),
+    )
+}
+pair2!(
+    "parallax",
+    "topocentric_equatorial",
+    topocentric_equatorial_u,
+    topocentric_equatorial_propagate,
+    run_topo,
+    TOPO_IN,
+    6,
+    EquatorialU {
+        right_ascension,
+        declination
+    },
+    right_ascension = "1.0",
+    declination = "0.2",
+    distance_km = "384400.0",
+    latitude = "0.5",
+    height_m = "100.0",
+    local_sidereal_time = "1.5"
+);
