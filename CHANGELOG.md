@@ -9,6 +9,7 @@ This file lists what is new for a user of each release.
 - Go, Perl, MATLAB and Octave, and Excel: you can use the library from these languages. Build each one from a checkout of the repository. They are in no package registry.
 - C# and .NET: the NuGet package `RiceMath.Sky` holds the C library for six platforms. The publish workflow `nuget.yml` runs on a `v*` tag.
 - Plain-language pages for every function: `docs/pages/functions.md`.
+- Ada: the gate builds and runs the AUnit tests (`ada/run_tests.sh`) and fails when a test fails or a tool is missing. The Float sun-event and season replays now use the f32 rule of `docs/ada.md`.
 
 ## JavaScript and TypeScript package `@ricemath/sky` 0.1.1 (2026-12-11)
 

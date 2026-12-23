@@ -24,6 +24,7 @@ done
 [ "$aunit_found" = 1 ] || fail "required tool AUnit is not installed (no aunit.gpr on GPR_PROJECT_PATH)"
 
 # A new empty folder: gprbuild does not rebuild when only a compiler switch changes.
+mkdir -p "$root/target"
 obj=$(mktemp -d "$root/target/ada-tests-XXXXXX")
 RICEMATH_ADA_OBJ="$obj" gprbuild -q -j2 -P "$root/ada/tests/ricemath_sky_tests.gpr" \
   || fail "gprbuild failed for ada/tests/ricemath_sky_tests.gpr"

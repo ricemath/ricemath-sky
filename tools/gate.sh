@@ -814,4 +814,9 @@ else
 fi
 printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"
 
+# Ada: the AUnit tests are built in a new folder and run; a missing gprbuild or AUnit,
+# a build error or a failed test fails this step (no SKIPPED).
+step "Ada: AUnit tests built in a clean folder and run from ada/ (ada/run_tests.sh)"
+bash ada/run_tests.sh
+
 printf '\nGATE GREEN\n'
