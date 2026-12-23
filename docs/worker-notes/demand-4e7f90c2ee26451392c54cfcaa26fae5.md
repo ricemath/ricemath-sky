@@ -13,3 +13,4 @@ All 22 sverif tests pass in 2.98 s after separating the seam analysis from the f
 - 2026-12-23T10:00:07Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-4e7f90c2ee26451392c54cfcaa26fae5.md, tests/plain_api_unchanged.rs, tests/sverif.rs, tools/oracle/uncertainty_seams.py.
 Gate has passed workspace tests, no_std host tests, fixture validation, C/Cobol checks and the initial Java FFM checks; continuing with packaged Java and remaining bindings. The only additional fix was the stale fresh-reference generator inventory.
 Gate reached WebAssembly replay successfully, then npm pack failed because the default npm cache is read-only. Rerunning the gate with npm_config_cache set to a writable temporary path; no repository settings are changed.
+Final gate rerun is progressing with a writable npm cache; monitoring its direct process output without reading log files.
