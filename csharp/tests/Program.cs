@@ -290,7 +290,7 @@ internal static class Program
             Sky.PlanetTransitSearch(
                 2460482.5, 2460483.5, 695700.0, 2440.0,
                 _ => new SkyPosition(0, 0, 1),
-                _ => throw new InvalidOperationException("planet"));
+                _ => throw new InvalidOperationException("planet")));
         Check(transit?.Message == "planet", "second position callback exception");
         double calls = 0;
         Sky.NextApsisSearch(2460482.5, 0, 1.0, jd =>
