@@ -20,3 +20,4 @@ WebAssembly and npm now pass. Go staticcheck encountered another read-only defau
 Gate rerun with writable runtime caches is progressing; monitoring direct output for a complete zero-exit GATE GREEN result.
 Complete gate continues with writable runtime caches; no new test failure or further code edit has occurred.
 Gate has again passed Rust, C, COBOL and Java; proceeding through WebAssembly and Go using writable caches.
+Go staticcheck and golangci-lint passed with temporary caches; gate is running Go race tests and benchmarks. No remaining retained code finding has reproduced.
