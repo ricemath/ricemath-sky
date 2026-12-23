@@ -12,38 +12,41 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import mpmath
 
-mpmath.mp.dps = 50
+Real = Any
+
+mpmath.mp.prec = 170
 mp = mpmath
 
 
-def ecl_ra(lon: mp.mpf, lat: mp.mpf, eps: mp.mpf) -> mp.mpf:
+def ecl_ra(lon: Real, lat: Real, eps: Real) -> Real:
     """Return the formula of the spec."""
     x = mp.cos(lat) * mp.cos(lon)
     y = mp.cos(lat) * mp.sin(lon) * mp.cos(eps) - mp.sin(lat) * mp.sin(eps)
     return mp.atan2(y, x)
 
 
-def ecl_dec(lon: mp.mpf, lat: mp.mpf, eps: mp.mpf) -> mp.mpf:
+def ecl_dec(lon: Real, lat: Real, eps: Real) -> Real:
     """Return the formula of the spec."""
     return mp.asin(mp.sin(lat) * mp.cos(eps) + mp.cos(lat) * mp.sin(eps) * mp.sin(lon))
 
 
-def hor_az(h: mp.mpf, d: mp.mpf, p: mp.mpf) -> mp.mpf:
+def hor_az(h: Real, d: Real, p: Real) -> Real:
     """Return the formula of the spec."""
     x = mp.sin(d) * mp.cos(p) - mp.cos(d) * mp.sin(p) * mp.cos(h)
     y = -mp.cos(d) * mp.sin(h)
     return mp.atan2(y, x)
 
 
-def hor_alt(h: mp.mpf, d: mp.mpf, p: mp.mpf) -> mp.mpf:
+def hor_alt(h: Real, d: Real, p: Real) -> Real:
     """Return the formula of the spec."""
     return mp.asin(mp.sin(p) * mp.sin(d) + mp.cos(p) * mp.cos(d) * mp.cos(h))
 
 
-def sep(a1: mp.mpf, d1: mp.mpf, a2: mp.mpf, d2: mp.mpf) -> mp.mpf:
+def sep(a1: Real, d1: Real, a2: Real, d2: Real) -> Real:
     """Return the formula of the spec."""
     da = a2 - a1
     num = mp.hypot(
@@ -53,12 +56,12 @@ def sep(a1: mp.mpf, d1: mp.mpf, a2: mp.mpf, d2: mp.mpf) -> mp.mpf:
     return mp.atan2(num, mp.sin(d1) * mp.sin(d2) + mp.cos(d1) * mp.cos(d2) * mp.cos(da))
 
 
-def phase(e: mp.mpf, s: mp.mpf, d: mp.mpf) -> mp.mpf:
+def phase(e: Real, s: Real, d: Real) -> Real:
     """Return the formula of the spec."""
     return mp.atan2(s * mp.sin(e), d - s * mp.cos(e))
 
 
-def fraction(a: mp.mpf) -> mp.mpf:
+def fraction(a: Real) -> Real:
     """Return the formula of the spec."""
     return mp.cos(a / 2) ** 2
 
@@ -86,7 +89,7 @@ def main() -> None:
     rows = []
     for name, fn, out, points in CASES:
         for pt in points:
-            x = [mp.mpf(v) for v in pt]
+            x = [Real(v) for v in pt]
             grad = []
             for i in range(len(x)):
                 order = tuple(1 if j == i else 0 for j in range(len(x)))
