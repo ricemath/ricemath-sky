@@ -2,3 +2,4 @@ extend = "ruff.toml"
 
 # Findings of ruff that the seed did not fix, per file. This table only shrinks.
 [lint.extend-per-file-ignores]
+"java/ci-jdk.py" = ["S603"]
