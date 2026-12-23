@@ -6,3 +6,5 @@ Keep fixture data, public APIs, arithmetic, and the task plan unchanged.
 Confirmed five Ruff findings; both baseline files already contain no entries for this helper. Testing behavior-preserving fixes without suppressions.
 
 Ruff and formatting now pass with no suppressions; added offline platform, checksum, URL-scheme, and Java-exit regression checks. Gate is running.
+
+Focused Rust tests passed (2 tests, 0.28 s). Gate exposed an existing requirement that argv[0] preserve the full discovered Java path; restored that behavior. Investigating the remaining subprocess false positive without weakening lint rules.

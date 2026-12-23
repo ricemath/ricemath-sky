@@ -45,8 +45,5 @@ with pathlib.Path(os.environ["GITHUB_ENV"]).open("a") as output:
     output.write(f"JAVA_HOME={home}\n")
 with pathlib.Path(os.environ["GITHUB_PATH"]).open("a") as output:
     output.write(f"{home / 'bin'}\n")
-# Use a fixed argv[0]; executable selects the checksum-verified JDK on every platform.
-if system == "windows":
-    subprocess.run(["/java.exe", "-version"], executable=str(java), check=True)
-else:
-    subprocess.run(["/java", "-version"], executable=str(java), check=True)
+# Keep argv[0] as the actual JDK path. Checksum verification above is the trust boundary.
+subprocess.run([str(java), "-version"], check=True)
