@@ -12,16 +12,13 @@ import javax.xml.xpath.XPathFactory;
 public final class PackagingTest {
     private PackagingTest() {}
 
-    /** Validate the POM and its version against the Rust package.
-     * @param args optional POM path for rejection checks
-     * @throws Exception if metadata is absent, invalid, or inconsistent
-     */
-    public static void main(String[] args) throws Exception {
+    private static void validate(String xml) throws Exception {
         var factory = DocumentBuilderFactory.newInstance();
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-        var document = factory.newDocumentBuilder().parse(args.length == 0 ? "java/pom.xml" : args[0]);
+        var document = factory.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(
+            xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         var xpath = XPathFactory.newInstance().newXPath();
         for (String field : new String[] {"modelVersion", "groupId", "artifactId", "version", "name",
                 "description", "url", "developers/developer/name", "developers/developer/url",
@@ -51,6 +48,30 @@ public final class PackagingTest {
                     + "']/executions/execution/goals/goal[text()='" + goal + "'])", document).equals("1"))
                 throw new AssertionError("missing Maven attachment: " + artifact);
         }
-        System.out.println("packaging: Maven Central metadata and Cargo version passed");
+    }
+
+    /** Validate real metadata and reject missing fields, version drift and dependencies.
+     * @param args optional POM path for rejection checks
+     * @throws Exception if metadata is absent, invalid, or inconsistent
+     */
+    public static void main(String[] args) throws Exception {
+        String xml = Files.readString(Path.of(args.length == 0 ? "java/pom.xml" : args[0]));
+        validate(xml);
+        if (args.length == 0) {
+            for (String invalid : new String[] {
+                    xml.replaceAll("<description>.*?</description>", ""),
+                    xml.replaceFirst("<version>[^<]+</version>", "<version>0.0.0</version>"),
+                    xml.replace("<name>Apache-2.0</name>", "<name>Other</name>"),
+                    xml.replace("<goal>jar-no-fork</goal>", ""),
+                    xml.replace("<goal>jar</goal>", ""),
+                    xml.replace("</project>", "<dependencies><dependency><groupId>example</groupId>"
+                        + "<artifactId>example</artifactId><version>1</version></dependency></dependencies></project>")}) {
+                boolean rejected = false;
+                try { validate(invalid); }
+                catch (AssertionError expected) { rejected = true; }
+                if (!rejected) throw new AssertionError("invalid POM accepted");
+            }
+        }
+        System.out.println("packaging: Maven Central metadata, Cargo version, and six rejection checks passed");
     }
 }

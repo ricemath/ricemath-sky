@@ -465,10 +465,10 @@ PYJAVA
 mkdir -p "target/java-jar/native/$java_platform" target/java-jar/META-INF
 cp target/release/libricemath_sky_capi.so "target/java-jar/native/$java_platform/"
 cp LICENSE-MIT LICENSE-APACHE NOTICE target/java-jar/META-INF/
-jar --create --file target/ricemath-sky.jar -C target/java com -C target/java-jar native -C target/java-jar META-INF
-# Test classes remain outside the distributed jar in the Maven workflow.
+javac -J-XX:-UsePerfData --release 22 -Xlint:all -Werror -d target/java-jar java/src/main/java/com/ricemath/sky/*.java
+jar --create --file target/ricemath-sky.jar -C target/java-jar com -C target/java-jar native -C target/java-jar META-INF
 env -u RICEMATH_SKY_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
-  java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/ricemath-sky.jar com.ricemath.sky.BindingTest
+  java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/ricemath-sky.jar:target/java com.ricemath.sky.BindingTest
 javadoc -J-XX:-UsePerfData --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/sky/*.java
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
