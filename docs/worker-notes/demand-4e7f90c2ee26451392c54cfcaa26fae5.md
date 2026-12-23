@@ -17,3 +17,4 @@ The temporary cache settings resolved both environmental failures. Go Staticchec
 - 2026-12-23T10:23:45Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: docs/worker-notes/demand-4e7f90c2ee26451392c54cfcaa26fae5.md, tests/plain_api_unchanged.rs, tests/sverif.rs, tools/oracle/uncertainty_seams.py.
 Go race tests and cross builds passed, and Python lint/format checks passed. The full Python binding suite is progressing without failures; I am waiting for the remaining gate steps.
 Python completed with 4457 passed and 6 skipped; wheel tests passed 11 and PyO3 tests passed 83 with 1 skipped. Perl syntax, documentation, and lint checks passed, and its test suite is running.
+Perl passed 763 repository tests and 543 distribution tests. The gate advanced through R replay and MATLAB generation, style, lint, and gateway checks; Octave replay is running.
