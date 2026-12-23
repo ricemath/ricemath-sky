@@ -4,3 +4,5 @@ Run focused lint and behavior checks, then the configured project gate.
 Keep fixture data, public APIs, arithmetic, and the task plan unchanged.
 
 Confirmed five Ruff findings; both baseline files already contain no entries for this helper. Testing behavior-preserving fixes without suppressions.
+
+Ruff and formatting now pass with no suppressions; added offline platform, checksum, URL-scheme, and Java-exit regression checks. Gate is running.

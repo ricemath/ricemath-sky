@@ -46,4 +46,7 @@ with pathlib.Path(os.environ["GITHUB_ENV"]).open("a") as output:
 with pathlib.Path(os.environ["GITHUB_PATH"]).open("a") as output:
     output.write(f"{home / 'bin'}\n")
 # Use a fixed argv[0]; executable selects the checksum-verified JDK on every platform.
-subprocess.run(["/java", "-version"], executable=str(java), check=True)
+if system == "windows":
+    subprocess.run(["/java.exe", "-version"], executable=str(java), check=True)
+else:
+    subprocess.run(["/java", "-version"], executable=str(java), check=True)
