@@ -183,3 +183,96 @@ fn delta_t_gradient_and_seams() {
     // Away from every seam there is no warning.
     assert!(t::delta_t_u(m(1995.0, 0.1)).unwrap().warning.is_none());
 }
+
+// ---- next_apsis_kepler -------------------------------------------------------------------
+
+mod apsis {
+    use super::m;
+    use ricemath_sky::planet_events::{
+        Apsis, Orbit, OrbitU, next_apsis_kepler, next_apsis_kepler_propagate, next_apsis_kepler_u,
+    };
+    use ricemath_sky::uncertain::{Measured, WarningKind};
+
+    const X: [f64; 6] = [2_458_000.0, 2_451_545.0, 1.0, 0.017_2, 1.0, 0.0167];
+
+    fn plain(x: [f64; 6], a: Apsis) -> (f64, f64) {
+        let o = Orbit {
+            epoch_jd_tt: x[1],
+            mean_anomaly: x[2],
+            mean_motion: x[3],
+            semi_major_axis: x[4],
+            eccentricity: x[5],
+        };
+        let r = next_apsis_kepler(x[0], a, &o).unwrap();
+        (r.jd_tt, r.distance)
+    }
+
+    #[test]
+    fn bits_exact_and_gradient() {
+        for a in [Apsis::Perihelion, Apsis::Aphelion] {
+            let (t, d) = plain(X, a);
+            let o = OrbitU {
+                epoch_jd_tt: m(X[1], 1e-6),
+                mean_anomaly: m(X[2], 1e-6),
+                mean_motion: m(X[3], 1e-9),
+                semi_major_axis: m(X[4], 1e-6),
+                eccentricity: m(X[5], 1e-6),
+            };
+            let r = next_apsis_kepler_u(m(X[0], 1e-6), a, &o).unwrap();
+            assert_eq!(r.jd_tt.unwrap().value.to_bits(), t.to_bits());
+            assert_eq!(r.distance.unwrap().value.to_bits(), d.to_bits());
+            let z = next_apsis_kepler_propagate(a, X, [0.0; 6], None).unwrap();
+            assert_eq!(z[0].unwrap().output.std_dev, 0.0);
+            assert_eq!(z[1].unwrap().output.std_dev, 0.0);
+            let g = next_apsis_kepler_propagate(a, X, [1e-6; 6], None).unwrap();
+            for i in 0..6 {
+                let h = [1e-2, 1e-2, 1e-6, 1e-9, 1e-6, 1e-6][i];
+                let (mut up, mut dn) = (X, X);
+                up[i] += h;
+                dn[i] -= h;
+                let (tu, du) = plain(up, a);
+                let (td, dd) = plain(dn, a);
+                let gt = g[0].unwrap().gradient[i];
+                let gd = g[1].unwrap().gradient[i];
+                assert!(
+                    ((tu - td) / (2.0 * h) - gt).abs() < 1e-4 * gt.abs().max(1.0),
+                    "t {i}"
+                );
+                assert!(
+                    ((du - dd) / (2.0 * h) - gd).abs() < 1e-6 * gd.abs().max(1.0),
+                    "d {i}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn seam_makes_time_unavailable_and_distance_stays() {
+        // Put the nominal point on the apsis: the mean anomaly at the time is 0.
+        let mut x = X;
+        x[2] = -x[3] * (x[0] - x[1]);
+        let r = next_apsis_kepler_propagate(Apsis::Perihelion, x, [1e-6; 6], None).unwrap();
+        assert!(r[0].is_err());
+        assert!(r[1].is_ok());
+        let o = OrbitU {
+            epoch_jd_tt: Measured::exact(x[1]),
+            mean_anomaly: Measured::exact(x[2]),
+            mean_motion: Measured::exact(x[3]),
+            semi_major_axis: Measured::exact(x[4]),
+            eccentricity: Measured::exact(x[5]),
+        };
+        let e = next_apsis_kepler_u(m(x[0], 1e-6), Apsis::Perihelion, &o).unwrap();
+        assert!(e.jd_tt.is_err() && e.distance.is_ok());
+    }
+
+    #[test]
+    fn eccentricity_near_limit_warns() {
+        let mut x = X;
+        x[5] = 0.999_9;
+        let mut u = [0.0; 6];
+        u[5] = 1e-4;
+        let r = next_apsis_kepler_propagate(Apsis::Aphelion, x, u, None).unwrap();
+        let w = r[1].unwrap().output.warning.unwrap();
+        assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "eccentricity"));
+    }
+}
