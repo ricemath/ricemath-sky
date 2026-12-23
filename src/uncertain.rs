@@ -259,8 +259,8 @@ impl<const N: usize> Dual<N> {
 
     pub(crate) fn atan2(self, x: Self) -> Self {
         // self is y: d atan2(y, x) = (x dy - y dx) / (x^2 + y^2)
-        let r2 = x.v * x.v + self.v * self.v;
-        self.lin(x, x.v / r2, -self.v / r2, libm::atan2(self.v, x.v))
+        let h = libm::hypot(x.v, self.v);
+        self.lin(x, x.v / h / h, -self.v / h / h, libm::atan2(self.v, x.v))
     }
 
     pub(crate) fn hypot(self, y: Self) -> Self {
@@ -488,6 +488,75 @@ pub(crate) fn split<const N: usize>(m: &[Measured<f64>; N]) -> ([f64; N], [f64; 
         *b = m.std_dev;
     }
     (x, u)
+}
+
+
+/// A function with one output: the plain call gives the value, the duals give the gradient.
+pub(crate) fn run1<const N: usize>(
+    inputs: &[Input; N],
+    m: &[Measured<f64>; N],
+    corr: Option<&Correlation<N>>,
+    strict: bool,
+    plain: impl FnOnce([f64; N]) -> Result<f64, Error>,
+    dual: impl FnOnce([Dual<N>; N]) -> Dual<N>,
+) -> Result<Propagated<f64, N>, UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, inputs)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let value = plain(x)?;
+    let mut d = [Dual::c(0.0); N];
+    for (i, (slot, v)) in d.iter_mut().zip(&x).enumerate() {
+        *slot = Dual::var(*v, i);
+    }
+    let out = dual(d);
+    let w = near_limit(&x, &u, inputs);
+    output(value, out.g, &u, corr, inputs, w, strict).map_err(UncertainError::Unavailable)
+}
+
+/// A function with two outputs.
+pub(crate) fn run2<const N: usize>(
+    inputs: &[Input; N],
+    m: &[Measured<f64>; N],
+    corr: Option<&Correlation<N>>,
+    strict: bool,
+    plain: impl FnOnce([f64; N]) -> Result<(f64, f64), Error>,
+    dual: impl FnOnce([Dual<N>; N]) -> [Dual<N>; 2],
+) -> Result<[PropagatedField<N>; 2], UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, inputs)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let (v0, v1) = plain(x)?;
+    let mut d = [Dual::c(0.0); N];
+    for (i, (slot, v)) in d.iter_mut().zip(&x).enumerate() {
+        *slot = Dual::var(*v, i);
+    }
+    let [o0, o1] = dual(d);
+    let w = near_limit(&x, &u, inputs);
+    Ok([
+        output(v0, o0.g, &u, corr, inputs, w, strict),
+        output(v1, o1.g, &u, corr, inputs, w, strict),
+    ])
+}
+
+/// The measured inputs of a `_propagate` call.
+pub(crate) fn join<const N: usize>(
+    x: &[f64; N],
+    u: &[f64; N],
+    inputs: &[Input; N],
+) -> Result<[Measured<f64>; N], UncertainError> {
+    check_std(u, inputs)?;
+    let mut m = [Measured::exact(0.0); N];
+    for ((slot, a), b) in m.iter_mut().zip(x).zip(u) {
+        *slot = Measured {
+            value: *a,
+            std_dev: *b,
+        };
+    }
+    Ok(m)
 }
 
 #[cfg(test)]
