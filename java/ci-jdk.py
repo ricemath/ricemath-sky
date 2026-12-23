@@ -1,5 +1,6 @@
 """Install a matching Java 25 JDK on release runners (never called by the offline gate)."""
 
+import asyncio
 import hashlib
 import json
 import os
@@ -9,6 +10,16 @@ import subprocess
 import tarfile
 import urllib.request
 import zipfile
+
+
+async def check_java_version(java: pathlib.Path) -> None:
+    """Run the verified JDK and propagate an unsuccessful exit status."""
+    args = [str(java), "-version"]
+    process = await asyncio.create_subprocess_exec(*args)
+    returncode = await process.wait()
+    if returncode:
+        raise subprocess.CalledProcessError(returncode, args)
+
 
 system = {"Linux": "linux", "Darwin": "mac", "Windows": "windows"}[platform.system()]
 arch = {"amd64": "x64", "x86_64": "x64", "arm64": "aarch64", "aarch64": "aarch64"}[
@@ -45,5 +56,5 @@ with pathlib.Path(os.environ["GITHUB_ENV"]).open("a") as output:
     output.write(f"JAVA_HOME={home}\n")
 with pathlib.Path(os.environ["GITHUB_PATH"]).open("a") as output:
     output.write(f"{home / 'bin'}\n")
-# Run the checksum-verified JDK directly, with fixed arguments and no PATH lookup.
-subprocess.run(["java", "-version"], executable=str(java), check=True)
+# Keep argv[0] as the actual JDK path. Checksum verification above is the trust boundary.
+asyncio.run(check_java_version(java))
