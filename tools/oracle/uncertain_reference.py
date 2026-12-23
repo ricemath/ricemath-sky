@@ -19,27 +19,32 @@ mpmath.mp.dps = 50
 mp = mpmath
 
 
-def ecl_ra(lon, lat, eps):
+def ecl_ra(lon: mp.mpf, lat: mp.mpf, eps: mp.mpf) -> mp.mpf:
+    """Return the formula of the spec."""
     x = mp.cos(lat) * mp.cos(lon)
     y = mp.cos(lat) * mp.sin(lon) * mp.cos(eps) - mp.sin(lat) * mp.sin(eps)
     return mp.atan2(y, x)
 
 
-def ecl_dec(lon, lat, eps):
+def ecl_dec(lon: mp.mpf, lat: mp.mpf, eps: mp.mpf) -> mp.mpf:
+    """Return the formula of the spec."""
     return mp.asin(mp.sin(lat) * mp.cos(eps) + mp.cos(lat) * mp.sin(eps) * mp.sin(lon))
 
 
-def hor_az(h, d, p):
+def hor_az(h: mp.mpf, d: mp.mpf, p: mp.mpf) -> mp.mpf:
+    """Return the formula of the spec."""
     x = mp.sin(d) * mp.cos(p) - mp.cos(d) * mp.sin(p) * mp.cos(h)
     y = -mp.cos(d) * mp.sin(h)
     return mp.atan2(y, x)
 
 
-def hor_alt(h, d, p):
+def hor_alt(h: mp.mpf, d: mp.mpf, p: mp.mpf) -> mp.mpf:
+    """Return the formula of the spec."""
     return mp.asin(mp.sin(p) * mp.sin(d) + mp.cos(p) * mp.cos(d) * mp.cos(h))
 
 
-def sep(a1, d1, a2, d2):
+def sep(a1: mp.mpf, d1: mp.mpf, a2: mp.mpf, d2: mp.mpf) -> mp.mpf:
+    """Return the formula of the spec."""
     da = a2 - a1
     num = mp.hypot(
         mp.cos(d2) * mp.sin(da),
@@ -48,11 +53,13 @@ def sep(a1, d1, a2, d2):
     return mp.atan2(num, mp.sin(d1) * mp.sin(d2) + mp.cos(d1) * mp.cos(d2) * mp.cos(da))
 
 
-def phase(e, s, d):
+def phase(e: mp.mpf, s: mp.mpf, d: mp.mpf) -> mp.mpf:
+    """Return the formula of the spec."""
     return mp.atan2(s * mp.sin(e), d - s * mp.cos(e))
 
 
-def fraction(a):
+def fraction(a: mp.mpf) -> mp.mpf:
+    """Return the formula of the spec."""
     return mp.cos(a / 2) ** 2
 
 
@@ -75,6 +82,7 @@ CASES = [
 
 
 def main() -> None:
+    """Write the TSV."""
     rows = []
     for name, fn, out, points in CASES:
         for pt in points:
