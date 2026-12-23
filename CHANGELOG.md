@@ -7,6 +7,7 @@ This file lists what is new for a user of each release.
 - Rust: numbers with an uncertainty for the functions of `frames` and `illumination`: `name_u` and `name_propagate`. The plain calls do not change.
 - C library: a static and a shared library with a header file, for all 27 functions. Build it from a checkout of the repository.
 - Go, Perl, MATLAB and Octave, and Excel: you can use the library from these languages. Build each one from a checkout of the repository. They are in no package registry.
+- C# and .NET: the NuGet package `RiceMath.Sky` holds the C library for six platforms. The publish workflow `nuget.yml` runs on a `v*` tag.
 - Plain-language pages for every function: `docs/pages/functions.md`.
 
 ## JavaScript and TypeScript package `@ricemath/sky` 0.1.1 (2026-12-11)
