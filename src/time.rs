@@ -71,6 +71,9 @@ fn floor_to_i32(x: f64) -> i32 {
     lo
 }
 
+/// Turns a calendar date into a Julian day, one number that counts days. Use it first, before
+/// most other functions.
+///
 /// The Julian day of a calendar date: `JD = JDN(year, month, floor(day)) - 1/2 + (day -
 /// floor(day))`, with the Julian day number `JDN` of the proleptic Gregorian calendar.
 ///
@@ -103,6 +106,8 @@ fn floor_to_i32(x: f64) -> i32 {
 ///
 /// [`calendar_date`] converts back to a date; [`tt_from_ut1`] changes UT1 to TT;
 /// [`ut1_from_tt`] changes TT to UT1.
+///
+/// Background: [Julian day](https://en.wikipedia.org/wiki/Julian_day).
 pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
         return Err(invalid("year", "must be in -9999 ..= 9999"));
@@ -123,6 +128,9 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     Ok((f64::from(day_number(year, month, whole)) - 0.5) + fraction)
 }
 
+/// Turns a Julian day back into a calendar date with the fraction of the day. Use it to show a
+/// result to a person.
+///
 /// The calendar date of a Julian day: `z = floor(jd + 1/2)`, the fraction `jd + 1/2 - z`, and
 /// the inverse of the Julian day number by integer arithmetic with floor division.
 ///
@@ -155,6 +163,8 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 ///
 /// [`julian_day`] converts a date to a Julian day; [`tt_from_ut1`] changes UT1 to TT;
 /// [`ut1_from_tt`] changes TT to UT1.
+///
+/// Background: [Julian day](https://en.wikipedia.org/wiki/Julian_day).
 pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error> {
     if !(jd.is_finite() && (JD_CALENDAR_MIN..JD_CALENDAR_END).contains(&jd)) {
         return Err(invalid(
@@ -224,6 +234,9 @@ const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
     (2005.0, 2050.0, 2000.0, &[62.92, 0.322_17, 0.005_589]),
 ];
 
+/// Estimates how far the Earth's turning is from a smooth clock in a given year, in seconds. Use
+/// it to link UT1 and TT.
+///
 /// The difference `TT - UT1` (delta T) in seconds at a decimal year, by the fixed rule of the
 /// crate (design point C5 of `PLAN.md`): polynomial segments from 1900 to 2050, then
 /// `-20 + 32 u^2 - 0.5628 (2150 - year)` to 2150, and the parabola `-20 + 32 u^2` with
@@ -257,6 +270,8 @@ const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
 ///
 /// [`tt_from_ut1`] adds the offset; [`ut1_from_tt`] subtracts it;
 /// [`julian_day`] converts a calendar date without changing its time scale.
+///
+/// Background: [Delta T](https://en.wikipedia.org/wiki/%CE%94T_(timekeeping)).
 pub fn delta_t(year: f64) -> Result<f64, Error> {
     if !(year.is_finite() && (-9999.0..=9999.0).contains(&year)) {
         return Err(invalid("year", "must be finite and in [-9999, 9999]"));
@@ -276,6 +291,9 @@ pub fn delta_t(year: f64) -> Result<f64, Error> {
     }
 }
 
+/// Changes a UT1 time (the turning Earth) to TT (the smooth scale of the models). Use it before
+/// you call a position function.
+///
 /// The TT Julian day of a UT1 Julian day: `jd_ut1 + delta_t / 86400`.
 ///
 /// Citation: source: none read (see `spec/time.yaml`); locator: missing; read: none.
@@ -309,12 +327,17 @@ pub fn delta_t(year: f64) -> Result<f64, Error> {
 ///
 /// [`ut1_from_tt`] performs the inverse; [`crate::delta_t`] estimates the offset;
 /// [`julian_day`] converts calendar fields to a Julian day.
+///
+/// Background: [Terrestrial Time](https://en.wikipedia.org/wiki/Terrestrial_Time).
 pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_ut1", jd_ut1)?;
     check_delta_t("delta_t", delta_t)?;
     Ok(jd_ut1 + delta_t / SECONDS_PER_DAY)
 }
 
+/// Changes a TT time (the smooth scale of the models) to UT1 (the turning Earth). Use it to turn
+/// a model time into a clock-like time.
+///
 /// The UT1 Julian day of a TT Julian day: `jd_tt - delta_t / 86400`.
 ///
 /// Citation: source: none read (see `spec/time.yaml`); locator: missing; read: none.
@@ -347,6 +370,8 @@ pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
 ///
 /// [`tt_from_ut1`] performs the inverse; [`crate::delta_t`] estimates the offset;
 /// [`calendar_date`] converts the resulting Julian day to calendar fields.
+///
+/// Background: [Universal Time](https://en.wikipedia.org/wiki/Universal_Time).
 pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_tt", jd_tt)?;
     check_delta_t("delta_t", delta_t)?;

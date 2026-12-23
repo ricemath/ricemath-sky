@@ -68,6 +68,9 @@ pub struct MoonPosition {
     pub declination: f64,
 }
 
+/// Gives where the Moon is on the sky at a TT time, with its distance in kilometres. Use it for
+/// moonrise, phases and eclipses.
+///
 /// The geocentric position of the Moon at a TT Julian day `jd_tt` (equinox of the date).
 ///
 /// Citation: source: none read (see `spec/moon.yaml`); locator: missing; read: none.
@@ -136,6 +139,8 @@ pub struct MoonPosition {
 /// [`crate::moon_illumination`] gives phase geometry at the same TT date;
 /// [`crate::moon_rise_set`] searches a UT1 day for horizon events;
 /// [`crate::topocentric_equatorial`] corrects the geocentric direction for parallax.
+///
+/// Background: [Lunar theory](https://en.wikipedia.org/wiki/Lunar_theory).
 pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let centuries = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" font-family="sans-serif" font-size="14" fill="none" stroke="currentColor" stroke-width="1.5">
+<title>Phase angle and elongation of the Moon</title>
+<desc>Top view of the Sun, the Earth and the Moon. The elongation is the angle at the Earth between the Sun and the Moon. The phase angle is the angle at the Moon between the Sun and the Earth. The lit half of the Moon faces the Sun. Illustration, not to scale.</desc>
+<circle cx="560" cy="150" r="40" fill="#e8c040" fill-opacity="0.55"/>
+<circle cx="90" cy="220" r="26" fill="#6fa0d8" fill-opacity="0.5"/>
+<circle cx="300" cy="90" r="16" fill="currentColor" fill-opacity="0.12"/>
+<path d="M300 74A16 16 0 0 1 300 106Z" fill="#e8c040" fill-opacity="0.8" stroke="none"/>
+<path d="M90 220L300 90" stroke-dasharray="5 4"/>
+<path d="M90 220L520 150" stroke-dasharray="5 4"/>
+<path d="M300 90L520 150" stroke-dasharray="5 4"/>
+<path d="M149 210A60 60 0 0 0 141 188" stroke="#d98a3a" stroke-width="2.5"/>
+<path d="M327 97A28 28 0 0 1 276 105" stroke="#c0508a" stroke-width="2.5"/>
+<g fill="currentColor" stroke="none">
+<text x="535" y="212">Sun</text><text x="62" y="268">Earth</text><text x="276" y="62">Moon</text>
+<text x="195" y="185" fill="#d98a3a">elongation</text>
+<text x="300" y="137" fill="#c0508a">phase angle</text>
+<text x="20" y="30">Illustration, not to scale. A small elongation gives a large phase angle: a thin crescent.</text>
+</g>
+</svg>

@@ -102,6 +102,9 @@ fn centuries(jd: f64) -> f64 {
     (jd - J2000) / DAYS_PER_JULIAN_CENTURY
 }
 
+/// Gives the tilt of the Earth's axis against the ecliptic at a TT time, in radians (about
+/// 0.409). Use it to change between ecliptic and equatorial coordinates.
+///
 /// The mean obliquity of the ecliptic at a TT Julian day, radians: the IAU 1980 polynomial
 /// `84381.448 - 46.8150 T - 0.00059 T^2 + 0.001813 T^3` arcseconds, `T` in Julian centuries of
 /// TT from J2000.0.
@@ -132,6 +135,8 @@ fn centuries(jd: f64) -> f64 {
 ///
 /// [`nutation`] supplies the periodic corrections; [`ecliptic_to_equatorial`]
 /// uses the obliquity to rotate a direction.
+///
+/// Background: [Axial tilt](https://en.wikipedia.org/wiki/Axial_tilt).
 pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = centuries(jd_tt);
@@ -139,6 +144,9 @@ pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
     Ok(arcsec * ARCSEC)
 }
 
+/// Gives the small wobble of the Earth's axis at a TT time, as a shift in longitude and in
+/// obliquity. Use it when you need apparent positions.
+///
 /// The nutation at a TT Julian day, radians: the four-term series (accurate to about 0.5
 /// arcsecond in longitude and 0.1 arcsecond in obliquity)
 ///
@@ -175,6 +183,8 @@ pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
 ///
 /// [`mean_obliquity`] gives the mean tilt;
 /// [`greenwich_apparent_sidereal_time`] includes the equation of the equinoxes.
+///
+/// Background: [Nutation](https://en.wikipedia.org/wiki/Astronomical_nutation).
 pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = centuries(jd_tt);
@@ -192,6 +202,9 @@ pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
     })
 }
 
+/// Changes a direction from ecliptic coordinates to right ascension and declination. Use it when
+/// a position comes as a longitude along the Sun's path.
+///
 /// The equatorial direction of an ecliptic direction (longitude, latitude) for an obliquity,
 /// radians:
 ///
@@ -228,6 +241,8 @@ pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
 ///
 /// [`mean_obliquity`] supplies the mean tilt; [`nutation`] supplies its correction;
 /// [`equatorial_to_horizontal`] converts equatorial directions to the local sky.
+///
+/// Background: [Ecliptic coordinate system](https://en.wikipedia.org/wiki/Ecliptic_coordinate_system).
 pub fn ecliptic_to_equatorial(
     longitude: f64,
     latitude: f64,
@@ -297,6 +312,9 @@ pub fn equatorial_to_ecliptic(
     })
 }
 
+/// Gives the azimuth and the altitude of a body for your latitude. Use it to point a telescope or
+/// to see if a body is above the horizon.
+///
 /// The horizontal direction of an equatorial direction, from the local hour angle `H`
 /// (positive to the west), the declination `d` and the observer's latitude `p`, radians:
 ///
@@ -336,6 +354,8 @@ pub fn equatorial_to_ecliptic(
 ///
 /// [`greenwich_apparent_sidereal_time`] helps form the local hour angle;
 /// [`crate::topocentric_equatorial`] applies parallax before the horizontal rotation.
+///
+/// Background: [Horizontal coordinate system](https://en.wikipedia.org/wiki/Horizontal_coordinate_system).
 pub fn equatorial_to_horizontal(
     hour_angle: f64,
     declination: f64,
@@ -443,6 +463,8 @@ pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Re
     Ok(libm::atan2(sh * cp, sp * cd - cp * sd * ch))
 }
 
+/// Gives the mean star time at Greenwich as an angle. Use it to find the hour angle of a body.
+///
 /// The Greenwich mean sidereal time at a UT1 Julian day, radians in `[0, 2 pi)`: the IAU
 /// 1982 rule
 ///
@@ -481,6 +503,8 @@ pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Re
 ///
 /// [`greenwich_apparent_sidereal_time`] adds the equation of the equinoxes;
 /// [`equatorial_to_horizontal`] uses the resulting local hour angle.
+///
+/// Background: [Sidereal time](https://en.wikipedia.org/wiki/Sidereal_time).
 pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
     check_jd("jd_ut1", jd_ut1)?;
     let d = jd_ut1 - J2000;
@@ -492,6 +516,9 @@ pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
     Ok(wrap_tau(deg_to_rad(theta)))
 }
 
+/// Gives the star time at Greenwich with the wobble of the axis included. Use it with apparent
+/// positions.
+///
 /// The Greenwich apparent sidereal time, radians in `[0, 2 pi)`: the mean sidereal time of
 /// `jd_ut1` plus the equation of the equinoxes `dpsi cos(eps0 + deps)` of [`nutation`] and
 /// [`mean_obliquity`] at `jd_tt`.
@@ -526,6 +553,8 @@ pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
 /// [`greenwich_mean_sidereal_time`] omits nutation;
 /// [`crate::tt_from_ut1`] converts UT1 to TT with a supplied delta T;
 /// [`equatorial_to_horizontal`] uses the local hour angle.
+///
+/// Background: [Sidereal time](https://en.wikipedia.org/wiki/Sidereal_time).
 pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, Error> {
     let mean = greenwich_mean_sidereal_time(jd_ut1)?;
     let n = nutation(jd_tt)?;
@@ -533,6 +562,8 @@ pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, 
     Ok(wrap_tau(mean + n.longitude * libm::cos(eps)))
 }
 
+/// Gives the angle between two directions on the sky. Use it to ask if two bodies are close.
+///
 /// The angle between two directions given by their longitudes (right ascensions) and
 /// latitudes (declinations), radians in `[0, pi]`: the `atan2` form
 ///
@@ -571,6 +602,8 @@ pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, 
 ///
 /// [`ecliptic_to_equatorial`] puts an ecliptic direction in an equatorial frame;
 /// [`crate::phase_angle`] converts lunar elongation and distances to phase angle.
+///
+/// Background: [Angular distance](https://en.wikipedia.org/wiki/Angular_distance).
 pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f64, Error> {
     check_finite("ra1", ra1)?;
     check_latitude("dec1", dec1)?;

@@ -110,6 +110,9 @@ where
     Ok(f64::midpoint(a, b))
 }
 
+/// Finds when any body rises, crosses the meridian and sets within one day at one place. Use it
+/// for a body that has no ready function.
+///
 /// The first rise, upper transit and set of a body in the UT1 day that starts at
 /// `jd_ut1_start`.
 ///
@@ -172,6 +175,8 @@ where
 ///
 /// [`crate::sun_rise_set`] supplies the solar model; [`crate::moon_rise_set`] supplies
 /// the lunar model; [`crate::twilight`] searches solar depression crossings.
+///
+/// Background: [Bisection method](https://en.wikipedia.org/wiki/Bisection_method).
 pub fn rise_transit_set<F>(
     jd_ut1_start: f64,
     delta_t: f64,
