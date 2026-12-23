@@ -263,7 +263,7 @@ pub struct ObserverPositionU {
 
 const HALF_PI: f64 = core::f64::consts::FRAC_PI_2;
 
-fn observer_d<const N: usize>(lat: Dual<N>, height_m: Dual<N>) -> (Dual<N>, Dual<N>) {
+pub(crate) fn observer_d<const N: usize>(lat: Dual<N>, height_m: Dual<N>) -> (Dual<N>, Dual<N>) {
     let one_minus_f = 1.0 - EARTH_FLATTENING;
     let (sin_lat, cos_lat) = (lat.sin(), lat.cos());
     let u = (sin_lat * one_minus_f).atan2(cos_lat);
@@ -305,6 +305,29 @@ pair2!(
     height_m = "100.0"
 );
 
+/// Topocentric right ascension and declination with derivatives.
+pub(crate) fn topo_d<const N: usize>(
+    ra: Dual<N>,
+    dec: Dual<N>,
+    d: Dual<N>,
+    lat: Dual<N>,
+    h: Dual<N>,
+    lst: Dual<N>,
+) -> [Dual<N>; 2] {
+    let (rho_sin, rho_cos) = observer_d(lat, h);
+    // scale = a / distance_km; d scale = -a / distance_km^2 d distance_km
+    let scale = Dual {
+        v: EARTH_EQUATORIAL_RADIUS_KM / d.v,
+        g: d.g.map(|g| -EARTH_EQUATORIAL_RADIUS_KM / (d.v * d.v) * g),
+    };
+    let (sin_dec, cos_dec) = (dec.sin(), dec.cos());
+    let hour = lst - ra;
+    let x = cos_dec * hour.cos() + -(rho_cos * scale);
+    let y = cos_dec * hour.sin();
+    let z = sin_dec + -(rho_sin * scale);
+    [lst + -y.atan2(x), z.atan2(x.hypot(y))]
+}
+
 const TOPO_IN: [Input; 6] = [
     input!("right_ascension", f64::NEG_INFINITY, f64::INFINITY),
     input!("declination", -HALF_PI, HALF_PI),
@@ -327,20 +350,7 @@ fn run_topo(
             topocentric_equatorial(ra, dec, d, lat, h, lst)
                 .map(|q| (q.right_ascension, q.declination))
         },
-        |[ra, dec, d, lat, h, lst]| {
-            let (rho_sin, rho_cos) = observer_d(lat, h);
-            // scale = a / distance_km; d scale = -a / distance_km^2 d distance_km
-            let scale = Dual {
-                v: EARTH_EQUATORIAL_RADIUS_KM / d.v,
-                g: d.g.map(|g| -EARTH_EQUATORIAL_RADIUS_KM / (d.v * d.v) * g),
-            };
-            let (sin_dec, cos_dec) = (dec.sin(), dec.cos());
-            let hour = lst - ra;
-            let x = cos_dec * hour.cos() + -(rho_cos * scale);
-            let y = cos_dec * hour.sin();
-            let z = sin_dec + -(rho_sin * scale);
-            [lst + -y.atan2(x), z.atan2(x.hypot(y))]
-        },
+        |[ra, dec, d, lat, h, lst]| topo_d(ra, dec, d, lat, h, lst),
     )
 }
 pair2!(
