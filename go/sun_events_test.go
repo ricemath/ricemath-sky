@@ -229,7 +229,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	// The Go row for uncertain numbers empties pendingGo.
-	pendingGo := map[string]struct{}{"julian_day_propagate": {}, "julian_day_u": {}}
+	pendingGo := map[string]struct{}{"julian_day_propagate": {}, "julian_day_u": {}, "moon_position_propagate": {}, "moon_position_u": {}}
 	checkPort(t, len(names) == 51+len(pendingGo) && len(ports) == 51, len(names), len(ports))
 	for name := range names {
 		port, ok := ports[name]

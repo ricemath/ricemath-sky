@@ -15,7 +15,10 @@ Which functions have a `_u` and a `_propagate` form, and where the formula has a
 | `calendar_date` | no | integer year and month; the day number jumps at each midnight |
 | `day_of_week` | no | the output is an integer |
 
-## Not done yet
+## Part 2 (planet_events, moon)
 
-`planet_events::next_apsis_kepler`, `moon_position`, `moon_topocentric` and `moon_horizontal` have
-no `_u` form yet (a later row).
+| Function | In scope | Seam or limit |
+|---|---|---|
+| `next_apsis_kepler` | yes | none; the implicit derivative of the apsis condition; ranges of the orbit elements |
+| `moon_position` | yes | none (smooth); the wrap of an angle to `[0, 2 pi)` changes a value by a whole turn and no derivative; range of `jd_tt` |
+| `moon_topocentric`, `moon_horizontal` | yes | none; ranges of `jd_ut1`, `delta_t`, `latitude`, `height_m`; the azimuth has no slope at the zenith (output unavailable when the input has std_dev > 0) |
