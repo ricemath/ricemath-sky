@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -77,4 +78,53 @@ test('Given Maven workflow, when inspected, then only version tags publish with 
   assert.match(text, /already on Maven Central/);
   assert.match(text, /needs: replay/);
   assert.doesNotMatch(text, /uses: ricemath\//);
+});
+
+
+test('Given release JDK archives, when the installer runs offline, then native executables are selected and bad checksums fail', () => {
+  const result = spawnSync('python3', ['-c', `
+import hashlib, io, json, os, pathlib, runpy, subprocess, tarfile, tempfile, urllib.request, zipfile
+from unittest.mock import patch
+script = pathlib.Path('java/ci-jdk.py').resolve()
+for system, machine, expected_os, expected_arch in [
+    ('Linux', 'x86_64', 'linux', 'x64'), ('Linux', 'aarch64', 'linux', 'aarch64'),
+    ('Darwin', 'x86_64', 'mac', 'x64'), ('Darwin', 'arm64', 'mac', 'aarch64'),
+    ('Windows', 'AMD64', 'windows', 'x64')]:
+    for bad in [False, True]:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            archive = io.BytesIO()
+            name = 'jdk/bin/java.exe' if system == 'Windows' else 'jdk/Contents/Home/bin/java'
+            if system == 'Windows':
+                with zipfile.ZipFile(archive, 'w') as packed:
+                    packed.writestr(name, b'jdk')
+                filename = 'jdk.zip'
+            else:
+                with tarfile.open(fileobj=archive, mode='w:gz') as packed:
+                    entry = tarfile.TarInfo(name)
+                    entry.size = 3
+                    packed.addfile(entry, io.BytesIO(b'jdk'))
+                filename = 'jdk.tar.gz'
+            content = archive.getvalue()
+            package = {'name': filename, 'link': 'https://example.invalid/jdk',
+                       'checksum': '0' * 64 if bad else hashlib.sha256(content).hexdigest()}
+            def download(url, timeout):
+                if 'assets/latest/' in url:
+                    assert 'os=' + expected_os in url and 'architecture=' + expected_arch in url
+                    return io.BytesIO(json.dumps([{'binary': {'package': package}}]).encode())
+                assert url == package['link']
+                return io.BytesIO(content)
+            with patch.dict(os.environ, {'RUNNER_TEMP': temporary, 'GITHUB_ENV': str(root / 'env'), 'GITHUB_PATH': str(root / 'path')}), patch('platform.system', return_value=system), patch('platform.machine', return_value=machine), patch.object(urllib.request, 'urlopen', side_effect=download), patch.object(subprocess, 'run') as run:
+                try:
+                    runpy.run_path(str(script))
+                    assert not bad
+                    assert run.call_args.args[0][0].endswith(name)
+                    assert 'JAVA_HOME=' in (root / 'env').read_text()
+                    assert 'bin' in (root / 'path').read_text()
+                except SystemExit as error:
+                    assert bad and str(error) == 'JDK checksum mismatch'
+                    run.assert_not_called()
+print('JDK installer: five platforms and checksum rejection passed')
+`], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
 });
