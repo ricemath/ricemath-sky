@@ -1,4 +1,4 @@
-//! The `_u` and `_propagate` forms of the `sun` module: bits of the value, zero std_dev for
+//! The `_u` and `_propagate` forms of the `sun` module: bits of the value, zero `std_dev` for
 //! exact inputs, and the gradient against a central difference of the plain function.
 
 use ricemath_sky::sun::{
@@ -18,11 +18,23 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
 fn sun_position_value_bits_and_zero_std() {
     let p = sun_position(JD).unwrap();
     let u = sun_position_u(Measured::exact(JD)).unwrap();
-    assert_eq!(u.true_longitude.unwrap().value.to_bits(), p.true_longitude.to_bits());
-    assert_eq!(u.apparent_longitude.unwrap().value.to_bits(), p.apparent_longitude.to_bits());
+    assert_eq!(
+        u.true_longitude.unwrap().value.to_bits(),
+        p.true_longitude.to_bits()
+    );
+    assert_eq!(
+        u.apparent_longitude.unwrap().value.to_bits(),
+        p.apparent_longitude.to_bits()
+    );
     assert_eq!(u.distance.unwrap().value.to_bits(), p.distance.to_bits());
-    assert_eq!(u.right_ascension.unwrap().value.to_bits(), p.right_ascension.to_bits());
-    assert_eq!(u.declination.unwrap().value.to_bits(), p.declination.to_bits());
+    assert_eq!(
+        u.right_ascension.unwrap().value.to_bits(),
+        p.right_ascension.to_bits()
+    );
+    assert_eq!(
+        u.declination.unwrap().value.to_bits(),
+        p.declination.to_bits()
+    );
     assert_eq!(u.distance.unwrap().std_dev, 0.0);
 }
 
@@ -33,11 +45,27 @@ fn sun_position_gradient_matches_difference() {
     let hi = sun_position(JD + h).unwrap();
     let r = sun_position_propagate([JD], [0.0], None).unwrap();
     let g = |i: usize| r[i].as_ref().unwrap().gradient[0];
-    assert!(close(g(0), (hi.true_longitude - lo.true_longitude) / (2.0 * h), 1e-5));
-    assert!(close(g(1), (hi.apparent_longitude - lo.apparent_longitude) / (2.0 * h), 1e-5));
+    assert!(close(
+        g(0),
+        (hi.true_longitude - lo.true_longitude) / (2.0 * h),
+        1e-5
+    ));
+    assert!(close(
+        g(1),
+        (hi.apparent_longitude - lo.apparent_longitude) / (2.0 * h),
+        1e-5
+    ));
     assert!(close(g(2), (hi.distance - lo.distance) / (2.0 * h), 1e-4));
-    assert!(close(g(3), (hi.right_ascension - lo.right_ascension) / (2.0 * h), 1e-5));
-    assert!(close(g(4), (hi.declination - lo.declination) / (2.0 * h), 1e-4));
+    assert!(close(
+        g(3),
+        (hi.right_ascension - lo.right_ascension) / (2.0 * h),
+        1e-5
+    ));
+    assert!(close(
+        g(4),
+        (hi.declination - lo.declination) / (2.0 * h),
+        1e-4
+    ));
 }
 
 #[test]
@@ -50,7 +78,10 @@ fn equation_of_time_bits_gradient_and_std() {
     let p = equation_of_time_propagate([JD], [0.01], None).unwrap();
     assert!(close(p.gradient[0], d, 1e-4));
     assert!(close(u.std_dev, d.abs() * 0.01, 1e-4));
-    assert_eq!(equation_of_time_u(Measured::exact(JD)).unwrap().std_dev, 0.0);
+    assert_eq!(
+        equation_of_time_u(Measured::exact(JD)).unwrap().std_dev,
+        0.0
+    );
 }
 
 #[test]
@@ -62,8 +93,11 @@ fn hour_angle_bits_and_gradient() {
     assert_eq!(u.value.to_bits(), v.to_bits());
     let p = sun_hour_angle_propagate([JD, dt, lon], [0.0; 3], None).unwrap();
     let h = 1e-4;
-    let dj = (sun_hour_angle(JD + h, dt, lon).unwrap() - sun_hour_angle(JD - h, dt, lon).unwrap()) / (2.0 * h);
-    let dd = (sun_hour_angle(JD, dt + 1.0, lon).unwrap() - sun_hour_angle(JD, dt - 1.0, lon).unwrap()) / 2.0;
+    let dj = (sun_hour_angle(JD + h, dt, lon).unwrap() - sun_hour_angle(JD - h, dt, lon).unwrap())
+        / (2.0 * h);
+    let dd = (sun_hour_angle(JD, dt + 1.0, lon).unwrap()
+        - sun_hour_angle(JD, dt - 1.0, lon).unwrap())
+        / 2.0;
     assert!(close(p.gradient[0], dj, 1e-4));
     assert!(close(p.gradient[1], dd, 1e-4));
     assert!(close(p.gradient[2], 1.0, 1e-12));
@@ -102,6 +136,12 @@ fn horizontal_bits_gradient_and_correlation() {
 #[test]
 fn near_limit_warning_on_latitude() {
     let m = |x, s| Measured::new(x, s).unwrap();
-    let u = sun_horizontal_u(m(JD, 0.0), m(69.0, 0.0), m(1.5707, 0.01), m(0.7, 0.0)).unwrap();
+    let u = sun_horizontal_u(
+        m(JD, 0.0),
+        m(69.0, 0.0),
+        m(core::f64::consts::FRAC_PI_2 - 0.005, 0.01),
+        m(0.7, 0.0),
+    )
+    .unwrap();
     assert!(u.altitude.unwrap().warning.is_some());
 }
