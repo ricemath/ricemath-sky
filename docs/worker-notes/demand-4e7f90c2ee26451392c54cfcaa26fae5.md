@@ -13,3 +13,5 @@ The complete gate rerun with temporary npm and lint caches is still progressing;
 The complete gate rerun with temporary npm and lint caches is still progressing; monitoring for failures and the final GATE GREEN line.
 The complete gate rerun with temporary npm and lint caches is still progressing; monitoring for failures and the final GATE GREEN line.
 The complete gate rerun with temporary npm and lint caches is still progressing; monitoring for failures and the final GATE GREEN line.
+The complete gate rerun with temporary npm and lint caches is still progressing; monitoring for failures and the final GATE GREEN line.
+Finished: the complete gate exited 0 with final line GATE GREEN using temporary npm, XDG and golangci caches. The three active plain API tests pass, lint baseline remains unchanged, and the 50-digit seam generator output is identical.
