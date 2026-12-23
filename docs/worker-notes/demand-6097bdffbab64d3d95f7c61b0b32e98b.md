@@ -24,3 +24,5 @@ Workspace and host no_std tests passed; gate is continuing documentation and bin
 Gate passed Java and bit-identical JavaScript fixture replay, then npm pack failed with EROFS on its default cache. Rerunning the full gate with a writable temporary npm cache; repository configuration stays unchanged.
 
 Rerun with temporary npm cache passes prerequisites, clippy, lint standard, and workspace replay checks so far. No new baseline entry was added; four of five requested Ruff findings are cleared.
+
+Rerun passed Rust/no_std, C, and Java checks and reached JavaScript packaging with the writable npm cache. Waiting for the remaining gate stages.
