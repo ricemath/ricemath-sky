@@ -60,11 +60,7 @@ is( julian_day( 2024, 3, { value => 20.0, std_dev => 0.1 } )->{value}, julian_da
 # Given bad records, the error names the reason.
 like( dies { illuminated_fraction( { value => 0.5, std_dev => -1 } ) }, qr/std_dev/msx, 'negative std_dev' );
 like( dies { illuminated_fraction( { value => 0.5 } ) }, qr/std_dev/msx, 'missing std_dev' );
-{
-
-    package Math::RiceMath::Uncertain;
-    sub new { return bless {}, shift }
-}
-like( dies { illuminated_fraction( Math::RiceMath::Uncertain->new ) }, qr/correlation/imsx, 'Uncertain object' );
+my $uncertain_object = bless {}, 'Math::RiceMath::Uncertain';
+like( dies { illuminated_fraction( $uncertain_object ) }, qr/correlation/imsx, 'Uncertain object' );
 
 done_testing;

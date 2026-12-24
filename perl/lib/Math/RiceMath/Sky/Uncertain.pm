@@ -58,7 +58,10 @@ my %SPEC = (
 my $NOTE_NEAR_LIMIT  = 1;
 my $NOTE_UNAVAILABLE = 2;
 
-sub has_uncertain { return exists $SPEC{ $_[0] } }
+sub has_uncertain {
+    my ($name) = @_;
+    return exists $SPEC{$name};
+}
 
 sub _outputs {
     my ($spec) = @_;
