@@ -819,4 +819,8 @@ printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"
 step "Ada: AUnit tests built in a clean folder and run from ada/ (ada/run_tests.sh)"
 /bin/bash ada/run_tests.sh
 
+# Fortran: generic calls with measured inputs (fpm test_uncertain; a missing tool fails, no SKIPPED).
+step "Fortran: uncertain tests (tools/fortran/run_uncertain.sh)"
+/bin/bash tools/fortran/run_uncertain.sh
+
 printf '\nGATE GREEN\n'
