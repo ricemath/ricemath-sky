@@ -215,6 +215,35 @@ invalid input: true
 field year: must be in -9999 ..= 9999
 ```
 
+## Uncertainty
+
+Each in-scope function also has a `U` call. It takes one `Measured` (a value and a standard deviation) for each numeric input, in the order of the plain call, and returns the result with a standard deviation. `sky.Exact(x)` is a `Measured` with standard deviation 0. Plain calls do not change: their signatures and results are the same, and they take no `Measured`.
+
+Plain call and `U` call side by side, for `RefractionFromApparent` (altitude in rad, pressure in hPa, temperature in degrees C):
+
+```go
+plain, err := sky.RefractionFromApparent(0.5, 1010, 10)
+if err != nil {
+	panic(err)
+}
+u, err := sky.RefractionFromApparentU(
+	sky.Measured{Value: 0.5, StdDev: 0.001}, sky.Exact(1010), sky.Measured{Value: 10, StdDev: 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("refraction %.10g rad\n", plain)
+fmt.Printf("nominal %.10g rad\n", u.Value)
+fmt.Printf("std dev %.4g rad\n", u.StdDev)
+```
+
+```text
+refraction 0.0005276157646 rad
+nominal 0.0005276157646 rad
+std dev 2.239e-06 rad
+```
+
+The nominal value of the `U` call has the same bits as the plain result. `TestDocsGoUncertainCallMatchesPlain` checks this and the output above.
+
 ## cgo package
 
 The optional package `skycgo` (`ricemath.com/sky/cgo`) returns exact Rust results through the C library. First build the static library from the repository root with `cargo build --release -p ricemath-sky-capi`, then build your application with cgo enabled and a C compiler. The package links `target/release/libricemath_sky_capi.a` with `dl`, `pthread` and `m` on Linux. Its 27 numerical functions share `sky` names, signatures, result structs, enums and error types. The package comment lists the 23 pure Go functions without a C ABI. Each call owns its error detail record; use `errors.As` as with `sky`. Event callbacks run synchronously; errors propagate unchanged and panics resume after returning from C. Callback handles are released even on panic paths. With `CGO_ENABLED=0`, only package documentation builds. Agreement tests check all 3,484 shared fixture rows against oracle and route X bounds and twice each row's tolerance between packages; 2,553 value rows had identical bits. Choose `sky` by default for portability, or `skycgo` for exact Rust results. Benchmarks use the first successful fixture arguments; a single iteration includes startup noise. One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
