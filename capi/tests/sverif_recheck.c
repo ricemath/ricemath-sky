@@ -83,7 +83,7 @@ static void declare(int typed, const char *text) {
     declared++;
     check_at(typed && strstr(header_text, text) != NULL, __LINE__, text);
 }
-#define DECL(ret, name, ...) do { ret (*const p)(__VA_ARGS__) = name; \
+#define DECL(ret, name, ...) do { ret (*p)(__VA_ARGS__) = name; \
     declare(p != NULL, #name "(" #__VA_ARGS__ ");"); } while (0)
 
 static void test_declarations_1(void) {
