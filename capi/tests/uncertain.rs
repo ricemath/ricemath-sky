@@ -41,7 +41,8 @@ fn build_and_run(compiler: &str, args: &[&str], tag: &str) -> Step {
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).into_owned());
     }
-    let run = Command::new(&exe).output().map_err(|e| e.to_string())?;
+    let tsv = root().join("tests/data/uncertain_reference.tsv");
+    let run = Command::new(&exe).arg(tsv).output().map_err(|e| e.to_string())?;
     if run.status.success() {
         Ok(())
     } else {

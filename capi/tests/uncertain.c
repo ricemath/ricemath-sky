@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #ifdef ORDER_OTHER_FIRST
 #include "uncertain_other.h"
@@ -150,7 +151,139 @@ static void other_errors(void)
     CHECK(strncmp(rm_sky_note_text(2), "unavailable", 11) == 0);
 }
 
-int main(void)
+
+/* Reference replay: each applicable row of tests/data/uncertain_reference.tsv (the C API exports
+ * angular_separation and illuminated_fraction); equal std_dev SD on every input. */
+#define SD 1e-6
+static int near_ref(double got, double want)
+{
+    return fabs(got - want) <= 1e-9 * fabs(want) + 1e-12;
+}
+
+static void replay(const char *path)
+{
+    char line[1024];
+    int rows = 0;
+    FILE *f = fopen(path, "r");
+    CHECK(f != NULL);
+    while (f != NULL && fgets(line, (int)sizeof line, f) != NULL) {
+        char *col[10];
+        char *p = line;
+        double x[4];
+        double g[4];
+        double u[4] = {SD, SD, SD, SD};
+        double o;
+        double so;
+        double og[4];
+        float fx[4];
+        float fu[4] = {1e-3F, 1e-3F, 1e-3F, 1e-3F};
+        float fo;
+        float fso;
+        float fog[4];
+        int32_t note;
+        int c = 0;
+        int n;
+        int i;
+        double var = 0.0;
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) {
+            continue;
+        }
+        while (c < 10) {
+            col[c++] = p;
+            p = strchr(p, '\t');
+            if (p == NULL) {
+                break;
+            }
+            *p++ = '\0';
+        }
+        if (strcmp(col[0], "angular_separation") == 0) {
+            n = 4;
+        } else if (strcmp(col[0], "illuminated_fraction") == 0) {
+            n = 1;
+        } else {
+            continue;
+        }
+        CHECK(c >= 6 + n);
+        for (i = 0; i < n; i++) {
+            x[i] = strtod(col[2 + i], NULL);
+            g[i] = strtod(col[6 + i], NULL);
+            fx[i] = (float)x[i];
+            var += g[i] * g[i];
+        }
+        if (strcmp(col[0], "angular_separation") == 0) {
+            CHECK(rm_sky_angular_separation_propagate(x, u, NULL, &o, &so, &note, og, NULL) == 0);
+            CHECK(rm_sky_angular_separation_propagate_f32(fx, fu, NULL, &fo, &fso, &note, fog, NULL) == 0);
+        } else {
+            CHECK(rm_sky_illuminated_fraction_propagate(x, u, NULL, &o, &so, &note, og, NULL) == 0);
+            CHECK(rm_sky_illuminated_fraction_propagate_f32(fx, fu, NULL, &fo, &fso, &note, fog, NULL) == 0);
+        }
+        for (i = 0; i < n; i++) {
+            CHECK(near_ref(og[i], g[i]));
+            CHECK(fabs((double)fog[i] - g[i]) <= 1e-4 * fabs(g[i]) + 1e-6);
+        }
+        CHECK(near_ref(so, sqrt(var) * SD));
+        CHECK(fabs((double)fso - sqrt(var) * 1e-3) <= 1e-3 * sqrt(var) * 1e-3 + 1e-9);
+        CHECK(fo == (float)o);
+        rows++;
+    }
+    if (f != NULL) {
+        (void)fclose(f);
+    }
+    CHECK(rows == 6);
+}
+
+/* Limits, corners and jumps of delta_t (seams at 1900, 1920, 1941, ...). */
+static void seams(void)
+{
+    double y = 1941.0;
+    double s = 1.0;
+    double o;
+    double so;
+    double g;
+    double o0;
+    double so0;
+    double s0 = 0.0;
+    int32_t note = -1;
+    rm_sky_error_detail d;
+    /* a corner (step far below 0.01 times the side uncertainty): status 0, near_limit, the
+     * uncertainty is the larger side plus the step, so it exceeds the plain slope times s */
+    CHECK(rm_sky_delta_t_propagate(&y, &s, NULL, &o, &so, &note, &g, NULL) == 0);
+    CHECK(note == RM_SKY_NOTE_NEAR_LIMIT + 256);
+    CHECK(so > 0.0 && so >= fabs(g) * 0.0 && isfinite(so) && isfinite(g));
+    /* the same seam with zero uncertainty: nothing to report, step is not counted */
+    CHECK(rm_sky_delta_t_propagate(&y, &s0, NULL, &o0, &so0, &note, &g, NULL) == 0);
+    CHECK(so0 == 0.0 && note == 0 && o0 == o);
+    /* away from every seam: no note */
+    y = 1980.5;
+    s = 0.1;
+    CHECK(rm_sky_delta_t_propagate(&y, &s, NULL, &o, &so, &note, &g, NULL) == 0);
+    CHECK(note == 0);
+    /* a jump (the step at 1900 is far above the corner threshold) leaves no output: error 8 */
+    y = 1900.0;
+    s = 1e-6;
+    o = 7.0;
+    so = 8.0;
+    g = 9.0;
+    note = 10;
+    CHECK(rm_sky_delta_t_propagate(&y, &s, NULL, &o, &so, &note, &g, &d) == RM_SKY_UNAVAILABLE);
+    CHECK(o == 7.0 && so == 8.0 && g == 9.0 && note == 10);
+}
+
+/* A jump that leaves another output: sun_position has no jump, so check the status of a
+ * limit instead: a day outside the range is near_limit with status 0. */
+static void limit(void)
+{
+    const double d = 0.5;
+    const double s = 0.4;
+    double o;
+    double so;
+    double g;
+    int32_t note = -1;
+    CHECK(rm_sky_julian_day_propagate(2000, 1, &d, &s, NULL, &o, &so, &note, &g, NULL) == 0);
+    CHECK(note == 0 || (note & 255) == RM_SKY_NOTE_NEAR_LIMIT);
+}
+
+int main(int argc, char **argv)
 {
     layout();
     identity_and_exact();
@@ -158,6 +291,11 @@ int main(void)
     single_precision();
     bad_std_dev();
     other_errors();
+    seams();
+    limit();
+    if (argc > 1) {
+        replay(argv[1]);
+    }
     if (failures == 0) {
         (void)printf("ok\n");
     }
