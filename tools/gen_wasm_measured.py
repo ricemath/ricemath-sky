@@ -52,7 +52,8 @@ def main() -> None:
     target.write_text("".join(rust))
     js.append("});")
     (ROOT / "wasm/js/measured-table.js").write_text("\n".join(js) + "\n")
-    subprocess.run(["rustfmt", "--edition", "2024", str(target)], check=True)    print(len(names), "functions")
+    subprocess.run(["rustfmt", "--edition", "2024", str(target)], check=True)
+    print(len(names), "functions")
 
 
 main()
