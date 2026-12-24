@@ -89,6 +89,17 @@ for (const { name, params, result } of members) {
   else assert.deepEqual(sorted(fields(result)), sorted(structs.get(want.result)), `Sky.${name} fields`);
 }
 
+// The crosswalk columns state what these declarations hold.
+const report = read('docs/sverif/report.md').split('## D5.7 crosswalk')[1].split('\n');
+const columns = report.find(line => line.startsWith('| function')).split('|').map(cell => cell.trim());
+for (const line of report.filter(row => row.startsWith('| `'))) {
+  const cells = line.split('|').map(cell => cell.trim());
+  const name = cells[1].replaceAll('`', '');
+  const status = present => (present ? 'exposed' : 'missing');
+  assert.equal(cells[columns.indexOf('wasm F64')], status(numeric.some(d => d.name === name)), name);
+  assert.equal(cells[columns.indexOf('wasm Sky')], status(declared.some(d => snake(d.name) === name)), name);
+}
+
 // The module itself: declared operations exist, argument count and error kind 3 agree.
 const sky = await load(readFileSync(process.argv[2]));
 assert.deepEqual(sorted(sky.functionNames), sorted([...rust.keys(), ...byHand]));
