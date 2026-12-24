@@ -1335,6 +1335,14 @@ The library is a model of the sky. It is not a perfect copy.
 - Rise and set searches use hourly samples over one UT1 day. Two crossings within an hour can be missed.
 - Every C function gives the same bits as the Rust function of the same name. The tests of the C library replay the results of the Rust library and compare each bit.
 
+## Uncertainty (optional header)
+
+Include `ricemath_sky_uncertain.h` to get the `_propagate` functions. It includes the plain header, which stays unchanged. The functions are `rm_sky_julian_day_propagate`, `rm_sky_delta_t_propagate`, `rm_sky_sun_position_propagate`, `rm_sky_moon_illumination_propagate`, `rm_sky_illuminated_fraction_propagate` and `rm_sky_angular_separation_propagate`, each with an `_f32` form.
+
+Inputs come in plain parameter order as `value` and `std_dev` arrays. `corr` is NULL (independent inputs) or an n by n row-major matrix. `out_grad` is NULL or row-major: `out_grad[k * n + i]` is the derivative of output k by input i, also for an exact input. A call with a note returns status 0. `out_note[k]` is 0, or `kind + 256 * (input position + 1)`: kind 1 is near_limit, and kind 2 is unavailable (value and `std_dev` are NaN). `rm_sky_note_text(note)` gives a static text. The measured types `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32` each sit in their own include guard, so two headers can define them.
+
+Errors keep every result buffer as it was. A bad `std_dev` (negative, infinite or NaN) is an invalid-input error that names `std_dev`. New error numbers: 7 bad correlation, 8 unavailable (a jump left no output). The test `capi/tests/uncertain.c` (run by `capi/tests/uncertain.rs`) checks layout, both include orders in C99 and C++, the reference replay of `tests/data/uncertain_reference.tsv`, correlation, limits, corners, jumps and errors.
+
 ## Release notes
 
 Newest first. These notes list what a user of the C library can see. The [full change list](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) is in CHANGELOG.md.
