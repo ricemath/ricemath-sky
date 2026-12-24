@@ -12,6 +12,9 @@ func TestUncertainSunGradientsMatchDifferences(t *testing.T) {
 		{"equation_of_time", equationOfTimeSpec, []float64{2451545.3}},
 		{"sun_hour_angle", sunHourAngleSpec, []float64{2451545.3, 64, 0.1}},
 		{"sun_horizontal", sunHorizontalSpec, []float64{2451545.3, 64, 0.5, 0.1}},
+		{"moon_position", moonPositionSpec, []float64{2451545.3}},
+		{"moon_topocentric", moonTopocentricSpec, []float64{2451545.3, 64, 0.5, 0.1, 100}},
+		{"moon_horizontal", moonHorizontalSpec, []float64{2451545.3, 64, 0.5, 0.1, 100}},
 	}
 	for _, c := range cases {
 		u := make([]float64, len(c.x))
