@@ -112,8 +112,8 @@ is
         (Altitude.Value, Pressure_Hpa.Value, Temperature_C.Value);
       Sd    : constant array (1 .. 3) of Real :=
         (Altitude.Std_Dev, Pressure_Hpa.Std_Dev, Temperature_C.Std_Dev);
-      Names : constant array (1 .. 3) of String (1 .. 13) :=
-        ("altitude     ", "pressure_hpa ", "temperature_c ");
+      Names : constant array (1 .. 3) of String (1 .. 14) :=
+        ("altitude      ", "pressure_hpa  ", "temperature_c ");
       Lo    : constant array (1 .. 3) of Real :=
         (Min_Altitude, 0.0, -273.0);
       Hi    : constant array (1 .. 3) of Real :=
