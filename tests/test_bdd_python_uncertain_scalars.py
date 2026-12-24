@@ -14,72 +14,89 @@ import os
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-os.environ.setdefault("RICEMATH_SKY_LIB", str(ROOT / "target" / "release" / "libricemath_sky_capi.so"))
-import pyrmathsky
-from pyrmathsky import _uncertain
+LIB = ROOT / "target" / "release" / "libricemath_sky_capi.so"
+os.environ.setdefault("RICEMATH_SKY_LIB", str(LIB))
+import pyrmathsky  # noqa: E402
+from pyrmathsky import _uncertain  # noqa: E402
+
+Grads = dict[str, tuple[float, float]]
 
 
 class Measured:
     """Offline measured number: nominal, std_dev, arithmetic and covariance."""
 
-    def __init__(self, nominal, grads):
-        self.nominal, self.grads = float(nominal), dict(grads)
+    def __init__(self, nominal: float, grads: Grads) -> None:
+        """Store the nominal value and per-base (gradient, sigma) pairs."""
+        self.nominal, self.grads = nominal, grads.copy()
 
     @classmethod
-    def base(cls, nominal, sigma, key):
+    def base(cls, nominal: float, sigma: float, key: str) -> "Measured":
+        """Make an independent base variable."""
         return cls(nominal, {key: (1.0, sigma)})
 
     @property
-    def std_dev(self):
+    def std_dev(self) -> float:
+        """Standard deviation over all base variables."""
         return math.sqrt(sum((g * s) ** 2 for g, s in self.grads.values()))
 
-    def covariance(self, other):
-        return sum(g * other.grads[k][0] * s * s for k, (g, s) in self.grads.items() if k in other.grads)
+    def covariance(self, other: "Measured") -> float:
+        """Covariance with another measured value."""
+        return sum(
+            g * other.grads[k][0] * s * s for k, (g, s) in self.grads.items() if k in other.grads
+        )
 
-    def _combine(self, other, sign):
-        grads = dict(self.grads)
+    def _combine(self, other: "Measured", sign: int) -> Grads:
+        grads = self.grads.copy()
         for k, (g, s) in other.grads.items():
             grads[k] = (grads.get(k, (0.0, s))[0] + sign * g, s)
         return grads
 
-    def __add__(self, other):
+    def __add__(self, other: Any) -> "Measured":  # noqa: ANN401, D105
         if isinstance(other, Measured):
             return Measured(self.nominal + other.nominal, self._combine(other, 1))
         return Measured(self.nominal + other, self.grads)
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other: Any) -> "Measured":  # noqa: ANN401, D105
         if isinstance(other, Measured):
             return Measured(self.nominal - other.nominal, self._combine(other, -1))
         return Measured(self.nominal - other, self.grads)
 
-    def __rsub__(self, other):
+    def __rsub__(self, other: float) -> "Measured":  # noqa: D105
         return Measured(other - self.nominal, {k: (-g, s) for k, (g, s) in self.grads.items()})
 
-    def __mul__(self, factor):
-        return Measured(self.nominal * factor, {k: (g * factor, s) for k, (g, s) in self.grads.items()})
+    def __mul__(self, factor: float) -> "Measured":  # noqa: D105
+        grads = {k: (g * factor, s) for k, (g, s) in self.grads.items()}
+        return Measured(self.nominal * factor, grads)
 
     __rmul__ = __mul__
 
 
-def _rows():
-    lines = [x for x in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines() if not x.startswith("#")]
+def _rows() -> list[dict[str, str]]:
+    text = (ROOT / "tests/data/uncertain_reference.tsv").read_text()
+    lines = [x for x in text.splitlines() if not x.startswith("#")]
     return list(csv.DictReader(lines, delimiter="\t"))
 
 
-def test_python_plain_compatibility():
-    """Scenario: Python plain compatibility."""
-    class Trap(float):
-        @property
-        def nominal(self):
-            raise AssertionError("plain argument inspected")
+class Trap(float):
+    """A plain float that fails when its uncertainty attributes are read."""
 
+    @property
+    def nominal(self) -> float:
+        """Fail: plain arguments are never inspected."""
+        msg = "plain argument inspected"
+        raise AssertionError(msg)
+
+
+def test_python_plain_compatibility() -> None:
+    """Scenario: Python plain compatibility."""
     assert "pyrmathuncertain" not in sys.modules
     assert list(inspect.signature(pyrmathsky.delta_t).parameters) == ["year"]
     assert pyrmathsky.delta_t.__annotations__["return"] is float
@@ -89,7 +106,7 @@ def test_python_plain_compatibility():
         pyrmathsky.delta_t("x")
 
 
-def test_python_mixed_measured_arguments():
+def test_python_mixed_measured_arguments() -> None:
     """Scenario: Python mixed measured arguments."""
     count = 0
     for row in _rows():
@@ -98,7 +115,7 @@ def test_python_mixed_measured_arguments():
         grads = [float(row[f"g{i}"]) for i in range(len(xs))]
         for position in range(len(xs)):
             sigma = 1e-4
-            args = list(xs)
+            args = xs.copy()
             args[position] = Measured.base(xs[position], sigma, "a")
             result = function(*args)
             field = (
@@ -115,11 +132,12 @@ def test_python_mixed_measured_arguments():
     assert count > 10
 
 
-def dataclass_field(result, index):
+def dataclass_field(result: Any, index: int) -> str:  # noqa: ANN401
+    """Name the index-th value field of a multi-field result."""
     return [f for f in result.__dataclass_fields__ if f != "unavailable"][index]
 
 
-def test_python_correlations_survive_calls():
+def test_python_correlations_survive_calls() -> None:
     """Scenario: Python correlations survive calls."""
     x = Measured.base(2000.0, 0.01, "x")
     difference = pyrmathsky.delta_t(x) - pyrmathsky.delta_t(x)
@@ -129,12 +147,12 @@ def test_python_correlations_survive_calls():
     single = pyrmathsky.delta_t(x)
     assert sum_twice.std_dev == pytest.approx(2 * single.std_dev, rel=1e-12)
     seen = []
-    original = _uncertain._function
+    original = _uncertain._function  # noqa: SLF001
 
-    def spy(name, integers):
+    def spy(name: str, integers: int) -> Any:  # noqa: ANN401
         function = original(name, integers)
 
-        def call(*args):
+        def call(*args: Any) -> Any:  # noqa: ANN401
             seen.append(args[integers + 2])
             return function(*args)
 
@@ -142,18 +160,18 @@ def test_python_correlations_survive_calls():
 
     a = Measured.base(1.0, 0.01, "a")
     b = Measured(1.5, {"a": (1.0, 0.01), "b": (0.5, 0.02)})
-    _uncertain._function = spy
+    _uncertain._function = spy  # noqa: SLF001
     try:
         pyrmathsky.angular_separation(a, b, 0.3, 0.2)
     finally:
-        _uncertain._function = original
+        _uncertain._function = original  # noqa: SLF001
     corr = seen[0]
     assert corr[0] == 1.0
     assert corr[1] == pytest.approx(a.covariance(b) / (a.std_dev * b.std_dev))
     assert corr[1] == corr[4]
 
 
-def test_python_exact_and_invalid_inputs():
+def test_python_exact_and_invalid_inputs() -> None:
     """Scenario: Python exact and invalid inputs."""
     exact = Measured(2000.0, {})
     assert pyrmathsky.delta_t(exact).std_dev == 0.0
@@ -169,32 +187,35 @@ def test_python_exact_and_invalid_inputs():
 class _Fixed:
     """A measured object with a fixed standard deviation and no arithmetic needs."""
 
-    def __init__(self, nominal, std_dev):
+    def __init__(self, nominal: float, std_dev: float) -> None:
+        """Store both values."""
         self.nominal, self.std_dev = nominal, std_dev
 
 
-def test_python_limit_and_corner_warnings():
+def test_python_limit_and_corner_warnings() -> None:
     """Scenario: Python limit and corner warnings."""
     latitude = Measured.base(math.pi / 2 - 1e-9, 1e-3, "lat")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         result = pyrmathsky.geocentric_observer(latitude, 0.0)
-    messages = [str(w.message) for w in caught if issubclass(w.category, pyrmathsky.NearLimitWarning)]
+    near = pyrmathsky.NearLimitWarning
+    messages = [str(w.message) for w in caught if issubclass(w.category, near)]
     assert issubclass(pyrmathsky.NearLimitWarning, UserWarning)
     assert messages
     assert all("latitude" in m for m in messages)
     assert result.rho_sin.std_dev >= 0.0
 
 
-def test_python_unavailable_outputs():
+def test_python_unavailable_outputs() -> None:
     """Scenario: Python unavailable outputs."""
-    with pytest.raises(pyrmathsky.SkyError, match="delta_t|unavailable"):
+    with pytest.raises(pyrmathsky.SkyError, match=r"delta_t|unavailable"):
         pyrmathsky.delta_t(Measured.base(1900.0, 1.0, "y"))
-    printed = pyrmathsky.moon_horizontal(2451545.0, 69.0, 0.5, 0.1, Measured.base(0.0, 1.0, "h"))
+    height = Measured.base(0.0, 1.0, "h")
+    printed = pyrmathsky.moon_horizontal(2451545.0, 69.0, 0.5, 0.1, height)
     assert "unavailable" in repr(printed)
 
 
-def test_python_stubs_and_array_boundary():
+def test_python_stubs_and_array_boundary() -> None:
     """Scenario: Python stubs and array boundary."""
     text = (ROOT / "python/pyrmathsky/__init__.pyi").read_text()
     plain = text.index("def delta_t(year: float) -> float")
@@ -202,7 +223,7 @@ def test_python_stubs_and_array_boundary():
     assert "NearLimitWarning" in text
 
 
-def test_python_batch_samples_rejected():
+def test_python_batch_samples_rejected() -> None:
     """Scenario: Python stubs and array boundary (uncertain samples in a batch array)."""
     with pytest.raises((TypeError, ctypes.ArgumentError)):
         pyrmathsky.constellation_at(Measured.base(1.0, 0.1, "a"), 0.1)
