@@ -8,6 +8,7 @@ from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import FUNCTIONS, LIB, TYPES
+from ._uncertain import propagate
 
 _RESULT_FIELDS = {
     "calendar_date_values": ("CalendarDate", (("year", int), ("month", int), ("day", float))),
@@ -39,10 +40,15 @@ def _bind(name: str, params: tuple[tuple[str, str], ...], output: str) -> Callab
             if kind in _LIMITS and not _LIMITS[kind][0] <= value < _LIMITS[kind][1]:
                 detail.field, detail.reason = field.encode(), b"integer outside C type range"
                 check(1 + 256 * (position + 1), detail)
-        check(
-            getattr(LIB, "rm_sky_" + name)(*bound.args, ct.byref(result), ct.byref(detail)),
-            detail,
-        )
+        try:
+            status = getattr(LIB, "rm_sky_" + name)(*bound.args, ct.byref(result), ct.byref(detail))
+        except ct.ArgumentError:
+            # Only here, after the plain path found a non-number, are nominal and std_dev read.
+            measured = propagate(name, params, output, bound.arguments, _RESULTS, call)
+            if measured is None:
+                raise
+            return measured
+        check(status, detail)
         return (
             _RESULTS[output](*(getattr(result, field) for field, _ in result._fields_))
             if output in _RESULTS
