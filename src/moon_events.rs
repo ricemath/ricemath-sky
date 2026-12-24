@@ -11,7 +11,9 @@
 use core::f64::consts::PI;
 
 use crate::error::Error;
-use crate::moon::moon_position;
+use crate::moon::{moon_position, moon_position_d};
+use crate::riseset::{BodyD, events_pair};
+use crate::uncertain::{Correlation, Dual, Measured, PropagatedField, UncertainError};
 use crate::riseset::{BodyState, DayEvents, rise_transit_set};
 
 /// The apparent right ascension and declination of the Moon, and the altitude of the event.
@@ -100,3 +102,22 @@ pub fn moon_rise_set(
 ) -> Result<DayEvents, Error> {
     rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, moon_body)
 }
+
+/// The Moon with derivatives, for the uncertain forms.
+struct MoonBody;
+
+impl BodyD for MoonBody {
+    fn state<const N: usize>(&self, jd_tt: Dual<N>) -> [Dual<N>; 3] {
+        let m = moon_position_d(jd_tt);
+        [m[5], m[6], m[3] * 0.7275 + -(0.5667 * (PI / 180.0))]
+    }
+}
+
+events_pair!(
+    "moon_events",
+    "moon_rise_set",
+    moon_rise_set_u,
+    moon_rise_set_propagate,
+    MoonBody,
+    |x: [f64; 4]| moon_rise_set(x[0], x[1], x[2], x[3])
+);

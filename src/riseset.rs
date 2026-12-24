@@ -8,7 +8,7 @@
 
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use crate::constants::SECONDS_PER_DAY;
+use crate::constants::{J2000, SECONDS_PER_DAY};
 use crate::error::{Error, check_delta_t, check_jd, check_latitude, invalid};
 use crate::frames::{equatorial_to_horizontal, greenwich_apparent_sidereal_time};
 use crate::math::wrap_tau;
@@ -380,6 +380,67 @@ pub(crate) fn events_u(r: [Option<PropagatedField<4>>; 3]) -> DayEventsU {
 
 /// The input ranges of the four inputs of a rise and set function.
 pub(crate) const EVENT_JD_SPAN: f64 = 365_250.0;
+
+/// The `_u` and `_propagate` forms of a function of the rise and set family.
+macro_rules! events_pair {
+    ($module:literal, $plain:literal, $u:ident, $p:ident, $body:expr, $plainf:expr
+     $(, $ea:ident : $ety:ty = $ex:literal)*) => {
+        #[doc = concat!("Uncertain form of [`", $plain, "`]: one [`Measured`] for each real input, in\n",
+            "the same order. An event that does not happen is `None`. An event within 2 standard\n",
+            "deviations of the edge of the day is unavailable with a reason, because the first\n",
+            "event of the day changes there. The values have the bits of the plain result.\n\n")]
+        #[doc = concat!("# Usage\n\nGive an exact input as `Measured::exact`. The event times are UT1 Julian days;\n",
+            "their standard deviation is in days. The derivative is the implicit derivative of the\n",
+            "equation that the event solves.\n\n# Errors\n\nThe error of the plain call, or a bad standard deviation.\n\n",
+            "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n",
+            "let m = |v| Measured::new(v, 1e-6).unwrap();\n",
+            "let r = ricemath_sky::", $module, "::", stringify!($u), "(m(2460310.5), m(69.0), m(0.9), m(0.1)",
+            $(", ", $ex,)* ");\nassert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
+        pub fn $u(
+            jd_ut1_start: Measured<f64>,
+            delta_t: Measured<f64>,
+            latitude: Measured<f64>,
+            longitude: Measured<f64>
+            $(, $ea: $ety)*
+        ) -> Result<$crate::riseset::DayEventsU, UncertainError> {
+            let m = [jd_ut1_start, delta_t, latitude, longitude];
+            let r = $crate::riseset::run_events(&$crate::riseset::EVENT_IN, &m, None, false, &$body, $plainf)?;
+            Ok($crate::riseset::events_u(r))
+        }
+
+        #[doc = concat!("The `_propagate` form of [`", $plain, "`]: arrays of values and standard\n",
+            "deviations, an optional correlation matrix, and the full gradient of each event time with\n",
+            "respect to `jd_ut1_start`, `delta_t`, `latitude` and `longitude`. The gradient with respect\n",
+            "to `jd_ut1_start` is 0 (it only selects the day).\n\n")]
+        #[doc = concat!("# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n",
+            "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation matrix.\n\n",
+            "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p),
+            "([2460310.5, 69.0, 0.9, 0.1], [1e-6; 4], None",
+            $(", ", $ex,)* ");\nassert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`], [`", stringify!($u), "`]")]
+        ///
+        /// Citation: source: none (no external source text was read); locator: missing; read: none.
+        pub fn $p(
+            x: [f64; 4],
+            u: [f64; 4],
+            corr: Option<&Correlation<4>>
+            $(, $ea: $ety)*
+        ) -> Result<[Option<PropagatedField<4>>; 3], UncertainError> {
+            let m = $crate::uncertain::join(&x, &u, &$crate::riseset::EVENT_IN)?;
+            $crate::riseset::run_events(&$crate::riseset::EVENT_IN, &m, corr, true, &$body, $plainf)
+        }
+    };
+}
+pub(crate) use events_pair;
+
+/// The four inputs of a rise and set function.
+pub(crate) const EVENT_IN: [Input; 4] = [
+    crate::uncertain::input!("jd_ut1_start", J2000 - EVENT_JD_SPAN, J2000 + EVENT_JD_SPAN),
+    crate::uncertain::input!("delta_t", -1e6, 1e6),
+    crate::uncertain::input!("latitude", -FRAC_PI_2, FRAC_PI_2),
+    crate::uncertain::input!("longitude", -TAU, TAU),
+];
 
 #[cfg(test)]
 mod mutation_tests {

@@ -13,7 +13,9 @@ use crate::constants::SUN_RISE_SET_ALTITUDE;
 use crate::error::{Error, check_finite, check_jd, invalid};
 use crate::math::wrap_tau;
 use crate::riseset::{BodyState, DayEvents, rise_transit_set};
-use crate::sun::sun_position;
+use crate::riseset::{BodyD, events_pair};
+use crate::sun::{sun_position, sun_position_d};
+use crate::uncertain::{Correlation, Dual, Measured, PropagatedField, UncertainError};
 use crate::time::julian_day;
 
 /// The kind of twilight: the depression of the centre of the Sun below the horizon.
@@ -35,6 +37,45 @@ pub enum Twilight {
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
     Astronomical,
 }
+
+/// The Sun with derivatives and a fixed standard altitude, for the uncertain forms.
+struct SunBody(f64);
+
+impl BodyD for SunBody {
+    fn state<const N: usize>(&self, jd_tt: Dual<N>) -> [Dual<N>; 3] {
+        let m = sun_position_d(jd_tt);
+        [m[3], m[4], Dual::c(self.0)]
+    }
+}
+
+/// The standard altitude of a kind of twilight, radians.
+fn twilight_altitude(kind: Twilight) -> f64 {
+    let degrees = match kind {
+        Twilight::Civil => -6.0,
+        Twilight::Nautical => -12.0,
+        Twilight::Astronomical => -18.0,
+    };
+    degrees * (PI / 180.0)
+}
+
+events_pair!(
+    "sun_events",
+    "sun_rise_set",
+    sun_rise_set_u,
+    sun_rise_set_propagate,
+    SunBody(SUN_RISE_SET_ALTITUDE),
+    |x: [f64; 4]| sun_rise_set(x[0], x[1], x[2], x[3])
+);
+
+events_pair!(
+    "sun_events",
+    "twilight",
+    twilight_u,
+    twilight_propagate,
+    SunBody(twilight_altitude(kind)),
+    |x: [f64; 4]| twilight(x[0], x[1], x[2], x[3], kind),
+    kind: Twilight = "ricemath_sky::sun_events::Twilight::Civil"
+);
 
 /// The apparent right ascension and declination of the Sun, and the altitude of the event.
 fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
