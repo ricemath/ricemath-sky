@@ -105,7 +105,7 @@ def measured_bindings(bound: list[Binding]) -> list[tuple[Binding, list[str], in
     return pairs
 
 
-def measured_dispatch(binding: Binding, measured: list[str]) -> str:
+def measured_dispatch(binding: Binding) -> str:
     """Emit the adapter of the `_propagate` form; all plain inputs come in plain order."""
     lines = [f"static int32_t calls_{binding.name}(const double *a, const double *s, double *ov,",
              "                          double *os, int32_t *on, double *og,",
@@ -234,7 +234,7 @@ def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
                   f"{{{fields}}}, call_{b.name}, {len(b.handles)}, {int(b.rows)}}},\n")
     table += "};\n"
     pairs = measured_bindings(bound)
-    table += "".join(measured_dispatch(b, x) for b, x, _, _ in pairs)
+    table += "".join(measured_dispatch(b) for b, _, _, _ in pairs)
     table += "static const struct measured_binding measured_bindings[] = {\n"
     for b, x, m, outs in pairs:
         table += (f'    {{"{b.name}", {len(b.inputs)}, {len(x)}, {m}, '
