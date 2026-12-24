@@ -12,7 +12,7 @@ import (
 func fdGrad(t *testing.T, x []float64, k int, f func(x []float64) []float64) []float64 {
 	g := make([]float64, len(x))
 	for i := range x {
-		h := 1e-6 * math.Max(1, math.Abs(x[i]))
+		h := math.Min(1e-6*math.Max(1, math.Abs(x[i])), 1e-4)
 		a, b := append([]float64(nil), x...), append([]float64(nil), x...)
 		a[i] += h
 		b[i] -= h
