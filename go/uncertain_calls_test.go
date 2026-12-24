@@ -9,7 +9,7 @@ import (
 )
 
 // fdGrad is a central-difference gradient of output k of f.
-func fdGrad(t *testing.T, x []float64, k int, f func(x []float64) []float64) []float64 {
+func fdGrad(x []float64, k int, f func(x []float64) []float64) []float64 {
 	g := make([]float64, len(x))
 	for i := range x {
 		h := math.Min(1e-6*math.Max(1, math.Abs(x[i])), 1e-4)
@@ -48,11 +48,8 @@ func TestUncertainCallsGradientsMatchDifferences(t *testing.T) {
 		}
 		plain := func(x []float64) []float64 { v, _ := c.spec.plain(x); return v }
 		for k := range gs {
-			fd := fdGrad(t, c.x, k, plain)
+			fd := fdGrad(c.x, k, plain)
 			for i := range fd {
-				if k == 0 && c.name == "topocentric" && i == 0 {
-					// the wrapped right ascension has no jump at this point
-				}
 				if !closeTo(gs[k][i], fd[i], 1e-5) {
 					t.Errorf("%s out %d in %d: %v vs %v", c.name, k, i, gs[k][i], fd[i])
 				}

@@ -32,7 +32,7 @@ func startOnly(event, eventJd float64, plain func(t float64) (float64, bool), st
 			return Uncertain{}, &UnavailableError{"the selected event changes within 2 standard deviations of the start day"}
 		}
 	}
-	return f.Propagated.Output, nil
+	return f.Output, nil
 }
 
 // MoonApsisU is NextMoonApsis with an uncertain time and distance.

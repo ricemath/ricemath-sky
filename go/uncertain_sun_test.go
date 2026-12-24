@@ -27,7 +27,7 @@ func TestUncertainSunGradientsMatchDifferences(t *testing.T) {
 		}
 		plain := func(x []float64) []float64 { v, _ := c.spec.plain(x); return v }
 		for k := range gs {
-			fd := fdGrad(t, c.x, k, plain)
+			fd := fdGrad(c.x, k, plain)
 			for i := range fd {
 				if !closeTo(gs[k][i], fd[i], 1e-4) {
 					t.Errorf("%s out %d in %d: %v vs %v", c.name, k, i, gs[k][i], fd[i])
@@ -44,7 +44,7 @@ func TestUncertainSunUMatchesPropagateAndPlain(t *testing.T) {
 		t.Fatalf("%v %v", r, err)
 	}
 	q, err := NewSunPositionPropagate([]float64{2451545.3}, []float64{1e-4}, nil)
-	if err != nil || q.Distance.Propagated.Output != r.Distance.Output {
+	if err != nil || q.Distance.Output != r.Distance.Output {
 		t.Fatalf("%v %v", q, err)
 	}
 	e, err := EquationOfTimeU(Exact(2451545.3))
