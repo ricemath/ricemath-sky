@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- R: the scalar functions accept values of S3 class `uncertain` in any real argument, mixed with plain numbers (accessors `nominal()`, `std_dev()`, optional `covariance()`). Unavailable fields are `NA` with an `unavailable` mapping; `near_limit` warnings name the input. Python and R pages have an Uncertainty section. The plain calls do not change.
 - Java: the shared types for numbers with an uncertainty: `Measured` (with `Measured.exact`), `MeasuredResult` (value, std_dev, gradient, near_limit warnings, unavailable outputs with reasons), the error kinds `BAD_CORRELATION` and `UNAVAILABLE` of `SkyException`, and the helper `Propagate` over the C `_propagate` calls. No overload is added yet; the plain calls do not change.
 - Fortran: numbers with an uncertainty (first group) for `sky_julian_day`, `sky_delta_t`, `sky_sun_position`, `sky_moon_illumination`, `sky_illuminated_fraction` and `sky_angular_separation`: the same generic name accepts `measured(value, std_dev)` inputs and an optional correlation matrix. The plain calls do not change.
 
