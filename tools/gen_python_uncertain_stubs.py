@@ -12,8 +12,6 @@ STUB = ROOT / "python/pyrmathsky/__init__.pyi"
 HEADER = (ROOT / "capi/include/ricemath_sky_uncertain.h").read_text()
 PROTOCOL = '''
 class Measured(Protocol):
-    """A duck-typed measured number: nominal, std_dev and caller arithmetic."""
-
     nominal: float
     std_dev: float
 

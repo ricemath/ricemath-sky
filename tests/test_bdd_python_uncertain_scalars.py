@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# pyright: reportMissingImports=false, reportAttributeAccessIssue=false, reportArgumentType=false, reportCallIssue=false
 """Scenarios of tests/features/python_uncertain_scalars.feature, written as plain pytest tests.
 
 Needs the C library (RICEMATH_SKY_LIB or target/release). The measured class below tracks
@@ -19,8 +20,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 os.environ.setdefault("RICEMATH_SKY_LIB", str(ROOT / "target" / "release" / "libricemath_sky_capi.so"))
-import pyrmathsky  # noqa: E402
-from pyrmathsky import _uncertain  # noqa: E402
+import pyrmathsky
+from pyrmathsky import _uncertain
 
 
 class Measured:
@@ -70,13 +71,6 @@ class Measured:
 def _rows():
     lines = [x for x in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines() if not x.startswith("#")]
     return list(csv.DictReader(lines, delimiter="\t"))
-
-
-def _same(function, output, args):
-    result = function(*args)
-    return result if output is None else getattr(result, ("right_ascension", "declination")[output]
-        if function.__name__ == "ecliptic_to_equatorial" else ("azimuth", "altitude")[output]
-        if function.__name__ == "equatorial_to_horizontal" else "")
 
 
 def test_python_plain_compatibility():

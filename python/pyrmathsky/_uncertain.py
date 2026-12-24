@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 # ruff: noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917, E501
+# pyright: reportAttributeAccessIssue=false, reportArgumentType=false, reportOperatorIssue=false
 """Accept duck-typed measured arguments by calling the C `_propagate` exports.
 
 A measured object has `nominal` and `std_dev`, and supports subtraction, multiplication by a

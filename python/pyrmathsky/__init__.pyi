@@ -4,13 +4,11 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Any, Protocol, overload
+from typing import Any, Protocol, TypeVar, overload
 
 from . import _events
 
 class Measured(Protocol):
-    """A duck-typed measured number: nominal, std_dev and caller arithmetic."""
-
     nominal: float
     std_dev: float
 
@@ -53,7 +51,9 @@ class Horizontal:
     azimuth: float
     altitude: float
 
-_doc: Callable[[str], Callable[[Any], Any]]
+_F = TypeVar("_F")
+
+def _doc(text: str) -> Callable[[_F], _F]: ...
 
 @_doc("""
 * Units: jd is a Julian day in days (TT or UT1 as named); the result is a Julian day in days.
