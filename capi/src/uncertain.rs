@@ -465,15 +465,15 @@ propagate! { "Moon position with an uncertain TT Julian day.", rm_sky_moon_posit
 [], ["jd_tt"], 1, 7, |x, u, c| ricemath_sky::moon::moon_position_propagate(x, u, c) }
 propagate! { "Lunar shadow radii with an uncertain TT Julian day.", rm_sky_lunar_shadow_radii_propagate, rm_sky_lunar_shadow_radii_propagate_f32,
 [], ["jd_tt"], 1, 2, |x, u, c| ricemath_sky::phases::lunar_shadow_radii_propagate(x, u, c) }
-propagate! { "Event time of next_moon_quarter with an uncertain start day.", rm_sky_next_moon_quarter_propagate, rm_sky_next_moon_quarter_propagate_f32,
+propagate! { "Event time of `next_moon_quarter` with an uncertain start day.", rm_sky_next_moon_quarter_propagate, rm_sky_next_moon_quarter_propagate_f32,
 [], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_moon_quarter_propagate(x, u, c)) }
-propagate! { "Event time of next_moon_apsis with an uncertain start day.", rm_sky_next_moon_apsis_propagate, rm_sky_next_moon_apsis_propagate_f32,
+propagate! { "Event time of `next_moon_apsis` with an uncertain start day.", rm_sky_next_moon_apsis_propagate, rm_sky_next_moon_apsis_propagate_f32,
 [], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_moon_apsis_propagate(x, u, c)) }
-propagate! { "Event time of next_moon_node with an uncertain start day.", rm_sky_next_moon_node_propagate, rm_sky_next_moon_node_propagate_f32,
+propagate! { "Event time of `next_moon_node` with an uncertain start day.", rm_sky_next_moon_node_propagate, rm_sky_next_moon_node_propagate_f32,
 [], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_moon_node_propagate(x, u, c)) }
-propagate! { "Event time of next_lunar_eclipse with an uncertain start day.", rm_sky_next_lunar_eclipse_propagate, rm_sky_next_lunar_eclipse_propagate_f32,
+propagate! { "Event time of `next_lunar_eclipse` with an uncertain start day.", rm_sky_next_lunar_eclipse_propagate, rm_sky_next_lunar_eclipse_propagate_f32,
 [], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_lunar_eclipse_propagate(x, u, c)) }
-propagate! { "Event time of next_solar_eclipse with an uncertain start day.", rm_sky_next_solar_eclipse_propagate, rm_sky_next_solar_eclipse_propagate_f32,
+propagate! { "Event time of `next_solar_eclipse` with an uncertain start day.", rm_sky_next_solar_eclipse_propagate, rm_sky_next_solar_eclipse_propagate_f32,
 [], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_solar_eclipse_propagate(x, u, c)) }
 propagate! { "Next solar longitude with uncertain start day and longitude.", rm_sky_next_solar_longitude_propagate, rm_sky_next_solar_longitude_propagate_f32,
 [], ["jd_tt", "longitude"], 2, 1, |x, u, c| one(ricemath_sky::sun_events::next_solar_longitude_propagate(x, u, c)) }
