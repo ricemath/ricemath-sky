@@ -1381,6 +1381,610 @@ public final class Sky {
         }
     }
 
+    /** Call {@code rm_sky_julian_day_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param year integer input
+     * @param month integer input
+     * @param day measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult julianDay(int year, int month, Measured day) {
+        return Propagate.run("julian_day", new int[] {year, month},
+            java.util.List.of("day"), java.util.List.of("value"),
+            new double[] {day.value()},
+            new double[] {day.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_sun_position_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult sunPosition(Measured jdTt) {
+        return Propagate.run("sun_position", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("true_longitude", "apparent_longitude", "distance", "right_ascension", "declination"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_moon_illumination_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult moonIllumination(Measured jdTt) {
+        return Propagate.run("moon_illumination", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("elongation", "phase_angle", "illuminated_fraction"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_illuminated_fraction_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param phaseAngle measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult illuminatedFraction(Measured phaseAngle) {
+        return Propagate.run("illuminated_fraction", new int[] {},
+            java.util.List.of("phase_angle"), java.util.List.of("value"),
+            new double[] {phaseAngle.value()},
+            new double[] {phaseAngle.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_angular_separation_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param ra1 measured input
+     * @param dec1 measured input
+     * @param ra2 measured input
+     * @param dec2 measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult angularSeparation(Measured ra1, Measured dec1, Measured ra2, Measured dec2) {
+        return Propagate.run("angular_separation", new int[] {},
+            java.util.List.of("ra1", "dec1", "ra2", "dec2"), java.util.List.of("value"),
+            new double[] {ra1.value(), dec1.value(), ra2.value(), dec2.value()},
+            new double[] {ra1.stdDev(), dec1.stdDev(), ra2.stdDev(), dec2.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_delta_t_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param year measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult deltaT(Measured year) {
+        return Propagate.run("delta_t", new int[] {},
+            java.util.List.of("year"), java.util.List.of("value"),
+            new double[] {year.value()},
+            new double[] {year.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_mean_obliquity_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult meanObliquity(Measured jdTt) {
+        return Propagate.run("mean_obliquity", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("value"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_nutation_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nutation(Measured jdTt) {
+        return Propagate.run("nutation", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("longitude", "obliquity"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_ecliptic_to_equatorial_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param longitude measured input
+     * @param latitude measured input
+     * @param obliquity measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult eclipticToEquatorial(Measured longitude, Measured latitude, Measured obliquity) {
+        return Propagate.run("ecliptic_to_equatorial", new int[] {},
+            java.util.List.of("longitude", "latitude", "obliquity"), java.util.List.of("right_ascension", "declination"),
+            new double[] {longitude.value(), latitude.value(), obliquity.value()},
+            new double[] {longitude.stdDev(), latitude.stdDev(), obliquity.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_equatorial_to_ecliptic_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param rightAscension measured input
+     * @param declination measured input
+     * @param obliquity measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult equatorialToEcliptic(Measured rightAscension, Measured declination, Measured obliquity) {
+        return Propagate.run("equatorial_to_ecliptic", new int[] {},
+            java.util.List.of("right_ascension", "declination", "obliquity"), java.util.List.of("longitude", "latitude"),
+            new double[] {rightAscension.value(), declination.value(), obliquity.value()},
+            new double[] {rightAscension.stdDev(), declination.stdDev(), obliquity.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_equatorial_to_horizontal_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param hourAngle measured input
+     * @param declination measured input
+     * @param latitude measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult equatorialToHorizontal(Measured hourAngle, Measured declination, Measured latitude) {
+        return Propagate.run("equatorial_to_horizontal", new int[] {},
+            java.util.List.of("hour_angle", "declination", "latitude"), java.util.List.of("azimuth", "altitude"),
+            new double[] {hourAngle.value(), declination.value(), latitude.value()},
+            new double[] {hourAngle.stdDev(), declination.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_horizontal_to_equatorial_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param azimuth measured input
+     * @param altitude measured input
+     * @param latitude measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult horizontalToEquatorial(Measured azimuth, Measured altitude, Measured latitude) {
+        return Propagate.run("horizontal_to_equatorial", new int[] {},
+            java.util.List.of("azimuth", "altitude", "latitude"), java.util.List.of("hour_angle", "declination"),
+            new double[] {azimuth.value(), altitude.value(), latitude.value()},
+            new double[] {azimuth.stdDev(), altitude.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_parallactic_angle_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param hourAngle measured input
+     * @param declination measured input
+     * @param latitude measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult parallacticAngle(Measured hourAngle, Measured declination, Measured latitude) {
+        return Propagate.run("parallactic_angle", new int[] {},
+            java.util.List.of("hour_angle", "declination", "latitude"), java.util.List.of("value"),
+            new double[] {hourAngle.value(), declination.value(), latitude.value()},
+            new double[] {hourAngle.stdDev(), declination.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_greenwich_mean_sidereal_time_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdUt1 measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult greenwichMeanSiderealTime(Measured jdUt1) {
+        return Propagate.run("greenwich_mean_sidereal_time", new int[] {},
+            java.util.List.of("jd_ut1"), java.util.List.of("value"),
+            new double[] {jdUt1.value()},
+            new double[] {jdUt1.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_greenwich_apparent_sidereal_time_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdUt1 measured input
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult greenwichApparentSiderealTime(Measured jdUt1, Measured jdTt) {
+        return Propagate.run("greenwich_apparent_sidereal_time", new int[] {},
+            java.util.List.of("jd_ut1", "jd_tt"), java.util.List.of("value"),
+            new double[] {jdUt1.value(), jdTt.value()},
+            new double[] {jdUt1.stdDev(), jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_precess_equatorial_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param rightAscension measured input
+     * @param declination measured input
+     * @param jdTtFrom measured input
+     * @param jdTtTo measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult precessEquatorial(Measured rightAscension, Measured declination, Measured jdTtFrom, Measured jdTtTo) {
+        return Propagate.run("precess_equatorial", new int[] {},
+            java.util.List.of("right_ascension", "declination", "jd_tt_from", "jd_tt_to"), java.util.List.of("right_ascension", "declination"),
+            new double[] {rightAscension.value(), declination.value(), jdTtFrom.value(), jdTtTo.value()},
+            new double[] {rightAscension.stdDev(), declination.stdDev(), jdTtFrom.stdDev(), jdTtTo.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_equatorial_to_galactic_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param rightAscension measured input
+     * @param declination measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult equatorialToGalactic(Measured rightAscension, Measured declination) {
+        return Propagate.run("equatorial_to_galactic", new int[] {},
+            java.util.List.of("right_ascension", "declination"), java.util.List.of("longitude", "latitude"),
+            new double[] {rightAscension.value(), declination.value()},
+            new double[] {rightAscension.stdDev(), declination.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_galactic_to_equatorial_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param longitude measured input
+     * @param latitude measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult galacticToEquatorial(Measured longitude, Measured latitude) {
+        return Propagate.run("galactic_to_equatorial", new int[] {},
+            java.util.List.of("longitude", "latitude"), java.util.List.of("right_ascension", "declination"),
+            new double[] {longitude.value(), latitude.value()},
+            new double[] {longitude.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_phase_angle_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param elongation measured input
+     * @param sunDistanceKm measured input
+     * @param moonDistanceKm measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult phaseAngle(Measured elongation, Measured sunDistanceKm, Measured moonDistanceKm) {
+        return Propagate.run("phase_angle", new int[] {},
+            java.util.List.of("elongation", "sun_distance_km", "moon_distance_km"), java.util.List.of("value"),
+            new double[] {elongation.value(), sunDistanceKm.value(), moonDistanceKm.value()},
+            new double[] {elongation.stdDev(), sunDistanceKm.stdDev(), moonDistanceKm.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_bright_limb_angle_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param sunRightAscension measured input
+     * @param sunDeclination measured input
+     * @param moonRightAscension measured input
+     * @param moonDeclination measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult brightLimbAngle(Measured sunRightAscension, Measured sunDeclination, Measured moonRightAscension, Measured moonDeclination) {
+        return Propagate.run("bright_limb_angle", new int[] {},
+            java.util.List.of("sun_right_ascension", "sun_declination", "moon_right_ascension", "moon_declination"), java.util.List.of("value"),
+            new double[] {sunRightAscension.value(), sunDeclination.value(), moonRightAscension.value(), moonDeclination.value()},
+            new double[] {sunRightAscension.stdDev(), sunDeclination.stdDev(), moonRightAscension.stdDev(), moonDeclination.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_moon_topocentric_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdUt1 measured input
+     * @param deltaT measured input
+     * @param latitude measured input
+     * @param longitude measured input
+     * @param heightM measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult moonTopocentric(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude, Measured heightM) {
+        return Propagate.run("moon_topocentric", new int[] {},
+            java.util.List.of("jd_ut1", "delta_t", "latitude", "longitude", "height_m"), java.util.List.of("right_ascension", "declination"),
+            new double[] {jdUt1.value(), deltaT.value(), latitude.value(), longitude.value(), heightM.value()},
+            new double[] {jdUt1.stdDev(), deltaT.stdDev(), latitude.stdDev(), longitude.stdDev(), heightM.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_moon_horizontal_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdUt1 measured input
+     * @param deltaT measured input
+     * @param latitude measured input
+     * @param longitude measured input
+     * @param heightM measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult moonHorizontal(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude, Measured heightM) {
+        return Propagate.run("moon_horizontal", new int[] {},
+            java.util.List.of("jd_ut1", "delta_t", "latitude", "longitude", "height_m"), java.util.List.of("azimuth", "altitude"),
+            new double[] {jdUt1.value(), deltaT.value(), latitude.value(), longitude.value(), heightM.value()},
+            new double[] {jdUt1.stdDev(), deltaT.stdDev(), latitude.stdDev(), longitude.stdDev(), heightM.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_geocentric_observer_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param latitude measured input
+     * @param heightM measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult geocentricObserver(Measured latitude, Measured heightM) {
+        return Propagate.run("geocentric_observer", new int[] {},
+            java.util.List.of("latitude", "height_m"), java.util.List.of("rho_sin", "rho_cos"),
+            new double[] {latitude.value(), heightM.value()},
+            new double[] {latitude.stdDev(), heightM.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_topocentric_equatorial_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param rightAscension measured input
+     * @param declination measured input
+     * @param distanceKm measured input
+     * @param latitude measured input
+     * @param heightM measured input
+     * @param localSiderealTime measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult topocentricEquatorial(Measured rightAscension, Measured declination, Measured distanceKm, Measured latitude, Measured heightM, Measured localSiderealTime) {
+        return Propagate.run("topocentric_equatorial", new int[] {},
+            java.util.List.of("right_ascension", "declination", "distance_km", "latitude", "height_m", "local_sidereal_time"), java.util.List.of("right_ascension", "declination"),
+            new double[] {rightAscension.value(), declination.value(), distanceKm.value(), latitude.value(), heightM.value(), localSiderealTime.value()},
+            new double[] {rightAscension.stdDev(), declination.stdDev(), distanceKm.stdDev(), latitude.stdDev(), heightM.stdDev(), localSiderealTime.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_refraction_from_apparent_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param altitude measured input
+     * @param pressureHpa measured input
+     * @param temperatureC measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult refractionFromApparent(Measured altitude, Measured pressureHpa, Measured temperatureC) {
+        return Propagate.run("refraction_from_apparent", new int[] {},
+            java.util.List.of("altitude", "pressure_hpa", "temperature_c"), java.util.List.of("value"),
+            new double[] {altitude.value(), pressureHpa.value(), temperatureC.value()},
+            new double[] {altitude.stdDev(), pressureHpa.stdDev(), temperatureC.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_refraction_from_true_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param altitude measured input
+     * @param pressureHpa measured input
+     * @param temperatureC measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult refractionFromTrue(Measured altitude, Measured pressureHpa, Measured temperatureC) {
+        return Propagate.run("refraction_from_true", new int[] {},
+            java.util.List.of("altitude", "pressure_hpa", "temperature_c"), java.util.List.of("value"),
+            new double[] {altitude.value(), pressureHpa.value(), temperatureC.value()},
+            new double[] {altitude.stdDev(), pressureHpa.stdDev(), temperatureC.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_equation_of_time_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult equationOfTime(Measured jdTt) {
+        return Propagate.run("equation_of_time", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("value"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_sun_hour_angle_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdUt1 measured input
+     * @param deltaT measured input
+     * @param longitude measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult sunHourAngle(Measured jdUt1, Measured deltaT, Measured longitude) {
+        return Propagate.run("sun_hour_angle", new int[] {},
+            java.util.List.of("jd_ut1", "delta_t", "longitude"), java.util.List.of("value"),
+            new double[] {jdUt1.value(), deltaT.value(), longitude.value()},
+            new double[] {jdUt1.stdDev(), deltaT.stdDev(), longitude.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_sun_horizontal_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdUt1 measured input
+     * @param deltaT measured input
+     * @param latitude measured input
+     * @param longitude measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult sunHorizontal(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude) {
+        return Propagate.run("sun_horizontal", new int[] {},
+            java.util.List.of("jd_ut1", "delta_t", "latitude", "longitude"), java.util.List.of("azimuth", "altitude"),
+            new double[] {jdUt1.value(), deltaT.value(), latitude.value(), longitude.value()},
+            new double[] {jdUt1.stdDev(), deltaT.stdDev(), latitude.stdDev(), longitude.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_tt_from_ut1_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdUt1 measured input
+     * @param deltaT measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult ttFromUt1(Measured jdUt1, Measured deltaT) {
+        return Propagate.run("tt_from_ut1", new int[] {},
+            java.util.List.of("jd_ut1", "delta_t"), java.util.List.of("value"),
+            new double[] {jdUt1.value(), deltaT.value()},
+            new double[] {jdUt1.stdDev(), deltaT.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_ut1_from_tt_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @param deltaT measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult ut1FromTt(Measured jdTt, Measured deltaT) {
+        return Propagate.run("ut1_from_tt", new int[] {},
+            java.util.List.of("jd_tt", "delta_t"), java.util.List.of("value"),
+            new double[] {jdTt.value(), deltaT.value()},
+            new double[] {jdTt.stdDev(), deltaT.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_jd_from_unix_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param seconds measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult jdFromUnix(Measured seconds) {
+        return Propagate.run("jd_from_unix", new int[] {},
+            java.util.List.of("seconds"), java.util.List.of("value"),
+            new double[] {seconds.value()},
+            new double[] {seconds.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_unix_from_jd_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jd measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult unixFromJd(Measured jd) {
+        return Propagate.run("unix_from_jd", new int[] {},
+            java.util.List.of("jd"), java.util.List.of("value"),
+            new double[] {jd.value()},
+            new double[] {jd.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_moon_position_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult moonPosition(Measured jdTt) {
+        return Propagate.run("moon_position", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("longitude", "latitude", "distance", "parallax", "apparent_longitude", "right_ascension", "declination"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_lunar_shadow_radii_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult lunarShadowRadii(Measured jdTt) {
+        return Propagate.run("lunar_shadow_radii", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("umbra", "penumbra"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_next_moon_quarter_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nextMoonQuarter(Measured jdTt) {
+        return Propagate.run("next_moon_quarter", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("jd_tt"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_next_moon_apsis_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nextMoonApsis(Measured jdTt) {
+        return Propagate.run("next_moon_apsis", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("jd_tt"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_next_moon_node_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nextMoonNode(Measured jdTt) {
+        return Propagate.run("next_moon_node", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("jd_tt"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_next_lunar_eclipse_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nextLunarEclipse(Measured jdTt) {
+        return Propagate.run("next_lunar_eclipse", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("jd_tt"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_next_solar_eclipse_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nextSolarEclipse(Measured jdTt) {
+        return Propagate.run("next_solar_eclipse", new int[] {},
+            java.util.List.of("jd_tt"), java.util.List.of("jd_tt"),
+            new double[] {jdTt.value()},
+            new double[] {jdTt.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_next_solar_longitude_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @param longitude measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nextSolarLongitude(Measured jdTt, Measured longitude) {
+        return Propagate.run("next_solar_longitude", new int[] {},
+            java.util.List.of("jd_tt", "longitude"), java.util.List.of("value"),
+            new double[] {jdTt.value(), longitude.value()},
+            new double[] {jdTt.stdDev(), longitude.stdDev()}, null);
+    }
+
+    /** Call {@code rm_sky_next_apsis_kepler_propagate} with measured inputs; the value has the
+     * same bits as the plain call.
+     * @param jdTt measured input
+     * @param apsis integer input
+     * @param epochJdTt measured input
+     * @param meanAnomaly measured input
+     * @param meanMotion measured input
+     * @param semiMajorAxis measured input
+     * @param eccentricity measured input
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws SkyException if an input is outside its range or no output is left
+     */
+    public static MeasuredResult nextApsisKepler(Measured jdTt, int apsis, Measured epochJdTt, Measured meanAnomaly, Measured meanMotion, Measured semiMajorAxis, Measured eccentricity) {
+        return Propagate.run("next_apsis_kepler", new int[] {apsis},
+            java.util.List.of("jd_tt", "epoch_jd_tt", "mean_anomaly", "mean_motion", "semi_major_axis", "eccentricity"), java.util.List.of("jd_tt", "distance"),
+            new double[] {jdTt.value(), epochJdTt.value(), meanAnomaly.value(), meanMotion.value(), semiMajorAxis.value(), eccentricity.value()},
+            new double[] {jdTt.stdDev(), epochJdTt.stdDev(), meanAnomaly.stdDev(), meanMotion.stdDev(), semiMajorAxis.stdDev(), eccentricity.stdDev()}, null);
+    }
+
     /** Decode a diagnostic C code without exposing a status return.
      * @param code diagnostic code
      * @return decoded error category */
