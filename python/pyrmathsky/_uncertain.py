@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: C901, PLR0912, PLR0915, PLR0917, E501, ARG001
 """Accept duck-typed measured arguments by calling the C `_propagate` exports.
 
 A measured object has `nominal` and `std_dev`, and supports subtraction, multiplication by a
@@ -82,7 +83,7 @@ def _extended(cls: type) -> type:
     return _EXTENDED[cls]
 
 
-def propagate(  # noqa: PLR0913, PLR0914
+def propagate(
     name: str,
     params: tuple[tuple[str, str], ...],
     output: str,
@@ -162,7 +163,7 @@ def _fields(output: str) -> tuple[str, ...]:
     return tuple(n for n, kind in TYPES[output]._fields_ if kind is ct.c_double)
 
 
-def _build(output, results, plain, nominal, integers, values, unavailable):  # noqa: ANN001, ANN202, PLR0913
+def _build(output, results, plain, nominal, integers, values, unavailable):
     """Make the multi-field result with None for unavailable fields."""
     cls = results[output]
     if output == "moon_quarter":

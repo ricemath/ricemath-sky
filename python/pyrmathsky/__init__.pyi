@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: E501
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
