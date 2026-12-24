@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- COBOL: numbers with an uncertainty: a program with the ending `-U` for each of the 42 functions that have a `_propagate` call (`cobol/src/rmsky-u.cob`, `cobol/copy/rmsky-uncertain.cpy`), a note text for each output (`near_limit: <input>` or `unavailable: <reason>`), and the example `cobol/examples/uncertain.cob`. The plain calls do not change. Ada and Fortran have the first group only; the rest follows in a later row.
 - Java: the shared types for numbers with an uncertainty: `Measured` (with `Measured.exact`), `MeasuredResult` (value, std_dev, gradient, near_limit warnings, unavailable outputs with reasons), the error kinds `BAD_CORRELATION` and `UNAVAILABLE` of `SkyException`, and the helper `Propagate` over the C `_propagate` calls. No overload is added yet; the plain calls do not change.
 - Fortran: numbers with an uncertainty (first group) for `sky_julian_day`, `sky_delta_t`, `sky_sun_position`, `sky_moon_illumination`, `sky_illuminated_fraction` and `sky_angular_separation`: the same generic name accepts `measured(value, std_dev)` inputs and an optional correlation matrix. The plain calls do not change.
 

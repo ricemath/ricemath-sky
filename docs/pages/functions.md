@@ -630,6 +630,10 @@ Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equa
 
 **Outputs that are unavailable:** at a point where an output has no single slope (the zenith for azimuth and altitude, a separation of 0, a pole for an angle of longitude) an output with an input of standard deviation above 0 is unavailable, with a reason that names the input. A function with one output gives an error.
 
+## Numbers with an uncertainty (COBOL)
+
+In COBOL, each function that has the Rust form above has a program with the ending `-U`, for example `sky-delta-t-u` for `rm_sky_delta_t`. It takes the values and the standard deviations as two tables, in the order of the plain inputs, and gives a table of values, standard deviations and slopes. The plain call does not change. A note field for each output is empty, shows `near_limit: <input>` (the status is still 0 and the result is complete) or `unavailable: <reason>`. A bad standard deviation gives an error that names `std_dev`. See `cobol/README.md` and `cobol/examples/uncertain.cob`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
