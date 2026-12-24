@@ -3,8 +3,11 @@
 module ricemath_sky
   use, intrinsic :: iso_c_binding
   use ricemath_sky_c
+  use ricemath_sky_u
   implicit none
   private
+  public :: measured, sky_measured_result, sky_note_text
+  public :: SKY_NOTE_NONE, SKY_NOTE_NEAR_LIMIT, SKY_NOTE_UNAVAILABLE
   public :: sky_error, sky_version, sky_error_kind_name, sky_body_fn, sky_position_fn, sky_distance_fn
   public :: SKY_OK, SKY_INVALID_INPUT, SKY_NO_VALUE, SKY_NO_CONVERGENCE, SKY_NULL_POINTER
   public :: SKY_PANIC, SKY_UNKNOWN_ERROR
@@ -100,6 +103,36 @@ module ricemath_sky
     character(len=32) :: field = ' '
     character(len=128) :: reason = ' '
   end type sky_error
+
+  interface sky_julian_day
+    module procedure sky_julian_day
+    module procedure sky_julian_day_m
+  end interface sky_julian_day
+
+  interface sky_delta_t
+    module procedure sky_delta_t
+    module procedure sky_delta_t_m
+  end interface sky_delta_t
+
+  interface sky_sun_position
+    module procedure sky_sun_position
+    module procedure sky_sun_position_m
+  end interface sky_sun_position
+
+  interface sky_moon_illumination
+    module procedure sky_moon_illumination
+    module procedure sky_moon_illumination_m
+  end interface sky_moon_illumination
+
+  interface sky_illuminated_fraction
+    module procedure sky_illuminated_fraction
+    module procedure sky_illuminated_fraction_m
+  end interface sky_illuminated_fraction
+
+  interface sky_angular_separation
+    module procedure sky_angular_separation
+    module procedure sky_angular_separation_m
+  end interface sky_angular_separation
 
 contains
 
@@ -835,5 +868,149 @@ contains
     code = c_galactic_to_equatorial(longitude, latitude, out, detail)
     call fill_error(code, detail, err)
   end subroutine sky_galactic_to_equatorial
+
+
+  subroutine sky_julian_day_m(year, month, day, out, err, corr)
+    integer(c_int32_t), intent(in) :: year
+    integer(c_int32_t), intent(in) :: month
+    type(measured), intent(in) :: day
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=16) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=16) :: "day"]
+    v = [day%value]
+    u = [day%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_julian_day_propagate(year, month, v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_julian_day_m
+
+  subroutine sky_delta_t_m(year, out, err, corr)
+    type(measured), intent(in) :: year
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=16) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=16) :: "year"]
+    v = [year%value]
+    u = [year%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_delta_t_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_delta_t_m
+
+  subroutine sky_sun_position_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out(5)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=16) :: names(1)
+    real(c_double) :: v(1), u(1), ov(5), os(5), grad(5), cbuf(1)
+    integer(c_int32_t) :: onote(5), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(5)
+    names = [character(len=16) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_sun_position_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 5, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_sun_position_m
+
+  subroutine sky_moon_illumination_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out(3)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=16) :: names(1)
+    real(c_double) :: v(1), u(1), ov(3), os(3), grad(3), cbuf(1)
+    integer(c_int32_t) :: onote(3), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(3)
+    names = [character(len=16) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_moon_illumination_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 3, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_moon_illumination_m
+
+  subroutine sky_illuminated_fraction_m(phase_angle, out, err, corr)
+    type(measured), intent(in) :: phase_angle
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=16) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=16) :: "phase_angle"]
+    v = [phase_angle%value]
+    u = [phase_angle%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_illuminated_fraction_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_illuminated_fraction_m
+
+  subroutine sky_angular_separation_m(ra1, dec1, ra2, dec2, out, err, corr)
+    type(measured), intent(in) :: ra1
+    type(measured), intent(in) :: dec1
+    type(measured), intent(in) :: ra2
+    type(measured), intent(in) :: dec2
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=16) :: names(4)
+    real(c_double) :: v(4), u(4), ov(1), os(1), grad(4), cbuf(16)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=16) :: "ra1", "dec1", "ra2", "dec2"]
+    v = [ra1%value, dec1%value, ra2%value, dec2%value]
+    u = [ra1%std_dev, dec1%std_dev, ra2%std_dev, dec2%std_dev]
+    call sky_u_corr(4, corr, cbuf, cp)
+    detail%code = 0
+    code = c_angular_separation_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(4, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_angular_separation_m
 
 end module ricemath_sky
