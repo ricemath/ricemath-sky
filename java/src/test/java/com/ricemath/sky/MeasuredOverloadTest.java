@@ -91,7 +91,7 @@ public final class MeasuredOverloadTest {
         check(Double.doubleToLongBits(Sky.deltaT(1990.5)) == Double.doubleToLongBits(Sky.deltaT(1990.5)), "double repeat");
         check(Double.doubleToLongBits(Sky.julianDay(2024, 6, 21.5)) == Double.doubleToLongBits(Sky.julianDay(2024, 6, 21.5f)), "julianDay float");
         check(Double.doubleToLongBits(Sky.angularSeparation(1f, 0.2f, 1.3f, -0.1f))
-            == Double.doubleToLongBits(Sky.angularSeparation(1.0, 0.2f, 1.3f, -0.1)), "float args");
+            == Double.doubleToLongBits(Sky.angularSeparation(1.0, 0.2f, 1.3f, -0.1f)), "float args");
         var n = Sky.nutation(2451545.0f);
         check(n.equals(Sky.nutation(2451545.0)), "record result unchanged");
         check(Sky.deltaT(2000.0) == Sky.deltaT(2000), "int widens");
@@ -188,8 +188,7 @@ public final class MeasuredOverloadTest {
             Method plain = null;
             for (var m : Sky.class.getDeclaredMethods())
                 if (m.getName().equals(camel(f[0])) && m.getReturnType() != MeasuredResult.class) plain = m;
-            var pv = plainDoubles(plain.getReturnType() == double.class ? (Object) plain.invoke(null, plainArgs) : plain.invoke(null, plainArgs));
-            if (plain.getReturnType() == double.class) pv = List.of((Double) plain.invoke(null, plainArgs));
+            var pv = plainDoubles(plain.invoke(null, plainArgs));
             check(Double.doubleToLongBits(r.value(out)) == Double.doubleToLongBits(pv.get(k)), f[0] + " value bits");
             rows++;
         }
