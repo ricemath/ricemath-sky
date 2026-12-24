@@ -126,7 +126,7 @@ def test_python_mixed_measured_arguments() -> None:
             result = function(*args)
             field = (
                 ""
-                if isinstance(result, float | Measured)
+                if isinstance(result, (float, Measured))
                 else dataclass_field(result, int(row["output"]))
             )
             value = result if not field else getattr(result, field)
