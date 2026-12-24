@@ -433,9 +433,13 @@ pub(crate) unsafe fn run_u<T: Copy + Into<f64> + FromF64, const N: usize, const 
         if out.is_null() {
             return Err(null_fault("out"));
         }
-        let o = compute::<N, M>(names, x.map(Into::into), u.map(Into::into), None, |a, b, _| {
-            f(a, b)
-        })?;
+        let o = compute::<N, M>(
+            names,
+            x.map(Into::into),
+            u.map(Into::into),
+            None,
+            |a, b, _| f(a, b),
+        )?;
         // SAFETY: `out` is not null and holds `M` elements.
         let dst = unsafe { core::slice::from_raw_parts_mut(out, M) };
         for (k, d) in dst.iter_mut().enumerate() {

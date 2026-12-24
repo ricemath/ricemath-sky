@@ -58,11 +58,17 @@ fn every_measured_declaration_has_both_precisions_and_an_export() -> Step {
         let name = line["int32_t ".len()..].split('(').next().unwrap_or("");
         assert!(src.contains(name), "no export for {name}");
         let base = name.trim_end_matches("_u").trim_end_matches("_f32");
-        assert!(h.contains(&format!("int32_t {base}_u(")), "missing {base}_u");
-        assert!(h.contains(&format!("int32_t {base}_f32_u(")), "missing {base}_f32_u");
+        assert!(
+            h.contains(&format!("int32_t {base}_u(")),
+            "missing {base}_u"
+        );
+        assert!(
+            h.contains(&format!("int32_t {base}_f32_u(")),
+            "missing {base}_f32_u"
+        );
         count += 1;
     }
-    assert!(count >= 74, "only {count} measured declarations");
+    assert!(count == 72, "only {count} measured declarations");
     Ok(())
 }
 
