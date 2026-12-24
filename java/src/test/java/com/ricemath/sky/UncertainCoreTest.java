@@ -83,7 +83,12 @@ public final class UncertainCoreTest {
     }
 
     private static void nearLimit() {
-        var r = run("delta_t", YEAR, DT, new double[] {9998.5}, new double[] {1.0}, null);
+        var saved = Propagate.log;
+        Propagate.log = new Capture();
+        MeasuredResult r;
+        try { r = run("delta_t", YEAR, DT, new double[] {9998.5}, new double[] {1.0}, null); }
+        finally { Propagate.log = saved; }
+        check(Capture.lines.size() == 1 && Capture.lines.get(0).startsWith("WARNING"), "one WARNING " + Capture.lines);
         check(r.isAvailable("delta_t") && !Double.isNaN(r.value("delta_t")), "full result");
         check(r.warnings().size() == 1 && r.warnings().get(0).contains("year"), "warning names the input");
         check(r.toString().contains("near_limit"), "toString shows the warning");
@@ -99,14 +104,16 @@ public final class UncertainCoreTest {
         double s = 1.0;
         double year = 2050.0;
         double step = Math.abs(Sky.deltaT(year) - Sky.deltaT(Math.nextDown(year)));
-        double gradBelow = run("delta_t", YEAR, DT, new double[] {year - 5.0}, new double[] {1e-9}, null).gradient("delta_t")[0];
-        double gradAbove = run("delta_t", YEAR, DT, new double[] {year + 5.0}, new double[] {1e-9}, null).gradient("delta_t")[0];
+        // The side gradients come from finite differences of the plain call.
+        double h = 1e-3;
+        double gradBelow = (Sky.deltaT(year - h) - Sky.deltaT(year - 2 * h)) / h;
+        double gradAbove = (Sky.deltaT(year + h) - Sky.deltaT(year)) / h;
         var r = run("delta_t", YEAR, DT, new double[] {year}, new double[] {s}, null);
         check(r.warnings().size() == 1 && r.warnings().get(0).contains("near_limit"), "corner warning");
         double uSide = Math.max(Math.abs(gradBelow), Math.abs(gradAbove)) * s;
         double g = r.gradient("delta_t")[0];
-        near(r.stdDev("delta_t"), uSide + step, 1e-6, "std_dev = u + s");
-        near(Math.abs(g), Math.max(Math.abs(gradBelow), Math.abs(gradAbove)) * (uSide + step) / uSide, 1e-6, "gradient scaled");
+        near(r.stdDev("delta_t"), uSide + step, 1e-3, "std_dev = u + s");
+        near(Math.abs(g), Math.max(Math.abs(gradBelow), Math.abs(gradAbove)) * (uSide + step) / uSide, 1e-3, "gradient scaled");
         near(r.stdDev("delta_t"), Math.abs(g) * s, 1e-9, "std_dev matches gradient");
     }
 

@@ -10,7 +10,8 @@ import java.util.List;
 
 /** The shared lower-level helper for calls with uncertain inputs: it calls the C functions that end in _propagate. */
 final class Propagate {
-    private static final System.Logger LOG = System.getLogger("com.ricemath.sky");
+    /** The logger for near_limit warnings; a test may replace it. */
+    static System.Logger log = System.getLogger("com.ricemath.sky");
     private static final int NOTE_NEAR_LIMIT = 1;
     private static final int NOTE_UNAVAILABLE = 2;
 
@@ -82,7 +83,7 @@ final class Propagate {
                 }
             }
             if (!warnings.isEmpty())
-                LOG.log(System.Logger.Level.WARNING, function + ": " + String.join("; ", warnings));
+                log.log(System.Logger.Level.WARNING, function + ": " + String.join("; ", warnings));
             return new MeasuredResult(outputs, v, s, g, warnings, unavailable);
         }
     }
