@@ -1345,7 +1345,7 @@ Errors keep every result buffer as it was. A bad `std_dev` (negative, infinite o
 
 ## Numbers with an uncertainty
 
-Some inputs are measured. A measured number has a value and a standard deviation (`std_dev`, one sigma). Include `ricemath_sky_uncertain.h` instead of `ricemath_sky.h`: it includes the plain header, so both forms work in one program. The release archive holds both headers in `include/`.
+Some inputs are measured. A measured number has a value and a standard deviation (`std_dev`, one sigma). Include `ricemath_sky_uncertain.h` instead of `ricemath_sky.h`: it includes the plain header, so both forms work in one program.
 
 ### Plain and measured calls side by side
 

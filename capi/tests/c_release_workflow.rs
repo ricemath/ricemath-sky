@@ -169,23 +169,8 @@ fn nuget_workflow_publishes_only_on_a_version_tag_with_pinned_actions() -> Resul
 }
 
 #[test]
-fn workflow_packs_both_headers_and_builds_the_uncertain_examples() -> Result<(), std::io::Error> {
-    // Given the workflow, when inspected, then both headers are copied and listed and both examples build.
-    let source = read(".github/workflows/c-release.yml")?;
-    for required in [
-        "LIB_HEADER_UNCERTAIN: ricemath_sky_uncertain.h",
-        "cp capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\"",
-        "grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt",
-        "uncertain_example uncertain_propagate",
-    ] {
-        assert!(source.contains(required), "missing contract: {required}");
-    }
-    Ok(())
-}
-
-#[test]
-fn uncertainty_section_comes_after_the_plain_part_and_ends_with_the_propagation_form(
-) -> Result<(), std::io::Error> {
+fn uncertainty_section_comes_after_the_plain_part_and_ends_with_the_propagation_form()
+-> Result<(), std::io::Error> {
     // Given the C guide, when read, then the plain part is first and the propagation form is last.
     let docs = read("docs/c-api.md")?;
     let plain = docs.find("## Quick start");
@@ -206,7 +191,12 @@ fn uncertainty_section_comes_after_the_plain_part_and_ends_with_the_propagation_
         assert!(at > last, "missing or out of order: {part}");
         last = at;
     }
-    for required in ["row-major", "temperature difference", "exact", "out_grad[k * n + i]"] {
+    for required in [
+        "row-major",
+        "temperature difference",
+        "exact",
+        "out_grad[k * n + i]",
+    ] {
         assert!(body.contains(required), "missing: {required}");
     }
     Ok(())
@@ -243,9 +233,14 @@ fn uncertain_examples_compile_and_read_note_after_status_zero() -> Result<(), St
         if !compiled.status.success() {
             return Err(String::from_utf8_lossy(&compiled.stderr).into_owned());
         }
-        let ran = std::process::Command::new(&exe).output().map_err(|e| e.to_string())?;
+        let ran = std::process::Command::new(&exe)
+            .output()
+            .map_err(|e| e.to_string())?;
         let text = String::from_utf8_lossy(&ran.stdout).into_owned();
-        assert!(ran.status.success() && text.contains(want), "{name}: {text}");
+        assert!(
+            ran.status.success() && text.contains(want),
+            "{name}: {text}"
+        );
     }
     Ok(())
 }

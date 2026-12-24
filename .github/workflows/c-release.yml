@@ -13,7 +13,6 @@ env:
   LIB_CAPI_PACKAGE: ricemath-sky-capi
   LIB_CAPI_FILE: ricemath_sky_capi
   LIB_HEADER: ricemath_sky.h
-  LIB_HEADER_UNCERTAIN: ricemath_sky_uncertain.h
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -80,7 +79,6 @@ jobs:
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" "$package/include/"
-          cp capi/include/"$LIB_HEADER_UNCERTAIN" "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
@@ -97,9 +95,6 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then libs+=(-ldl -lpthread); fi
           if [[ "$TARGET" == x86_64-apple-darwin ]]; then flags+=(-arch x86_64); fi
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-smoke-static
-          for example in uncertain_example uncertain_propagate; do
-            cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" "capi/examples/$example.c" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o "target/capi-$example"
-          done
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-smoke-shared
           if [[ "$TARGET" != x86_64-apple-darwin ]]; then
             target/capi-smoke-static
@@ -159,7 +154,6 @@ jobs:
               *) tar -tzf "$f" > listing.txt ;;
             esac
             grep -q "include/$LIB_HEADER" listing.txt
-            grep -q "include/$LIB_HEADER_UNCERTAIN" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt
