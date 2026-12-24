@@ -218,13 +218,53 @@ impl FromF64 for f64 {
     }
 }
 impl FromF64 for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the single precision result is the rounded double"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        narrow(v)
     }
+}
+
+/// Rounds a double to the nearest single (ties to even) with integer arithmetic only.
+fn narrow(v: f64) -> f32 {
+    let b = v.to_bits();
+    let sign = u32::try_from(b >> 63).unwrap_or(0) << 31;
+    let e = i64::try_from((b >> 52) & 0x7ff).unwrap_or(0);
+    let m = b & ((1_u64 << 52) - 1);
+    if e == 0x7ff {
+        return f32::from_bits(sign | if m == 0 { 0x7f80_0000 } else { 0x7fc0_0000 });
+    }
+    if e == 0 {
+        return f32::from_bits(sign);
+    }
+    let target = e - 896;
+    let drop = if target >= 1 { 29 } else { 30 - target };
+    let Ok(shift) = u32::try_from(drop) else {
+        return f32::from_bits(sign);
+    };
+    if shift > 54 {
+        return f32::from_bits(sign);
+    }
+    let sig = m | (1_u64 << 52);
+    let mut q = sig >> shift;
+    let rem = sig & ((1_u64 << shift) - 1);
+    let half = 1_u64 << (shift - 1);
+    if rem > half || (rem == half && q & 1 == 1) {
+        q += 1;
+    }
+    let base = if target >= 1 {
+        u64::try_from(target - 1).unwrap_or(0) << 23
+    } else {
+        0
+    };
+    let bits = u32::try_from(base + q).unwrap_or(0x7f80_0000).min(0x7f80_0000);
+    f32::from_bits(sign | bits)
+}
+
+/// The output pointers of a call.
+pub(crate) struct Buffers<T> {
+    pub(crate) out_value: *mut T,
+    pub(crate) out_std_dev: *mut T,
+    pub(crate) out_note: *mut i32,
+    pub(crate) out_grad: *mut T,
 }
 
 /// Reads the inputs, checks the required pointers, runs, writes.
@@ -232,19 +272,12 @@ impl FromF64 for f32 {
 /// # Safety
 /// Each non-null pointer is valid and aligned for `N`, `N * N` (corr) or `M` / `M * N`
 /// (outputs) elements; buffers do not overlap.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the C layout has these arguments"
-)]
 pub(crate) unsafe fn run<T: Copy + Into<f64> + FromF64, const N: usize, const M: usize>(
     names: &[&'static str; N],
     value: *const T,
     std_dev: *const T,
     corr: *const T,
-    out_value: *mut T,
-    out_std_dev: *mut T,
-    out_note: *mut i32,
-    out_grad: *mut T,
+    bufs: Buffers<T>,
     detail: *mut RmSkyErrorDetail,
     f: impl FnOnce(
         [f64; N],
@@ -252,6 +285,12 @@ pub(crate) unsafe fn run<T: Copy + Into<f64> + FromF64, const N: usize, const M:
         Option<&Correlation<N>>,
     ) -> Result<[PropagatedField<N>; M], UncertainError>,
 ) -> i32 {
+    let Buffers {
+        out_value,
+        out_std_dev,
+        out_note,
+        out_grad,
+    } = bufs;
     let r = (|| {
         for (p, name) in [
             (value.is_null(), "value"),
@@ -332,8 +371,8 @@ macro_rules! propagate {
             out_grad: *mut f64, detail: *mut RmSkyErrorDetail) -> i32 {
             // SAFETY: the contract is the `# Safety` section above.
             unsafe {
-                run::<f64, $n, $m>(&$names, value, std_dev, corr, out_value, out_std_dev,
-                    out_note, out_grad, detail, |$x, $u, $c| $call)
+                run::<f64, $n, $m>(&$names, value, std_dev, corr,
+                    Buffers { out_value, out_std_dev, out_note, out_grad }, detail, |$x, $u, $c| $call)
             }
         }
         #[doc = $doc]
@@ -348,8 +387,8 @@ macro_rules! propagate {
             out_grad: *mut f32, detail: *mut RmSkyErrorDetail) -> i32 {
             // SAFETY: the contract is the `# Safety` section above.
             unsafe {
-                run::<f32, $n, $m>(&$names, value, std_dev, corr, out_value, out_std_dev,
-                    out_note, out_grad, detail, |$x, $u, $c| $call)
+                run::<f32, $n, $m>(&$names, value, std_dev, corr,
+                    Buffers { out_value, out_std_dev, out_note, out_grad }, detail, |$x, $u, $c| $call)
             }
         }
     };
