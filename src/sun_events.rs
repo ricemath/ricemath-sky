@@ -15,7 +15,11 @@ use crate::math::wrap_tau;
 use crate::riseset::{BodyState, DayEvents, rise_transit_set};
 use crate::riseset::{BodyD, events_pair};
 use crate::sun::{sun_position, sun_position_d};
-use crate::uncertain::{Correlation, Dual, Measured, PropagatedField, UncertainError};
+use crate::constants::{J2000, JD_SPAN};
+use crate::uncertain::{
+    Correlation, Dual, Input, Measured, Propagated, PropagatedField, Uncertain, UncertainError,
+    Unavailable, check_corr, check_std, input, join, near_limit, output, sigma, split,
+};
 use crate::time::julian_day;
 
 /// The kind of twilight: the depression of the centre of the Sun below the horizon.
@@ -329,6 +333,120 @@ pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
         return Err(invalid("k", "must be in 0 ..= 3"));
     }
     next_solar_longitude(julian_day(year, 3 + 3 * k, 1.0)?, f64::from(k) * FRAC_PI_2)
+}
+
+const SOLAR_LONGITUDE_IN: [Input; 2] = [
+    input!("jd_tt", J2000 - JD_SPAN, J2000 + JD_SPAN),
+    input!("longitude", f64::NEG_INFINITY, f64::INFINITY),
+];
+
+fn run_next_solar_longitude(
+    m: &[Measured<f64>; 2],
+    corr: Option<&Correlation<2>>,
+    strict: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &SOLAR_LONGITUDE_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let t = next_solar_longitude(x[0], x[1])?;
+    // The root of L(t) - target: dt/d(longitude) = 1 / L'(t). The start day only selects the
+    // crossing, so its derivative is 0.
+    let slope = sun_position_d(Dual::<1>::var(t, 0))[1].g[0];
+    let g = if slope > 0.0 && slope.is_finite() {
+        [0.0, 1.0 / slope]
+    } else {
+        [f64::NAN; 2]
+    };
+    let w = near_limit(&x, &u, &SOLAR_LONGITUDE_IN);
+    let out = output(t, g, &u, corr, &SOLAR_LONGITUDE_IN, w, strict)
+        .map_err(UncertainError::Unavailable)?;
+    // The next crossing is the one a year later when the start passes the crossing.
+    let d = [g[0] - 1.0, g[1]];
+    if sigma(&d, &u, corr, &SOLAR_LONGITUDE_IN, false).is_ok_and(|s| s > 0.0 && t - x[0] < 2.0 * s)
+    {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the crossing is within 2 standard deviations of the start day",
+        }));
+    }
+    Ok(out)
+}
+
+/// Uncertain form of [`next_solar_longitude`]: one [`Measured`] TT Julian day and one
+/// [`Measured`] longitude. The value has the bits of the plain result. The derivative with
+/// respect to the longitude is the implicit derivative `1 / L'` of the equation that the
+/// search solves; the derivative with respect to the start day is 0. When the crossing is
+/// within 2 standard deviations of the start day, the next crossing is a year later and the
+/// result is an error (unavailable).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact input as `Measured::exact`. Longitude is in radians, time in days.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation, or `Unavailable` near the start.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::sun_events::next_solar_longitude_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = next_solar_longitude_u(
+///     Measured::exact(2_451_545.0),
+///     Measured::new(1.0, 1e-6).unwrap(),
+/// );
+/// assert!(r.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_solar_longitude`]
+pub fn next_solar_longitude_u(
+    jd_tt: Measured<f64>,
+    longitude: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    run_next_solar_longitude(&[jd_tt, longitude], None, false).map(|p| p.output)
+}
+
+/// The `_propagate` form of [`next_solar_longitude`]: arrays of value and standard deviation,
+/// an optional correlation matrix, and the full gradient (with respect to `jd_tt` and
+/// `longitude`).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the values, the standard deviations and, if inputs are linked, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::sun_events::next_solar_longitude_propagate(
+///     [2_451_545.0, 1.0],
+///     [0.0, 1e-6],
+///     None,
+/// );
+/// assert!(r.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_solar_longitude`], [`next_solar_longitude_u`]
+pub fn next_solar_longitude_propagate(
+    x: [f64; 2],
+    u: [f64; 2],
+    corr: Option<&Correlation<2>>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    let m = join(&x, &u, &SOLAR_LONGITUDE_IN)?;
+    run_next_solar_longitude(&m, corr, true)
 }
 
 #[cfg(test)]

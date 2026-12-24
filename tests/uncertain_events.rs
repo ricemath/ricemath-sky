@@ -107,3 +107,26 @@ fn event_near_the_edge_of_the_day_is_unavailable() {
     let u = sun_rise_set_u(m(start, 0.0), m(DT, 0.0), m(LAT, 1e-6), m(LON, 0.0)).unwrap();
     assert!(u.rise.unwrap().is_ok());
 }
+
+#[test]
+fn next_solar_longitude_bits_gradient_and_jump() {
+    use ricemath_sky::sun_events::{
+        next_solar_longitude, next_solar_longitude_propagate, next_solar_longitude_u,
+    };
+    let jd = 2_460_000.5;
+    let plain = next_solar_longitude(jd, 1.0).unwrap();
+    let u = next_solar_longitude_u(Measured::exact(jd), m(1.0, 0.0)).unwrap();
+    assert_eq!(u.value.to_bits(), plain.to_bits());
+    assert_eq!(u.std_dev, 0.0);
+    let g = next_solar_longitude_propagate([jd, 1.0], [0.0, 1e-6], None)
+        .unwrap()
+        .gradient;
+    let h = 1e-3;
+    let fd = (next_solar_longitude(jd, 1.0 + h).unwrap() - next_solar_longitude(jd, 1.0 - h).unwrap())
+        / (2.0 * h);
+    assert_eq!(g[0], 0.0);
+    assert!((fd - g[1]).abs() < 1e-4 * fd.abs());
+    // The start day within 2 standard deviations of the crossing: unavailable.
+    let r = next_solar_longitude_u(m(plain - 0.001, 0.01), m(1.0, 0.0));
+    assert!(r.is_err());
+}
