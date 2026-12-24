@@ -23,12 +23,13 @@ macro_rules! entry {
             if rest.len() != 2 * $n {
                 return bad_call(detail, "wrong argument count");
             }
-            let mut pre_it = pre_args.iter();
+            let pre_it = &mut pre_args.iter();
             $(
                 let Some(Ok($pre)) = pre_it.next().map(|v| v.to_string().parse::<$pty>()) else {
                     return bad_call(detail, "invalid integer argument");
                 };
             )*
+            let _ = &pre_it;
             let (xs, us) = rest.split_at($n);
             let mut pairs = xs.iter().zip(us.iter());
             $(
@@ -96,11 +97,11 @@ entry! { lunar_shadow_radii, rm_sky_lunar_shadow_radii_u, 0, [], [jd_tt], 1, 2, 
 entry! { next_solar_longitude, rm_sky_next_solar_longitude_u, 0, [], [jd_tt, longitude], 2, 1, |x, u| one(ricemath_sky::sun_events::next_solar_longitude_propagate(x, u, None)) }
 
 /// Names of the measured functions, in dispatch order.
-pub const NAMES: [&CStr; 36] = [c"julian_day", c"delta_t", c"tt_from_ut1", c"ut1_from_tt", c"jd_from_unix", c"unix_from_jd", c"mean_obliquity", c"nutation", c"ecliptic_to_equatorial", c"equatorial_to_horizontal", c"horizontal_to_equatorial", c"parallactic_angle", c"greenwich_mean_sidereal_time", c"greenwich_apparent_sidereal_time", c"angular_separation", c"precess_equatorial", c"equatorial_to_ecliptic", c"equatorial_to_galactic", c"galactic_to_equatorial", c"sun_position", c"equation_of_time", c"sun_hour_angle", c"sun_horizontal", c"moon_position", c"moon_topocentric", c"moon_horizontal", c"geocentric_observer", c"topocentric_equatorial", c"refraction_from_apparent", c"refraction_from_true", c"phase_angle", c"illuminated_fraction", c"bright_limb_angle", c"moon_illumination", c"lunar_shadow_radii", c"next_solar_longitude"];
+pub(crate) const NAMES: [&CStr; 36] = [c"julian_day", c"delta_t", c"tt_from_ut1", c"ut1_from_tt", c"jd_from_unix", c"unix_from_jd", c"mean_obliquity", c"nutation", c"ecliptic_to_equatorial", c"equatorial_to_horizontal", c"horizontal_to_equatorial", c"parallactic_angle", c"greenwich_mean_sidereal_time", c"greenwich_apparent_sidereal_time", c"angular_separation", c"precess_equatorial", c"equatorial_to_ecliptic", c"equatorial_to_galactic", c"galactic_to_equatorial", c"sun_position", c"equation_of_time", c"sun_hour_angle", c"sun_horizontal", c"moon_position", c"moon_topocentric", c"moon_horizontal", c"geocentric_observer", c"topocentric_equatorial", c"refraction_from_apparent", c"refraction_from_true", c"phase_angle", c"illuminated_fraction", c"bright_limb_angle", c"moon_illumination", c"lunar_shadow_radii", c"next_solar_longitude"];
 type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
 const HANDLERS: [Handler; 36] = [julian_day, delta_t, tt_from_ut1, ut1_from_tt, jd_from_unix, unix_from_jd, mean_obliquity, nutation, ecliptic_to_equatorial, equatorial_to_horizontal, horizontal_to_equatorial, parallactic_angle, greenwich_mean_sidereal_time, greenwich_apparent_sidereal_time, angular_separation, precess_equatorial, equatorial_to_ecliptic, equatorial_to_galactic, galactic_to_equatorial, sun_position, equation_of_time, sun_hour_angle, sun_horizontal, moon_position, moon_topocentric, moon_horizontal, geocentric_observer, topocentric_equatorial, refraction_from_apparent, refraction_from_true, phase_angle, illuminated_fraction, bright_limb_angle, moon_illumination, lunar_shadow_radii, next_solar_longitude];
 /// Runs a numbered measured function. Bad calls return 100; failures clear `out`.
-pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+pub(crate) fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     out.clear();
     *detail = ZERO_DETAIL;
     let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {

@@ -43,12 +43,13 @@ macro_rules! entry {
             if rest.len() != 2 * $n {
                 return bad_call(detail, "wrong argument count");
             }
-            let mut pre_it = pre_args.iter();
+            let pre_it = &mut pre_args.iter();
             $(
                 let Some(Ok($pre)) = pre_it.next().map(|v| v.to_string().parse::<$pty>()) else {
                     return bad_call(detail, "invalid integer argument");
                 };
             )*
+            let _ = &pre_it;
             let (xs, us) = rest.split_at($n);
             let mut pairs = xs.iter().zip(us.iter());
             $(
@@ -92,11 +93,11 @@ for capi, pre, args, m, call in rows:
 
 TAIL = f'''
 /// Names of the measured functions, in dispatch order.
-pub const NAMES: [&CStr; {len(names)}] = [{", ".join('c"' + n + '"' for n in names)}];
+pub(crate) const NAMES: [&CStr; {len(names)}] = [{", ".join('c"' + n + '"' for n in names)}];
 type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
 const HANDLERS: [Handler; {len(names)}] = [{", ".join(names)}];
 /// Runs a numbered measured function. Bad calls return 100; failures clear `out`.
-pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {{
+pub(crate) fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {{
     out.clear();
     *detail = ZERO_DETAIL;
     let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {{
