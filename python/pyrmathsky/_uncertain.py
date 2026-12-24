@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917, E501
+# ruff: noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917
 # pyright: reportAttributeAccessIssue=false, reportArgumentType=false, reportOperatorIssue=false
 """Accept duck-typed measured arguments by calling the C `_propagate` exports.
 
@@ -95,7 +95,10 @@ def propagate(
     """Evaluate a plain function on measured arguments; return None when not possible."""
     real = [(n, arguments[n]) for n, kind in params if kind == "d"]
     integers = [arguments[n] for n, kind in params if kind != "d"]
-    if not any(is_measured(v) for _, v in real) or (function := _function(name, len(integers))) is None:
+    if (
+        not any(is_measured(v) for _, v in real)
+        or (function := _function(name, len(integers))) is None
+    ):
         return None
     for _, value in real:
         if not isinstance(value, int | float) and not is_measured(value):
@@ -122,7 +125,9 @@ def propagate(
     out_value, out_std = (ct.c_double * count)(), (ct.c_double * count)()
     out_note, out_grad = (ct.c_int32 * count)(), (ct.c_double * (count * size))()
     detail = TYPES["error_detail"]()
-    status = function(*integers, *arrays, corr, out_value, out_std, out_note, out_grad, ct.byref(detail))
+    status = function(
+        *integers, *arrays, corr, out_value, out_std, out_note, out_grad, ct.byref(detail),
+    )
     if status == _UNAVAILABLE_STATUS:
         detail.field = detail.field or output.encode()
     check(status, detail)

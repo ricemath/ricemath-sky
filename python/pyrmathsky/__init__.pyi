@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: E501
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -54,7 +53,6 @@ class Horizontal:
 _F = TypeVar("_F")
 
 def _doc(text: str) -> Callable[[_F], _F]: ...
-
 @_doc("""
 * Units: jd is a Julian day in days (TT or UT1 as named); the result is a Julian day in days.
 * Range: year is an integer in [-9999, 9999]; month is an integer in [1, 12]; day is finite.
@@ -129,7 +127,9 @@ def nutation(jd_tt: float | Measured) -> Nutation: ...
 @overload
 def ecliptic_to_equatorial(longitude: float, latitude: float, obliquity: float) -> Equatorial: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def ecliptic_to_equatorial(longitude: float | Measured, latitude: float | Measured, obliquity: float | Measured) -> Equatorial: ...
+def ecliptic_to_equatorial(
+    longitude: float | Measured, latitude: float | Measured, obliquity: float | Measured,
+) -> Equatorial: ...
 @_doc("""
 * Units: hour_angle, declination and latitude are radians; azimuth and altitude are radians.
 * Range: declination and latitude in [-pi/2, pi/2] radians; outside this range raises
@@ -155,7 +155,9 @@ def greenwich_mean_sidereal_time(jd_ut1: float | Measured) -> Measured: ...  # p
 @overload
 def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def greenwich_apparent_sidereal_time(jd_ut1: float | Measured, jd_tt: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+def greenwich_apparent_sidereal_time(
+    jd_ut1: float | Measured, jd_tt: float | Measured,
+) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: all four angles are radians; the result is an angle in radians.
 * Range: dec1 and dec2 in [-pi/2, pi/2] radians; outside this range raises InvalidInputError.
@@ -163,7 +165,9 @@ def greenwich_apparent_sidereal_time(jd_ut1: float | Measured, jd_tt: float | Me
 @overload
 def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def angular_separation(ra1: float | Measured, dec1: float | Measured, ra2: float | Measured, dec2: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+def angular_separation(
+    ra1: float | Measured, dec1: float | Measured, ra2: float | Measured, dec2: float | Measured,
+) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: year and month are integers; day is in days (fractional allowed); the result is a
 * Julian day in days.
@@ -246,7 +250,9 @@ def moon_position(jd_tt: float | Measured) -> MoonPosition: ...
 @overload
 def geocentric_observer(latitude: float, height_m: float) -> ObserverPosition: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def geocentric_observer(latitude: float | Measured, height_m: float | Measured) -> ObserverPosition: ...
+def geocentric_observer(
+    latitude: float | Measured, height_m: float | Measured,
+) -> ObserverPosition: ...
 @_doc("""
 * Units: angles are radians; distance_km is in kilometres; height_m is in metres.
 * Range: distance_km at least 10000; latitude in [-pi/2, pi/2] radians;
@@ -304,7 +310,9 @@ def refraction_from_apparent(
 @overload
 def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def refraction_from_true(altitude: float | Measured, pressure_hpa: float | Measured, temperature_c: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+def refraction_from_true(
+    altitude: float | Measured, pressure_hpa: float | Measured, temperature_c: float | Measured,
+) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: elongation is in radians; distances are in kilometres; the result is in radians.
 * Range: elongation in (0, pi] radians; distances are finite and positive.
@@ -312,7 +320,11 @@ def refraction_from_true(altitude: float | Measured, pressure_hpa: float | Measu
 @overload
 def phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def phase_angle(elongation: float | Measured, sun_distance_km: float | Measured, moon_distance_km: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+def phase_angle(
+    elongation: float | Measured,
+    sun_distance_km: float | Measured,
+    moon_distance_km: float | Measured,
+) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: phase_angle is in radians; the result is a dimensionless fraction.
 * Range: phase_angle in [0, pi] radians; outside this range raises InvalidInputError.
