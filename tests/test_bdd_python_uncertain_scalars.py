@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 LIB = ROOT / "target" / "release" / "libricemath_sky_capi.so"
 os.environ.setdefault("RICEMATH_SKY_LIB", str(LIB))
-import pyrmathsky  # noqa: E402
-from pyrmathsky import _uncertain  # noqa: E402
+import pyrmathsky
+from pyrmathsky import _uncertain
 
 Grads = dict[str, tuple[float, float]]
 
@@ -57,22 +57,22 @@ class Measured:
             grads[k] = (grads.get(k, (0.0, s))[0] + sign * g, s)
         return grads
 
-    def __add__(self, other: Any) -> "Measured":  # noqa: ANN401, D105
+    def __add__(self, other: Any) -> "Measured":
         if isinstance(other, Measured):
             return Measured(self.nominal + other.nominal, self._combine(other, 1))
         return Measured(self.nominal + other, self.grads)
 
     __radd__ = __add__
 
-    def __sub__(self, other: Any) -> "Measured":  # noqa: ANN401, D105
+    def __sub__(self, other: Any) -> "Measured":
         if isinstance(other, Measured):
             return Measured(self.nominal - other.nominal, self._combine(other, -1))
         return Measured(self.nominal - other, self.grads)
 
-    def __rsub__(self, other: float) -> "Measured":  # noqa: D105
+    def __rsub__(self, other: float) -> "Measured":
         return Measured(other - self.nominal, {k: (-g, s) for k, (g, s) in self.grads.items()})
 
-    def __mul__(self, factor: float) -> "Measured":  # noqa: D105
+    def __mul__(self, factor: float) -> "Measured":
         grads = {k: (g * factor, s) for k, (g, s) in self.grads.items()}
         return Measured(self.nominal * factor, grads)
 
@@ -132,7 +132,7 @@ def test_python_mixed_measured_arguments() -> None:
     assert count > 10
 
 
-def dataclass_field(result: Any, index: int) -> str:  # noqa: ANN401
+def dataclass_field(result: Any, index: int) -> str:
     """Name the index-th value field of a multi-field result."""
     return [f for f in result.__dataclass_fields__ if f != "unavailable"][index]
 
@@ -147,12 +147,12 @@ def test_python_correlations_survive_calls() -> None:
     single = pyrmathsky.delta_t(x)
     assert sum_twice.std_dev == pytest.approx(2 * single.std_dev, rel=1e-12)
     seen = []
-    original = _uncertain._function  # noqa: SLF001
+    original = _uncertain._function
 
-    def spy(name: str, integers: int) -> Any:  # noqa: ANN401
+    def spy(name: str, integers: int) -> Any:
         function = original(name, integers)
 
-        def call(*args: Any) -> Any:  # noqa: ANN401
+        def call(*args: Any) -> Any:
             seen.append(args[integers + 2])
             return function(*args)
 
@@ -160,11 +160,11 @@ def test_python_correlations_survive_calls() -> None:
 
     a = Measured.base(1.0, 0.01, "a")
     b = Measured(1.5, {"a": (1.0, 0.01), "b": (0.5, 0.02)})
-    _uncertain._function = spy  # noqa: SLF001
+    _uncertain._function = spy
     try:
         pyrmathsky.angular_separation(a, b, 0.3, 0.2)
     finally:
-        _uncertain._function = original  # noqa: SLF001
+        _uncertain._function = original
     corr = seen[0]
     assert corr[0] == 1.0
     assert corr[1] == pytest.approx(a.covariance(b) / (a.std_dev * b.std_dev))
