@@ -2281,6 +2281,54 @@ The identifier suffixes are `invalid_input`, `no_value`, `no_convergence`, `null
 - The MEX file is built with `mkoctfile --mex` in Octave and with `mex -R2018a` in MATLAB. Build it again for each operating system, processor type and compatible Octave version.
 - The repository tests run in Octave. The MATLAB build needs a MATLAB licence, and the repository gate does not run it.
 
+## Measured inputs
+
+Plain calls do not change. A call with numbers gives the same result, the same errors and the same speed as before.
+
+You can also pass a measured value in place of a number. A measured value is a scalar struct with the fields `value` and `std_dev`. Mix numbers and measured values in the original argument order. A plain number counts as exact (`std_dev` is 0). A struct array is an error. The functions with a calculated slope take measured values: the sidereal time, frame, Sun, Moon, parallax, refraction and time functions, `angular_separation`, `phase_angle` and the `next_*` event functions. `julian_day` takes a measured `day` only. A measured call takes scalars only.
+
+Side by side:
+
+```matlab
+plain = ricemath.sky.equatorial_to_horizontal(0.7, 0.2, 0.8);
+measured = ricemath.sky.equatorial_to_horizontal(struct('value', 0.7, 'std_dev', 0.001), 0.2, ...
+                                                 struct('value', 0.8, 'std_dev', 0.002));
+fprintf('%.6f %.6f\n', plain.altitude, measured.altitude.value);
+fprintf('std_dev %.6f\n', measured.altitude.std_dev);
+```
+
+Printed result:
+
+```text
+0.727180 0.727180
+std_dev 0.001220
+```
+
+The measured call returns the same nominal bits as the plain call. A function with one result gives `value`, `std_dev` and `gradient` at the top. A function with a struct result gives a struct of such records, one per field. `gradient` is a row vector: the slope of the result with respect to each input, in argument order (an exact input is included).
+
+The inputs are independent: `std_dev` is calculated with an identity correlation matrix. For correlated inputs, use the gradient `g` yourself. The variance is the sum over i and j of `g(i) * g(j) * u(i) * u(j) * r(i, j)`, with `u` the standard deviations and `r` your correlation matrix:
+
+```matlab
+measured = ricemath.sky.equatorial_to_horizontal(struct('value', 0.7, 'std_dev', 0.001), 0.2, ...
+                                                 struct('value', 0.8, 'std_dev', 0.002));
+g = measured.altitude.gradient;
+u = [0.001, 0, 0.002];
+r = [1, 0, 0.5; 0, 1, 0; 0.5, 0, 1];
+fprintf('independent %.6f\n', sqrt(sum((g .* u) .^ 2)));
+fprintf('correlated %.6f\n', sqrt((g .* u) * r * (g .* u)'));
+```
+
+Printed result:
+
+```text
+independent 0.001220
+correlated 0.001456
+```
+
+A measured input that is near a limit, or whose range of two standard deviations leaves its limits, makes a `ricemath:sky:near_limit` warning that names the input. The full result is kept. At a seam with no single slope, the affected outputs are `NaN`, the reason is in the `unavailable` struct, and the other outputs stay normal. If every output is lost, the call raises an error. A negative or non-finite `std_dev` raises `ricemath:sky:invalid_input` that names `std_dev`.
+
+A RiceMath `Uncertain` handle that you store as an ordinary double cannot be recognized. The call sees a plain number, so its correlations with the other inputs are lost. Pass `value` and `std_dev` structs and use the gradient.
+
 ## Accuracy
 
 The library is a model of the sky, not a copy of an ephemeris file. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds. The binding gives the same bits as the Rust core: the tests compare every call through MATLAB or Octave with the core, including signed zeros and NaN for absent events. The largest difference of that comparison is zero. This test checks that the binding agrees with the core. It does not measure accuracy against an independent ephemeris.
