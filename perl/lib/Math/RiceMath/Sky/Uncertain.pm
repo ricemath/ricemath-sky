@@ -163,4 +163,17 @@ Internal. A function of L<Math::RiceMath::Sky> that gets a C<{ value =E<gt> ...,
 record in place of a number calls the C<_propagate> export of the C library. Inputs are independent.
 It returns C<value>, C<std_dev> and C<gradient> for each output.
 
+=head2 has_uncertain
+
+C<has_uncertain($name)> is true when the named function has a measured form. Example:
+C<has_uncertain('next_solar_longitude')>. The name is a function name string; an unknown name
+gives false and no error is raised. It takes no unit (degree, radian or day) value.
+
+=head2 make
+
+C<make($name, $c_name, $names, $types, $throw)> returns a code ref for the measured form.
+Example: C<< $f->({ value => 2451545.0, std_dev => 0.5 }) >>. Values keep their plain units
+(radians, degrees or Julian days). C<std_dev> uses the same unit and must be finite and in the
+range 0 or more, or the call raises an error.
+
 =cut
