@@ -452,7 +452,7 @@ python3 -I java/generate.py --check
 mkdir -p target/java target/java-doc
 javac -J-XX:-UsePerfData --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/sky/*.java java/src/test/java/com/ricemath/sky/*.java
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/java/reference
-for test in BindingTest NativeComparisonTest PageTest LoaderTest PackagingTest; do
+for test in BindingTest UncertainCoreTest NativeComparisonTest PageTest LoaderTest PackagingTest; do
   java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib="$PWD/target/release/libricemath_sky_capi.so" -cp target/java "com.ricemath.sky.$test"
 done
 step "Java jar: bundled native library and fixture replay without loader overrides"
