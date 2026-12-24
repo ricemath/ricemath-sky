@@ -7,6 +7,7 @@ use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::Sky::Error;
 use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
+use Math::RiceMath::Sky::Uncertain ();
 
 our $VERSION = 'v0.1.2';
 
@@ -178,8 +179,16 @@ sub _make {
         : $scalar ? $result . q{*}
         :           'rec_' . $result . q{*};
     my $function;
+    my $measured
+        = Math::RiceMath::Sky::Uncertain::has_uncertain($name)
+        ? Math::RiceMath::Sky::Uncertain::make( $name, $c_name . '_propagate',
+        \@names, \@in, \&_throw_args )
+        : undef;
     return sub {
         croak "$name: expected " . scalar(@names) . ' arguments' if @_ != @names;
+        if ($measured) {    # records are looked at only when an argument is not a plain number
+            for (@_) { return $measured->(@_) if ref $_ }
+        }
         my @args = @_;
         my $ffi  = ffi();
         $function

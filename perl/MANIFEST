@@ -8,6 +8,7 @@ README.md
 lib/Math/RiceMath/Sky.pm
 lib/Math/RiceMath/Sky/Error.pm
 lib/Math/RiceMath/Sky/FFI.pm
+lib/Math/RiceMath/Sky/Uncertain.pm
 t/00-dist.t
 t/01-smoke.t
 t/02-part2.t
