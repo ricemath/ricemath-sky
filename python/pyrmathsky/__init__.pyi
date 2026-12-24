@@ -128,7 +128,9 @@ def nutation(jd_tt: float | Measured) -> Nutation: ...
 def ecliptic_to_equatorial(longitude: float, latitude: float, obliquity: float) -> Equatorial: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def ecliptic_to_equatorial(
-    longitude: float | Measured, latitude: float | Measured, obliquity: float | Measured,
+    longitude: float | Measured,
+    latitude: float | Measured,
+    obliquity: float | Measured,
 ) -> Equatorial: ...
 @_doc("""
 * Units: hour_angle, declination and latitude are radians; azimuth and altitude are radians.
@@ -156,7 +158,8 @@ def greenwich_mean_sidereal_time(jd_ut1: float | Measured) -> Measured: ...  # p
 def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def greenwich_apparent_sidereal_time(
-    jd_ut1: float | Measured, jd_tt: float | Measured,
+    jd_ut1: float | Measured,
+    jd_tt: float | Measured,
 ) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: all four angles are radians; the result is an angle in radians.
@@ -166,7 +169,10 @@ def greenwich_apparent_sidereal_time(
 def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def angular_separation(
-    ra1: float | Measured, dec1: float | Measured, ra2: float | Measured, dec2: float | Measured,
+    ra1: float | Measured,
+    dec1: float | Measured,
+    ra2: float | Measured,
+    dec2: float | Measured,
 ) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: year and month are integers; day is in days (fractional allowed); the result is a
@@ -251,7 +257,8 @@ def moon_position(jd_tt: float | Measured) -> MoonPosition: ...
 def geocentric_observer(latitude: float, height_m: float) -> ObserverPosition: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def geocentric_observer(
-    latitude: float | Measured, height_m: float | Measured,
+    latitude: float | Measured,
+    height_m: float | Measured,
 ) -> ObserverPosition: ...
 @_doc("""
 * Units: angles are radians; distance_km is in kilometres; height_m is in metres.
@@ -311,7 +318,9 @@ def refraction_from_apparent(
 def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def refraction_from_true(
-    altitude: float | Measured, pressure_hpa: float | Measured, temperature_c: float | Measured,
+    altitude: float | Measured,
+    pressure_hpa: float | Measured,
+    temperature_c: float | Measured,
 ) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: elongation is in radians; distances are in kilometres; the result is in radians.

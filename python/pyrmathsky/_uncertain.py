@@ -126,7 +126,14 @@ def propagate(
     out_note, out_grad = (ct.c_int32 * count)(), (ct.c_double * (count * size))()
     detail = TYPES["error_detail"]()
     status = function(
-        *integers, *arrays, corr, out_value, out_std, out_note, out_grad, ct.byref(detail),
+        *integers,
+        *arrays,
+        corr,
+        out_value,
+        out_std,
+        out_note,
+        out_grad,
+        ct.byref(detail),
     )
     if status == _UNAVAILABLE_STATUS:
         detail.field = detail.field or output.encode()
