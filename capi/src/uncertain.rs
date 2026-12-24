@@ -10,10 +10,7 @@ use core::ffi::{CStr, c_char};
 use ricemath_sky::Error;
 use ricemath_sky::uncertain::{Correlation, Propagated, PropagatedField, UncertainError};
 
-use crate::{
-    Fault, RM_SKY_INVALID_INPUT, RM_SKY_NULL_POINTER, RM_SKY_PANIC, RmSkyErrorDetail, fault_of,
-    finish,
-};
+use crate::{Fault, RM_SKY_INVALID_INPUT, RM_SKY_NULL_POINTER, RmSkyErrorDetail, fault_of, finish};
 
 /// A correlation matrix that is not valid.
 pub const RM_SKY_BAD_CORRELATION: i32 = 7;
@@ -130,7 +127,7 @@ pub(crate) fn compute<const N: usize, const M: usize>(
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(run)) else {
         return Err(Fault {
-            code: RM_SKY_PANIC,
+            code: crate::RM_SKY_PANIC,
             field: "",
             reason: "the library had an internal error",
         });
