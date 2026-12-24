@@ -3,3 +3,4 @@ Run start: sun group has sun_position_u only so far; plan: check sun group compl
 - rise/set group (moon_rise_set, sun_rise_set, twilight) _u done + tests/uncertain_events.rs pass. Next: next_solar_longitude_u, phases.
 - next_solar_longitude_u done+tested. Next: phases (illumination, quarter, shadow radii), others likely PARTIAL.
 - phases: illumination, shadow radii, quarter done+tested. Remaining (not written): next_moon_apsis, next_moon_node, next_lunar_eclipse, next_solar_eclipse, local_solar_eclipse; also Monte Carlo/mpmath TSV. Now docs + pendingGo + checks.
+- fast checks green (fmt, clippy, tests, doctests, check_specs, check_pages, go pending test). Not written: 5 phases fns, mpmath TSV, Monte Carlo. Final: PARTIAL.
