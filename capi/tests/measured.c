@@ -1,6 +1,7 @@
 /* C99 test of the measured calls rm_sky_<name>_u and rm_sky_<name>_f32_u. */
 #include <math.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_sky_uncertain.h"
@@ -18,7 +19,23 @@ static void check(int ok, int line)
 
 static int bits_equal(double a, double b)
 {
-    return memcmp(&a, &b, sizeof a) == 0;
+    uint64_t x;
+    uint64_t y;
+    (void)memcpy(&x, &a, sizeof x);
+    (void)memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+
+/* True when every byte still has the prefill value. */
+static int untouched(const void *p, size_t n)
+{
+    const unsigned char *b = (const unsigned char *)p;
+    size_t i;
+    int same = 1;
+    for (i = 0; i < n; i++) {
+        same = same && b[i] == 0x5a;
+    }
+    return same;
 }
 
 /* Reference: nominal bits equal the plain call; std_dev equals the propagate form; exact gives 0. */
@@ -32,7 +49,9 @@ static void reference(void)
     rm_measured_f32 jd32 = {2451545.0f, 1e-4f};
     const double val[1] = {2451545.0};
     const double sd[1] = {1e-4};
-    double v[5], s[5], g[5];
+    double v[5];
+    double s[5];
+    double g[5];
     int32_t n[5];
     rm_sky_error_detail d;
     CHECK(rm_sky_sun_position(2451545.0, &plain, &d) == 0);
@@ -75,10 +94,10 @@ static void notes(void)
 /* Errors: status and detail name the reason; prefilled outputs keep their bytes. */
 static void errors(void)
 {
-    rm_sky_sun_position_measured m, before;
-    rm_sky_sun_position_measured_f32 m32, before32;
-    rm_measured_out o, ob;
-    rm_measured_out_f32 o32, ob32;
+    rm_sky_sun_position_measured m;
+    rm_sky_sun_position_measured_f32 m32;
+    rm_measured_out o;
+    rm_measured_out_f32 o32;
     rm_measured bad = {2451545.0, -1.0};
     rm_measured nan_sd = {2451545.0, NAN};
     rm_measured_f32 bad32 = {2451545.0f, -1.0f};
@@ -86,28 +105,24 @@ static void errors(void)
     rm_sky_error_detail d;
     int32_t st;
     memset(&m, 0x5a, sizeof m);
-    before = m;
     memset(&m32, 0x5a, sizeof m32);
-    before32 = m32;
     memset(&o, 0x5a, sizeof o);
-    ob = o;
     memset(&o32, 0x5a, sizeof o32);
-    ob32 = o32;
 
     st = rm_sky_sun_position_u(bad, &m, &d);
     CHECK(rm_sky_error_kind(st) == RM_SKY_INVALID_INPUT && st / 256 == 1);
     CHECK(strcmp(d.field, "std_dev") == 0);
-    CHECK(memcmp(&m, &before, sizeof m) == 0);
+    CHECK(untouched(&m, sizeof m));
     st = rm_sky_sun_position_u(nan_sd, &m, &d);
     CHECK(rm_sky_error_kind(st) == RM_SKY_INVALID_INPUT && strcmp(d.field, "std_dev") == 0);
-    CHECK(memcmp(&m, &before, sizeof m) == 0);
+    CHECK(untouched(&m, sizeof m));
     st = rm_sky_sun_position_f32_u(bad32, &m32, &d);
     CHECK(rm_sky_error_kind(st) == RM_SKY_INVALID_INPUT && strcmp(d.field, "std_dev") == 0);
-    CHECK(memcmp(&m32, &before32, sizeof m32) == 0);
+    CHECK(untouched(&m32, sizeof m32));
 
     st = rm_sky_delta_t_u(out_of_range, &o, &d);
     CHECK(st != 0 && rm_sky_error_kind(st) == RM_SKY_INVALID_INPUT);
-    CHECK(memcmp(&o, &ob, sizeof o) == 0);
+    CHECK(untouched(&o, sizeof o));
     st = rm_sky_delta_t_u(out_of_range, &o, NULL);
     CHECK(st != 0);
 
@@ -116,7 +131,7 @@ static void errors(void)
     st = rm_sky_delta_t_f32_u(bad32, NULL, &d);
     CHECK(rm_sky_error_kind(st) == RM_SKY_NULL_POINTER);
     st = rm_sky_delta_t_f32_u(bad32, &o32, &d);
-    CHECK(st != 0 && memcmp(&o32, &ob32, sizeof o32) == 0);
+    CHECK(st != 0 && untouched(&o32, sizeof o32));
 }
 
 struct job {
