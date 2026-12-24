@@ -407,6 +407,78 @@ propagate! { "Angular separation with uncertain positions.", rm_sky_angular_sepa
 [], ["ra1", "dec1", "ra2", "dec2"], 4, 1, |x, u, c| one(ricemath_sky::frames::angular_separation_propagate(x, u, c)) }
 propagate! { "Delta T with an uncertain decimal year.", rm_sky_delta_t_propagate, rm_sky_delta_t_propagate_f32,
 [], ["year"], 1, 1, |x, u, c| one(ricemath_sky::time::delta_t_propagate(x, u, c)) }
+propagate! { "Mean obliquity with uncertain inputs.", rm_sky_mean_obliquity_propagate, rm_sky_mean_obliquity_propagate_f32,
+[], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::frames::mean_obliquity_propagate(x, u, c)) }
+propagate! { "Nutation with uncertain inputs.", rm_sky_nutation_propagate, rm_sky_nutation_propagate_f32,
+[], ["jd_tt"], 1, 2, |x, u, c| ricemath_sky::frames::nutation_propagate(x, u, c) }
+propagate! { "Ecliptic to equatorial with uncertain inputs.", rm_sky_ecliptic_to_equatorial_propagate, rm_sky_ecliptic_to_equatorial_propagate_f32,
+[], ["longitude", "latitude", "obliquity"], 3, 2, |x, u, c| ricemath_sky::frames::ecliptic_to_equatorial_propagate(x, u, c) }
+propagate! { "Equatorial to ecliptic with uncertain inputs.", rm_sky_equatorial_to_ecliptic_propagate, rm_sky_equatorial_to_ecliptic_propagate_f32,
+[], ["right_ascension", "declination", "obliquity"], 3, 2, |x, u, c| ricemath_sky::frames::equatorial_to_ecliptic_propagate(x, u, c) }
+propagate! { "Equatorial to horizontal with uncertain inputs.", rm_sky_equatorial_to_horizontal_propagate, rm_sky_equatorial_to_horizontal_propagate_f32,
+[], ["hour_angle", "declination", "latitude"], 3, 2, |x, u, c| ricemath_sky::frames::equatorial_to_horizontal_propagate(x, u, c) }
+propagate! { "Horizontal to equatorial with uncertain inputs.", rm_sky_horizontal_to_equatorial_propagate, rm_sky_horizontal_to_equatorial_propagate_f32,
+[], ["azimuth", "altitude", "latitude"], 3, 2, |x, u, c| ricemath_sky::frames::horizontal_to_equatorial_propagate(x, u, c) }
+propagate! { "Parallactic angle with uncertain inputs.", rm_sky_parallactic_angle_propagate, rm_sky_parallactic_angle_propagate_f32,
+[], ["hour_angle", "declination", "latitude"], 3, 1, |x, u, c| one(ricemath_sky::frames::parallactic_angle_propagate(x, u, c)) }
+propagate! { "Greenwich mean sidereal time with uncertain inputs.", rm_sky_greenwich_mean_sidereal_time_propagate, rm_sky_greenwich_mean_sidereal_time_propagate_f32,
+[], ["jd_ut1"], 1, 1, |x, u, c| one(ricemath_sky::frames::greenwich_mean_sidereal_time_propagate(x, u, c)) }
+propagate! { "Greenwich apparent sidereal time with uncertain inputs.", rm_sky_greenwich_apparent_sidereal_time_propagate, rm_sky_greenwich_apparent_sidereal_time_propagate_f32,
+[], ["jd_ut1", "jd_tt"], 2, 1, |x, u, c| one(ricemath_sky::frames::greenwich_apparent_sidereal_time_propagate(x, u, c)) }
+propagate! { "Precess equatorial with uncertain inputs.", rm_sky_precess_equatorial_propagate, rm_sky_precess_equatorial_propagate_f32,
+[], ["right_ascension", "declination", "jd_tt_from", "jd_tt_to"], 4, 2, |x, u, c| ricemath_sky::frames::precess_equatorial_propagate(x, u, c) }
+propagate! { "Equatorial to galactic with uncertain inputs.", rm_sky_equatorial_to_galactic_propagate, rm_sky_equatorial_to_galactic_propagate_f32,
+[], ["right_ascension", "declination"], 2, 2, |x, u, c| ricemath_sky::frames::equatorial_to_galactic_propagate(x, u, c) }
+propagate! { "Galactic to equatorial with uncertain inputs.", rm_sky_galactic_to_equatorial_propagate, rm_sky_galactic_to_equatorial_propagate_f32,
+[], ["longitude", "latitude"], 2, 2, |x, u, c| ricemath_sky::frames::galactic_to_equatorial_propagate(x, u, c) }
+propagate! { "Phase angle with uncertain inputs.", rm_sky_phase_angle_propagate, rm_sky_phase_angle_propagate_f32,
+[], ["elongation", "sun_distance_km", "moon_distance_km"], 3, 1, |x, u, c| one(ricemath_sky::illumination::phase_angle_propagate(x, u, c)) }
+propagate! { "Bright limb angle with uncertain inputs.", rm_sky_bright_limb_angle_propagate, rm_sky_bright_limb_angle_propagate_f32,
+[], ["sun_right_ascension", "sun_declination", "moon_right_ascension", "moon_declination"], 4, 1, |x, u, c| one(ricemath_sky::illumination::bright_limb_angle_propagate(x, u, c)) }
+propagate! { "Moon topocentric with uncertain inputs.", rm_sky_moon_topocentric_propagate, rm_sky_moon_topocentric_propagate_f32,
+[], ["jd_ut1", "delta_t", "latitude", "longitude", "height_m"], 5, 2, |x, u, c| ricemath_sky::moon::moon_topocentric_propagate(x, u, c) }
+propagate! { "Moon horizontal with uncertain inputs.", rm_sky_moon_horizontal_propagate, rm_sky_moon_horizontal_propagate_f32,
+[], ["jd_ut1", "delta_t", "latitude", "longitude", "height_m"], 5, 2, |x, u, c| ricemath_sky::moon::moon_horizontal_propagate(x, u, c) }
+propagate! { "Geocentric observer with uncertain inputs.", rm_sky_geocentric_observer_propagate, rm_sky_geocentric_observer_propagate_f32,
+[], ["latitude", "height_m"], 2, 2, |x, u, c| ricemath_sky::parallax::geocentric_observer_propagate(x, u, c) }
+propagate! { "Topocentric equatorial with uncertain inputs.", rm_sky_topocentric_equatorial_propagate, rm_sky_topocentric_equatorial_propagate_f32,
+[], ["right_ascension", "declination", "distance_km", "latitude", "height_m", "local_sidereal_time"], 6, 2, |x, u, c| ricemath_sky::parallax::topocentric_equatorial_propagate(x, u, c) }
+propagate! { "Refraction from apparent with uncertain inputs.", rm_sky_refraction_from_apparent_propagate, rm_sky_refraction_from_apparent_propagate_f32,
+[], ["altitude", "pressure_hpa", "temperature_c"], 3, 1, |x, u, c| one(ricemath_sky::refraction::refraction_from_apparent_propagate(x, u, c)) }
+propagate! { "Refraction from true with uncertain inputs.", rm_sky_refraction_from_true_propagate, rm_sky_refraction_from_true_propagate_f32,
+[], ["altitude", "pressure_hpa", "temperature_c"], 3, 1, |x, u, c| one(ricemath_sky::refraction::refraction_from_true_propagate(x, u, c)) }
+propagate! { "Equation of time with uncertain inputs.", rm_sky_equation_of_time_propagate, rm_sky_equation_of_time_propagate_f32,
+[], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::sun::equation_of_time_propagate(x, u, c)) }
+propagate! { "Sun hour angle with uncertain inputs.", rm_sky_sun_hour_angle_propagate, rm_sky_sun_hour_angle_propagate_f32,
+[], ["jd_ut1", "delta_t", "longitude"], 3, 1, |x, u, c| one(ricemath_sky::sun::sun_hour_angle_propagate(x, u, c)) }
+propagate! { "Sun horizontal with uncertain inputs.", rm_sky_sun_horizontal_propagate, rm_sky_sun_horizontal_propagate_f32,
+[], ["jd_ut1", "delta_t", "latitude", "longitude"], 4, 2, |x, u, c| ricemath_sky::sun::sun_horizontal_propagate(x, u, c) }
+propagate! { "Tt from ut1 with uncertain inputs.", rm_sky_tt_from_ut1_propagate, rm_sky_tt_from_ut1_propagate_f32,
+[], ["jd_ut1", "delta_t"], 2, 1, |x, u, c| one(ricemath_sky::time::tt_from_ut1_propagate(x, u, c)) }
+propagate! { "Ut1 from tt with uncertain inputs.", rm_sky_ut1_from_tt_propagate, rm_sky_ut1_from_tt_propagate_f32,
+[], ["jd_tt", "delta_t"], 2, 1, |x, u, c| one(ricemath_sky::time::ut1_from_tt_propagate(x, u, c)) }
+propagate! { "Jd from unix with uncertain inputs.", rm_sky_jd_from_unix_propagate, rm_sky_jd_from_unix_propagate_f32,
+[], ["seconds"], 1, 1, |x, u, c| one(ricemath_sky::time::jd_from_unix_propagate(x, u, c)) }
+propagate! { "Unix from jd with uncertain inputs.", rm_sky_unix_from_jd_propagate, rm_sky_unix_from_jd_propagate_f32,
+[], ["jd"], 1, 1, |x, u, c| one(ricemath_sky::time::unix_from_jd_propagate(x, u, c)) }
+propagate! { "Moon position with an uncertain TT Julian day.", rm_sky_moon_position_propagate, rm_sky_moon_position_propagate_f32,
+[], ["jd_tt"], 1, 7, |x, u, c| ricemath_sky::moon::moon_position_propagate(x, u, c) }
+propagate! { "Lunar shadow radii with an uncertain TT Julian day.", rm_sky_lunar_shadow_radii_propagate, rm_sky_lunar_shadow_radii_propagate_f32,
+[], ["jd_tt"], 1, 2, |x, u, c| ricemath_sky::phases::lunar_shadow_radii_propagate(x, u, c) }
+propagate! { "Event time of `next_moon_quarter` with an uncertain start day.", rm_sky_next_moon_quarter_propagate, rm_sky_next_moon_quarter_propagate_f32,
+[], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_moon_quarter_propagate(x, u, c)) }
+propagate! { "Event time of `next_moon_apsis` with an uncertain start day.", rm_sky_next_moon_apsis_propagate, rm_sky_next_moon_apsis_propagate_f32,
+[], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_moon_apsis_propagate(x, u, c)) }
+propagate! { "Event time of `next_moon_node` with an uncertain start day.", rm_sky_next_moon_node_propagate, rm_sky_next_moon_node_propagate_f32,
+[], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_moon_node_propagate(x, u, c)) }
+propagate! { "Event time of `next_lunar_eclipse` with an uncertain start day.", rm_sky_next_lunar_eclipse_propagate, rm_sky_next_lunar_eclipse_propagate_f32,
+[], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_lunar_eclipse_propagate(x, u, c)) }
+propagate! { "Event time of `next_solar_eclipse` with an uncertain start day.", rm_sky_next_solar_eclipse_propagate, rm_sky_next_solar_eclipse_propagate_f32,
+[], ["jd_tt"], 1, 1, |x, u, c| one(ricemath_sky::phases::next_solar_eclipse_propagate(x, u, c)) }
+propagate! { "Next solar longitude with uncertain start day and longitude.", rm_sky_next_solar_longitude_propagate, rm_sky_next_solar_longitude_propagate_f32,
+[], ["jd_tt", "longitude"], 2, 1, |x, u, c| one(ricemath_sky::sun_events::next_solar_longitude_propagate(x, u, c)) }
+propagate! { "Next apsis of a two-body orbit with uncertain elements.", rm_sky_next_apsis_kepler_propagate, rm_sky_next_apsis_kepler_propagate_f32,
+[apsis: i32], ["jd_tt", "epoch_jd_tt", "mean_anomaly", "mean_motion", "semi_major_axis", "eccentricity"], 6, 2, |x, u, c| ricemath_sky::planet_events::next_apsis_kepler_propagate(crate::apsis_of(apsis).map_err(UncertainError::Plain)?, x, u, c) }
 
 /// One measured output, as the C struct `rm_measured_out` (or the single-precision form).
 #[repr(C)]
