@@ -1,0 +1,45 @@
+name: sun_rise_set_at_altitude
+module: solar_altitude_events
+status: proposed
+row: PROPOSED-SOLAR-ALTITUDE-EVENTS
+functions: [sun_rise_set_at_altitude]
+signatures: |
+  pub fn sun_rise_set_at_altitude(jd_ut1_start: f64, delta_t: f64, latitude: f64, longitude: f64, altitude: f64) -> Result<DayEvents, Error>
+summary: "First solar center altitude crossings and upper transit in one UT1 day."
+fixture: "proposed only; generated solar_altitude_events.tsv sun_rise_set_at_altitude"
+formula: |
+  Validate arguments in order; compose rise_transit_set with the existing Sun
+  apparent equatorial coordinates and constant standard altitude = altitude.
+  Altitude is a geometric center threshold; apparent refers to solar coordinates,
+  not atmospheric refraction. No extra refraction, limb radius or horizon dip.
+  Preserve C8: 25 hourly samples, directed first crossings, transit wrap exclusion,
+  bisection to 2^-30 day and bracket midpoint. Transit is independent of threshold.
+range_note: |
+  As riseset: start and all UT1/converted TT samples within the model interval;
+  |delta_t| <= 1e6 s; latitude in [-pi/2, pi/2]; |longitude| <= 2 pi east;
+  altitude finite in [-pi/2, pi/2]. InvalidInput names first invalid argument;
+  derived-date errors name jd_ut1_start. Missing events are None; grazing
+  double crossings in one hour may be missed. C9 time bound
+  1e-8 + 1e-11 / |g'| day for isolated roots; exact option flags.
+  Zero-slope/tangent cases follow sampled crossings, not an unbounded time test.
+citations:
+  - source: "Repository solar event and hourly search contracts; MIT OR Apache-2.0."
+    locator: "spec/sun_events.yaml formula; spec/riseset.yaml formula; PLAN C8 and C9"
+    read: direct
+  - source: "mpmath 1.3.0 BSD-3-Clause and numpy 2.3.5 BSD-3-Clause; oracle plan only."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "40-digit solar altitude, same hourly brackets and separate Illinois roots; generated options and times."
+    test: tests/solar_altitude_events.rs
+  - route: X
+    what: "numpy solar mirror and a distinct bracketed root solve; conditioning-aware C9 bound."
+    test: tests/solar_altitude_events.rs
+  - route: P
+    what: "Given standard rise and three twilight thresholds, when evaluated, then options and times match existing presets within C9 and transit is unchanged; solar_altitude_presets."
+    test: tests/solar_altitude_events.rs
+  - route: P
+    what: "Given polar days, extreme thresholds, date endpoints, NaN and multiple invalid arguments, when evaluated, then None and first-argument errors obey the contract; solar_altitude_edges."
+    test: tests/solar_altitude_events.rs
+types: [f64]
