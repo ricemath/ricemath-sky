@@ -45,7 +45,9 @@ fn kind_name_for_every_kind() {
         assert_eq!(name(kind), text);
         assert_eq!(name(kind + 256 * 7), text, "high bits ignored");
     }
-    assert_eq!(name(7), "unknown");
+    assert_eq!(name(7), "bad_correlation");
+    assert_eq!(name(8), "unavailable");
+    assert_eq!(name(9), "unknown");
     assert_eq!(name(255), "unknown");
     assert_eq!(name(-1), "unknown");
 }
