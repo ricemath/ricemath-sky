@@ -80,3 +80,44 @@ fn next_moon_quarter_bits_zero_slope_and_jump() {
     let near = Measured::new(p.jd_tt - 1e-3, 1e-2).unwrap();
     assert!(next_moon_quarter_u(near).is_err());
 }
+
+#[test]
+fn searched_events_bits_zero_slope_and_jump() {
+    use ricemath_sky::phases::{
+        next_lunar_eclipse, next_lunar_eclipse_propagate, next_lunar_eclipse_u, next_moon_apsis,
+        next_moon_apsis_propagate, next_moon_apsis_u, next_moon_node, next_moon_node_propagate,
+        next_moon_node_u, next_solar_eclipse, next_solar_eclipse_propagate, next_solar_eclipse_u,
+    };
+    // Given a start day, when each _u runs, then the value has the plain bits and std_dev is 0.
+    let m = Measured::new(JD, 1e-3).unwrap();
+    let a = next_moon_apsis(JD).unwrap();
+    let au = next_moon_apsis_u(m).unwrap();
+    assert_eq!(au.jd_tt.value.to_bits(), a.jd_tt.to_bits());
+    assert_eq!(au.distance.value.to_bits(), a.distance.to_bits());
+    assert_eq!((au.jd_tt.std_dev, au.distance.std_dev), (0.0, 0.0));
+    let n = next_moon_node(JD).unwrap();
+    let nu = next_moon_node_u(m).unwrap();
+    assert_eq!(nu.jd_tt.value.to_bits(), n.jd_tt.to_bits());
+    assert_eq!(nu.ascending, n.ascending);
+    let l = next_lunar_eclipse(JD).unwrap();
+    let lu = next_lunar_eclipse_u(m).unwrap();
+    assert_eq!(lu.jd_tt.value.to_bits(), l.jd_tt.to_bits());
+    assert_eq!(lu.umbral_magnitude.value.to_bits(), l.umbral_magnitude.to_bits());
+    assert_eq!(lu.penumbral_magnitude.std_dev, 0.0);
+    let s = next_solar_eclipse(JD).unwrap();
+    let su = next_solar_eclipse_u(m).unwrap();
+    assert_eq!(su.jd_tt.value.to_bits(), s.jd_tt.to_bits());
+    assert_eq!(su.axis_distance.std_dev, 0.0);
+    // The gradient of the start day is 0.
+    assert_eq!(next_moon_apsis_propagate([JD], [1e-3], None).unwrap().gradient[0], 0.0);
+    assert_eq!(next_moon_node_propagate([JD], [1e-3], None).unwrap().gradient[0], 0.0);
+    assert_eq!(next_lunar_eclipse_propagate([JD], [1e-3], None).unwrap().gradient[0], 0.0);
+    assert_eq!(next_solar_eclipse_propagate([JD], [1e-3], None).unwrap().gradient[0], 0.0);
+    // Given an event within 2 standard deviations of the start, then the result is an error.
+    assert!(next_moon_apsis_u(Measured::new(a.jd_tt - 1e-3, 1e-2).unwrap()).is_err());
+    assert!(next_moon_node_u(Measured::new(n.jd_tt - 1e-3, 1e-2).unwrap()).is_err());
+    assert!(next_lunar_eclipse_u(Measured::new(l.jd_tt - 1e-3, 1e-2).unwrap()).is_err());
+    assert!(next_solar_eclipse_u(Measured::new(s.jd_tt - 1e-3, 1e-2).unwrap()).is_err());
+    // A bad standard deviation is refused.
+    assert!(next_moon_apsis_propagate([JD], [f64::NAN], None).is_err());
+}

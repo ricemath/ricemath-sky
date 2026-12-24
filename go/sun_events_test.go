@@ -229,7 +229,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	// The Go row for uncertain numbers empties pendingGo.
-	pendingGo := map[string]struct{}{"julian_day_propagate": {}, "julian_day_u": {}, "moon_position_propagate": {}, "moon_position_u": {}, "sun_position_propagate": {}, "sun_position_u": {}, "next_solar_longitude_propagate": {}, "next_solar_longitude_u": {}, "moon_illumination_propagate": {}, "moon_illumination_u": {}, "lunar_shadow_radii_propagate": {}, "lunar_shadow_radii_u": {}, "next_moon_quarter_propagate": {}, "next_moon_quarter_u": {}}
+	pendingGo := map[string]struct{}{"julian_day_propagate": {}, "julian_day_u": {}, "moon_position_propagate": {}, "moon_position_u": {}, "sun_position_propagate": {}, "sun_position_u": {}, "next_solar_longitude_propagate": {}, "next_solar_longitude_u": {}, "moon_illumination_propagate": {}, "moon_illumination_u": {}, "lunar_shadow_radii_propagate": {}, "lunar_shadow_radii_u": {}, "next_moon_quarter_propagate": {}, "next_moon_quarter_u": {}, "next_moon_apsis_propagate": {}, "next_moon_apsis_u": {}, "next_moon_node_propagate": {}, "next_moon_node_u": {}, "next_lunar_eclipse_propagate": {}, "next_lunar_eclipse_u": {}, "next_solar_eclipse_propagate": {}, "next_solar_eclipse_u": {}}
 	checkPort(t, len(names) == 51+len(pendingGo) && len(ports) == 51, len(names), len(ports))
 	for name := range names {
 		port, ok := ports[name]
