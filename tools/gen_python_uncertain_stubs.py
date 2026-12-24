@@ -31,8 +31,10 @@ def main() -> None:
     for index, line in enumerate(lines):
         match = LINE.match(line)
         previous = lines[index - 1] if index else ""
-        skip = not match or "# pyright" in line or previous == "@overload"
-        if skip or f"rm_sky_{match[1]}_propagate(" not in HEADER:
+        if match is None or "# pyright" in line or previous == "@overload":
+            out.append(line)
+            continue
+        if f"rm_sky_{match[1]}_propagate(" not in HEADER:
             out.append(line)
             continue
         name, params, ret = match.groups()

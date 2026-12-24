@@ -157,10 +157,10 @@ def greenwich_mean_sidereal_time(jd_ut1: float | Measured) -> Measured: ...  # p
 @overload
 def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def greenwich_apparent_sidereal_time(
+def greenwich_apparent_sidereal_time(  # pyright: ignore[reportOverlappingOverload]
     jd_ut1: float | Measured,
     jd_tt: float | Measured,
-) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+) -> Measured: ...
 @_doc("""
 * Units: all four angles are radians; the result is an angle in radians.
 * Range: dec1 and dec2 in [-pi/2, pi/2] radians; outside this range raises InvalidInputError.
@@ -168,12 +168,12 @@ def greenwich_apparent_sidereal_time(
 @overload
 def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def angular_separation(
+def angular_separation(  # pyright: ignore[reportOverlappingOverload]
     ra1: float | Measured,
     dec1: float | Measured,
     ra2: float | Measured,
     dec2: float | Measured,
-) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+) -> Measured: ...
 @_doc("""
 * Units: year and month are integers; day is in days (fractional allowed); the result is a
 * Julian day in days.
@@ -317,11 +317,11 @@ def refraction_from_apparent(
 @overload
 def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def refraction_from_true(
+def refraction_from_true(  # pyright: ignore[reportOverlappingOverload]
     altitude: float | Measured,
     pressure_hpa: float | Measured,
     temperature_c: float | Measured,
-) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+) -> Measured: ...
 @_doc("""
 * Units: elongation is in radians; distances are in kilometres; the result is in radians.
 * Range: elongation in (0, pi] radians; distances are finite and positive.
