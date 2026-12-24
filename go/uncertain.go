@@ -9,6 +9,9 @@ import (
 type Measured struct{ Value, StdDev float64 }
 
 // NewMeasured checks StdDev and returns a Measured. The value is not checked here.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func NewMeasured(value, stdDev float64) (Measured, error) {
 	if !(stdDev >= 0) || math.IsInf(stdDev, 0) {
 		return Measured{}, &BadStdDevError{}
@@ -17,6 +20,9 @@ func NewMeasured(value, stdDev float64) (Measured, error) {
 }
 
 // Exact returns a Measured with StdDev 0.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func Exact(value float64) Measured { return Measured{Value: value} }
 
 // WarningKind is the kind of a Warning.
@@ -96,6 +102,9 @@ func (in Input) reason() string { return "no single slope with respect to " + in
 func notFinite(v float64) bool { return math.IsNaN(v) || math.IsInf(v, 0) }
 
 // CheckStd checks every standard deviation.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func CheckStd(std []float64, inputs []Input) error {
 	for i, u := range std {
 		if !(u >= 0) || math.IsInf(u, 0) {
@@ -106,6 +115,9 @@ func CheckStd(std []float64, inputs []Input) error {
 }
 
 // CheckCorr checks a correlation matrix: finite, symmetric, diagonal 1, positive semidefinite.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func CheckCorr(r [][]float64) error {
 	n := len(r)
 	bad := func(s string) error { return &BadCorrelationError{s} }
@@ -159,6 +171,9 @@ func CheckCorr(r [][]float64) error {
 // NearLimitWarning returns a warning for the first input whose nominal value is in range and
 // whose two-standard-deviation interval leaves the range. A nominal value outside the range
 // returns the plain error.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func NearLimitWarning(x, std []float64, inputs []Input) (*Warning, error) {
 	for i, v := range x {
 		if !(v >= inputs[i].Lo && v <= inputs[i].Hi) {
@@ -176,6 +191,9 @@ func NearLimitWarning(x, std []float64, inputs []Input) (*Warning, error) {
 // Sigma returns the standard deviation of one output from its gradient. A nil corr is the
 // identity. With strict, a non-finite gradient entry makes the output unavailable even for an
 // exact input.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func Sigma(grad, std []float64, corr [][]float64, inputs []Input, strict bool) (float64, *UnavailableError) {
 	for i, g := range grad {
 		if notFinite(g) && (strict || std[i] > 0) {
@@ -218,6 +236,9 @@ func unavailable(grad []float64, w *Warning, e *UnavailableError) Field {
 }
 
 // Output builds one output with its gradient.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func Output(value float64, grad, std []float64, corr [][]float64, inputs []Input, w *Warning, strict bool) Field {
 	s, err := Sigma(grad, std, corr, inputs, strict)
 	if err != nil {
@@ -227,6 +248,9 @@ func Output(value float64, grad, std []float64, corr [][]float64, inputs []Input
 }
 
 // FirstError returns the error of the first field when no field is available, else nil.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func FirstError(fields ...Field) error {
 	for _, f := range fields {
 		if f.Err == nil {
@@ -253,6 +277,9 @@ type Seam struct {
 // side gradients (one side from each near seam), takes the one with the largest standard
 // deviation u, and returns u + s, where s is the largest step. A step above 0.01 u makes the
 // output unavailable. With no near seam it is Output on grad.
+//
+// Units are those of the inputs (degree, metre, radian or day). Range: finite values, else an error.
+// Example: see uncertain_test.go.
 func Propagate(value float64, grad, std []float64, corr [][]float64, inputs []Input, seams []Seam, w *Warning, strict bool) Field {
 	var near []Seam
 	step := 0.0
