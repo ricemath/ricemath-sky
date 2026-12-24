@@ -157,6 +157,40 @@ const sky = await load(bytes);
 console.log(sky.calendarDate(sky.julianDay(2024, 6, 21)));
 ```
 
+## Measured calls: both calls side by side
+
+Each function that has a measured form takes the same name and the same arguments in the same order.
+A plain call and a measured call look like this:
+
+```js
+// The plain call: numbers in, the plain result out.
+console.log(sky.deltaT(2024.5)); // prints: 74.16796225
+
+// The measured call: the same name, with { value, stdDev } records in place of numbers.
+const measured = sky.deltaT({ value: 2024.5, stdDev: 0.1 });
+console.log(measured.value, measured.stdDev, measured.gradient); // prints: 74.16796225 0.0596031 [ 0.596031 ]
+```
+
+- **Plain calls do not change.** A call with only numbers has the same signature, the same result bits and the same errors as before, and it needs no new argument.
+- **Mixed arguments.** Each real input is a number or a `{ value, stdDev }` record. A number is an exact input. Integer inputs such as `year` and `month` of `julianDay` stay numbers.
+- **The result** holds `value`, `stdDev` and `gradient`. The gradient lists the slope of the output for each real input, in argument order. A function with named outputs returns one such object for each name, and the keys `warnings` and `unavailable`.
+- **Independence.** The inputs are independent by default, so `stdDev` is the square root of the sum of `gradient[i] * stdDev[i]` squared. If your inputs are correlated, compute the variance yourself from the gradient: the sum over `i` and `j` of `g[i] * g[j] * u[i] * u[j] * r[i][j]`, where `u` are the deviations and `r` is your correlation matrix.
+- **Limits.** An input within two standard deviations of its range, or of a corner, adds a `near_limit` entry that names the input to `warnings` and calls `console.warn`. An output that has a jump is `null`, with its reason in `unavailable`. If every output is lost, the call throws `SkyError`.
+- **Errors.** A negative or non-finite `stdDev` throws `SkyError` with `field` equal to `std_dev`. A RiceMath `Uncertain` object throws `TypeError`, because its correlation would be lost: pass `{ value, stdDev }` records and use the gradient.
+
+```js
+// Two correlated inputs: use the gradient with your own correlation.
+const r = sky.ttFromUt1({ value: 2460000.5, stdDev: 0.5 }, { value: 69, stdDev: 0.25 });
+const g = r.gradient;
+const u = [0.5, 0.25];
+const rho = [[1, -1], [-1, 1]];
+let variance = 0;
+for (const i of [0, 1]) for (const j of [0, 1]) variance += g[i] * g[j] * u[i] * u[j] * rho[i][j];
+console.log(Math.sqrt(variance) < r.stdDev); // prints: true
+```
+
+The module exports `rm_sky_wasm_call_u`, `rm_sky_wasm_u_function_count` and `rm_sky_wasm_u_function_name` for these calls. The inputs are the integer inputs, then the values, then the standard deviations. The result holds, for each output, the value, the standard deviation, the note and the gradient. `wasm/js/measured-table.js` and `wasm/src/uncertain.rs` are made by `python3 -I tools/gen_wasm_measured.py`.
+
 ## Tests and proof of equal bits
 
 `tools/gate.sh` has one step for the module (skipped with a `SKIPPED:` line when `node` or the
