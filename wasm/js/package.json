@@ -10,7 +10,7 @@
   "main": "./sky.js",
   "types": "./sky.d.ts",
   "exports": { ".": { "types": "./sky.d.ts", "default": "./sky.js" } },
-  "files": ["sky.js", "sky.d.ts", "sky.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["sky.js", "measured-table.js", "sky.d.ts", "sky.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
   "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-sky.git", "directory": "wasm/js" },
   "engines": { "node": ">=22" }
