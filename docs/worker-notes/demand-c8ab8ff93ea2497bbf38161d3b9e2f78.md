@@ -1,0 +1,1 @@
+- plan: add Measured, Measured result record (MeasuredResult), SkyException kinds, Propagate helper in java/ calling rm_sky_*_propagate; tests in java/src/test. Tests run via mvn offline if possible.
