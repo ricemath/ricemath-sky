@@ -1,12 +1,11 @@
 """Writes wasm/src/uncertain.rs and wasm/js/measured-table.js from capi/src/uncertain_u.rs.
 
-Run: python3 -I tools/gen_wasm_measured.py
+Run: python3 -I tools/gen_wasm_measured.py, then rustfmt --edition 2024 wasm/src/uncertain.rs
 The Rust text around the table is in tools/wasm_measured/.
 """
 
 import pathlib
 import re
-import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = (ROOT / "capi/src/uncertain_u.rs").read_text()
@@ -52,7 +51,6 @@ def main() -> None:
     target.write_text("".join(rust))
     js.append("});")
     (ROOT / "wasm/js/measured-table.js").write_text("\n".join(js) + "\n")
-    subprocess.run(["rustfmt", "--edition", "2024", str(target)], check=True)
     print(len(names), "functions")
 
 
