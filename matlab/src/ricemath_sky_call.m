@@ -15,6 +15,11 @@ function varargout = ricemath_sky_call(name, varargin)
         if isa(value, 'function_handle')
             continue
         end
+        if isstruct(value)
+            % A record is read only after the numeric check meets a non-number.
+            [varargout{1:max(nargout, 1)}] = ricemath_sky_measured(name, varargin);
+            return
+        end
         if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
             error('ricemath:sky:invalid_input', 'Inputs must be full real numeric arrays');
         end
