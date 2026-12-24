@@ -23,6 +23,9 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     }
 }
 
+mod uncertain;
+pub use uncertain::*;
+
 /// The call succeeded.
 pub const RM_SKY_OK: i32 = 0;
 /// An input is not valid (`Error::InvalidInput`).
@@ -1184,6 +1187,8 @@ pub extern "C" fn rm_sky_error_kind_name(code: i32) -> *const c_char {
         RM_SKY_NULL_POINTER => c"null_pointer",
         RM_SKY_PANIC => c"panic",
         RM_SKY_UNKNOWN_ERROR => c"unknown_error",
+        RM_SKY_BAD_CORRELATION => c"bad_correlation",
+        RM_SKY_UNAVAILABLE => c"unavailable",
         _ => c"unknown",
     };
     s.as_ptr()
