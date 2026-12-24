@@ -1360,7 +1360,7 @@ fn run_start_only(
     if let Ok(s) = sigma(&[1.0], &u, corr, &PHASES_JD_IN, false) {
         // The event that the search selects must be the same 2 standard deviations before
         // and after the start day.
-        let moved = |d: f64| plain(start + d).is_ok_and(|t| t != event_jd);
+        let moved = |d: f64| plain(start + d).is_ok_and(|t| (t - event_jd).abs() > 1e-3);
         if s > 0.0 && (moved(-2.0 * s) || moved(2.0 * s)) {
             return Err(UncertainError::Unavailable(Unavailable {
                 reason: "the selected event changes within 2 standard deviations of the start day",
