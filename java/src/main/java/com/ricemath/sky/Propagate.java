@@ -74,7 +74,7 @@ final class Propagate {
                 String input = at >= 0 && at < n ? inputs.get(at) : null;
                 if (kind == NOTE_NEAR_LIMIT) {
                     String text = "near_limit: " + (input == null ? "a seam is close to the input" : input
-                        + " is within 2 standard deviations of the edge of its range");
+                        + " is within 2 standard deviations of a limit");
                     if (!warnings.contains(text)) warnings.add(text);
                 } else if (kind == NOTE_UNAVAILABLE) {
                     unavailable.put(outputs.get(k), "jump within 2 standard deviations"
