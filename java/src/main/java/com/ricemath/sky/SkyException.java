@@ -14,7 +14,9 @@ public final class SkyException extends RuntimeException {
         /** A search did not converge. */ NO_CONVERGENCE,
         /** A required C pointer was null. */ NULL_POINTER,
         /** The native library caught a panic. */ PANIC,
-        /** An unrecognized error. */ UNKNOWN_ERROR;
+        /** An unrecognized error. */ UNKNOWN_ERROR,
+        /** A correlation matrix is not valid. */ BAD_CORRELATION,
+        /** The output is unavailable: a jump within 2 standard deviations of an input. */ UNAVAILABLE;
 
         static Kind of(int code) {
             int kind = code & 255;
@@ -52,6 +54,23 @@ public final class SkyException extends RuntimeException {
         foundValue = detail.get(Native.D, 40);
         field = Native.text(detail, 48, 32);
         reason = Native.text(detail, 80, 128);
+    }
+
+    /** Build an error made in Java, for a measured input or an unavailable output.
+     * @param kind error category
+     * @param field input or output name
+     * @param reason explanation */
+    SkyException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.code = kind.ordinal();
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        this.field = field;
+        this.reason = reason;
     }
 
     /** Return the decoded category.
