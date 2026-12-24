@@ -46,22 +46,38 @@ var (
 
 // RefractionFromApparentU is RefractionFromApparent with a Measured for altitude (radians),
 // pressureHpa and temperatureC. Standard deviation of a temperature is a difference in degrees C.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func RefractionFromApparentU(altitude, pressureHpa, temperatureC Measured) (Uncertain, error) {
 	return oneU(refractionApparentSpec, []Measured{altitude, pressureHpa, temperatureC})
 }
 
 // RefractionFromApparentPropagate is the slice form with a correlation matrix and the gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func RefractionFromApparentPropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(refractionApparentSpec, x, u, corr)
 }
 
 // RefractionFromTrueU is RefractionFromTrue with a Measured for altitude (radians),
 // pressureHpa and temperatureC.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func RefractionFromTrueU(altitude, pressureHpa, temperatureC Measured) (Uncertain, error) {
 	return oneU(refractionTrueSpec, []Measured{altitude, pressureHpa, temperatureC})
 }
 
 // RefractionFromTruePropagate is the slice form with a correlation matrix and the gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func RefractionFromTruePropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(refractionTrueSpec, x, u, corr)
 }
@@ -105,12 +121,20 @@ var observerSpec = callSpec{
 
 // GeocentricObserverU is GeocentricObserver with a Measured for latitude (radians) and heightM
 // (metres). The error is not nil only when both outputs are unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func GeocentricObserverU(latitude, heightM Measured) (ObserverPositionU, error) {
 	a, b, err := two(observerSpec, []Measured{latitude, heightM}, nil, false)
 	return ObserverPositionU{a, b}, err
 }
 
 // GeocentricObserverPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func GeocentricObserverPropagate(x, u []float64, corr [][]float64) (ObserverPositionU, error) {
 	a, b, err := twoP(observerSpec, x, u, corr)
 	return ObserverPositionU{a, b}, err
@@ -151,12 +175,20 @@ func topoDual(ra, dec, dist, lat, h, lst dual) (dual, dual) {
 
 // TopocentricEquatorialU is TopocentricEquatorial with one Measured per input in plain-call
 // order. The error is not nil only when both outputs are unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func TopocentricEquatorialU(rightAscension, declination, distanceKm, latitude, heightM, localSiderealTime Measured) (EquatorialU, error) {
 	a, b, err := two(topoSpec, []Measured{rightAscension, declination, distanceKm, latitude, heightM, localSiderealTime}, nil, false)
 	return EquatorialU{a, b}, err
 }
 
 // TopocentricEquatorialPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func TopocentricEquatorialPropagate(x, u []float64, corr [][]float64) (EquatorialU, error) {
 	a, b, err := twoP(topoSpec, x, u, corr)
 	return EquatorialU{a, b}, err

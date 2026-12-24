@@ -104,11 +104,19 @@ func sunPositionOut(f []Field, err error) (SunPositionU, error) {
 
 // NewSunPositionU is NewSunPosition with a Measured TT Julian day (standard deviation in days).
 // The error is not nil only when every output is unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NewSunPositionU(jdTt Measured) (SunPositionU, error) {
 	return sunPositionOut(runCall(sunPositionSpec, []Measured{jdTt}, nil, false))
 }
 
 // NewSunPositionPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NewSunPositionPropagate(x, u []float64, corr [][]float64) (SunPositionU, error) {
 	m, err := measuredFrom(x, u, 1)
 	if err != nil {
@@ -135,11 +143,19 @@ var equationOfTimeSpec = callSpec{
 }
 
 // EquationOfTimeU is EquationOfTime with a Measured TT Julian day.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func EquationOfTimeU(jdTt Measured) (Uncertain, error) {
 	return oneU(equationOfTimeSpec, []Measured{jdTt})
 }
 
 // EquationOfTimePropagate is the slice form with a correlation matrix and the gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func EquationOfTimePropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(equationOfTimeSpec, x, u, corr)
 }
@@ -177,11 +193,19 @@ var sunHourAngleSpec = callSpec{
 
 // SunHourAngleU is SunHourAngle with one Measured per input (jdUt1 days, deltaT seconds,
 // longitude radians).
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func SunHourAngleU(jdUt1, deltaT, longitude Measured) (Uncertain, error) {
 	return oneU(sunHourAngleSpec, []Measured{jdUt1, deltaT, longitude})
 }
 
 // SunHourAnglePropagate is the slice form with a correlation matrix and the gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func SunHourAnglePropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(sunHourAngleSpec, x, u, corr)
 }
@@ -205,12 +229,20 @@ var sunHorizontalSpec = callSpec{
 
 // SunHorizontalU is SunHorizontal with one Measured per input. The error is not nil only when
 // both outputs are unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func SunHorizontalU(jdUt1, deltaT, latitude, longitude Measured) (HorizontalU, error) {
 	a, b, err := two(sunHorizontalSpec, []Measured{jdUt1, deltaT, latitude, longitude}, nil, false)
 	return HorizontalU{a, b}, err
 }
 
 // SunHorizontalPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func SunHorizontalPropagate(x, u []float64, corr [][]float64) (HorizontalU, error) {
 	a, b, err := twoP(sunHorizontalSpec, x, u, corr)
 	return HorizontalU{a, b}, err

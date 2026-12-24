@@ -112,11 +112,19 @@ func moonPositionOut(f []Field, err error) (MoonPositionU, error) {
 
 // NewMoonPositionU is NewMoonPosition with a Measured TT Julian day (standard deviation in days).
 // The error is not nil only when every output is unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NewMoonPositionU(jdTt Measured) (MoonPositionU, error) {
 	return moonPositionOut(runCall(moonPositionSpec, []Measured{jdTt}, nil, false))
 }
 
 // NewMoonPositionPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NewMoonPositionPropagate(x, u []float64, corr [][]float64) (MoonPositionU, error) {
 	m, err := measuredFrom(x, u, 1)
 	if err != nil {
@@ -158,12 +166,20 @@ var moonTopocentricSpec = callSpec{
 
 // MoonTopocentricU is MoonTopocentric with one Measured per input in plain-call order. The
 // error is not nil only when both outputs are unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func MoonTopocentricU(jdUt1, deltaT, latitude, longitude, heightM Measured) (EquatorialU, error) {
 	a, b, err := two(moonTopocentricSpec, []Measured{jdUt1, deltaT, latitude, longitude, heightM}, nil, false)
 	return EquatorialU{a, b}, err
 }
 
 // MoonTopocentricPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func MoonTopocentricPropagate(x, u []float64, corr [][]float64) (EquatorialU, error) {
 	a, b, err := twoP(moonTopocentricSpec, x, u, corr)
 	return EquatorialU{a, b}, err
@@ -185,12 +201,20 @@ var moonHorizontalSpec = callSpec{
 
 // MoonHorizontalU is MoonHorizontal with one Measured per input in plain-call order. The error
 // is not nil only when both outputs are unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func MoonHorizontalU(jdUt1, deltaT, latitude, longitude, heightM Measured) (HorizontalU, error) {
 	a, b, err := two(moonHorizontalSpec, []Measured{jdUt1, deltaT, latitude, longitude, heightM}, nil, false)
 	return HorizontalU{a, b}, err
 }
 
 // MoonHorizontalPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func MoonHorizontalPropagate(x, u []float64, corr [][]float64) (HorizontalU, error) {
 	a, b, err := twoP(moonHorizontalSpec, x, u, corr)
 	return HorizontalU{a, b}, err

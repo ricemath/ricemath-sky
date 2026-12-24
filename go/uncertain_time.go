@@ -18,42 +18,74 @@ var (
 
 // TtFromUt1U is TtFromUt1 with a Measured for each input in plain-call order: jdUt1, deltaT (seconds).
 // A bad StdDev or an unavailable output is an error.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func TtFromUt1U(jdUt1, deltaT Measured) (Uncertain, error) {
 	return oneU(ttFromUt1Spec, []Measured{jdUt1, deltaT})
 }
 
 // TtFromUt1Propagate takes values x, standard deviations u (same order and unit as the plain
 // call) and an optional correlation matrix (nil is the identity), and returns the full gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func TtFromUt1Propagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(ttFromUt1Spec, x, u, corr)
 }
 
 // Ut1FromTtU is Ut1FromTt with a Measured for jdTt and deltaT (seconds).
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func Ut1FromTtU(jdTt, deltaT Measured) (Uncertain, error) {
 	return oneU(ut1FromTtSpec, []Measured{jdTt, deltaT})
 }
 
 // Ut1FromTtPropagate is the slice form of Ut1FromTtU with the full gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func Ut1FromTtPropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(ut1FromTtSpec, x, u, corr)
 }
 
 // JdFromUnixU is JdFromUnix with a Measured for seconds.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func JdFromUnixU(seconds Measured) (Uncertain, error) {
 	return oneU(jdFromUnixSpec, []Measured{seconds})
 }
 
 // JdFromUnixPropagate is the slice form of JdFromUnixU with the full gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func JdFromUnixPropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(jdFromUnixSpec, x, u, corr)
 }
 
 // UnixFromJdU is UnixFromJd with a Measured for jd.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func UnixFromJdU(jd Measured) (Uncertain, error) {
 	return oneU(unixFromJdSpec, []Measured{jd})
 }
 
 // UnixFromJdPropagate is the slice form of UnixFromJdU with the full gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func UnixFromJdPropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(unixFromJdSpec, x, u, corr)
 }
@@ -68,11 +100,19 @@ func julianDaySpec(year int32, month uint32) callSpec {
 }
 
 // JulianDayU is JulianDay with a Measured day; year and month stay plain.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func JulianDayU(year int32, month uint32, day Measured) (Uncertain, error) {
 	return oneU(julianDaySpec(year, month), []Measured{day})
 }
 
 // JulianDayPropagate is the slice form of JulianDayU (x and u hold the day) with the gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func JulianDayPropagate(year int32, month uint32, x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(julianDaySpec(year, month), x, u, corr)
 }
@@ -172,9 +212,17 @@ var deltaTSpec = callSpec{
 
 // DeltaTU is DeltaT with a Measured year. A jump of the formula within 2 standard deviations
 // of a piece edge (more than 0.01 u) is an UnavailableError.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func DeltaTU(year Measured) (Uncertain, error) { return oneU(deltaTSpec, []Measured{year}) }
 
 // DeltaTPropagate is the slice form of DeltaTU with the full gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func DeltaTPropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return oneP(deltaTSpec, x, u, corr)
 }

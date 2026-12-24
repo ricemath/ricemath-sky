@@ -45,11 +45,19 @@ func moonIlluminationOut(f []Field, err error) (MoonIlluminationU, error) {
 // NewMoonIlluminationU is NewMoonIllumination with a Measured TT Julian day. At a lunar latitude
 // of 0 with equal longitudes the elongation has no single slope: its output is unavailable when
 // the day has a standard deviation.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NewMoonIlluminationU(jdTt Measured) (MoonIlluminationU, error) {
 	return moonIlluminationOut(runCall(moonIlluminationSpec, []Measured{jdTt}, nil, false))
 }
 
 // NewMoonIlluminationPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NewMoonIlluminationPropagate(x, u []float64, corr [][]float64) (MoonIlluminationU, error) {
 	m, err := measuredFrom(x, u, 1)
 	if err != nil {
@@ -80,12 +88,20 @@ var lunarShadowRadiiSpec = callSpec{
 
 // LunarShadowRadiiU is LunarShadowRadii with a Measured TT Julian day. The error is not nil only
 // when both outputs are unavailable.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func LunarShadowRadiiU(jdTt Measured) (ShadowRadiiU, error) {
 	a, b, err := two(lunarShadowRadiiSpec, []Measured{jdTt}, nil, false)
 	return ShadowRadiiU{a, b}, err
 }
 
 // LunarShadowRadiiPropagate is the slice form with a correlation matrix and the gradients.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func LunarShadowRadiiPropagate(x, u []float64, corr [][]float64) (ShadowRadiiU, error) {
 	a, b, err := twoP(lunarShadowRadiiSpec, x, u, corr)
 	return ShadowRadiiU{a, b}, err

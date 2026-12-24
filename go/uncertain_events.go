@@ -116,6 +116,10 @@ func solarJd(e SolarEclipse) float64 { return e.JdTt }
 
 // NextMoonApsisU is NextMoonApsis with a Measured start day. The error is an UnavailableError
 // when the selected apsis changes within 2 standard deviations of the start day.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextMoonApsisU(jdTt Measured) (MoonApsisU, error) {
 	e, o, err := startEvent(NextMoonApsis, apsisJd, jdTt, nil, false, apsisJd, func(e MoonApsis) float64 { return e.Distance })
 	if err != nil {
@@ -125,11 +129,19 @@ func NextMoonApsisU(jdTt Measured) (MoonApsisU, error) {
 }
 
 // NextMoonApsisPropagate is the slice form for the time of the apsis; the gradient is 0.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextMoonApsisPropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return startProp(NextMoonApsis, apsisJd, x, u, corr)
 }
 
 // NextMoonNodeU is NextMoonNode with a Measured start day.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextMoonNodeU(jdTt Measured) (MoonNodeU, error) {
 	e, o, err := startEvent(NextMoonNode, nodeJd, jdTt, nil, false, nodeJd)
 	if err != nil {
@@ -139,11 +151,19 @@ func NextMoonNodeU(jdTt Measured) (MoonNodeU, error) {
 }
 
 // NextMoonNodePropagate is the slice form for the time of the node; the gradient is 0.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextMoonNodePropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return startProp(NextMoonNode, nodeJd, x, u, corr)
 }
 
 // NextLunarEclipseU is NextLunarEclipse with a Measured start day.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextLunarEclipseU(jdTt Measured) (LunarEclipseU, error) {
 	e, o, err := startEvent(NextLunarEclipse, lunarJd, jdTt, nil, false, lunarJd,
 		func(e LunarEclipse) float64 { return e.Separation },
@@ -156,11 +176,19 @@ func NextLunarEclipseU(jdTt Measured) (LunarEclipseU, error) {
 }
 
 // NextLunarEclipsePropagate is the slice form for the time of the eclipse; the gradient is 0.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextLunarEclipsePropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return startProp(NextLunarEclipse, lunarJd, x, u, corr)
 }
 
 // NextSolarEclipseU is NextSolarEclipse with a Measured start day.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextSolarEclipseU(jdTt Measured) (SolarEclipseU, error) {
 	e, o, err := startEvent(NextSolarEclipse, solarJd, jdTt, nil, false, solarJd,
 		func(e SolarEclipse) float64 { return e.AxisDistance })
@@ -171,6 +199,10 @@ func NextSolarEclipseU(jdTt Measured) (SolarEclipseU, error) {
 }
 
 // NextSolarEclipsePropagate is the slice form for the time of the eclipse; the gradient is 0.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextSolarEclipsePropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	return startProp(NextSolarEclipse, solarJd, x, u, corr)
 }
@@ -211,12 +243,20 @@ func quarterRun(m Measured, corr [][]float64, strict bool) (MoonQuarter, Propaga
 }
 
 // NextMoonQuarterU is NextMoonQuarter with a Measured start day.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextMoonQuarterU(jdTt Measured) (MoonQuarterU, error) {
 	q, p, err := quarterRun(jdTt, nil, false)
 	return MoonQuarterU{q.Quarter, p.Output}, err
 }
 
 // NextMoonQuarterPropagate is the slice form for the time of the quarter.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextMoonQuarterPropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	m, err := measuredFrom(x, u, 1)
 	if err != nil {

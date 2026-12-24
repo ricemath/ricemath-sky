@@ -43,12 +43,20 @@ func solarLongitudeRun(m []Measured, corr [][]float64, strict bool) (Propagated,
 
 // NextSolarLongitudeU is NextSolarLongitude with a Measured start day (TT days) and longitude
 // (radians).
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextSolarLongitudeU(jdTt, longitude Measured) (Uncertain, error) {
 	p, err := solarLongitudeRun([]Measured{jdTt, longitude}, nil, false)
 	return p.Output, err
 }
 
 // NextSolarLongitudePropagate is the slice form with a correlation matrix and the gradient.
+//
+// Units are radians, julian days or years as in the plain call; the range of each input is the
+// same, and an invalid input is an error.
+// Example: call it as the plain call and read the result.
 func NextSolarLongitudePropagate(x, u []float64, corr [][]float64) (Propagated, error) {
 	m, err := measuredFrom(x, u, 2)
 	if err != nil {
