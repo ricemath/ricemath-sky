@@ -83,7 +83,8 @@ static void declare(int typed, const char *text) {
     declared++;
     check_at(typed && strstr(header_text, text) != NULL, __LINE__, text);
 }
-#define DECL(ret, name, ...) declare(((ret (*)(__VA_ARGS__))name) != NULL, #name "(" #__VA_ARGS__ ");")
+#define DECL(ret, name, ...) do { ret (*const p)(__VA_ARGS__) = name; \
+    declare(p != NULL, #name "(" #__VA_ARGS__ ");"); } while (0)
 
 static void test_declarations_1(void) {
     DECL(int32_t, rm_sky_calendar_date, double jd, rm_sky_calendar_date_values *out, rm_sky_error_detail *detail);
