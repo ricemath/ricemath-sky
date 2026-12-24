@@ -1,3 +1,4 @@
 Run start: sun group has sun_position_u only so far; plan: check sun group completeness, then add scope table entries and _u for remaining functions group by group; mark honestly PARTIAL if not all.
 - Sun group (4 fns) already done at head. Added shared rise/set engine in src/riseset.rs (implicit derivative -f_p/f_t, day-edge jump). Next: moon_rise_set_u, sun_rise_set_u, twilight_u, next_solar_longitude_u, then phases.
 - rise/set group (moon_rise_set, sun_rise_set, twilight) _u done + tests/uncertain_events.rs pass. Next: next_solar_longitude_u, phases.
+- next_solar_longitude_u done+tested. Next: phases (illumination, quarter, shadow radii), others likely PARTIAL.
