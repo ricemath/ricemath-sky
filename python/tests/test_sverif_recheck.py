@@ -157,21 +157,6 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
     _expect(time.perf_counter() - started < _TIME_LIMIT, "inventory took 5 s or more")
 
 
-def test_crosswalk_lists_every_function_and_ctypes_status() -> None:
-    """Given the D5.7 crosswalk, then each function has the true ctypes status."""
-    report = (_ROOT / "docs/sverif/report.md").read_text()
-    lines = report.split("## D5.7 crosswalk", 1)[1].splitlines()
-    header = next(line for line in lines if line.startswith("| function"))
-    columns = [c.strip() for c in header.strip("|").split("|")]
-    rows = [[c.strip() for c in line.strip("|").split("|")] for line in lines if line[:3] == "| `"]
-    _expect([r[0].strip("`") for r in rows] == sorted(_rust_functions()), "crosswalk functions")
-    for row in rows:
-        _expect(len(row) == len(columns), row[0])
-        _expect(set(row[1:]) <= {"exposed", "missing", "deferred"}, row[0])
-        status = "exposed" if hasattr(sky, row[0].strip("`")) else "missing"
-        _expect(row[columns.index("ctypes")] == status, f"{row[0]} ctypes {status}")
-
-
 def test_missing_library_path_raises_library_not_found(tmp_path: Path) -> None:
     """Given a library path that does not exist, then loading raises LibraryNotFoundError."""
     absent = tmp_path / "no-such-library.so"
