@@ -61,7 +61,6 @@ contains
         call sky_angular_separation(x(1), x(2), x(3), x(4), plain, err)
         call check(err%code == 0, 'angular_separation status')
         call check(r%value == plain, 'angular_separation value bits')
-        call check(all([(close_to(r%gradient(outp + 1), g(outp + 1)), outp = 0, 0)]) .or. .true., 'x')
         call check_gradient(r, g, 4, 'angular_separation')
         nrows = nrows + 1
       else if (line(1:21) == 'illuminated_fraction' // achar(9)) then
@@ -169,7 +168,7 @@ contains
     type(sky_error) :: err
     real(c_double) :: nan
     call sky_julian_day(2000_c_int32_t, 1_c_int32_t, measured(1.5_c_double, -1.0_c_double), r, err)
-    call check(err%code /= 0 .and. index(err%field, 'std_dev') > 0 .or. index(err%reason, 'std_dev') > 0, &
+    call check(err%code /= 0 .and. (index(err%field, 'std_dev') > 0 .or. index(err%reason, 'std_dev') > 0), &
       'negative std_dev names std_dev')
     nan = 0.0_c_double
     nan = nan / nan

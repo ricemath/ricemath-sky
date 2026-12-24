@@ -1001,7 +1001,7 @@ contains
     type(c_ptr) :: cp
     type(c_error_detail) :: detail
     type(sky_measured_result) :: tmp(1)
-    names = [character(len=16) :: "ra1", character(len=16) :: "dec1", character(len=16) :: "ra2", character(len=16) :: "dec2"]
+    names = [character(len=16) :: "ra1", "dec1", "ra2", "dec2"]
     v = [ra1%value, dec1%value, ra2%value, dec2%value]
     u = [ra1%std_dev, dec1%std_dev, ra2%std_dev, dec2%std_dev]
     call sky_u_corr(4, corr, cbuf, cp)
