@@ -407,3 +407,50 @@ propagate! { "Angular separation with uncertain positions.", rm_sky_angular_sepa
 [], ["ra1", "dec1", "ra2", "dec2"], 4, 1, |x, u, c| one(ricemath_sky::frames::angular_separation_propagate(x, u, c)) }
 propagate! { "Delta T with an uncertain decimal year.", rm_sky_delta_t_propagate, rm_sky_delta_t_propagate_f32,
 [], ["year"], 1, 1, |x, u, c| one(ricemath_sky::time::delta_t_propagate(x, u, c)) }
+
+/// One measured output, as the C struct `rm_measured_out` (or the single-precision form).
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub(crate) struct MOut<T> {
+    value: T,
+    std_dev: T,
+    note: i32,
+}
+
+/// The measured call: checks the output pointer, runs, then writes every output at once.
+///
+/// # Safety
+/// `out` is null or valid and aligned for `M` elements; `detail` is null or writable.
+pub(crate) unsafe fn run_u<T: Copy + Into<f64> + FromF64, const N: usize, const M: usize>(
+    names: &[&'static str; N],
+    x: [T; N],
+    u: [T; N],
+    out: *mut MOut<T>,
+    detail: *mut RmSkyErrorDetail,
+    f: impl FnOnce([f64; N], [f64; N]) -> Result<[PropagatedField<N>; M], UncertainError>,
+) -> i32 {
+    let r = (|| {
+        if out.is_null() {
+            return Err(null_fault("out"));
+        }
+        let o = compute::<N, M>(
+            names,
+            x.map(Into::into),
+            u.map(Into::into),
+            None,
+            |a, b, _| f(a, b),
+        )?;
+        // SAFETY: `out` is not null and holds `M` elements.
+        let dst = unsafe { core::slice::from_raw_parts_mut(out, M) };
+        let src = o.v.iter().zip(o.s.iter()).zip(o.note.iter());
+        for (d, ((v, s), note)) in dst.iter_mut().zip(src) {
+            *d = MOut {
+                value: T::from_f64(*v),
+                std_dev: T::from_f64(*s),
+                note: *note,
+            };
+        }
+        Ok(())
+    })();
+    finish(r, detail)
+}
