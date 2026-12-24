@@ -272,10 +272,12 @@ for mod, name, pre, ins, outs in T:
     if outs is None:
         call = f"one({call})"
     pre_rs = ", ".join(f"{p[1]}: {'i32' if p[0] == 'int32_t' else 'u32'}" for p in pre)
-    rs.append(
-        f'measured! {{ "Measured form of `{name}`.", rm_sky_{name}_u, rm_sky_{name}_f32_u,'
+    rs.extend(
+        (
+            f'measured! {{ "Measured form of `{name}`.", rm_sky_{name}_u, rm_sky_{name}_f32_u,',
+            f"[{pre_rs}], [{', '.join(ins)}], {m}, |x, u| {call} }}",
+        )
     )
-    rs.append(f"[{pre_rs}], [{', '.join(ins)}], {m}, |x, u| {call} }}")
     for suf, ot in (("", "rm_measured_out"), ("_f32", "rm_measured_out_f32")):
         if outs is not None:
             fields = " ".join(f"{ot} {f};" for f in outs)
