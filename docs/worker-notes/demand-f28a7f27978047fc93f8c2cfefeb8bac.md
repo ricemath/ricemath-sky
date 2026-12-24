@@ -1,2 +1,0 @@
-Plan: Ada Measured types package + Refraction overloads (first function group), test, docs/ada.md section, continuation for rest.
-- 2026-12-24T17:54:23Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: ada/src/ricemath_sky-refraction.adb, ada/src/ricemath_sky-refraction.ads, ada/src/ricemath_sky-uncertain.adb, ada/src/ricemath_sky-uncertain.ads, ada/tests/src/test_suite.adb, ada/tests/src/uncertain_tests.adb, ada/tests/src/uncertain_tests.ads, docs/worker-notes/demand-f28a7f27978047fc93f8c2cfefeb8bac.md.
