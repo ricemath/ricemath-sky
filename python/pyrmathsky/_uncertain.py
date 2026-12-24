@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: C901, PLR0912, PLR0915, PLR0917, E501, ARG001
+# ruff: noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917, E501
 """Accept duck-typed measured arguments by calling the C `_propagate` exports.
 
 A measured object has `nominal` and `std_dev`, and supports subtraction, multiplication by a
@@ -151,7 +151,7 @@ def propagate(
         check(_UNAVAILABLE_STATUS, detail)
     if output == "d":
         return values[""]
-    return _build(output, results, plain, nominal, integers, values, unavailable)
+    return _build(output, results, plain, nominal, values, unavailable)
 
 
 def _fields(output: str) -> tuple[str, ...]:
@@ -163,7 +163,14 @@ def _fields(output: str) -> tuple[str, ...]:
     return tuple(n for n, kind in TYPES[output]._fields_ if kind is ct.c_double)
 
 
-def _build(output, results, plain, nominal, integers, values, unavailable):
+def _build(
+    output: str,
+    results: Mapping[str, object],
+    plain: Callable[..., object],
+    nominal: list[float],
+    values: dict[str, object],
+    unavailable: dict[str, str],
+) -> object:
     """Make the multi-field result with None for unavailable fields."""
     cls = results[output]
     if output == "moon_quarter":
