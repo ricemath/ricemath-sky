@@ -14,7 +14,7 @@ func TestUncertainSunGradientsMatchDifferences(t *testing.T) {
 		{"sun_horizontal", sunHorizontalSpec, []float64{2451545.3, 64, 0.5, 0.1}},
 		{"moon_illumination", moonIlluminationSpec, []float64{2451545.3}},
 		{"lunar_shadow_radii", lunarShadowRadiiSpec, []float64{2451545.3}},
-		{"moon_position",moonPositionSpec, []float64{2451545.3}},
+		{"moon_position", moonPositionSpec, []float64{2451545.3}},
 		{"moon_topocentric", moonTopocentricSpec, []float64{2451545.3, 64, 0.5, 0.1, 100}},
 		{"moon_horizontal", moonHorizontalSpec, []float64{2451545.3, 64, 0.5, 0.1, 100}},
 	}
