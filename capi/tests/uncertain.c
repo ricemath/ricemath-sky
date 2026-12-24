@@ -56,7 +56,7 @@ static void propagation(void)
     CHECK(fabs(so - sqrt(var)) <= 1e-12 * so);
     /* single precision */
     CHECK(rm_sky_sun_position_propagate_f32(fv, fs, NULL, fo, fso, on2, fg, NULL) == 0);
-    CHECK(fo[2] == (float)ov[2]);
+    for (i = 0; i < 5; i++) CHECK(fo[i] == (float)ov[i]);
 }
 
 static void errors(void)

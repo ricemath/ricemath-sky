@@ -255,7 +255,9 @@ fn narrow(v: f64) -> f32 {
     } else {
         0
     };
-    let bits = u32::try_from(base + q).unwrap_or(0x7f80_0000).min(0x7f80_0000);
+    let bits = u32::try_from(base + q)
+        .unwrap_or(0x7f80_0000)
+        .min(0x7f80_0000);
     f32::from_bits(sign | bits)
 }
 
