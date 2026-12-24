@@ -6,7 +6,7 @@ use warnings;
 use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::Sky::Error;
-use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
+use Math::RiceMath::Sky::FFI       qw(ffi record_class fields_of);
 use Math::RiceMath::Sky::Uncertain ();
 
 our $VERSION = 'v0.1.2';
