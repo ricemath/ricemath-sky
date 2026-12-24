@@ -1,18 +1,18 @@
 
 /// Names of the measured functions, in dispatch order.
-pub(crate) const NAMES: [&CStr; {len(names)}] = [{", ".join('c"' + n + '"' for n in names)}];
+pub(crate) const NAMES: [&CStr; @COUNT@] = [@NAMES@];
 type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-const HANDLERS: [Handler; {len(names)}] = [{", ".join(names)}];
+const HANDLERS: [Handler; @COUNT@] = [@HANDLERS@];
 /// Runs a numbered measured function. Bad calls return 100; failures clear `out`.
-pub(crate) fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {{
+pub(crate) fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
     out.clear();
     *detail = ZERO_DETAIL;
-    let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {{
+    let Some(handler) = usize::try_from(function).ok().and_then(|n| HANDLERS.get(n)) else {
         return bad_call(detail, "unknown function");
-    }};
+    };
     let code = handler(args, out, detail);
-    if code != 0 {{
+    if code != 0 {
         out.clear();
-    }}
+    }
     code
-}}
+}
