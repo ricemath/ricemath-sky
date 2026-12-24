@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- C library: the optional header `ricemath_sky_uncertain.h` (it includes the unchanged plain header) with the guarded types `rm_measured`, `rm_measured_out` and the f32 forms, `rm_sky_note_text`, and the `_propagate` and `_propagate_f32` calls for `julian_day`, `delta_t`, `sun_position`, `moon_illumination`, `illuminated_fraction` and `angular_separation`. The other in-scope functions follow in a later row. New error kinds: 7 bad_correlation, 8 unavailable.
 - Rust: numbers with an uncertainty for `moon_rise_set`, `sun_rise_set`, `twilight`, `next_solar_longitude`, `moon_illumination`, `next_moon_quarter` and `lunar_shadow_radii`: `name_u` and `name_propagate`. The plain calls do not change.
 - Rust: numbers with an uncertainty for `sun_position`, `equation_of_time`, `sun_hour_angle` and `sun_horizontal`: `name_u` and `name_propagate`. The plain calls do not change.
 
