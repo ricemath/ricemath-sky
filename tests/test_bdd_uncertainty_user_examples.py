@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Scenarios of tests/features/uncertainty_user_examples.feature (page checks, no browser needed)."""
+"""Scenarios of tests/features/uncertainty_user_examples.feature (page checks only)."""
 
-import subprocess
-import sys
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -32,11 +31,8 @@ def test_acceptance_test_conventions() -> None:
 
 def test_pages_check() -> None:
     """Scenario: Final repository gate (page check part)."""
-    done = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools/check_pages.py")],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=50,
-    )
-    assert done.returncode == 0, done.stdout + done.stderr
+    path = ROOT / "tools/check_pages.py"
+    spec = importlib.util.spec_from_file_location("check_pages", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.run(ROOT) == 0

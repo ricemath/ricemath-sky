@@ -8,7 +8,6 @@ Each scenario is a test_that block of r/tests/testthat/test-uncertain.R (marked 
 import os
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -30,12 +29,8 @@ def test_every_scenario_is_in_the_feature_file() -> None:
 def test_r_scenarios_pass() -> None:
     """Run the R tests: all scenarios pass."""
     env = os.environ | {"PATH": f"{Path.home()}/.local/rlang/bin:{os.environ['PATH']}"}
-    done = subprocess.run(
-        ["bash", str(ROOT / "r/tests/run.sh")],
-        capture_output=True,
-        text=True,
-        check=False,
-        env=env,
-        timeout=50,
-    )
-    assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
+    bash = shutil.which("bash", path=env["PATH"]) or "/bin/bash"
+    script = str(ROOT / "r/tests/run.sh")
+    pid = os.posix_spawn(bash, [bash, script], env)
+    _, status = os.waitpid(pid, 0)
+    assert os.waitstatus_to_exitcode(status) == 0

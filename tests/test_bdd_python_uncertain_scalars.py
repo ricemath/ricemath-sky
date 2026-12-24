@@ -50,7 +50,9 @@ class Measured:
     def covariance(self, other: "Measured") -> float:
         """Covariance with another measured value."""
         return sum(
-            g * other.grads[k][0] * s * s for k, (g, s) in self.grads.items() if k in other.grads
+            g * other.grads[k][0] * s * s
+            for k, (g, s) in self.grads.items()
+            if k in other.grads
         )
 
     def _combine(self, other: "Measured", sign: int) -> Grads:
@@ -75,7 +77,9 @@ class Measured:
 
     def __rsub__(self, other: float) -> "Measured":
         """Subtract from a plain number."""
-        return Measured(other - self.nominal, {k: (-g, s) for k, (g, s) in self.grads.items()})
+        return Measured(
+            other - self.nominal, {k: (-g, s) for k, (g, s) in self.grads.items()}
+        )
 
     def __mul__(self, factor: float) -> "Measured":
         """Scale by a plain number."""
@@ -133,7 +137,9 @@ def test_python_mixed_measured_arguments() -> None:
             plain = function(*xs)
             plain = plain if not field else getattr(plain, field)
             assert value.nominal == plain
-            assert value.std_dev == pytest.approx(abs(grads[position]) * sigma, rel=1e-6)
+            assert value.std_dev == pytest.approx(
+                abs(grads[position]) * sigma, rel=1e-6
+            )
             count += 1
     assert count > 10
 
