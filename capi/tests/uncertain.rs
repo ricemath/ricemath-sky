@@ -1,6 +1,6 @@
 //! Compiles and runs `capi/tests/uncertain.c` as C99 and C++ (both include orders), and checks
-#![expect(clippy::unwrap_used, reason = "a test panics on a failed step")]
 //! one export against the core call bit for bit.
+#![expect(clippy::unwrap_used, reason = "a test panics on a failed step")]
 
 use std::path::PathBuf;
 use std::process::Command;
