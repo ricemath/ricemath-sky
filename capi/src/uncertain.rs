@@ -442,11 +442,12 @@ pub(crate) unsafe fn run_u<T: Copy + Into<f64> + FromF64, const N: usize, const 
         )?;
         // SAFETY: `out` is not null and holds `M` elements.
         let dst = unsafe { core::slice::from_raw_parts_mut(out, M) };
-        for (k, d) in dst.iter_mut().enumerate() {
+        let src = o.v.iter().zip(o.s.iter()).zip(o.note.iter());
+        for (d, ((v, s), note)) in dst.iter_mut().zip(src) {
             *d = MOut {
-                value: T::from_f64(o.v[k]),
-                std_dev: T::from_f64(o.s[k]),
-                note: o.note[k],
+                value: T::from_f64(*v),
+                std_dev: T::from_f64(*s),
+                note: *note,
             };
         }
         Ok(())
