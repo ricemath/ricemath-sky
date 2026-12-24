@@ -1343,7 +1343,7 @@ pub fn next_moon_quarter_propagate(
 fn run_start_only(
     event: f64,
     event_jd: f64,
-    plain: &dyn Fn(f64) -> Result<f64, Error>,
+    plain: &dyn Fn(f64) -> Result<f64, crate::error::Error>,
     start: f64,
     m: &[Measured<f64>; 1],
     corr: Option<&Correlation<1>>,
