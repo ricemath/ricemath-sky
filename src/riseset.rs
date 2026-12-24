@@ -226,6 +226,161 @@ where
     Ok(DayEvents { rise, transit, set })
 }
 
+use crate::frames::{eq_hor_d, gmst_d, mean_obliquity_d, nutation_d};
+use crate::uncertain::{
+    Correlation, Dual, Field, Input, Measured, PropagatedField, Unavailable, UncertainError,
+    check_corr, check_std, field, near_limit, output, sigma, split,
+};
+
+/// The three events of one day with an uncertainty. An event that does not happen is [`None`];
+/// an event that is too near the edge of the day to give a correct standard deviation is
+/// unavailable with a reason.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct DayEventsU {
+    /// The rise, a UT1 Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub rise: Option<Field<f64>>,
+    /// The upper transit, a UT1 Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub transit: Option<Field<f64>>,
+    /// The set, a UT1 Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub set: Option<Field<f64>>,
+}
+
+/// A body whose apparent state and standard altitude have derivatives.
+pub(crate) trait BodyD {
+    /// Right ascension, declination and standard altitude at a TT Julian day.
+    fn state<const N: usize>(&self, jd_tt: Dual<N>) -> [Dual<N>; 3];
+}
+
+/// The residual whose root is the event: the altitude minus the standard altitude, or the
+/// hour angle for the transit.
+fn residual<const N: usize, B: BodyD>(
+    body: &B,
+    t: Dual<N>,
+    dt: Dual<N>,
+    lat: Dual<N>,
+    lon: Dual<N>,
+    transit: bool,
+) -> Dual<N> {
+    let tt = t + dt / SECONDS_PER_DAY;
+    let [ra, dec, alt0] = body.state(tt);
+    let (dpsi, deps) = nutation_d(tt);
+    let eps = mean_obliquity_d(tt) + deps;
+    let ha = gmst_d(t) + dpsi * eps.cos() + lon - ra;
+    if transit {
+        ha
+    } else {
+        eq_hor_d(ha, dec, lat)[1] + -alt0
+    }
+}
+
+/// The implicit derivative `-f_p / f_t` of an event time with respect to
+/// `(jd_ut1_start, delta_t, latitude, longitude)`.
+fn event_gradient<B: BodyD>(
+    body: &B,
+    t: f64,
+    p: [f64; 4],
+    transit: bool,
+) -> [f64; 4] {
+    let fp = residual::<4, B>(
+        body,
+        Dual::c(t),
+        Dual::var(p[1], 1),
+        Dual::var(p[2], 2),
+        Dual::var(p[3], 3),
+        transit,
+    );
+    let ft = residual::<1, B>(
+        body,
+        Dual::var(t, 0),
+        Dual::c(p[1]),
+        Dual::c(p[2]),
+        Dual::c(p[3]),
+        transit,
+    );
+    let slope = ft.g[0];
+    if slope == 0.0 || !slope.is_finite() {
+        return [f64::NAN; 4];
+    }
+    [0.0, -fp.g[1] / slope, -fp.g[2] / slope, -fp.g[3] / slope]
+}
+
+/// One event: the value, the gradient, and the jump test against the edge of the day.
+fn one_event<B: BodyD>(
+    body: &B,
+    t: f64,
+    x: &[f64; 4],
+    u: &[f64; 4],
+    corr: Option<&Correlation<4>>,
+    inputs: &[Input; 4],
+    strict: bool,
+    transit: bool,
+) -> PropagatedField<4> {
+    let g = event_gradient(body, t, *x, transit);
+    let w = near_limit(x, u, inputs);
+    let out = output(t, g, u, corr, inputs, w, strict)?;
+    // The first event of the day changes at the edges of the day: each distance to an edge
+    // has its own gradient.
+    let mut a = g;
+    a[0] -= 1.0;
+    let mut b = g;
+    for v in &mut b {
+        *v = -*v;
+    }
+    b[0] += 1.0;
+    let near = |grad: [f64; 4], d: f64| {
+        sigma(&grad, u, corr, inputs, false).is_ok_and(|s| s > 0.0 && d < 2.0 * s)
+    };
+    if near(a, t - x[0]) || near(b, x[0] + 1.0 - t) {
+        return Err(Unavailable {
+            reason: "the event is within 2 standard deviations of the edge of the day",
+        });
+    }
+    Ok(out)
+}
+
+/// The three events with gradients. `plain` runs the plain function after the checks.
+pub(crate) fn run_events<B: BodyD>(
+    inputs: &[Input; 4],
+    m: &[Measured<f64>; 4],
+    corr: Option<&Correlation<4>>,
+    strict: bool,
+    body: &B,
+    plain: impl FnOnce([f64; 4]) -> Result<DayEvents, Error>,
+) -> Result<[Option<PropagatedField<4>>; 3], UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, inputs)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let e = plain(x)?;
+    let f = |t: Option<f64>, transit: bool| {
+        t.map(|t| one_event(body, t, &x, &u, corr, inputs, strict, transit))
+    };
+    Ok([f(e.rise, false), f(e.transit, true), f(e.set, false)])
+}
+
+/// The `_u` outputs of [`run_events`].
+pub(crate) fn events_u(r: [Option<PropagatedField<4>>; 3]) -> DayEventsU {
+    let [a, b, c] = r;
+    DayEventsU {
+        rise: a.map(field),
+        transit: b.map(field),
+        set: c.map(field),
+    }
+}
+
+/// The input ranges of the four inputs of a rise and set function.
+pub(crate) const EVENT_JD_SPAN: f64 = 365_250.0;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::{BodyState, MAX_BRACKET, bisect, place, wrap_pi};

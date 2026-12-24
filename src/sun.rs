@@ -252,7 +252,7 @@ pub struct SunPositionU {
 
 /// The five outputs of [`sun_position`] with derivatives (the wrap to `[0, 2 pi)` changes a
 /// value by whole turns and no derivative).
-fn sun_position_d<const N: usize>(jd: Dual<N>) -> [Dual<N>; 5] {
+pub(crate) fn sun_position_d<const N: usize>(jd: Dual<N>) -> [Dual<N>; 5] {
     let t = (jd + -J2000) / DAYS_PER_JULIAN_CENTURY;
     let l0 = t * 36_000.769_83 + (t * t) * 0.000_303_2 + 280.466_46;
     let m = t * 35_999.050_29 - (t * t) * 0.000_153_7 + 357.529_11;
