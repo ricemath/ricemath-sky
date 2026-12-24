@@ -329,11 +329,11 @@ def refraction_from_true(  # pyright: ignore[reportOverlappingOverload]
 @overload
 def phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def phase_angle(
+def phase_angle(  # pyright: ignore[reportOverlappingOverload]
     elongation: float | Measured,
     sun_distance_km: float | Measured,
     moon_distance_km: float | Measured,
-) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+) -> Measured: ...
 @_doc("""
 * Units: phase_angle is in radians; the result is a dimensionless fraction.
 * Range: phase_angle in [0, pi] radians; outside this range raises InvalidInputError.
