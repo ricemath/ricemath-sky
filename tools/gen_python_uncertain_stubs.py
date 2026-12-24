@@ -30,7 +30,7 @@ def main() -> None:
     for index, line in enumerate(lines):
         match = LINE.match(line)
         previous = lines[index - 1] if index else ""
-        if not match or previous == "@overload" or f"rm_sky_{match[1]}_propagate(" not in HEADER:
+        if not match or "# pyright" in line or previous == "@overload" or f"rm_sky_{match[1]}_propagate(" not in HEADER:
             out.append(line)
             continue
         name, params, ret = match.groups()
@@ -38,7 +38,7 @@ def main() -> None:
             re.sub(r": float$", ": float | Measured", p) for p in (x.strip() for x in params.split(","))
         )
         result = "Measured" if ret == "float" else ret
-        out += ["@overload", line, "@overload", f"def {name}({wide}) -> {result}: ..."]
+        out += ["@overload", line + "  # pyright: ignore[reportOverlappingOverload]", "@overload", f"def {name}({wide}) -> {result}: ...  # pyright: ignore[reportOverlappingOverload]"]
     STUB.write_text("\n".join(out))
 
 

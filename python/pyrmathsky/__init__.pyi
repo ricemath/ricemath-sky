@@ -4,7 +4,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Any, Protocol, TypeVar, overload
+from typing import Protocol, TypeVar, overload
 
 from . import _events
 
@@ -86,40 +86,40 @@ def constellation_at_b1875(
 * Range: year is finite and in [-9999, 9999]; out of range raises InvalidInputError.
 * Example: delta_t(2000.0)""")
 @overload
-def delta_t(year: float) -> float: ...
+def delta_t(year: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def delta_t(year: float | Measured) -> Measured: ...
+def delta_t(year: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_ut1 is a Julian day in days; delta_t is in seconds; the result is a Julian day (TT).
 * Range: |delta_t| at most 1e6 seconds; jd_ut1 within 365250 days of J2000.0.
 * Example: tt_from_ut1(2451545.0, 69.0)""")
 @overload
-def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...
+def tt_from_ut1(jd_ut1: float, delta_t: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def tt_from_ut1(jd_ut1: float | Measured, delta_t: float | Measured) -> Measured: ...
+def tt_from_ut1(jd_ut1: float | Measured, delta_t: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); delta_t is in seconds; the result is a Julian day
 * (UT1).
 * Range: |delta_t| at most 1e6 seconds; jd_tt within 365250 days of J2000.0.
 * Example: ut1_from_tt(2451545.0, 69.0)""")
 @overload
-def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...
+def ut1_from_tt(jd_tt: float, delta_t: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def ut1_from_tt(jd_tt: float | Measured, delta_t: float | Measured) -> Measured: ...
+def ut1_from_tt(jd_tt: float | Measured, delta_t: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); the result is the mean obliquity in radians.
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: mean_obliquity(2451545.0)""")
 @overload
-def mean_obliquity(jd_tt: float) -> float: ...
+def mean_obliquity(jd_tt: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def mean_obliquity(jd_tt: float | Measured) -> Measured: ...
+def mean_obliquity(jd_tt: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt is a Julian day in days (TT); longitude and obliquity are radians.
 * Range: jd_tt within 365250 days of J2000.0.
 * Example: nutation(2451545.0)""")
 @overload
-def nutation(jd_tt: float) -> Nutation: ...
+def nutation(jd_tt: float) -> Nutation: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def nutation(jd_tt: float | Measured) -> Nutation: ...
 @_doc("""
@@ -127,7 +127,7 @@ def nutation(jd_tt: float | Measured) -> Nutation: ...
 * Range: latitude in [-pi/2, pi/2] radians; obliquity is finite.
 * Example: ecliptic_to_equatorial(1.0, 0.1, 0.409)""")
 @overload
-def ecliptic_to_equatorial(longitude: float, latitude: float, obliquity: float) -> Equatorial: ...
+def ecliptic_to_equatorial(longitude: float, latitude: float, obliquity: float) -> Equatorial: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def ecliptic_to_equatorial(longitude: float | Measured, latitude: float | Measured, obliquity: float | Measured) -> Equatorial: ...
 @_doc("""
@@ -145,34 +145,34 @@ def equatorial_to_horizontal(
 * Range: jd_ut1 within 365250 days of J2000.0.
 * Example: greenwich_mean_sidereal_time(2451545.0)""")
 @overload
-def greenwich_mean_sidereal_time(jd_ut1: float) -> float: ...
+def greenwich_mean_sidereal_time(jd_ut1: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def greenwich_mean_sidereal_time(jd_ut1: float | Measured) -> Measured: ...
+def greenwich_mean_sidereal_time(jd_ut1: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_ut1 and jd_tt are Julian days in days; the result is the sidereal time in radians.
 * Range: jd_ut1 and jd_tt within 365250 days of J2000.0.
 * Example: greenwich_apparent_sidereal_time(2451545.0, 2451545.0)""")
 @overload
-def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...
+def greenwich_apparent_sidereal_time(jd_ut1: float, jd_tt: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def greenwich_apparent_sidereal_time(jd_ut1: float | Measured, jd_tt: float | Measured) -> Measured: ...
+def greenwich_apparent_sidereal_time(jd_ut1: float | Measured, jd_tt: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: all four angles are radians; the result is an angle in radians.
 * Range: dec1 and dec2 in [-pi/2, pi/2] radians; outside this range raises InvalidInputError.
 * Example: angular_separation(0.0, 0.0, 1.0, 0.0)""")
 @overload
-def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> float: ...
+def angular_separation(ra1: float, dec1: float, ra2: float, dec2: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def angular_separation(ra1: float | Measured, dec1: float | Measured, ra2: float | Measured, dec2: float | Measured) -> Measured: ...
+def angular_separation(ra1: float | Measured, dec1: float | Measured, ra2: float | Measured, dec2: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: year and month are integers; day is in days (fractional allowed); the result is a
 * Julian day in days.
 * Range: year in [-9999, 9999]; month in [1, 12]; day is finite.
 * Example: julian_day(2000, 1, 1.5)""")
 @overload
-def julian_day(year: int, month: int, day: float) -> float: ...
+def julian_day(year: int, month: int, day: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def julian_day(year: int, month: int, day: float | Measured) -> Measured: ...
+def julian_day(year: int, month: int, day: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 
 class Quarter(IntEnum):
     NEW = 0
@@ -228,7 +228,7 @@ class DayEvents(_events.DayEvents): ...
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: sun_position(2451545.0)""")
 @overload
-def sun_position(jd_tt: float) -> SunPosition: ...
+def sun_position(jd_tt: float) -> SunPosition: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sun_position(jd_tt: float | Measured) -> SunPosition: ...
 @_doc("""
@@ -236,7 +236,7 @@ def sun_position(jd_tt: float | Measured) -> SunPosition: ...
 * Range: jd_tt within 365250 days of J2000.0; outside this range raises InvalidInputError.
 * Example: moon_position(2451545.0)""")
 @overload
-def moon_position(jd_tt: float) -> MoonPosition: ...
+def moon_position(jd_tt: float) -> MoonPosition: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moon_position(jd_tt: float | Measured) -> MoonPosition: ...
 @_doc("""
@@ -244,7 +244,7 @@ def moon_position(jd_tt: float | Measured) -> MoonPosition: ...
 * Range: latitude in [-pi/2, pi/2] radians; height_m in [-10000, 100000] metres.
 * Example: geocentric_observer(0.7, 100.0)""")
 @overload
-def geocentric_observer(latitude: float, height_m: float) -> ObserverPosition: ...
+def geocentric_observer(latitude: float, height_m: float) -> ObserverPosition: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def geocentric_observer(latitude: float | Measured, height_m: float | Measured) -> ObserverPosition: ...
 @_doc("""
@@ -302,25 +302,25 @@ def refraction_from_apparent(
 * raises InvalidInputError.
 * Example: refraction_from_true(0.3, 1010.0, 10.0)""")
 @overload
-def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...
+def refraction_from_true(altitude: float, pressure_hpa: float, temperature_c: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def refraction_from_true(altitude: float | Measured, pressure_hpa: float | Measured, temperature_c: float | Measured) -> Measured: ...
+def refraction_from_true(altitude: float | Measured, pressure_hpa: float | Measured, temperature_c: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: elongation is in radians; distances are in kilometres; the result is in radians.
 * Range: elongation in (0, pi] radians; distances are finite and positive.
 * Example: phase_angle(1.0, 1.5e8, 384400.0)""")
 @overload
-def phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float: ...
+def phase_angle(elongation: float, sun_distance_km: float, moon_distance_km: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def phase_angle(elongation: float | Measured, sun_distance_km: float | Measured, moon_distance_km: float | Measured) -> Measured: ...
+def phase_angle(elongation: float | Measured, sun_distance_km: float | Measured, moon_distance_km: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: phase_angle is in radians; the result is a dimensionless fraction.
 * Range: phase_angle in [0, pi] radians; outside this range raises InvalidInputError.
 * Example: illuminated_fraction(1.0)""")
 @overload
-def illuminated_fraction(phase_angle: float) -> float: ...
+def illuminated_fraction(phase_angle: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def illuminated_fraction(phase_angle: float | Measured) -> Measured: ...
+def illuminated_fraction(phase_angle: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: all four coordinates are radians; the result is the bright limb angle in radians.
 * Range: declinations in [-pi/2, pi/2] radians.
@@ -337,7 +337,7 @@ def bright_limb_angle(
 * Range: jd_tt within 365250 days of J2000.0.
 * Example: moon_illumination(2451545.0)""")
 @overload
-def moon_illumination(jd_tt: float) -> MoonIllumination: ...
+def moon_illumination(jd_tt: float) -> MoonIllumination: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moon_illumination(jd_tt: float | Measured) -> MoonIllumination: ...
 @_doc("""
@@ -346,7 +346,7 @@ def moon_illumination(jd_tt: float | Measured) -> MoonIllumination: ...
 * InvalidInputError.
 * Example: next_moon_quarter(2451545.0)""")
 @overload
-def next_moon_quarter(jd_tt: float) -> MoonQuarter: ...
+def next_moon_quarter(jd_tt: float) -> MoonQuarter: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def next_moon_quarter(jd_tt: float | Measured) -> MoonQuarter: ...
 @_doc("""
