@@ -1029,7 +1029,7 @@ No one measured the accuracy against a real ephemeris. No one compared the resul
 
 Newest first. The [full list](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) is in CHANGELOG.md.
 
-- **Unreleased:** you can use the library from Perl. The module `Math::RiceMath::Sky` has 50 functions. It is in no package registry. Build it from a checkout of the repository.
+- **Published on CPAN:** install the module with `cpanm Math::RiceMath::Sky` (version 0.1.2). The module `Math::RiceMath::Sky` has 50 functions. To build it from a checkout of the repository instead, see the build steps below.
 - **Rust crate 0.1.1 (2026-12-08):** the same 27 functions as 0.1.0.
 - **Rust crate 0.1.0 (2026-12-08):** first release of the 27 functions that the Perl module uses as its core.
 
