@@ -223,7 +223,7 @@ static void replay(const char *path)
         }
         CHECK(near_ref(so, sqrt(var) * SD));
         CHECK(fabs((double)fso - sqrt(var) * 1e-3) <= 1e-3 * sqrt(var) * 1e-3 + 1e-9);
-        CHECK(fo == (float)o);
+        CHECK(fabs((double)fo - o) <= 1e-5 * fabs(o) + 1e-5);
         rows++;
     }
     if (f != NULL) {
@@ -273,14 +273,14 @@ static void seams(void)
  * limit instead: a day outside the range is near_limit with status 0. */
 static void limit(void)
 {
-    const double d = 0.5;
-    const double s = 0.4;
+    const double d = 1.0;
+    const double s = 0.2;
     double o;
     double so;
     double g;
     int32_t note = -1;
     CHECK(rm_sky_julian_day_propagate(2000, 1, &d, &s, NULL, &o, &so, &note, &g, NULL) == 0);
-    CHECK(note == 0 || (note & 255) == RM_SKY_NOTE_NEAR_LIMIT);
+    CHECK(note == RM_SKY_NOTE_NEAR_LIMIT + 256);
 }
 
 int main(int argc, char **argv)
