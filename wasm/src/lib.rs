@@ -1,4 +1,5 @@
 //! Plain C ABI WebAssembly adapter. One instance is for one thread; a Rust panic is a trap.
+mod uncertain;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char, c_void};
 use core::mem::MaybeUninit;
@@ -413,6 +414,18 @@ fn run(function: u32) -> i32 {
     });
     code
 }
+fn run_u(function: u32) -> i32 {
+    let args = STATE.with(|s| s.borrow().args.clone());
+    let mut out = Vec::new();
+    let mut detail = ZERO_DETAIL;
+    let code = uncertain::call_u(function, &args, &mut out, &mut detail);
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.out = out;
+        s.detail = detail;
+    });
+    code
+}
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr.addr()).unwrap_or(0)
 }
@@ -439,6 +452,9 @@ exports! {
     rm_sky_wasm_function_count() -> u32, "Returns 56: 55 numeric functions and the host callback.", 56;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
+    rm_sky_wasm_call_u(function: u32) -> i32, "Runs a numbered measured function: integer inputs, values, then standard deviations. The result holds value, standard deviation, note and gradient for each output.", run_u(function);
+    rm_sky_wasm_u_function_count() -> u32, "Returns the number of measured functions.", u32::try_from(uncertain::NAMES.len()).unwrap_or(0);
+    rm_sky_wasm_u_function_name(function: u32) -> u32, "Returns a static measured function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| uncertain::NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_version() -> u32, "Returns the static C version string.", address(capi::rm_sky_version());
 }
 #[cfg(test)]

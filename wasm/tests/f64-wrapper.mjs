@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SkyError } from '../js/sky.js';
+import { MEASURED } from '../js/measured-table.js';
 import { checkF64Fixtures } from './f64-fixtures.mjs';
 
 // Independent contract: name, arguments, result keys, original member (if any).
@@ -115,7 +116,7 @@ export async function checkF64(sky) {
 
   // Given TypeScript consumers, every exact signature and result shape must type-check.
   const lines = [
-    `import type { Sky } from ${JSON.stringify(fileURLToPath(new URL('../js/sky.js', import.meta.url)))};`,
+    `import type { Sky, Measurement, MeasuredFields, MeasuredSingle } from ${JSON.stringify(fileURLToPath(new URL('../js/sky.js', import.meta.url)))};`,
     'declare const sky: Sky;',
     'type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;',
     'type Check<T extends true> = T;',
@@ -124,7 +125,13 @@ export async function checkF64(sky) {
   for (const [name, args, keys, legacy] of contract) {
     const result = keys ? `{ ${keys.map(key => `${key}: number`).join('; ')} }` : 'number';
     const params = args.map((_, i) => `a${i}: number`).join(', ');
-    lines.push(`type Sig_${name} = Check<Equal<Sky['f64']['${name}'], (${params}) => ${result}>>;`);
+    // Measured names have the plain signature first, then the measured overload.
+    const measured = MEASURED[name];
+    const overloads = (plain, mresult, ptype) => measured
+      ? `{ (${plain}): ${ptype}; (${args.map((_, i) => `a${i}: number${i >= measured.pre ? ' | Measurement' : ''}`).join(', ')}): ${mresult} }`
+      : `(${plain}) => ${ptype}`;
+    const measuredResult = r => (keys ? `MeasuredFields<${r}>` : 'MeasuredSingle');
+    lines.push(`type Sig_${name} = Check<Equal<Sky['f64']['${name}'], ${overloads(params, measuredResult(result), result)}>>;`);
     lines.push(`const out_${name}: ${result} = sky.f64.${name}(${args.join(', ')});`);
     lines.push('// @ts-expect-error missing arguments', `sky.f64.${name}();`);
     lines.push('// @ts-expect-error extra arguments', `sky.f64.${name}(${[...args, 0].join(', ')});`);
@@ -136,7 +143,7 @@ export async function checkF64(sky) {
       const events = keys?.[0] === 'rise';
       const old = keys ? `{ ${keys.slice(0, events ? 3 : keys.length)
         .map(key => `${camel(key)}: number${events ? ' | null' : ''}`).join('; ')} }` : 'number';
-      lines.push(`type Old_${name} = Check<Equal<Sky['${legacy}'], (${params}) => ${old}>>;`);
+      lines.push(`type Old_${name} = Check<Equal<Sky['${legacy}'], ${overloads(params, measuredResult(old), old)}>>;`);
       lines.push(`const old_${name}: ${old} = sky.${legacy}(${args.join(', ')});`);
     }
   }

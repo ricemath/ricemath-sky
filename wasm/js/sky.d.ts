@@ -18,6 +18,16 @@ export interface PlanetTransit { exteriorIngress: number; interior: { ingress: n
 export interface LocalContact { jdTt: number; sunAltitude: number; }
 export interface LocalSolarEclipse { kind: 'partial' | 'annular' | 'total'; maximum: LocalContact; magnitude: number; moonSunRatio: number; firstContact: LocalContact; secondContact: LocalContact | null; thirdContact: LocalContact | null; fourthContact: LocalContact; }
 export interface MoonQuarter { quarter: number; jdTt: number; }
+/** A measured input: a value with its standard deviation. */
+export interface Measurement { value: number; stdDev: number; }
+/** One measured output: the gradient holds d output / d input for each real input, in argument order. */
+export interface MeasuredValue { value: number; stdDev: number; gradient: number[]; }
+/** A near_limit warning, naming the affected input. */
+export interface MeasuredWarning { kind: 'near_limit'; input: string; output: string | null; message: string; }
+/** Result of a measured call with one output. */
+export type MeasuredSingle = MeasuredValue & { warnings: MeasuredWarning[] };
+/** Result of a measured call with named outputs; an unavailable output is null with its reason in `unavailable`. */
+export type MeasuredFields<T> = { [K in keyof T]: MeasuredValue | null } & { warnings: MeasuredWarning[]; unavailable: Record<string, string> };
 /** The module's public ABI. Addresses are byte offsets into memory. */
 export type WasmExports = WebAssembly.Exports & {
   memory: WebAssembly.Memory;
@@ -29,6 +39,9 @@ export type WasmExports = WebAssembly.Exports & {
   rm_sky_wasm_function_count(): number;
   rm_sky_wasm_function_name(functionNumber: number): number;
   rm_sky_wasm_kind_name(code: number): number;
+  rm_sky_wasm_call_u(functionNumber: number): number;
+  rm_sky_wasm_u_function_count(): number;
+  rm_sky_wasm_u_function_name(functionNumber: number): number;
   rm_sky_wasm_version(): number;
 };
 export const KIND: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3; NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
@@ -54,30 +67,51 @@ export interface Sky {
   call(name: string, args: number[]): Float64Array;
   calendarDate(jd: number): CalendarDate;
   deltaT(year: number): number;
+  deltaT(year: number | Measurement): MeasuredSingle;
   ttFromUt1(jdUt1: number, deltaT: number): number;
+  ttFromUt1(jdUt1: number | Measurement, deltaT: number | Measurement): MeasuredSingle;
   ut1FromTt(jdTt: number, deltaT: number): number;
+  ut1FromTt(jdTt: number | Measurement, deltaT: number | Measurement): MeasuredSingle;
   meanObliquity(jdTt: number): number;
+  meanObliquity(jdTt: number | Measurement): MeasuredSingle;
   nutation(jdTt: number): Nutation;
+  nutation(jdTt: number | Measurement): MeasuredFields<Nutation>;
   eclipticToEquatorial(longitude: number, latitude: number, obliquity: number): Equatorial;
+  eclipticToEquatorial(longitude: number | Measurement, latitude: number | Measurement, obliquity: number | Measurement): MeasuredFields<Equatorial>;
   equatorialToHorizontal(hourAngle: number, declination: number, latitude: number): Horizontal;
+  equatorialToHorizontal(hourAngle: number | Measurement, declination: number | Measurement, latitude: number | Measurement): MeasuredFields<Horizontal>;
   greenwichMeanSiderealTime(jdUt1: number): number;
+  greenwichMeanSiderealTime(jdUt1: number | Measurement): MeasuredSingle;
   greenwichApparentSiderealTime(jdUt1: number, jdTt: number): number;
+  greenwichApparentSiderealTime(jdUt1: number | Measurement, jdTt: number | Measurement): MeasuredSingle;
   angularSeparation(ra1: number, dec1: number, ra2: number, dec2: number): number;
+  angularSeparation(ra1: number | Measurement, dec1: number | Measurement, ra2: number | Measurement, dec2: number | Measurement): MeasuredSingle;
   sunPosition(jdTt: number): SunPosition;
+  sunPosition(jdTt: number | Measurement): MeasuredFields<SunPosition>;
   moonPosition(jdTt: number): MoonPosition;
+  moonPosition(jdTt: number | Measurement): MeasuredFields<MoonPosition>;
   geocentricObserver(latitude: number, heightM: number): ObserverPosition;
+  geocentricObserver(latitude: number | Measurement, heightM: number | Measurement): MeasuredFields<ObserverPosition>;
   topocentricEquatorial(rightAscension: number, declination: number, distanceKm: number, latitude: number, heightM: number, localSiderealTime: number): Equatorial;
+  topocentricEquatorial(rightAscension: number | Measurement, declination: number | Measurement, distanceKm: number | Measurement, latitude: number | Measurement, heightM: number | Measurement, localSiderealTime: number | Measurement): MeasuredFields<Equatorial>;
   refractionFromApparent(altitude: number, pressureHpa: number, temperatureC: number): number;
+  refractionFromApparent(altitude: number | Measurement, pressureHpa: number | Measurement, temperatureC: number | Measurement): MeasuredSingle;
   refractionFromTrue(altitude: number, pressureHpa: number, temperatureC: number): number;
+  refractionFromTrue(altitude: number | Measurement, pressureHpa: number | Measurement, temperatureC: number | Measurement): MeasuredSingle;
   phaseAngle(elongation: number, sunDistanceKm: number, moonDistanceKm: number): number;
+  phaseAngle(elongation: number | Measurement, sunDistanceKm: number | Measurement, moonDistanceKm: number | Measurement): MeasuredSingle;
   illuminatedFraction(phaseAngle: number): number;
+  illuminatedFraction(phaseAngle: number | Measurement): MeasuredSingle;
   brightLimbAngle(sunRightAscension: number, sunDeclination: number, moonRightAscension: number, moonDeclination: number): number;
+  brightLimbAngle(sunRightAscension: number | Measurement, sunDeclination: number | Measurement, moonRightAscension: number | Measurement, moonDeclination: number | Measurement): MeasuredSingle;
   moonIllumination(jdTt: number): MoonIllumination;
+  moonIllumination(jdTt: number | Measurement): MeasuredFields<MoonIllumination>;
   nextMoonQuarter(jdTt: number): MoonQuarter;
   sunRiseSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number): DayEvents;
   moonRiseSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number): DayEvents;
   twilight(jdUt1Start: number, deltaT: number, latitude: number, longitude: number, kind: number): DayEvents;
   julianDay(year: number, month: number, day: number): number;
+  julianDay(year: number, month: number, day: number | Measurement): MeasuredSingle;
   riseTransitSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number, body: (jdTt: number) => BodyState): DayEvents;
   nextApsisKepler(jdTt: number, apsis: number, epochJdTt: number, meanAnomaly: number, meanMotion: number, semiMajorAxis: number, eccentricity: number): ApsisEvent;
   nextApsisSearch(jdTt: number, apsis: number, stepDays: number, distanceAu: (jdTt: number) => number): ApsisEvent;
@@ -102,51 +136,87 @@ export interface Sky {
 export interface F64 {
   calendar_date(jd: number): { year: number; month: number; day: number; };
   delta_t(year: number): number;
+  delta_t(year: number | Measurement): MeasuredSingle;
   tt_from_ut1(jd_ut1: number, delta_t: number): number;
+  tt_from_ut1(jd_ut1: number | Measurement, delta_t: number | Measurement): MeasuredSingle;
   ut1_from_tt(jd_tt: number, delta_t: number): number;
+  ut1_from_tt(jd_tt: number | Measurement, delta_t: number | Measurement): MeasuredSingle;
   mean_obliquity(jd_tt: number): number;
+  mean_obliquity(jd_tt: number | Measurement): MeasuredSingle;
   nutation(jd_tt: number): { longitude: number; obliquity: number; };
+  nutation(jd_tt: number | Measurement): MeasuredFields<{ longitude: number; obliquity: number; }>;
   ecliptic_to_equatorial(longitude: number, latitude: number, obliquity: number): { right_ascension: number; declination: number; };
+  ecliptic_to_equatorial(longitude: number | Measurement, latitude: number | Measurement, obliquity: number | Measurement): MeasuredFields<{ right_ascension: number; declination: number; }>;
   equatorial_to_horizontal(hour_angle: number, declination: number, latitude: number): { azimuth: number; altitude: number; };
+  equatorial_to_horizontal(hour_angle: number | Measurement, declination: number | Measurement, latitude: number | Measurement): MeasuredFields<{ azimuth: number; altitude: number; }>;
   greenwich_mean_sidereal_time(jd_ut1: number): number;
+  greenwich_mean_sidereal_time(jd_ut1: number | Measurement): MeasuredSingle;
   greenwich_apparent_sidereal_time(jd_ut1: number, jd_tt: number): number;
+  greenwich_apparent_sidereal_time(jd_ut1: number | Measurement, jd_tt: number | Measurement): MeasuredSingle;
   angular_separation(ra1: number, dec1: number, ra2: number, dec2: number): number;
+  angular_separation(ra1: number | Measurement, dec1: number | Measurement, ra2: number | Measurement, dec2: number | Measurement): MeasuredSingle;
   sun_position(jd_tt: number): { true_longitude: number; apparent_longitude: number; distance: number; right_ascension: number; declination: number; };
+  sun_position(jd_tt: number | Measurement): MeasuredFields<{ true_longitude: number; apparent_longitude: number; distance: number; right_ascension: number; declination: number; }>;
   moon_position(jd_tt: number): { longitude: number; latitude: number; distance: number; parallax: number; apparent_longitude: number; right_ascension: number; declination: number; };
+  moon_position(jd_tt: number | Measurement): MeasuredFields<{ longitude: number; latitude: number; distance: number; parallax: number; apparent_longitude: number; right_ascension: number; declination: number; }>;
   geocentric_observer(latitude: number, height_m: number): { rho_sin: number; rho_cos: number; };
+  geocentric_observer(latitude: number | Measurement, height_m: number | Measurement): MeasuredFields<{ rho_sin: number; rho_cos: number; }>;
   topocentric_equatorial(right_ascension: number, declination: number, distance_km: number, latitude: number, height_m: number, local_sidereal_time: number): { right_ascension: number; declination: number; };
+  topocentric_equatorial(right_ascension: number | Measurement, declination: number | Measurement, distance_km: number | Measurement, latitude: number | Measurement, height_m: number | Measurement, local_sidereal_time: number | Measurement): MeasuredFields<{ right_ascension: number; declination: number; }>;
   refraction_from_apparent(altitude: number, pressure_hpa: number, temperature_c: number): number;
+  refraction_from_apparent(altitude: number | Measurement, pressure_hpa: number | Measurement, temperature_c: number | Measurement): MeasuredSingle;
   refraction_from_true(altitude: number, pressure_hpa: number, temperature_c: number): number;
+  refraction_from_true(altitude: number | Measurement, pressure_hpa: number | Measurement, temperature_c: number | Measurement): MeasuredSingle;
   phase_angle(elongation: number, sun_distance_km: number, moon_distance_km: number): number;
+  phase_angle(elongation: number | Measurement, sun_distance_km: number | Measurement, moon_distance_km: number | Measurement): MeasuredSingle;
   illuminated_fraction(phase_angle: number): number;
+  illuminated_fraction(phase_angle: number | Measurement): MeasuredSingle;
   bright_limb_angle(sun_right_ascension: number, sun_declination: number, moon_right_ascension: number, moon_declination: number): number;
+  bright_limb_angle(sun_right_ascension: number | Measurement, sun_declination: number | Measurement, moon_right_ascension: number | Measurement, moon_declination: number | Measurement): MeasuredSingle;
   moon_illumination(jd_tt: number): { elongation: number; phase_angle: number; illuminated_fraction: number; };
+  moon_illumination(jd_tt: number | Measurement): MeasuredFields<{ elongation: number; phase_angle: number; illuminated_fraction: number; }>;
   next_moon_quarter(jd_tt: number): { quarter: number; jd_tt: number; };
   sun_rise_set(jd_ut1_start: number, delta_t: number, latitude: number, longitude: number): { rise: number; transit: number; set: number; has_rise: number; has_transit: number; has_set: number; };
   moon_rise_set(jd_ut1_start: number, delta_t: number, latitude: number, longitude: number): { rise: number; transit: number; set: number; has_rise: number; has_transit: number; has_set: number; };
   twilight(jd_ut1_start: number, delta_t: number, latitude: number, longitude: number, kind: number): { rise: number; transit: number; set: number; has_rise: number; has_transit: number; has_set: number; };
   julian_day(year: number, month: number, day: number): number;
+  julian_day(year: number, month: number, day: number | Measurement): MeasuredSingle;
   equatorial_to_ecliptic(right_ascension: number, declination: number, obliquity: number): { longitude: number; latitude: number; };
+  equatorial_to_ecliptic(right_ascension: number | Measurement, declination: number | Measurement, obliquity: number | Measurement): MeasuredFields<{ longitude: number; latitude: number; }>;
   horizontal_to_equatorial(azimuth: number, altitude: number, latitude: number): { hour_angle: number; declination: number; };
+  horizontal_to_equatorial(azimuth: number | Measurement, altitude: number | Measurement, latitude: number | Measurement): MeasuredFields<{ hour_angle: number; declination: number; }>;
   parallactic_angle(hour_angle: number, declination: number, latitude: number): number;
+  parallactic_angle(hour_angle: number | Measurement, declination: number | Measurement, latitude: number | Measurement): MeasuredSingle;
   precess_equatorial(right_ascension: number, declination: number, jd_tt_from: number, jd_tt_to: number): { right_ascension: number; declination: number; };
+  precess_equatorial(right_ascension: number | Measurement, declination: number | Measurement, jd_tt_from: number | Measurement, jd_tt_to: number | Measurement): MeasuredFields<{ right_ascension: number; declination: number; }>;
   equatorial_to_galactic(right_ascension: number, declination: number): { longitude: number; latitude: number; };
+  equatorial_to_galactic(right_ascension: number | Measurement, declination: number | Measurement): MeasuredFields<{ longitude: number; latitude: number; }>;
   galactic_to_equatorial(longitude: number, latitude: number): { right_ascension: number; declination: number; };
+  galactic_to_equatorial(longitude: number | Measurement, latitude: number | Measurement): MeasuredFields<{ right_ascension: number; declination: number; }>;
   day_of_week(jd: number): number;
   jd_from_unix(seconds: number): number;
+  jd_from_unix(seconds: number | Measurement): MeasuredSingle;
   unix_from_jd(jd: number): number;
+  unix_from_jd(jd: number | Measurement): MeasuredSingle;
   equation_of_time(jd_tt: number): number;
+  equation_of_time(jd_tt: number | Measurement): MeasuredSingle;
   sun_hour_angle(jd_ut1: number, delta_t: number, longitude: number): number;
+  sun_hour_angle(jd_ut1: number | Measurement, delta_t: number | Measurement, longitude: number | Measurement): MeasuredSingle;
   sun_horizontal(jd_ut1: number, delta_t: number, latitude: number, longitude: number): { azimuth: number; altitude: number; };
+  sun_horizontal(jd_ut1: number | Measurement, delta_t: number | Measurement, latitude: number | Measurement, longitude: number | Measurement): MeasuredFields<{ azimuth: number; altitude: number; }>;
   moon_topocentric(jd_ut1: number, delta_t: number, latitude: number, longitude: number, height_m: number): { right_ascension: number; declination: number; };
+  moon_topocentric(jd_ut1: number | Measurement, delta_t: number | Measurement, latitude: number | Measurement, longitude: number | Measurement, height_m: number | Measurement): MeasuredFields<{ right_ascension: number; declination: number; }>;
   moon_horizontal(jd_ut1: number, delta_t: number, latitude: number, longitude: number, height_m: number): { azimuth: number; altitude: number; };
+  moon_horizontal(jd_ut1: number | Measurement, delta_t: number | Measurement, latitude: number | Measurement, longitude: number | Measurement, height_m: number | Measurement): MeasuredFields<{ azimuth: number; altitude: number; }>;
   next_moon_apsis(jd_tt: number): { perigee: number; jd_tt: number; distance: number; };
   next_moon_node(jd_tt: number): { ascending: number; jd_tt: number; };
   next_lunar_eclipse(jd_tt: number): { kind: number; jd_tt: number; separation: number; umbral_magnitude: number; penumbral_magnitude: number; };
   next_solar_eclipse(jd_tt: number): { kind: number; jd_tt: number; axis_distance: number; };
   next_solar_longitude(jd_tt: number, longitude: number): number;
+  next_solar_longitude(jd_tt: number | Measurement, longitude: number | Measurement): MeasuredSingle;
   day_of_year(year: number, month: number, day: number): number;
   gregorian_easter(year: number): { month: number; day: number; };
   equinox_solstice(year: number, k: number): number;
   lunar_shadow_radii(jd_tt: number): { umbra: number; penumbra: number; };
+  lunar_shadow_radii(jd_tt: number | Measurement): MeasuredFields<{ umbra: number; penumbra: number; }>;
 }

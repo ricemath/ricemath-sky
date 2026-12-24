@@ -1,3 +1,5 @@
+import { MEASURED } from './measured-table.js';
+
 /** Status kinds; positioned errors encode the argument above the low byte.
  * @type {typeof import("./sky.d.ts").KIND} */
 export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
@@ -307,6 +309,92 @@ export async function load(source) {
         for (const handle of handles) callbacks.delete(handle);
       }
     };
+  }
+  const uCount = exports.rm_sky_wasm_u_function_count();
+  const measuredNames = Array.from({ length: uCount }, (_, i) => text(exports.rm_sky_wasm_u_function_name(i)));
+  /**
+   * Runs a measured function: integer inputs, values, then standard deviations.
+   * @param {string} name @param {number[]} args
+   */
+  function callMeasured(name, args) {
+    const address = exports.rm_sky_wasm_args(args.length);
+    new Float64Array(exports.memory.buffer, address, args.length).set(args);
+    const code = exports.rm_sky_wasm_call_u(measuredNames.indexOf(name));
+    if (code !== 0) {
+      const detail = exports.rm_sky_wasm_detail_ptr();
+      throw new SkyError(code, text(exports.rm_sky_wasm_kind_name(code)), text(detail + 48, 32), text(detail + 80, 128));
+    }
+    const pointer = exports.rm_sky_wasm_result_ptr();
+    return new Float64Array(new Float64Array(exports.memory.buffer, pointer, exports.rm_sky_wasm_result_len()));
+  }
+  /**
+   * Same-name measured form of a plain function. A call with only numbers goes straight to the plain function.
+   * @param {(...args: any[]) => unknown} plain @param {string} name @param {string[] | null} keys
+   * @param {boolean} camelCase
+   * @returns {(...args: any[]) => unknown}
+   */
+  function withMeasured(plain, name, keys, camelCase) {
+    const { pre, inputs } = MEASURED[name];
+    const styled = inputs.map(input => (camelCase ? input.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()) : input));
+    return (...args) => {
+      if (args.every(v => typeof v === 'number')) return plain(...args);
+      // Records are inspected only now, after the numeric check found a non-number.
+      if (!args.some(v => v !== null && typeof v === 'object')) return plain(...args);
+      if (args.length !== pre + inputs.length) throw new TypeError(`${name} takes ${pre + inputs.length} arguments`);
+      /** @type {number[]} */
+      const values = [];
+      /** @type {number[]} */
+      const deviations = [];
+      args.forEach((arg, at) => {
+        if (at < pre) {
+          if (typeof arg !== 'number') throw new TypeError(`argument ${at + 1} of ${name} must be a number`);
+          values.push(arg);
+        } else if (typeof arg === 'number') {
+          values.push(arg); deviations.push(0);
+        } else if (arg !== null && typeof arg === 'object' && (arg.constructor?.name === 'Uncertain' || 'std_dev' in arg || 'nominal' in arg)) {
+          throw new TypeError(`${styled[at - pre]}: a RiceMath Uncertain object is not accepted, because its correlation would be lost; pass a { value, stdDev } record and use the gradient for correlated inputs`);
+        } else if (arg !== null && typeof arg === 'object' && typeof arg.value === 'number' && typeof arg.stdDev === 'number') {
+          values.push(arg.value); deviations.push(arg.stdDev);
+        } else {
+          throw new TypeError(`${styled[at - pre]} must be a number or a { value, stdDev } record of numbers`);
+        }
+      });
+      const flat = callMeasured(name, [...values, ...deviations]);
+      const n = inputs.length, stride = 3 + n;
+      /** @type {Array<{ kind: string, input: string, output: string | null, message: string }>} */
+      const warnings = [];
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      /** @param {number} k */
+      const item = k => {
+        const at = k * stride, note = flat[at + 2], kind = note & 255, input = note >= 256 ? styled[(note >> 8) - 1] : '';
+        const key = keys === null ? '' : keys[k];
+        if (kind === 2) {
+          unavailable[key || name] = input ? `no single slope with respect to ${input}` : 'the output has a jump';
+          return null;
+        }
+        if (kind === 1) {
+          const message = `near_limit: ${input || 'an input'} is within two standard deviations of a limit or a corner in ${name}`;
+          if (!warnings.some(w => w.input === input)) console.warn(message);
+          warnings.push({ kind: 'near_limit', input, output: key || null, message });
+        }
+        return { value: flat[at], stdDev: flat[at + 1], gradient: Array.from(flat.subarray(at + 3, at + stride)) };
+      };
+      if (keys === null) {
+        const single = item(0);
+        if (single === null) throw new SkyError(8, 'unavailable', '', unavailable[name]);
+        return { ...single, warnings };
+      }
+      const result = Object.fromEntries(keys.map((key, k) => [key, item(k)]));
+      if (Object.values(result).every(v => v === null)) throw new SkyError(8, 'unavailable', '', Object.values(unavailable)[0]);
+      return { ...result, warnings, unavailable };
+    };
+  }
+  for (const [member, name, shape] of members) {
+    if (name in MEASURED) sky[member] = withMeasured(/** @type {(...args: any[]) => unknown} */ (sky[member]), name, shape, true);
+  }
+  for (const [name, keys] of [...numericMembers, ...numericAdditions]) {
+    if (name in MEASURED) f64[name] = withMeasured(f64[name], name, keys, false);
   }
   return /** @type {import('./sky.d.ts').Sky} */ (/** @type {unknown} */ (sky));
 }
