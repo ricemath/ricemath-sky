@@ -26,12 +26,15 @@ Ops.uncertain <- function(e1, e2) {
     stop("unsupported"))
 }
 
+# Operators dispatch from inside the package, so the method is registered.
+registerS3method("Ops", "uncertain", Ops.uncertain)
+
 # Scenario: R plain compatibility
 test_that("plain arguments keep type, value and signature", {
   expect_identical(names(formals(delta_t)), "year")
   expect_type(delta_t(2000), "double")
   expect_identical(delta_t(2000L), delta_t(2000))
-  expect_error(delta_t("x"))
+  expect_error(suppressWarnings(delta_t("x")))
   expect_false("Imports" %in% colnames(utils::packageDescription("ricemathsky", fields = "Imports")) &&
                !is.na(utils::packageDescription("ricemathsky", fields = "Imports")))
 })
