@@ -95,3 +95,10 @@ test_that("unavailable outputs are NA with reasons, and arrays are rejected", {
   expect_error(delta_t(arr), "not supported")
   expect_error(calendar_date(base_u(2451545, 1, "j")), "unknown function")
 })
+
+# Scenario: R measured and exact inputs (the documented page example)
+test_that("the page example gives the documented numbers", {
+  r <- delta_t(base_u(2000, 0.1, "year"))
+  expect_identical(nominal(r), 63.86)
+  expect_equal(std_dev(r), 0.0334, tolerance = 0.01)
+})

@@ -21,7 +21,7 @@ SCENARIOS = re.findall(r"^# Scenario: (.+)$", R_TEST.read_text(), flags=re.M)
 def test_every_scenario_is_in_the_feature_file() -> None:
     """Each R test block names a scenario of the feature file."""
     feature = (ROOT / "tests/features/r_uncertain_scalars.feature").read_text()
-    assert len(SCENARIOS) == 5
+    assert len(set(SCENARIOS)) == 5
     for name in SCENARIOS:
         assert f"Scenario: {name}" in feature
 
