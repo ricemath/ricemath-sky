@@ -262,11 +262,12 @@ fn narrow(v: f64) -> f32 {
 }
 
 /// The output pointers of a call.
+#[derive(Clone, Copy)]
 pub(crate) struct Buffers<T> {
-    pub(crate) out_value: *mut T,
-    pub(crate) out_std_dev: *mut T,
-    pub(crate) out_note: *mut i32,
-    pub(crate) out_grad: *mut T,
+    pub(crate) value: *mut T,
+    pub(crate) std_dev: *mut T,
+    pub(crate) note: *mut i32,
+    pub(crate) grad: *mut T,
 }
 
 /// Reads the inputs, checks the required pointers, runs, writes.
@@ -288,10 +289,10 @@ pub(crate) unsafe fn run<T: Copy + Into<f64> + FromF64, const N: usize, const M:
     ) -> Result<[PropagatedField<N>; M], UncertainError>,
 ) -> i32 {
     let Buffers {
-        out_value,
-        out_std_dev,
-        out_note,
-        out_grad,
+        value: out_value,
+        std_dev: out_std_dev,
+        note: out_note,
+        grad: out_grad,
     } = bufs;
     let r = (|| {
         for (p, name) in [
@@ -374,7 +375,7 @@ macro_rules! propagate {
             // SAFETY: the contract is the `# Safety` section above.
             unsafe {
                 run::<f64, $n, $m>(&$names, value, std_dev, corr,
-                    Buffers { out_value, out_std_dev, out_note, out_grad }, detail, |$x, $u, $c| $call)
+                    Buffers { value: out_value, std_dev: out_std_dev, note: out_note, grad: out_grad }, detail, |$x, $u, $c| $call)
             }
         }
         #[doc = $doc]
@@ -390,7 +391,7 @@ macro_rules! propagate {
             // SAFETY: the contract is the `# Safety` section above.
             unsafe {
                 run::<f32, $n, $m>(&$names, value, std_dev, corr,
-                    Buffers { out_value, out_std_dev, out_note, out_grad }, detail, |$x, $u, $c| $call)
+                    Buffers { value: out_value, std_dev: out_std_dev, note: out_note, grad: out_grad }, detail, |$x, $u, $c| $call)
             }
         }
     };
