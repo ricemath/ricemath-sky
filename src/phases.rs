@@ -14,9 +14,15 @@ use crate::frames::{
 };
 use crate::illumination::{illuminated_fraction, phase_angle};
 use crate::math::wrap_tau;
-use crate::moon::moon_position;
+use crate::moon::{moon_position, moon_position_d};
+use crate::constants::{J2000, JD_SPAN};
+use crate::uncertain::{
+    Correlation, Dual, Field, Input, Measured, Propagated, PropagatedField, Uncertain,
+    UncertainError, Unavailable, check_corr, check_std, field, input, join, near_limit, output,
+    sigma, split,
+};
 use crate::parallax::geocentric_observer;
-use crate::sun::sun_position;
+use crate::sun::{sun_position, sun_position_d};
 use crate::time::ut1_from_tt;
 
 /// The illumination of the Moon seen from the centre of the Earth.
@@ -956,6 +962,380 @@ pub fn local_solar_eclipse(
         third_contact: inner(top + 0.25)?,
         fourth_contact: observer.contact(top, top + 0.25, false)?,
     }))
+}
+
+const PHASES_JD_IN: [Input; 1] = [input!("jd_tt", J2000 - JD_SPAN, J2000 + JD_SPAN)];
+
+/// The reciprocal of a value with derivatives.
+fn recip<const N: usize>(x: Dual<N>) -> Dual<N> {
+    let inv = 1.0 / x.v;
+    let mut g = x.g;
+    for s in &mut g {
+        *s *= -inv * inv;
+    }
+    Dual { v: inv, g }
+}
+
+/// The arc sine of a value with derivatives.
+fn asin_d<const N: usize>(x: Dual<N>) -> Dual<N> {
+    let d = 1.0 / libm::sqrt(1.0 - x.v * x.v);
+    let mut g = x.g;
+    for s in &mut g {
+        *s *= d;
+    }
+    Dual {
+        v: libm::asin(x.v),
+        g,
+    }
+}
+
+/// The three outputs of [`moon_illumination`] with derivatives.
+fn moon_illumination_d<const N: usize>(jd: Dual<N>) -> [Dual<N>; 3] {
+    let s = sun_position_d(jd);
+    let m = moon_position_d(jd);
+    let da = m[4] - s[1];
+    let (s2, c2) = (m[1].sin(), m[1].cos());
+    let num = (c2 * da.sin()).hypot(s2);
+    let elongation = num.atan2(c2 * da.cos());
+    let sun = s[2] * ASTRONOMICAL_UNIT_KM;
+    let phase = (sun * elongation.sin()).atan2(m[2] - sun * elongation.cos());
+    let half = (phase / 2.0).cos();
+    [elongation, phase, half * half]
+}
+
+fn run_moon_illumination(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<[PropagatedField<1>; 3], UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &PHASES_JD_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let p = moon_illumination(x[0])?;
+    let [d0, d1, d2] = moon_illumination_d(Dual::<1>::var(x[0], 0));
+    let w = near_limit(&x, &u, &PHASES_JD_IN);
+    let o = |v: f64, g: Dual<1>| output(v, g.g, &u, corr, &PHASES_JD_IN, w, strict);
+    Ok([
+        o(p.elongation, d0),
+        o(p.phase_angle, d1),
+        o(p.illuminated_fraction, d2),
+    ])
+}
+
+/// The uncertain form of [`MoonIllumination`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct MoonIlluminationU {
+    /// The elongation, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub elongation: Field<f64>,
+    /// The phase angle, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub phase_angle: Field<f64>,
+    /// The illuminated fraction.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub illuminated_fraction: Field<f64>,
+}
+
+/// Uncertain form of [`moon_illumination`]: one [`Measured`] TT Julian day. The values have the
+/// bits of the plain result. At a new Moon with zero lunar latitude the elongation has no
+/// single slope: the output is unavailable when the day has a standard deviation.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A standard deviation is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, or a bad standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::moon_illumination_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = moon_illumination_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.illuminated_fraction.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`moon_illumination`]
+pub fn moon_illumination_u(jd_tt: Measured<f64>) -> Result<MoonIlluminationU, UncertainError> {
+    let [a, b, c] = run_moon_illumination(&[jd_tt], None, false)?;
+    Ok(MoonIlluminationU {
+        elongation: field(a),
+        phase_angle: field(b),
+        illuminated_fraction: field(c),
+    })
+}
+
+/// The `_propagate` form of [`moon_illumination`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient of each output.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the day, its standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::phases::moon_illumination_propagate([2_451_545.0], [1e-4], None).unwrap();
+/// assert!(r[2].is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`moon_illumination`], [`moon_illumination_u`]
+pub fn moon_illumination_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<[PropagatedField<1>; 3], UncertainError> {
+    let m = join(&x, &u, &PHASES_JD_IN)?;
+    run_moon_illumination(&m, corr, true)
+}
+
+fn run_shadow_radii(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<[PropagatedField<1>; 2], UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &PHASES_JD_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let (umbra, penumbra) = lunar_shadow_radii(x[0])?;
+    let jd = Dual::<1>::var(x[0], 0);
+    let s = sun_position_d(jd);
+    let mo = moon_position_d(jd);
+    let inv_dist = recip(s[2]);
+    let parallax = mo[3] + asin_d(inv_dist * (EARTH_SHADOW_KM / ASTRONOMICAL_UNIT_KM));
+    let semidiameter = inv_dist * (959.63 * PI / (180.0 * 3600.0));
+    let w = near_limit(&x, &u, &PHASES_JD_IN);
+    let o = |v: f64, g: Dual<1>| output(v, g.g, &u, corr, &PHASES_JD_IN, w, strict);
+    Ok([
+        o(umbra, (parallax - semidiameter) * 1.02),
+        o(penumbra, (parallax + semidiameter) * 1.02),
+    ])
+}
+
+/// The Earth radius of the shadow model of [`lunar_shadow_radii`], kilometres.
+const EARTH_SHADOW_KM: f64 = 6378.14;
+
+/// The uncertain form of the result of [`lunar_shadow_radii`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct ShadowRadiiU {
+    /// The umbral radius, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub umbra: Field<f64>,
+    /// The penumbral radius, radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub penumbra: Field<f64>,
+}
+
+/// Uncertain form of [`lunar_shadow_radii`]: one [`Measured`] TT Julian day. The values have
+/// the bits of the plain result.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A standard deviation is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, or a bad standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::lunar_shadow_radii_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = lunar_shadow_radii_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.umbra.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`lunar_shadow_radii`]
+pub fn lunar_shadow_radii_u(jd_tt: Measured<f64>) -> Result<ShadowRadiiU, UncertainError> {
+    let [a, b] = run_shadow_radii(&[jd_tt], None, false)?;
+    Ok(ShadowRadiiU {
+        umbra: field(a),
+        penumbra: field(b),
+    })
+}
+
+/// The `_propagate` form of [`lunar_shadow_radii`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient of the umbra and the penumbra.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the day, its standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::phases::lunar_shadow_radii_propagate([2_451_545.0], [1e-4], None).unwrap();
+/// assert!(r[0].is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`lunar_shadow_radii`], [`lunar_shadow_radii_u`]
+pub fn lunar_shadow_radii_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<[PropagatedField<1>; 2], UncertainError> {
+    let m = join(&x, &u, &PHASES_JD_IN)?;
+    run_shadow_radii(&m, corr, true)
+}
+
+fn run_next_moon_quarter(
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<(Quarter, Propagated<f64, 1>), UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &PHASES_JD_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let q = next_moon_quarter(x[0])?;
+    // The root of the longitude difference minus the target: the start day only selects the
+    // quarter, so its derivative is 0. The nearest quarter is a different one when the start
+    // passes the crossing.
+    let jd = Dual::<1>::var(q.jd_tt, 0);
+    let slope = (moon_position_d(jd)[4] - sun_position_d(jd)[1]).g[0];
+    let g = if slope > 0.0 && slope.is_finite() {
+        [0.0]
+    } else {
+        [f64::NAN]
+    };
+    let w = near_limit(&x, &u, &PHASES_JD_IN);
+    let out = output(q.jd_tt, g, &u, corr, &PHASES_JD_IN, w, strict)
+        .map_err(UncertainError::Unavailable)?;
+    let d = [-1.0];
+    if sigma(&d, &u, corr, &PHASES_JD_IN, false).is_ok_and(|s| s > 0.0 && q.jd_tt - x[0] < 2.0 * s)
+    {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the quarter is within 2 standard deviations of the start day",
+        }));
+    }
+    Ok((q.quarter, out))
+}
+
+/// The uncertain form of [`MoonQuarter`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct MoonQuarterU {
+    /// Which phase.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub quarter: Quarter,
+    /// The TT Julian day of the quarter.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: Uncertain<f64>,
+}
+
+/// Uncertain form of [`next_moon_quarter`]: one [`Measured`] TT Julian day. The value has the
+/// bits of the plain result. The start day only selects the quarter, so the standard deviation
+/// of the result is 0 (the only input has no slope); when the quarter is within 2 standard
+/// deviations of the start day, the next quarter is another one and the result is an error
+/// (unavailable).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A standard deviation is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation, or `Unavailable` near the quarter.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::next_moon_quarter_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = next_moon_quarter_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.jd_tt.value > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`next_moon_quarter`]
+pub fn next_moon_quarter_u(jd_tt: Measured<f64>) -> Result<MoonQuarterU, UncertainError> {
+    let (quarter, p) = run_next_moon_quarter(&[jd_tt], None, false)?;
+    Ok(MoonQuarterU {
+        quarter,
+        jd_tt: p.output,
+    })
+}
+
+/// The `_propagate` form of [`next_moon_quarter`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient of the quarter time.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the day, its standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::phases::next_moon_quarter_propagate([2_451_545.0], [1e-4], None);
+/// assert!(r.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_moon_quarter`], [`next_moon_quarter_u`]
+pub fn next_moon_quarter_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let m = join(&x, &u, &PHASES_JD_IN)?;
+    run_next_moon_quarter(&m, corr, true).map(|r| r.1)
 }
 
 #[cfg(test)]
