@@ -32,8 +32,11 @@ def test_acceptance_test_conventions() -> None:
 
 def test_pages_check() -> None:
     """Scenario: Final repository gate (page check part)."""
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-I", str(ROOT / "tools/check_pages.py")],
-        capture_output=True, text=True, check=False, timeout=50,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=50,
     )
     assert done.returncode == 0, done.stdout + done.stderr

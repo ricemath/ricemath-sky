@@ -15,7 +15,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 R_TEST = ROOT / "r/tests/testthat/test-uncertain.R"
-SCENARIOS = re.findall(r"^# Scenario: (.+)$", R_TEST.read_text(), flags=re.M)
+SCENARIOS = re.findall(r"^# Scenario: (.+)$", R_TEST.read_text(), flags=re.MULTILINE)
 
 
 def test_every_scenario_is_in_the_feature_file() -> None:
@@ -30,8 +30,12 @@ def test_every_scenario_is_in_the_feature_file() -> None:
 def test_r_scenarios_pass() -> None:
     """Run the R tests: all scenarios pass."""
     env = os.environ | {"PATH": f"{Path.home()}/.local/rlang/bin:{os.environ['PATH']}"}
-    done = subprocess.run(  # noqa: S603
-        ["bash", str(ROOT / "r/tests/run.sh")],  # noqa: S607
-        capture_output=True, text=True, check=False, env=env, timeout=50,
+    done = subprocess.run(
+        ["bash", str(ROOT / "r/tests/run.sh")],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+        timeout=50,
     )
     assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
