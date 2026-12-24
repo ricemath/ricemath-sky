@@ -128,11 +128,10 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
     rust = _rust_functions()
     _expect(len(rust) == _FUNCTION_COUNT, f"{len(rust)} Rust functions")
     tree = ast.parse((_ROOT / "python/pyrmathsky/__init__.pyi").read_text())
-    stubs = {
-        n.name: n
-        for n in tree.body
-        if isinstance(n, ast.FunctionDef) and n.name not in _ROW_FUNCTIONS
-    }
+    stubs: dict[str, ast.FunctionDef] = {}
+    for n in tree.body:  # the plain signature comes first; the uncertain overload follows
+        if isinstance(n, ast.FunctionDef) and n.name not in _ROW_FUNCTIONS:
+            stubs.setdefault(n.name, n)
     _expect(set(stubs) <= set(rust) and len(stubs) == _PYTHON_COUNT, "declared operations")
     lines = [line.split() for line in _native.FUNCTIONS.split(";")]
     table = {c[0]: c[1 : c.index(">")] for c in lines if ">" in c}
