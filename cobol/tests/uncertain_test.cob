@@ -199,5 +199,19 @@ jump-note.
     move 0.5 to rmsky-u-std(1)
     call "sky-delta-t-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
         rmsky-u-out-stds rmsky-u-out-grad rmsky-u-notes rmsky-u-status rmsky-u-error
-    display "jump probe status " rmsky-u-status " note [" function trim(rmsky-u-note(1))
-        "] " function trim(rmsky-u-error).
+    if rmsky-u-status not = 8 or rmsky-u-error(1:7) not = "error: "
+        add 1 to failures
+        display "jump, no output left: " rmsky-u-status " " function trim(rmsky-u-error)
+    end-if
+    move 0 to rmsky-u-value(1)
+    move 0.5 to rmsky-u-value(2)
+    move 0.5 to rmsky-u-value(3)
+    move 0 to rmsky-u-std(1) rmsky-u-std(2)
+    move 0.001 to rmsky-u-std(3)
+    call "sky-equatorial-to-horizontal-u" using rmsky-u-values rmsky-u-stds
+        rmsky-u-out-values rmsky-u-out-stds rmsky-u-out-grad rmsky-u-notes
+        rmsky-u-status rmsky-u-error
+    if rmsky-u-status not = 0 or rmsky-u-note(2)(1:12) not = "unavailable:"
+        add 1 to failures
+        display "jump, output unavailable: " rmsky-u-status " [" function trim(rmsky-u-note(2)) "]"
+    end-if.

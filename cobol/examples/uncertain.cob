@@ -4,22 +4,25 @@ program-id. uncertain-example.
 data division.
 working-storage section.
 copy "rmsky-uncertain.cpy".
-01 plain-latitude usage comp-2 value 0.7.
-01 plain-height usage comp-2 value 1600.
-01 rho-sin usage comp-2.
-01 rho-cos usage comp-2.
+copy "rmsky-types.cpy".
+01 plain-year usage comp-2 value 2026.9.
+01 plain-delta-t usage comp-2.
 01 st usage binary-long.
-01 err pic x(128).
 01 shown pic -9.9999999999.
 procedure division.
 main-line.
-    display "Plain call: delta_t for 2026.9"
+    display "Plain call"
+    call "rm_sky_delta_t" using by value plain-year by reference plain-delta-t
+        rm-sky-error-detail returning st
+    move plain-delta-t to shown
+    display "status " st " delta_t " shown
+    display "Uncertain call"
     move 2026.9 to rmsky-u-value(1)
     move 0.1 to rmsky-u-std(1)
     call "sky-delta-t-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
         rmsky-u-out-stds rmsky-u-out-grad rmsky-u-notes rmsky-u-status rmsky-u-error
     move rmsky-u-out-value(1) to shown
-    display "Uncertain call status " rmsky-u-status " value " shown
+    display "status " rmsky-u-status " value " shown
     move rmsky-u-out-std(1) to shown
     display "std_dev " shown
     display "note [" function trim(rmsky-u-note(1)) "]"
