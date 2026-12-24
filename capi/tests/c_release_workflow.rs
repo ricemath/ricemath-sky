@@ -69,6 +69,9 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() -> Result<(), std
         "LIB_CAPI_PACKAGE: ricemath-sky-capi",
         "LIB_CAPI_FILE: ricemath_sky_capi",
         "LIB_HEADER: ricemath_sky.h",
+        "LIB_HEADER_UNCERTAIN: ricemath_sky_uncertain.h",
+        "capi/include/\"$LIB_HEADER_UNCERTAIN\"",
+        "include/$LIB_HEADER_UNCERTAIN",
         "capi/include/\"$LIB_HEADER\"",
         "${LIB_CAPI_FILE}.dll.lib",
         "$STATIC",
@@ -163,6 +166,83 @@ fn nuget_workflow_publishes_only_on_a_version_tag_with_pinned_actions() -> Resul
         assert!(
             !name.starts_with("ricemath/"),
             "own repository workflow: {line}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn uncertainty_section_comes_after_the_plain_part_and_ends_with_the_propagation_form()
+-> Result<(), std::io::Error> {
+    // Given the C guide, when read, then the plain part is first and the propagation form is last.
+    let docs = read("docs/c-api.md")?;
+    let plain = docs.find("## Quick start");
+    let section = docs.find("\n## Numbers with an uncertainty\n");
+    let notes = docs.find("\n## Release notes\n");
+    assert!(plain < section && section < notes);
+    let body = &docs[section.unwrap_or(0)..notes.unwrap_or(0)];
+    let mut last = 0;
+    for part in [
+        "### Plain and measured calls side by side",
+        "### Input units",
+        "### Notes",
+        "### Errors",
+        "### Partial availability",
+        "### The lower-level propagation form",
+    ] {
+        let at = body.find(part).unwrap_or(0);
+        assert!(at > last, "missing or out of order: {part}");
+        last = at;
+    }
+    for required in [
+        "row-major",
+        "temperature difference",
+        "exact",
+        "out_grad[k * n + i]",
+    ] {
+        assert!(body.contains(required), "missing: {required}");
+    }
+    Ok(())
+}
+
+#[test]
+fn uncertain_examples_compile_and_read_note_after_status_zero() -> Result<(), String> {
+    // Given a warning input, when the example runs, then note is read after status 0 and the result stays.
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let dir = root.join("target/capi/uncertain-examples");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let build = std::process::Command::new("cargo")
+        .args(["build", "--offline", "--release", "-p", "ricemath-sky-capi"])
+        .current_dir(&root)
+        .status()
+        .map_err(|e| e.to_string())?;
+    if !build.success() {
+        return Err("cargo build failed".to_string());
+    }
+    for (name, want) in [
+        ("uncertain_example", "note 257: near_limit"),
+        ("uncertain_propagate", "propagate 0.205829253"),
+    ] {
+        let exe = dir.join(name);
+        let compiled = std::process::Command::new("cc")
+            .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+            .arg(root.join("capi/include"))
+            .arg(root.join(format!("capi/examples/{name}.c")))
+            .arg(root.join("target/release/libricemath_sky_capi.a"))
+            .args(["-ldl", "-lpthread", "-lm", "-o"])
+            .arg(&exe)
+            .output()
+            .map_err(|e| e.to_string())?;
+        if !compiled.status.success() {
+            return Err(String::from_utf8_lossy(&compiled.stderr).into_owned());
+        }
+        let ran = std::process::Command::new(&exe)
+            .output()
+            .map_err(|e| e.to_string())?;
+        let text = String::from_utf8_lossy(&ran.stdout).into_owned();
+        assert!(
+            ran.status.success() && text.contains(want),
+            "{name}: {text}"
         );
     }
     Ok(())

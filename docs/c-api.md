@@ -1343,6 +1343,106 @@ Inputs come in plain parameter order as `value` and `std_dev` arrays. `corr` is 
 
 Errors keep every result buffer as it was. A bad `std_dev` (negative, infinite or NaN) is an invalid-input error that names `std_dev`. New error numbers: 7 bad correlation, 8 unavailable (a jump left no output). The test `capi/tests/uncertain.c` (run by `capi/tests/uncertain.rs`) checks layout, both include orders in C99 and C++, the reference replay of `tests/data/uncertain_reference.tsv`, correlation, limits, corners, jumps and errors.
 
+## Numbers with an uncertainty
+
+Some inputs are measured. A measured number has a value and a standard deviation (`std_dev`, one sigma). Include `ricemath_sky_uncertain.h` instead of `ricemath_sky.h`: it includes the plain header, so both forms work in one program.
+
+### Plain and measured calls side by side
+
+| Plain call | Measured call |
+|---|---|
+| `rm_sky_julian_day(2000, 1, 1.0, &jd, &detail)` | `rm_sky_julian_day_u(2000, 1, day, &out, &detail)` |
+| `double jd` | `rm_measured_out out` (`value`, `std_dev`, `note`) |
+| each real input is a `double` | each real input is an `rm_measured` (`value`, `std_dev`) |
+| several results are in `rm_sky_<name>_values` | several results are in `rm_sky_<name>_measured`, one `rm_measured_out` for each field |
+
+Integer inputs (year and month of `julian_day`, a kind, a body) stay plain. The `value` of the result has the same bits as the plain call. The `f32` form is `rm_sky_<name>_f32_u` with `rm_measured_f32`.
+
+### Input units
+
+Each input has the unit of the plain function: radians for angles, days for a Julian day, hPa for pressure. The `std_dev` has the same unit as its value. A temperature in degrees Celsius has a `std_dev` in kelvin. A temperature difference has the same size in degrees Celsius and in kelvin, so give `std_dev` as a difference and never add 273.15 to it. An input that is exact (a constant, or a value without error) has `std_dev` 0.0. An exact input adds nothing to the result, and its gradient is still available.
+
+### Notes
+
+The status tells you if the call worked. After status 0, always read `note` of each output. The note is 0 for an ordinary result. Else it is `kind + 256 * position`, where `position` is the one-based input that caused it. Kind 1 (`RM_SKY_NOTE_NEAR_LIMIT`) is a warning: the value is valid and `std_dev` is larger, because the input or a seam of the formula is within 2 standard deviations of a limit. Kind 2 (`RM_SKY_NOTE_UNAVAILABLE`) means that this output has no value: `value` and `std_dev` are NaN, and the other outputs of the call stay valid. `rm_sky_note_text(note)` gives a static text. This program prints the note after status 0 and names the input that caused it:
+
+```c
+#include "ricemath_sky_uncertain.h"
+#include <stdio.h>
+
+int main(void) {
+    rm_measured day = {1.0, 0.2};
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_sky_error_detail detail = {0};
+    double plain = 0.0;
+    int32_t code;
+    if (rm_sky_julian_day(2000, 1, 1.0, &plain, NULL) != 0) { return 1; }
+    code = rm_sky_julian_day_u(2000, 1, day, &out, &detail);
+    if (code != 0) { return 1; }
+    (void)printf("plain %.3f\nmeasured %.3f +- %.3f\n", plain, out.value, out.std_dev);
+    if (out.note != 0) {
+        (void)printf("note %d: %s\n", (int)out.note, rm_sky_note_text(out.note));
+        (void)printf("kind %d, input %d\n", (int)(out.note % 256), (int)(out.note / 256));
+    }
+    return 0;
+}
+```
+
+It prints:
+
+```output
+plain 2451544.500
+measured 2451544.500 +- 0.200
+note 257: near_limit: an input or a seam is near a limit
+kind 1, input 1
+```
+
+### Errors
+
+A bad `std_dev` (negative, infinite or NaN), a nominal value outside the range of the function, and a jump of the only output are errors. The status names the reason (`rm_sky_error_kind_name`, `detail`). Error 8 means that a jump left no output. Error 7 means a bad correlation. After an error, the output memory is as it was before the call.
+
+### Partial availability
+
+A call with several outputs can have a jump in one of them. The status is 0, and only that output has the note unavailable. Check each `note` before you use its `value`. Calls that return events, quarters, kinds or orbit structs have no measured form yet.
+
+### The lower-level propagation form
+
+The `_propagate` functions take arrays. Inputs and outputs have the plain parameter order, and integer inputs come first as plain arguments. `value` and `std_dev` have one entry for each real input. `corr` is NULL (independent inputs) or an n by n row-major matrix: `corr[i * n + j]` is the correlation of input i with input j. `out_value`, `out_std_dev` and `out_note` have one entry for each output. `out_grad` is NULL or row-major with m rows and n columns: `out_grad[k * n + i]` is the derivative of output k by input i. It is also set for an exact input. This program calls both forms for the same angular separation. The values and `std_dev` are equal:
+
+```c
+#include "ricemath_sky_uncertain.h"
+#include <stdio.h>
+
+int main(void) {
+    const double value[4] = {1.0, 0.5, 1.2, 0.4};
+    const double std_dev[4] = {1e-4, 1e-4, 1e-4, 1e-4};
+    double out_value[1] = {0.0};
+    double out_std_dev[1] = {0.0};
+    int32_t out_note[1] = {0};
+    double out_grad[4] = {0.0, 0.0, 0.0, 0.0};
+    rm_measured ra1 = {1.0, 1e-4};
+    rm_measured dec1 = {0.5, 1e-4};
+    rm_measured ra2 = {1.2, 1e-4};
+    rm_measured dec2 = {0.4, 1e-4};
+    rm_measured_out out = {0.0, 0.0, 0};
+    if (rm_sky_angular_separation_propagate(value, std_dev, NULL, out_value, out_std_dev,
+                                            out_note, out_grad, NULL) != 0) { return 1; }
+    if (rm_sky_angular_separation_u(ra1, dec1, ra2, dec2, &out, NULL) != 0) { return 1; }
+    (void)printf("propagate %.9f +- %.3e note %d\n", out_value[0], out_std_dev[0], (int)out_note[0]);
+    (void)printf("measured  %.9f +- %.3e note %d\n", out.value, out.std_dev, (int)out.note);
+    (void)printf("gradient %.6f %.6f %.6f %.6f\n", out_grad[0], out_grad[1], out_grad[2], out_grad[3]);
+    return 0;
+}
+```
+
+It prints:
+
+```output
+propagate 0.205829253 +- 1.306e-04 note 0
+measured  0.205829253 +- 1.306e-04 note 0
+gradient -0.785726 0.445404 0.785726 -0.521803
+```
+
 ## Release notes
 
 Newest first. These notes list what a user of the C library can see. The [full change list](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) is in CHANGELOG.md.
