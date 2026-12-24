@@ -20,7 +20,7 @@ for m in pat.finditer(src):
     pres = [p.split(":")[0].strip() for p in pre.split(",") if p.strip()]
     out += ["", "identification division.", f'program-id. "{pid}".', "data division.", "working-storage section.",
             "01 ptr-null usage pointer value null.", "01 n-in usage binary-long value %s." % n,
-            "01 m-out usage binary-long value %s." % mo, "01 raw-notes usage binary-long occurs 8.",
+            "01 m-out usage binary-long value %s." % mo, "01 raw-notes.", "    05 raw-note usage binary-long occurs 8.",
             "01 det pic x(208).", "01 in-names."]
     out += [f'    05 pic x(32) value "{s}".' for s in ins]
     out += ["linkage section."]

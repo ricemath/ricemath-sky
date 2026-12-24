@@ -9,7 +9,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "day".
@@ -40,7 +41,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 5.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -65,7 +67,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 3.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -90,7 +93,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "phase_angle".
@@ -115,7 +119,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 4.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "ra1".
@@ -143,7 +148,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "year".
@@ -168,7 +174,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -193,7 +200,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -218,7 +226,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "longitude".
@@ -245,7 +254,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "right_ascension".
@@ -272,7 +282,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "hour_angle".
@@ -299,7 +310,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "azimuth".
@@ -326,7 +338,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "hour_angle".
@@ -353,7 +366,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_ut1".
@@ -378,7 +392,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 2.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_ut1".
@@ -404,7 +419,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 4.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "right_ascension".
@@ -432,7 +448,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 2.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "right_ascension".
@@ -458,7 +475,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 2.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "longitude".
@@ -484,7 +502,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "elongation".
@@ -511,7 +530,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 4.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "sun_right_ascension".
@@ -539,7 +559,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 5.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_ut1".
@@ -568,7 +589,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 5.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_ut1".
@@ -597,7 +619,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 2.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "latitude".
@@ -623,7 +646,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 6.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "right_ascension".
@@ -653,7 +677,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "altitude".
@@ -680,7 +705,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "altitude".
@@ -707,7 +733,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -732,7 +759,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 3.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_ut1".
@@ -759,7 +787,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 4.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_ut1".
@@ -787,7 +816,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 2.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_ut1".
@@ -813,7 +843,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 2.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -839,7 +870,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "seconds".
@@ -864,7 +896,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd".
@@ -889,7 +922,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 7.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -914,7 +948,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -939,7 +974,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -964,7 +1000,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -989,7 +1026,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -1014,7 +1052,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -1039,7 +1078,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 1.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -1064,7 +1104,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 2.
 01 m-out usage binary-long value 1.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
@@ -1090,7 +1131,8 @@ working-storage section.
 01 ptr-null usage pointer value null.
 01 n-in usage binary-long value 6.
 01 m-out usage binary-long value 2.
-01 raw-notes usage binary-long occurs 8.
+01 raw-notes.
+    05 raw-note usage binary-long occurs 8.
 01 det pic x(208).
 01 in-names.
     05 pic x(32) value "jd_tt".
