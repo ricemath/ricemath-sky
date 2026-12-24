@@ -384,13 +384,8 @@ macro_rules! events_pair {
             "the same order. An event that does not happen is `None`. An event within 2 standard\n",
             "deviations of the edge of the day is unavailable with a reason, because the first\n",
             "event of the day changes there. The values have the bits of the plain result.\n\n")]
-        #[doc = concat!("# Usage\n\nGive an exact input as `Measured::exact`. The event times are UT1 Julian days;\n",
-            "their standard deviation is in days. The derivative is the implicit derivative of the\n",
-            "equation that the event solves.\n\n# Errors\n\nThe error of the plain call, or a bad standard deviation.\n\n",
-            "# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\n",
-            "let m = |v| Measured::new(v, 1e-6).unwrap();\n",
-            "let r = ricemath_sky::", $module, "::", stringify!($u), "(m(2460310.5), m(69.0), m(0.9), m(0.1)",
-            $(", ", $ex,)* ");\nassert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
+        #[doc = concat!("# Usage\n\nGive an exact input as `Measured::exact`. The event times are UT1 Julian days; their standard deviation is in days. The derivative is the implicit derivative of the equation that the event solves.\n\n# Errors\n\nThe error of the plain call, or a bad standard deviation.\n\n")]
+        #[doc = concat!("# Examples\n\n```\nuse ricemath_sky::uncertain::Measured;\nlet m = |v| Measured::new(v, 1e-6).unwrap();\nlet r = ricemath_sky::", $module, "::", stringify!($u), "(m(2460310.5), m(69.0), m(0.9), m(0.1)", $(", ", $ex,)* ");\nassert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`]")]
         ///
         /// Citation: source: none (no external source text was read); locator: missing; read: none.
         pub fn $u(
@@ -409,11 +404,8 @@ macro_rules! events_pair {
             "deviations, an optional correlation matrix, and the full gradient of each event time with\n",
             "respect to `jd_ut1_start`, `delta_t`, `latitude` and `longitude`. The gradient with respect\n",
             "to `jd_ut1_start` is 0 (it only selects the day).\n\n")]
-        #[doc = concat!("# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n",
-            "# Errors\n\nThe error of the plain call, a bad standard deviation or correlation matrix.\n\n",
-            "# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p),
-            "([2460310.5, 69.0, 0.9, 0.1], [1e-6; 4], None",
-            $(", ", $ex,)* ");\nassert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`], [`", stringify!($u), "`]")]
+        #[doc = concat!("# Usage\n\nPass the values, the standard deviations and, if inputs are linked, a matrix.\n\n# Errors\n\nThe error of the plain call, a bad standard deviation or correlation matrix.\n\n")]
+        #[doc = concat!("# Examples\n\n```\nlet r = ricemath_sky::", $module, "::", stringify!($p), "([2460310.5, 69.0, 0.9, 0.1], [1e-6; 4], None", $(", ", $ex,)* ");\nassert!(r.is_ok());\n```\n\n# See also\n\n[`", $plain, "`], [`", stringify!($u), "`]")]
         ///
         /// Citation: source: none (no external source text was read); locator: missing; read: none.
         pub fn $p(
