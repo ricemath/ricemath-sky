@@ -53,7 +53,9 @@ function fields(name) {
   const [, base, body] = new RegExp(`interface ${name}(?: extends (\\w+))? \\{(.*?)\\}`).exec(dts);
   return [...(base ? fields(base) : []), ...names(/(\w+):/g, body)];
 }
+// The plain signature is the first overload of a name; the measured overload after it is not a plain contract.
 const declarations = text => [...text.matchAll(/^ {2}(\w+)\((.*)\): (.+);$/gm)]
+  .filter(([, name], at, all) => all.findIndex(row => row[1] === name) === at)
   .map(([, name, params, result]) => ({ name, params: names(/(?:^|, )(\w+):/g, params), result }));
 const sorted = list => [...list].sort();
 const eventFields = ['rise', 'transit', 'set'];
