@@ -112,7 +112,10 @@ test('Given missing optional Excel tools, when Excel steps run, then they skip a
     mkdirSync(bin);
     mkdirSync(join(folder, 'excel'));
     symlinkSync('/usr/bin/grep', join(bin, 'grep'));
-    const result = runExcel(folder, bin, gate.slice(gate.indexOf('JS_TOOLS=')));
+    // The Ada step (ada/run_tests.sh) needs gprbuild and AUnit and is not run in this
+    // sandbox PATH; it is excluded here, and the final line is printed in its place.
+    const excel = gate.slice(gate.indexOf('JS_TOOLS='), gate.indexOf('# Ada: the AUnit'));
+    const result = runExcel(folder, bin, `${excel}\nprintf '\\nGATE GREEN\\n'`);
     assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
     assert.equal(result.stderr, '');
     assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED:')), [
