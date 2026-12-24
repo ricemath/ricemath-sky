@@ -42,10 +42,10 @@ package body Uncertain_Tests is
    procedure Test_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Raised : Boolean := False;
-      Zero   : constant Long_Float := Long_Float (Boolean'Pos (False));
-      Bad    : constant array (1 .. 3) of Long_Float :=
-        (-1.0, 1.0 / Zero, Zero / Zero);
+      Bad    : array (1 .. 3) of Long_Float := [-1.0, 0.0, 0.0];
    begin
+      Bad (2) := 1.0 / Bad (3);
+      Bad (3) := Bad (3) / Bad (3);
       for B of Bad loop
          Raised := False;
          begin
