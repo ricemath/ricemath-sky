@@ -981,6 +981,32 @@ printf "%.8f\n", ut1_from_tt( 2460389.5, 69.0 );
 
 - **Method:** It subtracts `delta_t`, changed to days, from the Julian day.
 
+## Measured inputs
+
+Plain calls do not change. A call with numbers gives the same result, the same errors and the same speed as before.
+
+You can also pass a measured value in place of a number. A measured value is a hash reference `{ value => ..., std_dev => ... }`. Mix numbers and measured values in the original argument order. A plain number counts as exact (`std_dev` is 0). The functions with a calculated slope take measured values: the sidereal time, frame, Sun, Moon, parallax, refraction and time functions, `angular_separation`, `phase_angle` and the `next_*` event functions. `julian_day` takes a measured `day` only.
+
+Side by side:
+
+```perl
+use Math::RiceMath::Sky qw(equatorial_to_horizontal);
+my $plain = equatorial_to_horizontal( 0.7, 0.2, 0.8 );
+my $measured = equatorial_to_horizontal(
+    { value => 0.7, std_dev => 0.001 },
+    0.2,
+    { value => 0.8, std_dev => 0.002 },
+);
+printf "%.6f %.6f\n", $plain->{altitude}, $measured->{altitude}{value};
+printf "std_dev %.6f\n", $measured->{altitude}{std_dev};
+```
+
+The measured call returns the same nominal bits as the plain call. A function with one result gives `value`, `std_dev` and `gradient` at the top. A function with a hash result gives a hash of such records, one per field. `gradient` is an array reference: the slope of the result with respect to each input, in argument order (an exact input is included).
+
+The inputs are independent: `std_dev` is calculated with an identity correlation matrix. For correlated inputs, use the gradient `g` yourself. The variance is the sum over i and j of `g[i] * g[j] * u[i] * u[j] * r[i][j]`, with `u` the standard deviations and `r` your correlation matrix.
+
+A measured input that is near a limit, or whose range of two standard deviations leaves its limits, makes a `near_limit` warning (`carp`) that names the input. The full result is kept. At a seam with no single slope, the affected output is `undef`, the reason is in `unavailable`, and the other outputs stay normal. If every output is lost, the call throws an error. A negative or non-finite `std_dev` throws `InvalidInput` that names `std_dev`. A RiceMath `Uncertain` object is refused: its correlations with the other inputs would be lost, so pass `{ value, std_dev }` records and use the gradient.
+
 ## Errors
 
 Failed C calls throw `Math::RiceMath::Sky::Error` subclasses: `InvalidInput`, `NoValue`,
