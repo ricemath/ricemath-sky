@@ -19,7 +19,7 @@ is
    type Note is record
       Kind : Note_Kind := None;
       Len  : Natural := 0;
-      Name : Text := (others => ' ');  --  input name or reason
+      Name : Text := [others => ' '];  --  input name or reason
    end record;
 
    type Gradient_Array is array (Positive range <>) of Real;
