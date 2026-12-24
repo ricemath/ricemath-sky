@@ -26,6 +26,9 @@ my %CALL = (
     phase_angle              => \&phase_angle,
 );
 
+# Given a standalone tarball, the repository reference data is absent.
+plan( skip_all => 'repository checkout required for the uncertainty reference' ) if !-e $tsv;
+
 open my $fh, '<', $tsv or croak "$tsv: $!";
 my @rows = grep { !/^\#/msx && !/^function\t/msx } <$fh>;
 close $fh or croak "$tsv: $!";
