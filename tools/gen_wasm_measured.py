@@ -5,6 +5,7 @@ Run: python3 -I tools/gen_wasm_measured.py
 """
 import pathlib
 import re
+import subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / "capi/src/uncertain_u.rs").read_text()
@@ -120,4 +121,5 @@ for capi, pre, args, m, call in rows:
     js.append(f"  {capi.replace('rm_sky_', '')}: {{ pre: {len(pre)}, inputs: [{', '.join(repr(a) for a in args)}] }},")
 js.append("});")
 (root / "wasm/js/measured-table.js").write_text("\n".join(js) + "\n")
+subprocess.run(["rustfmt", "--edition", "2024", str(root / "wasm/src/uncertain.rs")], check=True)
 print(len(names), "functions")
