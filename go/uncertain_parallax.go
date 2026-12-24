@@ -131,17 +131,22 @@ var topoSpec = callSpec{
 	},
 	grads: func(x, _ []float64, w *Warning) ([][]float64, *Warning, *UnavailableError) {
 		d := dualInputs(x)
-		ra, dec, dist, lat, h, lst := d[0], d[1], d[2], d[3], d[4], d[5]
-		rhoSin, rhoCos := observerDual(lat, h)
-		a := EarthEquatorialRadiusKm
-		scale := dist.chain(-a/(dist.v*dist.v), a/dist.v)
-		sinDec, cosDec := dec.sin(), dec.cos()
-		hour := lst.sub(ra)
-		px := cosDec.mul(hour.cos()).add(rhoCos.mul(scale).neg())
-		py := cosDec.mul(hour.sin())
-		pz := sinDec.add(rhoSin.mul(scale).neg())
-		return [][]float64{lst.add(py.atan2(px).neg()).g, pz.atan2(px.hypot(py)).g}, w, nil
+		a, b := topoDual(d[0], d[1], d[2], d[3], d[4], d[5])
+		return [][]float64{a.g, b.g}, w, nil
 	},
+}
+
+// topoDual is the topocentric right ascension and declination with derivatives.
+func topoDual(ra, dec, dist, lat, h, lst dual) (dual, dual) {
+	rhoSin, rhoCos := observerDual(lat, h)
+	a := EarthEquatorialRadiusKm
+	scale := dist.chain(-a/(dist.v*dist.v), a/dist.v)
+	sinDec, cosDec := dec.sin(), dec.cos()
+	hour := lst.sub(ra)
+	px := cosDec.mul(hour.cos()).add(rhoCos.mul(scale).neg())
+	py := cosDec.mul(hour.sin())
+	pz := sinDec.add(rhoSin.mul(scale).neg())
+	return lst.add(py.atan2(px).neg()), pz.atan2(px.hypot(py))
 }
 
 // TopocentricEquatorialU is TopocentricEquatorial with one Measured per input in plain-call
