@@ -64,3 +64,4 @@ my $uncertain_object = bless {}, 'Math::RiceMath::Uncertain';
 like( dies { illuminated_fraction( $uncertain_object ) }, qr/correlation/imsx, 'Uncertain object' );
 
 done_testing;
+1;
