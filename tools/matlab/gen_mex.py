@@ -79,7 +79,7 @@ def bindings() -> tuple[list[Binding], list[str]]:
 
 
 def measured_bindings(bound: list[Binding]) -> list[tuple[Binding, list[str], int, list[str]]]:
-    """Pair each plain binding with its `_propagate` form: (binding, measured inputs, m, outputs)."""
+    """Pair each plain binding with its `_propagate` form: inputs, output count, names."""
     header = (ROOT / "capi/include/ricemath_sky_uncertain.h").read_text()
     source = (ROOT / "capi/src/uncertain.rs").read_text()
     declared = set(re.findall(r"int32_t rm_sky_(\w+)_propagate\(", header))
