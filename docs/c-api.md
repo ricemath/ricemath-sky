@@ -1372,3 +1372,7 @@ These notes are for maintainers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### Measured calls
+
+`ricemath_sky_uncertain.h` also declares `rm_sky_<name>_u` (double) and `rm_sky_<name>_f32_u` (float) for each in-scope function with real inputs and real outputs (see `docs/uncertainty-scope.md`). Integer inputs stay first and plain; each real input becomes one `rm_measured` (or `rm_measured_f32`) passed by value, in the plain order. One output is an `rm_measured_out`; several outputs are a struct `rm_sky_<name>_measured` (or `_measured_f32`) with one `rm_measured_out` for each field. The error detail pointer is last. To inspect a note, pass `note` to `rm_sky_note_text`: 0 is an ordinary result, else kind + 256 times the one-based input position. A result with status 0 is complete; an unavailable field has NaN value and `std_dev`. Any error leaves `out` as it was. Calls that return events, quarters, kinds or orbit structs (rise and set, quarters, apsides, nodes, eclipses, `next_apsis_kepler`) have no measured form yet: next rows.

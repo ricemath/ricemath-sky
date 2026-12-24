@@ -25,6 +25,8 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 
 mod uncertain;
 pub use uncertain::*;
+mod uncertain_u;
+pub use uncertain_u::*;
 
 /// The call succeeded.
 pub const RM_SKY_OK: i32 = 0;
