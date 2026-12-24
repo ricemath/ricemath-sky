@@ -1643,10 +1643,11 @@ mod tests {
         assert_eq!(rm_sky_error_kind(513), 1);
         let names = ["ok", "invalid_input", "no_value", "no_convergence"];
         let more = ["null_pointer", "panic", "unknown_error"];
-        for (code, n) in (0..).zip(names.into_iter().chain(more)) {
+        let optional = ["bad_correlation", "unavailable"];
+        for (code, n) in (0..).zip(names.into_iter().chain(more).chain(optional)) {
             assert_eq!(name_of(code), n);
         }
-        assert_eq!([name_of(99), name_of(7)], ["unknown"; 2]);
+        assert_eq!([name_of(99), name_of(9)], ["unknown"; 2]);
         // SAFETY: the pointer is a static, 0-terminated C string.
         let v = unsafe { CStr::from_ptr(rm_sky_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_sky::VERSION);

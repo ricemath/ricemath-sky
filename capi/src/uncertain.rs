@@ -173,14 +173,19 @@ pub(crate) fn compute<const N: usize, const M: usize>(
         note: [0; M],
         g: [[f64::NAN; N]; M],
     };
-    for (k, fld) in fields.iter().enumerate() {
+    let slots =
+        o.v.iter_mut()
+            .zip(o.s.iter_mut())
+            .zip(o.note.iter_mut())
+            .zip(o.g.iter_mut());
+    for (fld, (((v, sd), note), g)) in fields.iter().zip(slots) {
         match fld {
             Ok(p) => {
-                o.v[k] = p.output.value;
-                o.s[k] = p.output.std_dev;
-                o.g[k] = p.gradient;
+                *v = p.output.value;
+                *sd = p.output.std_dev;
+                *g = p.gradient;
                 if let Some(w) = p.output.warning {
-                    o.note[k] = pos_code(RM_SKY_NOTE_NEAR_LIMIT, names, w.input);
+                    *note = pos_code(RM_SKY_NOTE_NEAR_LIMIT, names, w.input);
                 }
             }
             Err(a) => {
@@ -188,7 +193,7 @@ pub(crate) fn compute<const N: usize, const M: usize>(
                     .reason
                     .strip_prefix("no single slope with respect to ")
                     .unwrap_or("");
-                o.note[k] = pos_code(RM_SKY_NOTE_UNAVAILABLE, names, name);
+                *note = pos_code(RM_SKY_NOTE_UNAVAILABLE, names, name);
             }
         }
     }
@@ -227,7 +232,10 @@ impl FromF64 for f32 {
 /// # Safety
 /// Each non-null pointer is valid and aligned for `N`, `N * N` (corr) or `M` / `M * N`
 /// (outputs) elements; buffers do not overlap.
-#[expect(clippy::too_many_arguments, reason = "the C layout has these arguments")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the C layout has these arguments"
+)]
 pub(crate) unsafe fn run<T: Copy + Into<f64> + FromF64, const N: usize, const M: usize>(
     names: &[&'static str; N],
     value: *const T,
@@ -256,38 +264,51 @@ pub(crate) unsafe fn run<T: Copy + Into<f64> + FromF64, const N: usize, const M:
                 return Err(null_fault(name));
             }
         }
+        // SAFETY: `value` and `std_dev` are not null and hold `N` elements.
+        let xs = unsafe { core::slice::from_raw_parts(value, N) };
+        // SAFETY: as above.
+        let us = unsafe { core::slice::from_raw_parts(std_dev, N) };
         let mut x = [0.0; N];
         let mut u = [0.0; N];
-        for i in 0..N {
-            // SAFETY: `value` and `std_dev` are not null and hold `N` elements.
-            unsafe {
-                x[i] = value.add(i).read().into();
-                u[i] = std_dev.add(i).read().into();
-            }
+        for ((d, e), (a, b)) in x.iter_mut().zip(u.iter_mut()).zip(xs.iter().zip(us)) {
+            *d = (*a).into();
+            *e = (*b).into();
         }
         let c = if corr.is_null() {
             None
         } else {
+            // SAFETY: `corr` is not null and holds `N * N` elements.
+            let cs = unsafe { core::slice::from_raw_parts(corr, N * N) };
             let mut c = [[0.0; N]; N];
-            for (i, row) in c.iter_mut().enumerate() {
-                for (j, e) in row.iter_mut().enumerate() {
-                    // SAFETY: `corr` is not null and holds `N * N` elements.
-                    *e = unsafe { corr.add(i * N + j).read() }.into();
+            for (row, src) in c.iter_mut().zip(cs.chunks(N)) {
+                for (e, v) in row.iter_mut().zip(src) {
+                    *e = (*v).into();
                 }
             }
             Some(c)
         };
         let o = compute::<N, M>(names, x, u, c, f)?;
-        for k in 0..M {
-            // SAFETY: the output buffers hold `M` (and `M * N`) elements.
-            unsafe {
-                out_value.add(k).write(T::from_f64(o.v[k]));
-                out_std_dev.add(k).write(T::from_f64(o.s[k]));
-                out_note.add(k).write(o.note[k]);
-                if !out_grad.is_null() {
-                    for i in 0..N {
-                        out_grad.add(k * N + i).write(T::from_f64(o.g[k][i]));
-                    }
+        // SAFETY: the output buffers hold `M` elements.
+        let ov = unsafe { core::slice::from_raw_parts_mut(out_value, M) };
+        // SAFETY: as above.
+        let os = unsafe { core::slice::from_raw_parts_mut(out_std_dev, M) };
+        // SAFETY: as above.
+        let on = unsafe { core::slice::from_raw_parts_mut(out_note, M) };
+        for (d, v) in ov.iter_mut().zip(o.v) {
+            *d = T::from_f64(v);
+        }
+        for (d, v) in os.iter_mut().zip(o.s) {
+            *d = T::from_f64(v);
+        }
+        for (d, v) in on.iter_mut().zip(o.note) {
+            *d = v;
+        }
+        if !out_grad.is_null() {
+            // SAFETY: `out_grad` is not null and holds `M * N` elements.
+            let og = unsafe { core::slice::from_raw_parts_mut(out_grad, M * N) };
+            for (row, src) in og.chunks_mut(N).zip(o.g) {
+                for (d, v) in row.iter_mut().zip(src) {
+                    *d = T::from_f64(v);
                 }
             }
         }
@@ -335,15 +356,15 @@ macro_rules! propagate {
 }
 
 propagate! { "Julian day with an uncertain day.", rm_sky_julian_day_propagate, rm_sky_julian_day_propagate_f32,
-    [year: i32, month: u32], ["day"], 1, 1,
-    |x, u, c| one(ricemath_sky::time::julian_day_propagate(year, month, x, u, c)) }
+[year: i32, month: u32], ["day"], 1, 1,
+|x, u, c| one(ricemath_sky::time::julian_day_propagate(year, month, x, u, c)) }
 propagate! { "Sun position with an uncertain TT Julian day.", rm_sky_sun_position_propagate, rm_sky_sun_position_propagate_f32,
-    [], ["jd_tt"], 1, 5, |x, u, c| ricemath_sky::sun::sun_position_propagate(x, u, c) }
+[], ["jd_tt"], 1, 5, |x, u, c| ricemath_sky::sun::sun_position_propagate(x, u, c) }
 propagate! { "Moon illumination with an uncertain TT Julian day.", rm_sky_moon_illumination_propagate, rm_sky_moon_illumination_propagate_f32,
-    [], ["jd_tt"], 1, 3, |x, u, c| ricemath_sky::phases::moon_illumination_propagate(x, u, c) }
+[], ["jd_tt"], 1, 3, |x, u, c| ricemath_sky::phases::moon_illumination_propagate(x, u, c) }
 propagate! { "Illuminated fraction with an uncertain phase angle.", rm_sky_illuminated_fraction_propagate, rm_sky_illuminated_fraction_propagate_f32,
-    [], ["phase_angle"], 1, 1, |x, u, c| one(ricemath_sky::illumination::illuminated_fraction_propagate(x, u, c)) }
+[], ["phase_angle"], 1, 1, |x, u, c| one(ricemath_sky::illumination::illuminated_fraction_propagate(x, u, c)) }
 propagate! { "Angular separation with uncertain positions.", rm_sky_angular_separation_propagate, rm_sky_angular_separation_propagate_f32,
-    [], ["ra1", "dec1", "ra2", "dec2"], 4, 1, |x, u, c| one(ricemath_sky::frames::angular_separation_propagate(x, u, c)) }
+[], ["ra1", "dec1", "ra2", "dec2"], 4, 1, |x, u, c| one(ricemath_sky::frames::angular_separation_propagate(x, u, c)) }
 propagate! { "Delta T with an uncertain decimal year.", rm_sky_delta_t_propagate, rm_sky_delta_t_propagate_f32,
-    [], ["year"], 1, 1, |x, u, c| one(ricemath_sky::time::delta_t_propagate(x, u, c)) }
+[], ["year"], 1, 1, |x, u, c| one(ricemath_sky::time::delta_t_propagate(x, u, c)) }
