@@ -279,7 +279,8 @@ static mxArray *measured_result(const struct measured_binding *binding, const do
                                         binding->measured, kind != RM_SKY_NOTE_UNAVAILABLE);
         if (kind == RM_SKY_NOTE_UNAVAILABLE) {
             (void)snprintf(reason, sizeof(reason), "no single slope with respect to %s", input);
-            mxSetField(reasons, 0, binding->names[k], mxCreateString(reason));
+            mxSetFieldByNumber(reasons, 0, mxAddField(reasons, binding->names[k]),
+                               mxCreateString(reason));
             ++lost;
         } else if (kind == RM_SKY_NOTE_NEAR_LIMIT) {
             mexWarnMsgIdAndTxt("ricemath:sky:near_limit", "%s: near_limit: input %s is near a limit",
@@ -288,7 +289,7 @@ static mxArray *measured_result(const struct measured_binding *binding, const do
         if (flat) {
             out = field;
         } else {
-            mxSetField(out, 0, binding->names[k], field);
+            mxSetFieldByNumber(out, 0, mxAddField(out, binding->names[k]), field);
         }
     }
     if (lost > 0) {
