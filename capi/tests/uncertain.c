@@ -160,75 +160,105 @@ static int near_ref(double got, double want)
     return fabs(got - want) <= 1e-9 * fabs(want) + 1e-12;
 }
 
+static int split_tabs(char *line, char **col, int max)
+{
+    char *p = line;
+    int c = 0;
+    while (c < max && p != NULL) {
+        col[c++] = p;
+        p = strchr(p, '\t');
+        if (p != NULL) {
+            *p++ = '\0';
+        }
+    }
+    return c;
+}
+
+static int ref_width(const char *name)
+{
+    if (strcmp(name, "angular_separation") == 0) {
+        return 4;
+    }
+    return strcmp(name, "illuminated_fraction") == 0 ? 1 : 0;
+}
+
+/* Run both precisions of one in-scope function on x, and compare with the reference gradient g. */
+static void replay_row(const char *name, const double *x, const double *g, int n)
+{
+    double u[4] = {SD, SD, SD, SD};
+    double og[4] = {0.0, 0.0, 0.0, 0.0};
+    float fx[4] = {0.0F, 0.0F, 0.0F, 0.0F};
+    float fu[4] = {1e-3F, 1e-3F, 1e-3F, 1e-3F};
+    float fog[4] = {0.0F, 0.0F, 0.0F, 0.0F};
+    double o = 0.0;
+    double so = 0.0;
+    float fo = 0.0F;
+    float fso = 0.0F;
+    int32_t note = 0;
+    double var = 0.0;
+    int i;
+    for (i = 0; i < n; i++) {
+        fx[i] = (float)x[i];
+        var += g[i] * g[i];
+    }
+    if (n == 4) {
+        CHECK(rm_sky_angular_separation_propagate(x, u, NULL, &o, &so, &note, og, NULL) == 0);
+        CHECK(rm_sky_angular_separation_propagate_f32(fx, fu, NULL, &fo, &fso, &note, fog, NULL) == 0);
+    } else {
+        CHECK(rm_sky_illuminated_fraction_propagate(x, u, NULL, &o, &so, &note, og, NULL) == 0);
+        CHECK(rm_sky_illuminated_fraction_propagate_f32(fx, fu, NULL, &fo, &fso, &note, fog, NULL) == 0);
+    }
+    for (i = 0; i < n; i++) {
+        CHECK(near_ref(og[i], g[i]));
+        CHECK(fabs((double)fog[i] - g[i]) <= 1e-4 * fabs(g[i]) + 1e-6);
+    }
+    CHECK(near_ref(so, sqrt(var) * SD));
+    CHECK(fabs((double)fso - sqrt(var) * 1e-3) <= 1e-3 * sqrt(var) * 1e-3 + 1e-9);
+    CHECK(fabs((double)fo - o) <= 1e-5 * fabs(o) + 1e-5);
+    (void)name;
+}
+
+static int replay_line(char *line)
+{
+    char *col[10];
+    double x[4] = {0.0, 0.0, 0.0, 0.0};
+    double g[4] = {0.0, 0.0, 0.0, 0.0};
+    int c;
+    int n;
+    int i;
+    if (line[0] == '#' || strncmp(line, "function", 8) == 0) {
+        return 0;
+    }
+    c = split_tabs(line, col, 10);
+    n = ref_width(col[0]);
+    if (n == 0) {
+        return 0;
+    }
+    CHECK(c >= 6 + n);
+    if (c < 6 + n) {
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        x[i] = strtod(col[2 + i], NULL);
+        g[i] = strtod(col[6 + i], NULL);
+    }
+    replay_row(col[0], x, g, n);
+    return 1;
+}
+
 static void replay(const char *path)
 {
     char line[1024];
     int rows = 0;
     FILE *f = fopen(path, "r");
     CHECK(f != NULL);
-    while (f != NULL && fgets(line, (int)sizeof line, f) != NULL) {
-        char *col[10];
-        char *p = line;
-        double x[4];
-        double g[4];
-        double u[4] = {SD, SD, SD, SD};
-        double o;
-        double so;
-        double og[4];
-        float fx[4];
-        float fu[4] = {1e-3F, 1e-3F, 1e-3F, 1e-3F};
-        float fo;
-        float fso;
-        float fog[4];
-        int32_t note;
-        int c = 0;
-        int n;
-        int i;
-        double var = 0.0;
-        if (line[0] == '#' || strncmp(line, "function", 8) == 0) {
-            continue;
-        }
-        while (c < 10) {
-            col[c++] = p;
-            p = strchr(p, '\t');
-            if (p == NULL) {
-                break;
-            }
-            *p++ = '\0';
-        }
-        if (strcmp(col[0], "angular_separation") == 0) {
-            n = 4;
-        } else if (strcmp(col[0], "illuminated_fraction") == 0) {
-            n = 1;
-        } else {
-            continue;
-        }
-        CHECK(c >= 6 + n);
-        for (i = 0; i < n; i++) {
-            x[i] = strtod(col[2 + i], NULL);
-            g[i] = strtod(col[6 + i], NULL);
-            fx[i] = (float)x[i];
-            var += g[i] * g[i];
-        }
-        if (strcmp(col[0], "angular_separation") == 0) {
-            CHECK(rm_sky_angular_separation_propagate(x, u, NULL, &o, &so, &note, og, NULL) == 0);
-            CHECK(rm_sky_angular_separation_propagate_f32(fx, fu, NULL, &fo, &fso, &note, fog, NULL) == 0);
-        } else {
-            CHECK(rm_sky_illuminated_fraction_propagate(x, u, NULL, &o, &so, &note, og, NULL) == 0);
-            CHECK(rm_sky_illuminated_fraction_propagate_f32(fx, fu, NULL, &fo, &fso, &note, fog, NULL) == 0);
-        }
-        for (i = 0; i < n; i++) {
-            CHECK(near_ref(og[i], g[i]));
-            CHECK(fabs((double)fog[i] - g[i]) <= 1e-4 * fabs(g[i]) + 1e-6);
-        }
-        CHECK(near_ref(so, sqrt(var) * SD));
-        CHECK(fabs((double)fso - sqrt(var) * 1e-3) <= 1e-3 * sqrt(var) * 1e-3 + 1e-9);
-        CHECK(fabs((double)fo - o) <= 1e-5 * fabs(o) + 1e-5);
-        rows++;
+    if (f == NULL) {
+        return;
     }
-    if (f != NULL) {
-        (void)fclose(f);
+    while (fgets(line, (int)sizeof line, f) != NULL) {
+        rows += replay_line(line);
     }
+    (void)fclose(f);
     CHECK(rows == 6);
 }
 
