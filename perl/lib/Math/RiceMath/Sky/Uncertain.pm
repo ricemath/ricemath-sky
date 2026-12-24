@@ -3,8 +3,8 @@ package Math::RiceMath::Sky::Uncertain;
 use strict;
 use warnings;
 
-use Carp qw(carp croak);
-use Scalar::Util qw(blessed looks_like_number);
+use Carp                     qw(carp croak);
+use Scalar::Util             qw(blessed looks_like_number);
 use Math::RiceMath::Sky::FFI qw(ffi record_class fields_of);
 
 our $VERSION = 'v0.1.2';
@@ -74,7 +74,8 @@ sub _split {
     if ( !ref $arg ) {
         return ( $arg, 0 );
     }
-    if ( blessed $arg && ( $arg->isa('Math::RiceMath::Uncertain') || ref($arg) =~ /Uncertain/msx ) ) {
+    if ( blessed $arg && ( $arg->isa('Math::RiceMath::Uncertain') || ref($arg) =~ /Uncertain/msx ) )
+    {
         croak "$name: argument $label is a RiceMath Uncertain object. "
             . 'Its correlations with the other inputs would be lost. '
             . 'Pass a { value => ..., std_dev => ... } record and use the returned '
@@ -99,8 +100,8 @@ sub make {
     my $function;
     return sub {
         croak "$name: expected " . scalar( @{$names} ) . ' arguments' if @_ != @{$names};
-        my @args   = @_;
-        my @lead   = splice @args, 0, $plain;
+        my @args = @_;
+        my @lead = splice @args, 0, $plain;
         my ( @x, @u );
         for my $i ( 0 .. $n - 1 ) {
             my ( $v, $s ) = _split( $name, $names->[ $plain + $i ], $args[$i] );
@@ -110,7 +111,8 @@ sub make {
         my $ffi = ffi();
         $function //= $ffi->function(
             $c_name => [
-                @{$types}[ 0 .. $plain - 1 ], "double[$n]", "double[$n]", 'opaque',
+                @{$types}[ 0 .. $plain - 1 ],
+                "double[$n]", "double[$n]", 'opaque',
                 "double[$m]", "double[$m]", "sint32[$m]", 'double[' . ( $m * $n ) . ']',
                 'rec_Detail*'
             ] => 'int'
@@ -124,13 +126,13 @@ sub make {
         my $code = $function->( @lead, \@x, \@u, undef, \@ov, \@os, \@on, \@og, $detail );
         $throw->($detail) if $code != 0;
         my ( %result, %unavailable );
+
         for my $k ( 0 .. $m - 1 ) {
             my $kind = $on[$k] & 255;
             my $at   = ( $on[$k] >> 8 ) - 1;
             my $in   = $at >= 0 ? $names->[ $plain + $at ] : q{};
             if ( $kind == $NOTE_UNAVAILABLE ) {
-                $unavailable{ $outs[$k] }
-                    = 'no single slope with respect to ' . $in;
+                $unavailable{ $outs[$k] } = 'no single slope with respect to ' . $in;
                 $result{ $outs[$k] }
                     = { value => undef, std_dev => undef, gradient => undef };
                 next;
