@@ -1,8 +1,6 @@
-#!/usr/bin/env python3
 """Generate cobol/src/rmsky-u.cob: one -U program for each propagate call of the C library.
 Reads capi/src/uncertain.rs (the propagate! lines). Run: python3 -I tools/gen_cobol_u.py"""
 import re
-import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
@@ -22,8 +20,8 @@ for m in pat.finditer(src):
     ins = [s.strip().strip('"') for s in names.split(",")]
     pres = [p.split(":")[0].strip() for p in pre.split(",") if p.strip()]
     out += ["", "identification division.", f'program-id. "{pid}".', "data division.", "working-storage section.",
-            "01 ptr-null usage pointer value null.", "01 n-in usage binary-long value %s." % n,
-            "01 m-out usage binary-long value %s." % mo, "01 raw-notes.", "    05 raw-note usage binary-long occurs 8.",
+            "01 ptr-null usage pointer value null.", f"01 n-in usage binary-long value {n}.",
+            f"01 m-out usage binary-long value {mo}.", "01 raw-notes.", "    05 raw-note usage binary-long occurs 8.",
             "01 det pic x(208).", "01 in-names."]
     out += [f'    05 pic x(32) value "{s}".' for s in ins]
     out += ["linkage section."]
