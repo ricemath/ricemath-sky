@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Rust: numbers with an uncertainty for `moon_rise_set`, `sun_rise_set`, `twilight`, `next_solar_longitude`, `moon_illumination`, `next_moon_quarter` and `lunar_shadow_radii`: `name_u` and `name_propagate`. The plain calls do not change.
 - Rust: numbers with an uncertainty for `sun_position`, `equation_of_time`, `sun_hour_angle` and `sun_horizontal`: `name_u` and `name_propagate`. The plain calls do not change.
 
 - Rust: numbers with an uncertainty for the functions of `frames` and `illumination`: `name_u` and `name_propagate`. The plain calls do not change.

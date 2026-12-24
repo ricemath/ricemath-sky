@@ -622,7 +622,9 @@ Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equa
 
 **Warning near a limit:** when the value plus or minus 2 standard deviations leaves the range of an input (a declination or latitude beyond pi/2, a phase angle outside 0 to pi, a distance below 0, a Julian day beyond 365250 days from J2000), the result is complete and has a `near_limit` warning that names the input.
 
-**Sun:** sun_position, equation_of_time, sun_hour_angle and sun_horizontal also have this form, in the module `sun`. They have no seam. The azimuth is unavailable at the zenith when an input has a standard deviation above 0. The functions of the Moon events, the phases and the Sun events are not in this form yet.
+**Sun:** sun_position, equation_of_time, sun_hour_angle and sun_horizontal also have this form, in the module `sun`. They have no seam. The azimuth is unavailable at the zenith when an input has a standard deviation above 0. 
+
+**Rise and set, phases:** moon_rise_set (module `moon_events`), sun_rise_set, twilight and next_solar_longitude (module `sun_events`), and moon_illumination, next_moon_quarter and lunar_shadow_radii (module `phases`) also have this form. An event time from a search has the implicit derivative of the equation that the search solves. The start day only selects the event, so its slope is 0. A rise, transit or set within 2 standard deviations of the edge of the day, and a quarter or a solar longitude within 2 standard deviations of the start day, is a jump: that output is unavailable, with a reason. next_moon_apsis, next_moon_node, next_lunar_eclipse, next_solar_eclipse and local_solar_eclipse are not in this form yet.
 
 **Corners:** these functions have no seam. Every piece is smooth, and a wrapped angle jumps by a whole turn only.
 
