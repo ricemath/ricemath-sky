@@ -16,7 +16,7 @@ main-line.
     display "Plain call: delta_t for 2026.9"
     move 2026.9 to rmsky-u-value(1)
     move 0.1 to rmsky-u-std(1)
-    call "rmsky-delta-t-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
+    call "sky-delta-t-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
         rmsky-u-out-stds rmsky-u-out-grad rmsky-u-notes rmsky-u-status rmsky-u-error
     move rmsky-u-out-value(1) to shown
     display "Uncertain call status " rmsky-u-status " value " shown
@@ -29,14 +29,14 @@ main-line.
     move 0.001 to rmsky-u-std(1)
     move 1600 to rmsky-u-value(2)
     move 0 to rmsky-u-std(2)
-    call "rmsky-geocentric-observer-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
+    call "sky-geocentric-observer-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
         rmsky-u-out-stds rmsky-u-out-grad rmsky-u-notes rmsky-u-status rmsky-u-error
     display "status " rmsky-u-status
     display "note [" function trim(rmsky-u-note(1)) "]"
 
     display "A bad standard deviation"
     move -1 to rmsky-u-std(1)
-    call "rmsky-geocentric-observer-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
+    call "sky-geocentric-observer-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
         rmsky-u-out-stds rmsky-u-out-grad rmsky-u-notes rmsky-u-status rmsky-u-error
     display "status " rmsky-u-status
     display function trim(rmsky-u-error)

@@ -15,7 +15,10 @@ count = 0
 for m in pat.finditer(src):
     cname, pre, names, n, mo = m.groups()
     base = cname[len("rm_sky_"):-len("_propagate")]
-    pid = "rmsky-" + base.replace("_", "-") + "-u"
+    # GnuCOBOL allows 31 characters in a program name: two names use a short form.
+    short = {"greenwich_mean_sidereal_time": "gmst", "greenwich_apparent_sidereal_time": "gast"}
+    pid = "sky-" + short.get(base, base).replace("_", "-") + "-u"
+    assert len(pid) <= 31, pid
     ins = [s.strip().strip('"') for s in names.split(",")]
     pres = [p.split(":")[0].strip() for p in pre.split(",") if p.strip()]
     out += ["", "identification division.", f'program-id. "{pid}".', "data division.", "working-storage section.",

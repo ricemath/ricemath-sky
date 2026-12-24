@@ -3,7 +3,7 @@
       *> order of the plain call, see cobol/copy/rmsky-uncertain.cpy.
 
 identification division.
-program-id. "rmsky-julian-day-u".
+program-id. "sky-julian-day-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -32,10 +32,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-julian-day-u".
+end program "sky-julian-day-u".
 
 identification division.
-program-id. "rmsky-sun-position-u".
+program-id. "sky-sun-position-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -58,10 +58,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-sun-position-u".
+end program "sky-sun-position-u".
 
 identification division.
-program-id. "rmsky-moon-illumination-u".
+program-id. "sky-moon-illumination-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -84,10 +84,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-moon-illumination-u".
+end program "sky-moon-illumination-u".
 
 identification division.
-program-id. "rmsky-illuminated-fraction-u".
+program-id. "sky-illuminated-fraction-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -110,10 +110,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-illuminated-fraction-u".
+end program "sky-illuminated-fraction-u".
 
 identification division.
-program-id. "rmsky-angular-separation-u".
+program-id. "sky-angular-separation-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -139,10 +139,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-angular-separation-u".
+end program "sky-angular-separation-u".
 
 identification division.
-program-id. "rmsky-delta-t-u".
+program-id. "sky-delta-t-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -165,10 +165,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-delta-t-u".
+end program "sky-delta-t-u".
 
 identification division.
-program-id. "rmsky-mean-obliquity-u".
+program-id. "sky-mean-obliquity-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -191,10 +191,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-mean-obliquity-u".
+end program "sky-mean-obliquity-u".
 
 identification division.
-program-id. "rmsky-nutation-u".
+program-id. "sky-nutation-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -217,10 +217,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-nutation-u".
+end program "sky-nutation-u".
 
 identification division.
-program-id. "rmsky-ecliptic-to-equatorial-u".
+program-id. "sky-ecliptic-to-equatorial-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -245,10 +245,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-ecliptic-to-equatorial-u".
+end program "sky-ecliptic-to-equatorial-u".
 
 identification division.
-program-id. "rmsky-equatorial-to-ecliptic-u".
+program-id. "sky-equatorial-to-ecliptic-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -273,10 +273,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-equatorial-to-ecliptic-u".
+end program "sky-equatorial-to-ecliptic-u".
 
 identification division.
-program-id. "rmsky-equatorial-to-horizontal-u".
+program-id. "sky-equatorial-to-horizontal-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -301,10 +301,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-equatorial-to-horizontal-u".
+end program "sky-equatorial-to-horizontal-u".
 
 identification division.
-program-id. "rmsky-horizontal-to-equatorial-u".
+program-id. "sky-horizontal-to-equatorial-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -329,10 +329,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-horizontal-to-equatorial-u".
+end program "sky-horizontal-to-equatorial-u".
 
 identification division.
-program-id. "rmsky-parallactic-angle-u".
+program-id. "sky-parallactic-angle-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -357,10 +357,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-parallactic-angle-u".
+end program "sky-parallactic-angle-u".
 
 identification division.
-program-id. "rmsky-greenwich-mean-sidereal-time-u".
+program-id. "sky-gmst-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -383,10 +383,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-greenwich-mean-sidereal-time-u".
+end program "sky-gmst-u".
 
 identification division.
-program-id. "rmsky-greenwich-apparent-sidereal-time-u".
+program-id. "sky-gast-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -410,10 +410,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-greenwich-apparent-sidereal-time-u".
+end program "sky-gast-u".
 
 identification division.
-program-id. "rmsky-precess-equatorial-u".
+program-id. "sky-precess-equatorial-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -439,10 +439,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-precess-equatorial-u".
+end program "sky-precess-equatorial-u".
 
 identification division.
-program-id. "rmsky-equatorial-to-galactic-u".
+program-id. "sky-equatorial-to-galactic-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -466,10 +466,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-equatorial-to-galactic-u".
+end program "sky-equatorial-to-galactic-u".
 
 identification division.
-program-id. "rmsky-galactic-to-equatorial-u".
+program-id. "sky-galactic-to-equatorial-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -493,10 +493,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-galactic-to-equatorial-u".
+end program "sky-galactic-to-equatorial-u".
 
 identification division.
-program-id. "rmsky-phase-angle-u".
+program-id. "sky-phase-angle-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -521,10 +521,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-phase-angle-u".
+end program "sky-phase-angle-u".
 
 identification division.
-program-id. "rmsky-bright-limb-angle-u".
+program-id. "sky-bright-limb-angle-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -550,10 +550,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-bright-limb-angle-u".
+end program "sky-bright-limb-angle-u".
 
 identification division.
-program-id. "rmsky-moon-topocentric-u".
+program-id. "sky-moon-topocentric-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -580,10 +580,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-moon-topocentric-u".
+end program "sky-moon-topocentric-u".
 
 identification division.
-program-id. "rmsky-moon-horizontal-u".
+program-id. "sky-moon-horizontal-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -610,10 +610,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-moon-horizontal-u".
+end program "sky-moon-horizontal-u".
 
 identification division.
-program-id. "rmsky-geocentric-observer-u".
+program-id. "sky-geocentric-observer-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -637,10 +637,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-geocentric-observer-u".
+end program "sky-geocentric-observer-u".
 
 identification division.
-program-id. "rmsky-topocentric-equatorial-u".
+program-id. "sky-topocentric-equatorial-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -668,10 +668,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-topocentric-equatorial-u".
+end program "sky-topocentric-equatorial-u".
 
 identification division.
-program-id. "rmsky-refraction-from-apparent-u".
+program-id. "sky-refraction-from-apparent-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -696,10 +696,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-refraction-from-apparent-u".
+end program "sky-refraction-from-apparent-u".
 
 identification division.
-program-id. "rmsky-refraction-from-true-u".
+program-id. "sky-refraction-from-true-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -724,10 +724,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-refraction-from-true-u".
+end program "sky-refraction-from-true-u".
 
 identification division.
-program-id. "rmsky-equation-of-time-u".
+program-id. "sky-equation-of-time-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -750,10 +750,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-equation-of-time-u".
+end program "sky-equation-of-time-u".
 
 identification division.
-program-id. "rmsky-sun-hour-angle-u".
+program-id. "sky-sun-hour-angle-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -778,10 +778,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-sun-hour-angle-u".
+end program "sky-sun-hour-angle-u".
 
 identification division.
-program-id. "rmsky-sun-horizontal-u".
+program-id. "sky-sun-horizontal-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -807,10 +807,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-sun-horizontal-u".
+end program "sky-sun-horizontal-u".
 
 identification division.
-program-id. "rmsky-tt-from-ut1-u".
+program-id. "sky-tt-from-ut1-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -834,10 +834,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-tt-from-ut1-u".
+end program "sky-tt-from-ut1-u".
 
 identification division.
-program-id. "rmsky-ut1-from-tt-u".
+program-id. "sky-ut1-from-tt-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -861,10 +861,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-ut1-from-tt-u".
+end program "sky-ut1-from-tt-u".
 
 identification division.
-program-id. "rmsky-jd-from-unix-u".
+program-id. "sky-jd-from-unix-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -887,10 +887,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-jd-from-unix-u".
+end program "sky-jd-from-unix-u".
 
 identification division.
-program-id. "rmsky-unix-from-jd-u".
+program-id. "sky-unix-from-jd-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -913,10 +913,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-unix-from-jd-u".
+end program "sky-unix-from-jd-u".
 
 identification division.
-program-id. "rmsky-moon-position-u".
+program-id. "sky-moon-position-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -939,10 +939,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-moon-position-u".
+end program "sky-moon-position-u".
 
 identification division.
-program-id. "rmsky-lunar-shadow-radii-u".
+program-id. "sky-lunar-shadow-radii-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -965,10 +965,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-lunar-shadow-radii-u".
+end program "sky-lunar-shadow-radii-u".
 
 identification division.
-program-id. "rmsky-next-moon-quarter-u".
+program-id. "sky-next-moon-quarter-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -991,10 +991,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-next-moon-quarter-u".
+end program "sky-next-moon-quarter-u".
 
 identification division.
-program-id. "rmsky-next-moon-apsis-u".
+program-id. "sky-next-moon-apsis-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -1017,10 +1017,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-next-moon-apsis-u".
+end program "sky-next-moon-apsis-u".
 
 identification division.
-program-id. "rmsky-next-moon-node-u".
+program-id. "sky-next-moon-node-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -1043,10 +1043,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-next-moon-node-u".
+end program "sky-next-moon-node-u".
 
 identification division.
-program-id. "rmsky-next-lunar-eclipse-u".
+program-id. "sky-next-lunar-eclipse-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -1069,10 +1069,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-next-lunar-eclipse-u".
+end program "sky-next-lunar-eclipse-u".
 
 identification division.
-program-id. "rmsky-next-solar-eclipse-u".
+program-id. "sky-next-solar-eclipse-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -1095,10 +1095,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-next-solar-eclipse-u".
+end program "sky-next-solar-eclipse-u".
 
 identification division.
-program-id. "rmsky-next-solar-longitude-u".
+program-id. "sky-next-solar-longitude-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -1122,10 +1122,10 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-next-solar-longitude-u".
+end program "sky-next-solar-longitude-u".
 
 identification division.
-program-id. "rmsky-next-apsis-kepler-u".
+program-id. "sky-next-apsis-kepler-u".
 data division.
 working-storage section.
 01 ptr-null usage pointer value null.
@@ -1156,4 +1156,4 @@ main-line.
         returning rmsky-u-status
     call "rmsky-u-finish" using rmsky-u-status det raw-notes in-names n-in m-out rmsky-u-notes rmsky-u-error
     goback.
-end program "rmsky-next-apsis-kepler-u".
+end program "sky-next-apsis-kepler-u".

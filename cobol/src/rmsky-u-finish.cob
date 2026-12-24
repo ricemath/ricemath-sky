@@ -39,8 +39,9 @@ main-line.
                ": " delimited by size
                function trim(reason) delimited by size
                into err-text
+        end-string
         goback
-    end if
+    end-if
     perform varying k from 1 by 1 until k > m-out
         move function mod(raw-note(k), 256) to kind
         compute pos = raw-note(k) / 256
@@ -50,9 +51,10 @@ main-line.
                     string "near_limit: " delimited by size
                            function trim(in-name(pos)) delimited by size
                            into text-line(k)
+                    end-string
                 else
                     move "near_limit: a seam is near" to text-line(k)
-                end if
+                end-if
             when 2
                 move "unavailable: no single slope, value and std_dev are NaN" to text-line(k)
             when other
