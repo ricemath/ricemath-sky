@@ -124,8 +124,8 @@ int32_t rm_sky_next_solar_eclipse_propagate(const double *value, const double *s
 int32_t rm_sky_next_solar_eclipse_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sky_error_detail *detail);
 int32_t rm_sky_next_solar_longitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sky_error_detail *detail);
 int32_t rm_sky_next_solar_longitude_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sky_error_detail *detail);
-int32_t rm_sky_next_apsis_kepler_propagate(apsis: i32, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sky_error_detail *detail);
-int32_t rm_sky_next_apsis_kepler_propagate_f32(apsis: i32, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sky_error_detail *detail);
+int32_t rm_sky_next_apsis_kepler_propagate(int32_t apsis, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_sky_error_detail *detail);
+int32_t rm_sky_next_apsis_kepler_propagate_f32(int32_t apsis, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_sky_error_detail *detail);
 /* measured calls: begin generated block (python3 -I tools/gen_capi_measured.py) */
 int32_t rm_sky_julian_day_u(int32_t year, uint32_t month, rm_measured day, rm_measured_out *out, rm_sky_error_detail *detail);
 int32_t rm_sky_julian_day_f32_u(int32_t year, uint32_t month, rm_measured_f32 day, rm_measured_out_f32 *out, rm_sky_error_detail *detail);
