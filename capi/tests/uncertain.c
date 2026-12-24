@@ -185,10 +185,10 @@ static int ref_width(const char *name)
 /* Run both precisions of one in-scope function on x, and compare with the reference gradient g. */
 static void replay_row(const char *name, const double *x, const double *g, int n)
 {
-    double u[4] = {SD, SD, SD, SD};
+    const double u[4] = {SD, SD, SD, SD};
     double og[4] = {0.0, 0.0, 0.0, 0.0};
     float fx[4] = {0.0F, 0.0F, 0.0F, 0.0F};
-    float fu[4] = {1e-3F, 1e-3F, 1e-3F, 1e-3F};
+    const float fu[4] = {1e-3F, 1e-3F, 1e-3F, 1e-3F};
     float fog[4] = {0.0F, 0.0F, 0.0F, 0.0F};
     double o = 0.0;
     double so = 0.0;
