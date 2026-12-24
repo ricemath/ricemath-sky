@@ -204,4 +204,11 @@ def test_python_stubs_and_array_boundary():
     """Scenario: Python stubs and array boundary."""
     text = (ROOT / "python/pyrmathsky/__init__.pyi").read_text()
     plain = text.index("def delta_t(year: float) -> float")
-    assert plain < text.index("def delta_t(year: Measured) -> Measured", plain)
+    assert plain < text.index("def delta_t(year: float | Measured) -> Measured", plain)
+    assert "NearLimitWarning" in text
+
+
+def test_python_batch_samples_rejected():
+    """Scenario: Python stubs and array boundary (uncertain samples in a batch array)."""
+    with pytest.raises((TypeError, ctypes.ArgumentError)):
+        pyrmathsky.constellation_at(Measured.base(1.0, 0.1, "a"), 0.1)
