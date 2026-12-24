@@ -1337,6 +1337,399 @@ pub fn next_moon_quarter_propagate(
     run_next_moon_quarter(&m, corr, true).map(|r| r.1)
 }
 
+/// Start-day-only propagation of a searched event. The start day only selects the event, so
+/// the derivative of every output is 0; when the event is within 2 standard deviations of the
+/// start day, the selection can change and the result is unavailable (an error).
+fn run_start_only(
+    event: f64,
+    start: f64,
+    m: &[Measured<f64>; 1],
+    corr: Option<&Correlation<1>>,
+    strict: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let (x, u) = split(m);
+    check_std(&u, &PHASES_JD_IN)?;
+    if let Some(c) = corr {
+        check_corr(c)?;
+    }
+    let w = near_limit(&x, &u, &PHASES_JD_IN);
+    let out = output(event, [0.0], &u, corr, &PHASES_JD_IN, w, strict)
+        .map_err(UncertainError::Unavailable)?;
+    if sigma(&[-1.0], &u, corr, &PHASES_JD_IN, false)
+        .is_ok_and(|s| s > 0.0 && event - start < 2.0 * s)
+    {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the event is within 2 standard deviations of the start day",
+        }));
+    }
+    Ok(out)
+}
+
+/// The uncertain form of [`MoonApsis`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct MoonApsisU {
+    /// True for perigee.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub perigee: bool,
+    /// The TT Julian day of the event.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: Uncertain<f64>,
+    /// The distance in kilometres at the event.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub distance: Uncertain<f64>,
+}
+
+/// The uncertain form of [`MoonNode`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct MoonNodeU {
+    /// True for an ascending node.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub ascending: bool,
+    /// The TT Julian day of the crossing.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: Uncertain<f64>,
+}
+
+/// The uncertain form of [`LunarEclipse`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct LunarEclipseU {
+    /// Deepest shadow reached.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub kind: LunarEclipseKind,
+    /// Time of minimum separation, TT Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: Uncertain<f64>,
+    /// Separation in radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub separation: Uncertain<f64>,
+    /// Umbral magnitude.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub umbral_magnitude: Uncertain<f64>,
+    /// Penumbral magnitude.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub penumbral_magnitude: Uncertain<f64>,
+}
+
+/// The uncertain form of [`SolarEclipse`].
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct SolarEclipseU {
+    /// Kind of the eclipse.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub kind: SolarEclipseKind,
+    /// Time of least shadow-axis distance, TT Julian day.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: Uncertain<f64>,
+    /// Axis distance in Earth equatorial radii.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub axis_distance: Uncertain<f64>,
+}
+
+/// Uncertain form of [`next_moon_apsis`]: one [`Measured`] TT Julian day, the start of the
+/// search. The start only selects the event, so the standard deviation of each output is 0;
+/// within 2 standard deviations of the start day the result is an error (unavailable). The
+/// values have the bits of the plain result.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A standard deviation is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation, or `Unavailable` near the event.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::next_moon_apsis_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = next_moon_apsis_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.jd_tt.value > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`next_moon_apsis`]
+pub fn next_moon_apsis_u(jd_tt: Measured<f64>) -> Result<MoonApsisU, UncertainError> {
+    let e = next_moon_apsis(jd_tt.value())?;
+    let f = |v: f64| run_start_only(v, jd_tt.value(), &[jd_tt], None, false).map(|p| p.output);
+    Ok(MoonApsisU {
+        perigee: e.perigee,
+        jd_tt: f(e.jd_tt)?,
+        distance: f(e.distance)?,
+    })
+}
+
+/// The `_propagate` form of [`next_moon_apsis`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient (0: the start only selects) of the
+/// event time.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the start day, its standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::phases::next_moon_apsis_propagate([2_451_545.0], [1e-4], None);
+/// assert!(r.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_moon_apsis`], [`next_moon_apsis_u`]
+pub fn next_moon_apsis_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let m = join(&x, &u, &PHASES_JD_IN)?;
+    let e = next_moon_apsis(x[0])?;
+    run_start_only(e.jd_tt, x[0], &m, corr, true)
+}
+
+/// Uncertain form of [`next_moon_node`]: one [`Measured`] TT Julian day, the start of the
+/// search. The start only selects the event, so the standard deviation of the output is 0;
+/// within 2 standard deviations of the start day the result is an error (unavailable).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A standard deviation is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation, or `Unavailable` near the event.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::next_moon_node_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = next_moon_node_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.jd_tt.value > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`next_moon_node`]
+pub fn next_moon_node_u(jd_tt: Measured<f64>) -> Result<MoonNodeU, UncertainError> {
+    let e = next_moon_node(jd_tt.value())?;
+    let t = run_start_only(e.jd_tt, jd_tt.value(), &[jd_tt], None, false)?;
+    Ok(MoonNodeU {
+        ascending: e.ascending,
+        jd_tt: t.output,
+    })
+}
+
+/// The `_propagate` form of [`next_moon_node`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient (0: the start only selects).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the start day, its standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::phases::next_moon_node_propagate([2_451_545.0], [1e-4], None);
+/// assert!(r.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_moon_node`], [`next_moon_node_u`]
+pub fn next_moon_node_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let m = join(&x, &u, &PHASES_JD_IN)?;
+    let e = next_moon_node(x[0])?;
+    run_start_only(e.jd_tt, x[0], &m, corr, true)
+}
+
+/// Uncertain form of [`next_lunar_eclipse`]: one [`Measured`] TT Julian day, the start of the
+/// search. The start only selects the eclipse, so the standard deviation of each output is 0;
+/// within 2 standard deviations of the start day the result is an error (unavailable).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A standard deviation is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation, or `Unavailable` near the eclipse.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::next_lunar_eclipse_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = next_lunar_eclipse_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.jd_tt.value > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`next_lunar_eclipse`]
+pub fn next_lunar_eclipse_u(jd_tt: Measured<f64>) -> Result<LunarEclipseU, UncertainError> {
+    let e = next_lunar_eclipse(jd_tt.value())?;
+    let f = |v: f64| run_start_only(v, jd_tt.value(), &[jd_tt], None, false).map(|p| p.output);
+    Ok(LunarEclipseU {
+        kind: e.kind,
+        jd_tt: f(e.jd_tt)?,
+        separation: f(e.separation)?,
+        umbral_magnitude: f(e.umbral_magnitude)?,
+        penumbral_magnitude: f(e.penumbral_magnitude)?,
+    })
+}
+
+/// The `_propagate` form of [`next_lunar_eclipse`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient (0: the start only selects) of the
+/// eclipse time.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the start day, its standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::phases::next_lunar_eclipse_propagate([2_451_545.0], [1e-4], None);
+/// assert!(r.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_lunar_eclipse`], [`next_lunar_eclipse_u`]
+pub fn next_lunar_eclipse_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let m = join(&x, &u, &PHASES_JD_IN)?;
+    let e = next_lunar_eclipse(x[0])?;
+    run_start_only(e.jd_tt, x[0], &m, corr, true)
+}
+
+/// Uncertain form of [`next_solar_eclipse`]: one [`Measured`] TT Julian day, the start of the
+/// search. The start only selects the eclipse, so the standard deviation of each output is 0;
+/// within 2 standard deviations of the start day the result is an error (unavailable).
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Give an exact day as `Measured::exact`. A standard deviation is in days.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation, or `Unavailable` near the eclipse.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::next_solar_eclipse_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let r = next_solar_eclipse_u(Measured::new(2_451_545.0, 1e-4).unwrap()).unwrap();
+/// assert!(r.jd_tt.value > 2_451_545.0);
+/// ```
+///
+/// # See also
+///
+/// [`next_solar_eclipse`]
+pub fn next_solar_eclipse_u(jd_tt: Measured<f64>) -> Result<SolarEclipseU, UncertainError> {
+    let e = next_solar_eclipse(jd_tt.value())?;
+    let f = |v: f64| run_start_only(v, jd_tt.value(), &[jd_tt], None, false).map(|p| p.output);
+    Ok(SolarEclipseU {
+        kind: e.kind,
+        jd_tt: f(e.jd_tt)?,
+        axis_distance: f(e.axis_distance)?,
+    })
+}
+
+/// The `_propagate` form of [`next_solar_eclipse`]: arrays of value and standard deviation, an
+/// optional correlation matrix, and the full gradient (0: the start only selects) of the
+/// eclipse time.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Pass the start day, its standard deviation and, optionally, a matrix.
+///
+/// # Errors
+///
+/// The error of the plain call, a bad standard deviation or a bad correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_sky::phases::next_solar_eclipse_propagate([2_451_545.0], [1e-4], None);
+/// assert!(r.is_ok());
+/// ```
+///
+/// # See also
+///
+/// [`next_solar_eclipse`], [`next_solar_eclipse_u`]
+pub fn next_solar_eclipse_propagate(
+    x: [f64; 1],
+    u: [f64; 1],
+    corr: Option<&Correlation<1>>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let m = join(&x, &u, &PHASES_JD_IN)?;
+    let e = next_solar_eclipse(x[0])?;
+    run_start_only(e.jd_tt, x[0], &m, corr, true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Quarter, greatest_eclipse, greatest_solar, next_moon_quarter};
