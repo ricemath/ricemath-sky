@@ -1,6 +1,7 @@
 --  Refraction: atmospheric refraction in radians. Same checks and same order
 --  as src/refraction.rs.
 with Ricemath_Sky.Types;
+with Ricemath_Sky.Uncertain;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
@@ -32,5 +33,22 @@ is
    --  altitude. Same units and errors as Refraction_From_Apparent.
    function Refraction_From_True
      (Altitude, Pressure_Hpa, Temperature_C : Real) return Result;
+
+   --  Numbers with an uncertainty: same names, one Measured (value,
+   --  std_dev) per input in the same order. The value has the bits of the
+   --  plain call. The seam is the clamp at 0 of the raw refraction (a
+   --  corner: Near_Limit note). A bad std_dev or a core error raises
+   --  Binding_Error.
+   package U is new Ricemath_Sky.Uncertain (Real);
+   subtype Measured is U.Measured;
+   subtype Propagated is U.Propagated;
+
+   function Refraction_From_Apparent
+     (Altitude, Pressure_Hpa, Temperature_C : Measured)
+      return Propagated;
+
+   function Refraction_From_True
+     (Altitude, Pressure_Hpa, Temperature_C : Measured)
+      return Propagated;
 
 end Ricemath_Sky.Refraction;
