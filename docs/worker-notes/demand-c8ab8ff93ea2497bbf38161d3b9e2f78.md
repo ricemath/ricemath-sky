@@ -2,3 +2,4 @@
 - 2026-12-24T18:41:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c8ab8ff93ea2497bbf38161d3b9e2f78.md.
 - 2026-12-24T18:42:18Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-c8ab8ff93ea2497bbf38161d3b9e2f78.md.
 - wrote Measured, MeasuredResult, Propagate, SkyException kinds, UncertainCoreTest (passes), gate.sh loop, CHANGELOG. next: javadoc/generate check, commit
+- 2026-12-24T18:45:50Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-c8ab8ff93ea2497bbf38161d3b9e2f78.md, java/src/main/java/com/ricemath/sky/Measured.java, java/src/main/java/com/ricemath/sky/MeasuredResult.java, java/src/main/java/com/ricemath/sky/Propagate.java, java/src/main/java/com/ricemath/sky/SkyException.java, java/src/test/java/com/ricemath/sky/UncertainCoreTest.java, tools/gate.sh.
