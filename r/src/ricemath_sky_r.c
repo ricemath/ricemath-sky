@@ -168,11 +168,69 @@ SEXP rm_call(SEXP name, SEXP args) {
   return out;
 }
 
+
+#include "ricemath_sky_uncertain.h"
+
+/* Uncertain calls: the C `_propagate` exports. All take (value, std_dev, corr, out_value, out_std_dev,
+   out_note, out_grad, detail); julian_day takes year and month first. */
+typedef int32_t (*pfn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_sky_error_detail *);
+#define P(N) { #N, (pfn)rm_sky_##N##_propagate },
+typedef struct { const char *name; pfn fn; } pentry;
+static const pentry PTABLE[] = { P(angular_separation), P(bright_limb_angle), P(delta_t), P(ecliptic_to_equatorial), P(equation_of_time), P(equatorial_to_ecliptic), P(equatorial_to_galactic), P(equatorial_to_horizontal), P(galactic_to_equatorial), P(geocentric_observer), P(greenwich_apparent_sidereal_time), P(greenwich_mean_sidereal_time), P(horizontal_to_equatorial), P(illuminated_fraction), P(jd_from_unix), P(lunar_shadow_radii), P(mean_obliquity), P(moon_horizontal), P(moon_illumination), P(moon_position), P(moon_topocentric), P(next_lunar_eclipse), P(next_moon_apsis), P(next_moon_node), P(next_moon_quarter), P(next_solar_eclipse), P(next_solar_longitude), P(nutation), P(parallactic_angle), P(phase_angle), P(precess_equatorial), P(refraction_from_apparent), P(refraction_from_true), P(sun_horizontal), P(sun_hour_angle), P(sun_position), P(topocentric_equatorial), P(tt_from_ut1), P(unix_from_jd), P(ut1_from_tt) };
+#undef P
+
+static SEXP vec(SEXP list, int k, int n, const double *src) {
+  SEXP v = Rf_allocVector(REALSXP, n); SET_VECTOR_ELT(list, k, v);
+  if (n > 0) memcpy(REAL(v), src, (size_t)n * sizeof(double));
+  return v;
+}
+
+/* .Call(C_rm_propagate, name, nominal, std_dev, corr_or_NULL, integers, count):
+   list(status, value, std_dev, note, grad, field, reason, note_text). */
+SEXP rm_propagate(SEXP name, SEXP nominal, SEXP sd, SEXP corr, SEXP ints, SEXP count) {
+  const char *nm; size_t i; int size, cnt, k; rm_sky_error_detail d; int32_t c;
+  double ov[16], os[16], og[256]; int32_t on[16]; SEXP out, nms, notes;
+  static const char *KEYS[] = {"status", "value", "std_dev", "note", "grad", "field", "reason", "note_text"};
+  if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP
+      || TYPEOF(ints) != REALSXP) Rf_error("bad call");
+  nm = CHAR(STRING_ELT(name, 0)); size = LENGTH(nominal); cnt = Rf_asInteger(count);
+  if (cnt < 1 || cnt > 16 || size < 1 || size > 16 || LENGTH(sd) != size) Rf_error("bad sizes");
+  if (corr != R_NilValue && (TYPEOF(corr) != REALSXP || LENGTH(corr) != size * size)) Rf_error("bad correlation");
+  for (i = 0; i < sizeof PTABLE / sizeof PTABLE[0]; i++) if (strcmp(PTABLE[i].name, nm) == 0) break;
+  if (i < sizeof PTABLE / sizeof PTABLE[0] && LENGTH(ints) != 0) Rf_error("%s takes no integers", nm);
+  memset(&d, 0, sizeof d); memset(ov, 0, sizeof ov); memset(os, 0, sizeof os); memset(og, 0, sizeof og);
+  memset(on, 0, sizeof on);
+  {
+    const double *cp = corr == R_NilValue ? NULL : REAL(corr);
+    if (i < sizeof PTABLE / sizeof PTABLE[0]) {
+      c = PTABLE[i].fn(REAL(nominal), REAL(sd), cp, ov, os, on, og, &d);
+    } else if (strcmp(nm, "julian_day") == 0 && LENGTH(ints) == 2) {
+      c = rm_sky_julian_day_propagate((int32_t)REAL(ints)[0], (uint32_t)REAL(ints)[1], REAL(nominal), REAL(sd), cp, ov, os, on, og, &d);
+    } else Rf_error("unknown function %s", nm);
+  }
+  PROTECT(out = Rf_allocVector(VECSXP, 8)); PROTECT(nms = Rf_allocVector(STRSXP, 8));
+  for (k = 0; k < 8; k++) SET_STRING_ELT(nms, k, Rf_mkChar(KEYS[k]));
+  Rf_setAttrib(out, R_NamesSymbol, nms);
+  SET_VECTOR_ELT(out, 0, Rf_ScalarInteger(c));
+  vec(out, 1, c == 0 ? cnt : 0, ov); vec(out, 2, c == 0 ? cnt : 0, os);
+  { SEXP v = Rf_allocVector(INTSXP, c == 0 ? cnt : 0); SET_VECTOR_ELT(out, 3, v);
+    if (c == 0) memcpy(INTEGER(v), on, (size_t)cnt * sizeof(int32_t)); }
+  vec(out, 4, c == 0 ? cnt * size : 0, og);
+  d.field[sizeof d.field - 1] = 0; d.reason[sizeof d.reason - 1] = 0;
+  SET_VECTOR_ELT(out, 5, Rf_mkString(d.field)); SET_VECTOR_ELT(out, 6, Rf_mkString(d.reason));
+  PROTECT(notes = Rf_allocVector(STRSXP, c == 0 ? cnt : 0));
+  for (k = 0; c == 0 && k < cnt; k++) { const char *t = rm_sky_note_text(on[k]); SET_STRING_ELT(notes, k, Rf_mkChar(t ? t : "")); }
+  SET_VECTOR_ELT(out, 7, notes);
+  UNPROTECT(3);
+  return out;
+}
+
 SEXP rm_version(void) { return Rf_mkString(rm_sky_version()); }
 SEXP rm_kind_name(SEXP code) { return Rf_mkString(rm_sky_error_kind_name(Rf_asInteger(code))); }
 
 static const R_CallMethodDef CALLS[] = {
   {"rm_call", (DL_FUNC)&rm_call, 2},
+  {"rm_propagate", (DL_FUNC)&rm_propagate, 6},
   {"rm_version", (DL_FUNC)&rm_version, 0},
   {"rm_kind_name", (DL_FUNC)&rm_kind_name, 1},
   {NULL, NULL, 0}
