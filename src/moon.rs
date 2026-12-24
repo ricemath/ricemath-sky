@@ -664,7 +664,7 @@ fn sin_deg_d<const N: usize>(x: Dual<N>) -> Dual<N> {
 }
 
 /// The seven outputs of [`moon_position`] with their derivatives, in the order of the fields.
-fn moon_position_d<const N: usize>(jd: Dual<N>) -> [Dual<N>; 7] {
+pub(crate) fn moon_position_d<const N: usize>(jd: Dual<N>) -> [Dual<N>; 7] {
     let t = (jd + -J2000) / DAYS_PER_JULIAN_CENTURY;
     let arg = dual_args(t);
     let mut ls = Dual::c(0.0);

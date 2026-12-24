@@ -21,4 +21,10 @@ Which functions have a `_u` and a `_propagate` form, and where the formula has a
 |---|---|---|
 | `next_apsis_kepler` | yes | none; the implicit derivative of the apsis condition; ranges of the orbit elements |
 | `moon_position` | yes | none (smooth); the wrap of an angle to `[0, 2 pi)` changes a value by a whole turn and no derivative; range of `jd_tt` |
+| `sun_position`, `equation_of_time`, `sun_hour_angle`, `sun_horizontal` | yes (part 3) | none (smooth); the wrap of an angle changes a value by a whole turn and no derivative; ranges of `jd_tt`, `jd_ut1`, `delta_t`, `latitude`; the azimuth has no slope at the zenith |
+| `moon_rise_set`, `sun_rise_set`, `twilight` | yes (part 3) | root search: implicit derivative `-f_p/f_t` of the altitude (or hour angle) equation; the start day has slope 0; JUMP (output unavailable) when the event is within 2 standard deviations of the edge of the day; ranges of `jd_ut1_start`, `delta_t`, `latitude`, `longitude` |
+| `next_solar_longitude`, `next_moon_quarter` | yes (part 3) | implicit derivative `1/L'`; JUMP (error) within 2 standard deviations of the start day |
+| `moon_illumination`, `lunar_shadow_radii` | yes (part 3) | none (smooth); range of `jd_tt`; the elongation has no slope at a lunar latitude of 0 with equal longitudes |
+| `next_moon_apsis`, `next_moon_node`, `next_lunar_eclipse`, `next_solar_eclipse` | yes (part 3) | the only real input is the start day `jd_tt`, which only selects the event: every slope is 0 and std_dev is 0; JUMP (error) when the event is within 2 standard deviations of the start day; range of `jd_tt` |
+| `local_solar_eclipse` | no | not written: its observer inputs (`delta_t`, `latitude`, `longitude`, `height_m`) move the time of greatest eclipse, which needs the implicit derivative of a minimum search of the disk separation; a later row writes it |
 | `moon_topocentric`, `moon_horizontal` | yes | none; ranges of `jd_ut1`, `delta_t`, `latitude`, `height_m`; the azimuth has no slope at the zenith (output unavailable when the input has std_dev > 0) |
