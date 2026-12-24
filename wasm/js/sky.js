@@ -375,8 +375,8 @@ export async function load(source) {
         }
         if (kind === 1) {
           const message = `near_limit: ${input || 'an input'} is within two standard deviations of a limit or a corner in ${name}`;
+          if (!warnings.some(w => w.input === input)) console.warn(message);
           warnings.push({ kind: 'near_limit', input, output: key || null, message });
-          console.warn(message);
         }
         return { value: flat[at], stdDev: flat[at + 1], gradient: Array.from(flat.subarray(at + 3, at + stride)) };
       };
@@ -386,6 +386,7 @@ export async function load(source) {
         return { ...single, warnings };
       }
       const result = Object.fromEntries(keys.map((key, k) => [key, item(k)]));
+      if (Object.values(result).every(v => v === null)) throw new SkyError(8, 'unavailable', '', Object.values(unavailable)[0]);
       return { ...result, warnings, unavailable };
     };
   }
