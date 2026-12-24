@@ -1342,6 +1342,8 @@ pub fn next_moon_quarter_propagate(
 /// start day, the selection can change and the result is unavailable (an error).
 fn run_start_only(
     event: f64,
+    event_jd: f64,
+    plain: &dyn Fn(f64) -> Result<f64, Error>,
     start: f64,
     m: &[Measured<f64>; 1],
     corr: Option<&Correlation<1>>,
@@ -1355,12 +1357,15 @@ fn run_start_only(
     let w = near_limit(&x, &u, &PHASES_JD_IN);
     let out = output(event, [0.0], &u, corr, &PHASES_JD_IN, w, strict)
         .map_err(UncertainError::Unavailable)?;
-    if sigma(&[-1.0], &u, corr, &PHASES_JD_IN, false)
-        .is_ok_and(|s| s > 0.0 && event - start < 2.0 * s)
-    {
-        return Err(UncertainError::Unavailable(Unavailable {
-            reason: "the event is within 2 standard deviations of the start day",
-        }));
+    if let Ok(s) = sigma(&[1.0], &u, corr, &PHASES_JD_IN, false) {
+        // The event that the search selects must be the same 2 standard deviations before
+        // and after the start day.
+        let moved = |d: f64| plain(start + d).is_ok_and(|t| t != event_jd);
+        if s > 0.0 && (moved(-2.0 * s) || moved(2.0 * s)) {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "the selected event changes within 2 standard deviations of the start day",
+            }));
+        }
     }
     Ok(out)
 }
@@ -1478,7 +1483,18 @@ pub struct SolarEclipseU {
 /// [`next_moon_apsis`]
 pub fn next_moon_apsis_u(jd_tt: Measured<f64>) -> Result<MoonApsisU, UncertainError> {
     let e = next_moon_apsis(jd_tt.value())?;
-    let f = |v: f64| run_start_only(v, jd_tt.value(), &[jd_tt], None, false).map(|p| p.output);
+    let f = |v: f64| {
+        run_start_only(
+            v,
+            e.jd_tt,
+            &|t| next_moon_apsis(t).map(|r| r.jd_tt),
+            jd_tt.value(),
+            &[jd_tt],
+            None,
+            false,
+        )
+        .map(|p| p.output)
+    };
     Ok(MoonApsisU {
         perigee: e.perigee,
         jd_tt: f(e.jd_tt)?,
@@ -1517,7 +1533,15 @@ pub fn next_moon_apsis_propagate(
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     let m = join(&x, &u, &PHASES_JD_IN)?;
     let e = next_moon_apsis(x[0])?;
-    run_start_only(e.jd_tt, x[0], &m, corr, true)
+    run_start_only(
+        e.jd_tt,
+        e.jd_tt,
+        &|t| next_moon_apsis(t).map(|r| r.jd_tt),
+        x[0],
+        &m,
+        corr,
+        true,
+    )
 }
 
 /// Uncertain form of [`next_moon_node`]: one [`Measured`] TT Julian day, the start of the
@@ -1548,7 +1572,15 @@ pub fn next_moon_apsis_propagate(
 /// [`next_moon_node`]
 pub fn next_moon_node_u(jd_tt: Measured<f64>) -> Result<MoonNodeU, UncertainError> {
     let e = next_moon_node(jd_tt.value())?;
-    let t = run_start_only(e.jd_tt, jd_tt.value(), &[jd_tt], None, false)?;
+    let t = run_start_only(
+        e.jd_tt,
+        e.jd_tt,
+        &|t| next_moon_node(t).map(|r| r.jd_tt),
+        jd_tt.value(),
+        &[jd_tt],
+        None,
+        false,
+    )?;
     Ok(MoonNodeU {
         ascending: e.ascending,
         jd_tt: t.output,
@@ -1585,7 +1617,15 @@ pub fn next_moon_node_propagate(
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     let m = join(&x, &u, &PHASES_JD_IN)?;
     let e = next_moon_node(x[0])?;
-    run_start_only(e.jd_tt, x[0], &m, corr, true)
+    run_start_only(
+        e.jd_tt,
+        e.jd_tt,
+        &|t| next_moon_node(t).map(|r| r.jd_tt),
+        x[0],
+        &m,
+        corr,
+        true,
+    )
 }
 
 /// Uncertain form of [`next_lunar_eclipse`]: one [`Measured`] TT Julian day, the start of the
@@ -1616,7 +1656,18 @@ pub fn next_moon_node_propagate(
 /// [`next_lunar_eclipse`]
 pub fn next_lunar_eclipse_u(jd_tt: Measured<f64>) -> Result<LunarEclipseU, UncertainError> {
     let e = next_lunar_eclipse(jd_tt.value())?;
-    let f = |v: f64| run_start_only(v, jd_tt.value(), &[jd_tt], None, false).map(|p| p.output);
+    let f = |v: f64| {
+        run_start_only(
+            v,
+            e.jd_tt,
+            &|t| next_lunar_eclipse(t).map(|r| r.jd_tt),
+            jd_tt.value(),
+            &[jd_tt],
+            None,
+            false,
+        )
+        .map(|p| p.output)
+    };
     Ok(LunarEclipseU {
         kind: e.kind,
         jd_tt: f(e.jd_tt)?,
@@ -1657,7 +1708,15 @@ pub fn next_lunar_eclipse_propagate(
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     let m = join(&x, &u, &PHASES_JD_IN)?;
     let e = next_lunar_eclipse(x[0])?;
-    run_start_only(e.jd_tt, x[0], &m, corr, true)
+    run_start_only(
+        e.jd_tt,
+        e.jd_tt,
+        &|t| next_lunar_eclipse(t).map(|r| r.jd_tt),
+        x[0],
+        &m,
+        corr,
+        true,
+    )
 }
 
 /// Uncertain form of [`next_solar_eclipse`]: one [`Measured`] TT Julian day, the start of the
@@ -1688,7 +1747,18 @@ pub fn next_lunar_eclipse_propagate(
 /// [`next_solar_eclipse`]
 pub fn next_solar_eclipse_u(jd_tt: Measured<f64>) -> Result<SolarEclipseU, UncertainError> {
     let e = next_solar_eclipse(jd_tt.value())?;
-    let f = |v: f64| run_start_only(v, jd_tt.value(), &[jd_tt], None, false).map(|p| p.output);
+    let f = |v: f64| {
+        run_start_only(
+            v,
+            e.jd_tt,
+            &|t| next_solar_eclipse(t).map(|r| r.jd_tt),
+            jd_tt.value(),
+            &[jd_tt],
+            None,
+            false,
+        )
+        .map(|p| p.output)
+    };
     Ok(SolarEclipseU {
         kind: e.kind,
         jd_tt: f(e.jd_tt)?,
@@ -1727,7 +1797,15 @@ pub fn next_solar_eclipse_propagate(
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     let m = join(&x, &u, &PHASES_JD_IN)?;
     let e = next_solar_eclipse(x[0])?;
-    run_start_only(e.jd_tt, x[0], &m, corr, true)
+    run_start_only(
+        e.jd_tt,
+        e.jd_tt,
+        &|t| next_solar_eclipse(t).map(|r| r.jd_tt),
+        x[0],
+        &m,
+        corr,
+        true,
+    )
 }
 
 #[cfg(test)]
