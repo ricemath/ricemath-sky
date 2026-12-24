@@ -296,8 +296,10 @@ for name, _pre, names, n_text, m_text in PROPAGATE:
             sig.append(f"Measured {jn}")
             order.append(an)
     assert order == inputs, (name, order, inputs)
-    quoted = lambda items: ", ".join(f'"{i}"' for i in items)  # noqa: E731
-    jv = ", ".join(camel(i) for i in inputs)
+
+    def quoted(items):
+        return ", ".join(f'"{i}"' for i in items)
+
     lines += [
         f"    /** Call {{@code rm_sky_{name}_propagate}} with measured inputs; the value has the",
         "     * same bits as the plain call.",
