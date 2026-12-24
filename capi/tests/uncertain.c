@@ -45,10 +45,10 @@ static void layout(void)
 
 static void identity_and_exact(void)
 {
-    double v[1] = {2451545.0};
-    double s[1] = {1e-4};
-    double z[1] = {0.0};
-    double c[1] = {1.0};
+    const double v[1] = {2451545.0};
+    const double s[1] = {1e-4};
+    const double z[1] = {0.0};
+    const double c[1] = {1.0};
     double ov[5];
     double os[5];
     double og[5];
@@ -69,9 +69,9 @@ static void identity_and_exact(void)
 
 static void correlated(void)
 {
-    double x[4] = {1.0, 0.2, 2.0, -0.3};
-    double u[4] = {1e-3, 2e-3, 3e-3, 4e-3};
-    double cm[16] = {1, 0.5, 0, 0, 0.5, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+    const double x[4] = {1.0, 0.2, 2.0, -0.3};
+    const double u[4] = {1e-3, 2e-3, 3e-3, 4e-3};
+    const double cm[16] = {1, 0.5, 0, 0, 0.5, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
     double g[4];
     double o;
     double so;
@@ -91,10 +91,10 @@ static void correlated(void)
 
 static void single_precision(void)
 {
-    double v[1] = {2451545.0};
-    double s[1] = {1e-4};
-    float fv[1] = {2451545.0F};
-    float fs[1] = {1e-4F};
+    const double v[1] = {2451545.0};
+    const double s[1] = {1e-4};
+    const float fv[1] = {2451545.0F};
+    const float fs[1] = {1e-4F};
     float fo[5];
     float fso[5];
     float fg[5];
@@ -112,7 +112,7 @@ static void single_precision(void)
 
 static void bad_std_dev(void)
 {
-    double v[1] = {2451545.0};
+    const double v[1] = {2451545.0};
     double s[1] = {-1.0};
     double ov[5] = {7.0, 7.0, 7.0, 7.0, 7.0};
     double os[5] = {8.0, 8.0, 8.0, 8.0, 8.0};
@@ -132,8 +132,8 @@ static void bad_std_dev(void)
 static void other_errors(void)
 {
     double v[1] = {2451545.0};
-    double s[1] = {1e-4};
-    double bad[1] = {2.0};
+    const double s[1] = {1e-4};
+    const double bad[1] = {2.0};
     double ov[5] = {7.0, 7.0, 7.0, 7.0, 7.0};
     double os[5];
     double og[5];
