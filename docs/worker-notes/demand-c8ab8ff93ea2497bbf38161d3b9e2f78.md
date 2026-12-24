@@ -1,2 +1,3 @@
 - plan: add Measured, Measured result record (MeasuredResult), SkyException kinds, Propagate helper in java/ calling rm_sky_*_propagate; tests in java/src/test. Tests run via mvn offline if possible.
 - 2026-12-24T18:41:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c8ab8ff93ea2497bbf38161d3b9e2f78.md.
+- 2026-12-24T18:42:18Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-c8ab8ff93ea2497bbf38161d3b9e2f78.md.
