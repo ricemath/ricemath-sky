@@ -92,7 +92,11 @@ fn gradients_match_central_differences() {
     );
     let r = twilight_propagate(x, u, None, Twilight::Civil).unwrap();
     check_gradient(
-        |x| twilight(x[0], x[1], x[2], x[3], Twilight::Civil).unwrap().rise,
+        |x| {
+            twilight(x[0], x[1], x[2], x[3], Twilight::Civil)
+                .unwrap()
+                .rise
+        },
         r[0].unwrap().unwrap().gradient,
     );
 }
@@ -122,7 +126,8 @@ fn next_solar_longitude_bits_gradient_and_jump() {
         .unwrap()
         .gradient;
     let h = 1e-3;
-    let fd = (next_solar_longitude(jd, 1.0 + h).unwrap() - next_solar_longitude(jd, 1.0 - h).unwrap())
+    let fd = (next_solar_longitude(jd, 1.0 + h).unwrap()
+        - next_solar_longitude(jd, 1.0 - h).unwrap())
         / (2.0 * h);
     assert_eq!(g[0], 0.0);
     assert!((fd - g[1]).abs() < 1e-4 * fd.abs());

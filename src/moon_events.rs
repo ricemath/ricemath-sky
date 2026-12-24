@@ -13,8 +13,8 @@ use core::f64::consts::PI;
 use crate::error::Error;
 use crate::moon::{moon_position, moon_position_d};
 use crate::riseset::{BodyD, events_pair};
-use crate::uncertain::{Correlation, Dual, Measured, PropagatedField, UncertainError};
 use crate::riseset::{BodyState, DayEvents, rise_transit_set};
+use crate::uncertain::{Correlation, Dual, Measured, PropagatedField, UncertainError};
 
 /// The apparent right ascension and declination of the Moon, and the altitude of the event.
 fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {

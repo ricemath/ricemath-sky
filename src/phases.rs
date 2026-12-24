@@ -8,6 +8,7 @@
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use crate::constants::{ASTRONOMICAL_UNIT_KM, EARTH_EQUATORIAL_RADIUS_KM};
+use crate::constants::{J2000, JD_SPAN};
 use crate::error::{Error, check_delta_t, check_finite, check_jd, check_latitude};
 use crate::frames::{
     angular_separation, greenwich_apparent_sidereal_time, mean_obliquity, nutation,
@@ -15,15 +16,13 @@ use crate::frames::{
 use crate::illumination::{illuminated_fraction, phase_angle};
 use crate::math::wrap_tau;
 use crate::moon::{moon_position, moon_position_d};
-use crate::constants::{J2000, JD_SPAN};
-use crate::uncertain::{
-    Correlation, Dual, Field, Input, Measured, Propagated, PropagatedField, Uncertain,
-    UncertainError, Unavailable, check_corr, check_std, field, input, join, near_limit, output,
-    sigma, split,
-};
 use crate::parallax::geocentric_observer;
 use crate::sun::{sun_position, sun_position_d};
 use crate::time::ut1_from_tt;
+use crate::uncertain::{
+    Correlation, Dual, Field, Input, Measured, Propagated, PropagatedField, Unavailable, Uncertain,
+    UncertainError, check_corr, check_std, field, input, join, near_limit, output, sigma, split,
+};
 
 /// The illumination of the Moon seen from the centre of the Earth.
 ///

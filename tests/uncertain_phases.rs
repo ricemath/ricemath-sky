@@ -38,8 +38,14 @@ fn moon_illumination_bits_and_gradient() {
         moon_illumination(JD - H).unwrap(),
         moon_illumination(JD + H).unwrap(),
     );
-    assert!(close(g[0].unwrap().gradient[0], (b.elongation - a.elongation) / (2.0 * H)));
-    assert!(close(g[1].unwrap().gradient[0], (b.phase_angle - a.phase_angle) / (2.0 * H)));
+    assert!(close(
+        g[0].unwrap().gradient[0],
+        (b.elongation - a.elongation) / (2.0 * H)
+    ));
+    assert!(close(
+        g[1].unwrap().gradient[0],
+        (b.phase_angle - a.phase_angle) / (2.0 * H)
+    ));
     assert!(close(
         g[2].unwrap().gradient[0],
         (b.illuminated_fraction - a.illuminated_fraction) / (2.0 * H)

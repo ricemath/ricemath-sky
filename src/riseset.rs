@@ -284,12 +284,7 @@ fn residual<const N: usize, B: BodyD>(
 
 /// The implicit derivative `-f_p / f_t` of an event time with respect to
 /// `(jd_ut1_start, delta_t, latitude, longitude)`.
-fn event_gradient<B: BodyD>(
-    body: &B,
-    t: f64,
-    p: [f64; 4],
-    transit: bool,
-) -> [f64; 4] {
+fn event_gradient<B: BodyD>(body: &B, t: f64, p: [f64; 4], transit: bool) -> [f64; 4] {
     let fp = residual::<4, B>(
         body,
         Dual::c(t),

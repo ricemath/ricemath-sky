@@ -10,17 +10,17 @@
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use crate::constants::SUN_RISE_SET_ALTITUDE;
+use crate::constants::{J2000, JD_SPAN};
 use crate::error::{Error, check_finite, check_jd, invalid};
 use crate::math::wrap_tau;
-use crate::riseset::{BodyState, DayEvents, rise_transit_set};
 use crate::riseset::{BodyD, events_pair};
+use crate::riseset::{BodyState, DayEvents, rise_transit_set};
 use crate::sun::{sun_position, sun_position_d};
-use crate::constants::{J2000, JD_SPAN};
-use crate::uncertain::{
-    Correlation, Dual, Input, Measured, Propagated, PropagatedField, Uncertain, UncertainError,
-    Unavailable, check_corr, check_std, input, join, near_limit, output, sigma, split,
-};
 use crate::time::julian_day;
+use crate::uncertain::{
+    Correlation, Dual, Input, Measured, Propagated, PropagatedField, Unavailable, Uncertain,
+    UncertainError, check_corr, check_std, input, join, near_limit, output, sigma, split,
+};
 
 /// The kind of twilight: the depression of the centre of the Sun below the horizon.
 ///
