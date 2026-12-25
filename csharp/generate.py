@@ -265,7 +265,7 @@ PROPAGATE = re.findall(
 
 
 def gen_propagate(out: list[str], natives: list[str]) -> None:
-    """Write the Measured overload and the Propagate method for each C function that ends in _propagate."""
+    """Write the Measured overload and Propagate method of each C function ending in _propagate."""
     plain = {name: (args, outs) for name, args, outs in parse_functions()}
     for name, _pre, names, n_text, m_text in PROPAGATE:
         n, m = int(n_text), int(m_text)
@@ -286,7 +286,8 @@ def gen_propagate(out: list[str], natives: list[str]) -> None:
         lead_use = [camel(a) for _ct, a in leading]
         pascal_name = pascal(name)
         nat = [f"{SCALARS[ct]} {a}" for ct, a in leading]
-        nat += ["double* value", "double* std_dev", "double* corr", "double* out_value", "double* out_std_dev",
+        nat += ["double* value", "double* std_dev", "double* corr", "double* out_value",
+                "double* out_std_dev",
                 "int* out_note", "double* out_grad", "N_error_detail* detail"]
         natives += ["    [LibraryImport(LibraryName)]", f"    {CC}",
                     (f"    internal static partial int "
@@ -294,33 +295,38 @@ def gen_propagate(out: list[str], natives: list[str]) -> None:
         in_names = ", ".join(f'"{i}"' for i in inputs)
         out_names = ", ".join(f'"{o}"' for o in outputs)
         meas = [f"Measured {camel(i)}" for i in inputs]
+        vals_arg = "[" + ", ".join(camel(i) + ".Value" for i in inputs) + "]"
+        stds_arg = "[" + ", ".join(camel(i) + ".StdDev" for i in inputs) + "]"
+        span_sig = ["ReadOnlySpan<double> values", "ReadOnlySpan<double> stdDevs",
+                    "ReadOnlySpan<double> corr = default"]
+        call_tail = ["pv", "ps", "pc", "ov", "os", "on", "og", "&d"]
         out += [
             (f"    /// <summary>Calls {pascal_name} with measured inputs; the value has the "
             f"same bits as the plain call.</summary>"),
-            *[f"    /// <param name=\"{u}\">The integer input.</param>" for u in lead_use],
-            *[(f"    /// <param name=\"{camel(i)}\">The measured input: value and standard "
+            *[f'    /// <param name="{u}">The integer input.</param>' for u in lead_use],
+            *[(f'    /// <param name="{camel(i)}">The measured input: value and standard '
             f"deviation.</param>") for i in inputs],
             ("    /// <returns>Value, standard deviation and gradient of each output, with "
             "near_limit warnings.</returns>"),
-            ("    /// <exception cref=\"SkyException\">An input is outside its range, or no "
+            ('    /// <exception cref="SkyException">An input is outside its range, or no '
             "output is left.</exception>"),
             f"    public static MeasuredResult {pascal_name}({', '.join(lead_sig + meas)}) =>",
-            f"        {pascal_name}Propagate({', '.join(lead_use + ['[' + ', '.join(camel(i) + '.Value' for i in inputs) + ']', '[' + ', '.join(camel(i) + '.StdDev' for i in inputs) + ']'])});",
+            f"        {pascal_name}Propagate({', '.join([*lead_use, vals_arg, stds_arg])});",
             "",
             (f"    /// <summary>Calls rm_sky_{name}_propagate with spans and an optional "
             f"correlation matrix.</summary>"),
-            *[f"    /// <param name=\"{u}\">The integer input.</param>" for u in lead_use],
-            ("    /// <param name=\"values\">The nominal values of the real inputs, in the "
+            *[f'    /// <param name="{u}">The integer input.</param>' for u in lead_use],
+            ('    /// <param name="values">The nominal values of the real inputs, in the '
             "order of the plain call.</param>"),
-            "    /// <param name=\"stdDevs\">The standard deviations; 0 is an exact input.</param>",
-            ("    /// <param name=\"corr\">The row-major correlation matrix, or empty for "
+            '    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>',
+            ('    /// <param name="corr">The row-major correlation matrix, or empty for '
             "independent inputs.</param>"),
             ("    /// <returns>Value, standard deviation and gradient of each output, with "
             "near_limit warnings.</returns>"),
-            ("    /// <exception cref=\"SkyException\">An input or the matrix is not valid, "
+            ('    /// <exception cref="SkyException">An input or the matrix is not valid, '
             "or no output is left.</exception>"),
             (f"    public static MeasuredResult "
-            f"{pascal_name}Propagate({', '.join(lead_sig + ['ReadOnlySpan<double> values', 'ReadOnlySpan<double> stdDevs', 'ReadOnlySpan<double> corr = default'])})"),
+            f"{pascal_name}Propagate({', '.join([*lead_sig, *span_sig])})"),
             "    {",
             f"        CheckShapes(values, stdDevs, corr, {n});",
             f"        var outValue = new double[{m}];",
@@ -334,7 +340,7 @@ def gen_propagate(out: list[str], natives: list[str]) -> None:
             "        fixed (int* on = outNote)",
             "        {",
             (f"            code = "
-            f"Native.rm_sky_{name}_propagate({', '.join(lead_use + ['pv', 'ps', 'pc', 'ov', 'os', 'on', 'og', '&d'])});"),
+            f"Native.rm_sky_{name}_propagate({', '.join([*lead_use, *call_tail])});"),
             "        }",
             "",
             "        Native.Check(code, d);",
@@ -440,9 +446,9 @@ def function_sections() -> tuple[str, list[str]]:
             lines += [doc.strip(), ""]
     for pname, *_rest in PROPAGATE:
         lines += [f"### `{pascal(pname)}Propagate`", "",
-                  ((f"Calls `rm_sky_{pname}_propagate` with spans of values and standard "
-                  f"deviations and an optional ")
-                   f"correlation matrix. `{pascal(pname)}` with `Measured` arguments calls it."), ""]
+                  (f"Calls `rm_sky_{pname}_propagate` with spans of values and standard "
+                   f"deviations and an optional correlation matrix. `{pascal(pname)}` with `Measured` "
+                   "arguments calls it."), ""]
     for name, text in (("error_kind", "Gives the kind of error for a diagnostic code."),
                        ("error_kind_name", "Gives the name of an error kind."),
                        ("version", "Gives the version text of the C library.")):
