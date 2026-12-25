@@ -29,7 +29,7 @@ public final class NativeComparisonTest {
         for (String row : output.lines().toList()) {
             String[] columns = row.split("\t"), inputs = columns[1].split(",");
             var method = Arrays.stream(Sky.class.getMethods())
-                .filter(m -> m.getName().equals(camel(columns[0]))).findFirst().orElseThrow();
+                .filter(m -> m.getName().equals(camel(columns[0])) && m.getReturnType() != MeasuredResult.class).findFirst().orElseThrow();
             var types = method.getParameterTypes();
             var values = new Object[types.length];
             for (int i = 0; i < values.length; i++) {

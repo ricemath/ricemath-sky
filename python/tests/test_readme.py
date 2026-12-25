@@ -49,7 +49,8 @@ def readme() -> str:
 def public_functions() -> list[str]:
     """Return the names of the functions in the type stub."""
     stub = (PYTHON / "pyrmathsky" / "__init__.pyi").read_text(encoding="utf-8")
-    return re.findall(r"^def ([a-z]\w*)\(", stub, re.MULTILINE)
+    names = re.findall(r"^def ([a-z]\w*)\(", stub, re.MULTILINE)
+    return list(dict.fromkeys(names))  # an uncertain overload repeats the name
 
 
 def test_sections_are_in_the_new_order() -> None:

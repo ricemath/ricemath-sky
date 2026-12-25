@@ -53,7 +53,7 @@ public final class BindingTest {
 
     private static Method method(String name) {
         return List.of(Sky.class.getMethods()).stream()
-            .filter(m -> m.getName().equals(camel(name))).findFirst().orElseThrow();
+            .filter(m -> m.getName().equals(camel(name)) && m.getReturnType() != MeasuredResult.class).findFirst().orElseThrow();
     }
 
     private static Object call(String name, String variant, String[] columns) throws Throwable {
