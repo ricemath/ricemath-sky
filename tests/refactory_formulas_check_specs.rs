@@ -3,6 +3,8 @@
 use std::fs;
 use std::process::{Command, Output};
 
+mod tool_present;
+
 #[test]
 fn cleared_files_leave_the_lint_baselines() {
     // Given the two cleared files, when the baselines are read, then neither file is listed
@@ -136,6 +138,9 @@ fn gate_python_lint_does_not_require_a_writable_ruff_cache() {
         .filter(|line| line.starts_with("ruff check "))
         .collect();
     assert_ne!(commands.len(), 0);
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for command in commands {
         let output = Command::new("bash")
