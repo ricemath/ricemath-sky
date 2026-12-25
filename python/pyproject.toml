@@ -59,6 +59,6 @@ bindings = "pyo3"
 module-name = "pyrmathsky._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-features = ["pyo3/abi3-py311"]
+# The default feature abi3 of pyo3/Cargo.toml turns on pyo3/abi3-py311; free-threaded wheels use --no-default-features.
 include = [{ path = "pyrmathsky/_lib/*", format = "wheel" }]
 exclude = ["pyrmathsky/**/__pycache__/**"]
