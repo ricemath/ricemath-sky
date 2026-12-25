@@ -46,6 +46,7 @@ module ricemath_sky_c
   public :: c_next_moon_node
   public :: c_next_lunar_eclipse
   public :: c_next_solar_eclipse
+  public :: c_constellation_at, c_constellation_at_b1875, c_local_solar_eclipse
   public :: c_next_solar_longitude
   public :: c_equinox_solstice
   public :: c_lunar_shadow_radii
@@ -79,6 +80,7 @@ module ricemath_sky_c
   public :: sky_moon_node
   public :: sky_lunar_eclipse
   public :: sky_solar_eclipse
+  public :: sky_constellation_boundary, sky_constellation, sky_local_eclipse
   public :: sky_body_fn, sky_position_fn, sky_distance_fn
 
   type, bind(C) :: c_error_detail
@@ -224,6 +226,37 @@ module ricemath_sky_c
     real(c_double) :: jd_tt
     real(c_double) :: axis_distance
   end type sky_solar_eclipse
+
+  type, bind(C) :: sky_constellation_boundary
+    real(c_double) :: ra_low
+    real(c_double) :: ra_high
+    real(c_double) :: dec_low
+    character(kind=c_char) :: abbreviation(3)
+  end type sky_constellation_boundary
+
+  type, bind(C) :: sky_constellation
+    integer(c_int32_t) :: has_match
+    character(kind=c_char) :: abbreviation(3)
+  end type sky_constellation
+
+  type, bind(C) :: sky_local_eclipse
+    integer(c_int32_t) :: has_eclipse
+    integer(c_int32_t) :: has_second_contact
+    integer(c_int32_t) :: has_third_contact
+    integer(c_int32_t) :: kind
+    real(c_double) :: maximum_jd_tt
+    real(c_double) :: maximum_sun_altitude
+    real(c_double) :: magnitude
+    real(c_double) :: moon_sun_ratio
+    real(c_double) :: first_contact_jd_tt
+    real(c_double) :: first_contact_sun_altitude
+    real(c_double) :: second_contact_jd_tt
+    real(c_double) :: second_contact_sun_altitude
+    real(c_double) :: third_contact_jd_tt
+    real(c_double) :: third_contact_sun_altitude
+    real(c_double) :: fourth_contact_jd_tt
+    real(c_double) :: fourth_contact_sun_altitude
+  end type sky_local_eclipse
 
   abstract interface
     function sky_body_fn(ctx, jd_tt, out) bind(C) result(code)
@@ -782,5 +815,33 @@ module ricemath_sky_c
       import :: c_ptr
       type(c_ptr) :: text
     end function c_version
+    function c_constellation_at(ra, dec, jd_tt, boundaries, count, out, detail) &
+      bind(C, name="rm_sky_constellation_at") result(code)
+      import
+      real(c_double), value :: ra, dec, jd_tt
+      type(c_ptr), value :: boundaries
+      integer(c_size_t), value :: count
+      type(sky_constellation), intent(out) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_constellation_at
+    function c_constellation_at_b1875(ra, dec, boundaries, count, out, detail) &
+      bind(C, name="rm_sky_constellation_at_b1875") result(code)
+      import
+      real(c_double), value :: ra, dec
+      type(c_ptr), value :: boundaries
+      integer(c_size_t), value :: count
+      type(sky_constellation), intent(out) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_constellation_at_b1875
+    function c_local_solar_eclipse(jd_tt, delta_t, latitude, longitude, height_m, out, detail) &
+      bind(C, name="rm_sky_local_solar_eclipse") result(code)
+      import
+      real(c_double), value :: jd_tt, delta_t, latitude, longitude, height_m
+      type(sky_local_eclipse), intent(out) :: out
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_local_solar_eclipse
   end interface
 end module ricemath_sky_c

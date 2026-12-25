@@ -79,4 +79,3 @@ def lunar_shadow_radii(jd_tt: float) -> ShadowRadii:
     umbra, penumbra, detail = ct.c_double(), ct.c_double(), TYPES["error_detail"]()
     check(_shadow(jd_tt, ct.byref(umbra), ct.byref(penumbra), ct.byref(detail)), detail)
     return ShadowRadii(umbra.value, penumbra.value)
-
