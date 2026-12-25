@@ -30,7 +30,10 @@ def test_import_keeps_the_gil_state() -> None:
     """Given the GIL is off before the import, it is still off after it."""
     check = getattr(sys, "_is_gil_enabled", None)
     before = check() if check else None
-    importlib.import_module("pyrmathsky._native_pyo3")
+    try:
+        importlib.import_module("pyrmathsky._native_pyo3")
+    except ModuleNotFoundError:
+        pytest.skip("The pyo3 module is not built in this run")
     after = check() if check else None
     if before is False and after is not False:
         pytest.fail("The import turned the GIL on")
