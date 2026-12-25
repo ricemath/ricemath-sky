@@ -30,6 +30,12 @@ public enum SkyErrorKind
 
     /// <summary>The error is not one of the known kinds.</summary>
     UnknownError = 6,
+
+    /// <summary>The correlation matrix has the wrong size or is not valid.</summary>
+    BadCorrelation = 7,
+
+    /// <summary>An output has no value: a jump of the formula, or no output is left.</summary>
+    Unavailable = 8,
 }
 
 /// <summary>The error of a failed call of the C library, with the fields of the C error detail.</summary>
