@@ -8,6 +8,11 @@
 static FILE *file;
 static rm_sky_constellation_boundary table[64];
 
+/* The COBOL test calls these three functions; the prototypes are here for the compiler. */
+int rmt_open(const char *path);
+int rmt_line(char *buf, int size);
+int rmt_parse(const char *text, rm_sky_constellation_boundary **rows);
+
 int rmt_open(const char *path) { if (file) fclose(file); file = fopen(path, "r"); return file != NULL; }
 
 /* Read one line into buf (NUL-ended, no newline). Returns 1, or 0 at the end. */

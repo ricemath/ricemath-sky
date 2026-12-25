@@ -21,7 +21,7 @@ const (
 	galNcpLonDeg  = 122.931_92
 )
 
-func precessDual(ra, dec, from, to dual) (dual, dual) {
+func precessDual(ra, dec, from, to dual) (ra2, dec2 dual) {
 	t0 := dualCenturies(from)
 	t := dualCenturies(to).sub(t0)
 	base := t0.scale(-0.000_139).addc(1.396_56).mul(t0).addc(2_306.218_1)
@@ -205,7 +205,7 @@ func GalacticToEquatorialPropagate(x, u []float64, corr [][]float64) (Equatorial
 	return EquatorialU{a, b}, err
 }
 
-// PhaseAngleU is PhaseAngle with one Measured per input in plain-call order. The elongation is radians, the distances kilometres.
+// PhaseAngleU is PhaseAngle with one Measured per input in plain-call order. The elongation is radians, the distances kilometers.
 //
 // Units are radians, julian days or years as in the plain call; the range of each input is the
 // same, and an invalid input is an error.
@@ -281,7 +281,7 @@ func runApsis(apsis Apsis, m []Measured, corr [][]float64, strict bool) (ApsisEv
 	if apsis == Aphelion {
 		target, factor, dfactor = math.Pi, 1.0+e, 1.0
 	}
-	warning, _ := NearLimitWarning(x, u, apsisIn)
+	warning := nearLimitOnly(x, u, apsisIn)
 	timeField := apsisTime(plain.JdTt, x, target, u, corr, warning, strict)
 	dist := Output(plain.Distance, []float64{0, 0, 0, 0, factor, a * dfactor}, u, corr, apsisIn, warning, strict)
 	return ApsisEventU{timeField, dist}, nil
@@ -309,8 +309,8 @@ func apsisTime(value float64, x []float64, target float64, u []float64, corr [][
 			w2 = w - 2*math.Pi
 		}
 		g1, g2 := timeGrad(w), timeGrad(w2)
-		s1, _ := Sigma(g1, u, corr, apsisIn, strict)
-		s2, _ := Sigma(g2, u, corr, apsisIn, strict)
+		s1 := sigmaOrZero(g1, u, corr, apsisIn, strict)
+		s2 := sigmaOrZero(g2, u, corr, apsisIn, strict)
 		best, big := g1, s1
 		if s2 > s1 {
 			best, big = g2, s2

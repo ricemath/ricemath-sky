@@ -297,13 +297,18 @@ for name, _pre, names, n_text, m_text in PROPAGATE:
             order.append(an)
     assert order == inputs, (name, order, inputs)
 
-    def quoted(items):
+    def param_kind(param: str) -> str:
+        """Return the words that describe one parameter in the Javadoc."""
+        return "integer input" if param.startswith("int") else "measured input"
+
+    def quoted(items: list[str]) -> str:
+        """Return the items as quoted, comma separated Java strings."""
         return ", ".join(f'"{i}"' for i in items)
 
     lines += [
         f"    /** Call {{@code rm_sky_{name}_propagate}} with measured inputs; the value has the",
         "     * same bits as the plain call.",
-        *[f"     * @param {p.split()[1]} {'integer input' if p.startswith('int') else 'measured input'}" for p in sig],
+        *[f"     * @param {p.split()[1]} {param_kind(p)}" for p in sig],
         "     * @return value, standard deviation and gradient of each output, with warnings",
         "     * @throws SkyException if an input is outside its range or no output is left",
         "     */",

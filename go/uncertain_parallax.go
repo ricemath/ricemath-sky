@@ -88,7 +88,7 @@ type ObserverPositionU struct{ RhoSin, RhoCos Field }
 // EquatorialU holds the two outputs of TopocentricEquatorialU.
 type EquatorialU struct{ RightAscension, Declination Field }
 
-func observerDual(lat, h dual) (dual, dual) {
+func observerDual(lat, h dual) (rhoSin, rhoCos dual) {
 	oneMinusF := 1 - EarthFlattening
 	sinLat, cosLat := lat.sin(), lat.cos()
 	u := sinLat.scale(oneMinusF).atan2(cosLat)
@@ -120,7 +120,7 @@ var observerSpec = callSpec{
 }
 
 // GeocentricObserverU is GeocentricObserver with a Measured for latitude (radians) and heightM
-// (metres). The error is not nil only when both outputs are unavailable.
+// (meters). The error is not nil only when both outputs are unavailable.
 //
 // Units are radians, julian days or years as in the plain call; the range of each input is the
 // same, and an invalid input is an error.
@@ -161,7 +161,7 @@ var topoSpec = callSpec{
 }
 
 // topoDual is the topocentric right ascension and declination with derivatives.
-func topoDual(ra, dec, dist, lat, h, lst dual) (dual, dual) {
+func topoDual(ra, dec, dist, lat, h, lst dual) (ra2, dec2 dual) {
 	rhoSin, rhoCos := observerDual(lat, h)
 	a := EarthEquatorialRadiusKm
 	scale := dist.chain(-a/(dist.v*dist.v), a/dist.v)

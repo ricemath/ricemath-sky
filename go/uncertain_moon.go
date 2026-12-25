@@ -141,14 +141,14 @@ var moonLocalIn = []Input{
 }
 
 // moonTopoDual returns the topocentric right ascension, declination and local sidereal time.
-func moonTopoDual(x []dual) (dual, dual, dual) {
+func moonTopoDual(x []dual) (ra, dec, siderealTime dual) {
 	j, dt, lat, lon, h := x[0], x[1], x[2], x[3], x[4]
 	tt := j.add(dt.divc(SecondsPerDay))
 	m := moonPositionDual(tt)
 	dpsi, deps := nutationDual(tt)
 	eps := meanObliquityDual(tt).add(deps)
 	lst := gmstDual(j).add(dpsi.mul(eps.cos())).add(lon)
-	ra, dec := topoDual(m[5], m[6], m[2], lat, h, lst)
+	ra, dec = topoDual(m[5], m[6], m[2], lat, h, lst)
 	return ra, dec, lst
 }
 

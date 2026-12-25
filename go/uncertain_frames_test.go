@@ -30,7 +30,7 @@ func TestUncertainFramesGradientsMatchDifferences(t *testing.T) {
 		if un != nil {
 			t.Fatalf("%s: %v", name, un)
 		}
-		plain := func(x []float64) []float64 { v, _ := c.spec.plain(x); return v }
+		plain := func(x []float64) []float64 { return mustVal(c.spec.plain(x)) }
 		for k := range gs {
 			fd := fdGrad(c.x, k, plain)
 			for i := range fd {
@@ -55,12 +55,12 @@ func TestUncertainFramesReferenceRows(t *testing.T) {
 		if !ok {
 			continue
 		}
-		out, _ := strconv.Atoi(c[1])
+		out := mustVal(strconv.Atoi(c[1]))
 		var x, g []float64
 		for i := 2; i < 6; i++ {
 			if v, err := strconv.ParseFloat(c[i], 64); err == nil {
 				x = append(x, v)
-				w, _ := strconv.ParseFloat(c[i+4], 64)
+				w := mustVal(strconv.ParseFloat(c[i+4], 64))
 				g = append(g, w)
 			}
 		}
@@ -90,31 +90,31 @@ func TestUncertainFramesReferenceRows(t *testing.T) {
 }
 
 func measuredOf(x, u []float64) []Measured {
-	m, _ := measuredFrom(x, u, len(x))
+	m := mustVal(measuredFrom(x, u, len(x)))
 	return m
 }
 
 // Given the same inputs, when the U and Propagate forms run, then each value has the bits of the plain result.
 func TestUncertainFramesValueBits(t *testing.T) {
 	m := func(v float64) Measured { return Measured{v, 1e-6} }
-	f, _ := IlluminatedFractionU(m(1.1))
-	pf, _ := IlluminatedFraction(1.1)
-	s, _ := AngularSeparationU(m(1), m(.2), m(1.3), m(.4))
-	ps, _ := AngularSeparation(1, .2, 1.3, .4)
-	o, _ := MeanObliquityU(m(2451545.3))
-	po, _ := MeanObliquity(2451545.3)
-	n, _ := NewNutationU(m(2451545.3))
-	pn, _ := NewNutation(2451545.3)
-	e, _ := EclipticToEquatorialU(m(1), m(.2), m(.409))
-	pe, _ := EclipticToEquatorial(1, .2, .409)
-	c, _ := EquatorialToEclipticU(m(1), m(.2), m(.409))
-	pc, _ := EquatorialToEcliptic(1, .2, .409)
-	h, _ := EquatorialToHorizontalU(m(1), m(.2), m(.8))
-	ph, _ := EquatorialToHorizontal(1, .2, .8)
-	q, _ := HorizontalToEquatorialU(m(1), m(.5), m(.8))
-	pq, _ := HorizontalToEquatorial(1, .5, .8)
-	a, _ := ParallacticAngleU(m(1), m(.2), m(.8))
-	pa, _ := ParallacticAngle(1, .2, .8)
+	f := mustVal(IlluminatedFractionU(m(1.1)))
+	pf := mustVal(IlluminatedFraction(1.1))
+	s := mustVal(AngularSeparationU(m(1), m(.2), m(1.3), m(.4)))
+	ps := mustVal(AngularSeparation(1, .2, 1.3, .4))
+	o := mustVal(MeanObliquityU(m(2451545.3)))
+	po := mustVal(MeanObliquity(2451545.3))
+	n := mustVal(NewNutationU(m(2451545.3)))
+	pn := mustVal(NewNutation(2451545.3))
+	e := mustVal(EclipticToEquatorialU(m(1), m(.2), m(.409)))
+	pe := mustVal(EclipticToEquatorial(1, .2, .409))
+	c := mustVal(EquatorialToEclipticU(m(1), m(.2), m(.409)))
+	pc := mustVal(EquatorialToEcliptic(1, .2, .409))
+	h := mustVal(EquatorialToHorizontalU(m(1), m(.2), m(.8)))
+	ph := mustVal(EquatorialToHorizontal(1, .2, .8))
+	q := mustVal(HorizontalToEquatorialU(m(1), m(.5), m(.8)))
+	pq := mustVal(HorizontalToEquatorial(1, .5, .8))
+	a := mustVal(ParallacticAngleU(m(1), m(.2), m(.8)))
+	pa := mustVal(ParallacticAngle(1, .2, .8))
 	pairs := [][2]float64{
 		{f.Value, pf},
 		{s.Value, ps},
@@ -159,7 +159,7 @@ func TestUncertainFramesCorrelation(t *testing.T) {
 	if !closeTo(p.Output.StdDev, math.Sqrt(v), 1e-12) {
 		t.Fatalf("%v vs %v", p.Output.StdDev, math.Sqrt(v))
 	}
-	q, _ := AngularSeparationPropagate(x, u, nil)
+	q := mustVal(AngularSeparationPropagate(x, u, nil))
 	if q.Output.StdDev == p.Output.StdDev {
 		t.Fatal("correlation had no effect")
 	}
@@ -174,7 +174,7 @@ func TestUncertainFramesNearLimitAndZenith(t *testing.T) {
 	if err != nil || r.Warning == nil || r.Warning.Kind != NearLimit {
 		t.Fatalf("near limit: %+v %v", r, err)
 	}
-	if r, _ := IlluminatedFractionU(Measured{1, 0.01}); r.Warning != nil {
+	if r := mustVal(IlluminatedFractionU(Measured{1, 0.01})); r.Warning != nil {
 		t.Fatal("far from limit")
 	}
 	// Zenith: declination = latitude, hour angle 0.
@@ -183,7 +183,7 @@ func TestUncertainFramesNearLimitAndZenith(t *testing.T) {
 	if err == nil || h.Azimuth.Err == nil {
 		t.Fatalf("zenith: %+v %v", h, err)
 	}
-	if e, _ := EquatorialToHorizontalU(Exact(0), Exact(0.5), Exact(0.5)); e.Azimuth.Err != nil {
+	if e := mustVal(EquatorialToHorizontalU(Exact(0), Exact(0.5), Exact(0.5))); e.Azimuth.Err != nil {
 		t.Fatal("exact zenith input is available")
 	}
 	if _, err := MeanObliquityU(Measured{1e12, 0}); err == nil {
