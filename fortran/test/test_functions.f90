@@ -119,7 +119,7 @@ contains
         call sky_constellation_at_b1875(number(f(3)), number(f(4)), rows, out, err)
       end if
       if (f(7)(1:13) == 'InvalidInput:') then
-        call check(err%code == SKY_INVALID_INPUT .and. trim(err%field) == trim(f(7)(14:)), &
+        call check(err%kind == SKY_INVALID_INPUT .and. trim(err%field) == trim(f(7)(14:)), &
           'error of ' // trim(f(1)) // ' ' // trim(f(2)))
         errors = errors + 1
       else
@@ -178,7 +178,7 @@ contains
     known = .true.
     y = 0.0_c_double
     select case (name)
-    case ('kind'); y = 0.0_c_double; if (e%has_eclipse /= 0) y = real(e%kind, c_double)
+    case ('kind'); y = 0.0_c_double; if (e%has_eclipse /= 0) y = real(e%kind + 1, c_double)
     case ('max'); y = e%maximum_jd_tt
     case ('max_alt'); y = e%maximum_sun_altitude
     case ('c1'); y = e%first_contact_jd_tt
@@ -204,12 +204,12 @@ contains
     rows(1) = sky_constellation_boundary(0.0_c_double, 6.0_c_double, -1.5_c_double, ['N', 'e', 'a'])
     call sky_local_solar_eclipse(2460409.26_c_double, 69.0_c_double, 1.6_c_double, -1.7_c_double, &
       100.0_c_double, out, err)
-    call check(err%code == SKY_INVALID_INPUT .and. trim(err%field) == 'latitude', 'latitude out of range')
+    call check(err%kind == SKY_INVALID_INPUT .and. trim(err%field) == 'latitude', 'latitude out of range')
     call sky_local_solar_eclipse(2460409.26_c_double, 69.0_c_double, 0.5_c_double, -1.7_c_double, &
       2.0e5_c_double, out, err)
-    call check(err%code == SKY_INVALID_INPUT .and. trim(err%field) == 'height_m', 'height out of range')
+    call check(err%kind == SKY_INVALID_INPUT .and. trim(err%field) == 'height_m', 'height out of range')
     call sky_constellation_at_b1875(1.0_c_double, 2.0_c_double, rows, c, err)
-    call check(err%code == SKY_INVALID_INPUT .and. trim(err%field) == 'declination', 'declination out of range')
+    call check(err%kind == SKY_INVALID_INPUT .and. trim(err%field) == 'declination', 'declination out of range')
     call sky_constellation_at_b1875(1.0_c_double, 0.5_c_double, rows, c, err)
     call check(err%code == 0 .and. sky_constellation_label(c) == 'Nea', 'good call after bad call')
   end subroutine test_invalid_inputs
