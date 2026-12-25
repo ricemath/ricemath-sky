@@ -71,9 +71,13 @@ def generate() -> str:
         signature = [f"{p}: number" for p, _ in params] + [f"{p}_std: number | null" for p, _ in real]
         values = ", ".join(p for p, _ in params)
         devs = ", ".join(f"{p}_std" for p, _ in real)
-        lines.append(f"export function {name}_u(")
-        lines.extend(f"  {s}," for s in signature)
-        lines.append("): (number | string | Error)[][] {")
+        one = f"export function {name}_u({', '.join(signature)}): (number | string | Error)[][] {{"
+        if len(one) <= 100:
+            lines.append(one)
+        else:
+            lines.append(f"export function {name}_u(")
+            lines.extend(f"  {s}," for s in signature)
+            lines.append("): (number | string | Error)[][] {")
         lines.append(f'  return measured("{name}", {pre}, [{values}], [{devs}]);')
         lines.append("}")
         text = "\n".join(lines)

@@ -21,10 +21,7 @@ export function julian_day_u(
  * @param year Decimal year, finite.
  * @param year_std Standard deviation of year, in its unit; empty counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
-export function delta_t_u(
-  year: number,
-  year_std: number | null,
-): (number | string | Error)[][] {
+export function delta_t_u(year: number, year_std: number | null): (number | string | Error)[][] {
   return measured("delta_t", 0, [year], [year_std]);
 }
 /** Change a UT1 Julian day to TT. With a standard deviation for each input.
@@ -73,10 +70,7 @@ export function jd_from_unix_u(
  * @param jd Julian day, finite and in the calendar range.
  * @param jd_std Standard deviation of jd, in its unit; empty counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
-export function unix_from_jd_u(
-  jd: number,
-  jd_std: number | null,
-): (number | string | Error)[][] {
+export function unix_from_jd_u(jd: number, jd_std: number | null): (number | string | Error)[][] {
   return measured("unix_from_jd", 0, [jd], [jd_std]);
 }
 /** Return the mean obliquity of the ecliptic. With a standard deviation for each input.
@@ -95,10 +89,7 @@ export function mean_obliquity_u(
  * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
  * @param jd_tt_std Standard deviation of jd_tt, in its unit; empty counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
-export function nutation_u(
-  jd_tt: number,
-  jd_tt_std: number | null,
-): (number | string | Error)[][] {
+export function nutation_u(jd_tt: number, jd_tt_std: number | null): (number | string | Error)[][] {
   return measured("nutation", 0, [jd_tt], [jd_tt_std]);
 }
 /** Rotate an ecliptic direction into equatorial coordinates. With a standard deviation for each input.
@@ -118,7 +109,12 @@ export function ecliptic_to_equatorial_u(
   latitude_std: number | null,
   obliquity_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("ecliptic_to_equatorial", 0, [longitude, latitude, obliquity], [longitude_std, latitude_std, obliquity_std]);
+  return measured(
+    "ecliptic_to_equatorial",
+    0,
+    [longitude, latitude, obliquity],
+    [longitude_std, latitude_std, obliquity_std],
+  );
 }
 /** Rotate an hour angle and declination into azimuth and altitude. With a standard deviation for each input.
  * @customfunction EQUATORIAL_TO_HORIZONTAL_U
@@ -137,7 +133,12 @@ export function equatorial_to_horizontal_u(
   declination_std: number | null,
   latitude_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("equatorial_to_horizontal", 0, [hour_angle, declination, latitude], [hour_angle_std, declination_std, latitude_std]);
+  return measured(
+    "equatorial_to_horizontal",
+    0,
+    [hour_angle, declination, latitude],
+    [hour_angle_std, declination_std, latitude_std],
+  );
 }
 /** Rotate azimuth and altitude into an hour angle and declination. With a standard deviation for each input.
  * @customfunction HORIZONTAL_TO_EQUATORIAL_U
@@ -156,7 +157,12 @@ export function horizontal_to_equatorial_u(
   altitude_std: number | null,
   latitude_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("horizontal_to_equatorial", 0, [azimuth, altitude, latitude], [azimuth_std, altitude_std, latitude_std]);
+  return measured(
+    "horizontal_to_equatorial",
+    0,
+    [azimuth, altitude, latitude],
+    [azimuth_std, altitude_std, latitude_std],
+  );
 }
 /** Return the parallactic angle of a direction. With a standard deviation for each input.
  * @customfunction PARALLACTIC_ANGLE_U
@@ -175,7 +181,12 @@ export function parallactic_angle_u(
   declination_std: number | null,
   latitude_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("parallactic_angle", 0, [hour_angle, declination, latitude], [hour_angle_std, declination_std, latitude_std]);
+  return measured(
+    "parallactic_angle",
+    0,
+    [hour_angle, declination, latitude],
+    [hour_angle_std, declination_std, latitude_std],
+  );
 }
 /** Return the Greenwich mean sidereal time. With a standard deviation for each input.
  * @customfunction GREENWICH_MEAN_SIDEREAL_TIME_U
@@ -224,7 +235,12 @@ export function angular_separation_u(
   ra2_std: number | null,
   dec2_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("angular_separation", 0, [ra1, dec1, ra2, dec2], [ra1_std, dec1_std, ra2_std, dec2_std]);
+  return measured(
+    "angular_separation",
+    0,
+    [ra1, dec1, ra2, dec2],
+    [ra1_std, dec1_std, ra2_std, dec2_std],
+  );
 }
 /** Precess an equatorial direction between two TT dates. With a standard deviation for each input.
  * @customfunction PRECESS_EQUATORIAL_U
@@ -247,7 +263,12 @@ export function precess_equatorial_u(
   jd_tt_from_std: number | null,
   jd_tt_to_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("precess_equatorial", 0, [right_ascension, declination, jd_tt_from, jd_tt_to], [right_ascension_std, declination_std, jd_tt_from_std, jd_tt_to_std]);
+  return measured(
+    "precess_equatorial",
+    0,
+    [right_ascension, declination, jd_tt_from, jd_tt_to],
+    [right_ascension_std, declination_std, jd_tt_from_std, jd_tt_to_std],
+  );
 }
 /** Rotate an equatorial direction into ecliptic coordinates. With a standard deviation for each input.
  * @customfunction EQUATORIAL_TO_ECLIPTIC_U
@@ -266,7 +287,12 @@ export function equatorial_to_ecliptic_u(
   declination_std: number | null,
   obliquity_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("equatorial_to_ecliptic", 0, [right_ascension, declination, obliquity], [right_ascension_std, declination_std, obliquity_std]);
+  return measured(
+    "equatorial_to_ecliptic",
+    0,
+    [right_ascension, declination, obliquity],
+    [right_ascension_std, declination_std, obliquity_std],
+  );
 }
 /** Rotate an equatorial direction into galactic coordinates. With a standard deviation for each input.
  * @customfunction EQUATORIAL_TO_GALACTIC_U
@@ -281,7 +307,12 @@ export function equatorial_to_galactic_u(
   right_ascension_std: number | null,
   declination_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("equatorial_to_galactic", 0, [right_ascension, declination], [right_ascension_std, declination_std]);
+  return measured(
+    "equatorial_to_galactic",
+    0,
+    [right_ascension, declination],
+    [right_ascension_std, declination_std],
+  );
 }
 /** Rotate a galactic direction into equatorial coordinates. With a standard deviation for each input.
  * @customfunction GALACTIC_TO_EQUATORIAL_U
@@ -296,7 +327,12 @@ export function galactic_to_equatorial_u(
   longitude_std: number | null,
   latitude_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("galactic_to_equatorial", 0, [longitude, latitude], [longitude_std, latitude_std]);
+  return measured(
+    "galactic_to_equatorial",
+    0,
+    [longitude, latitude],
+    [longitude_std, latitude_std],
+  );
 }
 /** Return the geocentric position of the Sun. With a standard deviation for each input.
  * @customfunction SUN_POSITION_U
@@ -337,7 +373,12 @@ export function sun_hour_angle_u(
   delta_t_std: number | null,
   longitude_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("sun_hour_angle", 0, [jd_ut1, delta_t, longitude], [jd_ut1_std, delta_t_std, longitude_std]);
+  return measured(
+    "sun_hour_angle",
+    0,
+    [jd_ut1, delta_t, longitude],
+    [jd_ut1_std, delta_t_std, longitude_std],
+  );
 }
 /** Return the horizontal position of the Sun. With a standard deviation for each input.
  * @customfunction SUN_HORIZONTAL_U
@@ -360,7 +401,12 @@ export function sun_horizontal_u(
   latitude_std: number | null,
   longitude_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("sun_horizontal", 0, [jd_ut1, delta_t, latitude, longitude], [jd_ut1_std, delta_t_std, latitude_std, longitude_std]);
+  return measured(
+    "sun_horizontal",
+    0,
+    [jd_ut1, delta_t, latitude, longitude],
+    [jd_ut1_std, delta_t_std, latitude_std, longitude_std],
+  );
 }
 /** Return the geocentric position of the Moon. With a standard deviation for each input.
  * @customfunction MOON_POSITION_U
@@ -398,7 +444,12 @@ export function moon_topocentric_u(
   longitude_std: number | null,
   height_m_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("moon_topocentric", 0, [jd_ut1, delta_t, latitude, longitude, height_m], [jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std]);
+  return measured(
+    "moon_topocentric",
+    0,
+    [jd_ut1, delta_t, latitude, longitude, height_m],
+    [jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std],
+  );
 }
 /** Return the horizontal position of the Moon. With a standard deviation for each input.
  * @customfunction MOON_HORIZONTAL_U
@@ -425,7 +476,12 @@ export function moon_horizontal_u(
   longitude_std: number | null,
   height_m_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("moon_horizontal", 0, [jd_ut1, delta_t, latitude, longitude, height_m], [jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std]);
+  return measured(
+    "moon_horizontal",
+    0,
+    [jd_ut1, delta_t, latitude, longitude, height_m],
+    [jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std],
+  );
 }
 /** Return the geocentric observer terms for a latitude and height. With a standard deviation for each input.
  * @customfunction GEOCENTRIC_OBSERVER_U
@@ -471,7 +527,19 @@ export function topocentric_equatorial_u(
   height_m_std: number | null,
   local_sidereal_time_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("topocentric_equatorial", 0, [right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time], [right_ascension_std, declination_std, distance_km_std, latitude_std, height_m_std, local_sidereal_time_std]);
+  return measured(
+    "topocentric_equatorial",
+    0,
+    [right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time],
+    [
+      right_ascension_std,
+      declination_std,
+      distance_km_std,
+      latitude_std,
+      height_m_std,
+      local_sidereal_time_std,
+    ],
+  );
 }
 /** Return the refraction from an apparent altitude. With a standard deviation for each input.
  * @customfunction REFRACTION_FROM_APPARENT_U
@@ -490,7 +558,12 @@ export function refraction_from_apparent_u(
   pressure_hpa_std: number | null,
   temperature_c_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("refraction_from_apparent", 0, [altitude, pressure_hpa, temperature_c], [altitude_std, pressure_hpa_std, temperature_c_std]);
+  return measured(
+    "refraction_from_apparent",
+    0,
+    [altitude, pressure_hpa, temperature_c],
+    [altitude_std, pressure_hpa_std, temperature_c_std],
+  );
 }
 /** Return the refraction from a true altitude. With a standard deviation for each input.
  * @customfunction REFRACTION_FROM_TRUE_U
@@ -509,7 +582,12 @@ export function refraction_from_true_u(
   pressure_hpa_std: number | null,
   temperature_c_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("refraction_from_true", 0, [altitude, pressure_hpa, temperature_c], [altitude_std, pressure_hpa_std, temperature_c_std]);
+  return measured(
+    "refraction_from_true",
+    0,
+    [altitude, pressure_hpa, temperature_c],
+    [altitude_std, pressure_hpa_std, temperature_c_std],
+  );
 }
 /** Return the Sun-Moon-Earth phase angle. With a standard deviation for each input.
  * @customfunction PHASE_ANGLE_U
@@ -528,7 +606,12 @@ export function phase_angle_u(
   sun_distance_km_std: number | null,
   moon_distance_km_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("phase_angle", 0, [elongation, sun_distance_km, moon_distance_km], [elongation_std, sun_distance_km_std, moon_distance_km_std]);
+  return measured(
+    "phase_angle",
+    0,
+    [elongation, sun_distance_km, moon_distance_km],
+    [elongation_std, sun_distance_km_std, moon_distance_km_std],
+  );
 }
 /** Return the lit fraction of the disc. With a standard deviation for each input.
  * @customfunction ILLUMINATED_FRACTION_U
@@ -562,7 +645,12 @@ export function bright_limb_angle_u(
   moon_right_ascension_std: number | null,
   moon_declination_std: number | null,
 ): (number | string | Error)[][] {
-  return measured("bright_limb_angle", 0, [sun_right_ascension, sun_declination, moon_right_ascension, moon_declination], [sun_right_ascension_std, sun_declination_std, moon_right_ascension_std, moon_declination_std]);
+  return measured(
+    "bright_limb_angle",
+    0,
+    [sun_right_ascension, sun_declination, moon_right_ascension, moon_declination],
+    [sun_right_ascension_std, sun_declination_std, moon_right_ascension_std, moon_declination_std],
+  );
 }
 /** Return the illumination of the Moon. With a standard deviation for each input.
  * @customfunction MOON_ILLUMINATION_U
