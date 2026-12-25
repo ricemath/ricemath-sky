@@ -1,7 +1,10 @@
 //! Compiles and runs `capi/tests/measured.c` as C99, and checks that each measured declaration
 //! has an export and a pair (double and single precision).
 
-#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
+#![cfg_attr(
+    not(all(unix, not(target_env = "musl"))),
+    allow(dead_code, unused_imports)
+)]
 
 use std::path::PathBuf;
 use std::process::Command;
