@@ -289,27 +289,38 @@ def gen_propagate(out: list[str], natives: list[str]) -> None:
         nat += ["double* value", "double* std_dev", "double* corr", "double* out_value", "double* out_std_dev",
                 "int* out_note", "double* out_grad", "N_error_detail* detail"]
         natives += ["    [LibraryImport(LibraryName)]", f"    {CC}",
-                    f"    internal static partial int rm_sky_{name}_propagate({', '.join(nat)});", ""]
+                    (f"    internal static partial int "
+                    f"rm_sky_{name}_propagate({', '.join(nat)});"), ""]
         in_names = ", ".join(f'"{i}"' for i in inputs)
         out_names = ", ".join(f'"{o}"' for o in outputs)
         meas = [f"Measured {camel(i)}" for i in inputs]
         out += [
-            f"    /// <summary>Calls {pascal_name} with measured inputs; the value has the same bits as the plain call.</summary>",
+            (f"    /// <summary>Calls {pascal_name} with measured inputs; the value has the "
+            f"same bits as the plain call.</summary>"),
             *[f"    /// <param name=\"{u}\">The integer input.</param>" for u in lead_use],
-            *[f"    /// <param name=\"{camel(i)}\">The measured input: value and standard deviation.</param>" for i in inputs],
-            "    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>",
-            "    /// <exception cref=\"SkyException\">An input is outside its range, or no output is left.</exception>",
+            *[(f"    /// <param name=\"{camel(i)}\">The measured input: value and standard "
+            f"deviation.</param>") for i in inputs],
+            ("    /// <returns>Value, standard deviation and gradient of each output, with "
+            "near_limit warnings.</returns>"),
+            ("    /// <exception cref=\"SkyException\">An input is outside its range, or no "
+            "output is left.</exception>"),
             f"    public static MeasuredResult {pascal_name}({', '.join(lead_sig + meas)}) =>",
             f"        {pascal_name}Propagate({', '.join(lead_use + ['[' + ', '.join(camel(i) + '.Value' for i in inputs) + ']', '[' + ', '.join(camel(i) + '.StdDev' for i in inputs) + ']'])});",
             "",
-            f"    /// <summary>Calls rm_sky_{name}_propagate with spans and an optional correlation matrix.</summary>",
+            (f"    /// <summary>Calls rm_sky_{name}_propagate with spans and an optional "
+            f"correlation matrix.</summary>"),
             *[f"    /// <param name=\"{u}\">The integer input.</param>" for u in lead_use],
-            "    /// <param name=\"values\">The nominal values of the real inputs, in the order of the plain call.</param>",
+            ("    /// <param name=\"values\">The nominal values of the real inputs, in the "
+            "order of the plain call.</param>"),
             "    /// <param name=\"stdDevs\">The standard deviations; 0 is an exact input.</param>",
-            "    /// <param name=\"corr\">The row-major correlation matrix, or empty for independent inputs.</param>",
-            "    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>",
-            "    /// <exception cref=\"SkyException\">An input or the matrix is not valid, or no output is left.</exception>",
-            f"    public static MeasuredResult {pascal_name}Propagate({', '.join(lead_sig + ['ReadOnlySpan<double> values', 'ReadOnlySpan<double> stdDevs', 'ReadOnlySpan<double> corr = default'])})",
+            ("    /// <param name=\"corr\">The row-major correlation matrix, or empty for "
+            "independent inputs.</param>"),
+            ("    /// <returns>Value, standard deviation and gradient of each output, with "
+            "near_limit warnings.</returns>"),
+            ("    /// <exception cref=\"SkyException\">An input or the matrix is not valid, "
+            "or no output is left.</exception>"),
+            (f"    public static MeasuredResult "
+            f"{pascal_name}Propagate({', '.join(lead_sig + ['ReadOnlySpan<double> values', 'ReadOnlySpan<double> stdDevs', 'ReadOnlySpan<double> corr = default'])})"),
             "    {",
             f"        CheckShapes(values, stdDevs, corr, {n});",
             f"        var outValue = new double[{m}];",
@@ -318,14 +329,17 @@ def gen_propagate(out: list[str], natives: list[str]) -> None:
             f"        var outGrad = new double[{m * n}];",
             "        N_error_detail d = default;",
             "        int code;",
-            "        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)",
+            ("        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os "
+            "= outStd, og = outGrad)"),
             "        fixed (int* on = outNote)",
             "        {",
-            f"            code = Native.rm_sky_{name}_propagate({', '.join(lead_use + ['pv', 'ps', 'pc', 'ov', 'os', 'on', 'og', '&d'])});",
+            (f"            code = "
+            f"Native.rm_sky_{name}_propagate({', '.join(lead_use + ['pv', 'ps', 'pc', 'ov', 'os', 'on', 'og', '&d'])});"),
             "        }",
             "",
             "        Native.Check(code, d);",
-            f"        return Finish([{in_names}], [{out_names}], outValue, outStd, outNote, outGrad);",
+            (f"        return Finish([{in_names}], [{out_names}], outValue, outStd, outNote, "
+            f"outGrad);"),
             "    }",
             "",
         ]
@@ -426,7 +440,8 @@ def function_sections() -> tuple[str, list[str]]:
             lines += [doc.strip(), ""]
     for pname, *_rest in PROPAGATE:
         lines += [f"### `{pascal(pname)}Propagate`", "",
-                  (f"Calls `rm_sky_{pname}_propagate` with spans of values and standard deviations and an optional "
+                  ((f"Calls `rm_sky_{pname}_propagate` with spans of values and standard "
+                  f"deviations and an optional ")
                    f"correlation matrix. `{pascal(pname)}` with `Measured` arguments calls it."), ""]
     for name, text in (("error_kind", "Gives the kind of error for a diagnostic code."),
                        ("error_kind_name", "Gives the name of an error kind."),
