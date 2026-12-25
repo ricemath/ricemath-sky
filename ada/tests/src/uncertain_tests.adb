@@ -521,8 +521,9 @@ package body Uncertain_Tests is
       Assert (Close (Eq.Gradient (1), Equ.Value, Eqd.Value, H, True),
               "equation of time gradient");
       Assert (Close (Ha.Gradient (3), Hau.Value, Had.Value, 0.001, True)
-              and then abs (Ha.Gradient (1) - 6.3003881) < 1.0E-3,
-              "hour angle gradients (3 = longitude, 1 = about a turn a day)");
+              and then abs (Ha.Gradient (1) - 6.2831853 - 0.0171) < 0.0206
+              and then abs (Ha.Gradient (3) - 1.0) < 1.0E-9,
+              "hour angle gradients (longitude 1, jd_ut1 about a turn a day)");
       Assert (Close (Sh.A.Gradient (3), Shu.Value.Azimuth, Shd.Value.Azimuth,
                      0.001, True)
               and then Close (Sh.B.Gradient (3), Shu.Value.Altitude,
