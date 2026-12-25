@@ -569,6 +569,10 @@ test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 diff -u target/capi/example.expected target/wasm/example.expected
 
+step "Go: uncertainty forms cover the C header (coverage test) and the user page is current"
+cargo test --offline --locked $J --test go_uncertainty_coverage
+python3 tools/gen_go_uncertainty_docs.py --check
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

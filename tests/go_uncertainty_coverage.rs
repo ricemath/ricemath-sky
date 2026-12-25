@@ -115,18 +115,6 @@ fn removed_form_is_reported() {
 #[test]
 fn user_page_lists_every_go_uncertainty_form() {
     let page = fs::read_to_string(root().join("docs/pages/go-uncertainty.md")).expect("page");
-    let mut n = 0;
-    for name in go_exports(&root().join("go")) {
-        if let Some(base) = name.strip_suffix("U") {
-            if name.starts_with("New") || name.chars().nth(0).is_some() {
-                let src = fs::read_to_string(root().join("go")).ok();
-                let _ = src;
-            }
-            let _ = base;
-        }
-        n += 1;
-    }
-    assert!(n > 0);
     for f in header_functions(&fs::read_to_string(root().join("capi/include/ricemath_sky_uncertain.h")).unwrap()) {
         let c = camel(&f);
         let plain = format!("sky.{c}(");
