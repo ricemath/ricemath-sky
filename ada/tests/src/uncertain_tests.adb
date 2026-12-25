@@ -5,6 +5,7 @@ with Ricemath_Sky.Types;
 with Ricemath_Sky.Refraction;
 with Ricemath_Sky.Time;
 with Ricemath_Sky.Frames;
+with Ricemath_Sky.Illumination;
 
 package body Uncertain_Tests is
 
@@ -14,6 +15,7 @@ package body Uncertain_Tests is
    package R is new Ricemath_Sky.Refraction (Long_Float, Sky);
    package Tm is new Ricemath_Sky.Time (Long_Float, Sky);
    package Fr is new Ricemath_Sky.Frames (Long_Float, Sky);
+   package Il is new Ricemath_Sky.Illumination (Long_Float, Sky);
    use R.U;
 
    --  Plain literals still compile (no qualified expression) and the
@@ -228,6 +230,78 @@ package body Uncertain_Tests is
       Assert (Raised, "azimuth at the zenith is unavailable");
    end Test_Frames;
 
+   --  Galactic_To_Equatorial and the illumination overloads: same bits as
+   --  the plain call, gradient equal to a central difference, a correlated
+   --  case, a near-limit case and the unavailable output.
+   procedure Test_Illumination (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type Il.U.Note_Kind;
+      H : constant Long_Float := 1.0E-6;
+      Raised : Boolean := False;
+      G  : constant Fr.Pair :=
+        Fr.Galactic_To_Equatorial ((2.0, 1.0E-6), (0.3, 1.0E-6));
+      Gp : constant Fr.Equatorial_Results.Result :=
+        Fr.Galactic_To_Equatorial (2.0, 0.3);
+      Gu : constant Fr.Equatorial_Results.Result :=
+        Fr.Galactic_To_Equatorial (2.0 + H, 0.3);
+      Gd : constant Fr.Equatorial_Results.Result :=
+        Fr.Galactic_To_Equatorial (2.0 - H, 0.3);
+      Pa : constant Il.Propagated :=
+        Il.Phase_Angle ((1.0, 1.0E-6), (149_597_870.7, 1.0),
+                        (384_400.0, 1.0));
+      Pp : constant Il.Result :=
+        Il.Phase_Angle (1.0, 149_597_870.7, 384_400.0);
+      Pu : constant Il.Result :=
+        Il.Phase_Angle (1.0 + H, 149_597_870.7, 384_400.0);
+      Pd : constant Il.Result :=
+        Il.Phase_Angle (1.0 - H, 149_597_870.7, 384_400.0);
+      Fu : constant Il.Result := Il.Illuminated_Fraction (0.5 + H);
+      Fd : constant Il.Result := Il.Illuminated_Fraction (0.5 - H);
+      Fr1 : constant Il.Propagated := Il.Illuminated_Fraction ((0.5, 0.01));
+      Fn : constant Il.Propagated := Il.Illuminated_Fraction ((3.13, 0.01));
+      Bu : constant Il.Result := Il.Bright_Limb_Angle (1.0, 0.2, 1.3 + H, 0.1);
+      Bd : constant Il.Result := Il.Bright_Limb_Angle (1.0, 0.2, 1.3 - H, 0.1);
+      Bl : constant Il.Propagated :=
+        Il.Bright_Limb_Angle ((1.0, 0.01), (0.2, 0.01), (1.3, 0.01),
+                              (0.1, 0.01));
+      Bc : constant Il.Propagated :=
+        Il.Bright_Limb_Angle ((1.0, 0.01), (0.2, 0.01), (1.3, 0.01),
+                              (0.1, 0.01),
+                              [[1.0, 0.0, 1.0, 0.0], [0.0, 1.0, 0.0, 0.0],
+                               [1.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]);
+   begin
+      Assert (Gp.Ok and then Fr.U.Value (G.A) = Gp.Value.Right_Ascension
+              and then Fr.U.Value (G.B) = Gp.Value.Declination,
+              "galactic bits");
+      Assert (abs (G.A.Gradient (1) - (Gu.Value.Right_Ascension
+                                       - Gd.Value.Right_Ascension)
+                                      / (2.0 * H)) < 1.0E-6,
+              "galactic gradient");
+      Assert (Pp.Ok and then Il.U.Value (Pa) = Pp.Value, "phase bits");
+      Assert (abs (Pa.Gradient (1) - (Pu.Value - Pd.Value) / (2.0 * H))
+              < 1.0E-6, "phase gradient");
+      Assert (Image (Pa.Note) = "", "phase no note");
+      Assert (abs (Fr1.Gradient (1) - (Fu.Value - Fd.Value) / (2.0 * H))
+              < 1.0E-6, "fraction gradient");
+      Assert (Image (Fn.Note) = "near_limit: phase_angle",
+              "fraction near limit: " & Image (Fn.Note));
+      Assert (abs (Bl.Gradient (3) - (Bu.Value - Bd.Value) / (2.0 * H))
+              < 1.0E-6, "limb gradient");
+      Assert (Bc.Std_Dev < Bl.Std_Dev, "limb correlation lowers std_dev");
+      begin
+         declare
+            Z : constant Il.Propagated :=
+              Il.Bright_Limb_Angle ((1.0, 0.01), (0.2, 0.0), (1.0, 0.0),
+                                    (0.2, 0.0));
+         begin
+            Assert (Z.Std_Dev < 0.0, "unreachable");
+         end;
+      exception
+         when Il.U.Binding_Error => Raised := True;
+      end;
+      Assert (Raised, "coincident directions are unavailable");
+   end Test_Illumination;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
@@ -240,6 +314,8 @@ package body Uncertain_Tests is
         (T, Test_Time'Unrestricted_Access, "time overloads");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Frames'Unrestricted_Access, "frames overloads");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Illumination'Unrestricted_Access, "illumination overloads");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is
