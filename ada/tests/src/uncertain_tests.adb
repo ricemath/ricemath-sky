@@ -235,7 +235,6 @@ package body Uncertain_Tests is
    --  case, a near-limit case and the unavailable output.
    procedure Test_Illumination (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use type Il.U.Note_Kind;
       H : constant Long_Float := 1.0E-6;
       Raised : Boolean := False;
       G  : constant Fr.Pair :=
@@ -280,11 +279,11 @@ package body Uncertain_Tests is
       Assert (Pp.Ok and then Il.U.Value (Pa) = Pp.Value, "phase bits");
       Assert (abs (Pa.Gradient (1) - (Pu.Value - Pd.Value) / (2.0 * H))
               < 1.0E-6, "phase gradient");
-      Assert (Image (Pa.Note) = "", "phase no note");
+      Assert (Il.U.Image (Pa.Note) = "", "phase no note");
       Assert (abs (Fr1.Gradient (1) - (Fu.Value - Fd.Value) / (2.0 * H))
               < 1.0E-6, "fraction gradient");
-      Assert (Image (Fn.Note) = "near_limit: phase_angle",
-              "fraction near limit: " & Image (Fn.Note));
+      Assert (Il.U.Image (Fn.Note) = "near_limit: phase_angle",
+              "fraction near limit: " & Il.U.Image (Fn.Note));
       Assert (abs (Bl.Gradient (3) - (Bu.Value - Bd.Value) / (2.0 * H))
               < 1.0E-6, "limb gradient");
       Assert (Bc.Std_Dev < Bl.Std_Dev, "limb correlation lowers std_dev");
