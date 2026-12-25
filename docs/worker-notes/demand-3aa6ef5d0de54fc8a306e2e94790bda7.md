@@ -1,3 +1,0 @@
-- start: fix fmt of tests/changelog_release_0_1_2.rs (long const line), check 25-entry count, run focused test
-- fixed fmt via rustfmt on changelog test; focused test 6/6 pass
-- clippy checked; committing
