@@ -36,3 +36,7 @@ Every function above that the add-in or the XLL already has gets a `_U` function
 ## Java
 
 The Java package has a `Measured` overload for every in-scope function that has a C `_propagate` form (the first group of the C header). The functions that the C header does not yet cover have no Java overload. The seams and limits are those of the C functions.
+
+## Go
+
+The Go package (native, no cgo) has `U` and `Propagate` forms for the functions of the C header that appear in the `_propagate` group, in this order. Done in part 1 (first half of the missing list): `illuminated_fraction`, `angular_separation`, `mean_obliquity`, `nutation`, `ecliptic_to_equatorial`, `equatorial_to_ecliptic`, `equatorial_to_horizontal`, `horizontal_to_equatorial`, `parallactic_angle`. Still missing (part 2): `greenwich_mean_sidereal_time`, `greenwich_apparent_sidereal_time`, `precess_equatorial`, `equatorial_to_galactic`, `galactic_to_equatorial`, `phase_angle`, `bright_limb_angle`, `next_apsis_kepler`. The seams and limits are those of the C functions: all of the part 1 functions are smooth; the azimuth and the hour angle have no slope at the zenith (output unavailable).
