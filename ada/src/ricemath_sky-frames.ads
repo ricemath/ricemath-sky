@@ -2,6 +2,7 @@
 --  galactic changes, the sidereal time and the angle between two directions.
 --  All angles are in radians. Same checks and same order as src/frames.rs.
 with Ricemath_Sky.Types;
+with Ricemath_Sky.Uncertain;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
@@ -103,5 +104,75 @@ is
    --  Inverse of the above. Errors: longitude, latitude.
    function Galactic_To_Equatorial
      (Longitude, Latitude : Real) return Equatorial_Results.Result;
+
+   --  Numbers with an uncertainty: same names, a Measured (value, std_dev)
+   --  for each real input in the order of the plain call, and an optional
+   --  correlation matrix (the identity when it is left out). The value has
+   --  the bits of the plain call; the std_dev uses the exact gradient of
+   --  the same formulas and the full correlation matrix. A bad std_dev or
+   --  correlation matrix, or a core error, raises Binding_Error. A gradient
+   --  that is not finite for an input with a std_dev above 0 (the azimuth
+   --  at the zenith) raises Binding_Error "unavailable: ...". The near_limit
+   --  note names the first input whose value +- 2 std_dev leaves its range
+   --  (an angle: -pi/2 .. pi/2 for a latitude or declination; a Julian day:
+   --  365250 days around J2000.0). The wrap of an angle changes a value by
+   --  a whole turn and no derivative; no function here has a seam.
+   package U is new Ricemath_Sky.Uncertain (Real);
+   subtype Measured is U.Measured;
+   subtype Propagated is U.Propagated;
+   subtype Matrix is U.Matrix;
+
+   --  Two outputs, each with its own std_dev and gradient: A is the first
+   --  output of the plain record (longitude, right ascension, azimuth, hour
+   --  angle) and B the second.
+   type Pair (N : Positive) is record
+      A : Propagated (N);
+      B : Propagated (N);
+   end record;
+
+   function Mean_Obliquity
+     (Jd_Tt : Measured; Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Nutation
+     (Jd_Tt : Measured; Corr : Matrix := U.No_Corr) return Pair;
+
+   function Ecliptic_To_Equatorial
+     (Longitude, Latitude, Obliquity : Measured; Corr : Matrix := U.No_Corr)
+      return Pair;
+
+   function Equatorial_To_Ecliptic
+     (Right_Ascension, Declination, Obliquity : Measured;
+      Corr : Matrix := U.No_Corr) return Pair;
+
+   function Equatorial_To_Horizontal
+     (Hour_Angle, Declination, Latitude : Measured;
+      Corr : Matrix := U.No_Corr) return Pair;
+
+   function Horizontal_To_Equatorial
+     (Azimuth, Altitude, Latitude : Measured; Corr : Matrix := U.No_Corr)
+      return Pair;
+
+   function Parallactic_Angle
+     (Hour_Angle, Declination, Latitude : Measured;
+      Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Greenwich_Mean_Sidereal_Time
+     (Jd_Ut1 : Measured; Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Greenwich_Apparent_Sidereal_Time
+     (Jd_Ut1, Jd_Tt : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated;
+
+   function Angular_Separation
+     (Ra1, Dec1, Ra2, Dec2 : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated;
+
+   function Precess_Equatorial
+     (Right_Ascension, Declination, Jd_Tt_From, Jd_Tt_To : Measured;
+      Corr : Matrix := U.No_Corr) return Pair;
+
+   function Equatorial_To_Galactic
+     (Right_Ascension, Declination : Measured; Corr : Matrix := U.No_Corr)
+      return Pair;
 
 end Ricemath_Sky.Frames;
