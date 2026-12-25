@@ -11,7 +11,8 @@ fixture: values.tsv rise_transit_set
 formula: "hourly samples of g = altitude - standard altitude and of the hour angle H over [start, start + 1); sign changes bracket the events; bisection to a bracket of 2^-30 day"
 range_note: "jd_ut1_start within 365250 days of J2000.0; |delta_t| <= 1e6 s; latitude in [-pi/2, pi/2]; |longitude| <= 2 pi (else InvalidInput); a non-finite body state gives NoValue; no event gives None"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
   - source: "Astronomy Engine (MIT); not installed, no code or test data read or copied"

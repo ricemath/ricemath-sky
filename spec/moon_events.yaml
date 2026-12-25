@@ -11,7 +11,8 @@ fixture: values.tsv moon_rise_set
 formula: "rise_transit_set with the apparent Moon of crate::moon and the standard altitude 0.7275 parallax - 0.5667 degree"
 range_note: "as rise_transit_set; None on a day without the event"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
   - source: "Astronomy Engine (MIT); not installed, no code or test data read or copied"

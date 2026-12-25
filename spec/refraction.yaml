@@ -12,10 +12,12 @@ fixture: values.tsv refraction_from_apparent
 formula: "R = cot(h + 7.31 / (h + 4.4)) arcmin (from apparent), R = 1.02 cot(h + 10.3 / (h + 5.11)) arcmin (from true), h in degrees, clipped at 0, times (P / 1010) (283 / (273 + T))"
 range_note: "altitude in [-2 deg, pi/2]; pressure_hpa >= 0; temperature_c > -273 (else InvalidInput with the name)"
 citations:
-  - source: "Bennett, G. G. (1982), the refraction formula from the apparent altitude, and Saemundsson, T. (1986), the formula from the true altitude, as quoted by the textbooks of practical astronomy; not read"
+  - work: bennett1982
+    source: "Bennett, G. G. (1982), the refraction formula from the apparent altitude, and Saemundsson, T. (1986), the formula from the true altitude, as quoted by the textbooks of practical astronomy; not read"
     locator: "missing"
     read: none
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"

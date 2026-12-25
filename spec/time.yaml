@@ -15,7 +15,8 @@ fixture: values.tsv julian_day
 formula: "JD = JDN(y, m, floor(d)) - 1/2 + frac(d) with integer floor division; the inverse integer algorithm; delta T: polynomial segments 1900 to 2050, -20 + 32 u^2 - 0.5628 (2150 - y) to 2150, -20 + 32 u^2 outside, u = (y - 1820) / 100; TT = UT1 + delta T / 86400"
 range_note: "year -9999 ..= 9999, month 1 ..= 12, day in [1, days + 1); jd of calendar_date in the years -9999 ..= 9999; delta_t year finite in [-9999, 9999]; |delta_t| <= 1e6 s (else InvalidInput with the name)"
 citations:
-  - source: "Espenak, F. and Meeus, J., the polynomial expressions for delta T (NASA, 2006), and Morrison, L. V. and Stephenson, F. R. (2004), the long-term parabola; the coefficients were written from memory in the seed session and are stated in src/time.rs as the rule of the crate; not read"
+  - work: morrison2004
+    source: "Espenak, F. and Meeus, J., the polynomial expressions for delta T (NASA, 2006), and Morrison, L. V. and Stephenson, F. R. (2004), the long-term parabola; the coefficients were written from memory in the seed session and are stated in src/time.rs as the rule of the crate; not read"
     locator: "missing"
     read: none
   - source: "Python standard library (PSF licence), datetime.date.toordinal and fromordinal (proleptic Gregorian): route S of the generator only"

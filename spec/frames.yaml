@@ -21,7 +21,8 @@ citations:
     source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
-  - source: "The IAU 1980 obliquity polynomial (Lieske et al. 1977) and the IAU 1982 sidereal time (Aoki et al. 1982); written from memory; not read"
+  - work: lieske1977
+    source: "The IAU 1980 obliquity polynomial (Lieske et al. 1977) and the IAU 1982 sidereal time (Aoki et al. 1982); written from memory; not read"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"

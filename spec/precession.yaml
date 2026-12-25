@@ -13,10 +13,12 @@ fixture: ../data/precession.tsv precess_equatorial
 formula: "zeta, z, theta polynomials in T and t (arcsec); rotation R3(-z) R2(theta) R3(-zeta) of the unit vector; galactic pole RA 192.85948 deg, Dec 27.12825 deg, celestial pole at l = 122.93192 deg; latitudes by atan2(z, hypot(x, y)); longitudes wrapped to [0, 2 pi)"
 range_note: "epochs within 365250 days of J2000.0; declination and latitude in [-pi/2, pi/2]; other angles finite (else InvalidInput with the name); tol 1e-13 rad, plus 16 eps / cos(latitude-type output) for a longitude"
 citations:
-  - source: "Lieske et al. 1977, the IAU 1976 precession angles; written from memory; not read"
+  - work: lieske1977
+    source: "Lieske et al. 1977, the IAU 1976 precession angles; written from memory; not read"
     locator: "missing"
     read: none
-  - source: "The IAU 1958 galactic system (pole and node constants of the task text); not read"
+  - work: iau1958galactic
+    source: "The IAU 1958 galactic system (pole and node constants of the task text); not read"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause) and numpy (BSD-3-Clause)"

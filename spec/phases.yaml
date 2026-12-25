@@ -12,7 +12,8 @@ fixture: values.tsv moon_illumination
 formula: "elongation from the apparent longitudes and the latitude; phase angle and fraction of crate::illumination; the next quarter: the root of the apparent longitude difference minus k pi / 2 (day steps, then bisection to 2^-30 day)"
 range_note: "jd_tt within 365250 days of J2000.0 (else InvalidInput jd_tt); the search needs up to 10 days more within the range"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
   - source: "Astronomy Engine (MIT); not installed, no code or test data read or copied"
