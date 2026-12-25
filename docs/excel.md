@@ -1293,7 +1293,9 @@ The same name cannot work, because a cell holds one number. So each function in 
 - The value of the result has the same bits as the plain result. The std_dev has the unit of its input; for a temperature it is a difference.
 - The note cell is empty, or holds the `near_limit` warning as text: the input, plus or minus 2 standard deviations, leaves its range. The full result is still given.
 - An output that is unavailable (a jump in the formula within 2 standard deviations) has `#N/A` in the first two cells and the reason in the note cell. The other outputs are normal.
-- Not in scope, so no `_U` function: `CALENDAR_DATE`, `DAY_OF_WEEK`, `DAY_OF_YEAR`, `GREGORIAN_EASTER`, `MOON_RISE_SET`, `SUN_RISE_SET`, `TWILIGHT`, `NEXT_MOON_QUARTER`, `NEXT_APSIS_KEPLER`, `NEXT_MOON_APSIS`, `NEXT_MOON_NODE`, `NEXT_LUNAR_ECLIPSE`, `NEXT_SOLAR_ECLIPSE`, `LOCAL_SOLAR_ECLIPSE`, `EQUINOX_SOLSTICE`, `CONSTELLATION_AT`, `CONSTELLATION_AT_B1875`. See `docs/uncertainty-scope.md`.
+- Not in scope, so no `_U` function: `CALENDAR_DATE`, `DAY_OF_WEEK`, `DAY_OF_YEAR`, `GREGORIAN_EASTER`, `MOON_RISE_SET`, `SUN_RISE_SET`, `TWILIGHT`, `LOCAL_SOLAR_ECLIPSE`, `EQUINOX_SOLSTICE`, `CONSTELLATION_AT`, `CONSTELLATION_AT_B1875`. See `docs/uncertainty-scope.md`.
+
+The `_U` form of an event function (`NEXT_MOON_QUARTER_U`, `NEXT_MOON_APSIS_U`, `NEXT_MOON_NODE_U`, `NEXT_LUNAR_ECLIPSE_U`, `NEXT_SOLAR_ECLIPSE_U`, `NEXT_APSIS_KEPLER_U`) gives the event time as its first row. The `NEXT_APSIS_KEPLER_U` function also gives the distance as its second row. The kind, the node direction and the other plain columns are exact integers or have no slope, so they are not in the `_U` result.
 
 ### `JULIAN_DAY_U`
 
