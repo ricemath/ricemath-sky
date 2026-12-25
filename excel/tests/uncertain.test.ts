@@ -47,17 +47,17 @@ await test("reference table: value is the plain value and std_dev follows the gr
 });
 
 await test("an empty std_dev cell counts as 0 and a bad std_dev is refused", (): void => {
-  const exact = table["delta_t_u"]?.(2024.5, null) as [number, number, string][] | undefined;
+  const exact = table.delta_t_u?.(2024.5, null) as [number, number, string][] | undefined;
   assert.equal(exact?.[0]?.[1], 0);
-  assert.throws(() => table["delta_t_u"]?.(2024.5, -1), /#NUM!.*std_dev/);
-  assert.throws(() => table["delta_t_u"]?.(2024.5, NaN), /#NUM!.*std_dev/);
+  assert.throws(() => table.delta_t_u?.(2024.5, -1), /#NUM!.*std_dev/);
+  assert.throws(() => table.delta_t_u?.(2024.5, NaN), /#NUM!.*std_dev/);
 });
 
 await test("an input near its limit gives the full result and a near_limit note", (): void => {
   const warn = console.warn;
   console.warn = (): void => undefined;
   try {
-    const result = table["geocentric_observer_u"]?.(Math.PI / 2 - 0.0005, 0, 0.001, 0) as [
+    const result = table.geocentric_observer_u?.(Math.PI / 2 - 0.0005, 0, 0.001, 0) as [
       number,
       number,
       string,
