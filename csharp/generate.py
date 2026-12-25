@@ -8,6 +8,7 @@ import importlib.util
 import pathlib
 import re
 import sys
+from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = (ROOT / "capi/include/ricemath_sky.h").read_text()
@@ -77,23 +78,32 @@ def prop_type(ctype: str, name: str, length: str) -> str:
 def gen_types(out: list[str]) -> None:
     """Write the native structs, the public records and the callback delegates."""
     for cname, fields in STRUCTS.items():
-        out += ["[StructLayout(LayoutKind.Sequential)]", f"internal unsafe struct {native_name(cname)}", "{"]
+        out += ["[StructLayout(LayoutKind.Sequential)]",
+                f"internal unsafe struct {native_name(cname)}", "{"]
         for ct, n, ln in fields:
-            out.append(f"    public fixed byte {n}[{ln}];" if ln else f"    public {NATIVE[ct]} {n};")
+            out.append(f"    public fixed byte {n}[{ln}];" if ln
+                       else f"    public {NATIVE[ct]} {n};")
         out += ["}", ""]
     for cname, fields in STRUCTS.items():
         if cname in SKIP_RECORDS:
             continue
         props = ", ".join(f"{prop_type(ct, n, ln)} {pascal(n)}" for ct, n, ln in fields)
-        out += [f"/// <summary>Result of the C type {cname}; units follow the method.</summary>",
+        out += [(f"/// <summary>Result of the C type {cname}; units follow the method."
+                 "</summary>"),
                 f"public readonly record struct {type_name(cname)}({props});", ""]
     for name, ret, _c in CALLBACKS.values():
-        out += [f"/// <summary>A synchronous {name.lower()} callback, called on the calling thread.</summary>",
+        out += [(f"/// <summary>A synchronous {name.lower()} callback, called on the calling "
+                 "thread.</summary>"),
                 f"public delegate {ret} {name}Func(double jdTt);", ""]
     for name, (rec, fields) in EXTRAS.items():
-        decl = re.search(rf"rm_sky_{name}\(([^;]+)\);", HEADER).group(1)
-        ctypes = [ct for ct, n in arguments(decl) if n.startswith("*") and ct != "rm_sky_error_detail"]
-        props = ", ".join(f"{SCALARS[ct]} {pascal(f)}" for ct, f in zip(ctypes, fields, strict=True))
+        header_match = re.search(rf"rm_sky_{name}\(([^;]+)\);", HEADER)
+        if header_match is None:
+            raise MissingInputError
+        decl = header_match.group(1)
+        ctypes = [ct for ct, n in arguments(decl)
+                  if n.startswith("*") and ct != "rm_sky_error_detail"]
+        props = ", ".join(f"{SCALARS[ct]} {pascal(f)}"
+                          for ct, f in zip(ctypes, fields, strict=True))
         out += [f"/// <summary>Several scalar outputs of {name}.</summary>",
                 f"public readonly record struct {rec}({props});", ""]
 
@@ -114,7 +124,8 @@ def gen_convert(out: list[str]) -> None:
                 args.append(f"v.{n}")
         out.append(f"    private static {rec} From({nat} v) => new({', '.join(args)});")
         if cname in PUBLIC_WRITE:
-            out += [f"    internal static {nat} ToNative({rec} r)", "    {", f"        {nat} v = default;"]
+            out += [f"    internal static {nat} ToNative({rec} r)", "    {",
+                    f"        {nat} v = default;"]
             for _ct, n, ln in fields:
                 if ln:
                     out.append(f'        SetText(v.{n}, {ln}, r.{pascal(n)}, "{n}");')
@@ -162,35 +173,61 @@ def signature(name: str, args: list[tuple[str, str]], outs: list[tuple[str, str]
     return f"{out_type(name, outs)} {pascal(name)}({', '.join(params)})"
 
 
+def native_params(name: str, args: list[tuple[str, str]]) -> tuple[list[str], list[str], list[str]]:
+    """Return the native parameters, the call arguments and the setup lines of the inputs."""
+    nargs, call, setup = [], [], []
+    cb = 0
+    for ct, n in args:
+        pn = camel(n.lstrip("*"))
+        if ct in SCALARS:
+            nargs.append(f"{SCALARS[ct]} {n}")
+            call.append(pn)
+        elif ct in CALLBACKS:
+            kind, _r, cstruct = CALLBACKS[ct]
+            outp = "double*" if cstruct == "double" else f"{native_name(cstruct)}*"
+            nargs.append(f"delegate* unmanaged[Cdecl]<void*, double, {outp}, int> {n}")
+            call.append(f"&Trampolines.{kind}{cb}")
+            setup.append(f"ArgumentNullException.ThrowIfNull({pn});")
+            cb += 1
+        elif ct == "void":
+            nargs.append("void* ctx")
+            call.append("(void*)GCHandle.ToIntPtr(handle)")
+        elif ct.startswith("const rm_sky_constellation_boundary"):
+            nargs.append("N_constellation_boundary* boundaries")
+            call.append("p")
+        elif ct == "size_t":
+            nargs.append("nuint count")
+            call.append("(nuint)boundaries.Length")
+        else:
+            raise ValueError((name, ct))
+    return nargs, call, setup
+
+
+def invoke_lines(
+    args: list[tuple[str, str]], cbs: list[tuple[str, str]], invoke: str,
+) -> list[str]:
+    """Return the lines that call the native function, with callback or table handling."""
+    if cbs:
+        fns = ", ".join(camel(n.lstrip("*")) for _c, n in cbs)
+        return [f"        var state = new CallbackState({fns});",
+                "        var handle = GCHandle.Alloc(state);", "        try", "        {",
+                f"            {invoke}", "        }", "        finally", "        {",
+                "            handle.Free();", "        }", "        state.Rethrow();"]
+    if any(ct.startswith("const") for ct, _n in args):
+        return [("        var table = new N_constellation_boundary"
+                 "[Math.Max(1, boundaries.Length)];"),
+                "        for (int i = 0; i < boundaries.Length; i++)", "        {",
+                "            table[i] = ToNative(boundaries[i]);", "        }", "",
+                "        fixed (N_constellation_boundary* p = table)", "        {",
+                f"            {invoke}", "        }"]
+    return [f"        {invoke}"]
+
+
 def gen_methods(out: list[str], natives: list[str]) -> None:
     """Write one public method and one native import for each function."""
     for name, args, outs in parse_functions():
-        nargs, call, setup = [], [], []
-        cb = 0
+        nargs, call, setup = native_params(name, args)
         cbs = [(ct, n) for ct, n in args if ct in CALLBACKS]
-        for ct, n in args:
-            pn = camel(n.lstrip("*"))
-            if ct in SCALARS:
-                nargs.append(f"{SCALARS[ct]} {n}")
-                call.append(pn)
-            elif ct in CALLBACKS:
-                kind, _r, cstruct = CALLBACKS[ct]
-                outp = "double*" if cstruct == "double" else f"{native_name(cstruct)}*"
-                nargs.append(f"delegate* unmanaged[Cdecl]<void*, double, {outp}, int> {n}")
-                call.append(f"&Trampolines.{kind}{cb}")
-                setup.append(f"ArgumentNullException.ThrowIfNull({pn});")
-                cb += 1
-            elif ct == "void":
-                nargs.append("void* ctx")
-                call.append("(void*)GCHandle.ToIntPtr(handle)")
-            elif ct.startswith("const rm_sky_constellation_boundary"):
-                nargs.append("N_constellation_boundary* boundaries")
-                call.append("p")
-            elif ct == "size_t":
-                nargs.append("nuint count")
-                call.append("(nuint)boundaries.Length")
-            else:
-                raise ValueError((name, ct))
         outvars = []
         for ct, n in outs:
             v = "result" if n == "*out" else n.lstrip("*")
@@ -201,28 +238,16 @@ def gen_methods(out: list[str], natives: list[str]) -> None:
         nargs.append("N_error_detail* detail")
         call.append("&d")
         natives += ["    [LibraryImport(LibraryName)]", f"    {CC}",
-                    f"    internal static partial int rm_sky_{name}({', '.join(nargs)});", ""]
+                    f"    internal static partial int rm_sky_{name}({', '.join(nargs)});",
+                    ""]
         res = out_type(name, outs)
-        out += [f"    /// <summary>Calls rm_sky_{name}; throws SkyException when the C library fails.</summary>",
+        out += [(f"    /// <summary>Calls rm_sky_{name}; throws SkyException when the C "
+                 "library fails.</summary>"),
                 f"    public static {signature(name, args, outs)}", "    {"]
         out += [f"        {s}" for s in setup]
         out += [f"        {nat} {v} = default;" for _ct, v, nat in outvars]
         out += ["        N_error_detail d = default;", "        int code;"]
-        invoke = f"code = Native.rm_sky_{name}({', '.join(call)});"
-        if cbs:
-            fns = ", ".join(camel(n.lstrip("*")) for _c, n in cbs)
-            out += [f"        var state = new CallbackState({fns});",
-                    "        var handle = GCHandle.Alloc(state);", "        try", "        {",
-                    f"            {invoke}", "        }", "        finally", "        {",
-                    "            handle.Free();", "        }", "        state.Rethrow();"]
-        elif any(ct.startswith("const") for ct, _n in args):
-            out += ["        var table = new N_constellation_boundary[Math.Max(1, boundaries.Length)];",
-                    "        for (int i = 0; i < boundaries.Length; i++)", "        {",
-                    "            table[i] = ToNative(boundaries[i]);", "        }", "",
-                    "        fixed (N_constellation_boundary* p = table)", "        {",
-                    f"            {invoke}", "        }"]
-        else:
-            out.append(f"        {invoke}")
+        out += invoke_lines(args, cbs, f"code = Native.rm_sky_{name}({', '.join(call)});")
         out.append("        Native.Check(code, d);")
         if name in EXTRAS:
             out.append(f"        return new {res}({', '.join(v for _c, v, _n in outvars)});")
@@ -341,17 +366,22 @@ def build_source() -> str:
     fixed_imports = []
     for decl in ("int rm_sky_error_kind(int code)", "byte* rm_sky_error_kind_name(int code)",
                  "byte* rm_sky_version()"):
-        fixed_imports += ["    [LibraryImport(LibraryName)]", f"    {CC}", f"    internal static partial {decl};", ""]
+        fixed_imports += ["    [LibraryImport(LibraryName)]", f"    {CC}",
+                          f"    internal static partial {decl};", ""]
     body = (head + types
             + ["/// <summary>Astronomy functions over the C library ricemath_sky_capi.</summary>",
                "public static unsafe partial class Sky", "{"] + convert + methods
             + ["    /// <summary>Gives the version text of the C library.</summary>",
-               "    public static string Version() => Marshal.PtrToStringUTF8((nint)Native.rm_sky_version())!;", "",
-               "    /// <summary>Gives the error kind of a diagnostic code of the C library.</summary>",
-               "    public static SkyErrorKind ErrorKind(int code) => (SkyErrorKind)Native.rm_sky_error_kind(code);", "",
+               ("    public static string Version() => "
+                "Marshal.PtrToStringUTF8((nint)Native.rm_sky_version())!;"), "",
+               ("    /// <summary>Gives the error kind of a diagnostic code of the C library."
+                "</summary>"),
+               ("    public static SkyErrorKind ErrorKind(int code) => "
+                "(SkyErrorKind)Native.rm_sky_error_kind(code);"), "",
                "    /// <summary>Gives the name of the error kind of a diagnostic code.</summary>",
                "    public static string ErrorKindName(int code) =>",
-               "        Marshal.PtrToStringUTF8((nint)Native.rm_sky_error_kind_name(code))!;", "}", "",
+               ("        Marshal.PtrToStringUTF8((nint)Native.rm_sky_error_kind_name(code))!;"),
+               "}", "",
                "internal static unsafe partial class Native", "{",
                '    internal const string LibraryName = "ricemath_sky_capi";', ""]
             + fixed_imports + natives + ["}", "", "internal static unsafe class Trampolines", "{"]
@@ -359,9 +389,14 @@ def build_source() -> str:
     return "\n".join(body)
 
 
-def load_pages():
+class MissingInputError(Exception):
+    """An input of the generator is missing."""
+
+def load_pages() -> ModuleType:
     """Load tools/check_pages.py as a module."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
+    if spec is None or spec.loader is None:
+        raise MissingInputError
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -375,6 +410,8 @@ def function_sections() -> tuple[str, list[str]]:
     docs = {}
     for i in range(1, len(parts) - 1, 2):
         found = re.match(r"### `?(\w+)", parts[i])
+        if found is None:
+            continue
         docs[pages.norm(found.group(1))] = parts[i + 1].split("**More detail:**")[0].rstrip()
     lines, covered = [], set()
     for name, args, outs in parse_functions():
@@ -382,8 +419,9 @@ def function_sections() -> tuple[str, list[str]]:
         lines += [f"### `{pascal(name)}`", "", f"`{signature(name, args, outs)}`", ""]
         doc = docs.get(pages.norm(name))
         if doc is None:
-            lines += [("**Inputs and result:** as in the C library. Angles are radians. Times are Julian "
-                       "days, and the name of the argument gives the scale."), ""]
+            lines += [("**Inputs and result:** as in the C library. Angles are radians. "
+                       "Times are Julian days, and the name of the argument gives the scale."),
+                      ""]
         else:
             lines += [doc.strip(), ""]
     for pname, *_rest in PROPAGATE:
@@ -411,7 +449,8 @@ def build_readme() -> str:
 
 def main() -> None:
     """Write or check the generated files."""
-    targets = {ROOT / "csharp/src/Sky.g.cs": build_source(), ROOT / "csharp/README.md": build_readme()}
+    targets = {ROOT / "csharp/src/Sky.g.cs": build_source(),
+               ROOT / "csharp/README.md": build_readme()}
     for path, text in targets.items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != text:
