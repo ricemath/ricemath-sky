@@ -148,6 +148,11 @@ pub struct MoonPosition {
 /// [`crate::topocentric_equatorial`] corrects the geocentric direction for parallax.
 ///
 /// Background: [Lunar theory](https://en.wikipedia.org/wiki/Lunar_theory).
+///
+/// # References
+///
+/// Method: `docs/methods/moon.md#moon_position`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let centuries = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
@@ -464,6 +469,11 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
 /// [`moon_position`], [`moon_horizontal`].
 ///
 /// Citation: source: none read (see `spec/moon_local.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/moon.md#moon_topocentric`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn moon_topocentric(
     jd_ut1: f64,
     delta_t: f64,
@@ -504,6 +514,11 @@ pub fn moon_topocentric(
 /// [`moon_topocentric`] gives the parallax-corrected equatorial coordinates.
 ///
 /// Citation: source: none read (see `spec/moon_local.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/moon.md#moon_horizontal`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn moon_horizontal(
     jd_ut1: f64,
     delta_t: f64,
@@ -760,6 +775,10 @@ fn run_moon_position(
 /// # See also
 ///
 /// [`moon_position`]
+///
+/// # References
+///
+/// Same as [`moon_position`]: see its references. Status: gap: same as moon_position, which is a gap.
 pub fn moon_position_u(jd_tt: Measured<f64>) -> Result<MoonPositionU, UncertainError> {
     let [a, b, c, d, e, f, g] = run_moon_position(&[jd_tt], None, false)?;
     Ok(MoonPositionU {
@@ -797,6 +816,10 @@ pub fn moon_position_u(jd_tt: Measured<f64>) -> Result<MoonPositionU, UncertainE
 /// # See also
 ///
 /// [`moon_position`], [`moon_position_u`]
+///
+/// # References
+///
+/// Same as [`moon_position`]: see its references. Status: gap: same as moon_position, which is a gap.
 pub fn moon_position_propagate(
     x: [f64; 1],
     u: [f64; 1],

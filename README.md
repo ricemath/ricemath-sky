@@ -1191,3 +1191,7 @@ Found a fault, or need help? Open a ticket on the [issues page](https://github.c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- bibliography:start -->
+Sources: 13 of 85 public functions have a complete source and method entry; 72 are open gaps (see [the bibliography](docs/pages/bibliography.md)).
+<!-- bibliography:end -->

@@ -141,6 +141,11 @@ fn centuries(jd: f64) -> f64 {
 /// uses the obliquity to rotate a direction.
 ///
 /// Background: [Axial tilt](https://en.wikipedia.org/wiki/Axial_tilt).
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#mean_obliquity`. Status: gap: the only named source (Lieske et al. 1977) was not read; fitted coefficients.
+/// - Lieske, J. H. et al. (1977), title not given in the spec; not checked (IAU 1976 precession and IAU 1980 obliquity); locator: missing; not read: no one has read this work yet.
 pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = centuries(jd_tt);
@@ -189,6 +194,11 @@ pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
 /// [`greenwich_apparent_sidereal_time`] includes the equation of the equinoxes.
 ///
 /// Background: [Nutation](https://en.wikipedia.org/wiki/Astronomical_nutation).
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#nutation`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = centuries(jd_tt);
@@ -247,6 +257,11 @@ pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
 /// [`equatorial_to_horizontal`] converts equatorial directions to the local sky.
 ///
 /// Background: [Ecliptic coordinate system](https://en.wikipedia.org/wiki/Ecliptic_coordinate_system).
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#ecliptic_to_equatorial`. Status: complete.
+/// - This repository (derived).
 pub fn ecliptic_to_equatorial(
     longitude: f64,
     latitude: f64,
@@ -296,6 +311,11 @@ pub fn ecliptic_to_equatorial(
 /// # See also
 ///
 /// [`ecliptic_to_equatorial`] applies the forward rotation.
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#equatorial_to_ecliptic`. Status: complete.
+/// - This repository (derived).
 pub fn equatorial_to_ecliptic(
     right_ascension: f64,
     declination: f64,
@@ -360,6 +380,11 @@ pub fn equatorial_to_ecliptic(
 /// [`crate::topocentric_equatorial`] applies parallax before the horizontal rotation.
 ///
 /// Background: [Horizontal coordinate system](https://en.wikipedia.org/wiki/Horizontal_coordinate_system).
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#equatorial_to_horizontal`. Status: complete.
+/// - This repository (derived).
 pub fn equatorial_to_horizontal(
     hour_angle: f64,
     declination: f64,
@@ -410,6 +435,11 @@ pub fn equatorial_to_horizontal(
 /// # See also
 ///
 /// [`equatorial_to_horizontal`] applies the forward local rotation.
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#horizontal_to_equatorial`. Status: complete.
+/// - This repository (derived).
 pub fn horizontal_to_equatorial(
     azimuth: f64,
     altitude: f64,
@@ -457,6 +487,11 @@ pub fn horizontal_to_equatorial(
 /// # See also
 ///
 /// [`equatorial_to_horizontal`] converts the same direction to local coordinates.
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#parallactic_angle`. Status: gap: the only named source (Meeus) was not read; no derivation yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Result<f64, Error> {
     check_finite("hour_angle", hour_angle)?;
     check_latitude("declination", declination)?;
@@ -509,6 +544,11 @@ pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Re
 /// [`equatorial_to_horizontal`] uses the resulting local hour angle.
 ///
 /// Background: [Sidereal time](https://en.wikipedia.org/wiki/Sidereal_time).
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#greenwich_mean_sidereal_time`. Status: gap: the only named source (Aoki et al. 1982) was not read; fitted coefficients.
+/// - Aoki, S. et al. (1982), title not given in the spec; not checked (IAU 1982 sidereal time); locator: missing; not read: no one has read this work yet.
 pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
     check_jd("jd_ut1", jd_ut1)?;
     let d = jd_ut1 - J2000;
@@ -559,6 +599,11 @@ pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
 /// [`equatorial_to_horizontal`] uses the local hour angle.
 ///
 /// Background: [Sidereal time](https://en.wikipedia.org/wiki/Sidereal_time).
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#greenwich_apparent_sidereal_time`. Status: gap: the only named source (Meeus) was not read.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, Error> {
     let mean = greenwich_mean_sidereal_time(jd_ut1)?;
     let n = nutation(jd_tt)?;
@@ -608,6 +653,11 @@ pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, 
 /// [`crate::phase_angle`] converts lunar elongation and distances to phase angle.
 ///
 /// Background: [Angular distance](https://en.wikipedia.org/wiki/Angular_distance).
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#angular_separation`. Status: complete.
+/// - This repository (derived).
 pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f64, Error> {
     check_finite("ra1", ra1)?;
     check_latitude("dec1", dec1)?;
@@ -681,6 +731,11 @@ const GALACTIC_NCP_LONGITUDE_DEG: f64 = 122.931_92;
 /// # See also
 ///
 /// [`equatorial_to_galactic`] converts a J2000.0 equatorial direction to galactic coordinates.
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#precess_equatorial`. Status: gap: the only named source (Lieske et al. 1977) was not read; fitted coefficients.
+/// - Lieske, J. H. et al. (1977), title not given in the spec; not checked (IAU 1976 precession and IAU 1980 obliquity); locator: missing; not read: no one has read this work yet.
 pub fn precess_equatorial(
     right_ascension: f64,
     declination: f64,
@@ -747,6 +802,11 @@ pub fn precess_equatorial(
 /// # See also
 ///
 /// [`galactic_to_equatorial`] performs the inverse conversion.
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#equatorial_to_galactic`. Status: gap: the only named source (IAU 1958 constants) was not read.
+/// - International Astronomical Union (1958), IAU 1958 galactic coordinate system (pole and node constants); locator: missing; not read: no one has read this work yet.
 pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<Galactic, Error> {
     check_finite("right_ascension", right_ascension)?;
     check_latitude("declination", declination)?;
@@ -790,6 +850,11 @@ pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<
 /// # See also
 ///
 /// [`equatorial_to_galactic`] performs the inverse conversion.
+///
+/// # References
+///
+/// Method: `docs/methods/frames.md#galactic_to_equatorial`. Status: gap: the only named source (IAU 1958 constants) was not read.
+/// - International Astronomical Union (1958), IAU 1958 galactic coordinate system (pole and node constants); locator: missing; not read: no one has read this work yet.
 pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatorial, Error> {
     check_finite("longitude", longitude)?;
     check_latitude("latitude", latitude)?;

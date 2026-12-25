@@ -77,6 +77,11 @@ fn check_distance(name: &'static str, v: f64) -> Result<(), Error> {
 /// [`crate::moon_illumination`] computes the geometry from a TT date.
 ///
 /// Background: [Phase angle](https://en.wikipedia.org/wiki/Phase_angle_(astronomy)).
+///
+/// # References
+///
+/// Method: `docs/methods/illumination.md#phase_angle`. Status: complete.
+/// - This repository (derived).
 pub fn phase_angle(
     elongation: f64,
     sun_distance_km: f64,
@@ -143,6 +148,11 @@ pub fn phase_angle(
 /// [`crate::moon_illumination`] computes the fraction at a TT date.
 ///
 /// Background: [Lunar phase](https://en.wikipedia.org/wiki/Lunar_phase).
+///
+/// # References
+///
+/// Method: `docs/methods/illumination.md#illuminated_fraction`. Status: complete.
+/// - This repository (derived).
 pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
     check_zero_pi("phase_angle", phase_angle)?;
     let half = libm::cos(phase_angle / 2.0);
@@ -191,6 +201,11 @@ pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
 /// positions; [`illuminated_fraction`] gives the lit fraction rather than orientation.
 ///
 /// Background: [Position angle](https://en.wikipedia.org/wiki/Position_angle).
+///
+/// # References
+///
+/// Method: `docs/methods/illumination.md#bright_limb_angle`. Status: gap: the only named source (Meeus) was not read; no derivation yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn bright_limb_angle(
     sun_right_ascension: f64,
     sun_declination: f64,

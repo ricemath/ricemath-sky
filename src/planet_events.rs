@@ -199,6 +199,11 @@ fn check_positive(name: &'static str, v: f64) -> Result<(), Error> {
 /// # See also
 ///
 /// [`next_apsis_search`] finds the extremum of a given distance function.
+///
+/// # References
+///
+/// Method: `docs/methods/planet_events.md#next_apsis_kepler`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn next_apsis_kepler(jd_tt: f64, apsis: Apsis, orbit: &Orbit) -> Result<ApsisEvent, Error> {
     check_jd("jd_tt", jd_tt)?;
     check_jd("epoch_jd_tt", orbit.epoch_jd_tt)?;
@@ -280,6 +285,11 @@ fn golden_min<F: FnMut(f64) -> Result<f64, Error>>(
 /// # See also
 ///
 /// [`next_apsis_kepler`] needs only mean elements.
+///
+/// # References
+///
+/// Method: `docs/methods/planet_events.md#next_apsis_search`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn next_apsis_search<F>(
     jd_tt: f64,
     apsis: Apsis,
@@ -440,6 +450,11 @@ fn find_contact<F: FnMut(f64) -> Result<f64, Error>>(
 /// # See also
 ///
 /// [`crate::angular_separation`] gives the separation of two places.
+///
+/// # References
+///
+/// Method: `docs/methods/planet_events.md#planet_transit_search`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn planet_transit_search<S, P>(
     query: &TransitQuery,
     mut sun: S,
@@ -718,6 +733,10 @@ fn run_apsis(
 /// # See also
 ///
 /// [`next_apsis_kepler`]
+///
+/// # References
+///
+/// Same as [`next_apsis_kepler`]: see its references. Status: gap: same as next_apsis_kepler, which is a gap.
 pub fn next_apsis_kepler_u(
     jd_tt: Measured<f64>,
     apsis: Apsis,
@@ -764,6 +783,10 @@ pub fn next_apsis_kepler_u(
 /// # See also
 ///
 /// [`next_apsis_kepler`], [`next_apsis_kepler_u`]
+///
+/// # References
+///
+/// Same as [`next_apsis_kepler`]: see its references. Status: gap: same as next_apsis_kepler, which is a gap.
 pub fn next_apsis_kepler_propagate(
     apsis: Apsis,
     x: [f64; 6],

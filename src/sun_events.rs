@@ -155,6 +155,11 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
 /// coordinates; [`crate::rise_transit_set`] accepts a custom body callback.
 ///
 /// Background: [Sunrise](https://en.wikipedia.org/wiki/Sunrise).
+///
+/// # References
+///
+/// Method: `docs/methods/sun_events.md#sun_rise_set`. Status: gap: the only named source (Meeus) was not read.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn sun_rise_set(
     jd_ut1_start: f64,
     delta_t: f64,
@@ -224,6 +229,11 @@ pub fn sun_rise_set(
 /// instantaneous coordinates; [`crate::rise_transit_set`] accepts a custom body.
 ///
 /// Background: [Twilight](https://en.wikipedia.org/wiki/Twilight).
+///
+/// # References
+///
+/// Method: `docs/methods/sun_events.md#twilight`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn twilight(
     jd_ut1_start: f64,
     delta_t: f64,
@@ -272,6 +282,11 @@ fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 ///
 /// [`equinox_solstice`] selects seasonal longitudes; [`crate::sun::sun_position`]
 /// gives the apparent solar longitude at a TT instant.
+///
+/// # References
+///
+/// Method: `docs/methods/sun_events.md#next_solar_longitude`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
     check_jd("jd_tt", jd_tt)?;
     check_finite("longitude", longitude)?;
@@ -325,6 +340,11 @@ pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
 ///
 /// [`next_solar_longitude`] accepts any target longitude; [`crate::time::julian_day`]
 /// converts a proleptic Gregorian calendar date to a Julian day.
+///
+/// # References
+///
+/// Method: `docs/methods/sun_events.md#equinox_solstice`. Status: gap: no source named; no derivation yet.
+/// - This repository (algorithm).
 pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
         return Err(invalid("year", "must be in -9999 ..= 9999"));
@@ -405,6 +425,10 @@ fn run_next_solar_longitude(
 /// # See also
 ///
 /// [`next_solar_longitude`]
+///
+/// # References
+///
+/// Same as [`next_solar_longitude`]: see its references. Status: gap: same as next_solar_longitude, which is a gap.
 pub fn next_solar_longitude_u(
     jd_tt: Measured<f64>,
     longitude: Measured<f64>,
@@ -440,6 +464,10 @@ pub fn next_solar_longitude_u(
 /// # See also
 ///
 /// [`next_solar_longitude`], [`next_solar_longitude_u`]
+///
+/// # References
+///
+/// Same as [`next_solar_longitude`]: see its references. Status: gap: same as next_solar_longitude, which is a gap.
 pub fn next_solar_longitude_propagate(
     x: [f64; 2],
     u: [f64; 2],

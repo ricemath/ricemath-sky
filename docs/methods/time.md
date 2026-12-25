@@ -40,11 +40,12 @@ Definition: from `delta_t = TT - UT1`, the UT1 Julian day of a TT Julian day is
 
 ## day_of_week
 
-Definition: the day that starts at a Julian day number `N` at noon-to-noon count has the weekday index
-`(N + 1) mod 7` with Sunday = 0 through Saturday = 6. A Julian day `jd` that is at midnight is `N - 1/2`,
-so the code uses `floor(jd + 1.5) mod 7`, taken with floor so that a negative `jd` also gives `0 ..= 6`.
-Check: `jd = 2451545.0` (2000-01-01 noon, a Saturday) gives `floor(2451546.5) = 2451546`, and
-`2451546 mod 7 = 6`.
+Definition: the calendar day with the Julian day number `N` (the integer that is its Julian day at
+noon) has the weekday index `(N + 1) mod 7`, with Sunday = 0 through Saturday = 6. Any `jd` inside that
+day (from `N - 1/2` up to, not including, `N + 1/2`) has `floor(jd + 1.5) = N + 1`, so the code returns
+`floor(jd + 1.5)` modulo 7, taken as a Euclidean remainder so that a negative `jd` also gives `0 ..= 6`.
+The code first checks that `jd` converts to a calendar date. Check: `jd = 2451545.0` (2000-01-01 noon, a
+Saturday) gives `floor(2451546.5) = 2451546`, and `2451546 mod 7 = 6`.
 
 ## day_of_year
 
