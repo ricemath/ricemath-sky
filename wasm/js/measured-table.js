@@ -43,5 +43,5 @@ export const MEASURED = Object.freeze({
   next_moon_node: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
   next_lunar_eclipse: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
   next_solar_eclipse: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
-  next_apsis_kepler: { pre: 1, inputs: ['jd_tt', 'epoch_jd_tt', 'mean_anomaly', 'mean_motion', 'semi_major_axis', 'eccentricity'] },
+  next_apsis_kepler: { pre: 1, inputs: ['jd_tt', 'epoch_jd_tt', 'mean_anomaly', 'mean_motion', 'semi_major_axis', 'eccentricity'], order: [1, 0, 2, 3, 4, 5, 6] },
 });

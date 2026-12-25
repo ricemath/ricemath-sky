@@ -64,6 +64,9 @@ def main() -> None:
         rust.append(f"entry_p! {{ {name}, rm_sky_{name}_propagate, {len(pre)}, [{', '.join(pre)}], {m[3]}, {m[4]} }}\n")
         quoted = ", ".join(repr(a.strip('"')) for a in args)
         extra = f", outputs: [{', '.join(repr(o) for o in outputs)}]" if outputs else ""
+        if name == "next_apsis_kepler":
+            # The plain call takes the day first, the measured call takes the integer input first.
+            extra += ", order: [1, 0, 2, 3, 4, 5, 6]"
         array_js.append(f"  {name}: {{ pre: {len(pre)}, inputs: [{quoted}]{extra} }},")
         names.append(name)
     js.extend(array_js)
