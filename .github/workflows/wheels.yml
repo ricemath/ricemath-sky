@@ -175,8 +175,6 @@ jobs:
           toolchain: stable
       - name: Build the wheel
         shell: bash
-        env:
-          RUSTUP_TOOLCHAIN: stable
         run: |
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
@@ -189,8 +187,6 @@ jobs:
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel with the fixture replay and four threads
         shell: bash
-        env:
-          RUSTUP_TOOLCHAIN: stable
         run: |
           cargo run --locked --release --quiet -p "$LIB_WASM_PACKAGE" --example fixture_results > fixture_results.tsv
           python -m venv wheel-venv
