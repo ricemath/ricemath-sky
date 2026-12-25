@@ -16,10 +16,12 @@ citations:
   - source: "Delporte 1930, the constellation boundaries of the IAU in the B1875.0 frame; method only, no table taken; not read"
     locator: "missing"
     read: none
-  - source: "Roman 1987, the lookup of a place in the rows of a boundary table; method only, no table taken; not read"
+  - work: roman1987
+    source: "Roman 1987, the lookup of a place in the rows of a boundary table; method only, no table taken; not read"
     locator: "missing"
     read: none
-  - source: "Lieske et al. 1977, the IAU 1976 precession angles; written from memory; not read"
+  - work: lieske1977
+    source: "Lieske et al. 1977, the IAU 1976 precession angles; written from memory; not read"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), oracle values only; source not read"

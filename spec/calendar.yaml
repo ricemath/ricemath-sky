@@ -14,7 +14,8 @@ fixture: ../data/calendar.tsv day_of_week
 formula: "weekday = floor(jd + 1.5) mod 7; ordinal day = sum of preceding month lengths + day; integer Gregorian computus; JD = 2440587.5 + seconds / 86400 and its inverse"
 range_note: "calendar years -9999 ..= 9999, upper JD endpoint excluded; Easter 1583 ..= 9999; finite seconds in the corresponding half-open interval; no leap seconds or TT conversion; inputs checked in argument order"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (Gregorian computus); source text not read"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (Gregorian computus); source text not read"
     locator: "missing"
     read: none
 validation:
