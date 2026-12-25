@@ -13,6 +13,8 @@ import unittest
 
 TOOL = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
 spec = importlib.util.spec_from_file_location("bibliography", TOOL)
+if spec is None or spec.loader is None:
+    raise SystemExit("cannot load tools/bibliography.py")
 bib = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bib)
 

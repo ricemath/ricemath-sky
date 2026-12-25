@@ -259,7 +259,7 @@ class Repo:
         for key in sorted(self.works):
             w = self.works[key]
             reads = {r["read"] for e in self.funcs.values() for r in e.get("refs", []) if r.get("work") == key}
-            state = PLAIN_READ[max(reads, key=RANK.get)] if reads else PLAIN_READ["none"]
+            state = PLAIN_READ[max(reads, key=lambda r: RANK.get(r, 0))] if reads else PLAIN_READ["none"]
             lines += [f"## {key}", "", self.cite(key) + ".", "", f"Publication data checked: {w.get('checked', 'no')}.",
                       f"Read state: {state}.", "Used by: " + (", ".join(f"`{n}`" for n in self.users(key)) or "no function yet") + ".", ""]
         return "\n".join(lines)
@@ -268,7 +268,7 @@ class Repo:
         """The # References lines (without the leading ///) of a function."""
         found = self.entry(name)
         assert found
-        key, ent = found
+        _key, ent = found
         if ent["kind"] == "same-as":
             return [f"Same as [`{ent['of']}`]: see its references. Status: " + self.status(name)]
         out = [f"Method: `{ent['method']}`. Status: " + self.status(name), ""]
@@ -280,7 +280,10 @@ class Repo:
 
     def status(self, name: str) -> str:
         """complete, or the gap reason."""
-        return "complete." if self.complete(name) else f"gap: {self.gaps.get(name, 'not complete')}."
+        if self.complete(name):
+            return "complete."
+        reason = re.sub(r"\b([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\b", r"`\1`", self.gaps.get(name, "not complete"))
+        return f"gap: {reason}."
 
     def counts(self) -> tuple[int, int, int]:
         """Public functions, complete ones, gaps."""
@@ -299,7 +302,7 @@ class Repo:
         out: dict[pathlib.Path, str] = {r / "docs/bibliography/works.bib": self.bib(), r / "docs/pages/bibliography.md": self.page()}
         by_file: dict[pathlib.Path, list[str]] = {}
         for name, (path, _) in self.src.items():
-            if self.entry(name) and not name.split("::")[-1] == "*" and not (name in self.funcs and False):
+            if self.entry(name) and not name.split("::")[-1] != "*":
                 by_file.setdefault(path, []).append(name)
         for path, names in by_file.items():
             lines = path.read_text(encoding="utf-8").split("\n")
@@ -326,7 +329,7 @@ class Repo:
     @staticmethod
     def put_refs(lines: list[str], at: int, text: list[str]) -> list[str]:
         """Replace or add the # References part of the doc block above lines[at]."""
-        indent = re.match(r"\s*", lines[at]).group(0)
+        indent = lines[at][: len(lines[at]) - len(lines[at].lstrip())]
         last = at - 1
         while last >= 0 and not lines[last].lstrip().startswith("///"):
             if lines[last].strip() == "" or lines[last].strip().endswith(("}", ";")):
@@ -338,7 +341,7 @@ class Repo:
         head = indent + REFS_HEAD
         for i in range(first, last + 1):
             if lines[i] == head:
-                first_ref = i - 1 if lines[i - 1].strip() == indent + "///" or lines[i - 1] == indent + "///" else i
+                first_ref = i - 1 if lines[i - 1] == indent + "///" else i
                 lines = lines[:first_ref] + lines[last + 1:]
                 last = first_ref - 1
                 break
@@ -354,7 +357,10 @@ class Repo:
                 continue
             name = found.group(1)
             body = re.sub(r"\n\*\*Sources:\*\*[^\n]*\n?", "\n", parts[i + 1]).rstrip("\n")
-            ent = self.entry(name)[1]
+            found_entry = self.entry(name)
+            if found_entry is None:
+                continue
+            ent = found_entry[1]
             works = ", ".join(sorted({r["work"] for r in ent.get("refs", [])})) or "none"
             line = f"**Sources:** {ent['kind']}; works: {works}; method: `{ent.get('method', ent.get('of', ''))}`; {self.status(name)}"
             parts[i + 1] = f"{body}\n\n{line}\n\n"
