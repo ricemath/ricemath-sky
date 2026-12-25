@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Write python/pyo3/src/keep.rs from the C headers; with --check, fail when it is out of date."""
 
@@ -18,7 +17,7 @@ def names() -> list[str]:
     found: set[str] = set()
     for header in HEADERS:
         text = (ROOT / header).read_text(encoding="utf-8")
-        text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+        text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
         text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
         found.update(DECLARATION.findall(text))
     return sorted(found)
@@ -42,7 +41,8 @@ def render(functions: list[str]) -> str:
     for name in functions:
         line = f"    AtomicPtr::new(ricemath_sky_capi::{name} as *mut ()),"
         if len(line) > MAX_WIDTH:  # the layout that rustfmt gives
-            line = f"    AtomicPtr::new(\n        ricemath_sky_capi::{name} as *mut (),\n    ),"
+            line = f"    AtomicPtr::new(\n        ricemath_sky_capi::{name} as *mut (),\n    "
+            line += "),"
         lines.append(line)
     lines.append("];")
     return "\n".join(lines) + "\n"
@@ -53,7 +53,8 @@ def main() -> int:
     text = render(names())
     if "--check" in sys.argv[1:]:
         if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
-            print("gen_keep: python/pyo3/src/keep.rs is out of date; run tools/gen_keep.py", file=sys.stderr)
+            message = "gen_keep: python/pyo3/src/keep.rs is out of date; run gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         return 0
     TARGET.write_text(text, encoding="utf-8")

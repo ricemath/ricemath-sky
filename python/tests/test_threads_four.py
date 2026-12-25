@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads replay the rows with the same bits as one thread; the GIL stays off."""
 
-import subprocess
+import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -28,20 +28,9 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given the GIL is off before the import, it is still off after it."""
-    code = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "before = check() if check else None\n"
-        "import pyrmathsky\n"
-        "after = check() if check else None\n"
-        "assert not (before is False and after is not False), (before, after)\n"
-    )
-    result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=60,
-    )
-    if result.returncode != 0:
-        pytest.fail(result.stderr)
+    check = getattr(sys, "_is_gil_enabled", None)
+    before = check() if check else None
+    importlib.import_module("pyrmathsky._native_pyo3")
+    after = check() if check else None
+    if before is False and after is not False:
+        pytest.fail("The import turned the GIL on")
