@@ -8,6 +8,7 @@ import importlib.util
 import pathlib
 import re
 import sys
+from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = (ROOT / "capi/include/ricemath_sky.h").read_text()
@@ -95,7 +96,10 @@ def gen_types(out: list[str]) -> None:
                  "thread.</summary>"),
                 f"public delegate {ret} {name}Func(double jdTt);", ""]
     for name, (rec, fields) in EXTRAS.items():
-        decl = re.search(rf"rm_sky_{name}\(([^;]+)\);", HEADER).group(1)
+        header_match = re.search(rf"rm_sky_{name}\(([^;]+)\);", HEADER)
+        if header_match is None:
+            raise MissingInputError
+        decl = header_match.group(1)
         ctypes = [ct for ct, n in arguments(decl)
                   if n.startswith("*") and ct != "rm_sky_error_detail"]
         props = ", ".join(f"{SCALARS[ct]} {pascal(f)}"
@@ -311,9 +315,14 @@ def build_source() -> str:
     return "\n".join(body)
 
 
-def load_pages() -> object:
+class MissingInputError(Exception):
+    """An input of the generator is missing."""
+
+def load_pages() -> ModuleType:
     """Load tools/check_pages.py as a module."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
+    if spec is None or spec.loader is None:
+        raise MissingInputError
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -327,6 +336,8 @@ def function_sections() -> tuple[str, list[str]]:
     docs = {}
     for i in range(1, len(parts) - 1, 2):
         found = re.match(r"### `?(\w+)", parts[i])
+        if found is None:
+            continue
         docs[pages.norm(found.group(1))] = parts[i + 1].split("**More detail:**")[0].rstrip()
     lines, covered = [], set()
     for name, args, outs in parse_functions():
