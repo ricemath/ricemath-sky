@@ -113,7 +113,8 @@ package body Uncertain_Tests is
       Assert (Unc.Note.Kind = Tm.U.None, "no note");
       Assert (abs (Dt.Gradient (1) - 0.545_73)
                   < 1.0E-12
-              and then abs (Dt.Std_Dev - 0.272_865) < 1.0E-12, "delta_t slope");
+              and then abs (Dt.Std_Dev - 0.272_865) < 1.0E-12,
+              "delta_t slope");
       Assert (Pj.Ok and then Tm.U.Value (Uj) = Pj.Value
               and then Uj.Gradient (1) = 1.0 and then Uj.Std_Dev = 0.01,
               "julian_day");
