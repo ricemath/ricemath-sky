@@ -397,6 +397,92 @@ Each function takes plain numbers and gives a number or a named list.
 
 **It fails when:** `jd_tt` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size.
 
+### `local_solar_eclipse`
+
+**In plain words:** Gives the local circumstances of a solar eclipse at a place: the four contacts, the maximum, the magnitude and the size ratio of Moon to Sun.
+
+**Inputs:**
+- `jd_tt`: a TT Julian day near the new Moon.
+- `delta_t`: TT minus UT1, in seconds.
+- `latitude`: geodetic latitude, in radians.
+- `longitude`: longitude, in radians. East is positive.
+- `height_m`: height above the ellipsoid, in meters.
+
+**Result:** a named list. `has_eclipse`, `has_second_contact` and `has_third_contact` are 1 or 0. `kind` is 0 partial, 1 annular, 2 total. Times (`maximum_jd_tt`, `first_contact_jd_tt`, ...) are TT Julian days. Altitudes are in radians. `magnitude` and `moon_sun_ratio` have no unit. A field that does not exist for the place is NaN or 0.
+
+**It fails when:** an input is not a number or is outside its range (class `ricemath_sky_error`).
+
+**Example:** `local_solar_eclipse(2460409.26, 69, 0.5721189288037413, -1.6894787159305111, 150)` gives `has_eclipse` 1, `kind` 2 (total), `maximum_jd_tt` 2460409.280858662 and `magnitude` 1.0184148872598855.
+
+### `next_apsis_kepler`
+
+**In plain words:** Finds the next perihelion or aphelion of a body on a two-body orbit.
+
+**Inputs:**
+- `jd_tt`: the TT Julian day to search from.
+- `apsis`: 0 for perihelion, 1 for aphelion.
+- `epoch_jd_tt`: the TT Julian day of the orbit elements.
+- `mean_anomaly`: mean anomaly at the epoch, in radians.
+- `mean_motion`: radians per day.
+- `semi_major_axis`: in AU.
+- `eccentricity`: from 0 up to, not including, 1.
+
+**Result:** a list with `jd_tt` (TT Julian day) and `distance` (same unit as `semi_major_axis`).
+
+**It fails when:** an input is not a number or is outside its range (class `ricemath_sky_error`).
+
+**Example:** `next_apsis_kepler(2451601.25, 0, 2451600.25, 0, 2*pi/87.969, 0.387, 0.2056)` gives `jd_tt` 2451688.219 (epoch plus one period) and `distance` 0.3074328.
+
+### `constellation_at` and `constellation_at_b1875`
+
+**In plain words:** Tell which constellation holds a direction, in boundary rows that you give. The package has no boundary table.
+
+**Inputs:** `right_ascension` and `declination` in radians; for `constellation_at` also `jd_tt` (the TT Julian day of the direction, which is precessed to B1875.0); `boundaries`, a data frame or list with the columns `ra_low`, `ra_high`, `dec_low` (radians, B1875.0) and `abbreviation` (three ASCII characters).
+
+**Result:** the abbreviation of the first row that holds the direction, or `NULL` when no row does.
+
+**It fails when:** an input is not a number, a row is not valid, or a label is not three characters (class `ricemath_sky_error`).
+
+**Example:** with one row `list(ra_low = 0, ra_high = 2*pi, dec_low = 0.5, abbreviation = "Aaa")`, `constellation_at_b1875(1, 0.7, rows)` gives `"Aaa"` and `constellation_at_b1875(1, 0.2, rows)` gives `NULL`.
+
+### `rise_transit_set`
+
+**In plain words:** Finds when any body rises, crosses the meridian and sets in one day at one place. You need it for a body that the library has no ready function for. You give the body as a small function.
+
+**Inputs:**
+- `jd_ut1_start`, `delta_t`, `latitude`, `longitude`: the UT1 Julian day at the start of the day, TT minus UT1 in seconds, and the place in radians (east is positive).
+- `body`: an R function. `body(jd_tt)` gives `c(right_ascension, declination, standard_altitude)` in radians.
+
+**Result:** a named list: `rise`, `transit`, `set` (UT1 Julian days) and `has_rise`, `has_transit`, `has_set` (1 or 0). An event that does not happen has flag 0 and time NaN.
+
+**It fails when:** an input is not a number or is outside its range, or `body` raises an R error or gives a result that is not three numbers (class `ricemath_sky_error`; R does not crash).
+
+**Example:** `rise_transit_set(2460000.5, 69, 0.5, 0, function(jd) c(1, 0.2, -0.0145))` gives all three flags 1.
+
+### `next_apsis_search`
+
+**In plain words:** Finds the next perihelion or aphelion from a distance function that you give.
+
+**Inputs:** `jd_tt` (TT Julian day to search from), `apsis` (0 perihelion, 1 aphelion), `step_days` (search step, days), `distance` (an R function: `distance(jd_tt)` gives one number).
+
+**Result:** a list with `jd_tt` and `distance` (unit of your function).
+
+**It fails when:** an input is not a number or is outside its range, or `distance` fails or gives more than one number (class `ricemath_sky_error`).
+
+**Example:** for a two-body orbit with `a` 1.5, `e` 0.3 and mean motion 0.01, `next_apsis_search` agrees with `next_apsis_kepler` to 1e-3 day (test `r/tests/testthat/test-search.R`).
+
+### `planet_transit_search`
+
+**In plain words:** Finds a transit of Mercury or Venus over the Sun from two position functions that you give.
+
+**Inputs:** `jd_tt_start`, `jd_tt_end` (a window of at most 30 days), `sun_radius_km`, `planet_radius_km`, `sun` and `planet` (R functions: `f(jd_tt)` gives `c(right_ascension, declination, distance_au)`).
+
+**Result:** a list: `has_transit`, `has_interior` (1 or 0), `exterior_ingress`, `interior_ingress`, `greatest`, `interior_egress`, `exterior_egress` (TT Julian days) and `min_separation` (radians).
+
+**It fails when:** an input is not a number or is outside its range, or a callback fails (class `ricemath_sky_error`).
+
+**Example:** `planet_transit_search(2451545, 2451546, 700000, 6000, function(jd) c(1, 0, 1), function(jd) c(1 + 0.02*(jd - 2451545.5), 0, 0.3))` gives `has_transit` 1 and `greatest` within 1e-4 day of 2451545.5.
+
 ## Uncertainty
 
 Plain calls do not change. A call with plain numbers returns the same numbers, with the same bits, as before, and `Imports` has no new entry.
@@ -406,12 +492,6 @@ A value of S3 class `uncertain` can go in any real argument, mixed with plain nu
 | Plain call | Call with an uncertain year (`std_dev` 0.1) |
 |---|---|
 | `delta_t(2000)` gives `63.86` | `nominal(delta_t(year))` is `63.86` and `std_dev(delta_t(year))` is about `0.0334` |
-
-## Not in this language
-
-Not in this language: rise_transit_set
-
-These functions take a function of your own as an input. Use the C page of this library for them.
 
 ## Release notes
 

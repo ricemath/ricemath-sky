@@ -188,6 +188,10 @@ static int32_t lookup(double ra, double dec, double jd, int epoch,
 #define XLL_PROTO_S5(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f)
 #define XLL_PROTO_S6(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g)
 #define XLL_PROTO_J3(c) XLL_PROTO_S3(c)
+#define XLL_PROTO_I1(c) XLL_PROTO_S1(c)
+#define XLL_PROTO_W1(c) XLL_PROTO_S1(c)
+#define XLL_PROTO_I2(c) XLL_PROTO_S2(c)
+#define XLL_PROTO_I3(c) XLL_PROTO_S3(c)
 #define XLL_PROTO_A7(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g, double h)
 #define XLL_PROTO_T5(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f)
 #define XLL_CALL_S1(c) rm_sky_##c(a, &value, NULL)
@@ -198,12 +202,27 @@ static int32_t lookup(double ra, double dec, double jd, int epoch,
 #define XLL_CALL_S6(c) rm_sky_##c(a, b, d, e, f, g, &value, NULL)
 #define XLL_CALL_J3(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
   !checked_integer(b, 0, UINT32_MAX) ? 513 : rm_sky_##c((int32_t)a, (uint32_t)b, d, &value, NULL))
+#define XLL_CALL_I1(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
+  rm_sky_##c((int32_t)a, &value.month, &value.day, NULL))
+#define XLL_CALL_W1(c) rm_sky_##c(a, &value.umbra, &value.penumbra, NULL)
+#define XLL_CALL_I2(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
+  !checked_integer(b, 0, UINT32_MAX) ? 513 : rm_sky_##c((int32_t)a, (uint32_t)b, &value, NULL))
+#define XLL_CALL_I3(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
+  !checked_integer(b, 0, UINT32_MAX) ? 513 : !checked_integer(d, 0, UINT32_MAX) ? 769 : \
+  rm_sky_##c((int32_t)a, (uint32_t)b, (uint32_t)d, &value, NULL))
 #define XLL_CALL_T5(c) (!checked_integer(f, INT32_MIN, INT32_MAX) ? 1281 : \
   rm_sky_##c(a, b, d, e, (int32_t)f, &value, NULL))
 /* apsis is the second argument of the A7 shape. */
 #define XLL_CALL_A7(c) (!checked_integer(b, INT32_MIN, INT32_MAX) ? 513 : \
   rm_sky_##c(a, (int32_t)b, d, e, f, g, h, &value, NULL))
 #define XLL_PACK_double(v) (v)
+#define XLL_PACK_uint32_t(v) (double)(v)
+#define XLL_PACK_xll_month_day(v) (double)(v).month, (double)(v).day
+#define XLL_PACK_xll_shadow_radii(v) (v).umbra, (v).penumbra
+#define XLL_PACK_rm_sky_moon_apsis(v) (double)(v).perigee, (v).jd_tt, (v).distance
+#define XLL_PACK_rm_sky_moon_node(v) (double)(v).ascending, (v).jd_tt
+#define XLL_PACK_rm_sky_lunar_eclipse(v) (double)(v).kind, (v).jd_tt, (v).separation, (v).umbral_magnitude, (v).penumbral_magnitude
+#define XLL_PACK_rm_sky_solar_eclipse(v) (double)(v).kind, (v).jd_tt, (v).axis_distance
 #define XLL_PACK_rm_sky_apsis_event(v) (v).jd_tt, (v).distance
 #define XLL_PACK_rm_sky_equatorial(v) (v).right_ascension, (v).declination
 #define XLL_PACK_rm_sky_horizontal(v) (v).azimuth, (v).altitude

@@ -5,7 +5,7 @@ known-first-party = ["pyrmathsky"]
 
 [lint.per-file-ignores]
 # Stub docstrings in @_doc(...) exceed 50 characters per line for units, ranges, and examples.
-"**/pyrmathsky/*.pyi" = ["PYI053"]
+"**/pyrmathsky/*.pyi" = ["PYI053", "E501"]
 # setup.py is the build script, not a package module.
 "**/setup.py" = ["INP001"]
 # The pyo3 crate tests run on their own (gate step "Python: pyo3 crate"), not as a package.
@@ -20,3 +20,7 @@ known-first-party = ["pyrmathsky"]
 "**/pyrmathsky/__init__.py" = ["ANN401"]
 # Closed-form tests compare with fixed tolerances and use plain asserts.
 "**/tests/test_planet_events.py" = ["INP001", "S101", "PLR2004", "SLF001"]
+# Reference-row tests: plain asserts, many parametrised arguments, no package folder.
+"**/tests/test_extra_functions.py" = ["INP001", "S101", "PLR0913", "PLR0917", "ANN001"]
+# The name list is one long string split on spaces.
+"**/pyrmathsky/_extra.py" = ["E501", "PLC0206"]
