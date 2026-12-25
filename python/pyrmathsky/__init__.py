@@ -16,7 +16,16 @@ import typing
 from collections.abc import Callable
 from types import ModuleType
 
-from . import _constellations, _eclipses, _events, _native, _planets, _positions, _time_frames
+from . import (
+    _constellations,
+    _eclipses,
+    _events,
+    _extra,
+    _native,
+    _planets,
+    _positions,
+    _time_frames,
+)
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
 from ._native import LibraryNotFoundError
 from ._uncertain import NearLimitWarning
@@ -27,14 +36,20 @@ __all__ = [
     "BodyState",
     "CalendarDate",
     "DayEvents",
+    "Ecliptic",
     "Equatorial",
+    "Galactic",
     "Horizontal",
+    "HourAngleDeclination",
     "InvalidInputError",
     "LibraryNotFoundError",
     "LocalContact",
     "LocalSolarEclipse",
     "LocalSolarEclipseKind",
+    "LunarEclipse",
+    "MoonApsis",
     "MoonIllumination",
+    "MoonNode",
     "MoonPosition",
     "MoonQuarter",
     "NearLimitWarning",
@@ -43,8 +58,10 @@ __all__ = [
     "Nutation",
     "ObserverPosition",
     "Quarter",
+    "ShadowRadii",
     "SkyError",
     "SkyPosition",
+    "SolarEclipse",
     "SunPosition",
     "Transit",
     "Twilight",
@@ -54,15 +71,24 @@ __all__ = [
     "calendar_date",
     "constellation_at",
     "constellation_at_b1875",
+    "day_of_week",
     "delta_t",
     "ecliptic_to_equatorial",
+    "equation_of_time",
+    "equatorial_to_ecliptic",
+    "equatorial_to_galactic",
     "equatorial_to_horizontal",
+    "equinox_solstice",
+    "galactic_to_equatorial",
     "geocentric_observer",
     "greenwich_apparent_sidereal_time",
     "greenwich_mean_sidereal_time",
+    "horizontal_to_equatorial",
     "illuminated_fraction",
+    "jd_from_unix",
     "julian_day",
     "local_solar_eclipse",
+    "lunar_shadow_radii",
     "mean_obliquity",
     "moon_horizontal",
     "moon_illumination",
@@ -71,25 +97,35 @@ __all__ = [
     "moon_topocentric",
     "next_apsis_kepler",
     "next_apsis_search",
+    "next_lunar_eclipse",
+    "next_moon_apsis",
+    "next_moon_node",
     "next_moon_quarter",
+    "next_solar_eclipse",
+    "next_solar_longitude",
     "nutation",
+    "parallactic_angle",
     "phase_angle",
     "planet_transit_search",
+    "precess_equatorial",
     "refraction_from_apparent",
     "refraction_from_true",
     "rise_transit_set",
+    "sun_horizontal",
+    "sun_hour_angle",
     "sun_position",
     "sun_rise_set",
     "topocentric_equatorial",
     "tt_from_ut1",
     "twilight",
+    "unix_from_jd",
     "ut1_from_tt",
 ]
 
 
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
-    for module in (_time_frames, _positions, _events, _eclipses, _planets, _constellations):
+    for module in (_time_frames, _positions, _events, _eclipses, _planets, _constellations, _extra):
         if name in vars(module):
             return vars(module)[name]
     raise AttributeError(name)
@@ -167,7 +203,7 @@ if _PYO3 is not None:
 def _public(name: str) -> object:
     """Return the public object of the layer in use: a pyo3 wrapper for each function."""
     found = _ctypes_public(name)
-    if _PYO3 is not None and isinstance(found, types.FunctionType):
+    if _PYO3 is not None and isinstance(found, types.FunctionType) and hasattr(_PYO3, name):
         return _pyo3_function(_PYO3, name)
     return found
 
@@ -227,4 +263,31 @@ topocentric_equatorial = _public("topocentric_equatorial")
 tt_from_ut1 = _public("tt_from_ut1")
 twilight = _public("twilight")
 ut1_from_tt = _public("ut1_from_tt")
+Ecliptic = _public("Ecliptic")
+Galactic = _public("Galactic")
+HourAngleDeclination = _public("HourAngleDeclination")
+LunarEclipse = _public("LunarEclipse")
+MoonApsis = _public("MoonApsis")
+MoonNode = _public("MoonNode")
+ShadowRadii = _public("ShadowRadii")
+SolarEclipse = _public("SolarEclipse")
+day_of_week = _public("day_of_week")
+jd_from_unix = _public("jd_from_unix")
+unix_from_jd = _public("unix_from_jd")
+equation_of_time = _public("equation_of_time")
+sun_hour_angle = _public("sun_hour_angle")
+sun_horizontal = _public("sun_horizontal")
+next_moon_apsis = _public("next_moon_apsis")
+next_moon_node = _public("next_moon_node")
+next_lunar_eclipse = _public("next_lunar_eclipse")
+next_solar_eclipse = _public("next_solar_eclipse")
+next_solar_longitude = _public("next_solar_longitude")
+equinox_solstice = _public("equinox_solstice")
+parallactic_angle = _public("parallactic_angle")
+equatorial_to_ecliptic = _public("equatorial_to_ecliptic")
+horizontal_to_equatorial = _public("horizontal_to_equatorial")
+precess_equatorial = _public("precess_equatorial")
+equatorial_to_galactic = _public("equatorial_to_galactic")
+galactic_to_equatorial = _public("galactic_to_equatorial")
+lunar_shadow_radii = _public("lunar_shadow_radii")
 __version__ = _native.LIB.rm_sky_version().decode()

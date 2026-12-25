@@ -50,6 +50,8 @@ horizontal_to_equatorial|azimuth altitude latitude|hour_angle declination
 precess_equatorial|right_ascension declination jd_tt_from jd_tt_to|right_ascension declination
 equatorial_to_galactic|right_ascension declination|longitude latitude
 galactic_to_equatorial|longitude latitude|right_ascension declination
+local_solar_eclipse|jd_tt delta_t latitude longitude height_m|has_eclipse has_second_contact has_third_contact kind maximum_jd_tt maximum_sun_altitude magnitude moon_sun_ratio first_contact_jd_tt first_contact_sun_altitude second_contact_jd_tt second_contact_sun_altitude third_contact_jd_tt third_contact_sun_altitude fourth_contact_jd_tt fourth_contact_sun_altitude
+next_apsis_kepler|jd_tt apsis epoch_jd_tt mean_anomaly mean_motion semi_major_axis eccentricity|jd_tt distance
 "
 
 # Raise an error of class ricemath_sky_error that carries the status, kind, field and reason.
@@ -209,3 +211,54 @@ sky_version <- function() .Call(C_rm_version)
 
 #' Call a function and return a list with status, values, field and reason; it never raises.
 sky_try <- function(name, ...) .rm_try(name, c(...))
+
+# Boundary rows: a data frame or list with ra_low, ra_high, dec_low (radians, B1875.0) and abbreviation
+# (three ASCII characters). The result is the abbreviation of the first row that contains the direction,
+# or NULL when no row does.
+.rm_constellation <- function(fname, args, boundaries) {
+  b <- as.list(boundaries)
+  need <- c("ra_low", "ra_high", "dec_low", "abbreviation")
+  if (!all(need %in% names(b))) stop("boundaries need ra_low, ra_high, dec_low and abbreviation", call. = FALSE)
+  res <- .Call(C_rm_constellation, fname, as.double(args), as.double(b$ra_low), as.double(b$ra_high),
+               as.double(b$dec_low), as.character(b$abbreviation))
+  if (res$status != 0L) .rm_stop(fname, res)
+  res$label
+}
+
+#' Look up a direction of any epoch (radians, TT Julian days) in caller-supplied boundary rows.
+constellation_at <- function(right_ascension, declination, jd_tt, boundaries) {
+  .rm_constellation("constellation_at", c(right_ascension, declination, jd_tt), boundaries)
+}
+
+#' Look up a B1875.0 direction (radians) in caller-supplied boundary rows.
+constellation_at_b1875 <- function(right_ascension, declination, boundaries) {
+  .rm_constellation("constellation_at_b1875", c(right_ascension, declination), boundaries)
+}
+
+.rm_search <- function(fname, args, fn, fn2 = NULL) {
+  res <- .Call(C_rm_search, fname, as.double(args), fn, fn2)
+  if (res$status != 0L) .rm_stop(fname, res)
+  res$values
+}
+
+#' Rise, transit and set of a body. `body(jd_tt)` returns c(right_ascension, declination, standard_altitude)
+#' in radians. An R error in `body` gives a ricemath_sky_error, never a crash.
+rise_transit_set <- function(jd_ut1_start, delta_t, latitude, longitude, body) {
+  v <- .rm_search("rise_transit_set", c(jd_ut1_start, delta_t, latitude, longitude), body)
+  stats::setNames(as.list(v), c("rise", "transit", "set", "has_rise", "has_transit", "has_set"))
+}
+
+#' Next apsis by search. `apsis` is 0 for the minimum distance and 1 for the maximum (as in next_apsis_kepler).
+#' `distance(jd_tt)` returns one number.
+next_apsis_search <- function(jd_tt, apsis, step_days, distance) {
+  v <- .rm_search("next_apsis_search", c(jd_tt, apsis, step_days), distance)
+  stats::setNames(as.list(v), c("jd_tt", "distance"))
+}
+
+#' Transit of a planet over the Sun. `sun(jd_tt)` and `planet(jd_tt)` return
+#' c(right_ascension, declination, distance_km).
+planet_transit_search <- function(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet) {
+  v <- .rm_search("planet_transit_search", c(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km), sun, planet)
+  stats::setNames(as.list(v), c("has_transit", "has_interior", "exterior_ingress", "interior_ingress",
+                                "greatest", "interior_egress", "exterior_egress", "min_separation"))
+}

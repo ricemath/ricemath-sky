@@ -22,6 +22,7 @@ OUT_COUNT = {
     "rm_sky_sun_position_values": 5,
     "rm_sky_moon_position_values": 7,
     "rm_sky_moon_illumination_values": 3,
+    "xll_shadow_radii": 2,
 }
 MAX_ARGS = 12
 HEAD = """\

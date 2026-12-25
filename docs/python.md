@@ -145,6 +145,25 @@ and [function guides](guide/index.md) for domains and model limits.
 | `rise_transit_set` | `rm_sky_rise_transit_set` | DayEvents |
 | `constellation_at` | `rm_sky_constellation_at` | str or None |
 | `constellation_at_b1875` | `rm_sky_constellation_at_b1875` | str or None |
+| `day_of_week` | `rm_sky_day_of_week` | int |
+| `jd_from_unix` | `rm_sky_jd_from_unix` | float |
+| `unix_from_jd` | `rm_sky_unix_from_jd` | float |
+| `equinox_solstice` | `rm_sky_equinox_solstice` | float |
+| `equation_of_time` | `rm_sky_equation_of_time` | float |
+| `sun_hour_angle` | `rm_sky_sun_hour_angle` | float |
+| `sun_horizontal` | `rm_sky_sun_horizontal` | Horizontal |
+| `parallactic_angle` | `rm_sky_parallactic_angle` | float |
+| `equatorial_to_ecliptic` | `rm_sky_equatorial_to_ecliptic` | Ecliptic |
+| `horizontal_to_equatorial` | `rm_sky_horizontal_to_equatorial` | HourAngleDeclination |
+| `equatorial_to_galactic` | `rm_sky_equatorial_to_galactic` | Galactic |
+| `galactic_to_equatorial` | `rm_sky_galactic_to_equatorial` | Equatorial |
+| `precess_equatorial` | `rm_sky_precess_equatorial` | Equatorial |
+| `lunar_shadow_radii` | `rm_sky_lunar_shadow_radii` | ShadowRadii |
+| `next_solar_longitude` | `rm_sky_next_solar_longitude` | float |
+| `next_moon_apsis` | `rm_sky_next_moon_apsis` | MoonApsis |
+| `next_moon_node` | `rm_sky_next_moon_node` | MoonNode |
+| `next_lunar_eclipse` | `rm_sky_next_lunar_eclipse` | LunarEclipse |
+| `next_solar_eclipse` | `rm_sky_next_solar_eclipse` | SolarEclipse |
 
 Results are frozen dataclasses with these fields, in order:
 
@@ -166,6 +185,14 @@ Results are frozen dataclasses with these fields, in order:
 | `ApsisEvent` | `jd_tt`, `distance` (au) |
 | `SkyPosition` | `right_ascension`, `declination`, `distance` (au) |
 | `Transit` | `exterior_ingress`, `interior` (pair or None), `greatest`, `exterior_egress`, `min_separation` |
+| `Ecliptic` | `longitude`, `latitude` |
+| `Galactic` | `longitude`, `latitude` |
+| `HourAngleDeclination` | `hour_angle`, `declination` |
+| `ShadowRadii` | `umbra`, `penumbra` |
+| `MoonApsis` | `perigee` (bool), `jd_tt`, `distance` (km) |
+| `MoonNode` | `ascending` (bool), `jd_tt` |
+| `LunarEclipse` | `kind`, `jd_tt`, `separation`, `umbral_magnitude`, `penumbral_magnitude` |
+| `SolarEclipse` | `kind`, `jd_tt`, `axis_distance` (Earth radii) |
 
 | Other public name | Meaning |
 |---|---|
