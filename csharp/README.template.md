@@ -150,7 +150,7 @@ Console.WriteLine(r.Warnings[0]);
 Output:
 
 ```text
-WARNING_EXAMPLE
+near_limit: latitude is within 2 standard deviations of a limit
 ```
 
 An output that a jump of the formula leaves without a value has `IsAvailable(output)` false, and
