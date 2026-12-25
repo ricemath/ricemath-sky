@@ -577,6 +577,9 @@ step "Ada: uncertainty forms cover the C header (coverage test) and the user pag
 cargo test --offline --locked $J --test ada_uncertainty_coverage
 python3 tools/gen_ada_uncertainty_docs.py --check
 
+step "JavaScript, Excel, Fortran: uncertainty forms cover the C header (coverage test)"
+cargo test --offline --locked $J --test uncertainty_coverage_js_excel_fortran
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
