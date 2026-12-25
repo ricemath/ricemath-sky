@@ -106,6 +106,18 @@ call. Methods can run on multiple threads. Callbacks run synchronously on the
 calling thread. A callback exception stops the search and is rethrown as the
 same Java exception after C returns. Callbacks may call another Sky method.
 
+## Uncertainty
+
+Plain calls do not change. A call with `double` or `float` arguments compiles without a cast and gives the same bits as before. The package does not read any uncertainty for a plain number.
+
+Each in-scope method also has an overload of the same name that takes `Measured` arguments. A `Measured` holds a `value` and a `stdDev`; `Measured.exact(x)` has a `stdDev` of 0. The overload returns a `MeasuredResult` with the value, the standard deviation and the gradient of each output. Plain and uncertain calls side by side:
+
+| Plain call | Call with a measured year (`stdDev` 0.1) |
+|---|---|
+| `Sky.deltaT(2000.0)` returns a `double` | `Sky.deltaT(new Measured(2000.0, 0.1))` returns a `MeasuredResult`; its `value(output)` is the plain result, bit for bit, and `stdDev(output)` and `gradient(output)` give the uncertainty |
+
+Near a corner or an input limit, the result holds a `near_limit` warning that names the input. Where the C function gives an error, the method throws `SkyException` with the reason and the input or output. An output that has no single slope is unavailable, with a reason.
+
 ## Functions
 
 Use static methods on `Sky`. All floating-point inputs and outputs are `double`.

@@ -28,3 +28,7 @@ Which functions have a `_u` and a `_propagate` form, and where the formula has a
 | `next_moon_apsis`, `next_moon_node`, `next_lunar_eclipse`, `next_solar_eclipse` | yes (part 3) | the only real input is the start day `jd_tt`, which only selects the event: every slope is 0 and std_dev is 0; JUMP (error) when the event is within 2 standard deviations of the start day; range of `jd_tt` |
 | `local_solar_eclipse` | no | not written: its observer inputs (`delta_t`, `latitude`, `longitude`, `height_m`) move the time of greatest eclipse, which needs the implicit derivative of a minimum search of the disk separation; a later row writes it |
 | `moon_topocentric`, `moon_horizontal` | yes | none; ranges of `jd_ut1`, `delta_t`, `latitude`, `height_m`; the azimuth has no slope at the zenith (output unavailable when the input has std_dev > 0) |
+
+## Java
+
+The Java package has a `Measured` overload for every in-scope function that has a C `_propagate` form (the first group of the C header). The functions that the C header does not yet cover have no Java overload. The seams and limits are those of the C functions.
