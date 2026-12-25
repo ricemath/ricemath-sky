@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Ricemath_Sky.Types;
 with Ricemath_Sky.Refraction;
 with Ricemath_Sky.Time;
+with Ricemath_Sky.Frames;
 
 package body Uncertain_Tests is
 
@@ -12,6 +13,7 @@ package body Uncertain_Tests is
    package Sky is new Ricemath_Sky.Types (Long_Float);
    package R is new Ricemath_Sky.Refraction (Long_Float, Sky);
    package Tm is new Ricemath_Sky.Time (Long_Float, Sky);
+   package Fr is new Ricemath_Sky.Frames (Long_Float, Sky);
    use R.U;
 
    --  Plain literals still compile (no qualified expression) and the
@@ -148,6 +150,84 @@ package body Uncertain_Tests is
       Assert (Raised, "bad correlation raises");
    end Test_Time;
 
+   --  Frames overloads: same bits as the plain call, gradient equal to a
+   --  central difference of the plain call, a correlated case, a near-limit
+   --  case and the unavailable output at the zenith.
+   procedure Test_Frames (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type Fr.U.Note_Kind;
+      H : constant Long_Float := 1.0E-6;
+      L : constant Long_Float := 1.0;
+      B : constant Long_Float := 0.3;
+      E : constant Long_Float := 0.409;
+      Plain : constant Fr.Equatorial_Results.Result :=
+        Fr.Ecliptic_To_Equatorial (L, B, E);
+      P : constant Fr.Pair :=
+        Fr.Ecliptic_To_Equatorial ((L, 1.0E-6), (B, 1.0E-6), (E, 1.0E-6));
+      Ra_Up : constant Fr.Equatorial_Results.Result :=
+        Fr.Ecliptic_To_Equatorial (L + H, B, E);
+      Ra_Dn : constant Fr.Equatorial_Results.Result :=
+        Fr.Ecliptic_To_Equatorial (L - H, B, E);
+      Dc_Up : constant Fr.Equatorial_Results.Result :=
+        Fr.Ecliptic_To_Equatorial (L, B, E + H);
+      Dc_Dn : constant Fr.Equatorial_Results.Result :=
+        Fr.Ecliptic_To_Equatorial (L, B, E - H);
+      Mo : constant Fr.Propagated := Fr.Mean_Obliquity ((2_451_545.0, 1.0));
+      Nu : constant Fr.Pair := Fr.Nutation ((2_451_545.0, 1.0));
+      Sep : constant Fr.Propagated :=
+        Fr.Angular_Separation ((1.0, 0.01), (0.2, 0.01), (1.3, 0.01),
+                               (0.4, 0.01), [[1.0, 1.0, 0.0, 0.0],
+                                             [1.0, 1.0, 0.0, 0.0],
+                                             [0.0, 0.0, 1.0, 0.0],
+                                             [0.0, 0.0, 0.0, 1.0]]);
+      Sep_Plain : constant Fr.Real_Results.Result :=
+        Fr.Angular_Separation (1.0, 0.2, 1.3, 0.4);
+      Raised : Boolean := False;
+   begin
+      Assert (Plain.Ok and then Fr.U.Value (P.A) = Plain.Value.Right_Ascension
+              and then Fr.U.Value (P.B) = Plain.Value.Declination,
+              "frames bits");
+      Assert (abs (P.A.Gradient (1) - (Ra_Up.Value.Right_Ascension
+                                       - Ra_Dn.Value.Right_Ascension)
+                                      / (2.0 * H)) < 1.0E-6
+              and then abs (P.B.Gradient (3) - (Dc_Up.Value.Declination
+                                                - Dc_Dn.Value.Declination)
+                                               / (2.0 * H)) < 1.0E-6,
+              "frames gradient against central difference");
+      Assert (P.A.Std_Dev > 0.0 and then P.A.Note.Kind = Fr.U.None,
+              "frames std_dev and no note");
+      --  mean obliquity slope: -46.815 arcsec per century.
+      Assert (abs (Mo.Gradient (1) + 46.815 * Sky.Pi_64 / 648_000.0
+                                      / 36_525.0) < 1.0E-15,
+              "mean obliquity slope");
+      Assert (Nu.A.N = 1 and then Nu.B.Std_Dev >= 0.0, "nutation pair");
+      Assert (Sep_Plain.Ok and then Fr.U.Value (Sep) = Sep_Plain.Value,
+              "separation bits");
+      --  ra1 and ra2 fully correlated: the difference is exact, so the
+      --  std_dev is smaller than the independent one.
+      Assert (Sep.Std_Dev
+              < Fr.Angular_Separation ((1.0, 0.01), (0.2, 0.01), (1.3, 0.01),
+                                       (0.4, 0.01)).Std_Dev,
+              "correlation lowers the std_dev");
+      --  Near limit: a declination close to the pole.
+      Assert (Fr.U.Image (Fr.Equatorial_To_Galactic
+                            ((1.0, 0.0), (1.56, 0.01)).A.Note)
+              = "near_limit: declination", "near limit declination");
+      --  The zenith has no slope for the azimuth: unavailable.
+      begin
+         declare
+            Z : constant Fr.Pair :=
+              Fr.Equatorial_To_Horizontal ((0.0, 0.01), (0.5, 0.0),
+                                           (0.5, 0.0));
+         begin
+            Assert (Z.A.Std_Dev < 0.0, "unreachable");
+         end;
+      exception
+         when Fr.U.Binding_Error => Raised := True;
+      end;
+      Assert (Raised, "azimuth at the zenith is unavailable");
+   end Test_Frames;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
@@ -158,6 +238,8 @@ package body Uncertain_Tests is
         (T, Test_Errors'Unrestricted_Access, "errors");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Time'Unrestricted_Access, "time overloads");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Frames'Unrestricted_Access, "frames overloads");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is
