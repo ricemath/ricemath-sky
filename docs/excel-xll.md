@@ -155,6 +155,15 @@ The arguments are the inputs in the same order as the plain function, then one s
 | `SKY.ILLUMINATED_FRACTION_U` | phase_angle, phase_angle_std | 1 row(s): value, std_dev, note | `rm_sky_illuminated_fraction_propagate` |
 | `SKY.BRIGHT_LIMB_ANGLE_U` | sun_right_ascension, sun_declination, moon_right_ascension, moon_declination, sun_right_ascension_std, sun_declination_std, moon_right_ascension_std, moon_declination_std | 1 row(s): value, std_dev, note | `rm_sky_bright_limb_angle_propagate` |
 | `SKY.MOON_ILLUMINATION_U` | jd_tt, jd_tt_std | 3 row(s): value, std_dev, note | `rm_sky_moon_illumination_propagate` |
+| `SKY.JD_FROM_UNIX_U` | seconds, seconds_std | 1 row(s): value, std_dev, note | `rm_sky_jd_from_unix_propagate` |
+| `SKY.UNIX_FROM_JD_U` | jd, jd_std | 1 row(s): value, std_dev, note | `rm_sky_unix_from_jd_propagate` |
+| `SKY.EQUATION_OF_TIME_U` | jd_tt, jd_tt_std | 1 row(s): value, std_dev, note | `rm_sky_equation_of_time_propagate` |
+| `SKY.SUN_HOUR_ANGLE_U` | jd_ut1, delta_t, longitude, jd_ut1_std, delta_t_std, longitude_std | 1 row(s): value, std_dev, note | `rm_sky_sun_hour_angle_propagate` |
+| `SKY.SUN_HORIZONTAL_U` | jd_ut1, delta_t, latitude, longitude, jd_ut1_std, delta_t_std, latitude_std, longitude_std | 2 row(s): value, std_dev, note | `rm_sky_sun_horizontal_propagate` |
+| `SKY.MOON_TOPOCENTRIC_U` | jd_ut1, delta_t, latitude, longitude, height_m, jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std | 2 row(s): value, std_dev, note | `rm_sky_moon_topocentric_propagate` |
+| `SKY.MOON_HORIZONTAL_U` | jd_ut1, delta_t, latitude, longitude, height_m, jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std | 2 row(s): value, std_dev, note | `rm_sky_moon_horizontal_propagate` |
+| `SKY.LUNAR_SHADOW_RADII_U` | jd_tt, jd_tt_std | 2 row(s): value, std_dev, note | `rm_sky_lunar_shadow_radii_propagate` |
+| `SKY.NEXT_SOLAR_LONGITUDE_U` | jd_tt, longitude, jd_tt_std, longitude_std | 1 row(s): value, std_dev, note | `rm_sky_next_solar_longitude_propagate` |
 
 ## Errors
 
