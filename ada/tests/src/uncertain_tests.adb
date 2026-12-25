@@ -650,7 +650,8 @@ package body Uncertain_Tests is
          E : constant Ph.Quarter_Propagated := Ph.Next_Moon_Quarter
            ((Sky.J2000 + Sky.Jd_Span - 30.0, 0.001));
       begin
-         Assert (Ph.F.U."=" (E.Jd_Tt.Note.Kind, Ph.F.U.None), "no warning inside");
+         Assert (Ph.F.U."=" (E.Jd_Tt.Note.Kind, Ph.F.U.None),
+              "no warning inside");
       end;
       Assert (Sl.Ok and then Us.Raw = Sl.Value, "solar longitude bits");
       --  Slope of the apparent solar longitude is about 0.0172 rad/day.
