@@ -77,23 +77,29 @@ def prop_type(ctype: str, name: str, length: str) -> str:
 def gen_types(out: list[str]) -> None:
     """Write the native structs, the public records and the callback delegates."""
     for cname, fields in STRUCTS.items():
-        out += ["[StructLayout(LayoutKind.Sequential)]", f"internal unsafe struct {native_name(cname)}", "{"]
+        out += ["[StructLayout(LayoutKind.Sequential)]",
+                f"internal unsafe struct {native_name(cname)}", "{"]
         for ct, n, ln in fields:
-            out.append(f"    public fixed byte {n}[{ln}];" if ln else f"    public {NATIVE[ct]} {n};")
+            out.append(f"    public fixed byte {n}[{ln}];" if ln
+                       else f"    public {NATIVE[ct]} {n};")
         out += ["}", ""]
     for cname, fields in STRUCTS.items():
         if cname in SKIP_RECORDS:
             continue
         props = ", ".join(f"{prop_type(ct, n, ln)} {pascal(n)}" for ct, n, ln in fields)
-        out += [f"/// <summary>Result of the C type {cname}; units follow the method.</summary>",
+        out += [(f"/// <summary>Result of the C type {cname}; units follow the method."
+                 "</summary>"),
                 f"public readonly record struct {type_name(cname)}({props});", ""]
     for name, ret, _c in CALLBACKS.values():
-        out += [f"/// <summary>A synchronous {name.lower()} callback, called on the calling thread.</summary>",
+        out += [(f"/// <summary>A synchronous {name.lower()} callback, called on the calling "
+                 "thread.</summary>"),
                 f"public delegate {ret} {name}Func(double jdTt);", ""]
     for name, (rec, fields) in EXTRAS.items():
         decl = re.search(rf"rm_sky_{name}\(([^;]+)\);", HEADER).group(1)
-        ctypes = [ct for ct, n in arguments(decl) if n.startswith("*") and ct != "rm_sky_error_detail"]
-        props = ", ".join(f"{SCALARS[ct]} {pascal(f)}" for ct, f in zip(ctypes, fields, strict=True))
+        ctypes = [ct for ct, n in arguments(decl)
+                  if n.startswith("*") and ct != "rm_sky_error_detail"]
+        props = ", ".join(f"{SCALARS[ct]} {pascal(f)}"
+                          for ct, f in zip(ctypes, fields, strict=True))
         out += [f"/// <summary>Several scalar outputs of {name}.</summary>",
                 f"public readonly record struct {rec}({props});", ""]
 
@@ -114,7 +120,8 @@ def gen_convert(out: list[str]) -> None:
                 args.append(f"v.{n}")
         out.append(f"    private static {rec} From({nat} v) => new({', '.join(args)});")
         if cname in PUBLIC_WRITE:
-            out += [f"    internal static {nat} ToNative({rec} r)", "    {", f"        {nat} v = default;"]
+            out += [f"    internal static {nat} ToNative({rec} r)", "    {",
+                    f"        {nat} v = default;"]
             for _ct, n, ln in fields:
                 if ln:
                     out.append(f'        SetText(v.{n}, {ln}, r.{pascal(n)}, "{n}");')
@@ -201,9 +208,11 @@ def gen_methods(out: list[str], natives: list[str]) -> None:
         nargs.append("N_error_detail* detail")
         call.append("&d")
         natives += ["    [LibraryImport(LibraryName)]", f"    {CC}",
-                    f"    internal static partial int rm_sky_{name}({', '.join(nargs)});", ""]
+                    f"    internal static partial int rm_sky_{name}({', '.join(nargs)});",
+                    ""]
         res = out_type(name, outs)
-        out += [f"    /// <summary>Calls rm_sky_{name}; throws SkyException when the C library fails.</summary>",
+        out += [(f"    /// <summary>Calls rm_sky_{name}; throws SkyException when the C "
+                 "library fails.</summary>"),
                 f"    public static {signature(name, args, outs)}", "    {"]
         out += [f"        {s}" for s in setup]
         out += [f"        {nat} {v} = default;" for _ct, v, nat in outvars]
@@ -267,14 +276,17 @@ def build_source() -> str:
     fixed_imports = []
     for decl in ("int rm_sky_error_kind(int code)", "byte* rm_sky_error_kind_name(int code)",
                  "byte* rm_sky_version()"):
-        fixed_imports += ["    [LibraryImport(LibraryName)]", f"    {CC}", f"    internal static partial {decl};", ""]
+        fixed_imports += ["    [LibraryImport(LibraryName)]", f"    {CC}",
+                          f"    internal static partial {decl};", ""]
     body = (head + types
             + ["/// <summary>Astronomy functions over the C library ricemath_sky_capi.</summary>",
                "public static unsafe partial class Sky", "{"] + convert + methods
             + ["    /// <summary>Gives the version text of the C library.</summary>",
-               "    public static string Version() => Marshal.PtrToStringUTF8((nint)Native.rm_sky_version())!;", "",
+               ("    public static string Version() => "
+                "Marshal.PtrToStringUTF8((nint)Native.rm_sky_version())!;"), "",
                "    /// <summary>Gives the error kind of a diagnostic code of the C library.</summary>",
-               "    public static SkyErrorKind ErrorKind(int code) => (SkyErrorKind)Native.rm_sky_error_kind(code);", "",
+               ("    public static SkyErrorKind ErrorKind(int code) => "
+                "(SkyErrorKind)Native.rm_sky_error_kind(code);"), "",
                "    /// <summary>Gives the name of the error kind of a diagnostic code.</summary>",
                "    public static string ErrorKindName(int code) =>",
                "        Marshal.PtrToStringUTF8((nint)Native.rm_sky_error_kind_name(code))!;", "}", "",
@@ -285,7 +297,7 @@ def build_source() -> str:
     return "\n".join(body)
 
 
-def load_pages():
+def load_pages() -> object:
     """Load tools/check_pages.py as a module."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
     mod = importlib.util.module_from_spec(spec)
@@ -308,8 +320,9 @@ def function_sections() -> tuple[str, list[str]]:
         lines += [f"### `{pascal(name)}`", "", f"`{signature(name, args, outs)}`", ""]
         doc = docs.get(pages.norm(name))
         if doc is None:
-            lines += ["**Inputs and result:** as in the C library. Angles are radians. Times are Julian "
-                      "days, and the name of the argument gives the scale.", ""]
+            lines += [("**Inputs and result:** as in the C library. Angles are radians. "
+                       "Times are Julian days, and the name of the argument gives the scale."),
+                      ""]
         else:
             lines += [doc.strip(), ""]
     for name, text in (("error_kind", "Gives the kind of error for a diagnostic code."),
@@ -333,7 +346,8 @@ def build_readme() -> str:
 
 def main() -> None:
     """Write or check the generated files."""
-    targets = {ROOT / "csharp/src/Sky.g.cs": build_source(), ROOT / "csharp/README.md": build_readme()}
+    targets = {ROOT / "csharp/src/Sky.g.cs": build_source(),
+               ROOT / "csharp/README.md": build_readme()}
     for path, text in targets.items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != text:
