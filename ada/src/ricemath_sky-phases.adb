@@ -290,4 +290,57 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    exception
       when Failed => return (False, Fault);
    end Local_Solar_Eclipse;
+
+   --  Numeric-gradient overload (see the spec).
+   package U renames F.U;
+   U_Tau     : constant Real := Real (2.0 * Sky.Pi_64);
+   U_Half_Pi : constant Real := Real (Sky.Pi_64 / 2.0);
+   U_Inf     : constant Real := Real'Last;
+   U_Jd_Lo   : constant Real := Sky.J2000 - Sky.Jd_Span;
+   U_Jd_Hi   : constant Real := Sky.J2000 + Sky.Jd_Span;
+
+   function U_Name (S : String) return U.Text is (U.Name_Of (S));
+
+
+   function Raise_Fault (E : Error) return U.Gradient_Array is
+   begin
+      raise U.Binding_Error with Error_Text (E);
+      return [0.0];
+   end Raise_Fault;
+
+   function Moon_Illumination
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Illumination_Propagated
+   is
+      Pl : constant Illumination_Results.Result :=
+        Moon_Illumination (Jd_Tt.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant Illumination_Results.Result :=
+           Moon_Illumination (X (X'First));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Elongation, R.Value.Phase_Angle,
+                 R.Value.Illuminated_Fraction];
+      end Ev;
+
+      function One (Index : Positive; Raw : Real) return Propagated is
+        (U.Num_Propagate
+           (Ev'Access, Index, Raw, [Jd_Tt.Value], [Jd_Tt.Std_Dev], [0.01],
+            0.0, [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      if not U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+         raise U.Binding_Error with
+           "std_dev of jd_tt must be finite and at least 0";
+      end if;
+      return
+        (Elongation           => One (1, Pl.Value.Elongation),
+         Phase_Angle          => One (2, Pl.Value.Phase_Angle),
+         Illuminated_Fraction => One (3, Pl.Value.Illuminated_Fraction));
+   end Moon_Illumination;
 end Ricemath_Sky.Phases;
