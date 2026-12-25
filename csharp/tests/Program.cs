@@ -27,8 +27,8 @@ internal static class Program
         }
 
         root = FindRoot();
-        string[] names = ["Coverage", "Replay", "Constellations", "Errors", "Callbacks", "Threads", "Loader", "Page"];
-        Action[] tests = [Coverage, Replay, Constellations, Errors, Callbacks, Threads, Loader, Page];
+        string[] names = ["Coverage", "Replay", "Constellations", "Errors", "Callbacks", "Threads", "Loader", "Page", "Uncertain"];
+        Action[] tests = [Coverage, Replay, Constellations, Errors, Callbacks, Threads, Loader, Page, Uncertain];
         for (int i = 0; i < tests.Length; i++)
         {
             var watch = Stopwatch.StartNew();
@@ -99,7 +99,8 @@ internal static class Program
 
     private static object? Call(string name, string variant, string[] c)
     {
-        var method = typeof(Sky).GetMethod(Pascal(name))
+        var method = typeof(Sky).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .FirstOrDefault(m => m.Name == Pascal(name) && m.ReturnType != typeof(MeasuredResult))
             ?? throw new InvalidOperationException("no method " + name);
         var parameters = method.GetParameters();
         var args = new object?[parameters.Length];
@@ -362,6 +363,99 @@ internal static class Program
             Console.WriteLine(e.Message);
             return 0;
         }
+    }
+
+    // Given plain calls with double and float arguments, when they compile and run, then no overload is ambiguous
+    // and the bits equal those of the uncertain call with std_dev 0.
+    private static void PlainCalls()
+    {
+        double fromDouble = Sky.DeltaT(2024.5);
+        double fromFloat = Sky.DeltaT(2024.5f);
+        Check(BitConverter.DoubleToInt64Bits(fromDouble) == BitConverter.DoubleToInt64Bits(fromFloat), "float widens to double");
+        Check(Sky.JulianDay(2024, 6, 21.0) == Sky.JulianDay(2024, 6, 21.0f), "JulianDay with float");
+        var sun = Sky.SunPosition(2460482.5);
+        var viaFloat = Sky.SunPosition(2460482.5f);
+        Check(sun == viaFloat, "SunPosition with float");
+        var measured = Sky.DeltaT(new Measured(2024.5, 0.001));
+        Check(BitConverter.DoubleToInt64Bits(measured.Value("value")) == BitConverter.DoubleToInt64Bits(fromDouble), "value bits");
+        var exact = Sky.DeltaT(Measured.Exact(2024.5));
+        Check(exact.StdDev("value") == 0.0, "exact input gives std_dev 0");
+    }
+
+    // Given the reference table, when the overloads run, then value, std_dev and gradient agree with it.
+    private static void ReferenceTable()
+    {
+        const double sd = 1e-6;
+        int rows = 0;
+        foreach (string line in File.ReadAllLines(Path.Combine(root, "tests", "data", "uncertain_reference.tsv")))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string[] f = line.Split('\t');
+            double[] x = f.Skip(2).Take(4).Where(t => t.Length > 0).Select(Number).ToArray();
+            var overload = typeof(Sky).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Single(m => m.Name == Pascal(f[0]) && m.ReturnType == typeof(MeasuredResult)
+                    && m.GetParameters().All(p => p.ParameterType == typeof(Measured)));
+            var plain = typeof(Sky).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Single(m => m.Name == Pascal(f[0]) && m.ReturnType != typeof(MeasuredResult)
+                    && m.GetParameters().All(p => p.ParameterType == typeof(double)));
+            var result = (MeasuredResult)overload.Invoke(null, x.Select(v => (object)new Measured(v, sd)).ToArray())!;
+            object? plainResult = plain.Invoke(null, x.Select(v => (object)v).ToArray());
+            string output = result.Outputs[int.Parse(f[1], CultureInfo.InvariantCulture)];
+            double[] g = result.Gradient(output);
+            double sum = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                double want = Number(f[6 + i]);
+                Check(Math.Abs(g[i] - want) <= (1e-9 * Math.Abs(want)) + 1e-12, $"{f[0]} gradient {i}: {g[i]} vs {want}");
+                sum += want * want;
+            }
+
+            Check(Math.Abs(result.StdDev(output) - (Math.Sqrt(sum) * sd)) <= 1e-9 * Math.Sqrt(sum) * sd, $"{f[0]} std_dev");
+            double plainValue = plainResult is double d
+                ? d
+                : (double)plainResult!.GetType().GetProperty(Pascal(output))!.GetValue(plainResult)!;
+            Check(BitConverter.DoubleToInt64Bits(result.Value(output)) == BitConverter.DoubleToInt64Bits(plainValue), $"{f[0]} value bits");
+            rows++;
+        }
+
+        Check(rows >= 15, $"rows {rows}");
+    }
+
+    // Given inputs near a limit, bad std_dev and a bad matrix, then the result warns or the exception names the input.
+    private static void UncertainEdges()
+    {
+        var near = Sky.DeltaT(new Measured(1900.5, 0.0));
+        Check(near.Warnings.Count == 0, "no warning for an exact input");
+        var warned = Sky.GeocentricObserver(new Measured(1.5707, 0.001), new Measured(100.0, 1.0));
+        Check(warned.Warnings.Count > 0 && warned.Warnings[0].Contains("latitude", StringComparison.Ordinal), "near_limit names the input");
+        Check(warned.ToString().Contains("near_limit", StringComparison.Ordinal), "ToString shows the warning");
+        foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
+        {
+            var e = Assert<SkyException>(() => new Measured(1.0, bad));
+            Check(e is not null && e.Field == "std_dev", "bad std_dev names std_dev");
+        }
+
+        var range = Assert<SkyException>(() => Sky.DeltaT(new Measured(20000.0, 1.0)));
+        Check(range is not null && range.Kind == SkyErrorKind.InvalidInput, "nominal outside the range is an error");
+        var matrix = Assert<SkyException>(() => Sky.GeocentricObserverPropagate(new[] { 0.5, 1.0 }, new[] { 0.0, 0.0 }, new[] { 1.0 }));
+        Check(matrix is not null && matrix.Kind == SkyErrorKind.BadCorrelation, "bad matrix size");
+    }
+
+    private static void Uncertain()
+    {
+        PlainCalls();
+        ReferenceTable();
+        UncertainEdges();
+        string page = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
+        var r = Sky.DeltaT(new Measured(2024.5, 0.1));
+        string text = string.Create(
+            CultureInfo.InvariantCulture,
+            $"Delta T: {r.Value("value"):F6} s +/- {r.StdDev("value"):F6} s");
+        Check(page.Contains(text, StringComparison.Ordinal), "README uncertain output: " + text);
     }
 
     private static void Page()
