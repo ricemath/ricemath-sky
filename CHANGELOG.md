@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Excel add-in and XLL: a function with `_U` at the end beside each function in scope (`SKY.DELTA_T_U` beside `SKY.DELTA_T`). The arguments are the inputs, then one standard deviation for each real input; the result is one row for each output: value, std_dev, note. Existing formulas do not change.
 - R: the scalar functions accept values of S3 class `uncertain` in any real argument, mixed with plain numbers (accessors `nominal()`, `std_dev()`, optional `covariance()`). Unavailable fields are `NA` with an `unavailable` mapping; `near_limit` warnings name the input. Python and R pages have an Uncertainty section. The plain calls do not change.
 - C library: archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for the processor levels `x86-64-v3` and `x86-64-v4` (Linux and Windows x86_64); the normal archives stay baseline.
 - Java: the shared types for numbers with an uncertainty: `Measured` (with `Measured.exact`), `MeasuredResult` (value, std_dev, gradient, near_limit warnings, unavailable outputs with reasons), the error kinds `BAD_CORRELATION` and `UNAVAILABLE` of `SkyException`, and the helper `Propagate` over the C `_propagate` calls. Every in-scope method with a C `_propagate` form now has an overload of the same name with `Measured` arguments that returns a `MeasuredResult`; its value has the same bits as the plain result. The plain calls do not change.

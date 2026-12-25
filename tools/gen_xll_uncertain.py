@@ -1,7 +1,7 @@
 """Writes excel-xll/src/udf_u_list.h: one _U row beside each measured plain function of the XLL.
 
-Run: python3 -I tools/gen_xll_uncertain.py [--check]. Reads excel-xll/src/udf_list.h (plain rows) and
-wasm/js/measured-table.js (which functions take measured inputs).
+Run: python3 -I tools/gen_xll_uncertain.py [--check]. Reads excel-xll/src/udf_list.h
+(plain rows) and wasm/js/measured-table.js (which functions take measured inputs).
 """
 
 import pathlib
@@ -11,10 +11,17 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = ROOT / "excel-xll/src/udf_u_list.h"
 OUT_COUNT = {
-    "double": 1, "rm_sky_equatorial": 2, "rm_sky_horizontal": 2, "rm_sky_nutation_values": 2,
-    "rm_sky_ecliptic": 2, "rm_sky_galactic": 2, "rm_sky_hour_angle_declination": 2,
-    "rm_sky_observer_position": 2, "rm_sky_sun_position_values": 5,
-    "rm_sky_moon_position_values": 7, "rm_sky_moon_illumination_values": 3,
+    "double": 1,
+    "rm_sky_equatorial": 2,
+    "rm_sky_horizontal": 2,
+    "rm_sky_nutation_values": 2,
+    "rm_sky_ecliptic": 2,
+    "rm_sky_galactic": 2,
+    "rm_sky_hour_angle_declination": 2,
+    "rm_sky_observer_position": 2,
+    "rm_sky_sun_position_values": 5,
+    "rm_sky_moon_position_values": 7,
+    "rm_sky_moon_illumination_values": 3,
 }
 MAX_ARGS = 12
 HEAD = """\
@@ -28,7 +35,9 @@ def generate() -> str:
     """Return the text of udf_u_list.h."""
     measured = {
         m[1]: int(m[2])
-        for m in re.finditer(r"(\w+): \{ pre: (\d+),", (ROOT / "wasm/js/measured-table.js").read_text())
+        for m in re.finditer(
+            r"(\w+): \{ pre: (\d+),", (ROOT / "wasm/js/measured-table.js").read_text()
+        )
     }
     plain = (ROOT / "excel-xll/src/udf_list.h").read_text()
     pattern = re.compile(r'^X\((\w+), (\w+), \w+, (\w+), "([^"]*)", "', re.MULTILINE)

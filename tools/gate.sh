@@ -728,6 +728,9 @@ if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then
 else
   echo "SKIPPED: node or excel/tools/addin.mjs missing"
 fi
+step "Excel: generated _U sources are current"
+python3 -I tools/gen_excel_uncertain.py --check
+python3 -I tools/gen_xll_uncertain.py --check
 step "Excel: tsc --strict --noEmit"
 if command -v tsc >/dev/null 2>&1; then
   tsc -p excel/tsconfig.json --noEmit
