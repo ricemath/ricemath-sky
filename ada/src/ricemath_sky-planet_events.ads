@@ -5,12 +5,15 @@
 --  Citation: source: none (no external source text was read);
 --  locator: missing; read: none.
 with Ricemath_Sky.Types;
+with Ricemath_Sky.Frames;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
 package Ricemath_Sky.Planet_Events
   with SPARK_Mode => Off  --  float arithmetic and callbacks
 is
+
+   package F is new Ricemath_Sky.Frames (Real, Sky);
 
    type Apsis is (Perihelion, Aphelion);
 

@@ -1,11 +1,9 @@
-with Ricemath_Sky.Frames;
 with Ricemath_Sky.Math;
 package body Ricemath_Sky.Planet_Events
   with SPARK_Mode => Off  --  float order of operations
 is
 
    package M is new Ricemath_Sky.Math (Real);
-   package F is new Ricemath_Sky.Frames (Real, Sky);
 
    --  A constant that Rust builds from an f64.
    function C (X : Long_Float) return Real is (Real (X));
@@ -96,7 +94,7 @@ is
       Corr     : Matrix := F.U.No_Corr)
       return Apsis_Propagated
    is
-      use Math.Elementary;
+      use M.Elementary;
       Big : constant Real := 1.0E30;
       Tau : constant Real := 2.0 * Pi;
       Orb : constant Orbit :=
@@ -173,6 +171,7 @@ is
            M.Wrap_Tau (Orb.Mean_Anomaly + N * Dt - Target);
          Near : constant Real := Real'Min (From_Seam, Tau - From_Seam);
          Unavailable : Boolean := False;
+         Zero : constant F.U.Gradient_Array (1 .. 6) := [others => 0.0];
       begin
          --  SEAM: the time jumps by one period where "now" passes the apsis.
          if Now_Sd > 0.0 and then Near <= 2.0 * Now_Sd then
@@ -208,7 +207,7 @@ is
          end if;
          return
            (Jd_Tt    => F.U.Build
-              (Pl.Value.Jd_Tt, (if Unavailable then [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] else Grad),
+              (Pl.Value.Jd_Tt, (if Unavailable then Zero else Grad),
                X, Sd, Lo, Hi, Names, Corr, Extra),
             Distance => F.U.Build
               (Pl.Value.Distance,
