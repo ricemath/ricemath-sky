@@ -13,7 +13,9 @@ fn camel(snake: &str) -> String {
         .split('_')
         .map(|p| {
             let mut c = p.chars();
-            c.next().map_or(String::new(), |f| f.to_uppercase().collect::<String>() + c.as_str())
+            c.next().map_or(String::new(), |f| {
+                f.to_uppercase().collect::<String>() + c.as_str()
+            })
         })
         .collect()
 }
@@ -22,8 +24,12 @@ fn camel(snake: &str) -> String {
 fn header_functions(header: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for tok in header.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
-        let Some(rest) = tok.strip_prefix("rm_sky_") else { continue };
-        let base = rest.strip_suffix("_propagate").or_else(|| rest.strip_suffix("_u"));
+        let Some(rest) = tok.strip_prefix("rm_sky_") else {
+            continue;
+        };
+        let base = rest
+            .strip_suffix("_propagate")
+            .or_else(|| rest.strip_suffix("_u"));
         if let Some(b) = base {
             out.insert(b.strip_suffix("_f32").unwrap_or(b).to_string());
         }
@@ -42,7 +48,10 @@ fn go_exports(dir: &Path) -> BTreeSet<String> {
         }
         for line in fs::read_to_string(&p).unwrap().lines() {
             if let Some(r) = line.strip_prefix("func ") {
-                let name: String = r.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                let name: String = r
+                    .chars()
+                    .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                    .collect();
                 if r[name.len()..].starts_with('(') || r[name.len()..].starts_with('[') {
                     out.insert(name);
                 }
@@ -109,17 +118,28 @@ fn removed_form_is_reported() {
     let header = root().join("capi/include/ricemath_sky_uncertain.h");
     let missing = check(&header, &tmp, NO_GO_FORM);
     let _ = fs::remove_dir_all(&tmp);
-    assert_eq!(missing, vec!["delta_t: no Go form DeltaTPropagate".to_string()]);
+    assert_eq!(
+        missing,
+        vec!["delta_t: no Go form DeltaTPropagate".to_string()]
+    );
 }
 
 #[test]
 fn user_page_lists_every_go_uncertainty_form() {
     let page = fs::read_to_string(root().join("docs/pages/go-uncertainty.md")).expect("page");
-    for f in header_functions(&fs::read_to_string(root().join("capi/include/ricemath_sky_uncertain.h")).unwrap()) {
+    for f in header_functions(
+        &fs::read_to_string(root().join("capi/include/ricemath_sky_uncertain.h")).unwrap(),
+    ) {
         let c = camel(&f);
         let plain = format!("sky.{c}(");
         let new_plain = format!("sky.New{c}(");
-        assert!(page.contains(&plain) || page.contains(&new_plain), "page lacks plain example for {f}");
-        assert!(page.contains(&format!("{c}U(")), "page lacks uncertainty example for {f}");
+        assert!(
+            page.contains(&plain) || page.contains(&new_plain),
+            "page lacks plain example for {f}"
+        );
+        assert!(
+            page.contains(&format!("{c}U(")),
+            "page lacks uncertainty example for {f}"
+        );
     }
 }
