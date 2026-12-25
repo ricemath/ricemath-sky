@@ -1132,6 +1132,10 @@ The coefficients and formulas come from memory, and the module documentation sta
 This page gives no page reference and no equation reference.
 The code reads no source file of other libraries, and it copies no code.
 
+<!-- bibliography:start -->
+Sources: 13 of 85 public functions have a complete source and method entry; 72 are open gaps (see [the bibliography](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/bibliography.md)).
+<!-- bibliography:end -->
+
 For the list of sources, what was read and the licences, see [PROVENANCE.md](https://github.com/ricemath/ricemath-sky/blob/main/PROVENANCE.md).
 
 ## Numbers with an uncertainty

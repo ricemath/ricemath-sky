@@ -276,7 +276,7 @@ class Repo:
         """The README line with the true counts."""
         total, done, gap = self.counts()
         return (f"Sources: {done} of {total} public functions have a complete source and method entry; "
-                f"{gap} are open gaps (see [the bibliography](docs/pages/bibliography.md)).")
+                f"{gap} are open gaps (see [the bibliography](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/bibliography.md)).")
 
     def outputs(self) -> dict[pathlib.Path, str]:
         """Every file that --write makes, as path -> text."""
@@ -301,7 +301,10 @@ class Repo:
             if START in text:
                 text = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _m: block, text, flags=re.DOTALL)
             else:
-                text = text.rstrip("\n") + "\n\n" + block + "\n"
+                anchor = "\nFor the list of sources, what was read"
+                if anchor not in text:
+                    raise SystemExit("bibliography: README.md has no 'For the list of sources' line for the counts")
+                text = text.replace(anchor, "\n" + block + "\n" + anchor, 1)
             out[readme] = text
         return out
 
