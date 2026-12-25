@@ -50,7 +50,7 @@ def _call(name: str, inputs: tuple[float, ...]) -> object:
 
 
 @pytest.mark.parametrize(("name", "variant", "inputs", "error", "oracle", "tol", "period"), _rows())
-def test_reference_rows(name, variant, inputs, error, oracle, tol, period) -> None:  # noqa: ANN001, PLR0913
+def test_reference_rows(name, variant, inputs, error, oracle, tol, period) -> None:
     """Agree with every oracle row within its tolerance; an error row raises SkyError."""
     if error != "-":
         with pytest.raises(sky.SkyError):
