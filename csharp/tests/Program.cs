@@ -456,6 +456,9 @@ internal static class Program
             CultureInfo.InvariantCulture,
             $"Delta T: {r.Value("value"):F6} s +/- {r.StdDev("value"):F6} s");
         Check(page.Contains(text, StringComparison.Ordinal), "README uncertain output: " + text);
+        string warning = Sky.GeocentricObserver(new Measured(1.5707, 0.001), new Measured(100.0, 1.0)).Warnings[0];
+        Check(page.Contains(warning + "\n```", StringComparison.Ordinal), "README warning output: " + warning);
+        Check(page.Contains($"Delta T: {Sky.DeltaT(2024.5):F6} s\n", StringComparison.Ordinal), "README plain output");
     }
 
     private static void Page()

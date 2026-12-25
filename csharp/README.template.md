@@ -112,7 +112,7 @@ result. The plain call and the uncertain call, side by side:
 | Plain | With an uncertainty |
 |---|---|
 | `Sky.DeltaT(2024.5)` | `Sky.DeltaT(new Measured(2024.5, 0.1))` |
-| `Sky.JulianDay(2024, 6, 21.0)` | `Sky.JulianDay(2024, 6, 21.0, ...)` is `Sky.JulianDay(2024, 6, new Measured(21.0, 0.01))` |
+| `Sky.JulianDay(2024, 6, 21.0)` | `Sky.JulianDay(2024, 6, new Measured(21.0, 0.01))` |
 
 Replace each real input by one `Measured(value, stdDev)`, in the order of the plain call. The
 integer inputs stay integers. `Measured.Exact(x)` is an exact input (standard deviation 0). The
@@ -135,12 +135,19 @@ Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
 Output:
 
 ```text
-Delta T: PLAIN s
-Delta T: PLAIN s +/- STD s
+Delta T: 74.167962 s
+Delta T: 74.167962 s +/- 0.059603 s
 ```
 
 When an input is within 2 standard deviations of the edge of its range, the result is complete
 and `Warnings` names the input. `ToString()` shows the warnings. A warning looks like this:
+
+```csharp
+MeasuredResult r = Sky.GeocentricObserver(new Measured(1.5707, 0.001), new Measured(100.0, 1.0));
+Console.WriteLine(r.Warnings[0]);
+```
+
+Output:
 
 ```text
 WARNING_EXAMPLE
