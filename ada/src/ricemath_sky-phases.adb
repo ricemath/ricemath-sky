@@ -293,9 +293,6 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
 
    --  Numeric-gradient overload (see the spec).
    package U renames F.U;
-   U_Tau     : constant Real := Real (2.0 * Sky.Pi_64);
-   U_Half_Pi : constant Real := Real (Sky.Pi_64 / 2.0);
-   U_Inf     : constant Real := Real'Last;
    U_Jd_Lo   : constant Real := Sky.J2000 - Sky.Jd_Span;
    U_Jd_Hi   : constant Real := Sky.J2000 + Sky.Jd_Span;
 

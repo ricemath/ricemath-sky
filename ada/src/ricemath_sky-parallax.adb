@@ -110,8 +110,6 @@ is
    U_Tau     : constant Real := Real (2.0 * Sky.Pi_64);
    U_Half_Pi : constant Real := Real (Sky.Pi_64 / 2.0);
    U_Inf     : constant Real := Real'Last;
-   U_Jd_Lo   : constant Real := Sky.J2000 - Sky.Jd_Span;
-   U_Jd_Hi   : constant Real := Sky.J2000 + Sky.Jd_Span;
 
    function U_Name (S : String) return U.Text is (U.Name_Of (S));
 
