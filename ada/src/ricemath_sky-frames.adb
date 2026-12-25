@@ -429,8 +429,6 @@ is
       G : Grad4;
    end record;
 
-   Zero_G : constant Grad4 := [others => 0.0];
-
       function Var (X : Real; I : Positive) return Dual is
      ((X, [for J in 1 .. 4 => (if J = I then 1.0 else 0.0)]));
    function Lin (A, B : Dual; Ka, Kb, V : Real) return Dual is
@@ -649,9 +647,11 @@ is
          H  : constant Dual := Var (Hour_Angle.Value, 1);
          D  : constant Dual := Var (Declination.Value, 2);
          Ph : constant Dual := Var (Latitude.Value, 3);
-         X  : constant Dual := Sin (D) * Cos (Ph) - Cos (D) * Sin (Ph) * Cos (H);
+         X  : constant Dual :=
+           Sin (D) * Cos (Ph) - Cos (D) * Sin (Ph) * Cos (H);
          Y  : constant Dual := -(Cos (D) * Sin (H));
-         Z  : constant Dual := Sin (Ph) * Sin (D) + Cos (Ph) * Cos (D) * Cos (H);
+         Z  : constant Dual :=
+           Sin (Ph) * Sin (D) + Cos (Ph) * Cos (D) * Cos (H);
       begin
          return Fin2 (P.Value.Azimuth, P.Value.Altitude,
                       Atan2 (Y, X), Atan2 (Z, Hypot (X, Y)),
@@ -694,7 +694,8 @@ is
       Corr : Matrix := U.No_Corr) return Propagated
    is
       P : constant Real_Results.Result :=
-        Parallactic_Angle (Hour_Angle.Value, Declination.Value, Latitude.Value);
+        Parallactic_Angle
+          (Hour_Angle.Value, Declination.Value, Latitude.Value);
    begin
       if not P.Ok then
          Fail (P.Fault);
