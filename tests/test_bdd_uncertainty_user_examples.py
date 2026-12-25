@@ -34,6 +34,8 @@ def test_pages_check() -> None:
     """Scenario: Final repository gate (page check part)."""
     path = ROOT / "tools/check_pages.py"
     spec = importlib.util.spec_from_file_location("check_pages", path)
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.run(ROOT) == 0
