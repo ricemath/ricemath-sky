@@ -169,35 +169,61 @@ def signature(name: str, args: list[tuple[str, str]], outs: list[tuple[str, str]
     return f"{out_type(name, outs)} {pascal(name)}({', '.join(params)})"
 
 
+def native_params(name: str, args: list[tuple[str, str]]) -> tuple[list[str], list[str], list[str]]:
+    """Return the native parameters, the call arguments and the setup lines of the inputs."""
+    nargs, call, setup = [], [], []
+    cb = 0
+    for ct, n in args:
+        pn = camel(n.lstrip("*"))
+        if ct in SCALARS:
+            nargs.append(f"{SCALARS[ct]} {n}")
+            call.append(pn)
+        elif ct in CALLBACKS:
+            kind, _r, cstruct = CALLBACKS[ct]
+            outp = "double*" if cstruct == "double" else f"{native_name(cstruct)}*"
+            nargs.append(f"delegate* unmanaged[Cdecl]<void*, double, {outp}, int> {n}")
+            call.append(f"&Trampolines.{kind}{cb}")
+            setup.append(f"ArgumentNullException.ThrowIfNull({pn});")
+            cb += 1
+        elif ct == "void":
+            nargs.append("void* ctx")
+            call.append("(void*)GCHandle.ToIntPtr(handle)")
+        elif ct.startswith("const rm_sky_constellation_boundary"):
+            nargs.append("N_constellation_boundary* boundaries")
+            call.append("p")
+        elif ct == "size_t":
+            nargs.append("nuint count")
+            call.append("(nuint)boundaries.Length")
+        else:
+            raise ValueError((name, ct))
+    return nargs, call, setup
+
+
+def invoke_lines(
+    args: list[tuple[str, str]], cbs: list[tuple[str, str]], invoke: str,
+) -> list[str]:
+    """Return the lines that call the native function, with callback or table handling."""
+    if cbs:
+        fns = ", ".join(camel(n.lstrip("*")) for _c, n in cbs)
+        return [f"        var state = new CallbackState({fns});",
+                "        var handle = GCHandle.Alloc(state);", "        try", "        {",
+                f"            {invoke}", "        }", "        finally", "        {",
+                "            handle.Free();", "        }", "        state.Rethrow();"]
+    if any(ct.startswith("const") for ct, _n in args):
+        return [("        var table = new N_constellation_boundary"
+                 "[Math.Max(1, boundaries.Length)];"),
+                "        for (int i = 0; i < boundaries.Length; i++)", "        {",
+                "            table[i] = ToNative(boundaries[i]);", "        }", "",
+                "        fixed (N_constellation_boundary* p = table)", "        {",
+                f"            {invoke}", "        }"]
+    return [f"        {invoke}"]
+
+
 def gen_methods(out: list[str], natives: list[str]) -> None:
     """Write one public method and one native import for each function."""
     for name, args, outs in parse_functions():
-        nargs, call, setup = [], [], []
-        cb = 0
+        nargs, call, setup = native_params(name, args)
         cbs = [(ct, n) for ct, n in args if ct in CALLBACKS]
-        for ct, n in args:
-            pn = camel(n.lstrip("*"))
-            if ct in SCALARS:
-                nargs.append(f"{SCALARS[ct]} {n}")
-                call.append(pn)
-            elif ct in CALLBACKS:
-                kind, _r, cstruct = CALLBACKS[ct]
-                outp = "double*" if cstruct == "double" else f"{native_name(cstruct)}*"
-                nargs.append(f"delegate* unmanaged[Cdecl]<void*, double, {outp}, int> {n}")
-                call.append(f"&Trampolines.{kind}{cb}")
-                setup.append(f"ArgumentNullException.ThrowIfNull({pn});")
-                cb += 1
-            elif ct == "void":
-                nargs.append("void* ctx")
-                call.append("(void*)GCHandle.ToIntPtr(handle)")
-            elif ct.startswith("const rm_sky_constellation_boundary"):
-                nargs.append("N_constellation_boundary* boundaries")
-                call.append("p")
-            elif ct == "size_t":
-                nargs.append("nuint count")
-                call.append("(nuint)boundaries.Length")
-            else:
-                raise ValueError((name, ct))
         outvars = []
         for ct, n in outs:
             v = "result" if n == "*out" else n.lstrip("*")
@@ -217,21 +243,7 @@ def gen_methods(out: list[str], natives: list[str]) -> None:
         out += [f"        {s}" for s in setup]
         out += [f"        {nat} {v} = default;" for _ct, v, nat in outvars]
         out += ["        N_error_detail d = default;", "        int code;"]
-        invoke = f"code = Native.rm_sky_{name}({', '.join(call)});"
-        if cbs:
-            fns = ", ".join(camel(n.lstrip("*")) for _c, n in cbs)
-            out += [f"        var state = new CallbackState({fns});",
-                    "        var handle = GCHandle.Alloc(state);", "        try", "        {",
-                    f"            {invoke}", "        }", "        finally", "        {",
-                    "            handle.Free();", "        }", "        state.Rethrow();"]
-        elif any(ct.startswith("const") for ct, _n in args):
-            out += ["        var table = new N_constellation_boundary[Math.Max(1, boundaries.Length)];",
-                    "        for (int i = 0; i < boundaries.Length; i++)", "        {",
-                    "            table[i] = ToNative(boundaries[i]);", "        }", "",
-                    "        fixed (N_constellation_boundary* p = table)", "        {",
-                    f"            {invoke}", "        }"]
-        else:
-            out.append(f"        {invoke}")
+        out += invoke_lines(args, cbs, f"code = Native.rm_sky_{name}({', '.join(call)});")
         out.append("        Native.Check(code, d);")
         if name in EXTRAS:
             out.append(f"        return new {res}({', '.join(v for _c, v, _n in outvars)});")
@@ -284,12 +296,14 @@ def build_source() -> str:
             + ["    /// <summary>Gives the version text of the C library.</summary>",
                ("    public static string Version() => "
                 "Marshal.PtrToStringUTF8((nint)Native.rm_sky_version())!;"), "",
-               "    /// <summary>Gives the error kind of a diagnostic code of the C library.</summary>",
+               ("    /// <summary>Gives the error kind of a diagnostic code of the C library."
+                "</summary>"),
                ("    public static SkyErrorKind ErrorKind(int code) => "
                 "(SkyErrorKind)Native.rm_sky_error_kind(code);"), "",
                "    /// <summary>Gives the name of the error kind of a diagnostic code.</summary>",
                "    public static string ErrorKindName(int code) =>",
-               "        Marshal.PtrToStringUTF8((nint)Native.rm_sky_error_kind_name(code))!;", "}", "",
+               ("        Marshal.PtrToStringUTF8((nint)Native.rm_sky_error_kind_name(code))!;"),
+               "}", "",
                "internal static unsafe partial class Native", "{",
                '    internal const string LibraryName = "ricemath_sky_capi";', ""]
             + fixed_imports + natives + ["}", "", "internal static unsafe class Trampolines", "{"]
