@@ -1,0 +1,3 @@
+- Plan: restore 0.1.2 section in CHANGELOG.md from task text, dedupe Unreleased entries, join Unreleased headings, add test under tests/ for the 5 DoD lines.
+- Read AGENTS.md and CHANGELOG.md next.
+- Edited CHANGELOG.md (0.1.2 section, dates, dedupe) and tests/changelog_release_0_1_2.rs. Running focused cargo test next.
