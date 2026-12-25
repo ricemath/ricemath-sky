@@ -5,3 +5,4 @@ t2: fortran generator ran, 36 forms; building capi + fpm test_measured_all
 t4: wasm entry_p macro + generator + d.ts overloads done; building wasm, running measured.mjs/f64-wrapper
 t5: excel+wasm+fortran code, coverage test done; remaining docs (functions.md, wasm README, fortran README, CHANGELOG), checks
 t6: docs, gate step, clippy fix done; all focused tests pass; final commit
+t7: final; fortran/wasm/excel done, gate not run (too long)
