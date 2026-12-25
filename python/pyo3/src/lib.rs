@@ -8,14 +8,14 @@
 
 use core::cell::RefCell;
 
-mod keep;
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
-
 use pyo3::IntoPyObjectExt;
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_sky::Error;
+
+mod keep;
 
 /// C status of an input that is not valid (`RM_SKY_INVALID_INPUT`).
 const INVALID_INPUT: i32 = 1;
