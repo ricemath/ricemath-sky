@@ -3,6 +3,7 @@
 --  The calendar is the proleptic Gregorian calendar with astronomical year
 --  numbers. Same checks and same order as src/time.rs.
 with Ricemath_Sky.Types;
+with Ricemath_Sky.Uncertain;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
@@ -79,5 +80,41 @@ is
 
    --  (jd - 2440587.5) * 86400, in seconds. Error: jd as for Calendar_Date.
    function Unix_From_Jd (Jd : Real) return Real_Results.Result;
+
+   --  Numbers with an uncertainty: same names, a Measured (value, std_dev)
+   --  for each real input, in the order of the plain call, and an optional
+   --  correlation matrix (the identity when it is left out). The value has
+   --  the bits of the plain call; the std_dev uses the full gradient and
+   --  the correlation matrix. A bad std_dev or correlation matrix, or a
+   --  core error, raises Binding_Error. Julian_Day takes only the day as
+   --  Measured (year and month stay plain). Delta_T meets its pieces at
+   --  1900, 1920, 1941, 1961, 1986, 2005, 2050 and 2150: a step of at
+   --  most 0.01 of the slope term is a corner (near_limit: year), a larger
+   --  step makes the value unavailable. The linear functions have no seam.
+   package U is new Ricemath_Sky.Uncertain (Real);
+   subtype Measured is U.Measured;
+   subtype Propagated is U.Propagated;
+   subtype Matrix is U.Matrix;
+
+   function Julian_Day
+     (Year : Integer; Month : Integer; Day : Measured;
+      Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Delta_T
+     (Year : Measured; Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Tt_From_Ut1
+     (Jd_Ut1, Delta_T : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated;
+
+   function Ut1_From_Tt
+     (Jd_Tt, Delta_T : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated;
+
+   function Jd_From_Unix
+     (Seconds : Measured; Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Unix_From_Jd
+     (Jd : Measured; Corr : Matrix := U.No_Corr) return Propagated;
 
 end Ricemath_Sky.Time;

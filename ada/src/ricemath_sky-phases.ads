@@ -19,6 +19,24 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
    --  position errors propagate; No_Convergence if no quarter is bracketed.
    function Next_Moon_Quarter (Jd_Tt : Real) return Quarter_Results.Result;
 
+   --  Numbers with an uncertainty for Moon_Illumination: a Measured jd_tt
+   --  and an optional correlation matrix. Three outputs, each with its own
+   --  std_dev and gradient (central difference, one Richardson step, of the
+   --  plain call); the value has the bits of the plain call. No seam.
+   subtype Measured is F.Measured;
+   subtype Propagated is F.Propagated;
+   subtype Matrix is F.Matrix;
+
+   type Illumination_Propagated is record
+      Elongation           : Propagated (1);
+      Phase_Angle          : Propagated (1);
+      Illuminated_Fraction : Propagated (1);
+   end record;
+
+   function Moon_Illumination
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Illumination_Propagated;
+
    type Local_Solar_Eclipse_Kind is (Partial, Annular, Total);
    --  TT Julian day; altitude of the Sun centre, radians, no refraction.
    type Local_Contact is record
