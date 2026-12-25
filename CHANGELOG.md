@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- R: `local_solar_eclipse` and `next_apsis_kepler`; the other five C functions not yet in R (`rise_transit_set`, `next_apsis_search`, `planet_transit_search`, `constellation_at`, `constellation_at_b1875`) are named on the R page with the reason.
 - Excel add-in and XLL: a function with `_U` at the end beside each function in scope (`SKY.DELTA_T_U` beside `SKY.DELTA_T`). The arguments are the inputs, then one standard deviation for each real input; the result is one row for each output: value, std_dev, note. Existing formulas do not change.
 - Python: a source package that needs no built C library (job `sdist` of `wheels.yml`) and wheels for free-threaded Python 3.14t (job `freethreaded`); both are artifacts named `extra-...` and are not published.
 - COBOL: numbers with an uncertainty: a program with the ending `-U` for each of the 42 functions that have a `_propagate` call (`cobol/src/rmsky-u.cob`, `cobol/copy/rmsky-uncertain.cpy`), a note text for each output (`near_limit: <input>` or `unavailable: <reason>`), and the example `cobol/examples/uncertain.cob`. The plain calls do not change. Ada and Fortran have the first group only; the rest follows in a later row.
