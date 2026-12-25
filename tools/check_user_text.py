@@ -18,12 +18,13 @@ Usage: python3 -I tools/check_user_text.py [--self-test]
 
 import re
 import sys
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # Work notes in docs/*.md that no page links to. Each entry: file name -> reason.
-WORK_NOTES = {}
+WORK_NOTES: dict[str, str] = {}
 
 CITATION_FIELDS = ("source", "via", "read", "locator", "note")
 
@@ -33,17 +34,18 @@ PATTERNS = [
     (re.compile(r"\b(?:Row|task) SKY-"), "Row or task before a task name"),
 ]
 
+Reader = Callable[[Path], Iterator[tuple[int, str]]]
 
-def problems_in_line(text):
+
+def problems_in_line(text: str) -> list[tuple[str, str]]:
     """Return a list of (reason, matched text) for one line of user text."""
-    found = []
+    found: list[tuple[str, str]] = []
     for pattern, reason in PATTERNS:
-        for match in pattern.finditer(text):
-            found.append((reason, match.group(0)))
+        found.extend((reason, match.group(0)) for match in pattern.finditer(text))
     return found
 
 
-def markdown_lines(path):
+def markdown_lines(path: Path) -> Iterator[tuple[int, str]]:
     """Yield (line number, text) of Markdown lines outside fenced code blocks."""
     in_code = False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -54,7 +56,7 @@ def markdown_lines(path):
             yield number, line
 
 
-def spec_citation_lines(path):
+def spec_citation_lines(path: Path) -> Iterator[tuple[int, str]]:
     """Yield (line number, text) of citation fields in a spec YAML file."""
     field = re.compile(r"^\s*(?:-\s+)?(" + "|".join(CITATION_FIELDS) + r"):")
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -62,7 +64,7 @@ def spec_citation_lines(path):
             yield number, line
 
 
-def src_doc_lines(path):
+def src_doc_lines(path: Path) -> Iterator[tuple[int, str]]:
     """Yield (line number, text) of Rust doc comments."""
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
@@ -70,7 +72,7 @@ def src_doc_lines(path):
             yield number, stripped
 
 
-def markdown_files():
+def markdown_files() -> Iterator[Path]:
     """Yield the Markdown files that users read."""
     for name in ("README.md", "CHANGELOG.md"):
         if (ROOT / name).is_file():
@@ -84,7 +86,7 @@ def markdown_files():
             yield from sorted((ROOT / folder).rglob("*.md"))
 
 
-def user_text_files():
+def user_text_files() -> Iterator[tuple[Path, Reader]]:
     """Yield (path, reader) pairs for every file that users read."""
     for path in markdown_files():
         yield path, markdown_lines
@@ -94,9 +96,9 @@ def user_text_files():
         yield path, src_doc_lines
 
 
-def check(root_files=None):
+def check(root_files: Iterable[tuple[Path, Reader]] | None = None) -> list[str]:
     """Return a list of failure strings, file:line: reason: text."""
-    failures = []
+    failures: list[str] = []
     files = root_files if root_files is not None else user_text_files()
     for path, reader in files:
         for number, text in reader(path):
@@ -106,7 +108,7 @@ def check(root_files=None):
     return failures
 
 
-def self_test():
+def self_test() -> int:
     """Show that the checks fail on work words and pass on a COBOL name."""
     cases = [
         ("the source that the plan row names", True),
@@ -127,7 +129,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test (--self-test) or the check over the user text."""
     if "--self-test" in argv:
         return self_test()
     failures = check()
