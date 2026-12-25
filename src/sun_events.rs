@@ -432,7 +432,7 @@ fn run_next_solar_longitude(
 ///
 /// # References
 ///
-/// Same as [`next_solar_longitude`]: see its references. Status: gap: same as next_solar_longitude, which is a gap.
+/// Same as [`next_solar_longitude`]: see its references. Status: gap: same as `next_solar_longitude`, which is a gap.
 pub fn next_solar_longitude_u(
     jd_tt: Measured<f64>,
     longitude: Measured<f64>,
@@ -471,7 +471,7 @@ pub fn next_solar_longitude_u(
 ///
 /// # References
 ///
-/// Same as [`next_solar_longitude`]: see its references. Status: gap: same as next_solar_longitude, which is a gap.
+/// Same as [`next_solar_longitude`]: see its references. Status: gap: same as `next_solar_longitude`, which is a gap.
 pub fn next_solar_longitude_propagate(
     x: [f64; 2],
     u: [f64; 2],

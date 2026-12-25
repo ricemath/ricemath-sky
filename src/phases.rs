@@ -1120,7 +1120,7 @@ pub struct MoonIlluminationU {
 ///
 /// # References
 ///
-/// Same as [`moon_illumination`]: see its references. Status: gap: same as moon_illumination, which is a gap.
+/// Same as [`moon_illumination`]: see its references. Status: gap: same as `moon_illumination`, which is a gap.
 pub fn moon_illumination_u(jd_tt: Measured<f64>) -> Result<MoonIlluminationU, UncertainError> {
     let [a, b, c] = run_moon_illumination(&[jd_tt], None, false)?;
     Ok(MoonIlluminationU {
@@ -1156,7 +1156,7 @@ pub fn moon_illumination_u(jd_tt: Measured<f64>) -> Result<MoonIlluminationU, Un
 ///
 /// # References
 ///
-/// Same as [`moon_illumination`]: see its references. Status: gap: same as moon_illumination, which is a gap.
+/// Same as [`moon_illumination`]: see its references. Status: gap: same as `moon_illumination`, which is a gap.
 pub fn moon_illumination_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1238,7 +1238,7 @@ pub struct ShadowRadiiU {
 ///
 /// # References
 ///
-/// Same as [`lunar_shadow_radii`]: see its references. Status: gap: same as lunar_shadow_radii, which is a gap.
+/// Same as [`lunar_shadow_radii`]: see its references. Status: gap: same as `lunar_shadow_radii`, which is a gap.
 pub fn lunar_shadow_radii_u(jd_tt: Measured<f64>) -> Result<ShadowRadiiU, UncertainError> {
     let [a, b] = run_shadow_radii(&[jd_tt], None, false)?;
     Ok(ShadowRadiiU {
@@ -1273,7 +1273,7 @@ pub fn lunar_shadow_radii_u(jd_tt: Measured<f64>) -> Result<ShadowRadiiU, Uncert
 ///
 /// # References
 ///
-/// Same as [`lunar_shadow_radii`]: see its references. Status: gap: same as lunar_shadow_radii, which is a gap.
+/// Same as [`lunar_shadow_radii`]: see its references. Status: gap: same as `lunar_shadow_radii`, which is a gap.
 pub fn lunar_shadow_radii_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1364,7 +1364,7 @@ pub struct MoonQuarterU {
 ///
 /// # References
 ///
-/// Same as [`next_moon_quarter`]: see its references. Status: gap: same as next_moon_quarter, which is a gap.
+/// Same as [`next_moon_quarter`]: see its references. Status: gap: same as `next_moon_quarter`, which is a gap.
 pub fn next_moon_quarter_u(jd_tt: Measured<f64>) -> Result<MoonQuarterU, UncertainError> {
     let (quarter, p) = run_next_moon_quarter(&[jd_tt], None, false)?;
     Ok(MoonQuarterU {
@@ -1399,7 +1399,7 @@ pub fn next_moon_quarter_u(jd_tt: Measured<f64>) -> Result<MoonQuarterU, Uncerta
 ///
 /// # References
 ///
-/// Same as [`next_moon_quarter`]: see its references. Status: gap: same as next_moon_quarter, which is a gap.
+/// Same as [`next_moon_quarter`]: see its references. Status: gap: same as `next_moon_quarter`, which is a gap.
 pub fn next_moon_quarter_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1556,7 +1556,7 @@ pub struct SolarEclipseU {
 ///
 /// # References
 ///
-/// Same as [`next_moon_apsis`]: see its references. Status: gap: same as next_moon_apsis, which is a gap.
+/// Same as [`next_moon_apsis`]: see its references. Status: gap: same as `next_moon_apsis`, which is a gap.
 pub fn next_moon_apsis_u(jd_tt: Measured<f64>) -> Result<MoonApsisU, UncertainError> {
     let e = next_moon_apsis(jd_tt.value())?;
     let f = |v: f64| {
@@ -1605,7 +1605,7 @@ pub fn next_moon_apsis_u(jd_tt: Measured<f64>) -> Result<MoonApsisU, UncertainEr
 ///
 /// # References
 ///
-/// Same as [`next_moon_apsis`]: see its references. Status: gap: same as next_moon_apsis, which is a gap.
+/// Same as [`next_moon_apsis`]: see its references. Status: gap: same as `next_moon_apsis`, which is a gap.
 pub fn next_moon_apsis_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1653,7 +1653,7 @@ pub fn next_moon_apsis_propagate(
 ///
 /// # References
 ///
-/// Same as [`next_moon_node`]: see its references. Status: gap: same as next_moon_node, which is a gap.
+/// Same as [`next_moon_node`]: see its references. Status: gap: same as `next_moon_node`, which is a gap.
 pub fn next_moon_node_u(jd_tt: Measured<f64>) -> Result<MoonNodeU, UncertainError> {
     let e = next_moon_node(jd_tt.value())?;
     let t = run_start_only(
@@ -1697,7 +1697,7 @@ pub fn next_moon_node_u(jd_tt: Measured<f64>) -> Result<MoonNodeU, UncertainErro
 ///
 /// # References
 ///
-/// Same as [`next_moon_node`]: see its references. Status: gap: same as next_moon_node, which is a gap.
+/// Same as [`next_moon_node`]: see its references. Status: gap: same as `next_moon_node`, which is a gap.
 pub fn next_moon_node_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1745,7 +1745,7 @@ pub fn next_moon_node_propagate(
 ///
 /// # References
 ///
-/// Same as [`next_lunar_eclipse`]: see its references. Status: gap: same as next_lunar_eclipse, which is a gap.
+/// Same as [`next_lunar_eclipse`]: see its references. Status: gap: same as `next_lunar_eclipse`, which is a gap.
 pub fn next_lunar_eclipse_u(jd_tt: Measured<f64>) -> Result<LunarEclipseU, UncertainError> {
     let e = next_lunar_eclipse(jd_tt.value())?;
     let f = |v: f64| {
@@ -1796,7 +1796,7 @@ pub fn next_lunar_eclipse_u(jd_tt: Measured<f64>) -> Result<LunarEclipseU, Uncer
 ///
 /// # References
 ///
-/// Same as [`next_lunar_eclipse`]: see its references. Status: gap: same as next_lunar_eclipse, which is a gap.
+/// Same as [`next_lunar_eclipse`]: see its references. Status: gap: same as `next_lunar_eclipse`, which is a gap.
 pub fn next_lunar_eclipse_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1844,7 +1844,7 @@ pub fn next_lunar_eclipse_propagate(
 ///
 /// # References
 ///
-/// Same as [`next_solar_eclipse`]: see its references. Status: gap: same as next_solar_eclipse, which is a gap.
+/// Same as [`next_solar_eclipse`]: see its references. Status: gap: same as `next_solar_eclipse`, which is a gap.
 pub fn next_solar_eclipse_u(jd_tt: Measured<f64>) -> Result<SolarEclipseU, UncertainError> {
     let e = next_solar_eclipse(jd_tt.value())?;
     let f = |v: f64| {
@@ -1893,7 +1893,7 @@ pub fn next_solar_eclipse_u(jd_tt: Measured<f64>) -> Result<SolarEclipseU, Uncer
 ///
 /// # References
 ///
-/// Same as [`next_solar_eclipse`]: see its references. Status: gap: same as next_solar_eclipse, which is a gap.
+/// Same as [`next_solar_eclipse`]: see its references. Status: gap: same as `next_solar_eclipse`, which is a gap.
 pub fn next_solar_eclipse_propagate(
     x: [f64; 1],
     u: [f64; 1],

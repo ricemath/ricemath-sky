@@ -354,7 +354,7 @@ fn run_sun_position(
 ///
 /// # References
 ///
-/// Same as [`sun_position`]: see its references. Status: gap: same as sun_position, which is a gap.
+/// Same as [`sun_position`]: see its references. Status: gap: same as `sun_position`, which is a gap.
 pub fn sun_position_u(jd_tt: Measured<f64>) -> Result<SunPositionU, UncertainError> {
     let [a, b, c, d, e] = run_sun_position(&[jd_tt], None, false)?;
     Ok(SunPositionU {
@@ -393,7 +393,7 @@ pub fn sun_position_u(jd_tt: Measured<f64>) -> Result<SunPositionU, UncertainErr
 ///
 /// # References
 ///
-/// Same as [`sun_position`]: see its references. Status: gap: same as sun_position, which is a gap.
+/// Same as [`sun_position`]: see its references. Status: gap: same as `sun_position`, which is a gap.
 pub fn sun_position_propagate(
     x: [f64; 1],
     u: [f64; 1],

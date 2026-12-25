@@ -739,7 +739,7 @@ fn run_apsis(
 ///
 /// # References
 ///
-/// Same as [`next_apsis_kepler`]: see its references. Status: gap: same as next_apsis_kepler, which is a gap.
+/// Same as [`next_apsis_kepler`]: see its references. Status: gap: same as `next_apsis_kepler`, which is a gap.
 pub fn next_apsis_kepler_u(
     jd_tt: Measured<f64>,
     apsis: Apsis,
@@ -789,7 +789,7 @@ pub fn next_apsis_kepler_u(
 ///
 /// # References
 ///
-/// Same as [`next_apsis_kepler`]: see its references. Status: gap: same as next_apsis_kepler, which is a gap.
+/// Same as [`next_apsis_kepler`]: see its references. Status: gap: same as `next_apsis_kepler`, which is a gap.
 pub fn next_apsis_kepler_propagate(
     apsis: Apsis,
     x: [f64; 6],

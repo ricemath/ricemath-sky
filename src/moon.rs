@@ -781,7 +781,7 @@ fn run_moon_position(
 ///
 /// # References
 ///
-/// Same as [`moon_position`]: see its references. Status: gap: same as moon_position, which is a gap.
+/// Same as [`moon_position`]: see its references. Status: gap: same as `moon_position`, which is a gap.
 pub fn moon_position_u(jd_tt: Measured<f64>) -> Result<MoonPositionU, UncertainError> {
     let [a, b, c, d, e, f, g] = run_moon_position(&[jd_tt], None, false)?;
     Ok(MoonPositionU {
@@ -822,7 +822,7 @@ pub fn moon_position_u(jd_tt: Measured<f64>) -> Result<MoonPositionU, UncertainE
 ///
 /// # References
 ///
-/// Same as [`moon_position`]: see its references. Status: gap: same as moon_position, which is a gap.
+/// Same as [`moon_position`]: see its references. Status: gap: same as `moon_position`, which is a gap.
 pub fn moon_position_propagate(
     x: [f64; 1],
     u: [f64; 1],

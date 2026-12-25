@@ -302,7 +302,7 @@ class Repo:
         out: dict[pathlib.Path, str] = {r / "docs/bibliography/works.bib": self.bib(), r / "docs/pages/bibliography.md": self.page()}
         by_file: dict[pathlib.Path, list[str]] = {}
         for name, (path, _) in self.src.items():
-            if self.entry(name) and not name.split("::")[-1] != "*":
+            if self.entry(name) and name.split("::")[-1] != "*":
                 by_file.setdefault(path, []).append(name)
         for path, names in by_file.items():
             lines = path.read_text(encoding="utf-8").split("\n")

@@ -735,7 +735,7 @@ fn run_julian_day(
 ///
 /// # References
 ///
-/// Same as [`julian_day`]: see its references. Status: gap: same as julian_day, which is a gap.
+/// Same as [`julian_day`]: see its references. Status: gap: same as `julian_day`, which is a gap.
 pub fn julian_day_u(
     year: i32,
     month: u32,
@@ -770,7 +770,7 @@ pub fn julian_day_u(
 ///
 /// # References
 ///
-/// Same as [`julian_day`]: see its references. Status: gap: same as julian_day, which is a gap.
+/// Same as [`julian_day`]: see its references. Status: gap: same as `julian_day`, which is a gap.
 pub fn julian_day_propagate(
     year: i32,
     month: u32,
