@@ -21,19 +21,19 @@ func meanObliquityDual(jd dual) dual {
 	return p.scale(arcsec)
 }
 
-func nutationDual(jd dual) (dual, dual) {
+func nutationDual(jd dual) (dpsi, deps dual) {
 	t := dualCenturies(jd)
 	omega := t.divc(450_000.0).addc(0.002_070_8).mul(t).addc(-1_934.136_261).mul(t).addc(125.044_52).rad()
 	sun := t.scale(36_000.769_8).addc(280.466_5).rad()
 	moon := t.scale(481_267.881_3).addc(218.316_5).rad()
-	dpsi := omega.sin().scale(-17.20).add(sun.scale(2).sin().scale(-1.32)).
+	dpsi = omega.sin().scale(-17.20).add(sun.scale(2).sin().scale(-1.32)).
 		add(moon.scale(2).sin().scale(-0.23)).add(omega.scale(2).sin().scale(0.21))
-	deps := omega.cos().scale(9.20).add(sun.scale(2).cos().scale(0.57)).
+	deps = omega.cos().scale(9.20).add(sun.scale(2).cos().scale(0.57)).
 		add(moon.scale(2).cos().scale(0.10)).add(omega.scale(2).cos().scale(-0.09))
 	return dpsi.scale(arcsec), deps.scale(arcsec)
 }
 
-func eclEqDual(l, b, e dual) (dual, dual) {
+func eclEqDual(l, b, e dual) (ra, dec dual) {
 	sl, cl, sb, cb, se, ce := l.sin(), l.cos(), b.sin(), b.cos(), e.sin(), e.cos()
 	x := cb.mul(cl)
 	y := cb.mul(sl).mul(ce).sub(sb.mul(se))
@@ -41,7 +41,7 @@ func eclEqDual(l, b, e dual) (dual, dual) {
 	return y.atan2(x), z.atan2(x.hypot(y))
 }
 
-func eqHorDual(h, d, p dual) (dual, dual) {
+func eqHorDual(h, d, p dual) (az, alt dual) {
 	sh, ch, sd, cd, sp, cp := h.sin(), h.cos(), d.sin(), d.cos(), p.sin(), p.cos()
 	x := sd.mul(cp).sub(cd.mul(sp).mul(ch))
 	y := cd.mul(sh).neg()
@@ -169,7 +169,7 @@ var sunHaIn = []Input{
 var sunHorIn = []Input{sunHaIn[0], sunHaIn[1], {"latitude", -math.Pi / 2, math.Pi / 2}, sunHaIn[2]}
 
 // sunHourAngleDual is the local hour angle and the declination of the Sun.
-func sunHourAngleDual(j, dt, lon dual) (dual, dual) {
+func sunHourAngleDual(j, dt, lon dual) (h, dec dual) {
 	tt := j.add(dt.divc(SecondsPerDay))
 	sun := sunPositionDual(tt)
 	dpsi, deps := nutationDual(tt)

@@ -41,12 +41,12 @@ func TestUncertainCallsGradientsMatchDifferences(t *testing.T) {
 	}
 	for _, c := range cases {
 		u := make([]float64, len(c.x))
-		w, _ := NearLimitWarning(c.x, u, c.spec.inputs)
+		w := mustVal(NearLimitWarning(c.x, u, c.spec.inputs))
 		gs, _, un := c.spec.grads(c.x, u, w)
 		if un != nil {
 			t.Fatalf("%s: %v", c.name, un)
 		}
-		plain := func(x []float64) []float64 { v, _ := c.spec.plain(x); return v }
+		plain := func(x []float64) []float64 { return mustVal(c.spec.plain(x)) }
 		for k := range gs {
 			fd := fdGrad(c.x, k, plain)
 			for i := range fd {
@@ -60,7 +60,7 @@ func TestUncertainCallsGradientsMatchDifferences(t *testing.T) {
 
 func TestUncertainCallsNominalBitsAndEqualForms(t *testing.T) {
 	r, err := TtFromUt1U(Measured{2451545, 0.01}, Measured{69, 0.5})
-	want, _ := TtFromUt1(2451545, 69)
+	want := mustVal(TtFromUt1(2451545, 69))
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) {
 		t.Fatalf("%v %v", r, err)
 	}
@@ -97,11 +97,11 @@ func TestUncertainCallsDiagnostics(t *testing.T) {
 	}
 	// delta_t jump: the pieces at 2005 differ by more than 0.01 u within 2 sd.
 	var un *UnavailableError
-	if _, err := DeltaTU(Measured{1986.0, 0.0}); err != nil {
-		t.Fatalf("exact at an edge: %v", err)
+	if _, e := DeltaTU(Measured{1986.0, 0.0}); e != nil {
+		t.Fatalf("exact at an edge: %v", e)
 	}
-	if _, err := DeltaTU(Measured{1941.0, 5}); err != nil && !errors.As(err, &un) {
-		t.Fatalf("jump: %v", err)
+	if _, e := DeltaTU(Measured{1941.0, 5}); e != nil && !errors.As(e, &un) {
+		t.Fatalf("jump: %v", e)
 	}
 	// refraction corner near the zenith: warning, still available.
 	c, err := RefractionFromApparentU(Measured{math.Pi/2 - 0.0001, 0.01}, Exact(1000), Exact(12))

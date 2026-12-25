@@ -18,16 +18,16 @@ _CLASSES = {
     "solar_eclipse": "SolarEclipse",
 }
 _PY = {"d": float, "i": int}
-for _name in _CLASSES:
+for _name, _class_name in _CLASSES.items():
     _pairs = [(n, "i" if t is TYPES["i"] else "d") for n, t in TYPES[_name]._fields_]
     _fields = [(n, bool if n in ("perigee", "ascending") else _PY[t]) for n, t in _pairs]
     _RESULTS[_name] = make_dataclass(
-        _CLASSES[_name],
+        _class_name,
         _fields,
         frozen=True,
         namespace={"__module__": __name__},
     )
-    globals()[_CLASSES[_name]] = _RESULTS[_name]
+    globals()[_class_name] = _RESULTS[_name]
 
 _NAMES = [
     "day_of_week",
