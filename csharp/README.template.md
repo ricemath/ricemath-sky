@@ -115,6 +115,63 @@ Output:
 InvalidInput: month: must be in 1 ..= 12
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same signature, the same result and the same error messages, and
+no new package. This section is for readers who have a measured number and want the error of the
+result. The plain call and the uncertain call, side by side:
+
+| Plain | With an uncertainty |
+|---|---|
+| `Sky.DeltaT(2024.5)` | `Sky.DeltaT(new Measured(2024.5, 0.1))` |
+| `Sky.JulianDay(2024, 6, 21.0)` | `Sky.JulianDay(2024, 6, new Measured(21.0, 0.01))` |
+
+Replace each real input by one `Measured(value, stdDev)`, in the order of the plain call. The
+integer inputs stay integers. `Measured.Exact(x)` is an exact input (standard deviation 0). The
+method with the same name returns a `MeasuredResult`. Read `Value(output)`, `StdDev(output)` and
+`Gradient(output)`; the value has the same bits as the plain call. A `stdDev` that is negative,
+infinite or NaN throws `SkyException` that names `std_dev`.
+
+```csharp
+using System;
+using System.Globalization;
+using RiceMath.Sky;
+
+double plain = Sky.DeltaT(2024.5);
+MeasuredResult result = Sky.DeltaT(new Measured(2024.5, 0.1));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Delta T: {plain:F6} s"));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+    $"Delta T: {result.Value("value"):F6} s +/- {result.StdDev("value"):F6} s"));
+```
+
+Output:
+
+```text
+Delta T: 74.167962 s
+Delta T: 74.167962 s +/- 0.059603 s
+```
+
+When an input is within 2 standard deviations of the edge of its range, the result is complete
+and `Warnings` names the input. `ToString()` shows the warnings. A warning looks like this:
+
+```csharp
+MeasuredResult r = Sky.GeocentricObserver(new Measured(1.5707, 0.001), new Measured(100.0, 1.0));
+Console.WriteLine(r.Warnings[0]);
+```
+
+Output:
+
+```text
+near_limit: latitude is within 2 standard deviations of a limit
+```
+
+An output that a jump of the formula leaves without a value has `IsAvailable(output)` false, and
+reading it throws `SkyException` (kind `Unavailable`) with the reason. A call with no output left
+throws the same exception. The method with the ending `Propagate` takes `ReadOnlySpan<double>`
+values, standard deviations and an optional row-major correlation matrix (empty means independent
+inputs). The code calls the `_propagate` functions of the C library. The plain calls above do not
+change when you add this.
+
 ## Functions
 
 Every function is a static method of `Sky`. Floating-point values are `double`. The C library

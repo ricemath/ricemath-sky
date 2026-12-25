@@ -78,6 +78,7 @@ The same call in the other languages. Each uncertain call has the same name as t
 | Perl | `delta_t(2000)` | `delta_t({ value => 2000, std_dev => 0.1 })`; read `{value}` and `{std_dev}` |
 | MATLAB and Octave | `ricemath.sky.delta_t(2000)` | `ricemath.sky.delta_t(struct('value', 2000, 'std_dev', 0.1))` |
 | Go | `sky.DeltaT(2000.0)` | `sky.DeltaTU(sky.Measured{Value: 2000, StdDev: 0.1})` |
+| C# | `Sky.DeltaT(2000.0)` | `Sky.DeltaT(new Measured(2000.0, 0.1))`; read `Value(output)` and `StdDev(output)` |
 | Fortran | `call sky_delta_t(2000.0_c_double, dt, err)` | `call sky_delta_t(measured(2000.0_c_double, 0.1_c_double), r, err)`; read `r%value` and `r%std_dev` |
 | COBOL | `sky-delta-t` | `sky-delta-t-u`, with a table of values and a table of standard deviations |
 | Excel | `=SKY.DELTA_T(2000)` | `=SKY.DELTA_T_U(2000, 0.1)`; the result is `value`, `std_dev` and `note` in three cells |
@@ -103,6 +104,7 @@ This is the text for `delta_t_u(Measured::new(9999.0, 1.0).unwrap())`. In the ot
 - JavaScript: a `near_limit` entry in `warnings` and a call of `console.warn`.
 - Perl: a `carp` message. MATLAB and Octave: a warning message.
 - Go: a warning field of the result.
+- C#: a `Warnings` list in the result that names the input; `ToString()` shows it.
 - Fortran and COBOL: the note is `near_limit: <input>`, and the status is still 0.
 - Excel: the `note` cell shows `near_limit: <input>`.
 
