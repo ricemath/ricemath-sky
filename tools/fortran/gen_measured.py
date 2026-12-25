@@ -159,9 +159,8 @@ def test_text(items):
         good = pv + [f"measured({SAMPLE[a]}_c_double, 1.0e-6_c_double)" for a in args]
         bad = pv + [f"measured({SAMPLE[a]}_c_double, -1.0_c_double)" for a in args]
         zero = pv + [f"measured({SAMPLE[a]}_c_double, 0.0_c_double)" for a in args]
-        res = "r1" if m == 1 else f"rn({m})"
         out = "r1" if m == 1 else "rn"
-        first = f"{out}" if m == 1 else "rn(1)"
+        first = out if m == 1 else "rn(1)"
         calls.append(f"    ! {name}")
         calls.append(wrap(f"    call sky_{name}(", good + [out, "err"], ")", "    "))
         calls.append(f"    call check(err%code == 0 .and. {first}%value == {first}%value, '{name} status')")
