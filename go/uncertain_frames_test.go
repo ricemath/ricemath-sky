@@ -115,13 +115,22 @@ func TestUncertainFramesValueBits(t *testing.T) {
 	pq, _ := HorizontalToEquatorial(1, .5, .8)
 	a, _ := ParallacticAngleU(m(1), m(.2), m(.8))
 	pa, _ := ParallacticAngle(1, .2, .8)
-	pairs := [][2]float64{{f.Value, pf}, {s.Value, ps}, {o.Value, po},
-		{n.Longitude.Output.Value, pn.Longitude}, {n.Obliquity.Output.Value, pn.Obliquity},
-		{e.RightAscension.Output.Value, pe.RightAscension}, {e.Declination.Output.Value, pe.Declination},
-		{c.Longitude.Output.Value, pc.Longitude}, {c.Latitude.Output.Value, pc.Latitude},
-		{h.Azimuth.Output.Value, ph.Azimuth}, {h.Altitude.Output.Value, ph.Altitude},
-		{q.HourAngle.Output.Value, pq.HourAngle}, {q.Declination.Output.Value, pq.Declination},
-		{a.Value, pa}}
+	pairs := [][2]float64{
+		{f.Value, pf},
+		{s.Value, ps},
+		{o.Value, po},
+		{n.Longitude.Output.Value, pn.Longitude},
+		{n.Obliquity.Output.Value, pn.Obliquity},
+		{e.RightAscension.Output.Value, pe.RightAscension},
+		{e.Declination.Output.Value, pe.Declination},
+		{c.Longitude.Output.Value, pc.Longitude},
+		{c.Latitude.Output.Value, pc.Latitude},
+		{h.Azimuth.Output.Value, ph.Azimuth},
+		{h.Altitude.Output.Value, ph.Altitude},
+		{q.HourAngle.Output.Value, pq.HourAngle},
+		{q.Declination.Output.Value, pq.Declination},
+		{a.Value, pa},
+	}
 	for i, p := range pairs {
 		if math.Float64bits(p[0]) != math.Float64bits(p[1]) {
 			t.Errorf("pair %d: %v vs %v", i, p[0], p[1])
