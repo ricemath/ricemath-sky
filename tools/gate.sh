@@ -761,6 +761,9 @@ if command -v octave >/dev/null 2>&1 && command -v mkoctfile >/dev/null 2>&1; th
 fi
 printf 'MATLAB build/tests: %ss\n' "$((SECONDS - MATLAB_START))"
 
+step "Excel: generated _U sources are current"
+python3 -I tools/gen_excel_uncertain.py --check
+python3 -I tools/gen_xll_uncertain.py --check
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 EXCEL_START=$SECONDS
@@ -862,8 +865,8 @@ printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"
 step "Ada: AUnit tests built in a clean folder and run from ada/ (ada/run_tests.sh)"
 /bin/bash ada/run_tests.sh
 
-# Fortran: generic calls with measured inputs (fpm test_uncertain; a missing tool fails, no SKIPPED).
-step "Fortran: uncertain tests (tools/fortran/run_uncertain.sh)"
-/bin/bash tools/fortran/run_uncertain.sh
+# Fortran: every test of fortran/test built and run with fpm (a missing tool fails, no SKIPPED).
+step "Fortran: all tests of fortran/test (replay, uncertain, functions; tools/fortran/run_uncertain.sh)"
+/bin/bash fortran/run_tests.sh
 
 printf '\nGATE GREEN\n'

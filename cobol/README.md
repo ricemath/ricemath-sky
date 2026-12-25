@@ -1,6 +1,6 @@
 # ricemath sky, for COBOL
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-sky/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sky/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sky/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-sky/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sky/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-sky/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sky/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath-sky` is a library of astronomy math. You give it a date, a place on Earth, or the position of a star. It gives you back an answer that you can use in your own program. It can tell you when the Sun rises, how full the Moon is, and where the Sun and Moon are.
 
@@ -967,6 +967,83 @@ CALL "rm_sky_next_lunar_eclipse" USING
 CALL "rm_sky_next_solar_eclipse" USING
     BY VALUE jd-tt (COMP-2)
     BY REFERENCE out detail
+    RETURNING st
+```
+
+### `rm_sky_constellation_at`
+
+**In plain words:** Tells you in which constellation a direction on the sky lies, for a date. You give the table of boundaries yourself. The library has no table of its own.
+
+**Inputs:**
+- `right_ascension`: radians, 0 up to 2 pi (a value outside this is wrapped).
+- `declination`: radians, from -pi/2 to pi/2.
+- `jd_tt`: TT Julian day of the date of the direction, within 365250 days of J2000.0.
+- `boundaries` and `count`: a table of `rm-sky-constellation-boundary` rows (`boundary-ra-low`, `boundary-ra-high`, `boundary-dec-low` in radians in the B1875.0 frame, and `boundary-abbreviation`, 3 characters). The rows go from north to south, with `boundary-dec-low` falling. The table must stay in memory during the call.
+
+**Result:** `rm-sky-constellation`. `constellation-has-match` is 0 when no row holds the direction. Else `constellation-abbreviation` is the 3 characters.
+
+**It fails when:** an angle is not a number, the declination is outside -pi/2 to pi/2, `jd_tt` is outside its range, the rows are not in order, or `boundaries` is a null pointer with a `count` above 0. `error-detail-field` names the input.
+
+**COBOL:**
+
+```cobol
+CALL "rm_sky_constellation_at" USING
+    BY VALUE right-ascension (COMP-2)
+        declination (COMP-2)
+        jd-tt (COMP-2)
+        rows-pointer (POINTER)
+        row-count (BINARY-DOUBLE UNSIGNED)
+    BY REFERENCE rm-sky-constellation detail
+    RETURNING st
+```
+
+### `rm_sky_constellation_at_b1875`
+
+**In plain words:** Tells you in which constellation a direction lies, when the direction is already in the B1875.0 frame. It is the same as `rm_sky_constellation_at` without the date.
+
+**Inputs:** the same as `rm_sky_constellation_at`, without `jd_tt`.
+
+**Result:** the same as `rm_sky_constellation_at`.
+
+**It fails when:** the same as `rm_sky_constellation_at`, without the date.
+
+**COBOL:**
+
+```cobol
+CALL "rm_sky_constellation_at_b1875" USING
+    BY VALUE right-ascension (COMP-2)
+        declination (COMP-2)
+        rows-pointer (POINTER)
+        row-count (BINARY-DOUBLE UNSIGNED)
+    BY REFERENCE rm-sky-constellation detail
+    RETURNING st
+```
+
+### `rm_sky_local_solar_eclipse`
+
+**In plain words:** Tells you what a solar eclipse looks like from one place: its kind, its size, and the times of its contacts. You give a time near the eclipse.
+
+**Inputs:**
+- `jd_tt`: TT Julian day near the eclipse, within 365250 days of J2000.0.
+- `delta_t`: TT minus UT1, in seconds, at most 1000000 in size.
+- `latitude`: radians, from -pi/2 to pi/2.
+- `longitude`: radians, east is positive.
+- `height_m`: height above the sea, in metres, from -10000 to 100000.
+
+**Result:** `rm-sky-local-eclipse`. `local-eclipse-has-eclipse` is 0 when the place sees no eclipse. Else `local-eclipse-kind` is 0 partial, 1 annular or 2 total, with `local-eclipse-magnitude`, `local-eclipse-moon-sun-ratio`, and `local-eclipse-maximum-jd-tt` with `local-eclipse-maximum-altitude` (radians, the height of the Sun). The four contacts have `local-eclipse-first-jd-tt` to `local-eclipse-fourth-jd-tt`, each with an altitude. `local-eclipse-has-second` and `local-eclipse-has-third` are 0 when the eclipse is partial.
+
+**It fails when:** an input is not a number or is outside its range. `error-detail-field` names it, for example `latitude`.
+
+**COBOL:**
+
+```cobol
+CALL "rm_sky_local_solar_eclipse" USING
+    BY VALUE jd-tt (COMP-2)
+        delta-t (COMP-2)
+        latitude (COMP-2)
+        longitude (COMP-2)
+        height-m (COMP-2)
+    BY REFERENCE rm-sky-local-eclipse detail
     RETURNING st
 ```
 
