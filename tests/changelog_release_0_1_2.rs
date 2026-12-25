@@ -24,7 +24,8 @@ fn section_of<'a>(text: &'a str, heading_prefix: &str) -> &'a str {
     }
 }
 
-const HEADING_0_1_2: &str = "## Rust crate `ricemath-sky` 0.1.2 and Python package `pyrmathsky` 0.1.2 (2026-12-14)";
+const HEADING_0_1_2: &str =
+    "## Rust crate `ricemath-sky` 0.1.2 and Python package `pyrmathsky` 0.1.2 (2026-12-14)";
 
 #[test]
 fn heading_0_1_2_is_present_with_its_entries() {
@@ -63,7 +64,10 @@ fn other_package_dates_are_in_the_0_1_2_section() {
 #[test]
 fn there_is_one_unreleased_heading() {
     let text = changelog();
-    let count = text.lines().filter(|l| l.starts_with("## Unreleased")).count();
+    let count = text
+        .lines()
+        .filter(|l| l.starts_with("## Unreleased"))
+        .count();
     assert_eq!(count, 1, "expected one Unreleased heading");
 }
 
@@ -71,7 +75,11 @@ fn there_is_one_unreleased_heading() {
 fn duplicate_entry_is_gone_from_unreleased_and_kept_in_release() {
     let text = changelog();
     let dup = "Plain-language pages for every function: `docs/pages/functions.md`.";
-    assert_eq!(text.matches(dup).count(), 0, "duplicate still in Unreleased");
+    assert_eq!(
+        text.matches(dup).count(),
+        0,
+        "duplicate still in Unreleased"
+    );
     let body = section_of(&text, HEADING_0_1_2);
     assert!(body.contains("- New pages. Each function has a section in plain words"));
 }
@@ -91,5 +99,8 @@ fn other_unreleased_entries_are_kept() {
     ] {
         assert!(unreleased.contains(marker), "lost entry: {marker}");
     }
-    assert_eq!(unreleased.lines().filter(|l| l.starts_with("- ")).count(), 25);
+    assert_eq!(
+        unreleased.lines().filter(|l| l.starts_with("- ")).count(),
+        25
+    );
 }
