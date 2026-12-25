@@ -822,6 +822,6 @@ step "Ada: AUnit tests built in a clean folder and run from ada/ (ada/run_tests.
 
 # Fortran: every test of fortran/test built and run with fpm (a missing tool fails, no SKIPPED).
 step "Fortran: all tests of fortran/test (replay, uncertain, functions; tools/fortran/run_uncertain.sh)"
-/bin/bash tools/fortran/run_uncertain.sh
+/bin/bash fortran/run_tests.sh
 
 printf '\nGATE GREEN\n'
