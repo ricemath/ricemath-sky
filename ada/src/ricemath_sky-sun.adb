@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ricemath_Sky.Math;
 with Ricemath_Sky.Time;
 package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
@@ -199,4 +200,136 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
                    + Eq.B.Gradient (3) * D_Obl));
       end;
    end Sun_Position;
+
+   --  Numeric-gradient overloads (see the spec).
+   package U renames F.U;
+   U_Tau     : constant Real := Real (2.0 * Sky.Pi_64);
+   U_Half_Pi : constant Real := Real (Sky.Pi_64 / 2.0);
+   U_Inf     : constant Real := Real'Last;
+   U_Jd_Lo   : constant Real := Sky.J2000 - Sky.Jd_Span;
+   U_Jd_Hi   : constant Real := Sky.J2000 + Sky.Jd_Span;
+
+   function U_Name (S : String) return U.Text is (U.Name_Of (S));
+
+   function Raise_Fault (E : Error) return U.Gradient_Array is
+   begin
+      raise U.Binding_Error with Error_Text (E);
+      return [0.0];
+   end Raise_Fault;
+
+   function Equation_Of_Time
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr) return Propagated
+   is
+      P : constant F.Real_Results.Result := Equation_Of_Time (Jd_Tt.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant F.Real_Results.Result := Equation_Of_Time (X (X'First));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value];
+      end Ev;
+   begin
+      if not P.Ok then
+         raise U.Binding_Error with Error_Text (P.Fault);
+      end if;
+      return U.Num_Propagate
+        (Ev'Access, 1, P.Value, [Jd_Tt.Value], [Jd_Tt.Std_Dev], [0.01],
+         U_Tau, [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr);
+   end Equation_Of_Time;
+
+   function Sun_Hour_Angle
+     (Jd_Ut1, Delta_T, Longitude : Measured; Corr : Matrix := F.U.No_Corr)
+      return Propagated
+   is
+      P : constant F.Real_Results.Result :=
+        Sun_Hour_Angle (Jd_Ut1.Value, Delta_T.Value, Longitude.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant F.Real_Results.Result :=
+           Sun_Hour_Angle (X (X'First), X (X'First + 1), X (X'First + 2));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value];
+      end Ev;
+   begin
+      if not P.Ok then
+         raise U.Binding_Error with Error_Text (P.Fault);
+      end if;
+      return U.Num_Propagate
+        (Ev'Access, 1, P.Value,
+         [Jd_Ut1.Value, Delta_T.Value, Longitude.Value],
+         [Jd_Ut1.Std_Dev, Delta_T.Std_Dev, Longitude.Std_Dev],
+         [0.01, 1.0, 1.0E-4], U_Tau,
+         [U_Jd_Lo, -Real (1.0E6), -U_Inf], [U_Jd_Hi, Real (1.0E6), U_Inf],
+         [U_Name ("jd_ut1"), U_Name ("delta_t"), U_Name ("longitude")], Corr);
+   end Sun_Hour_Angle;
+
+   function Sun_Horizontal
+     (Jd_Ut1, Delta_T, Latitude, Longitude : Measured;
+      Corr : Matrix := F.U.No_Corr) return F.Pair
+   is
+      P : constant F.Horizontal_Results.Result :=
+        Sun_Horizontal
+          (Jd_Ut1.Value, Delta_T.Value, Latitude.Value, Longitude.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant F.Horizontal_Results.Result :=
+           Sun_Horizontal
+             (X (X'First), X (X'First + 1), X (X'First + 2),
+              X (X'First + 3));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Azimuth, R.Value.Altitude];
+      end Ev;
+
+      X  : constant U.Gradient_Array (1 .. 4) :=
+        [Jd_Ut1.Value, Delta_T.Value, Latitude.Value, Longitude.Value];
+      Sd : constant U.Gradient_Array (1 .. 4) :=
+        [Jd_Ut1.Std_Dev, Delta_T.Std_Dev, Latitude.Std_Dev,
+         Longitude.Std_Dev];
+      St : constant U.Gradient_Array (1 .. 4) := [0.01, 1.0, 1.0E-4, 1.0E-4];
+      Lo : constant U.Gradient_Array (1 .. 4) :=
+        [U_Jd_Lo, -Real (1.0E6), -U_Half_Pi, -U_Inf];
+      Hi : constant U.Gradient_Array (1 .. 4) :=
+        [U_Jd_Hi, Real (1.0E6), U_Half_Pi, U_Inf];
+      Nm : constant U.Name_Array (1 .. 4) :=
+        [U_Name ("jd_ut1"), U_Name ("delta_t"), U_Name ("latitude"),
+         U_Name ("longitude")];
+   begin
+      if not P.Ok then
+         raise U.Binding_Error with Error_Text (P.Fault);
+      end if;
+      for I in Sd'Range loop
+         if not U.Is_Valid_Std (Sd (I)) then
+            raise U.Binding_Error with
+              "std_dev of " & Ada.Strings.Fixed.Trim
+                (Nm (I), Ada.Strings.Right)
+              & " must be finite and at least 0";
+         end if;
+      end loop;
+      if abs (U_Half_Pi - abs P.Value.Altitude) < Real (1.0E-9)
+        and then (for some I in Sd'Range => Sd (I) > 0.0)
+      then
+         raise U.Binding_Error with
+           "unavailable: the azimuth has no slope at the zenith";
+      end if;
+      declare
+         A : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 1, P.Value.Azimuth, X, Sd, St, U_Tau, Lo, Hi, Nm,
+              Corr);
+         B : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 2, P.Value.Altitude, X, Sd, St, 0.0, Lo, Hi, Nm,
+              Corr);
+      begin
+         return (N => 4, A => A, B => B);
+      end;
+   end Sun_Horizontal;
 end Ricemath_Sky.Sun;

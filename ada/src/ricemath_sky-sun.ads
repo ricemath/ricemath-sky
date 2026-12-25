@@ -44,4 +44,24 @@ package Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
    function Sun_Position
      (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
       return Position_Propagated;
+
+   --  Numbers with an uncertainty for the three other functions of the Sun
+   --  (a Measured for each real input, in the order of the plain call, and
+   --  an optional correlation matrix). The value has the bits of the plain
+   --  call. The gradient is a central difference (one Richardson step) of
+   --  the plain call, not a closed formula; the wrap of an angle changes a
+   --  value by a whole turn and is removed from the difference. Sun_Horizontal
+   --  raises Binding_Error "unavailable: ..." at the zenith when an input
+   --  has std_dev > 0 (the azimuth has no slope there).
+   function Equation_Of_Time
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr) return Propagated;
+
+   function Sun_Hour_Angle
+     (Jd_Ut1, Delta_T, Longitude : Measured; Corr : Matrix := F.U.No_Corr)
+      return Propagated;
+
+   --  A is the azimuth and B the altitude.
+   function Sun_Horizontal
+     (Jd_Ut1, Delta_T, Latitude, Longitude : Measured;
+      Corr : Matrix := F.U.No_Corr) return F.Pair;
 end Ricemath_Sky.Sun;
