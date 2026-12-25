@@ -290,7 +290,7 @@ fn readme_sunrise_block_29() {
 #[test]
 fn readme_examples_print_their_shown_result() {
     let readme = include_str!("../README.md");
-    let runs: [fn(); 28] = [
+    let runs: [fn(); 29] = [
         readme_sunrise_block_2,
         readme_sunrise_block_3,
         readme_sunrise_block_4,
@@ -319,6 +319,7 @@ fn readme_examples_print_their_shown_result() {
         readme_sunrise_block_27,
         readme_sunrise_block_28,
         readme_sunrise_block_29,
+        readme_sunrise_block_30,
     ];
     let mut blocks = example_blocks(readme).into_iter().skip(1);
     let mut report: Vec<String> = Vec::new();
@@ -655,4 +656,43 @@ fn lunar_illumination_and_next_moon_phase_block_1() {
         "light={light:?}; limb={limb} rad; next={next:?}"
     )
     .unwrap();
+}
+
+/// Given the README section on uncertainty, when run, then it prints the shown lines.
+#[test]
+fn readme_sunrise_block_30() {
+    use ricemath_sky::time::{delta_t, delta_t_u};
+    use ricemath_sky::uncertain::Measured;
+    let plain = delta_t(2000.0).unwrap();
+    let year = Measured::new(2000.0, 0.1).unwrap();
+    let measured = delta_t_u(year).unwrap();
+    println!("{plain}");
+    println!("{} +/- {}", measured.value, measured.std_dev);
+}
+
+/// Given the plain example of the uncertainty guide, when run, then it gives the plain result.
+#[test]
+fn numbers_with_an_uncertainty_block_1() {
+    use ricemath_sky::time::delta_t;
+    let dt = delta_t(2000.0).unwrap();
+    println!("{dt}");
+}
+
+/// Given the uncertain example of the uncertainty guide, when run, then the value is the plain result.
+#[test]
+fn numbers_with_an_uncertainty_block_2() {
+    use ricemath_sky::time::delta_t_u;
+    use ricemath_sky::uncertain::Measured;
+    let year = Measured::new(2000.0, 0.1).unwrap();
+    let dt = delta_t_u(year).unwrap();
+    println!("{}", dt.value);
+    println!("{}", dt.std_dev);
+}
+
+/// Given the `_propagate` example of the uncertainty guide, when run, then it gives one slope for each input.
+#[test]
+fn numbers_with_an_uncertainty_block_3() {
+    use ricemath_sky::time::tt_from_ut1_propagate;
+    let r = tt_from_ut1_propagate([2_451_545.0, 69.0], [1e-6, 1.0], None).unwrap();
+    println!("{}", r.gradient.len());
 }

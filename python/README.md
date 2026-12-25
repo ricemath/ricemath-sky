@@ -1540,6 +1540,8 @@ A number that has `nominal` and `std_dev` attributes (a measured number) can go 
 
 Results of two calls that share one input keep their correlation, so their difference has the standard deviation of the combined derivative.
 
+For warnings, corners, unavailable outputs and correlated inputs, see the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sky/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) file.

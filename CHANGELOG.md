@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- New guide page `docs/guide/numbers-with-an-uncertainty.md`: when to use numbers with an uncertainty, the plain and the uncertain call side by side in each language, warnings, corners, unavailable outputs and correlated inputs. README.md and `docs/pages/functions.md` link to it. Plain calls do not change.
 - Fortran and COBOL: `constellation_at`, `constellation_at_b1875` and `local_solar_eclipse` (Fortran: `sky_constellation_at`, `sky_constellation_at_b1875`, `sky_local_solar_eclipse`; COBOL: `CALL` of the `rm_sky_` names with the new records in `rmsky-types.cpy`). Fortran has a user page, `fortran/README.md`.
 - Excel add-in and XLL: a function with `_U` at the end beside each function in scope (`SKY.DELTA_T_U` beside `SKY.DELTA_T`). The arguments are the inputs, then one standard deviation for each real input; the result is one row for each output: value, std_dev, note. Existing formulas do not change.
 - Python: a source package that needs no built C library (job `sdist` of `wheels.yml`) and wheels for free-threaded Python 3.14t (job `freethreaded`); both are artifacts named `extra-...` and are not published.

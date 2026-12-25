@@ -1143,9 +1143,16 @@ When you measured an input, give it a standard deviation and the result gets one
 ```rust
 use ricemath_sky::time::{delta_t, delta_t_u};
 use ricemath_sky::uncertain::Measured;
-let plain = delta_t(2000.0).unwrap(); // 63.86
+let plain = delta_t(2000.0).unwrap();
 let year = Measured::new(2000.0, 0.1).unwrap();
-let measured = delta_t_u(year).unwrap(); // value 63.86, std_dev 0.03345
+let measured = delta_t_u(year).unwrap();
+println!("{plain}");
+println!("{} +/- {}", measured.value, measured.std_dev);
+```
+
+```text
+63.86
+63.86 +/- 0.03345
 ```
 
 The value is the plain result, bit for bit. The plain call does not change. See the [guide](https://github.com/ricemath/ricemath-sky/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, corners and correlated inputs.
