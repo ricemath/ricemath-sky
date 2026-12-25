@@ -480,7 +480,8 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       Pl : constant Shadow_Results.Result := Lunar_Shadow_Radii (Jd_Tt.Value);
 
       function Ev (X : U.Gradient_Array) return U.Gradient_Array is
-         R : constant Shadow_Results.Result := Lunar_Shadow_Radii (X (X'First));
+         R : constant Shadow_Results.Result :=
+           Lunar_Shadow_Radii (X (X'First));
       begin
          if not R.Ok then
             return Raise_Fault (R.Fault);
