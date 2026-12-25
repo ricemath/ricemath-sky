@@ -63,7 +63,8 @@ fn check(header: &Path, godir: &Path, skip: &[(&str, &str)]) -> Vec<String> {
         }
         for suffix in ["U", "Propagate"] {
             let want = format!("{}{}", camel(f), suffix);
-            if !have.contains(&want) {
+            // the plain Go call of some functions has a `New` prefix (NewNutation)
+            if !have.contains(&want) && !have.contains(&format!("New{want}")) {
                 missing.push(format!("{f}: no Go form {want}"));
             }
         }
