@@ -10,15 +10,6 @@ Float event times resolve to the f32 spacing at their value (about 0.25 day near
 
 The Float search samples each hour, but these sample times round to steps of 0.25 day. When a rise and a set are closer than one step (a very short night or a very short day), Float can report no event. Use `Long_Float` for these dates.
 
-## Use from source
-
-The package is not on the Alire index yet. Use the library from a clone of the repository:
-
-1. Add `with "/path/to/ricemath-sky/ada/ricemath_sky.gpr";` to your own project file.
-2. Build with `gprbuild -P your_project.gpr`.
-
-When the package is on the Alire index, `alr with ricemath_sky` adds it.
-
 ## Plain call
 
 ```ada
@@ -56,6 +47,10 @@ with Ricemath_Sky.Refraction;
 with Ricemath_Sky.Sun_Events;
 with Ricemath_Sky.Moon_Events;
 with Ricemath_Sky.Phases;
+with Ricemath_Sky.Sun;
+with Ricemath_Sky.Moon;
+with Ricemath_Sky.Parallax;
+with Ricemath_Sky.Illumination;
 
 package Sky is new Ricemath_Sky.Types (Long_Float);
 package Clock is new Ricemath_Sky.Time (Long_Float, Sky);
@@ -64,10 +59,33 @@ package Refr is new Ricemath_Sky.Refraction (Long_Float, Sky);
 package Sun_Ev is new Ricemath_Sky.Sun_Events (Long_Float, Sky);
 package Rs renames Sun_Ev.Rs;
 package Moon_Ev is new Ricemath_Sky.Moon_Events (Long_Float, Sky);
+package Sun_M is new Ricemath_Sky.Sun (Long_Float, Sky);
+package Moon_M is new Ricemath_Sky.Moon (Long_Float, Sky);
+package Par is new Ricemath_Sky.Parallax (Long_Float, Sky);
+package Illum is new Ricemath_Sky.Illumination (Long_Float, Sky);
 package Ph is new Ricemath_Sky.Phases (Long_Float, Sky);
 ```
 
-In the examples, `Put (Name, V)` writes `Name = V` with six digits after the point. `Jd` is `2_461_024.5`, `Dt` is `69.0` seconds, `Lat` is `0.8988` and `Lon` is `-0.0017` radians (51.5 degrees north, 0.1 degrees west).
+In the examples, `Put (Name, V)` writes `Name = V` with six digits after the point. `Jd` is `2_461_024.5`, `Jd_Tt` is `Jd + Dt / 86_400.0`, `Dt` is `69.0` seconds, `Lat` is `0.8988` and `Lon` is `-0.0017` radians (51.5 degrees north, 0.1 degrees west).
+
+### `Julian_Day`
+
+**In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
+
+**Call:**
+
+```ada
+R : constant Clock.Real_Results.Result := Clock.Julian_Day (Year, Month, Day);
+```
+
+**Inputs:**
+- `Year`: whole number, from -9999 to 9999. Year 0 is 1 BC.
+- `month`: whole number, from 1 to 12.
+- `day`: day of the month, with the fraction of the day after the decimal point (0.5 is noon). From 1 up to, but not including, the number of days in the month plus 1.
+
+**Result:** the Julian day, as a number of days. It has the same time scale as the date that you gave. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Long_Float`. `Year` and `Month` are `Integer`; `Day` is a `Long_Float`.
+
+**It fails when:** the year is outside -9999 to 9999, the month is outside 1 to 12, or the day is not a number or is outside the days of that month. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
 
 ### `Calendar_Date`
 
@@ -143,6 +161,7 @@ Example:
 
 ```ada
 D  : constant Clock.Date_Results.Result := Clock.Calendar_Date (Jd);
+J  : constant Clock.Real_Results.Result := Clock.Julian_Day (2025, 12, 15.0);
 T  : constant Clock.Real_Results.Result := Clock.Delta_T (2026.5);
 Tt : constant Clock.Real_Results.Result := Clock.Tt_From_Ut1 (Jd, Dt);
 Ut : constant Clock.Real_Results.Result := Clock.Ut1_From_Tt (Tt.Value, Dt);
@@ -151,6 +170,7 @@ Ut : constant Clock.Real_Results.Result := Clock.Ut1_From_Tt (Tt.Value, Dt);
 Output:
 
 ```text
+julian_day = 2461024.500000
 year = 2025 month = 12
 day = 15.000000
 delta_t = 75.382380
@@ -313,6 +333,123 @@ gast = 1.464436
 separation = 0.691718
 ```
 
+### `Sun_Position`
+
+**In plain words:** Tells you where the Sun is on the sky at a given time. You need it for sunrise, shadows and solar panels.
+
+**Call:**
+
+```ada
+R : constant Sun_M.Position_Results.Result := Sun_M.Sun_Position (Jd_Tt);
+```
+
+**Inputs:**
+- `Jd_Tt`: Julian day in TT, in days. Within 365250 days of J2000.0.
+
+**Result:** a `SunPosition` with `true_longitude`, `apparent_longitude`, `distance` (in astronomical units), `right_ascension` and `Declination`. Angles are in radians. The error is about 0.01 degree. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Sky.Sun_Position` (`True_Longitude`, `Apparent_Longitude`, `Distance`, `Right_Ascension`, `Declination`).
+
+**It fails when:** `Jd_Tt` is not a number, or it is more than 365250 days from J2000.0. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+### `Moon_Position`
+
+**In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
+
+**Call:**
+
+```ada
+R : constant Moon_M.Position_Results.Result := Moon_M.Moon_Position (Jd_Tt);
+```
+
+**Inputs:**
+- `Jd_Tt`: Julian day in TT, in days. Within 365250 days of J2000.0.
+
+**Result:** a `MoonPosition` with ecliptic `Longitude`, `Latitude` and `apparent_longitude`, `right_ascension`, `Declination`, `parallax` (all in radians) and `distance` (in kilometres). The error is about 10 arcseconds. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Sky.Moon_Position` (`Longitude`, `Latitude`, `Distance`, `Parallax`, `Apparent_Longitude`, `Right_Ascension`, `Declination`).
+
+**It fails when:** `Jd_Tt` is not a number, or it is more than 365250 days from J2000.0. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+### `Geocentric_Observer`
+
+**In plain words:** Tells you where an observer stands, as seen from the centre of the Earth. The Earth is a little flat, so this takes more than the latitude. You need it before `topocentric_equatorial`.
+
+**Call:**
+
+```ada
+R : constant Par.Observer_Results.Result := Par.Geocentric_Observer (Latitude, Height_M);
+```
+
+**Inputs:**
+- `Latitude`: geodetic latitude, in radians. From -pi/2 to pi/2.
+- `height_m`: height above sea level, in metres. From -10000 to 100000.
+
+**Result:** an `ObserverPosition` with `rho_sin` and `rho_cos`. They are lengths in units of the equatorial radius of the Earth. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Sky.Observer_Position` (`Rho_Sin`, `Rho_Cos`).
+
+**It fails when:** an input is not a number, `Latitude` is outside -pi/2 to pi/2, or `height_m` is outside -10000 to 100000. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+### `Topocentric_Equatorial`
+
+**In plain words:** Tells you where a near body, such as the Moon, appears from your place, and not from the centre of the Earth. You need it when a body is close enough that your position matters.
+
+**Call:**
+
+```ada
+R : constant Par.Equatorial_Results.Result := Par.Topocentric_Equatorial (Right_Ascension, Declination, Distance_Km, Latitude, Height_M, Local_Sidereal_Time);
+```
+
+**Inputs:**
+- `right_ascension`: right ascension seen from the centre of the Earth, in radians.
+- `Declination`: declination seen from the centre of the Earth, in radians. From -pi/2 to pi/2.
+- `distance_km`: distance of the body, in kilometres. It must be above 0.
+- `Latitude`: geodetic latitude of the observer, in radians. From -pi/2 to pi/2.
+- `height_m`: height of the observer, in metres. From -10000 to 100000.
+- `local_sidereal_time`: sidereal time at the observer, in radians.
+
+**Result:** an `Equatorial` with the new `right_ascension` and `Declination`, in radians. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Sky.Equatorial` (`Right_Ascension`, `Declination`).
+
+**It fails when:** an input is not a number or is outside its range. The error names the first input that fails. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+Example:
+
+```ada
+Su : constant Sun_M.Position_Results.Result := Sun_M.Sun_Position (Jd_Tt);
+Mo : constant Moon_M.Position_Results.Result := Moon_M.Moon_Position (Jd_Tt);
+Ob : constant Par.Observer_Results.Result := Par.Geocentric_Observer (Lat, 100.0);
+Tp : constant Par.Equatorial_Results.Result :=
+  Par.Topocentric_Equatorial
+    (Mo.Value.Right_Ascension, Mo.Value.Declination, Mo.Value.Distance, Lat, 100.0, 1.0);
+```
+
+Output:
+
+```text
+sun right_ascension = 4.584219
+sun declination = -0.406079
+moon distance = 403969.032877
+moon right_ascension = 3.574081
+rho_sin = 0.778952
+rho_cos = 0.623839
+topocentric right_ascension = 3.579494
+topocentric declination = -0.256256
+```
+
+### `Refraction_From_Apparent`
+
+**In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
+
+**Call:**
+
+```ada
+R : constant Refr.Result := Refr.Refraction_From_Apparent (Altitude, Pressure_Hpa, Temperature_C);
+```
+
+**Inputs:**
+- `Altitude`: the height that you see above the horizon, in radians. From -2 degrees to pi/2.
+- `Pressure_Hpa`: air pressure, in hectopascals. Zero or more.
+- `Temperature_C`: air temperature, in degrees Celsius. Above -273.
+
+**Result:** the lift by the air, in radians. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Long_Float`.
+
+**It fails when:** an input is not a number, `Altitude` is outside its range, `Pressure_Hpa` is below 0, or `Temperature_C` is not above -273. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
 ### `Refraction_From_True`
 
 **In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
@@ -335,12 +472,14 @@ R : constant Refr.Result := Refr.Refraction_From_True (Altitude, Pressure_Hpa, T
 Example:
 
 ```ada
-R : constant Refr.Result := Refr.Refraction_From_True (0.1, 1010.0, 10.0);
+Ra : constant Refr.Result := Refr.Refraction_From_Apparent (0.1, 1010.0, 10.0);
+Rt : constant Refr.Result := Refr.Refraction_From_True (0.1, 1010.0, 10.0);
 ```
 
 Output:
 
 ```text
+apparent refraction = 0.002573
 refraction = 0.002533
 ```
 
@@ -459,6 +598,101 @@ moon set = 2461025.039322
 star rise = 2461025.111116
 star transit = 2461025.423824
 star set = 2461024.739263
+```
+
+### `Phase_Angle`
+
+**In plain words:** Tells you the angle Sun-Moon-Earth, seen from the Moon. It is small when the Moon looks full and large when it looks new.
+
+**Call:**
+
+```ada
+R : constant Illum.Result := Illum.Phase_Angle (Elongation, Sun_Distance_Km, Moon_Distance_Km);
+```
+
+**Inputs:**
+- `elongation`: angle between the Sun and the Moon in the sky, in radians. From 0 to pi.
+- `sun_distance_km`: distance from the Earth to the Sun, in kilometres. Above 0.
+- `moon_distance_km`: distance from the Earth to the Moon, in kilometres. Above 0.
+
+**Result:** the phase angle, in radians, from 0 to pi. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Long_Float`.
+
+**It fails when:** an input is not a number, `elongation` is outside 0 to pi, or a distance is not above 0. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+### `Illuminated_Fraction`
+
+**In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
+
+**Call:**
+
+```ada
+R : constant Illum.Result := Illum.Illuminated_Fraction (Phase_Angle);
+```
+
+**Inputs:**
+- `phase_angle`: phase angle, in radians. From 0 to pi.
+
+**Result:** the lit fraction, from 0 to 1. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Long_Float`.
+
+**It fails when:** `phase_angle` is not a number, or it is outside 0 to pi. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+### `Bright_Limb_Angle`
+
+**In plain words:** Tells you which way the lit edge of the Moon points in the sky. You need it to draw the Moon with the right tilt.
+
+**Call:**
+
+```ada
+R : constant Illum.Result := Illum.Bright_Limb_Angle (Sun_Right_Ascension, Sun_Declination, Moon_Right_Ascension, Moon_Declination);
+```
+
+**Inputs:**
+- `sun_right_ascension`: right ascension of the Sun, in radians.
+- `sun_declination`: declination of the Sun, in radians. From -pi/2 to pi/2.
+- `moon_right_ascension`: right ascension of the Moon, in radians.
+- `moon_declination`: declination of the Moon, in radians. From -pi/2 to pi/2.
+
+**Result:** the angle of the lit edge, in radians. It is measured from the north point of the Moon to the east. In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Long_Float`.
+
+**It fails when:** an input is not a number, or a declination is outside -pi/2 to pi/2. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+### `Moon_Illumination`
+
+**In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
+
+**Call:**
+
+```ada
+R : constant Ph.Illumination_Results.Result := Ph.Moon_Illumination (Jd_Tt);
+```
+
+**Inputs:**
+- `Jd_Tt`: Julian day in TT, in days. Within 365250 days of J2000.0.
+
+**Result:** a `MoonIllumination` with `elongation`, `phase_angle` (both in radians) and `illuminated_fraction` (from 0 to 1). In Ada, `R.Ok` is `True` and `R.Value` has the result. `Value` is a `Sky.Moon_Illumination` (`Elongation`, `Phase_Angle`, `Illuminated_Fraction`).
+
+**It fails when:** `Jd_Tt` is not a number, or it is more than 365250 days from J2000.0. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
+
+Example:
+
+```ada
+Pa : constant Illum.Result := Illum.Phase_Angle (1.0, 149_597_870.7, 384_400.0);
+Fr : constant Illum.Result := Illum.Illuminated_Fraction (Pa.Value);
+Bl : constant Illum.Result := Illum.Bright_Limb_Angle
+  (Su.Value.Right_Ascension, Su.Value.Declination,
+   Mo.Value.Right_Ascension, Mo.Value.Declination);
+Mi : constant Ph.Illumination_Results.Result := Ph.Moon_Illumination (Jd_Tt);
+```
+
+Output:
+
+```text
+phase_angle = 2.139427
+illuminated_fraction = 0.230760
+bright_limb_angle = 1.897795
+elongation = 0.964153
+moon phase_angle = 2.175182
+moon illuminated_fraction = 0.215872
 ```
 
 ### `Next_Moon_Quarter`
