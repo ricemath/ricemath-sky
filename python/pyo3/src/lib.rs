@@ -270,7 +270,7 @@ fn lunar_eclipse(v: ricemath_sky::phases::LunarEclipse) -> (i32, f64, f64, f64, 
     let kind = match v.kind {
         LunarEclipseKind::Penumbral => 0,
         LunarEclipseKind::Partial => 1,
-        _ => 2,
+        LunarEclipseKind::Total => 2,
     };
     (
         kind,
@@ -287,7 +287,7 @@ fn solar_eclipse(v: ricemath_sky::phases::SolarEclipse) -> (i32, f64, f64) {
     let kind = match v.kind {
         SolarEclipseKind::Partial => 0,
         SolarEclipseKind::Annular => 1,
-        _ => 2,
+        SolarEclipseKind::Total => 2,
     };
     (kind, v.jd_tt, v.axis_distance)
 }

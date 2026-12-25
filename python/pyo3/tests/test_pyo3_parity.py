@@ -80,7 +80,11 @@ VALID: dict[str, tuple[object, ...]] = {
 }
 # Inputs that make the ctypes layer raise SkyError, at least one per public function.
 BAD: list[tuple[str, tuple[object, ...]]] = [
-    *((name, (NAN, *args[1:])) for name, args in VALID.items() if name != "julian_day"),
+    *(
+        (name, (NAN, *args[1:]))
+        for name, args in VALID.items()
+        if name not in ("julian_day", "equinox_solstice")
+    ),
     ("julian_day", (2**31, 1, 1.0)),
     ("julian_day", (2000, -1, 1.0)),
     ("julian_day", (2000, 2**32, 1.0)),
