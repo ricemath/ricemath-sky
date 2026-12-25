@@ -16,7 +16,7 @@ console.warn = message => { warned.push(String(message)); };
 
 // Scenario: Plain JavaScript compatibility. Given numbers only, the result is the plain result, bit for bit.
 {
-  assert.equal(Object.keys(MEASURED).length, 36);
+  assert.equal(Object.keys(MEASURED).length, 42);
   assert.equal(bits(sky.deltaT(2024.5)), bits(sky.call('delta_t', [2024.5])[0]));
   assert.equal(bits(sky.f64.delta_t(2024.5)), bits(sky.call('delta_t', [2024.5])[0]));
   assert.deepEqual(Object.keys(sky.sunPosition(2460000.5)), ['trueLongitude', 'apparentLongitude', 'distance', 'rightAscension', 'declination']);
