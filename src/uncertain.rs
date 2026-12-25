@@ -50,6 +50,12 @@ impl Measured<f64> {
     /// [`Measured::exact`]
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measurednew`. Status: complete.
+    ///
+    /// - This repository (definition).
     pub fn new(value: f64, std_dev: f64) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= 0.0 {
             Ok(Self { value, std_dev })
@@ -77,6 +83,12 @@ impl Measured<f64> {
     /// [`Measured::new`]
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredexact`. Status: complete.
+    ///
+    /// - This repository (definition).
     pub fn exact(value: f64) -> Self {
         Self {
             value,
@@ -103,6 +115,12 @@ impl Measured<f64> {
     /// [`Measured::std_dev`]
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredvalue`. Status: complete.
+    ///
+    /// - This repository (definition).
     pub fn value(&self) -> f64 {
         self.value
     }
@@ -126,6 +144,12 @@ impl Measured<f64> {
     /// [`Measured::value`]
     ///
     /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredstd_dev`. Status: complete.
+    ///
+    /// - This repository (definition).
     pub fn std_dev(&self) -> f64 {
         self.std_dev
     }

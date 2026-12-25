@@ -376,3 +376,23 @@ of = "julian_day"
 ["julian_day_propagate"]
 kind = "same-as"
 of = "julian_day"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+
+["OrbitU::new_u"]
+kind = "definition"
+method = "docs/methods/planet_events.md#orbitunew_u"
