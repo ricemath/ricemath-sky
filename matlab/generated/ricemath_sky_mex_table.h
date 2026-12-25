@@ -836,3 +836,389 @@ static const struct binding bindings[] = {
     {"equatorial_to_galactic", 2, 2, {"longitude", "latitude"}, call_equatorial_to_galactic, 0, 0},
     {"galactic_to_equatorial", 2, 2, {"right_ascension", "declination"}, call_galactic_to_equatorial, 0, 0},
 };
+static int32_t calls_delta_t(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_delta_t_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_tt_from_ut1(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[2] = {a[0], a[1]};
+    const double u[2] = {s[0], s[1]};
+    return rm_sky_tt_from_ut1_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_ut1_from_tt(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[2] = {a[0], a[1]};
+    const double u[2] = {s[0], s[1]};
+    return rm_sky_ut1_from_tt_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_mean_obliquity(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_mean_obliquity_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_nutation(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_nutation_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_ecliptic_to_equatorial(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_ecliptic_to_equatorial_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_equatorial_to_horizontal(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_equatorial_to_horizontal_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_greenwich_mean_sidereal_time(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_greenwich_mean_sidereal_time_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_greenwich_apparent_sidereal_time(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[2] = {a[0], a[1]};
+    const double u[2] = {s[0], s[1]};
+    return rm_sky_greenwich_apparent_sidereal_time_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_angular_separation(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[4] = {a[0], a[1], a[2], a[3]};
+    const double u[4] = {s[0], s[1], s[2], s[3]};
+    return rm_sky_angular_separation_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_sun_position(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_sun_position_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_moon_position(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_moon_position_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_geocentric_observer(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[2] = {a[0], a[1]};
+    const double u[2] = {s[0], s[1]};
+    return rm_sky_geocentric_observer_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_topocentric_equatorial(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[6] = {a[0], a[1], a[2], a[3], a[4], a[5]};
+    const double u[6] = {s[0], s[1], s[2], s[3], s[4], s[5]};
+    return rm_sky_topocentric_equatorial_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_refraction_from_apparent(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_refraction_from_apparent_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_phase_angle(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_phase_angle_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_illuminated_fraction(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_illuminated_fraction_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_bright_limb_angle(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[4] = {a[0], a[1], a[2], a[3]};
+    const double u[4] = {s[0], s[1], s[2], s[3]};
+    return rm_sky_bright_limb_angle_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_moon_illumination(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_moon_illumination_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_next_moon_quarter(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_next_moon_quarter_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_next_apsis_kepler(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    if (!integer_input(a[1], INT32_MIN, INT32_MAX, "apsis", 1, d))
+        return d->code;
+    const double x[6] = {a[0], a[2], a[3], a[4], a[5], a[6]};
+    const double u[6] = {s[0], s[2], s[3], s[4], s[5], s[6]};
+    return rm_sky_next_apsis_kepler_propagate((int32_t)a[1], x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_julian_day(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    if (!integer_input(a[0], INT32_MIN, INT32_MAX, "year", 0, d))
+        return d->code;
+    if (!integer_input(a[1], 0, UINT32_MAX, "month", 1, d))
+        return d->code;
+    const double x[1] = {a[2]};
+    const double u[1] = {s[2]};
+    return rm_sky_julian_day_propagate((int32_t)a[0], (uint32_t)a[1], x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_jd_from_unix(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_jd_from_unix_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_moon_topocentric(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[5] = {a[0], a[1], a[2], a[3], a[4]};
+    const double u[5] = {s[0], s[1], s[2], s[3], s[4]};
+    return rm_sky_moon_topocentric_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_equation_of_time(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_equation_of_time_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_sun_hour_angle(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_sun_hour_angle_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_sun_horizontal(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[4] = {a[0], a[1], a[2], a[3]};
+    const double u[4] = {s[0], s[1], s[2], s[3]};
+    return rm_sky_sun_horizontal_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_next_moon_apsis(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_next_moon_apsis_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_next_moon_node(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_next_moon_node_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_next_lunar_eclipse(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_next_lunar_eclipse_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_next_solar_eclipse(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_next_solar_eclipse_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_next_solar_longitude(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[2] = {a[0], a[1]};
+    const double u[2] = {s[0], s[1]};
+    return rm_sky_next_solar_longitude_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_lunar_shadow_radii(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_lunar_shadow_radii_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_parallactic_angle(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_parallactic_angle_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_unix_from_jd(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[1] = {a[0]};
+    const double u[1] = {s[0]};
+    return rm_sky_unix_from_jd_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_moon_horizontal(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[5] = {a[0], a[1], a[2], a[3], a[4]};
+    const double u[5] = {s[0], s[1], s[2], s[3], s[4]};
+    return rm_sky_moon_horizontal_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_refraction_from_true(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_refraction_from_true_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_equatorial_to_ecliptic(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_equatorial_to_ecliptic_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_horizontal_to_equatorial(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[3] = {a[0], a[1], a[2]};
+    const double u[3] = {s[0], s[1], s[2]};
+    return rm_sky_horizontal_to_equatorial_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_precess_equatorial(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[4] = {a[0], a[1], a[2], a[3]};
+    const double u[4] = {s[0], s[1], s[2], s[3]};
+    return rm_sky_precess_equatorial_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_equatorial_to_galactic(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[2] = {a[0], a[1]};
+    const double u[2] = {s[0], s[1]};
+    return rm_sky_equatorial_to_galactic_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static int32_t calls_galactic_to_equatorial(const double *a, const double *s, double *ov,
+                          double *os, int32_t *on, double *og,
+                          rm_sky_error_detail *d)
+{
+    const double x[2] = {a[0], a[1]};
+    const double u[2] = {s[0], s[1]};
+    return rm_sky_galactic_to_equatorial_propagate(x, u, NULL, ov, os, on, og, d);
+}
+static const struct measured_binding measured_bindings[] = {
+    {"delta_t", 1, 1, 1, {"value"}, {"year"}, calls_delta_t},
+    {"tt_from_ut1", 2, 2, 1, {"value"}, {"jd_ut1", "delta_t"}, calls_tt_from_ut1},
+    {"ut1_from_tt", 2, 2, 1, {"value"}, {"jd_tt", "delta_t"}, calls_ut1_from_tt},
+    {"mean_obliquity", 1, 1, 1, {"value"}, {"jd_tt"}, calls_mean_obliquity},
+    {"nutation", 1, 1, 2, {"longitude", "obliquity"}, {"jd_tt"}, calls_nutation},
+    {"ecliptic_to_equatorial", 3, 3, 2, {"right_ascension", "declination"}, {"longitude", "latitude", "obliquity"}, calls_ecliptic_to_equatorial},
+    {"equatorial_to_horizontal", 3, 3, 2, {"azimuth", "altitude"}, {"hour_angle", "declination", "latitude"}, calls_equatorial_to_horizontal},
+    {"greenwich_mean_sidereal_time", 1, 1, 1, {"value"}, {"jd_ut1"}, calls_greenwich_mean_sidereal_time},
+    {"greenwich_apparent_sidereal_time", 2, 2, 1, {"value"}, {"jd_ut1", "jd_tt"}, calls_greenwich_apparent_sidereal_time},
+    {"angular_separation", 4, 4, 1, {"value"}, {"ra1", "dec1", "ra2", "dec2"}, calls_angular_separation},
+    {"sun_position", 1, 1, 5, {"true_longitude", "apparent_longitude", "distance", "right_ascension", "declination"}, {"jd_tt"}, calls_sun_position},
+    {"moon_position", 1, 1, 7, {"longitude", "latitude", "distance", "parallax", "apparent_longitude", "right_ascension", "declination"}, {"jd_tt"}, calls_moon_position},
+    {"geocentric_observer", 2, 2, 2, {"rho_sin", "rho_cos"}, {"latitude", "height_m"}, calls_geocentric_observer},
+    {"topocentric_equatorial", 6, 6, 2, {"right_ascension", "declination"}, {"right_ascension", "declination", "distance_km", "latitude", "height_m", "local_sidereal_time"}, calls_topocentric_equatorial},
+    {"refraction_from_apparent", 3, 3, 1, {"value"}, {"altitude", "pressure_hpa", "temperature_c"}, calls_refraction_from_apparent},
+    {"phase_angle", 3, 3, 1, {"value"}, {"elongation", "sun_distance_km", "moon_distance_km"}, calls_phase_angle},
+    {"illuminated_fraction", 1, 1, 1, {"value"}, {"phase_angle"}, calls_illuminated_fraction},
+    {"bright_limb_angle", 4, 4, 1, {"value"}, {"sun_right_ascension", "sun_declination", "moon_right_ascension", "moon_declination"}, calls_bright_limb_angle},
+    {"moon_illumination", 1, 1, 3, {"elongation", "phase_angle", "illuminated_fraction"}, {"jd_tt"}, calls_moon_illumination},
+    {"next_moon_quarter", 1, 1, 1, {"jd_tt"}, {"jd_tt"}, calls_next_moon_quarter},
+    {"next_apsis_kepler", 7, 6, 2, {"jd_tt", "distance"}, {"jd_tt", "epoch_jd_tt", "mean_anomaly", "mean_motion", "semi_major_axis", "eccentricity"}, calls_next_apsis_kepler},
+    {"julian_day", 3, 1, 1, {"value"}, {"day"}, calls_julian_day},
+    {"jd_from_unix", 1, 1, 1, {"value"}, {"seconds"}, calls_jd_from_unix},
+    {"moon_topocentric", 5, 5, 2, {"right_ascension", "declination"}, {"jd_ut1", "delta_t", "latitude", "longitude", "height_m"}, calls_moon_topocentric},
+    {"equation_of_time", 1, 1, 1, {"value"}, {"jd_tt"}, calls_equation_of_time},
+    {"sun_hour_angle", 3, 3, 1, {"value"}, {"jd_ut1", "delta_t", "longitude"}, calls_sun_hour_angle},
+    {"sun_horizontal", 4, 4, 2, {"azimuth", "altitude"}, {"jd_ut1", "delta_t", "latitude", "longitude"}, calls_sun_horizontal},
+    {"next_moon_apsis", 1, 1, 1, {"jd_tt"}, {"jd_tt"}, calls_next_moon_apsis},
+    {"next_moon_node", 1, 1, 1, {"jd_tt"}, {"jd_tt"}, calls_next_moon_node},
+    {"next_lunar_eclipse", 1, 1, 1, {"jd_tt"}, {"jd_tt"}, calls_next_lunar_eclipse},
+    {"next_solar_eclipse", 1, 1, 1, {"jd_tt"}, {"jd_tt"}, calls_next_solar_eclipse},
+    {"next_solar_longitude", 2, 2, 1, {"value"}, {"jd_tt", "longitude"}, calls_next_solar_longitude},
+    {"lunar_shadow_radii", 1, 1, 2, {"umbra", "penumbra"}, {"jd_tt"}, calls_lunar_shadow_radii},
+    {"parallactic_angle", 3, 3, 1, {"value"}, {"hour_angle", "declination", "latitude"}, calls_parallactic_angle},
+    {"unix_from_jd", 1, 1, 1, {"value"}, {"jd"}, calls_unix_from_jd},
+    {"moon_horizontal", 5, 5, 2, {"azimuth", "altitude"}, {"jd_ut1", "delta_t", "latitude", "longitude", "height_m"}, calls_moon_horizontal},
+    {"refraction_from_true", 3, 3, 1, {"value"}, {"altitude", "pressure_hpa", "temperature_c"}, calls_refraction_from_true},
+    {"equatorial_to_ecliptic", 3, 3, 2, {"longitude", "latitude"}, {"right_ascension", "declination", "obliquity"}, calls_equatorial_to_ecliptic},
+    {"horizontal_to_equatorial", 3, 3, 2, {"hour_angle", "declination"}, {"azimuth", "altitude", "latitude"}, calls_horizontal_to_equatorial},
+    {"precess_equatorial", 4, 4, 2, {"right_ascension", "declination"}, {"right_ascension", "declination", "jd_tt_from", "jd_tt_to"}, calls_precess_equatorial},
+    {"equatorial_to_galactic", 2, 2, 2, {"longitude", "latitude"}, {"right_ascension", "declination"}, calls_equatorial_to_galactic},
+    {"galactic_to_equatorial", 2, 2, 2, {"right_ascension", "declination"}, {"longitude", "latitude"}, calls_galactic_to_equatorial},
+};

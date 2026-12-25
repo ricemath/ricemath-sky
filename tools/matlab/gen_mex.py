@@ -78,6 +78,55 @@ def bindings() -> tuple[list[Binding], list[str]]:
     return bound, skipped
 
 
+def measured_bindings(bound: list[Binding]) -> list[tuple[Binding, list[str], int, list[str]]]:
+    """Pair each plain binding with its `_propagate` form: inputs, output count, names."""
+    header = (ROOT / "capi/include/ricemath_sky_uncertain.h").read_text()
+    source = (ROOT / "capi/src/uncertain.rs").read_text()
+    declared = set(re.findall(r"int32_t rm_sky_(\w+)_propagate\(", header))
+    counts = {name: (int(n), int(m)) for name, n, m in re.findall(
+        r"rm_sky_(\w+)_propagate,\s*rm_sky_\w+_f32,\s*\[[^\]]*\],\s*\[[^\]]*\],\s*(\d+),\s*(\d+),",
+        source)}
+    pairs = []
+    for binding in bound:
+        if binding.name not in declared:
+            continue
+        measured = [field for kind, field in binding.inputs if kind == "double"]
+        n, m = counts[binding.name]
+        if n != len(measured) or m > 8 or n > 8:
+            message = f"measured shape differs from the plain call: {binding.name}"
+            raise ValueError(message)
+        if m == len(binding.fields):
+            outs = binding.fields.copy()
+        elif m == 1 and "jd_tt" in binding.fields:
+            outs = ["jd_tt"]
+        else:
+            outs = ["value"]
+        pairs.append((binding, measured, m, outs))
+    return pairs
+
+
+def measured_dispatch(binding: Binding) -> str:
+    """Emit the adapter of the `_propagate` form; all plain inputs come in plain order."""
+    lines = [f"static int32_t calls_{binding.name}(const double *a, const double *s, double *ov,",
+             "                          double *os, int32_t *on, double *og,",
+             "                          rm_sky_error_detail *d)", "{"]
+    lead, args, xs, us = [], [], [], []
+    for index, (kind, field) in enumerate(binding.inputs):
+        if kind == "double":
+            xs.append(f"a[{index}]")
+            us.append(f"s[{index}]")
+            continue
+        low, high = ("INT32_MIN", "INT32_MAX") if kind == "int32_t" else ("0", "UINT32_MAX")
+        lines += [f'    if (!integer_input(a[{index}], {low}, {high}, "{field}", {index}, d))',
+                  "        return d->code;"]
+        lead.append(f"({kind})a[{index}]")
+    args = [*lead, "x", "u", "NULL", "ov", "os", "on", "og", "d"]
+    lines += [f"    const double x[{len(xs)}] = {{{', '.join(xs)}}};",
+              f"    const double u[{len(us)}] = {{{', '.join(us)}}};",
+              f"    return rm_sky_{binding.name}_propagate({', '.join(args)});", "}\n"]
+    return "\n".join(lines)
+
+
 def store(index: int, field: str) -> str:
     """Emit the assignment of one result field; a label is packed into one double."""
     if field == PACKED:
@@ -183,6 +232,15 @@ def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
         fields = ", ".join(f'"{f}"' for f in b.fields) or "NULL"
         table += (f'    {{"{b.name}", {len(b.inputs)}, {len(b.fields)}, '
                   f"{{{fields}}}, call_{b.name}, {len(b.handles)}, {int(b.rows)}}},\n")
+    table += "};\n"
+    pairs = measured_bindings(bound)
+    table += "".join(measured_dispatch(b) for b, _, _, _ in pairs)
+    table += "static const struct measured_binding measured_bindings[] = {\n"
+    for b, x, m, outs in pairs:
+        table += (f'    {{"{b.name}", {len(b.inputs)}, {len(x)}, {m}, '
+                  f'{{{", ".join(f"{34:c}{o}{34:c}" for o in outs)}}}, '
+                  f'{{{", ".join(f"{34:c}{field}{34:c}" for field in x)}}}, '
+                  f"calls_{b.name}}},\n")
     table += "};\n"
     files = {pathlib.Path("ricemath_sky_mex_table.h"): table,
              pathlib.Path("miss_hit.cfg"): "enable: false\n"}

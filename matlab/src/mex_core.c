@@ -4,6 +4,7 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_sky.h"
+#include "ricemath_sky_uncertain.h"
 struct binding {
     const char *name;
     int inputs;
@@ -12,6 +13,16 @@ struct binding {
     int32_t (*call)(const double *, double *, rm_sky_error_detail *, void *);
     int callbacks;
     int rows;
+};
+struct measured_binding {
+    const char *name;
+    int inputs; /* all plain inputs, in plain order */
+    int measured; /* the real inputs that may carry a std_dev */
+    int outputs;
+    const char *names[8];
+    const char *input_names[8];
+    int32_t (*call)(const double *, const double *, double *, double *, int32_t *, double *,
+                    rm_sky_error_detail *);
 };
 struct guard {
     mxArray *handles[2];
@@ -235,6 +246,102 @@ static mxArray *evaluate(const struct binding *binding, const mxArray *inputs[],
     release(&guard);
     return out;
 }
+/* One measured output: value, std_dev and the gradient row (NaN everywhere when unavailable). */
+static mxArray *measured_field(double value, double std_dev, const double *grad, int count,
+                               int available)
+{
+    const char *names[] = {"value", "std_dev", "gradient"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 3, names);
+    mxArray *gradient = mxCreateDoubleMatrix(1, (mwSize)count, mxREAL);
+    for (int i = 0; i < count; ++i) {
+        mxGetPr(gradient)[i] = available ? grad[i] : (double)NAN;
+    }
+    mxSetField(out, 0, "value", mxCreateDoubleScalar(available ? value : (double)NAN));
+    mxSetField(out, 0, "std_dev", mxCreateDoubleScalar(available ? std_dev : (double)NAN));
+    mxSetField(out, 0, "gradient", gradient);
+    return out;
+}
+/* Build the measured result; `unavailable` collects a reason for each output without a slope. */
+static mxArray *measured_result(const struct measured_binding *binding, const double *ov,
+                                const double *os, const int32_t *on, const double *og)
+{
+    const int count = binding->outputs;
+    const int flat = count == 1 && strcmp(binding->names[0], "value") == 0;
+    mxArray *out = flat ? NULL : mxCreateStructMatrix(1, 1, 0, NULL);
+    mxArray *reasons = mxCreateStructMatrix(1, 1, 0, NULL);
+    int lost = 0;
+    for (int k = 0; k < count; ++k) {
+        const int kind = on[k] & 255;
+        const int at = (on[k] >> 8) - 1;
+        const char *input = at >= 0 && at < binding->measured ? binding->input_names[at] : "";
+        char reason[160];
+        mxArray *field = measured_field(ov[k], os[k], og + (size_t)k * (size_t)binding->measured,
+                                        binding->measured, kind != RM_SKY_NOTE_UNAVAILABLE);
+        if (kind == RM_SKY_NOTE_UNAVAILABLE) {
+            (void)snprintf(reason, sizeof(reason), "no single slope with respect to %s", input);
+            mxSetFieldByNumber(reasons, 0, mxAddField(reasons, binding->names[k]),
+                               mxCreateString(reason));
+            ++lost;
+        } else if (kind == RM_SKY_NOTE_NEAR_LIMIT) {
+            mexWarnMsgIdAndTxt("ricemath:sky:near_limit", "%s: near_limit: input %s is near a limit",
+                               binding->name, input);
+        }
+        if (flat) {
+            out = field;
+        } else {
+            mxSetFieldByNumber(out, 0, mxAddField(out, binding->names[k]), field);
+        }
+    }
+    if (lost > 0) {
+        const int slot = mxAddField(out, "unavailable");
+        mxSetFieldByNumber(out, 0, slot, reasons);
+    } else {
+        mxDestroyArray(reasons);
+    }
+    return out;
+}
+/* measured, name, values, std_devs: scalar real inputs in plain order, std_dev 0 when exact. */
+static void measured_call(int nlhs, mxArray *plhs[], const mxArray *prhs[], size_t found)
+{
+    const struct measured_binding *binding = &measured_bindings[found];
+    double ov[8] = {0};
+    double os[8] = {0};
+    int32_t on[8] = {0};
+    double og[64] = {0};
+    rm_sky_error_detail detail = {0};
+    const int32_t code = binding->call(mxGetPr(prhs[2]), mxGetPr(prhs[3]), ov, os, on, og, &detail);
+    if (code != 0) {
+        struct guard none = {{NULL, NULL}, 0, NULL, 0};
+        plhs[0] = failed_result(mxCreateDoubleMatrix(0, 0, mxREAL), &none,
+                                nlhs == 2 ? &plhs[1] : NULL, &detail);
+        return;
+    }
+    plhs[0] = measured_result(binding, ov, os, on, og);
+}
+static void measured_entry(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    char name[128];
+    const size_t count = sizeof(measured_bindings) / sizeof(measured_bindings[0]);
+    if (nrhs != 4 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof(name)) != 0) {
+        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected a name, values and std_devs");
+        return;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        if (strcmp(name, measured_bindings[i].name) != 0) {
+            continue;
+        }
+        for (int a = 2; a <= 3; ++a) {
+            if (!mxIsDouble(prhs[a]) || mxIsComplex(prhs[a]) || mxIsSparse(prhs[a]) ||
+                mxGetNumberOfElements(prhs[a]) != (size_t)measured_bindings[i].inputs) {
+                mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected one real scalar per input");
+                return;
+            }
+        }
+        measured_call(nlhs, plhs, prhs, i);
+        return;
+    }
+    mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "No measured form: %s", name);
+}
 static void validate(const struct binding *binding, int nrhs, const mxArray *prhs[])
 {
     if (nrhs != binding->inputs + 1 + binding->callbacks + binding->rows) {
@@ -285,6 +392,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             mxSetCell(plhs[0], (mwIndex)i, mxCreateString(bindings[i].name));
         }
         mxSetCell(plhs[0], (mwIndex)count, mxCreateString("version"));
+        return;
+    }
+    if (strcmp(name, "measured") == 0) {
+        measured_entry(nlhs, plhs, nrhs, prhs);
         return;
     }
     for (size_t i = 0; i < count; ++i) {
