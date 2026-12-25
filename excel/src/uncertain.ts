@@ -41,7 +41,9 @@ export function measured(
   if (!run) throw new Error(`no measured function ${name}`);
   const at = plainOrder?.plainAt;
   const args = inputs.map((value, i): number | Item => {
-    if (at !== undefined) return i === at ? value : { value, stdDev: deviations[i - (i > at ? 1 : 0)] ?? 0 };
+    if (at !== undefined) {
+      return i === at ? value : { value, stdDev: deviations[i - (i > at ? 1 : 0)] ?? 0 };
+    }
     return i < pre ? value : { value, stdDev: deviations[i - pre] ?? 0 };
   });
   const result = call(() => run(...args));

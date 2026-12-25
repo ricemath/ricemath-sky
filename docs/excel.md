@@ -1691,6 +1691,72 @@ The same name cannot work, because a cell holds one number. So each function in 
 2460754.86874 | 0.0576595859767 |
 ```
 
+### `NEXT_MOON_QUARTER_U`
+
+- **Call:** `=SKY.NEXT_MOON_QUARTER_U(jd_tt, jd_tt_std)`: the inputs of `SKY.NEXT_MOON_QUARTER` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Find the next quarter of the Moon.
+
+**Example:** `=SKY.NEXT_MOON_QUARTER_U(2460482.5,0.001)`
+
+```text
+2460483.54808 | 0 |
+```
+
+### `NEXT_MOON_APSIS_U`
+
+- **Call:** `=SKY.NEXT_MOON_APSIS_U(jd_tt, jd_tt_std)`: the inputs of `SKY.NEXT_MOON_APSIS` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Find the next apsis of the Moon.
+
+**Example:** `=SKY.NEXT_MOON_APSIS_U(2460482.5,0.001)`
+
+```text
+2460488.98093 | 0 |
+```
+
+### `NEXT_MOON_NODE_U`
+
+- **Call:** `=SKY.NEXT_MOON_NODE_U(jd_tt, jd_tt_std)`: the inputs of `SKY.NEXT_MOON_NODE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Find the next node of the Moon.
+
+**Example:** `=SKY.NEXT_MOON_NODE_U(2460482.5,0.001)`
+
+```text
+2460490.68504 | 0 |
+```
+
+### `NEXT_LUNAR_ECLIPSE_U`
+
+- **Call:** `=SKY.NEXT_LUNAR_ECLIPSE_U(jd_tt, jd_tt_std)`: the inputs of `SKY.NEXT_LUNAR_ECLIPSE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Find the next lunar eclipse.
+
+**Example:** `=SKY.NEXT_LUNAR_ECLIPSE_U(2460482.5,0.001)`
+
+```text
+2460571.61521 | 0 |
+```
+
+### `NEXT_SOLAR_ECLIPSE_U`
+
+- **Call:** `=SKY.NEXT_SOLAR_ECLIPSE_U(jd_tt, jd_tt_std)`: the inputs of `SKY.NEXT_SOLAR_ECLIPSE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Find the next solar eclipse.
+
+**Example:** `=SKY.NEXT_SOLAR_ECLIPSE_U(2460482.5,0.001)`
+
+```text
+2460586.28242 | 0 |
+```
+
+### `NEXT_APSIS_KEPLER_U`
+
+- **Call:** `=SKY.NEXT_APSIS_KEPLER_U(jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity, jd_tt_std, epoch_jd_tt_std, mean_anomaly_std, mean_motion_std, semi_major_axis_std, eccentricity_std)`: the inputs of `SKY.NEXT_APSIS_KEPLER` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Find the next perihelion or aphelion on a two-body (Kepler) orbit.
+
+**Example:** `=SKY.NEXT_APSIS_KEPLER_U(2460000,0,2451545,0.5,0.07,0.387,0.2,0.001,0.001,0.001,0.001,0.001,0.001)`
+
+```text
+#N/A | #N/A | the output has a jump ; 0.3096 | 0.000888689484578 |
+```
+
 ## Errors
 
 The add-in turns a failure into an Excel error:
