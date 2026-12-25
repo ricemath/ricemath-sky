@@ -50,6 +50,25 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
      (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
       return Quarter_Propagated;
 
+   --  Umbra and penumbra radii of the Earth shadow at the Moon, radians;
+   --  TT day. Errors: jd_tt, position errors in Rust order.
+   type Shadow_Radii is record
+      Umbra, Penumbra : Real;
+   end record;
+   package Shadow_Results is new F.Results (Shadow_Radii);
+   function Lunar_Shadow_Radii (Jd_Tt : Real) return Shadow_Results.Result;
+
+   --  Numbers with an uncertainty for Lunar_Shadow_Radii: a Measured jd_tt
+   --  and an optional correlation matrix; two outputs (central difference,
+   --  one Richardson step, of the plain call); the values have the bits of
+   --  the plain call. No seam.
+   type Shadow_Propagated is record
+      Umbra, Penumbra : Propagated (1);
+   end record;
+   function Lunar_Shadow_Radii
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Shadow_Propagated;
+
    type Local_Solar_Eclipse_Kind is (Partial, Annular, Total);
    --  TT Julian day; altitude of the Sun centre, radians, no refraction.
    type Local_Contact is record

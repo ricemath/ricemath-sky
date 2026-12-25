@@ -115,6 +115,24 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
         ("no lunar quarter bracketed in ten days"));
    end Next_Moon_Quarter;
 
+   function Lunar_Shadow_Radii (Jd_Tt : Real) return Shadow_Results.Result is
+      E : constant Error := F.Check_Jd ("jd_tt", Jd_Tt);
+      Lunar : M.Position_Results.Result;
+      Solar : S.Position_Results.Result;
+      Parallax, Semidiameter : Real;
+   begin
+      if E.Kind /= Ok then return (False, E); end if;
+      Lunar := M.Moon_Position (Jd_Tt);
+      if not Lunar.Ok then return (False, Lunar.Fault); end if;
+      Solar := S.Sun_Position (Jd_Tt);
+      if not Solar.Ok then return (False, Solar.Fault); end if;
+      Parallax := Lunar.Value.Parallax + Math.Elementary.Arcsin
+        (6378.14 / (Solar.Value.Distance * Sky.Astronomical_Unit_Km));
+      Semidiameter := 959.63 * Pi / (180.0 * 3600.0 * Solar.Value.Distance);
+      return (True, (1.02 * (Parallax - Semidiameter),
+                     1.02 * (Parallax + Semidiameter)));
+   end Lunar_Shadow_Radii;
+
    Sun_Radius_Km : constant Real := 695_700.0;
    Moon_Radius_Km : constant Real := 1_737.4;
    type Vector is array (1 .. 3) of Real;
@@ -375,4 +393,35 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
            (Pl.Value.Jd_Tt, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
             [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
    end Next_Moon_Quarter;
+
+   function Lunar_Shadow_Radii
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Shadow_Propagated
+   is
+      Pl : constant Shadow_Results.Result := Lunar_Shadow_Radii (Jd_Tt.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant Shadow_Results.Result := Lunar_Shadow_Radii (X (X'First));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Umbra, R.Value.Penumbra];
+      end Ev;
+
+      function One (Index : Positive; Raw : Real) return Propagated is
+        (U.Num_Propagate
+           (Ev'Access, Index, Raw, [Jd_Tt.Value], [Jd_Tt.Std_Dev], [0.01],
+            0.0, [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      if not U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+         raise U.Binding_Error with
+           "std_dev of jd_tt must be finite and at least 0";
+      end if;
+      return (Umbra    => One (1, Pl.Value.Umbra),
+              Penumbra => One (2, Pl.Value.Penumbra));
+   end Lunar_Shadow_Radii;
 end Ricemath_Sky.Phases;
