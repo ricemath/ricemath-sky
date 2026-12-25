@@ -117,6 +117,7 @@ fn floor_to_i32(x: f64) -> i32 {
 /// # References
 ///
 /// Method: `docs/methods/time.md#julian_day`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
@@ -179,6 +180,7 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#calendar_date`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error> {
     if !(jd.is_finite() && (JD_CALENDAR_MIN..JD_CALENDAR_END).contains(&jd)) {
@@ -291,6 +293,7 @@ const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
 /// # References
 ///
 /// Method: `docs/methods/time.md#delta_t`. Status: gap: the only named source (Morrison and Stephenson 2004) was not read; fitted coefficients.
+///
 /// - Morrison, L. V.; Stephenson, F. R. (2004), Historical Values of the Earth's Clock Error Δ and the Calculation of Eclipses, Journal for the History of Astronomy, 35, 327-336, doi:10.1177/002182860403500305; locator: missing; not read: no one has read this work yet.
 pub fn delta_t(year: f64) -> Result<f64, Error> {
     if !(year.is_finite() && (-9999.0..=9999.0).contains(&year)) {
@@ -353,6 +356,7 @@ pub fn delta_t(year: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#tt_from_ut1`. Status: complete.
+///
 /// - This repository (definition).
 pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_ut1", jd_ut1)?;
@@ -401,6 +405,7 @@ pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#ut1_from_tt`. Status: complete.
+///
 /// - This repository (definition).
 pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_tt", jd_tt)?;
@@ -425,6 +430,7 @@ pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#day_of_week`. Status: complete.
+///
 /// - This repository (definition).
 pub fn day_of_week(jd: f64) -> Result<u32, Error> {
     calendar_date(jd)?;
@@ -449,6 +455,7 @@ pub fn day_of_week(jd: f64) -> Result<u32, Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#day_of_year`. Status: complete.
+///
 /// - This repository (definition).
 pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
     julian_day(year, month, f64::from(day))?;
@@ -480,6 +487,7 @@ pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#gregorian_easter`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error> {
     if !(1583..=9999).contains(&year) {
@@ -514,6 +522,7 @@ pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#jd_from_unix`. Status: complete.
+///
 /// - This repository (definition).
 pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
     let start = (JD_CALENDAR_MIN - 2_440_587.5) * SECONDS_PER_DAY;
@@ -545,6 +554,7 @@ pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/time.md#unix_from_jd`. Status: complete.
+///
 /// - This repository (definition).
 pub fn unix_from_jd(jd: f64) -> Result<f64, Error> {
     calendar_date(jd)?;

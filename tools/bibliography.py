@@ -256,7 +256,7 @@ class Repo:
         key, ent = found
         if ent["kind"] == "same-as":
             return [f"Same as [`{ent['of']}`]: see its references. Status: " + self.status(name)]
-        out = [f"Method: `{ent['method']}`. Status: " + self.status(name)]
+        out = [f"Method: `{ent['method']}`. Status: " + self.status(name), ""]
         for r in ent.get("refs", []):
             out.append(f"- {self.cite(r['work'])}; locator: {r.get('locator', 'missing')}; {PLAIN_READ[r['read']]}.")
         if not ent.get("refs"):

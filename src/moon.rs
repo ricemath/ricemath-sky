@@ -152,6 +152,7 @@ pub struct MoonPosition {
 /// # References
 ///
 /// Method: `docs/methods/moon.md#moon_position`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -473,6 +474,7 @@ fn latitude_series(arg: &SeriesArguments) -> f64 {
 /// # References
 ///
 /// Method: `docs/methods/moon.md#moon_topocentric`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn moon_topocentric(
     jd_ut1: f64,
@@ -518,6 +520,7 @@ pub fn moon_topocentric(
 /// # References
 ///
 /// Method: `docs/methods/moon.md#moon_horizontal`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn moon_horizontal(
     jd_ut1: f64,

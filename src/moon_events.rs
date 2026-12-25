@@ -98,6 +98,7 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 /// # References
 ///
 /// Method: `docs/methods/moon_events.md#moon_rise_set`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn moon_rise_set(
     jd_ut1_start: f64,

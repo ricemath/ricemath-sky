@@ -99,6 +99,7 @@ fn check_boundaries(rows: &[ConstellationBoundary]) -> Result<(), Error> {
 /// # References
 ///
 /// Method: `docs/methods/constellations.md#constellation_at_b1875`. Status: gap: the only named source (Roman 1987) was not read.
+///
 /// - Roman, N. G. (1987), title not given in the spec; not checked (lookup of a place in a constellation boundary table); locator: missing; not read: no one has read this work yet.
 pub fn constellation_at_b1875(
     right_ascension: f64,
@@ -158,6 +159,7 @@ pub fn constellation_at_b1875(
 /// # References
 ///
 /// Method: `docs/methods/constellations.md#constellation_at`. Status: gap: the named sources (Roman 1987, Lieske et al. 1977) were not read.
+///
 /// - Roman, N. G. (1987), title not given in the spec; not checked (lookup of a place in a constellation boundary table); locator: missing; not read: no one has read this work yet.
 /// - Lieske, J. H. et al. (1977), title not given in the spec; not checked (IAU 1976 precession and IAU 1980 obliquity); locator: missing; not read: no one has read this work yet.
 pub fn constellation_at(

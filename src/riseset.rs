@@ -181,6 +181,7 @@ where
 /// # References
 ///
 /// Method: `docs/methods/riseset.md#rise_transit_set`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn rise_transit_set<F>(
     jd_ut1_start: f64,

@@ -152,6 +152,7 @@ pub struct MoonQuarter {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#moon_illumination`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -228,6 +229,7 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#next_moon_quarter`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -358,6 +360,7 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#next_moon_apsis`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
     let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
@@ -394,6 +397,7 @@ pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#next_moon_node`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
     let (jd_tt, ascending) = lunar_crossing(jd_tt, false)?;
@@ -456,6 +460,7 @@ pub struct LunarEclipse {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#lunar_shadow_radii`. Status: gap: no source named; the 1.02 enlargement is a stated model.
+///
 /// - This repository (algorithm).
 pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -537,6 +542,7 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#next_lunar_eclipse`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -699,6 +705,7 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#next_solar_eclipse`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -953,6 +960,7 @@ impl Observer {
 /// # References
 ///
 /// Method: `docs/methods/phases.md#local_solar_eclipse`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn local_solar_eclipse(
     jd_tt: f64,

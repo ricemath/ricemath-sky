@@ -110,6 +110,7 @@ pub struct SunPosition {
 /// # References
 ///
 /// Method: `docs/methods/sun.md#sun_position`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -161,6 +162,7 @@ pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
 /// # References
 ///
 /// Method: `docs/methods/sun.md#equation_of_time`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
     let sun = sun_position(jd_tt)?;
@@ -194,6 +196,7 @@ pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/sun.md#sun_hour_angle`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error> {
     check_jd("jd_ut1", jd_ut1)?;
@@ -227,6 +230,7 @@ pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, 
 /// # References
 ///
 /// Method: `docs/methods/sun.md#sun_horizontal`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn sun_horizontal(
     jd_ut1: f64,

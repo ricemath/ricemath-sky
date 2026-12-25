@@ -159,6 +159,7 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
 /// # References
 ///
 /// Method: `docs/methods/sun_events.md#sun_rise_set`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn sun_rise_set(
     jd_ut1_start: f64,
@@ -233,6 +234,7 @@ pub fn sun_rise_set(
 /// # References
 ///
 /// Method: `docs/methods/sun_events.md#twilight`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn twilight(
     jd_ut1_start: f64,
@@ -286,6 +288,7 @@ fn solar_residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/sun_events.md#next_solar_longitude`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -344,6 +347,7 @@ pub fn next_solar_longitude(jd_tt: f64, longitude: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/sun_events.md#equinox_solstice`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn equinox_solstice(year: i32, k: u32) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {

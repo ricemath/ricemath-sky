@@ -145,6 +145,7 @@ fn centuries(jd: f64) -> f64 {
 /// # References
 ///
 /// Method: `docs/methods/frames.md#mean_obliquity`. Status: gap: the only named source (Lieske et al. 1977) was not read; fitted coefficients.
+///
 /// - Lieske, J. H. et al. (1977), title not given in the spec; not checked (IAU 1976 precession and IAU 1980 obliquity); locator: missing; not read: no one has read this work yet.
 pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -198,6 +199,7 @@ pub fn mean_obliquity(jd_tt: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/frames.md#nutation`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -261,6 +263,7 @@ pub fn nutation(jd_tt: f64) -> Result<Nutation, Error> {
 /// # References
 ///
 /// Method: `docs/methods/frames.md#ecliptic_to_equatorial`. Status: complete.
+///
 /// - This repository (derived).
 pub fn ecliptic_to_equatorial(
     longitude: f64,
@@ -315,6 +318,7 @@ pub fn ecliptic_to_equatorial(
 /// # References
 ///
 /// Method: `docs/methods/frames.md#equatorial_to_ecliptic`. Status: complete.
+///
 /// - This repository (derived).
 pub fn equatorial_to_ecliptic(
     right_ascension: f64,
@@ -384,6 +388,7 @@ pub fn equatorial_to_ecliptic(
 /// # References
 ///
 /// Method: `docs/methods/frames.md#equatorial_to_horizontal`. Status: complete.
+///
 /// - This repository (derived).
 pub fn equatorial_to_horizontal(
     hour_angle: f64,
@@ -439,6 +444,7 @@ pub fn equatorial_to_horizontal(
 /// # References
 ///
 /// Method: `docs/methods/frames.md#horizontal_to_equatorial`. Status: complete.
+///
 /// - This repository (derived).
 pub fn horizontal_to_equatorial(
     azimuth: f64,
@@ -491,6 +497,7 @@ pub fn horizontal_to_equatorial(
 /// # References
 ///
 /// Method: `docs/methods/frames.md#parallactic_angle`. Status: gap: the only named source (Meeus) was not read; no derivation yet.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Result<f64, Error> {
     check_finite("hour_angle", hour_angle)?;
@@ -548,6 +555,7 @@ pub fn parallactic_angle(hour_angle: f64, declination: f64, latitude: f64) -> Re
 /// # References
 ///
 /// Method: `docs/methods/frames.md#greenwich_mean_sidereal_time`. Status: gap: the only named source (Aoki et al. 1982) was not read; fitted coefficients.
+///
 /// - Aoki, S. et al. (1982), title not given in the spec; not checked (IAU 1982 sidereal time); locator: missing; not read: no one has read this work yet.
 pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
     check_jd("jd_ut1", jd_ut1)?;
@@ -603,6 +611,7 @@ pub fn greenwich_mean_sidereal_time(jd_ut1: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/frames.md#greenwich_apparent_sidereal_time`. Status: gap: the only named source (Meeus) was not read.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, Error> {
     let mean = greenwich_mean_sidereal_time(jd_ut1)?;
@@ -657,6 +666,7 @@ pub fn greenwich_apparent_sidereal_time(jd_ut1: f64, jd_tt: f64) -> Result<f64, 
 /// # References
 ///
 /// Method: `docs/methods/frames.md#angular_separation`. Status: complete.
+///
 /// - This repository (derived).
 pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f64, Error> {
     check_finite("ra1", ra1)?;
@@ -735,6 +745,7 @@ const GALACTIC_NCP_LONGITUDE_DEG: f64 = 122.931_92;
 /// # References
 ///
 /// Method: `docs/methods/frames.md#precess_equatorial`. Status: gap: the only named source (Lieske et al. 1977) was not read; fitted coefficients.
+///
 /// - Lieske, J. H. et al. (1977), title not given in the spec; not checked (IAU 1976 precession and IAU 1980 obliquity); locator: missing; not read: no one has read this work yet.
 pub fn precess_equatorial(
     right_ascension: f64,
@@ -806,6 +817,7 @@ pub fn precess_equatorial(
 /// # References
 ///
 /// Method: `docs/methods/frames.md#equatorial_to_galactic`. Status: gap: the only named source (IAU 1958 constants) was not read.
+///
 /// - International Astronomical Union (1958), IAU 1958 galactic coordinate system (pole and node constants); locator: missing; not read: no one has read this work yet.
 pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<Galactic, Error> {
     check_finite("right_ascension", right_ascension)?;
@@ -854,6 +866,7 @@ pub fn equatorial_to_galactic(right_ascension: f64, declination: f64) -> Result<
 /// # References
 ///
 /// Method: `docs/methods/frames.md#galactic_to_equatorial`. Status: gap: the only named source (IAU 1958 constants) was not read.
+///
 /// - International Astronomical Union (1958), IAU 1958 galactic coordinate system (pole and node constants); locator: missing; not read: no one has read this work yet.
 pub fn galactic_to_equatorial(longitude: f64, latitude: f64) -> Result<Equatorial, Error> {
     check_finite("longitude", longitude)?;

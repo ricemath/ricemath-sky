@@ -111,6 +111,7 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
 /// # References
 ///
 /// Method: `docs/methods/refraction.md#refraction_from_apparent`. Status: gap: the only named source (Bennett 1982) was not read; fitted constants.
+///
 /// - Bennett, G. G. (1982), The Calculation of Astronomical Refraction in Marine Navigation, Journal of Navigation, 35, 255-259, doi:10.1017/s0373463300022037; locator: missing; not read: no one has read this work yet.
 pub fn refraction_from_apparent(
     altitude: f64,
@@ -184,6 +185,7 @@ pub fn refraction_from_apparent(
 /// # References
 ///
 /// Method: `docs/methods/refraction.md#refraction_from_true`. Status: gap: the only named source (Saemundsson 1986) was not read; fitted constants.
+///
 /// - Saemundsson, T. (1986), title not given in the spec; not checked; locator: missing; not read: no one has read this work yet.
 pub fn refraction_from_true(
     altitude: f64,

@@ -203,6 +203,7 @@ fn check_positive(name: &'static str, v: f64) -> Result<(), Error> {
 /// # References
 ///
 /// Method: `docs/methods/planet_events.md#next_apsis_kepler`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn next_apsis_kepler(jd_tt: f64, apsis: Apsis, orbit: &Orbit) -> Result<ApsisEvent, Error> {
     check_jd("jd_tt", jd_tt)?;
@@ -289,6 +290,7 @@ fn golden_min<F: FnMut(f64) -> Result<f64, Error>>(
 /// # References
 ///
 /// Method: `docs/methods/planet_events.md#next_apsis_search`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn next_apsis_search<F>(
     jd_tt: f64,
@@ -454,6 +456,7 @@ fn find_contact<F: FnMut(f64) -> Result<f64, Error>>(
 /// # References
 ///
 /// Method: `docs/methods/planet_events.md#planet_transit_search`. Status: gap: no source named; no derivation yet.
+///
 /// - This repository (algorithm).
 pub fn planet_transit_search<S, P>(
     query: &TransitQuery,

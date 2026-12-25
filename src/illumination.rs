@@ -81,6 +81,7 @@ fn check_distance(name: &'static str, v: f64) -> Result<(), Error> {
 /// # References
 ///
 /// Method: `docs/methods/illumination.md#phase_angle`. Status: complete.
+///
 /// - This repository (derived).
 pub fn phase_angle(
     elongation: f64,
@@ -152,6 +153,7 @@ pub fn phase_angle(
 /// # References
 ///
 /// Method: `docs/methods/illumination.md#illuminated_fraction`. Status: complete.
+///
 /// - This repository (derived).
 pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
     check_zero_pi("phase_angle", phase_angle)?;
@@ -205,6 +207,7 @@ pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// Method: `docs/methods/illumination.md#bright_limb_angle`. Status: gap: the only named source (Meeus) was not read; no derivation yet.
+///
 /// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
 pub fn bright_limb_angle(
     sun_right_ascension: f64,
