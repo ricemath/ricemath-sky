@@ -133,6 +133,85 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
                      1.02 * (Parallax + Semidiameter)));
    end Lunar_Shadow_Radii;
 
+   type Crossing is record
+      Jd : Real;
+      Rising : Boolean;
+   end record;
+   package Crossing_Results is new F.Results (Crossing);
+
+   --  Shared scan and bisection of the apsis and node searches.
+   function Lunar_Crossing (Jd_Tt : Real; Apsis : Boolean)
+      return Crossing_Results.Result
+   is
+      E : constant Error := F.Check_Jd ("jd_tt", Jd_Tt);
+      Step : constant Real := (if Apsis then 0.25 else 1.0);
+      Steps : constant Positive := (if Apsis then 80 else 16);
+
+      function Value (T : Real) return F.Real_Results.Result is
+         A, B : M.Position_Results.Result;
+      begin
+         if not Apsis then
+            A := M.Moon_Position (T);
+            if not A.Ok then return (False, A.Fault); end if;
+            return (True, A.Value.Latitude);
+         end if;
+         A := M.Moon_Position (T + 1.0 / 128.0);
+         if not A.Ok then return (False, A.Fault); end if;
+         B := M.Moon_Position (T - 1.0 / 128.0);
+         if not B.Ok then return (False, B.Fault); end if;
+         return (True, A.Value.Distance - B.Value.Distance);
+      end Value;
+
+      A : Real := Jd_Tt;
+      B, Mid : Real;
+      Ga, Gb, G : F.Real_Results.Result;
+      Rising : Boolean;
+   begin
+      if E.Kind /= Ok then return (False, E); end if;
+      Ga := Value (A);
+      if not Ga.Ok then return (False, Ga.Fault); end if;
+      for J in 1 .. Steps loop
+         B := A + Step;
+         Gb := Value (B);
+         if not Gb.Ok then return (False, Gb.Fault); end if;
+         if (Ga.Value < 0.0 and then Gb.Value >= 0.0)
+           or else (Ga.Value > 0.0 and then Gb.Value <= 0.0)
+         then
+            Rising := Ga.Value < 0.0;
+            while B - A > Width loop
+               Mid := (A + B) / 2.0;
+               exit when Mid = A or else Mid = B;
+               G := Value (Mid);
+               if not G.Ok then return (False, G.Fault); end if;
+               if (G.Value < 0.0) = Rising then A := Mid;
+               else B := Mid; end if;
+            end loop;
+            return (True, ((A + B) / 2.0, Rising));
+         end if;
+         A := B;
+         Ga := Gb;
+      end loop;
+      return (False, No_Convergence_Error
+        ("no lunar event bracketed within the scan limit"));
+   end Lunar_Crossing;
+
+   function Next_Moon_Apsis (Jd_Tt : Real) return Apsis_Results.Result is
+      C : constant Crossing_Results.Result := Lunar_Crossing (Jd_Tt, True);
+      L : M.Position_Results.Result;
+   begin
+      if not C.Ok then return (False, C.Fault); end if;
+      L := M.Moon_Position (C.Value.Jd);
+      if not L.Ok then return (False, L.Fault); end if;
+      return (True, (C.Value.Rising, C.Value.Jd, L.Value.Distance));
+   end Next_Moon_Apsis;
+
+   function Next_Moon_Node (Jd_Tt : Real) return Node_Results.Result is
+      C : constant Crossing_Results.Result := Lunar_Crossing (Jd_Tt, False);
+   begin
+      if not C.Ok then return (False, C.Fault); end if;
+      return (True, (C.Value.Rising, C.Value.Jd));
+   end Next_Moon_Node;
+
    Sun_Radius_Km : constant Real := 695_700.0;
    Moon_Radius_Km : constant Real := 1_737.4;
    type Vector is array (1 .. 3) of Real;
@@ -424,4 +503,73 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       return (Umbra    => One (1, Pl.Value.Umbra),
               Penumbra => One (2, Pl.Value.Penumbra));
    end Lunar_Shadow_Radii;
+
+   --  The start day only selects the event: the outputs have gradient 0.
+   --  Unavailable when the selected event moves within 2 std_dev.
+   procedure Check_Start
+     (Jd_Tt : Measured; Moved : not null access function (D : Real)
+                                  return Boolean) is
+   begin
+      if not U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+         raise U.Binding_Error with
+           "std_dev of jd_tt must be finite and at least 0";
+      end if;
+      if Jd_Tt.Std_Dev > 0.0
+        and then (Moved (-2.0 * Jd_Tt.Std_Dev)
+                  or else Moved (2.0 * Jd_Tt.Std_Dev))
+      then
+         raise U.Binding_Error with
+           "unavailable: the selected event changes within 2 standard"
+           & " deviations of the start day";
+      end if;
+   end Check_Start;
+
+   function Next_Moon_Apsis
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Apsis_Propagated
+   is
+      Pl : constant Apsis_Results.Result := Next_Moon_Apsis (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Apsis_Results.Result :=
+           Next_Moon_Apsis (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+
+      function One (Raw : Real) return Propagated is
+        (U.Build (Raw, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+                  [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      Check_Start (Jd_Tt, Moved'Access);
+      return (Perigee  => Pl.Value.Perigee,
+              Jd_Tt    => One (Pl.Value.Jd_Tt),
+              Distance => One (Pl.Value.Distance));
+   end Next_Moon_Apsis;
+
+   function Next_Moon_Node
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Node_Propagated
+   is
+      Pl : constant Node_Results.Result := Next_Moon_Node (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Node_Results.Result :=
+           Next_Moon_Node (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      Check_Start (Jd_Tt, Moved'Access);
+      return (Ascending => Pl.Value.Ascending,
+              Jd_Tt     => U.Build
+                (Pl.Value.Jd_Tt, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+                 [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   end Next_Moon_Node;
 end Ricemath_Sky.Phases;

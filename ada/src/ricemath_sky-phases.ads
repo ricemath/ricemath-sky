@@ -69,6 +69,43 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
      (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
       return Shadow_Propagated;
 
+   --  Next lunar perigee or apogee after TT Jd_Tt: 80 quarter-day scan steps
+   --  of d(t+2**-7)-d(t-2**-7), bisection to 2**(-30) day. Distance in km.
+   type Moon_Apsis is record
+      Perigee : Boolean;
+      Jd_Tt, Distance : Real;
+   end record;
+   package Apsis_Results is new F.Results (Moon_Apsis);
+   function Next_Moon_Apsis (Jd_Tt : Real) return Apsis_Results.Result;
+
+   --  Next lunar node after TT Jd_Tt: 16 one-day scan steps of the
+   --  latitude, bisection to 2**(-30) day. Ascending: south to north.
+   type Moon_Node is record
+      Ascending : Boolean;
+      Jd_Tt : Real;
+   end record;
+   package Node_Results is new F.Results (Moon_Node);
+   function Next_Moon_Node (Jd_Tt : Real) return Node_Results.Result;
+
+   --  Numbers with an uncertainty for the two searches above: a Measured
+   --  start day. It only selects the event, so the gradient and the std_dev
+   --  are 0. Binding_Error "unavailable: ..." when the selected event
+   --  changes within 2 std_dev of the start day.
+   type Apsis_Propagated is record
+      Perigee : Boolean;
+      Jd_Tt, Distance : Propagated (1);
+   end record;
+   type Node_Propagated is record
+      Ascending : Boolean;
+      Jd_Tt : Propagated (1);
+   end record;
+   function Next_Moon_Apsis
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Apsis_Propagated;
+   function Next_Moon_Node
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Node_Propagated;
+
    type Local_Solar_Eclipse_Kind is (Partial, Annular, Total);
    --  TT Julian day; altitude of the Sun centre, radians, no refraction.
    type Local_Contact is record
