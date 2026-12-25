@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Source register of the public functions: check it, or write the files made from it.
 
 Usage: python3 -I tools/bibliography.py --check | --write [--root DIR]
@@ -15,7 +14,6 @@ import sys
 import tomllib
 
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
-WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
@@ -30,8 +28,7 @@ REFS_HEAD = "/// # References"
 
 def slug(heading: str) -> str:
     """Return the anchor of a markdown heading."""
-    text = re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def load_list(path: pathlib.Path) -> dict[str, str]:
@@ -125,11 +122,27 @@ class Repo:
             return bool(re.search(r"^Definition:", text, re.MULTILINE))
         if kind == "derived":
             return bool(re.search(r"^Derivation:", text, re.MULTILINE))
-        for ref in ent.get("refs", []):
-            if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") not in ("", "missing"):
-                if ref["read"] == "direct" or ref.get("via") in self.works:
-                    return True
-        return False
+        return any(self.ref_counts(ref) for ref in ent.get("refs", []))
+
+    def ref_counts(self, ref: dict) -> bool:
+        """True when one ref has a locator and was read directly or via a known work."""
+        if ref.get("read") not in ("direct", "via") or ref.get("locator", "missing") in ("", "missing"):
+            return False
+        return ref["read"] == "direct" or ref.get("via") in self.works
+
+    def check_ref(self, name: str, ref: dict, errors: list[str]) -> None:
+        """Append the faults of one ref."""
+        work = ref.get("work")
+        if work not in self.works:
+            errors.append(f"{name}: ref names no work {work!r}; add it to works.toml")
+        if ref.get("read") not in READS:
+            errors.append(f"{name}: ref {work}: read must be direct, via or none")
+        if ref.get("role") not in ROLES:
+            errors.append(f"{name}: ref {work}: role must be one of {sorted(ROLES)}")
+        if ref.get("read") == "via" and ref.get("via") not in self.works:
+            errors.append(f"{name}: ref {work}: read via needs `via` = a key of works.toml")
+        if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+            errors.append(f"{name}: ref {work}: a direct or via ref needs a locator; write it from the text that was read")
 
     def check_entry(self, name: str, ent: dict, errors: list[str]) -> None:
         """Append the faults of one entry."""
@@ -145,17 +158,7 @@ class Repo:
         if not self.headings(ent.get("method", "")):
             errors.append(f"{name}: method heading missing; write docs/methods/<module>.md#<heading> and the section")
         for ref in ent.get("refs", []):
-            work = ref.get("work")
-            if work not in self.works:
-                errors.append(f"{name}: ref names no work {work!r}; add it to works.toml")
-            if ref.get("read") not in READS:
-                errors.append(f"{name}: ref {work}: read must be direct, via or none")
-            if ref.get("role") not in ROLES:
-                errors.append(f"{name}: ref {work}: role must be one of {sorted(ROLES)}")
-            if ref.get("read") == "via" and ref.get("via") not in self.works:
-                errors.append(f"{name}: ref {work}: read via needs `via` = a key of works.toml")
-            if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-                errors.append(f"{name}: ref {work}: a direct or via ref needs a locator; write it from the text that was read")
+            self.check_ref(name, ref, errors)
 
     def spec_faults(self, errors: list[str]) -> None:
         """A spec citation with `work:` names a known work and does not claim more than the register."""
@@ -176,13 +179,16 @@ class Repo:
                 elif read and RANK.get(read.group(1), 0) > best.get(key, 0):
                     errors.append(f"{path.name}: citation of {key} says read: {read.group(1)}, the register says less")
 
-    def check(self) -> list[str]:
-        """Return every fault of the register and of the written files."""
-        errors: list[str] = []
+    def source_faults(self, errors: list[str]) -> None:
+        """Faults of the public functions: no entry, or not complete and not in the gap list."""
         for name in self.src:
-            has = self.entry(name) is not None
-            if not has and name not in self.gaps:
+            if self.entry(name) is None and name not in self.gaps:
                 errors.append(f"{name}: public function with no entry; add it to functions.toml or to docs/missing-citations.txt")
+            elif self.entry(name) and not self.complete(name) and name not in self.gaps:
+                errors.append(f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt or finish the entry")
+
+    def entry_faults(self, errors: list[str]) -> None:
+        """Faults of the entries of functions.toml."""
         for name, ent in self.funcs.items():
             if name.endswith("::*"):
                 if not any(n.startswith(name[:-1]) for n in self.src):
@@ -190,6 +196,9 @@ class Repo:
             elif name not in self.src:
                 errors.append(f"{name}: name does not exist in src/")
             self.check_entry(name, ent, errors)
+
+    def gap_faults(self, errors: list[str]) -> None:
+        """Faults of the gap list."""
         for name, reason in self.gaps.items():
             if name not in self.src:
                 errors.append(f"{name}: gap name does not exist in src/")
@@ -199,9 +208,13 @@ class Repo:
                 errors.append(f"{name}: gap line needs a reason after a tab")
             if self.complete(name):
                 errors.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
-        for name in self.src:
-            if self.entry(name) and not self.complete(name) and name not in self.gaps:
-                errors.append(f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt or finish the entry")
+
+    def check(self) -> list[str]:
+        """Return every fault of the register and of the written files."""
+        errors: list[str] = []
+        self.source_faults(errors)
+        self.entry_faults(errors)
+        self.gap_faults(errors)
         self.spec_faults(errors)
         for path, text in self.outputs().items():
             have = path.read_text(encoding="utf-8") if path.exists() else None
@@ -238,9 +251,11 @@ class Repo:
 
     def page(self) -> str:
         """docs/pages/bibliography.md."""
-        lines = ["# Sources of the functions", "",
-                 "Each work below was named by a function entry. The read state says what was done: "
-                 "a work that no one read is listed so that the gap stays visible.", ""]
+        intro = (
+            "Each work below was named by a function entry. The read state says what was done: "
+            "a work that no one read is listed so that the gap stays visible."
+        )
+        lines = ["# Sources of the functions", "", intro, ""]
         for key in sorted(self.works):
             w = self.works[key]
             reads = {r["read"] for e in self.funcs.values() for r in e.get("refs", []) if r.get("work") == key}
