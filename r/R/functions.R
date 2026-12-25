@@ -234,3 +234,31 @@ constellation_at <- function(right_ascension, declination, jd_tt, boundaries) {
 constellation_at_b1875 <- function(right_ascension, declination, boundaries) {
   .rm_constellation("constellation_at_b1875", c(right_ascension, declination), boundaries)
 }
+
+.rm_search <- function(fname, args, fn, fn2 = NULL) {
+  res <- .Call(C_rm_search, fname, as.double(args), fn, fn2)
+  if (res$status != 0L) .rm_stop(fname, res)
+  res$values
+}
+
+#' Rise, transit and set of a body. `body(jd_tt)` returns c(right_ascension, declination, standard_altitude)
+#' in radians. An R error in `body` gives a ricemath_sky_error, never a crash.
+rise_transit_set <- function(jd_ut1_start, delta_t, latitude, longitude, body) {
+  v <- .rm_search("rise_transit_set", c(jd_ut1_start, delta_t, latitude, longitude), body)
+  stats::setNames(as.list(v), c("rise", "transit", "set", "has_rise", "has_transit", "has_set"))
+}
+
+#' Next apsis by search. `apsis` is 0 for the minimum distance and 1 for the maximum (as in next_apsis_kepler).
+#' `distance(jd_tt)` returns one number.
+next_apsis_search <- function(jd_tt, apsis, step_days, distance) {
+  v <- .rm_search("next_apsis_search", c(jd_tt, apsis, step_days), distance)
+  stats::setNames(as.list(v), c("jd_tt", "distance"))
+}
+
+#' Transit of a planet over the Sun. `sun(jd_tt)` and `planet(jd_tt)` return
+#' c(right_ascension, declination, distance_km).
+planet_transit_search <- function(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet) {
+  v <- .rm_search("planet_transit_search", c(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km), sun, planet)
+  stats::setNames(as.list(v), c("has_transit", "has_interior", "exterior_ingress", "interior_ingress",
+                                "greatest", "interior_egress", "exterior_egress", "min_separation"))
+}

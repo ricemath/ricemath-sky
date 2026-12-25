@@ -280,6 +280,69 @@ SEXP rm_constellation(SEXP name, SEXP args, SEXP lo, SEXP hi, SEXP dl, SEXP labe
   return out;
 }
 
+/* Callbacks into R. R_tryEvalSilent catches an R error, so no R error crosses the C library: a failed
+   call or a result of the wrong shape returns 1, and the library reports it as a callback error. */
+typedef struct { SEXP fn; SEXP aux; } cbctx;
+
+static int cb_call(SEXP fn, double jd, int want, double *res) {
+  int err = 0, ok = 1, i; SEXP call, val;
+  PROTECT(call = Rf_lang2(fn, Rf_ScalarReal(jd)));
+  val = R_tryEvalSilent(call, R_GlobalEnv, &err);
+  if (err || TYPEOF(val) != REALSXP || LENGTH(val) != want) ok = 0;
+  else for (i = 0; i < want; i++) res[i] = REAL(val)[i];
+  UNPROTECT(1);
+  return ok ? 0 : 1;
+}
+static int32_t cb_body(void *ctx, double jd, rm_sky_body_state *out) {
+  double v[3]; if (cb_call(((cbctx *)ctx)->fn, jd, 3, v)) return 1;
+  out->right_ascension = v[0]; out->declination = v[1]; out->standard_altitude = v[2]; return 0;
+}
+static int32_t cb_distance(void *ctx, double jd, double *out) { return cb_call(((cbctx *)ctx)->fn, jd, 1, out); }
+static int32_t cb_sun(void *ctx, double jd, rm_sky_sky_position *out) {
+  double v[3]; if (cb_call(((cbctx *)ctx)->fn, jd, 3, v)) return 1;
+  out->right_ascension = v[0]; out->declination = v[1]; out->distance = v[2]; return 0;
+}
+static int32_t cb_planet(void *ctx, double jd, rm_sky_sky_position *out) {
+  double v[3]; if (cb_call(((cbctx *)ctx)->aux, jd, 3, v)) return 1;
+  out->right_ascension = v[0]; out->declination = v[1]; out->distance = v[2]; return 0;
+}
+
+/* .Call(C_rm_search, name, args, fn, fn2): list(status, values, field, reason). */
+SEXP rm_search(SEXP name, SEXP args, SEXP fn, SEXP fn2) {
+  const char *nm; double o[8]; int n = 0, k; rm_sky_error_detail d; int32_t c; cbctx cx;
+  SEXP out, nms, vals; const double *a;
+  static const char *KEYS[] = {"status", "values", "field", "reason"};
+  if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(args) != REALSXP || !Rf_isFunction(fn)) Rf_error("bad call");
+  nm = CHAR(STRING_ELT(name, 0)); a = REAL(args); cx.fn = fn; cx.aux = fn2;
+  memset(&d, 0, sizeof d); memset(o, 0, sizeof o);
+  if (strcmp(nm, "rise_transit_set") == 0 && LENGTH(args) == 4) {
+    rm_sky_day_events v; memset(&v, 0, sizeof v);
+    c = rm_sky_rise_transit_set(a[0], a[1], a[2], a[3], cb_body, &cx, &v, &d);
+    if (c == 0) { o[0] = v.rise; o[1] = v.transit; o[2] = v.set; o[3] = v.has_rise; o[4] = v.has_transit; o[5] = v.has_set; n = 6; }
+  } else if (strcmp(nm, "next_apsis_search") == 0 && LENGTH(args) == 3) {
+    rm_sky_apsis_event v; memset(&v, 0, sizeof v);
+    c = rm_sky_next_apsis_search(a[0], (int32_t)a[1], a[2], cb_distance, &cx, &v, &d);
+    if (c == 0) { o[0] = v.jd_tt; o[1] = v.distance; n = 2; }
+  } else if (strcmp(nm, "planet_transit_search") == 0 && LENGTH(args) == 4 && Rf_isFunction(fn2)) {
+    rm_sky_transit v; memset(&v, 0, sizeof v);
+    c = rm_sky_planet_transit_search(a[0], a[1], a[2], a[3], cb_sun, cb_planet, &cx, &v, &d);
+    if (c == 0) {
+      o[0] = v.has_transit; o[1] = v.has_interior; o[2] = v.exterior_ingress; o[3] = v.interior_ingress;
+      o[4] = v.greatest; o[5] = v.interior_egress; o[6] = v.exterior_egress; o[7] = v.min_separation; n = 8;
+    }
+  } else Rf_error("unknown function %s or wrong argument count", nm);
+  PROTECT(out = Rf_allocVector(VECSXP, 4)); PROTECT(nms = Rf_allocVector(STRSXP, 4));
+  for (k = 0; k < 4; k++) SET_STRING_ELT(nms, k, Rf_mkChar(KEYS[k]));
+  Rf_setAttrib(out, R_NamesSymbol, nms);
+  SET_VECTOR_ELT(out, 0, Rf_ScalarInteger(c));
+  vals = Rf_allocVector(REALSXP, n); SET_VECTOR_ELT(out, 1, vals);
+  if (n > 0) memcpy(REAL(vals), o, (size_t)n * sizeof(double));
+  d.field[sizeof d.field - 1] = 0; d.reason[sizeof d.reason - 1] = 0;
+  SET_VECTOR_ELT(out, 2, Rf_mkString(d.field)); SET_VECTOR_ELT(out, 3, Rf_mkString(d.reason));
+  UNPROTECT(2);
+  return out;
+}
+
 SEXP rm_version(void) { return Rf_mkString(rm_sky_version()); }
 SEXP rm_kind_name(SEXP code) { return Rf_mkString(rm_sky_error_kind_name(Rf_asInteger(code))); }
 
@@ -287,6 +350,7 @@ static const R_CallMethodDef CALLS[] = {
   {"rm_call", (DL_FUNC)&rm_call, 2},
   {"rm_propagate", (DL_FUNC)&rm_propagate, 6},
   {"rm_constellation", (DL_FUNC)&rm_constellation, 6},
+  {"rm_search", (DL_FUNC)&rm_search, 4},
   {"rm_version", (DL_FUNC)&rm_version, 0},
   {"rm_kind_name", (DL_FUNC)&rm_kind_name, 1},
   {NULL, NULL, 0}
