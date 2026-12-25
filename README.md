@@ -1134,6 +1134,29 @@ The code reads no source file of other libraries, and it copies no code.
 
 For the list of sources, what was read and the licences, see [PROVENANCE.md](https://github.com/ricemath/ricemath-sky/blob/main/PROVENANCE.md).
 
+## Numbers with an uncertainty
+
+You can skip this section. Everything above works without it.
+
+When you measured an input, give it a standard deviation and the result gets one too:
+
+```rust
+use ricemath_sky::time::{delta_t, delta_t_u};
+use ricemath_sky::uncertain::Measured;
+let plain = delta_t(2000.0).unwrap();
+let year = Measured::new(2000.0, 0.1).unwrap();
+let measured = delta_t_u(year).unwrap();
+println!("{plain}");
+println!("{} +/- {}", measured.value, measured.std_dev);
+```
+
+```text
+63.86
+63.86 +/- 0.03345
+```
+
+The value is the plain result, bit for bit. The plain call does not change. See the [guide](https://github.com/ricemath/ricemath-sky/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, corners and correlated inputs.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) has all releases for all languages.

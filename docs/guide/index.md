@@ -12,6 +12,7 @@ These task groups follow [README.md](../../README.md). Each page gives a runnabl
 - [Correct topocentric parallax and atmospheric refraction](topocentric-parallax-and-atmospheric-refraction.md): Correct an observer's direction using parallax and the Bennett or Saemundsson refraction formulas.
 - [Compute sunrise, sunset, twilight and moonrise](sunrise-sunset-twilight-and-moonrise.md): Find optional daily rise, upper transit and set times for the Sun, Moon or a custom body.
 - [Compute lunar illumination and the next Moon phase](lunar-illumination-and-next-moon-phase.md): Find the lit fraction, bright-limb orientation and the time of the next principal phase.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a measured value and a standard deviation, and get a result with a standard deviation. The plain calls do not change.
 
 ## Which function do I need?
 

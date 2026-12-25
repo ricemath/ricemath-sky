@@ -118,6 +118,8 @@ Each in-scope method also has an overload of the same name that takes `Measured`
 
 Near a corner or an input limit, the result holds a `near_limit` warning that names the input. Where the C function gives an error, the method throws `SkyException` with the reason and the input or output. An output that has no single slope is unavailable, with a reason.
 
+For warnings, corners, unavailable outputs and correlated inputs, see the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sky/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Functions
 
 Use static methods on `Sky`. All floating-point inputs and outputs are `double`.

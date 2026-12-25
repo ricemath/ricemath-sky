@@ -607,6 +607,35 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Pass the TT time to [ut1_from_tt](#ut1_from_tt) and then to [calendar_date](#calendar_date) to show it. [moon_illumination](#moon_illumination) tells you how lit the Moon is at a time you choose.
 
+## The uncertain form of each function
+
+This table lists, for each function, the uncertain form, the limits that give a `near_limit` warning and the jumps where an output is unavailable. A function in this table with "plain numbers only" has no uncertain form. The way to call it is in the [guide](../guide/numbers-with-an-uncertainty.md).
+
+| Function | Uncertain form | Limits that give a warning | Corners and unavailable outputs |
+|---|---|---|---|
+| julian_day | `julian_day_u`: only `day` takes a standard deviation; `year` and `month` stay plain. | `day` near its range. | none. |
+| calendar_date | none: plain numbers only (integer year and month). | none. | none. |
+| delta_t | `delta_t_u`. | `year` near -9999 or 9999. | corners at 1900, 1920, 1941, 1961, 1986, 2005, 2050 and 2150: a small step gives a warning, a larger step makes the only output unavailable (an error). |
+| tt_from_ut1 | `tt_from_ut1_u`. | finite inputs only. | none (linear). |
+| ut1_from_tt | `ut1_from_tt_u`. | finite inputs only. | none (linear). |
+| mean_obliquity, nutation | `mean_obliquity_u`, `nutation_u`. | `jd_tt` beyond 365250 days from J2000. | none. |
+| ecliptic_to_equatorial, equatorial_to_ecliptic, equatorial_to_horizontal, horizontal_to_equatorial, parallactic_angle | `_u` forms with the same names. | a latitude or declination within 2 standard deviations of pi/2. | azimuth and hour angle at the zenith or a pole: unavailable when an input has a standard deviation above 0. |
+| greenwich_mean_sidereal_time, greenwich_apparent_sidereal_time | `_u` forms with the same names. | `jd_ut1` beyond its range. | none; a wrapped angle changes by a whole turn only. |
+| angular_separation | `angular_separation_u`. | latitudes near pi/2. | a separation of 0: unavailable when an input has a standard deviation above 0. |
+| sun_position, equation_of_time, sun_hour_angle, sun_horizontal | `_u` forms with the same names, in module `sun`. | `jd_tt`, `jd_ut1`, `delta_t` and `latitude` near their ranges. | none; the azimuth is unavailable at the zenith. |
+| moon_position, moon_topocentric, moon_horizontal | `_u` forms with the same names. | `jd_tt`, `jd_ut1`, `delta_t`, `latitude` and `height_m` near their ranges. | none; the azimuth is unavailable at the zenith. |
+| geocentric_observer, topocentric_equatorial | `_u` forms with the same names. | `declination`, `distance_km`, `latitude` and `height_m` near their ranges. | none. |
+| refraction_from_apparent, refraction_from_true | `_u` forms with the same names. | altitude, pressure and temperature near their ranges. | corner where the raw refraction crosses 0 near the zenith; the step is 0, so the result has a warning. |
+| moon_rise_set, sun_rise_set, twilight | `_u` forms with the same names. | `jd_ut1_start`, `delta_t`, `latitude` and `longitude` near their ranges. | an event within 2 standard deviations of the edge of the day: that output is unavailable. |
+| next_solar_longitude, next_moon_quarter | `_u` forms with the same names. | `jd_tt` near its range. | an event within 2 standard deviations of the start day: unavailable. |
+| next_moon_apsis, next_moon_node, next_lunar_eclipse, next_solar_eclipse | `_u` forms with the same names. | `jd_tt` near its range. | an event within 2 standard deviations of the start day: an error. The standard deviation is 0 otherwise. |
+| moon_illumination, lunar_shadow_radii, illuminated_fraction, phase_angle, bright_limb_angle | `_u` forms with the same names. | `jd_tt`, distances and angles near their ranges. | none; the elongation has no slope at a lunar latitude of 0 with equal longitudes. |
+| next_apsis_kepler | `next_apsis_kepler_u`. | orbit elements near their ranges. | the time jumps by one period within 2 standard deviations of the apsis: unavailable. |
+| precess_equatorial, equatorial_to_galactic, galactic_to_equatorial | `_u` forms with the same names. | a declination near pi/2. | none. |
+| local_solar_eclipse, day_of_week, rise_transit_set, constellation_at, constellation_at_b1875 | none: plain numbers only. | none. | none. |
+
+All other functions take plain numbers only.
+
 ## Numbers with an uncertainty (Rust)
 
 Each function below has a form that takes a number with a standard deviation for each input and gives a result with a standard deviation. The plain call does not change. In Rust, `name_u` takes one `Measured` for each input, in the same order, and `name_propagate` takes arrays and an optional correlation matrix and also gives the gradient. The value of the result is the plain result, bit for bit. A standard deviation of 0 is an exact input.
