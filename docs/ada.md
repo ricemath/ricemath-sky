@@ -27,4 +27,4 @@ S : constant Long_Float := P.Std_Dev;
 
 Read the note with `Refr.U.Image (P.Note)`: an empty text, `near_limit: <input>` (the result is complete and no exception is raised), or `unavailable: <reason>` (`Value` raises `Binding_Error`). A bad std_dev (negative, infinite or NaN) or an error of the core raises `Binding_Error`; the message names std_dev. Plain calls do not change.
 
-Written so far: `Refraction_From_Apparent` and `Refraction_From_True`. The other in-scope functions of docs/uncertainty-scope.md follow in a continuation task.
+Written so far: the refraction pair, the six `Time` functions, the `Frames` functions (all in the C header's first group), `Illumination` (`Phase_Angle`, `Illuminated_Fraction`, `Bright_Limb_Angle`) and `Galactic_To_Equatorial`. `Bright_Limb_Angle` raises `Binding_Error` (unavailable) when the Sun and the Moon are in the same or the opposite direction and an input has std_dev > 0. Not yet written (a later task): `sun_position`, `moon_illumination`, `moon_topocentric`, `moon_horizontal`, `geocentric_observer`, `topocentric_equatorial`, the sun and moon event functions.
