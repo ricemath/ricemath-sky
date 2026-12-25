@@ -244,6 +244,8 @@ std dev 2.239e-06 rad
 
 The nominal value of the `U` call has the same bits as the plain result. `TestDocsGoUncertainCallMatchesPlain` checks this and the output above.
 
+A plain call and a `U` call for each function are on [go-uncertainty](pages/go-uncertainty.md).
+
 ## cgo package
 
 The optional package `skycgo` (`ricemath.com/sky/cgo`) returns exact Rust results through the C library. First build the static library from the repository root with `cargo build --release -p ricemath-sky-capi`, then build your application with cgo enabled and a C compiler. The package links `target/release/libricemath_sky_capi.a` with `dl`, `pthread` and `m` on Linux. Its 27 numerical functions share `sky` names, signatures, result structs, enums and error types. The package comment lists the 23 pure Go functions without a C ABI. Each call owns its error detail record; use `errors.As` as with `sky`. Event callbacks run synchronously; errors propagate unchanged and panics resume after returning from C. Callback handles are released even on panic paths. With `CGO_ENABLED=0`, only package documentation builds. Agreement tests check all 3,484 shared fixture rows against oracle and route X bounds and twice each row's tolerance between packages; 2,553 value rows had identical bits. Choose `sky` by default for portability, or `skycgo` for exact Rust results. Benchmarks use the first successful fixture arguments; a single iteration includes startup noise. One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
