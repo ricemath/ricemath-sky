@@ -129,11 +129,14 @@ package body Ricemath_Sky.Sun_Events with SPARK_Mode => Off is  --  float math
       --  Slope of the wrapped residual at the event, per day.
       function Slope return Real is
          H  : constant Real := 0.01;
-         Ra : constant F.Real_Results.Result := Residual (Pl.Value - H, Target);
-         Rb : constant F.Real_Results.Result := Residual (Pl.Value + H, Target);
+         Ra : constant F.Real_Results.Result :=
+           Residual (Pl.Value - H, Target);
+         Rb : constant F.Real_Results.Result :=
+           Residual (Pl.Value + H, Target);
       begin
          if not (Ra.Ok and then Rb.Ok) then
-            raise F.U.Binding_Error with "unavailable: the slope is not defined";
+            raise F.U.Binding_Error with
+              "unavailable: the slope is not defined";
          end if;
          return (Rb.Value - Ra.Value) / (2.0 * H);
       end Slope;
@@ -148,7 +151,8 @@ package body Ricemath_Sky.Sun_Events with SPARK_Mode => Off is  --  float math
            "std_dev must be finite and at least 0";
       end if;
       if Jd_Tt.Std_Dev > 0.0
-        and then (Moved (-2.0 * Jd_Tt.Std_Dev) or else Moved (2.0 * Jd_Tt.Std_Dev))
+        and then (Moved (-2.0 * Jd_Tt.Std_Dev)
+                  or else Moved (2.0 * Jd_Tt.Std_Dev))
       then
          raise F.U.Binding_Error with
            "unavailable: the selected event changes within 2 standard"

@@ -362,7 +362,8 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
            "std_dev of jd_tt must be finite and at least 0";
       end if;
       if Jd_Tt.Std_Dev > 0.0
-        and then (Moved (-2.0 * Jd_Tt.Std_Dev) or else Moved (2.0 * Jd_Tt.Std_Dev))
+        and then (Moved (-2.0 * Jd_Tt.Std_Dev)
+                  or else Moved (2.0 * Jd_Tt.Std_Dev))
       then
          raise U.Binding_Error with
            "unavailable: the selected event changes within 2 standard"
