@@ -120,7 +120,7 @@ var observerSpec = callSpec{
 }
 
 // GeocentricObserverU is GeocentricObserver with a Measured for latitude (radians) and heightM
-// (metres). The error is not nil only when both outputs are unavailable.
+// (meters). The error is not nil only when both outputs are unavailable.
 //
 // Units are radians, julian days or years as in the plain call; the range of each input is the
 // same, and an invalid input is an error.

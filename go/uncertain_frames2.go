@@ -205,7 +205,7 @@ func GalacticToEquatorialPropagate(x, u []float64, corr [][]float64) (Equatorial
 	return EquatorialU{a, b}, err
 }
 
-// PhaseAngleU is PhaseAngle with one Measured per input in plain-call order. The elongation is radians, the distances kilometres.
+// PhaseAngleU is PhaseAngle with one Measured per input in plain-call order. The elongation is radians, the distances kilometers.
 //
 // Units are radians, julian days or years as in the plain call; the range of each input is the
 // same, and an invalid input is an error.
