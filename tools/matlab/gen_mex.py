@@ -96,7 +96,7 @@ def measured_bindings(bound: list[Binding]) -> list[tuple[Binding, list[str], in
             message = f"measured shape differs from the plain call: {binding.name}"
             raise ValueError(message)
         if m == len(binding.fields):
-            outs = list(binding.fields)
+            outs = binding.fields.copy()
         elif m == 1 and "jd_tt" in binding.fields:
             outs = ["jd_tt"]
         else:
@@ -238,8 +238,8 @@ def generated(bound: list[Binding]) -> dict[pathlib.Path, str]:
     table += "static const struct measured_binding measured_bindings[] = {\n"
     for b, x, m, outs in pairs:
         table += (f'    {{"{b.name}", {len(b.inputs)}, {len(x)}, {m}, '
-                  f'{{{", ".join(f"{chr(34)}{o}{chr(34)}" for o in outs)}}}, '
-                  f'{{{", ".join(f"{chr(34)}{field}{chr(34)}" for field in x)}}}, '
+                  f'{{{", ".join(f"{34:c}{o}{34:c}" for o in outs)}}}, '
+                  f'{{{", ".join(f"{34:c}{field}{34:c}" for field in x)}}}, '
                   f"calls_{b.name}}},\n")
     table += "};\n"
     files = {pathlib.Path("ricemath_sky_mex_table.h"): table,
