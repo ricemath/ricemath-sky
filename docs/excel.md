@@ -1278,6 +1278,419 @@ is already in B1875.0. Angles are radians; declination is in [-pi/2, pi/2].
 #NUM!: invalid_input (code 513): declination: must be finite and in [-pi/2, pi/2]
 ```
 
+## Uncertainty
+
+Existing formulas do not change: every plain function above keeps its name, its arguments and its result. This section is for people who measure their inputs with an error bar.
+
+The same name cannot work, because a cell holds one number. So each function in scope has a second function with `_U` at the end. It takes the inputs in the same order as the plain function, then one standard deviation for each real input in the same order. The result is a row for each output: value, std_dev, note.
+
+| | Plain | With uncertainty |
+|---|---|---|
+| Formula | `=SKY.DELTA_T(2024.5)` | `=SKY.DELTA_T_U(2024.5, 0.001)` |
+| Result | one number | `value`, `std_dev`, `note` in three cells |
+
+- An empty standard deviation cell counts as 0 (an exact input). A standard deviation that is negative, infinite or not a number shows `#NUM!`, with the reason in the error text.
+- The value of the result has the same bits as the plain result. The std_dev has the unit of its input; for a temperature it is a difference.
+- The note cell is empty, or holds the `near_limit` warning as text: the input, plus or minus 2 standard deviations, leaves its range. The full result is still given.
+- An output that is unavailable (a jump in the formula within 2 standard deviations) has `#N/A` in the first two cells and the reason in the note cell. The other outputs are normal.
+- Not in scope, so no `_U` function: `CALENDAR_DATE`, `DAY_OF_WEEK`, `DAY_OF_YEAR`, `GREGORIAN_EASTER`, `MOON_RISE_SET`, `SUN_RISE_SET`, `TWILIGHT`, `NEXT_MOON_QUARTER`, `NEXT_APSIS_KEPLER`, `NEXT_MOON_APSIS`, `NEXT_MOON_NODE`, `NEXT_LUNAR_ECLIPSE`, `NEXT_SOLAR_ECLIPSE`, `LOCAL_SOLAR_ECLIPSE`, `EQUINOX_SOLSTICE`, `CONSTELLATION_AT`, `CONSTELLATION_AT_B1875`. See `docs/uncertainty-scope.md`.
+
+### `JULIAN_DAY_U`
+
+- **Call:** `=SKY.JULIAN_DAY_U(year, month, day, day_std)`: the inputs of `SKY.JULIAN_DAY` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Convert a proleptic Gregorian date to a Julian day.
+
+**Example:** `=SKY.JULIAN_DAY_U(2024,6,21,0.001)`
+
+```text
+2460482.5 | 0.001 |
+```
+
+### `DELTA_T_U`
+
+- **Call:** `=SKY.DELTA_T_U(year, year_std)`: the inputs of `SKY.DELTA_T` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Estimate Delta T for a decimal year.
+
+**Example:** `=SKY.DELTA_T_U(2024.5,0.001)`
+
+```text
+74.16796225 | 0.000596031 |
+```
+
+### `TT_FROM_UT1_U`
+
+- **Call:** `=SKY.TT_FROM_UT1_U(jd_ut1, delta_t, jd_ut1_std, delta_t_std)`: the inputs of `SKY.TT_FROM_UT1` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Change a UT1 Julian day to TT.
+
+**Example:** `=SKY.TT_FROM_UT1_U(2460482.5,69.2,0.001,0.001)`
+
+```text
+2460482.5008 | 0.00100000000007 |
+```
+
+### `UT1_FROM_TT_U`
+
+- **Call:** `=SKY.UT1_FROM_TT_U(jd_tt, delta_t, jd_tt_std, delta_t_std)`: the inputs of `SKY.UT1_FROM_TT` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Change a TT Julian day to UT1.
+
+**Example:** `=SKY.UT1_FROM_TT_U(2460482.5,69.2,0.001,0.001)`
+
+```text
+2460482.4992 | 0.00100000000007 |
+```
+
+### `JD_FROM_UNIX_U`
+
+- **Call:** `=SKY.JD_FROM_UNIX_U(seconds, seconds_std)`: the inputs of `SKY.JD_FROM_UNIX` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Convert Unix time to a Julian day.
+
+**Example:** `=SKY.JD_FROM_UNIX_U(1718928000,0.001)`
+
+```text
+2460482.5 | 1.15740740741e-8 |
+```
+
+### `UNIX_FROM_JD_U`
+
+- **Call:** `=SKY.UNIX_FROM_JD_U(jd, jd_std)`: the inputs of `SKY.UNIX_FROM_JD` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Convert a Julian day to Unix time.
+
+**Example:** `=SKY.UNIX_FROM_JD_U(2460482.5,0.001)`
+
+```text
+1718928000 | 86.4 |
+```
+
+### `MEAN_OBLIQUITY_U`
+
+- **Call:** `=SKY.MEAN_OBLIQUITY_U(jd_tt, jd_tt_std)`: the inputs of `SKY.MEAN_OBLIQUITY` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the mean obliquity of the ecliptic.
+
+**Example:** `=SKY.MEAN_OBLIQUITY_U(2460482.5,0.001)`
+
+```text
+0.409037266757 | 6.21397250645e-12 |
+```
+
+### `NUTATION_U`
+
+- **Call:** `=SKY.NUTATION_U(jd_tt, jd_tt_std)`: the inputs of `SKY.NUTATION` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the nutation in longitude and obliquity.
+
+**Example:** `=SKY.NUTATION_U(2460482.5,0.001)`
+
+```text
+-0.0000169668205513 | 7.88628932588e-10 | ; 0.0000400340243631 | 5.17077133558e-11 |
+```
+
+### `ECLIPTIC_TO_EQUATORIAL_U`
+
+- **Call:** `=SKY.ECLIPTIC_TO_EQUATORIAL_U(longitude, latitude, obliquity, longitude_std, latitude_std, obliquity_std)`: the inputs of `SKY.ECLIPTIC_TO_EQUATORIAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Rotate an ecliptic direction into equatorial coordinates.
+
+**Example:** `=SKY.ECLIPTIC_TO_EQUATORIAL_U(1,0.1,0.40909,0.001,0.001,0.001)`
+
+```text
+0.935024742298 | 0.00113405379933 | ; 0.438563185828 | 0.00128329329622 |
+```
+
+### `EQUATORIAL_TO_HORIZONTAL_U`
+
+- **Call:** `=SKY.EQUATORIAL_TO_HORIZONTAL_U(hour_angle, declination, latitude, hour_angle_std, declination_std, latitude_std)`: the inputs of `SKY.EQUATORIAL_TO_HORIZONTAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Rotate an hour angle and declination into azimuth and altitude.
+
+**Example:** `=SKY.EQUATORIAL_TO_HORIZONTAL_U(0.5,0.2,0.69689,0.001,0.001,0.001)`
+
+```text
+4.0075248139 | 0.00187231215945 | ; 0.906037762365 | 0.00118566199102 |
+```
+
+### `HORIZONTAL_TO_EQUATORIAL_U`
+
+- **Call:** `=SKY.HORIZONTAL_TO_EQUATORIAL_U(azimuth, altitude, latitude, azimuth_std, altitude_std, latitude_std)`: the inputs of `SKY.HORIZONTAL_TO_EQUATORIAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Rotate azimuth and altitude into an hour angle and declination.
+
+**Example:** `=SKY.HORIZONTAL_TO_EQUATORIAL_U(1,0.5,0.69689,0.001,0.001,0.001)`
+
+```text
+4.79791336806 | 0.00159170789401 | ; 0.735985957332 | 0.000912730380817 |
+```
+
+### `PARALLACTIC_ANGLE_U`
+
+- **Call:** `=SKY.PARALLACTIC_ANGLE_U(hour_angle, declination, latitude, hour_angle_std, declination_std, latitude_std)`: the inputs of `SKY.PARALLACTIC_ANGLE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the parallactic angle of a direction.
+
+**Example:** `=SKY.PARALLACTIC_ANGLE_U(0.5,0.2,0.69689,0.001,0.001,0.001)`
+
+```text
+0.638489516103 | 0.00165881924844 |
+```
+
+### `GREENWICH_MEAN_SIDEREAL_TIME_U`
+
+- **Call:** `=SKY.GREENWICH_MEAN_SIDEREAL_TIME_U(jd_ut1, jd_ut1_std)`: the inputs of `SKY.GREENWICH_MEAN_SIDEREAL_TIME` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the Greenwich mean sidereal time.
+
+**Example:** `=SKY.GREENWICH_MEAN_SIDEREAL_TIME_U(2460482.5,0.001)`
+
+```text
+4.70687335274 | 0.00630038809908 |
+```
+
+### `GREENWICH_APPARENT_SIDEREAL_TIME_U`
+
+- **Call:** `=SKY.GREENWICH_APPARENT_SIDEREAL_TIME_U(jd_ut1, jd_tt, jd_ut1_std, jd_tt_std)`: the inputs of `SKY.GREENWICH_APPARENT_SIDEREAL_TIME` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the Greenwich apparent sidereal time.
+
+**Example:** `=SKY.GREENWICH_APPARENT_SIDEREAL_TIME_U(2460482.5,2460482.5008,0.001,0.001)`
+
+```text
+4.70685778646 | 0.00630038809908 |
+```
+
+### `ANGULAR_SEPARATION_U`
+
+- **Call:** `=SKY.ANGULAR_SEPARATION_U(ra1, dec1, ra2, dec2, ra1_std, dec1_std, ra2_std, dec2_std)`: the inputs of `SKY.ANGULAR_SEPARATION` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the angle between two equatorial directions.
+
+**Example:** `=SKY.ANGULAR_SEPARATION_U(1,0.2,1.1,0.25,0.001,0.001,0.001,0.001)`
+
+```text
+0.109542455877 | 0.00138566650096 |
+```
+
+### `PRECESS_EQUATORIAL_U`
+
+- **Call:** `=SKY.PRECESS_EQUATORIAL_U(right_ascension, declination, jd_tt_from, jd_tt_to, right_ascension_std, declination_std, jd_tt_from_std, jd_tt_to_std)`: the inputs of `SKY.PRECESS_EQUATORIAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Precess an equatorial direction between two TT dates.
+
+**Example:** `=SKY.PRECESS_EQUATORIAL_U(1,0.2,2451545,2460482.5,0.001,0.001,0.001,0.001)`
+
+```text
+1.00587987894 | 0.00100026018606 | ; 0.201278747295 | 0.000999999917428 |
+```
+
+### `EQUATORIAL_TO_ECLIPTIC_U`
+
+- **Call:** `=SKY.EQUATORIAL_TO_ECLIPTIC_U(right_ascension, declination, obliquity, right_ascension_std, declination_std, obliquity_std)`: the inputs of `SKY.EQUATORIAL_TO_ECLIPTIC` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Rotate an equatorial direction into ecliptic coordinates.
+
+**Example:** `=SKY.EQUATORIAL_TO_ECLIPTIC_U(1,0.3,0.40909,0.001,0.001,0.001)`
+
+```text
+1.02770852947 | 0.000958914760658 | ; -0.048650559885 | 0.00131487374461 |
+```
+
+### `EQUATORIAL_TO_GALACTIC_U`
+
+- **Call:** `=SKY.EQUATORIAL_TO_GALACTIC_U(right_ascension, declination, right_ascension_std, declination_std)`: the inputs of `SKY.EQUATORIAL_TO_GALACTIC` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Rotate an equatorial direction into galactic coordinates.
+
+**Example:** `=SKY.EQUATORIAL_TO_GALACTIC_U(1,0.2,0.001,0.001)`
+
+```text
+3.09054389955 | 0.00117045483 | ; -0.561221009538 | 0.000989252253111 |
+```
+
+### `GALACTIC_TO_EQUATORIAL_U`
+
+- **Call:** `=SKY.GALACTIC_TO_EQUATORIAL_U(longitude, latitude, longitude_std, latitude_std)`: the inputs of `SKY.GALACTIC_TO_EQUATORIAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Rotate a galactic direction into equatorial coordinates.
+
+**Example:** `=SKY.GALACTIC_TO_EQUATORIAL_U(2,0.3,0.001,0.001)`
+
+```text
+5.81791923017 | 0.00445988061283 | ; 1.35125881136 | 0.000984536444554 |
+```
+
+### `SUN_POSITION_U`
+
+- **Call:** `=SKY.SUN_POSITION_U(jd_tt, jd_tt_std)`: the inputs of `SKY.SUN_POSITION` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the geocentric position of the Sun.
+
+**Example:** `=SKY.SUN_POSITION_U(2460482.5,0.001)`
+
+```text
+1.57311630384 | 0.0000166550463538 | ; 1.57299998293 | 0.0000166551218383 | ; 1.01624167115 | 6.57236627864e-8 | ; 1.57319816579 | 0.0000181529668567 | ; 0.409079955765 | 1.59095935031e-8 |
+```
+
+### `EQUATION_OF_TIME_U`
+
+- **Call:** `=SKY.EQUATION_OF_TIME_U(jd_tt, jd_tt_std)`: the inputs of `SKY.EQUATION_OF_TIME` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the equation of time.
+
+**Example:** `=SKY.EQUATION_OF_TIME_U(2460482.5,0.001)`
+
+```text
+-0.00793192507254 | 9.49451529919e-7 |
+```
+
+### `SUN_HOUR_ANGLE_U`
+
+- **Call:** `=SKY.SUN_HOUR_ANGLE_U(jd_ut1, delta_t, longitude, jd_ut1_std, delta_t_std, longitude_std)`: the inputs of `SKY.SUN_HOUR_ANGLE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the local hour angle of the Sun.
+
+**Example:** `=SKY.SUN_HOUR_ANGLE_U(2460482.5,69.2,-1.8326,0.001,0.001,0.001)`
+
+```text
+1.30104508149 | 0.00636132748523 |
+```
+
+### `SUN_HORIZONTAL_U`
+
+- **Call:** `=SKY.SUN_HORIZONTAL_U(jd_ut1, delta_t, latitude, longitude, jd_ut1_std, delta_t_std, latitude_std, longitude_std)`: the inputs of `SKY.SUN_HORIZONTAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the horizontal position of the Sun.
+
+**Example:** `=SKY.SUN_HORIZONTAL_U(2460482.5,69.2,0.69689,-1.8326,0.001,0.001,0.001,0.001)`
+
+```text
+4.87831637834 | 0.00371706688703 | ; 0.458713574853 | 0.00481397810821 |
+```
+
+### `MOON_POSITION_U`
+
+- **Call:** `=SKY.MOON_POSITION_U(jd_tt, jd_tt_std)`: the inputs of `SKY.MOON_POSITION` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the geocentric position of the Moon.
+
+**Example:** `=SKY.MOON_POSITION_U(2460482.5,0.001)`
+
+```text
+4.48673697031 | 0.000231162599516 | ; -0.0792211944293 | 0.00000863987856297 | ; 384405.046708 | 4.35171203472 | ; 0.0165929993472 | 1.878606518e-7 | ; 4.48672000349 | 0.000231163388145 | ; 4.45859644839 | 0.000257106560518 | ; -0.476948226294 | 0.0000316824221188 |
+```
+
+### `MOON_TOPOCENTRIC_U`
+
+- **Call:** `=SKY.MOON_TOPOCENTRIC_U(jd_ut1, delta_t, latitude, longitude, height_m, jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std)`: the inputs of `SKY.MOON_TOPOCENTRIC` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the topocentric equatorial position of the Moon.
+
+**Example:** `=SKY.MOON_TOPOCENTRIC_U(2460482.5,69.2,0.69689,-1.8326,1600,0.001,0.001,0.001,0.001,0.001)`
+
+```text
+4.47314286374 | 0.00026022397311 | ; -0.486216786655 | 0.0000685898523142 |
+```
+
+### `MOON_HORIZONTAL_U`
+
+- **Call:** `=SKY.MOON_HORIZONTAL_U(jd_ut1, delta_t, latitude, longitude, height_m, jd_ut1_std, delta_t_std, latitude_std, longitude_std, height_m_std)`: the inputs of `SKY.MOON_HORIZONTAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the horizontal position of the Moon.
+
+**Example:** `=SKY.MOON_HORIZONTAL_U(2460482.5,69.2,0.69689,-1.8326,1600,0.001,0.001,0.001,0.001,0.001)`
+
+```text
+1.94042170459 | 0.00342937594646 | ; -0.324632809842 | 0.00435315710061 |
+```
+
+### `GEOCENTRIC_OBSERVER_U`
+
+- **Call:** `=SKY.GEOCENTRIC_OBSERVER_U(latitude, height_m, latitude_std, height_m_std)`: the inputs of `SKY.GEOCENTRIC_OBSERVER` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the geocentric observer terms for a latitude and height.
+
+**Example:** `=SKY.GEOCENTRIC_OBSERVER_U(0.69689,1600,0.001,0.001)`
+
+```text
+0.638581145677 | 0.000765062661239 | ; 0.76809395045 | 0.000640346633128 |
+```
+
+### `TOPOCENTRIC_EQUATORIAL_U`
+
+- **Call:** `=SKY.TOPOCENTRIC_EQUATORIAL_U(right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time, right_ascension_std, declination_std, distance_km_std, latitude_std, height_m_std, local_sidereal_time_std)`: the inputs of `SKY.TOPOCENTRIC_EQUATORIAL` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Correct an equatorial direction for parallax.
+
+**Example:** `=SKY.TOPOCENTRIC_EQUATORIAL_U(1,0.2,384400,0.69689,1600,0.5,0.001,0.001,0.001,0.001,0.001,0.001)`
+
+```text
+1.00630622493 | 0.00101158360763 | ; 0.191725979211 | 0.00101325399227 |
+```
+
+### `REFRACTION_FROM_APPARENT_U`
+
+- **Call:** `=SKY.REFRACTION_FROM_APPARENT_U(altitude, pressure_hpa, temperature_c, altitude_std, pressure_hpa_std, temperature_c_std)`: the inputs of `SKY.REFRACTION_FROM_APPARENT` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the refraction from an apparent altitude.
+
+**Example:** `=SKY.REFRACTION_FROM_APPARENT_U(0.1,1013.25,10,0.001,0.001,0.001)`
+
+```text
+0.00258083914699 | 0.0000214694418042 |
+```
+
+### `REFRACTION_FROM_TRUE_U`
+
+- **Call:** `=SKY.REFRACTION_FROM_TRUE_U(altitude, pressure_hpa, temperature_c, altitude_std, pressure_hpa_std, temperature_c_std)`: the inputs of `SKY.REFRACTION_FROM_TRUE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the refraction from a true altitude.
+
+**Example:** `=SKY.REFRACTION_FROM_TRUE_U(0.1,1013.25,10,0.001,0.001,0.001)`
+
+```text
+0.00254159786315 | 0.000020070776633 |
+```
+
+### `PHASE_ANGLE_U`
+
+- **Call:** `=SKY.PHASE_ANGLE_U(elongation, sun_distance_km, moon_distance_km, elongation_std, sun_distance_km_std, moon_distance_km_std)`: the inputs of `SKY.PHASE_ANGLE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the Sun-Moon-Earth phase angle.
+
+**Example:** `=SKY.PHASE_ANGLE_U(2.5,149597870.7,384400,0.001,0.001,0.001)`
+
+```text
+0.640058006731 | 0.000997943295941 |
+```
+
+### `ILLUMINATED_FRACTION_U`
+
+- **Call:** `=SKY.ILLUMINATED_FRACTION_U(phase_angle, phase_angle_std)`: the inputs of `SKY.ILLUMINATED_FRACTION` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the lit fraction of the disc.
+
+**Example:** `=SKY.ILLUMINATED_FRACTION_U(1,0.001)`
+
+```text
+0.770151152934 | 0.000420735492404 |
+```
+
+### `BRIGHT_LIMB_ANGLE_U`
+
+- **Call:** `=SKY.BRIGHT_LIMB_ANGLE_U(sun_right_ascension, sun_declination, moon_right_ascension, moon_declination, sun_right_ascension_std, sun_declination_std, moon_right_ascension_std, moon_declination_std)`: the inputs of `SKY.BRIGHT_LIMB_ANGLE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the position angle of the Moon's bright limb.
+
+**Example:** `=SKY.BRIGHT_LIMB_ANGLE_U(1.5,0.2,1.6,0.1,0.001,0.001,0.001,0.001)`
+
+```text
+5.51029537694 | 0.00992945480263 |
+```
+
+### `MOON_ILLUMINATION_U`
+
+- **Call:** `=SKY.MOON_ILLUMINATION_U(jd_tt, jd_tt_std)`: the inputs of `SKY.MOON_ILLUMINATION` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the illumination of the Moon.
+
+**Example:** `=SKY.MOON_ILLUMINATION_U(2460482.5,0.001)`
+
+```text
+2.9005680022 | 0.000199585339092 | ; 0.240422577304 | 0.000199089561079 | ; 0.985618720197 | 0.0000237029133539 |
+```
+
+### `LUNAR_SHADOW_RADII_U`
+
+- **Call:** `=SKY.LUNAR_SHADOW_RADII_U(jd_tt, jd_tt_std)`: the inputs of `SKY.LUNAR_SHADOW_RADII` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Return the radii of the Earth shadow at the Moon.
+
+**Example:** `=SKY.LUNAR_SHADOW_RADII_U(2460482.5,0.001)`
+
+```text
+0.0122980288519 | 1.91917097051e-7 | ; 0.0216372756341 | 1.91313097507e-7 |
+```
+
+### `NEXT_SOLAR_LONGITUDE_U`
+
+- **Call:** `=SKY.NEXT_SOLAR_LONGITUDE_U(jd_tt, longitude, jd_tt_std, longitude_std)`: the inputs of `SKY.NEXT_SOLAR_LONGITUDE` in the same order, then one standard deviation for each real input.
+- **Result:** one row for each output: value, std_dev, note. Find the next time the Sun reaches an ecliptic longitude.
+
+**Example:** `=SKY.NEXT_SOLAR_LONGITUDE_U(2460482.5,0,0.001,0.001)`
+
+```text
+2460754.86874 | 0.0576595859767 |
+```
+
 ## Errors
 
 The add-in turns a failure into an Excel error:

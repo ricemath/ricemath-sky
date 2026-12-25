@@ -7,8 +7,10 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_sky.h"
+#include "ricemath_sky_uncertain.h"
 #include "xll_abi.h"
 #include "udf_list.h"
+#include "udf_u_abi.h" // IWYU pragma: keep (U row tables)
 typedef XLOPER12 *XllResult;
 #define XLL_EXPORT __declspec(dllexport)
 #define XLL_STR_MAX 255U
@@ -17,6 +19,10 @@ static const char *const udf_rows[][5] = {
 #define X(c, id, shape, type, args, help) {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, args, help},
 #include "udf_list.h"
 #undef X
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names) \
+  {"xll_" #c "_u", types, "SKY." id, argtext, help},
+#include "udf_u_list.h"
+#undef XU
 };
 static int excel12v(int function, XLOPER12 *result, int count, XLOPER12 **opers) {
   HMODULE host = GetModuleHandleW(NULL);
@@ -225,3 +231,93 @@ static int32_t lookup(double ra, double dec, double jd, int epoch,
   }
 #include "udf_list.h"
 #undef X
+
+/* The _U functions: inputs, then one standard deviation for each real input. The result is one row
+ * of three cells for each output: value, std_dev, note. */
+#define XLL_UMAX_OUT 8U
+static _Thread_local XLOPER12 u_cells[XLL_UMAX_OUT * 3U];
+static _Thread_local XCHAR u_text[XLL_UMAX_OUT][XLL_STR_MAX + 1U];
+static size_t u_append(char *buffer, size_t used, const char *text) {
+  const size_t length = strlen(text);
+  const size_t room = XLL_STR_MAX - used;
+  const size_t take = length < room ? length : room;
+  memcpy(buffer + used, text, take);
+  return used + take;
+}
+/* The name at position (1 based) in a comma list, or "an input". */
+static size_t u_name(char *buffer, size_t used, const char *names, int32_t position) {
+  const char *start = names;
+  for (int32_t i = 1; i < position && start != NULL; i++) {
+    const char *comma = strchr(start, ',');
+    start = comma == NULL ? NULL : comma + 1;
+  }
+  if (position < 1 || start == NULL) { return u_append(buffer, used, "an input"); }
+  const char *end = strchr(start, ',');
+  const size_t length = end == NULL ? strlen(start) : (size_t)(end - start);
+  const size_t room = XLL_STR_MAX - used;
+  const size_t take = length < room ? length : room;
+  memcpy(buffer + used, start, take);
+  return used + take;
+}
+static void u_note(size_t k, int32_t note, const char *names) {
+  char text[XLL_STR_MAX + 1U] = {0};
+  size_t used = 0;
+  const int32_t position = note >> 8;
+  if ((note & 0xFF) == RM_SKY_NOTE_NEAR_LIMIT) {
+    used = u_append(text, used, "near_limit: ");
+    used = u_name(text, used, names, position);
+    used = u_append(text, used, " is within two standard deviations of a limit or a corner");
+  } else if ((note & 0xFF) == RM_SKY_NOTE_UNAVAILABLE) {
+    used = u_append(text, used, "unavailable: ");
+    if (position > 0) {
+      used = u_append(text, used, "no single slope with respect to ");
+      used = u_name(text, used, names, position);
+    } else {
+      used = u_append(text, used, "the output has a jump");
+    }
+  }
+  u_text[k][0] = (XCHAR)used;
+  for (size_t i = 0; i < used; i++) { u_text[k][i + 1U] = (XCHAR)(unsigned char)text[i]; }
+  set_kind(&u_cells[k * 3U + 2U], xltypeStr);
+  u_cells[k * 3U + 2U].val.str = u_text[k];
+}
+static XLOPER12 *u_finish(int32_t code, const double *value, const double *deviation,
+                          const int32_t *note, size_t count, const char *names) {
+  if (code != RM_SKY_OK || count < 1U || count > XLL_UMAX_OUT) { return finish(code != RM_SKY_OK ? code : 1, NULL, 0U); }
+  for (size_t k = 0; k < count; k++) {
+    const int gone = (note[k] & 0xFF) == RM_SKY_NOTE_UNAVAILABLE;
+    set_kind(&u_cells[k * 3U], gone ? xltypeErr : xltypeNum);
+    set_kind(&u_cells[k * 3U + 1U], gone ? xltypeErr : xltypeNum);
+    if (gone) {
+      u_cells[k * 3U].val.err = xlerrNA;
+      u_cells[k * 3U + 1U].val.err = xlerrNA;
+    } else {
+      u_cells[k * 3U].val.num = value[k];
+      u_cells[k * 3U + 1U].val.num = deviation[k];
+    }
+    u_note(k, note[k], names);
+  }
+  set_kind(&udf_result, xltypeMulti);
+  udf_result.val.array.lparray = u_cells;
+  udf_result.val.array.rows = (int32_t)count;
+  udf_result.val.array.columns = 3;
+  return &udf_result;
+}
+#define XLL_UCALL_0(c, nin) rm_sky_##c##_propagate(a, a + (nin), NULL, ov, os, on, NULL, NULL)
+#define XLL_UCALL_2(c, nin) (!checked_integer(a[0], INT32_MIN, INT32_MAX) ? 257 : \
+  !checked_integer(a[1], 0, UINT32_MAX) ? 513 : \
+  rm_sky_##c##_propagate((int32_t)a[0], (uint32_t)a[1], a + 2, a + 2 + (nin), NULL, ov, os, on, NULL, NULL))
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names) XLL_UPROTO_##n(c);
+#include "udf_u_list.h"
+#undef XU
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names)             \
+  XLL_UPROTO_##n(c) {                                                      \
+    const double a[] = {XLL_UARGV_##n};                                    \
+    double ov[nout] = {0};                                                 \
+    double os[nout] = {0};                                                 \
+    int32_t on[nout] = {0};                                                \
+    const int32_t code = XLL_UCALL_##pre(c, nin);                          \
+    return u_finish(code, ov, os, on, nout, names);                        \
+  }
+#include "udf_u_list.h"
+#undef XU
