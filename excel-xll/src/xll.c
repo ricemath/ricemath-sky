@@ -19,8 +19,8 @@ static const char *const udf_rows[][5] = {
 #define X(c, id, shape, type, args, help) {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, args, help},
 #include "udf_list.h"
 #undef X
-#define XU(c, id, n, pre, nin, nout, types, args, help, names) \
-  {"xll_" #c "_u", types, "SKY." id, args, help},
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names) \
+  {"xll_" #c "_u", types, "SKY." id, argtext, help},
 #include "udf_u_list.h"
 #undef XU
 };
@@ -307,10 +307,10 @@ static XLOPER12 *u_finish(int32_t code, const double *value, const double *devia
 #define XLL_UCALL_2(c, nin) (!checked_integer(a[0], INT32_MIN, INT32_MAX) ? 257 : \
   !checked_integer(a[1], 0, UINT32_MAX) ? 513 : \
   rm_sky_##c##_propagate((int32_t)a[0], (uint32_t)a[1], a + 2, a + 2 + (nin), NULL, ov, os, on, NULL, NULL))
-#define XU(c, id, n, pre, nin, nout, types, args, help, names) XLL_UPROTO_##n(c);
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names) XLL_UPROTO_##n(c);
 #include "udf_u_list.h"
 #undef XU
-#define XU(c, id, n, pre, nin, nout, types, args, help, names)             \
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names)             \
   XLL_UPROTO_##n(c) {                                                      \
     const double a[] = {XLL_UARGV_##n};                                    \
     double ov[nout] = {0};                                                 \

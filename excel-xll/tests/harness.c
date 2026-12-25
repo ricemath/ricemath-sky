@@ -214,7 +214,7 @@ typedef struct {
   size_t nin, nout, count;
   XLOPER12 *(*invoke)(FARPROC entry, const double *args);
 } URow;
-#define XU(c, id, n, pre, nin, nout, types, args, help, names)                      \
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names)                      \
   static XLOPER12 *invoke_u_##c(FARPROC entry, const double *args) {              \
     XLOPER12 *(*udf)(XLL_UTYPES_##n) = NULL;                                       \
     memcpy((void *)&udf, (const void *)&entry, sizeof udf);                        \
@@ -223,7 +223,7 @@ typedef struct {
 #include "udf_u_list.h"
 #undef XU
 static const URow u_rows[] = {
-#define XU(c, id, n, pre, nin, nout, types, args, help, names) \
+#define XU(c, id, n, pre, nin, nout, types, argtext, help, names) \
   {"xll_" #c "_u", types, "SKY." id, #c, nin, nout, n, invoke_u_##c},
 #include "udf_u_list.h"
 #undef XU
