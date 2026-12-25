@@ -12,7 +12,24 @@ API to call the C library. It needs Java 22 or newer and no third-party package.
 
 ## Install
 
-Add the dependency with Maven:
+Until then, build it from the source. Run the commands from the root of the repository:
+
+```sh
+cargo build --release -p ricemath-sky-capi
+mkdir -p classes
+javac --release 22 -Xlint:all -Werror -d classes java/src/main/java/com/ricemath/sky/*.java
+jar --create --file ricemath-sky.jar -C classes .
+```
+
+Compile your program with `ricemath-sky.jar` on the class path. Run it with the system property
+`ricemath.sky.lib` set to the absolute path of the C library that `cargo` built, in `target/release`:
+
+```sh
+javac --release 22 -cp ricemath-sky.jar -d classes Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib=/absolute/path/libricemath_sky_capi.so -cp ricemath-sky.jar:classes Example
+```
+
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
@@ -28,7 +45,7 @@ Or with Gradle:
 implementation("com.ricemath:ricemath-sky:0.1.2")
 ```
 
-Run Java 22 or newer with `--enable-native-access=ALL-UNNAMED`. The jar includes
+Run Java 22 or newer with `--enable-native-access=ALL-UNNAMED`. The released jar includes
 Linux (x86_64, aarch64), macOS (x86_64, aarch64), and Windows (x86_64) libraries.
 The native architecture must match your JVM. Windows aarch64 is not bundled.
 No separate C library installation is required on these platforms.
@@ -41,14 +58,6 @@ A packed library is extracted into a private temporary directory and removed
 when the process exits. A failed attempt allows the next source to run.
 If the jar does not hold your platform, the error names the platform and
 `ricemath.sky.lib`; use that property with an absolute path to your own C build.
-
-For source builds:
-
-```sh
-javac --release 22 -Xlint:all -Werror -d classes java/src/main/java/com/ricemath/sky/*.java
-javac --release 22 -cp classes -d classes Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.sky.lib=/absolute/path/libricemath_sky_capi.so -cp classes Example
-```
 
 ## Example
 

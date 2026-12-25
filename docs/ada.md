@@ -8,6 +8,15 @@ Float event times resolve to the f32 spacing at their value (about 0.25 day near
 
 The Float search samples each hour, but these sample times round to steps of 0.25 day. When a rise and a set are closer than one step (a very short night or a very short day), Float can report no event. Use `Long_Float` for these dates.
 
+## Use from source
+
+The package is not on the Alire index yet. Use the library from a clone of the repository:
+
+1. Add `with "/path/to/ricemath-sky/ada/ricemath_sky.gpr";` to your own project file.
+2. Build with `gprbuild -P your_project.gpr`.
+
+When the package is on the Alire index, `alr with ricemath_sky` adds it.
+
 ## Plain call
 
 ```ada
