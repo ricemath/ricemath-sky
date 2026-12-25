@@ -103,6 +103,63 @@ Output:
 InvalidInput: month: must be in 1 ..= 12
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same signature, the same result and the same error messages, and
+no new package. This section is for readers who have a measured number and want the error of the
+result. The plain call and the uncertain call, side by side:
+
+| Plain | With an uncertainty |
+|---|---|
+| `Sky.DeltaT(2024.5)` | `Sky.DeltaT(new Measured(2024.5, 0.1))` |
+| `Sky.JulianDay(2024, 6, 21.0)` | `Sky.JulianDay(2024, 6, new Measured(21.0, 0.01))` |
+
+Replace each real input by one `Measured(value, stdDev)`, in the order of the plain call. The
+integer inputs stay integers. `Measured.Exact(x)` is an exact input (standard deviation 0). The
+method with the same name returns a `MeasuredResult`. Read `Value(output)`, `StdDev(output)` and
+`Gradient(output)`; the value has the same bits as the plain call. A `stdDev` that is negative,
+infinite or NaN throws `SkyException` that names `std_dev`.
+
+```csharp
+using System;
+using System.Globalization;
+using RiceMath.Sky;
+
+double plain = Sky.DeltaT(2024.5);
+MeasuredResult result = Sky.DeltaT(new Measured(2024.5, 0.1));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Delta T: {plain:F6} s"));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+    $"Delta T: {result.Value("value"):F6} s +/- {result.StdDev("value"):F6} s"));
+```
+
+Output:
+
+```text
+Delta T: 74.167962 s
+Delta T: 74.167962 s +/- 0.059603 s
+```
+
+When an input is within 2 standard deviations of the edge of its range, the result is complete
+and `Warnings` names the input. `ToString()` shows the warnings. A warning looks like this:
+
+```csharp
+MeasuredResult r = Sky.GeocentricObserver(new Measured(1.5707, 0.001), new Measured(100.0, 1.0));
+Console.WriteLine(r.Warnings[0]);
+```
+
+Output:
+
+```text
+near_limit: latitude is within 2 standard deviations of a limit
+```
+
+An output that a jump of the formula leaves without a value has `IsAvailable(output)` false, and
+reading it throws `SkyException` (kind `Unavailable`) with the reason. A call with no output left
+throws the same exception. The method with the ending `Propagate` takes `ReadOnlySpan<double>`
+values, standard deviations and an optional row-major correlation matrix (empty means independent
+inputs). The code calls the `_propagate` functions of the C library. The plain calls above do not
+change when you add this.
+
 ## Functions
 
 Every function is a static method of `Sky`. Floating-point values are `double`. The C library
@@ -737,6 +794,174 @@ Functions that cannot be called from C#: none. Each function of the C library ha
 `Equatorial GalacticToEquatorial(double longitude, double latitude)`
 
 **Inputs and result:** as in the C library. Angles are radians. Times are Julian days, and the name of the argument gives the scale.
+
+### `JulianDayPropagate`
+
+Calls `rm_sky_julian_day_propagate` with spans of values and standard deviations and an optional correlation matrix. `JulianDay` with `Measured` arguments calls it.
+
+### `SunPositionPropagate`
+
+Calls `rm_sky_sun_position_propagate` with spans of values and standard deviations and an optional correlation matrix. `SunPosition` with `Measured` arguments calls it.
+
+### `MoonIlluminationPropagate`
+
+Calls `rm_sky_moon_illumination_propagate` with spans of values and standard deviations and an optional correlation matrix. `MoonIllumination` with `Measured` arguments calls it.
+
+### `IlluminatedFractionPropagate`
+
+Calls `rm_sky_illuminated_fraction_propagate` with spans of values and standard deviations and an optional correlation matrix. `IlluminatedFraction` with `Measured` arguments calls it.
+
+### `AngularSeparationPropagate`
+
+Calls `rm_sky_angular_separation_propagate` with spans of values and standard deviations and an optional correlation matrix. `AngularSeparation` with `Measured` arguments calls it.
+
+### `DeltaTPropagate`
+
+Calls `rm_sky_delta_t_propagate` with spans of values and standard deviations and an optional correlation matrix. `DeltaT` with `Measured` arguments calls it.
+
+### `MeanObliquityPropagate`
+
+Calls `rm_sky_mean_obliquity_propagate` with spans of values and standard deviations and an optional correlation matrix. `MeanObliquity` with `Measured` arguments calls it.
+
+### `NutationPropagate`
+
+Calls `rm_sky_nutation_propagate` with spans of values and standard deviations and an optional correlation matrix. `Nutation` with `Measured` arguments calls it.
+
+### `EclipticToEquatorialPropagate`
+
+Calls `rm_sky_ecliptic_to_equatorial_propagate` with spans of values and standard deviations and an optional correlation matrix. `EclipticToEquatorial` with `Measured` arguments calls it.
+
+### `EquatorialToEclipticPropagate`
+
+Calls `rm_sky_equatorial_to_ecliptic_propagate` with spans of values and standard deviations and an optional correlation matrix. `EquatorialToEcliptic` with `Measured` arguments calls it.
+
+### `EquatorialToHorizontalPropagate`
+
+Calls `rm_sky_equatorial_to_horizontal_propagate` with spans of values and standard deviations and an optional correlation matrix. `EquatorialToHorizontal` with `Measured` arguments calls it.
+
+### `HorizontalToEquatorialPropagate`
+
+Calls `rm_sky_horizontal_to_equatorial_propagate` with spans of values and standard deviations and an optional correlation matrix. `HorizontalToEquatorial` with `Measured` arguments calls it.
+
+### `ParallacticAnglePropagate`
+
+Calls `rm_sky_parallactic_angle_propagate` with spans of values and standard deviations and an optional correlation matrix. `ParallacticAngle` with `Measured` arguments calls it.
+
+### `GreenwichMeanSiderealTimePropagate`
+
+Calls `rm_sky_greenwich_mean_sidereal_time_propagate` with spans of values and standard deviations and an optional correlation matrix. `GreenwichMeanSiderealTime` with `Measured` arguments calls it.
+
+### `GreenwichApparentSiderealTimePropagate`
+
+Calls `rm_sky_greenwich_apparent_sidereal_time_propagate` with spans of values and standard deviations and an optional correlation matrix. `GreenwichApparentSiderealTime` with `Measured` arguments calls it.
+
+### `PrecessEquatorialPropagate`
+
+Calls `rm_sky_precess_equatorial_propagate` with spans of values and standard deviations and an optional correlation matrix. `PrecessEquatorial` with `Measured` arguments calls it.
+
+### `EquatorialToGalacticPropagate`
+
+Calls `rm_sky_equatorial_to_galactic_propagate` with spans of values and standard deviations and an optional correlation matrix. `EquatorialToGalactic` with `Measured` arguments calls it.
+
+### `GalacticToEquatorialPropagate`
+
+Calls `rm_sky_galactic_to_equatorial_propagate` with spans of values and standard deviations and an optional correlation matrix. `GalacticToEquatorial` with `Measured` arguments calls it.
+
+### `PhaseAnglePropagate`
+
+Calls `rm_sky_phase_angle_propagate` with spans of values and standard deviations and an optional correlation matrix. `PhaseAngle` with `Measured` arguments calls it.
+
+### `BrightLimbAnglePropagate`
+
+Calls `rm_sky_bright_limb_angle_propagate` with spans of values and standard deviations and an optional correlation matrix. `BrightLimbAngle` with `Measured` arguments calls it.
+
+### `MoonTopocentricPropagate`
+
+Calls `rm_sky_moon_topocentric_propagate` with spans of values and standard deviations and an optional correlation matrix. `MoonTopocentric` with `Measured` arguments calls it.
+
+### `MoonHorizontalPropagate`
+
+Calls `rm_sky_moon_horizontal_propagate` with spans of values and standard deviations and an optional correlation matrix. `MoonHorizontal` with `Measured` arguments calls it.
+
+### `GeocentricObserverPropagate`
+
+Calls `rm_sky_geocentric_observer_propagate` with spans of values and standard deviations and an optional correlation matrix. `GeocentricObserver` with `Measured` arguments calls it.
+
+### `TopocentricEquatorialPropagate`
+
+Calls `rm_sky_topocentric_equatorial_propagate` with spans of values and standard deviations and an optional correlation matrix. `TopocentricEquatorial` with `Measured` arguments calls it.
+
+### `RefractionFromApparentPropagate`
+
+Calls `rm_sky_refraction_from_apparent_propagate` with spans of values and standard deviations and an optional correlation matrix. `RefractionFromApparent` with `Measured` arguments calls it.
+
+### `RefractionFromTruePropagate`
+
+Calls `rm_sky_refraction_from_true_propagate` with spans of values and standard deviations and an optional correlation matrix. `RefractionFromTrue` with `Measured` arguments calls it.
+
+### `EquationOfTimePropagate`
+
+Calls `rm_sky_equation_of_time_propagate` with spans of values and standard deviations and an optional correlation matrix. `EquationOfTime` with `Measured` arguments calls it.
+
+### `SunHourAnglePropagate`
+
+Calls `rm_sky_sun_hour_angle_propagate` with spans of values and standard deviations and an optional correlation matrix. `SunHourAngle` with `Measured` arguments calls it.
+
+### `SunHorizontalPropagate`
+
+Calls `rm_sky_sun_horizontal_propagate` with spans of values and standard deviations and an optional correlation matrix. `SunHorizontal` with `Measured` arguments calls it.
+
+### `TtFromUt1Propagate`
+
+Calls `rm_sky_tt_from_ut1_propagate` with spans of values and standard deviations and an optional correlation matrix. `TtFromUt1` with `Measured` arguments calls it.
+
+### `Ut1FromTtPropagate`
+
+Calls `rm_sky_ut1_from_tt_propagate` with spans of values and standard deviations and an optional correlation matrix. `Ut1FromTt` with `Measured` arguments calls it.
+
+### `JdFromUnixPropagate`
+
+Calls `rm_sky_jd_from_unix_propagate` with spans of values and standard deviations and an optional correlation matrix. `JdFromUnix` with `Measured` arguments calls it.
+
+### `UnixFromJdPropagate`
+
+Calls `rm_sky_unix_from_jd_propagate` with spans of values and standard deviations and an optional correlation matrix. `UnixFromJd` with `Measured` arguments calls it.
+
+### `MoonPositionPropagate`
+
+Calls `rm_sky_moon_position_propagate` with spans of values and standard deviations and an optional correlation matrix. `MoonPosition` with `Measured` arguments calls it.
+
+### `LunarShadowRadiiPropagate`
+
+Calls `rm_sky_lunar_shadow_radii_propagate` with spans of values and standard deviations and an optional correlation matrix. `LunarShadowRadii` with `Measured` arguments calls it.
+
+### `NextMoonQuarterPropagate`
+
+Calls `rm_sky_next_moon_quarter_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextMoonQuarter` with `Measured` arguments calls it.
+
+### `NextMoonApsisPropagate`
+
+Calls `rm_sky_next_moon_apsis_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextMoonApsis` with `Measured` arguments calls it.
+
+### `NextMoonNodePropagate`
+
+Calls `rm_sky_next_moon_node_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextMoonNode` with `Measured` arguments calls it.
+
+### `NextLunarEclipsePropagate`
+
+Calls `rm_sky_next_lunar_eclipse_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextLunarEclipse` with `Measured` arguments calls it.
+
+### `NextSolarEclipsePropagate`
+
+Calls `rm_sky_next_solar_eclipse_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextSolarEclipse` with `Measured` arguments calls it.
+
+### `NextSolarLongitudePropagate`
+
+Calls `rm_sky_next_solar_longitude_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextSolarLongitude` with `Measured` arguments calls it.
+
+### `NextApsisKeplerPropagate`
+
+Calls `rm_sky_next_apsis_kepler_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextApsisKepler` with `Measured` arguments calls it.
 
 ### `ErrorKind`
 

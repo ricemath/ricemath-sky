@@ -1043,6 +1043,1411 @@ public static unsafe partial class Sky
         return From(result);
     }
 
+    /// <summary>Calls JulianDay with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="year">The integer input.</param>
+    /// <param name="month">The integer input.</param>
+    /// <param name="day">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult JulianDay(int year, uint month, Measured day) =>
+        JulianDayPropagate(year, month, [day.Value], [day.StdDev]);
+
+    /// <summary>Calls rm_sky_julian_day_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="year">The integer input.</param>
+    /// <param name="month">The integer input.</param>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult JulianDayPropagate(int year, uint month, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_julian_day_propagate(year, month, pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["day"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls SunPosition with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult SunPosition(Measured jdTt) =>
+        SunPositionPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_sun_position_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult SunPositionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[5];
+        var outStd = new double[5];
+        var outNote = new int[5];
+        var outGrad = new double[5];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_sun_position_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["true_longitude", "apparent_longitude", "distance", "right_ascension", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls MoonIllumination with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult MoonIllumination(Measured jdTt) =>
+        MoonIlluminationPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_moon_illumination_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult MoonIlluminationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[3];
+        var outStd = new double[3];
+        var outNote = new int[3];
+        var outGrad = new double[3];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_moon_illumination_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["elongation", "phase_angle", "illuminated_fraction"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls IlluminatedFraction with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="phaseAngle">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult IlluminatedFraction(Measured phaseAngle) =>
+        IlluminatedFractionPropagate([phaseAngle.Value], [phaseAngle.StdDev]);
+
+    /// <summary>Calls rm_sky_illuminated_fraction_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult IlluminatedFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_illuminated_fraction_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["phase_angle"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls AngularSeparation with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="ra1">The measured input: value and standard deviation.</param>
+    /// <param name="dec1">The measured input: value and standard deviation.</param>
+    /// <param name="ra2">The measured input: value and standard deviation.</param>
+    /// <param name="dec2">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult AngularSeparation(Measured ra1, Measured dec1, Measured ra2, Measured dec2) =>
+        AngularSeparationPropagate([ra1.Value, dec1.Value, ra2.Value, dec2.Value], [ra1.StdDev, dec1.StdDev, ra2.StdDev, dec2.StdDev]);
+
+    /// <summary>Calls rm_sky_angular_separation_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult AngularSeparationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 4);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[4];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_angular_separation_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["ra1", "dec1", "ra2", "dec2"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls DeltaT with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="year">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult DeltaT(Measured year) =>
+        DeltaTPropagate([year.Value], [year.StdDev]);
+
+    /// <summary>Calls rm_sky_delta_t_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult DeltaTPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_delta_t_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["year"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls MeanObliquity with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult MeanObliquity(Measured jdTt) =>
+        MeanObliquityPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_mean_obliquity_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult MeanObliquityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_mean_obliquity_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls Nutation with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult Nutation(Measured jdTt) =>
+        NutationPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_nutation_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NutationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[2];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_nutation_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["longitude", "obliquity"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls EclipticToEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="obliquity">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult EclipticToEquatorial(Measured longitude, Measured latitude, Measured obliquity) =>
+        EclipticToEquatorialPropagate([longitude.Value, latitude.Value, obliquity.Value], [longitude.StdDev, latitude.StdDev, obliquity.StdDev]);
+
+    /// <summary>Calls rm_sky_ecliptic_to_equatorial_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult EclipticToEquatorialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[6];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_ecliptic_to_equatorial_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["longitude", "latitude", "obliquity"], ["right_ascension", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls EquatorialToEcliptic with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="obliquity">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult EquatorialToEcliptic(Measured rightAscension, Measured declination, Measured obliquity) =>
+        EquatorialToEclipticPropagate([rightAscension.Value, declination.Value, obliquity.Value], [rightAscension.StdDev, declination.StdDev, obliquity.StdDev]);
+
+    /// <summary>Calls rm_sky_equatorial_to_ecliptic_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult EquatorialToEclipticPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[6];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_equatorial_to_ecliptic_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["right_ascension", "declination", "obliquity"], ["longitude", "latitude"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls EquatorialToHorizontal with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="hourAngle">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult EquatorialToHorizontal(Measured hourAngle, Measured declination, Measured latitude) =>
+        EquatorialToHorizontalPropagate([hourAngle.Value, declination.Value, latitude.Value], [hourAngle.StdDev, declination.StdDev, latitude.StdDev]);
+
+    /// <summary>Calls rm_sky_equatorial_to_horizontal_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult EquatorialToHorizontalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[6];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_equatorial_to_horizontal_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["hour_angle", "declination", "latitude"], ["azimuth", "altitude"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls HorizontalToEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="azimuth">The measured input: value and standard deviation.</param>
+    /// <param name="altitude">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult HorizontalToEquatorial(Measured azimuth, Measured altitude, Measured latitude) =>
+        HorizontalToEquatorialPropagate([azimuth.Value, altitude.Value, latitude.Value], [azimuth.StdDev, altitude.StdDev, latitude.StdDev]);
+
+    /// <summary>Calls rm_sky_horizontal_to_equatorial_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult HorizontalToEquatorialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[6];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_horizontal_to_equatorial_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["azimuth", "altitude", "latitude"], ["hour_angle", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls ParallacticAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="hourAngle">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult ParallacticAngle(Measured hourAngle, Measured declination, Measured latitude) =>
+        ParallacticAnglePropagate([hourAngle.Value, declination.Value, latitude.Value], [hourAngle.StdDev, declination.StdDev, latitude.StdDev]);
+
+    /// <summary>Calls rm_sky_parallactic_angle_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult ParallacticAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[3];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_parallactic_angle_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["hour_angle", "declination", "latitude"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls GreenwichMeanSiderealTime with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult GreenwichMeanSiderealTime(Measured jdUt1) =>
+        GreenwichMeanSiderealTimePropagate([jdUt1.Value], [jdUt1.StdDev]);
+
+    /// <summary>Calls rm_sky_greenwich_mean_sidereal_time_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult GreenwichMeanSiderealTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_greenwich_mean_sidereal_time_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_ut1"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls GreenwichApparentSiderealTime with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult GreenwichApparentSiderealTime(Measured jdUt1, Measured jdTt) =>
+        GreenwichApparentSiderealTimePropagate([jdUt1.Value, jdTt.Value], [jdUt1.StdDev, jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_greenwich_apparent_sidereal_time_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult GreenwichApparentSiderealTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 2);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[2];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_greenwich_apparent_sidereal_time_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_ut1", "jd_tt"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls PrecessEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="jdTtFrom">The measured input: value and standard deviation.</param>
+    /// <param name="jdTtTo">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult PrecessEquatorial(Measured rightAscension, Measured declination, Measured jdTtFrom, Measured jdTtTo) =>
+        PrecessEquatorialPropagate([rightAscension.Value, declination.Value, jdTtFrom.Value, jdTtTo.Value], [rightAscension.StdDev, declination.StdDev, jdTtFrom.StdDev, jdTtTo.StdDev]);
+
+    /// <summary>Calls rm_sky_precess_equatorial_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult PrecessEquatorialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 4);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[8];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_precess_equatorial_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["right_ascension", "declination", "jd_tt_from", "jd_tt_to"], ["right_ascension", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls EquatorialToGalactic with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult EquatorialToGalactic(Measured rightAscension, Measured declination) =>
+        EquatorialToGalacticPropagate([rightAscension.Value, declination.Value], [rightAscension.StdDev, declination.StdDev]);
+
+    /// <summary>Calls rm_sky_equatorial_to_galactic_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult EquatorialToGalacticPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 2);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[4];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_equatorial_to_galactic_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["right_ascension", "declination"], ["longitude", "latitude"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls GalacticToEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult GalacticToEquatorial(Measured longitude, Measured latitude) =>
+        GalacticToEquatorialPropagate([longitude.Value, latitude.Value], [longitude.StdDev, latitude.StdDev]);
+
+    /// <summary>Calls rm_sky_galactic_to_equatorial_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult GalacticToEquatorialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 2);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[4];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_galactic_to_equatorial_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["longitude", "latitude"], ["right_ascension", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls PhaseAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="elongation">The measured input: value and standard deviation.</param>
+    /// <param name="sunDistanceKm">The measured input: value and standard deviation.</param>
+    /// <param name="moonDistanceKm">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult PhaseAngle(Measured elongation, Measured sunDistanceKm, Measured moonDistanceKm) =>
+        PhaseAnglePropagate([elongation.Value, sunDistanceKm.Value, moonDistanceKm.Value], [elongation.StdDev, sunDistanceKm.StdDev, moonDistanceKm.StdDev]);
+
+    /// <summary>Calls rm_sky_phase_angle_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult PhaseAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[3];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_phase_angle_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["elongation", "sun_distance_km", "moon_distance_km"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls BrightLimbAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="sunRightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="sunDeclination">The measured input: value and standard deviation.</param>
+    /// <param name="moonRightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="moonDeclination">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult BrightLimbAngle(Measured sunRightAscension, Measured sunDeclination, Measured moonRightAscension, Measured moonDeclination) =>
+        BrightLimbAnglePropagate([sunRightAscension.Value, sunDeclination.Value, moonRightAscension.Value, moonDeclination.Value], [sunRightAscension.StdDev, sunDeclination.StdDev, moonRightAscension.StdDev, moonDeclination.StdDev]);
+
+    /// <summary>Calls rm_sky_bright_limb_angle_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult BrightLimbAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 4);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[4];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_bright_limb_angle_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["sun_right_ascension", "sun_declination", "moon_right_ascension", "moon_declination"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls MoonTopocentric with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult MoonTopocentric(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude, Measured heightM) =>
+        MoonTopocentricPropagate([jdUt1.Value, deltaT.Value, latitude.Value, longitude.Value, heightM.Value], [jdUt1.StdDev, deltaT.StdDev, latitude.StdDev, longitude.StdDev, heightM.StdDev]);
+
+    /// <summary>Calls rm_sky_moon_topocentric_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult MoonTopocentricPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 5);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[10];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_moon_topocentric_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_ut1", "delta_t", "latitude", "longitude", "height_m"], ["right_ascension", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls MoonHorizontal with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult MoonHorizontal(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude, Measured heightM) =>
+        MoonHorizontalPropagate([jdUt1.Value, deltaT.Value, latitude.Value, longitude.Value, heightM.Value], [jdUt1.StdDev, deltaT.StdDev, latitude.StdDev, longitude.StdDev, heightM.StdDev]);
+
+    /// <summary>Calls rm_sky_moon_horizontal_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult MoonHorizontalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 5);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[10];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_moon_horizontal_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_ut1", "delta_t", "latitude", "longitude", "height_m"], ["azimuth", "altitude"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls GeocentricObserver with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult GeocentricObserver(Measured latitude, Measured heightM) =>
+        GeocentricObserverPropagate([latitude.Value, heightM.Value], [latitude.StdDev, heightM.StdDev]);
+
+    /// <summary>Calls rm_sky_geocentric_observer_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult GeocentricObserverPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 2);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[4];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_geocentric_observer_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["latitude", "height_m"], ["rho_sin", "rho_cos"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls TopocentricEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="distanceKm">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
+    /// <param name="localSiderealTime">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult TopocentricEquatorial(Measured rightAscension, Measured declination, Measured distanceKm, Measured latitude, Measured heightM, Measured localSiderealTime) =>
+        TopocentricEquatorialPropagate([rightAscension.Value, declination.Value, distanceKm.Value, latitude.Value, heightM.Value, localSiderealTime.Value], [rightAscension.StdDev, declination.StdDev, distanceKm.StdDev, latitude.StdDev, heightM.StdDev, localSiderealTime.StdDev]);
+
+    /// <summary>Calls rm_sky_topocentric_equatorial_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult TopocentricEquatorialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 6);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[12];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_topocentric_equatorial_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["right_ascension", "declination", "distance_km", "latitude", "height_m", "local_sidereal_time"], ["right_ascension", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls RefractionFromApparent with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="altitude">The measured input: value and standard deviation.</param>
+    /// <param name="pressureHpa">The measured input: value and standard deviation.</param>
+    /// <param name="temperatureC">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult RefractionFromApparent(Measured altitude, Measured pressureHpa, Measured temperatureC) =>
+        RefractionFromApparentPropagate([altitude.Value, pressureHpa.Value, temperatureC.Value], [altitude.StdDev, pressureHpa.StdDev, temperatureC.StdDev]);
+
+    /// <summary>Calls rm_sky_refraction_from_apparent_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult RefractionFromApparentPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[3];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_refraction_from_apparent_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["altitude", "pressure_hpa", "temperature_c"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls RefractionFromTrue with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="altitude">The measured input: value and standard deviation.</param>
+    /// <param name="pressureHpa">The measured input: value and standard deviation.</param>
+    /// <param name="temperatureC">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult RefractionFromTrue(Measured altitude, Measured pressureHpa, Measured temperatureC) =>
+        RefractionFromTruePropagate([altitude.Value, pressureHpa.Value, temperatureC.Value], [altitude.StdDev, pressureHpa.StdDev, temperatureC.StdDev]);
+
+    /// <summary>Calls rm_sky_refraction_from_true_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult RefractionFromTruePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[3];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_refraction_from_true_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["altitude", "pressure_hpa", "temperature_c"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls EquationOfTime with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult EquationOfTime(Measured jdTt) =>
+        EquationOfTimePropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_equation_of_time_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult EquationOfTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_equation_of_time_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls SunHourAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult SunHourAngle(Measured jdUt1, Measured deltaT, Measured longitude) =>
+        SunHourAnglePropagate([jdUt1.Value, deltaT.Value, longitude.Value], [jdUt1.StdDev, deltaT.StdDev, longitude.StdDev]);
+
+    /// <summary>Calls rm_sky_sun_hour_angle_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult SunHourAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 3);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[3];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_sun_hour_angle_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_ut1", "delta_t", "longitude"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls SunHorizontal with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult SunHorizontal(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude) =>
+        SunHorizontalPropagate([jdUt1.Value, deltaT.Value, latitude.Value, longitude.Value], [jdUt1.StdDev, deltaT.StdDev, latitude.StdDev, longitude.StdDev]);
+
+    /// <summary>Calls rm_sky_sun_horizontal_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult SunHorizontalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 4);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[8];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_sun_horizontal_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_ut1", "delta_t", "latitude", "longitude"], ["azimuth", "altitude"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls TtFromUt1 with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult TtFromUt1(Measured jdUt1, Measured deltaT) =>
+        TtFromUt1Propagate([jdUt1.Value, deltaT.Value], [jdUt1.StdDev, deltaT.StdDev]);
+
+    /// <summary>Calls rm_sky_tt_from_ut1_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult TtFromUt1Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 2);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[2];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_tt_from_ut1_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_ut1", "delta_t"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls Ut1FromTt with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult Ut1FromTt(Measured jdTt, Measured deltaT) =>
+        Ut1FromTtPropagate([jdTt.Value, deltaT.Value], [jdTt.StdDev, deltaT.StdDev]);
+
+    /// <summary>Calls rm_sky_ut1_from_tt_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult Ut1FromTtPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 2);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[2];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_ut1_from_tt_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt", "delta_t"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls JdFromUnix with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="seconds">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult JdFromUnix(Measured seconds) =>
+        JdFromUnixPropagate([seconds.Value], [seconds.StdDev]);
+
+    /// <summary>Calls rm_sky_jd_from_unix_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult JdFromUnixPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_jd_from_unix_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["seconds"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls UnixFromJd with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jd">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult UnixFromJd(Measured jd) =>
+        UnixFromJdPropagate([jd.Value], [jd.StdDev]);
+
+    /// <summary>Calls rm_sky_unix_from_jd_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult UnixFromJdPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_unix_from_jd_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls MoonPosition with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult MoonPosition(Measured jdTt) =>
+        MoonPositionPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_moon_position_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult MoonPositionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[7];
+        var outStd = new double[7];
+        var outNote = new int[7];
+        var outGrad = new double[7];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_moon_position_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["longitude", "latitude", "distance", "parallax", "apparent_longitude", "right_ascension", "declination"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls LunarShadowRadii with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult LunarShadowRadii(Measured jdTt) =>
+        LunarShadowRadiiPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_lunar_shadow_radii_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult LunarShadowRadiiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[2];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_lunar_shadow_radii_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["umbra", "penumbra"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls NextMoonQuarter with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult NextMoonQuarter(Measured jdTt) =>
+        NextMoonQuarterPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_next_moon_quarter_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NextMoonQuarterPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_next_moon_quarter_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["jd_tt"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls NextMoonApsis with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult NextMoonApsis(Measured jdTt) =>
+        NextMoonApsisPropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_next_moon_apsis_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NextMoonApsisPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_next_moon_apsis_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["jd_tt"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls NextMoonNode with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult NextMoonNode(Measured jdTt) =>
+        NextMoonNodePropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_next_moon_node_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NextMoonNodePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_next_moon_node_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["jd_tt"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls NextLunarEclipse with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult NextLunarEclipse(Measured jdTt) =>
+        NextLunarEclipsePropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_next_lunar_eclipse_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NextLunarEclipsePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_next_lunar_eclipse_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["jd_tt"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls NextSolarEclipse with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult NextSolarEclipse(Measured jdTt) =>
+        NextSolarEclipsePropagate([jdTt.Value], [jdTt.StdDev]);
+
+    /// <summary>Calls rm_sky_next_solar_eclipse_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NextSolarEclipsePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 1);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[1];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_next_solar_eclipse_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt"], ["jd_tt"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls NextSolarLongitude with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult NextSolarLongitude(Measured jdTt, Measured longitude) =>
+        NextSolarLongitudePropagate([jdTt.Value, longitude.Value], [jdTt.StdDev, longitude.StdDev]);
+
+    /// <summary>Calls rm_sky_next_solar_longitude_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NextSolarLongitudePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 2);
+        var outValue = new double[1];
+        var outStd = new double[1];
+        var outNote = new int[1];
+        var outGrad = new double[2];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_next_solar_longitude_propagate(pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt", "longitude"], ["value"], outValue, outStd, outNote, outGrad);
+    }
+
+    /// <summary>Calls NextApsisKepler with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="apsis">The integer input.</param>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <param name="epochJdTt">The measured input: value and standard deviation.</param>
+    /// <param name="meanAnomaly">The measured input: value and standard deviation.</param>
+    /// <param name="meanMotion">The measured input: value and standard deviation.</param>
+    /// <param name="semiMajorAxis">The measured input: value and standard deviation.</param>
+    /// <param name="eccentricity">The measured input: value and standard deviation.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
+    public static MeasuredResult NextApsisKepler(int apsis, Measured jdTt, Measured epochJdTt, Measured meanAnomaly, Measured meanMotion, Measured semiMajorAxis, Measured eccentricity) =>
+        NextApsisKeplerPropagate(apsis, [jdTt.Value, epochJdTt.Value, meanAnomaly.Value, meanMotion.Value, semiMajorAxis.Value, eccentricity.Value], [jdTt.StdDev, epochJdTt.StdDev, meanAnomaly.StdDev, meanMotion.StdDev, semiMajorAxis.StdDev, eccentricity.StdDev]);
+
+    /// <summary>Calls rm_sky_next_apsis_kepler_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="apsis">The integer input.</param>
+    /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
+    /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
+    /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
+    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
+    /// <exception cref="SkyException">An input or the matrix is not valid, or no output is left.</exception>
+    public static MeasuredResult NextApsisKeplerPropagate(int apsis, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default)
+    {
+        CheckShapes(values, stdDevs, corr, 6);
+        var outValue = new double[2];
+        var outStd = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[12];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pv = values, ps = stdDevs, pc = corr, ov = outValue, os = outStd, og = outGrad)
+        fixed (int* on = outNote)
+        {
+            code = Native.rm_sky_next_apsis_kepler_propagate(apsis, pv, ps, pc, ov, os, on, og, &d);
+        }
+
+        Native.Check(code, d);
+        return Finish(["jd_tt", "epoch_jd_tt", "mean_anomaly", "mean_motion", "semi_major_axis", "eccentricity"], ["jd_tt", "distance"], outValue, outStd, outNote, outGrad);
+    }
+
     /// <summary>Gives the version text of the C library.</summary>
     public static string Version() => Marshal.PtrToStringUTF8((nint)Native.rm_sky_version())!;
 
@@ -1293,6 +2698,174 @@ internal static unsafe partial class Native
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int rm_sky_galactic_to_equatorial(double longitude, double latitude, N_equatorial* result, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_julian_day_propagate(int year, uint month, double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_sun_position_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_moon_illumination_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_illuminated_fraction_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_angular_separation_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_delta_t_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_mean_obliquity_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_nutation_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_ecliptic_to_equatorial_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_equatorial_to_ecliptic_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_equatorial_to_horizontal_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_horizontal_to_equatorial_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_parallactic_angle_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_greenwich_mean_sidereal_time_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_greenwich_apparent_sidereal_time_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_precess_equatorial_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_equatorial_to_galactic_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_galactic_to_equatorial_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_phase_angle_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_bright_limb_angle_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_moon_topocentric_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_moon_horizontal_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_geocentric_observer_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_topocentric_equatorial_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_refraction_from_apparent_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_refraction_from_true_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_equation_of_time_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_sun_hour_angle_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_sun_horizontal_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_tt_from_ut1_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_ut1_from_tt_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_jd_from_unix_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_unix_from_jd_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_moon_position_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_lunar_shadow_radii_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_next_moon_quarter_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_next_moon_apsis_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_next_moon_node_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_next_lunar_eclipse_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_next_solar_eclipse_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_next_solar_longitude_propagate(double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_next_apsis_kepler_propagate(int apsis, double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
 
 }
 

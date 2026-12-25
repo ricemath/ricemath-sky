@@ -6,8 +6,9 @@ python3 tools/gen_go_uncertainty_docs.py   (add --check to compare with the file
 """
 
 import re
-import sys
 from pathlib import Path
+
+from uncertainty_docs_common import write_or_check
 
 ROOT = Path(__file__).resolve().parent.parent
 SIG = re.compile(
@@ -82,12 +83,7 @@ def render() -> str:
 
 def main() -> None:
     """Write the page, or with --check fail when the file on disk is stale."""
-    target = ROOT / "docs/pages/go-uncertainty.md"
-    text = render()
-    if "--check" in sys.argv:
-        stale = target.read_text(encoding="utf-8") != text
-        sys.exit("go-uncertainty.md is stale" if stale else 0)
-    target.write_text(text, encoding="utf-8")
+    write_or_check(ROOT / "docs/pages/go-uncertainty.md", render())
 
 
 if __name__ == "__main__":
