@@ -4,6 +4,8 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+
 type Step = Result<(), String>;
 
 fn root() -> PathBuf {
@@ -11,6 +13,9 @@ fn root() -> PathBuf {
 }
 
 fn build_and_run(compiler: &str, args: &[&str], tag: &str) -> Step {
+    if !tool_present::tool_present(compiler, "--version") {
+        return Ok(());
+    }
     let dir = root().join("target/capi/uncertain");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let exe = dir.join(tag);
