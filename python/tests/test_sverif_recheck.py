@@ -148,9 +148,9 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
         _expect(abi == params, f"{name} ctypes arguments {abi}")
         returns = ast.unparse(stub.returns) if stub.returns else ""
         result, optional = re.subn(r"^Option<(\w+)>$", r"\1", result)
-        wanted = ("float" if result == "f64" else result) + " | None" * optional
+        wanted = {"f64": "float", "u32": "int"}.get(result, result) + " | None" * optional
         _expect(returns == wanted, f"{name} returns {returns}")
-        if result != "f64":
+        if result not in ("f64", "u32"):
             fields = [f.name for f in dataclasses.fields(getattr(sky, result))]
             _expect(fields == _rust_fields(result), f"{name} fields {fields}")
     _expect(time.perf_counter() - started < _TIME_LIMIT, "inventory took 5 s or more")
