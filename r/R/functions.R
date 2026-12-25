@@ -211,3 +211,26 @@ sky_version <- function() .Call(C_rm_version)
 
 #' Call a function and return a list with status, values, field and reason; it never raises.
 sky_try <- function(name, ...) .rm_try(name, c(...))
+
+# Boundary rows: a data frame or list with ra_low, ra_high, dec_low (radians, B1875.0) and abbreviation
+# (three ASCII characters). The result is the abbreviation of the first row that contains the direction,
+# or NULL when no row does.
+.rm_constellation <- function(fname, args, boundaries) {
+  b <- as.list(boundaries)
+  need <- c("ra_low", "ra_high", "dec_low", "abbreviation")
+  if (!all(need %in% names(b))) stop("boundaries need ra_low, ra_high, dec_low and abbreviation", call. = FALSE)
+  res <- .Call(C_rm_constellation, fname, as.double(args), as.double(b$ra_low), as.double(b$ra_high),
+               as.double(b$dec_low), as.character(b$abbreviation))
+  if (res$status != 0L) .rm_stop(fname, res)
+  res$label
+}
+
+#' Look up a direction of any epoch (radians, TT Julian days) in caller-supplied boundary rows.
+constellation_at <- function(right_ascension, declination, jd_tt, boundaries) {
+  .rm_constellation("constellation_at", c(right_ascension, declination, jd_tt), boundaries)
+}
+
+#' Look up a B1875.0 direction (radians) in caller-supplied boundary rows.
+constellation_at_b1875 <- function(right_ascension, declination, boundaries) {
+  .rm_constellation("constellation_at_b1875", c(right_ascension, declination), boundaries)
+}

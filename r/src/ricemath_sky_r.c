@@ -242,12 +242,51 @@ SEXP rm_propagate(SEXP name, SEXP nominal, SEXP sd, SEXP corr, SEXP ints, SEXP c
   return out;
 }
 
+/* .Call(C_rm_constellation, name, args, ra_low, ra_high, dec_low, labels): list(status, label, field, reason).
+   args is (ra, dec, jd_tt) for constellation_at and (ra, dec) for constellation_at_b1875. */
+SEXP rm_constellation(SEXP name, SEXP args, SEXP lo, SEXP hi, SEXP dl, SEXP labels) {
+  const char *nm; R_xlen_t n, k; rm_sky_constellation_boundary *rows = NULL; rm_sky_constellation m;
+  rm_sky_error_detail d; int32_t c; SEXP out, nms, label;
+  static const char *KEYS[] = {"status", "label", "field", "reason"};
+  if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(args) != REALSXP || TYPEOF(lo) != REALSXP
+      || TYPEOF(hi) != REALSXP || TYPEOF(dl) != REALSXP || TYPEOF(labels) != STRSXP) Rf_error("bad call");
+  n = XLENGTH(lo);
+  if (XLENGTH(hi) != n || XLENGTH(dl) != n || XLENGTH(labels) != n) Rf_error("boundary columns differ in length");
+  nm = CHAR(STRING_ELT(name, 0));
+  if (n > 0) rows = (rm_sky_constellation_boundary *)R_alloc((size_t)n, sizeof *rows);
+  for (k = 0; k < n; k++) {
+    const char *t = CHAR(STRING_ELT(labels, k));
+    if (strlen(t) != 3) Rf_error("a boundary label is three bytes");
+    rows[k].ra_low = REAL(lo)[k]; rows[k].ra_high = REAL(hi)[k]; rows[k].dec_low = REAL(dl)[k];
+    memcpy(rows[k].abbreviation, t, 3);
+  }
+  memset(&d, 0, sizeof d); memset(&m, 0, sizeof m);
+  if (strcmp(nm, "constellation_at") == 0 && LENGTH(args) == 3) {
+    c = rm_sky_constellation_at(REAL(args)[0], REAL(args)[1], REAL(args)[2], rows, (size_t)n, &m, &d);
+  } else if (strcmp(nm, "constellation_at_b1875") == 0 && LENGTH(args) == 2) {
+    c = rm_sky_constellation_at_b1875(REAL(args)[0], REAL(args)[1], rows, (size_t)n, &m, &d);
+  } else Rf_error("unknown function %s", nm);
+  PROTECT(out = Rf_allocVector(VECSXP, 4)); PROTECT(nms = Rf_allocVector(STRSXP, 4));
+  for (k = 0; k < 4; k++) SET_STRING_ELT(nms, k, Rf_mkChar(KEYS[k]));
+  Rf_setAttrib(out, R_NamesSymbol, nms);
+  SET_VECTOR_ELT(out, 0, Rf_ScalarInteger(c));
+  if (c == 0 && m.has_match) {
+    char b[4]; memcpy(b, m.abbreviation, 3); b[3] = 0; label = Rf_mkString(b);
+  } else label = R_NilValue;
+  SET_VECTOR_ELT(out, 1, label);
+  d.field[sizeof d.field - 1] = 0; d.reason[sizeof d.reason - 1] = 0;
+  SET_VECTOR_ELT(out, 2, Rf_mkString(d.field)); SET_VECTOR_ELT(out, 3, Rf_mkString(d.reason));
+  UNPROTECT(2);
+  return out;
+}
+
 SEXP rm_version(void) { return Rf_mkString(rm_sky_version()); }
 SEXP rm_kind_name(SEXP code) { return Rf_mkString(rm_sky_error_kind_name(Rf_asInteger(code))); }
 
 static const R_CallMethodDef CALLS[] = {
   {"rm_call", (DL_FUNC)&rm_call, 2},
   {"rm_propagate", (DL_FUNC)&rm_propagate, 6},
+  {"rm_constellation", (DL_FUNC)&rm_constellation, 6},
   {"rm_version", (DL_FUNC)&rm_version, 0},
   {"rm_kind_name", (DL_FUNC)&rm_kind_name, 1},
   {NULL, NULL, 0}
