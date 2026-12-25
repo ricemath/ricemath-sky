@@ -382,8 +382,8 @@ def function_sections() -> tuple[str, list[str]]:
         lines += [f"### `{pascal(name)}`", "", f"`{signature(name, args, outs)}`", ""]
         doc = docs.get(pages.norm(name))
         if doc is None:
-            lines += ["**Inputs and result:** as in the C library. Angles are radians. Times are Julian "
-                      "days, and the name of the argument gives the scale.", ""]
+            lines += [("**Inputs and result:** as in the C library. Angles are radians. Times are Julian "
+                       "days, and the name of the argument gives the scale."), ""]
         else:
             lines += [doc.strip(), ""]
     for pname, *_rest in PROPAGATE:
