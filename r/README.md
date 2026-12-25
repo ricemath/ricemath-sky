@@ -433,6 +433,33 @@ Each function takes plain numbers and gives a number or a named list.
 
 **Example:** `next_apsis_kepler(2451601.25, 0, 2451600.25, 0, 2*pi/87.969, 0.387, 0.2056)` gives `jd_tt` 2451688.219 (epoch plus one period) and `distance` 0.3074328.
 
+### `constellation_at` and `constellation_at_b1875`
+
+**In plain words:** Tell which constellation holds a direction, in boundary rows that you give. The package has no boundary table.
+
+**Inputs:** `right_ascension` and `declination` in radians; for `constellation_at` also `jd_tt` (the TT Julian day of the direction, which is precessed to B1875.0); `boundaries`, a data frame or list with the columns `ra_low`, `ra_high`, `dec_low` (radians, B1875.0) and `abbreviation` (three ASCII characters).
+
+**Result:** the abbreviation of the first row that holds the direction, or `NULL` when no row does.
+
+**It fails when:** an input is not a number, a row is not valid, or a label is not three characters (class `ricemath_sky_error`).
+
+**Example:** with one row `list(ra_low = 0, ra_high = 2*pi, dec_low = 0.5, abbreviation = "Aaa")`, `constellation_at_b1875(1, 0.7, rows)` gives `"Aaa"` and `constellation_at_b1875(1, 0.2, rows)` gives `NULL`.
+
+### `rise_transit_set`, `next_apsis_search` and `planet_transit_search`
+
+**In plain words:** Search functions that take R functions of your own. An R error in your function is caught: the call stops with a `ricemath_sky_error` and R does not crash. A result of the wrong length is also an error.
+
+**Inputs and callbacks:**
+- `rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body)`: `body(jd_tt)` gives `c(right_ascension, declination, standard_altitude)` in radians.
+- `next_apsis_search(jd_tt, apsis, step_days, distance)`: `apsis` is 0 or 1 as in `next_apsis_kepler`; `distance(jd_tt)` gives one number.
+- `planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet)`: `sun(jd_tt)` and `planet(jd_tt)` give `c(right_ascension, declination, distance_au)`.
+
+**Result:** a named list: `rise`, `transit`, `set`, `has_rise`, `has_transit`, `has_set` (UT1 days; flag 0 and NaN time when the event does not happen); `jd_tt` and `distance`; or `has_transit`, `has_interior`, `exterior_ingress`, `interior_ingress`, `greatest`, `interior_egress`, `exterior_egress`, `min_separation` (TT days and radians).
+
+**It fails when:** an input is not a number or is outside its range, or a callback fails (class `ricemath_sky_error`).
+
+**Example:** `planet_transit_search(2451545, 2451546, 700000, 6000, function(jd) c(1, 0, 1), function(jd) c(1 + 0.02*(jd - 2451545.5), 0, 0.3))` gives `has_transit` 1 and `greatest` within 1e-4 day of 2451545.5.
+
 ## Uncertainty
 
 Plain calls do not change. A call with plain numbers returns the same numbers, with the same bits, as before, and `Imports` has no new entry.
@@ -442,12 +469,6 @@ A value of S3 class `uncertain` can go in any real argument, mixed with plain nu
 | Plain call | Call with an uncertain year (`std_dev` 0.1) |
 |---|---|
 | `delta_t(2000)` gives `63.86` | `nominal(delta_t(year))` is `63.86` and `std_dev(delta_t(year))` is about `0.0334` |
-
-## Not in this language
-
-Not in this language: rise_transit_set, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875
-
-The first three take a function of your own as an input. An R error inside such a function would jump across the C call, and the package has no safe way to stop that. The two constellation functions take a table of boundary rows that this package does not ship. Use the C page of this library for them.
 
 ## Release notes
 
