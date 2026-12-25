@@ -620,6 +620,8 @@ println!("{separation}");
 
 Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equatorial_to_ecliptic, equatorial_to_horizontal, horizontal_to_equatorial, parallactic_angle, greenwich_mean_sidereal_time, greenwich_apparent_sidereal_time, angular_separation, precess_equatorial, equatorial_to_galactic, galactic_to_equatorial, phase_angle, illuminated_fraction, bright_limb_angle, next_apsis_kepler, moon_position, moon_topocentric, moon_horizontal.
 
+**Java:** the Java package has the same form: each in-scope method has an overload with `Measured` arguments that returns a `MeasuredResult`. The plain Java calls do not change.
+
 **Warning near a limit:** when the value plus or minus 2 standard deviations leaves the range of an input (a declination or latitude beyond pi/2, a phase angle outside 0 to pi, a distance below 0, a Julian day beyond 365250 days from J2000), the result is complete and has a `near_limit` warning that names the input.
 
 **Sun:** sun_position, equation_of_time, sun_hour_angle and sun_horizontal also have this form, in the module `sun`. They have no seam. The azimuth is unavailable at the zenith when an input has a standard deviation above 0. 
