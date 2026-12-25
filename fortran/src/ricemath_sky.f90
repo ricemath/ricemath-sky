@@ -137,6 +137,189 @@ module ricemath_sky
     module procedure sky_angular_separation_m
   end interface sky_angular_separation
 
+! BEGIN GENERATED MEASURED (tools/fortran/gen_measured.py)
+  interface sky_mean_obliquity
+    module procedure sky_mean_obliquity
+    module procedure sky_mean_obliquity_m
+  end interface sky_mean_obliquity
+
+  interface sky_nutation
+    module procedure sky_nutation
+    module procedure sky_nutation_m
+  end interface sky_nutation
+
+  interface sky_ecliptic_to_equatorial
+    module procedure sky_ecliptic_to_equatorial
+    module procedure sky_ecliptic_to_equatorial_m
+  end interface sky_ecliptic_to_equatorial
+
+  interface sky_equatorial_to_ecliptic
+    module procedure sky_equatorial_to_ecliptic
+    module procedure sky_equatorial_to_ecliptic_m
+  end interface sky_equatorial_to_ecliptic
+
+  interface sky_equatorial_to_horizontal
+    module procedure sky_equatorial_to_horizontal
+    module procedure sky_equatorial_to_horizontal_m
+  end interface sky_equatorial_to_horizontal
+
+  interface sky_horizontal_to_equatorial
+    module procedure sky_horizontal_to_equatorial
+    module procedure sky_horizontal_to_equatorial_m
+  end interface sky_horizontal_to_equatorial
+
+  interface sky_parallactic_angle
+    module procedure sky_parallactic_angle
+    module procedure sky_parallactic_angle_m
+  end interface sky_parallactic_angle
+
+  interface sky_greenwich_mean_sidereal_time
+    module procedure sky_greenwich_mean_sidereal_time
+    module procedure sky_greenwich_mean_sidereal_time_m
+  end interface sky_greenwich_mean_sidereal_time
+
+  interface sky_greenwich_apparent_sidereal_time
+    module procedure sky_greenwich_apparent_sidereal_time
+    module procedure sky_greenwich_apparent_sidereal_time_m
+  end interface sky_greenwich_apparent_sidereal_time
+
+  interface sky_precess_equatorial
+    module procedure sky_precess_equatorial
+    module procedure sky_precess_equatorial_m
+  end interface sky_precess_equatorial
+
+  interface sky_equatorial_to_galactic
+    module procedure sky_equatorial_to_galactic
+    module procedure sky_equatorial_to_galactic_m
+  end interface sky_equatorial_to_galactic
+
+  interface sky_galactic_to_equatorial
+    module procedure sky_galactic_to_equatorial
+    module procedure sky_galactic_to_equatorial_m
+  end interface sky_galactic_to_equatorial
+
+  interface sky_phase_angle
+    module procedure sky_phase_angle
+    module procedure sky_phase_angle_m
+  end interface sky_phase_angle
+
+  interface sky_bright_limb_angle
+    module procedure sky_bright_limb_angle
+    module procedure sky_bright_limb_angle_m
+  end interface sky_bright_limb_angle
+
+  interface sky_moon_topocentric
+    module procedure sky_moon_topocentric
+    module procedure sky_moon_topocentric_m
+  end interface sky_moon_topocentric
+
+  interface sky_moon_horizontal
+    module procedure sky_moon_horizontal
+    module procedure sky_moon_horizontal_m
+  end interface sky_moon_horizontal
+
+  interface sky_geocentric_observer
+    module procedure sky_geocentric_observer
+    module procedure sky_geocentric_observer_m
+  end interface sky_geocentric_observer
+
+  interface sky_topocentric_equatorial
+    module procedure sky_topocentric_equatorial
+    module procedure sky_topocentric_equatorial_m
+  end interface sky_topocentric_equatorial
+
+  interface sky_refraction_from_apparent
+    module procedure sky_refraction_from_apparent
+    module procedure sky_refraction_from_apparent_m
+  end interface sky_refraction_from_apparent
+
+  interface sky_refraction_from_true
+    module procedure sky_refraction_from_true
+    module procedure sky_refraction_from_true_m
+  end interface sky_refraction_from_true
+
+  interface sky_equation_of_time
+    module procedure sky_equation_of_time
+    module procedure sky_equation_of_time_m
+  end interface sky_equation_of_time
+
+  interface sky_sun_hour_angle
+    module procedure sky_sun_hour_angle
+    module procedure sky_sun_hour_angle_m
+  end interface sky_sun_hour_angle
+
+  interface sky_sun_horizontal
+    module procedure sky_sun_horizontal
+    module procedure sky_sun_horizontal_m
+  end interface sky_sun_horizontal
+
+  interface sky_tt_from_ut1
+    module procedure sky_tt_from_ut1
+    module procedure sky_tt_from_ut1_m
+  end interface sky_tt_from_ut1
+
+  interface sky_ut1_from_tt
+    module procedure sky_ut1_from_tt
+    module procedure sky_ut1_from_tt_m
+  end interface sky_ut1_from_tt
+
+  interface sky_jd_from_unix
+    module procedure sky_jd_from_unix
+    module procedure sky_jd_from_unix_m
+  end interface sky_jd_from_unix
+
+  interface sky_unix_from_jd
+    module procedure sky_unix_from_jd
+    module procedure sky_unix_from_jd_m
+  end interface sky_unix_from_jd
+
+  interface sky_moon_position
+    module procedure sky_moon_position
+    module procedure sky_moon_position_m
+  end interface sky_moon_position
+
+  interface sky_lunar_shadow_radii
+    module procedure sky_lunar_shadow_radii
+    module procedure sky_lunar_shadow_radii_m
+  end interface sky_lunar_shadow_radii
+
+  interface sky_next_moon_quarter
+    module procedure sky_next_moon_quarter
+    module procedure sky_next_moon_quarter_m
+  end interface sky_next_moon_quarter
+
+  interface sky_next_moon_apsis
+    module procedure sky_next_moon_apsis
+    module procedure sky_next_moon_apsis_m
+  end interface sky_next_moon_apsis
+
+  interface sky_next_moon_node
+    module procedure sky_next_moon_node
+    module procedure sky_next_moon_node_m
+  end interface sky_next_moon_node
+
+  interface sky_next_lunar_eclipse
+    module procedure sky_next_lunar_eclipse
+    module procedure sky_next_lunar_eclipse_m
+  end interface sky_next_lunar_eclipse
+
+  interface sky_next_solar_eclipse
+    module procedure sky_next_solar_eclipse
+    module procedure sky_next_solar_eclipse_m
+  end interface sky_next_solar_eclipse
+
+  interface sky_next_solar_longitude
+    module procedure sky_next_solar_longitude
+    module procedure sky_next_solar_longitude_m
+  end interface sky_next_solar_longitude
+
+  interface sky_next_apsis_kepler
+    module procedure sky_next_apsis_kepler
+    module procedure sky_next_apsis_kepler_m
+  end interface sky_next_apsis_kepler
+
+! END GENERATED MEASURED
+
 contains
 
   function from_c_string(pointer) result(text)
@@ -1086,5 +1269,901 @@ contains
     call sky_u_fill(4, 1, names, ov, os, onote, grad, tmp)
     out = tmp(1)
   end subroutine sky_angular_separation_m
+
+! BEGIN GENERATED MEASURED BODY (tools/fortran/gen_measured.py)
+  subroutine sky_mean_obliquity_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_mean_obliquity_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_mean_obliquity_m
+
+  subroutine sky_nutation_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(2), os(2), grad(2), cbuf(1)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_nutation_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_nutation_m
+
+  subroutine sky_ecliptic_to_equatorial_m(longitude, latitude, obliquity, out, err, corr)
+    type(measured), intent(in) :: longitude
+    type(measured), intent(in) :: latitude
+    type(measured), intent(in) :: obliquity
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(2), os(2), grad(6), cbuf(9)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "longitude", "latitude", "obliquity"]
+    v = [longitude%value, latitude%value, obliquity%value]
+    u = [longitude%std_dev, latitude%std_dev, obliquity%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_ecliptic_to_equatorial_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_ecliptic_to_equatorial_m
+
+  subroutine sky_equatorial_to_ecliptic_m(right_ascension, declination, obliquity, out, err, corr)
+    type(measured), intent(in) :: right_ascension
+    type(measured), intent(in) :: declination
+    type(measured), intent(in) :: obliquity
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(2), os(2), grad(6), cbuf(9)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "right_ascension", "declination", "obliquity"]
+    v = [right_ascension%value, declination%value, obliquity%value]
+    u = [right_ascension%std_dev, declination%std_dev, obliquity%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_equatorial_to_ecliptic_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_equatorial_to_ecliptic_m
+
+  subroutine sky_equatorial_to_horizontal_m(hour_angle, declination, latitude, out, err, corr)
+    type(measured), intent(in) :: hour_angle
+    type(measured), intent(in) :: declination
+    type(measured), intent(in) :: latitude
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(2), os(2), grad(6), cbuf(9)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "hour_angle", "declination", "latitude"]
+    v = [hour_angle%value, declination%value, latitude%value]
+    u = [hour_angle%std_dev, declination%std_dev, latitude%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_equatorial_to_horizontal_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_equatorial_to_horizontal_m
+
+  subroutine sky_horizontal_to_equatorial_m(azimuth, altitude, latitude, out, err, corr)
+    type(measured), intent(in) :: azimuth
+    type(measured), intent(in) :: altitude
+    type(measured), intent(in) :: latitude
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(2), os(2), grad(6), cbuf(9)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "azimuth", "altitude", "latitude"]
+    v = [azimuth%value, altitude%value, latitude%value]
+    u = [azimuth%std_dev, altitude%std_dev, latitude%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_horizontal_to_equatorial_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_horizontal_to_equatorial_m
+
+  subroutine sky_parallactic_angle_m(hour_angle, declination, latitude, out, err, corr)
+    type(measured), intent(in) :: hour_angle
+    type(measured), intent(in) :: declination
+    type(measured), intent(in) :: latitude
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(1), os(1), grad(3), cbuf(9)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "hour_angle", "declination", "latitude"]
+    v = [hour_angle%value, declination%value, latitude%value]
+    u = [hour_angle%std_dev, declination%std_dev, latitude%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_parallactic_angle_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_parallactic_angle_m
+
+  subroutine sky_greenwich_mean_sidereal_time_m(jd_ut1, out, err, corr)
+    type(measured), intent(in) :: jd_ut1
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_ut1"]
+    v = [jd_ut1%value]
+    u = [jd_ut1%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_greenwich_mean_sidereal_time_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_greenwich_mean_sidereal_time_m
+
+  subroutine sky_greenwich_apparent_sidereal_time_m(jd_ut1, jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_ut1
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(2)
+    real(c_double) :: v(2), u(2), ov(1), os(1), grad(2), cbuf(4)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_ut1", "jd_tt"]
+    v = [jd_ut1%value, jd_tt%value]
+    u = [jd_ut1%std_dev, jd_tt%std_dev]
+    call sky_u_corr(2, corr, cbuf, cp)
+    detail%code = 0
+    code = c_greenwich_apparent_sidereal_time_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(2, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_greenwich_apparent_sidereal_time_m
+
+  subroutine sky_precess_equatorial_m(right_ascension, declination, jd_tt_from, jd_tt_to, out, &
+    err, corr)
+    type(measured), intent(in) :: right_ascension
+    type(measured), intent(in) :: declination
+    type(measured), intent(in) :: jd_tt_from
+    type(measured), intent(in) :: jd_tt_to
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(4)
+    real(c_double) :: v(4), u(4), ov(2), os(2), grad(8), cbuf(16)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "right_ascension", "declination", "jd_tt_from", "jd_tt_to"]
+    v = [right_ascension%value, declination%value, jd_tt_from%value, jd_tt_to%value]
+    u = [right_ascension%std_dev, declination%std_dev, jd_tt_from%std_dev, jd_tt_to%std_dev]
+    call sky_u_corr(4, corr, cbuf, cp)
+    detail%code = 0
+    code = c_precess_equatorial_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(4, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_precess_equatorial_m
+
+  subroutine sky_equatorial_to_galactic_m(right_ascension, declination, out, err, corr)
+    type(measured), intent(in) :: right_ascension
+    type(measured), intent(in) :: declination
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(2)
+    real(c_double) :: v(2), u(2), ov(2), os(2), grad(4), cbuf(4)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "right_ascension", "declination"]
+    v = [right_ascension%value, declination%value]
+    u = [right_ascension%std_dev, declination%std_dev]
+    call sky_u_corr(2, corr, cbuf, cp)
+    detail%code = 0
+    code = c_equatorial_to_galactic_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(2, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_equatorial_to_galactic_m
+
+  subroutine sky_galactic_to_equatorial_m(longitude, latitude, out, err, corr)
+    type(measured), intent(in) :: longitude
+    type(measured), intent(in) :: latitude
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(2)
+    real(c_double) :: v(2), u(2), ov(2), os(2), grad(4), cbuf(4)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "longitude", "latitude"]
+    v = [longitude%value, latitude%value]
+    u = [longitude%std_dev, latitude%std_dev]
+    call sky_u_corr(2, corr, cbuf, cp)
+    detail%code = 0
+    code = c_galactic_to_equatorial_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(2, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_galactic_to_equatorial_m
+
+  subroutine sky_phase_angle_m(elongation, sun_distance_km, moon_distance_km, out, err, corr)
+    type(measured), intent(in) :: elongation
+    type(measured), intent(in) :: sun_distance_km
+    type(measured), intent(in) :: moon_distance_km
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(1), os(1), grad(3), cbuf(9)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "elongation", "sun_distance_km", "moon_distance_km"]
+    v = [elongation%value, sun_distance_km%value, moon_distance_km%value]
+    u = [elongation%std_dev, sun_distance_km%std_dev, moon_distance_km%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_phase_angle_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_phase_angle_m
+
+  subroutine sky_bright_limb_angle_m(sun_right_ascension, sun_declination, moon_right_ascension, &
+    moon_declination, out, err, corr)
+    type(measured), intent(in) :: sun_right_ascension
+    type(measured), intent(in) :: sun_declination
+    type(measured), intent(in) :: moon_right_ascension
+    type(measured), intent(in) :: moon_declination
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(4)
+    real(c_double) :: v(4), u(4), ov(1), os(1), grad(4), cbuf(16)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "sun_right_ascension", "sun_declination", &
+      "moon_right_ascension", "moon_declination"]
+    v = [sun_right_ascension%value, sun_declination%value, moon_right_ascension%value, &
+      moon_declination%value]
+    u = [sun_right_ascension%std_dev, sun_declination%std_dev, moon_right_ascension%std_dev, &
+      moon_declination%std_dev]
+    call sky_u_corr(4, corr, cbuf, cp)
+    detail%code = 0
+    code = c_bright_limb_angle_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(4, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_bright_limb_angle_m
+
+  subroutine sky_moon_topocentric_m(jd_ut1, delta_t, latitude, longitude, height_m, out, err, corr)
+    type(measured), intent(in) :: jd_ut1
+    type(measured), intent(in) :: delta_t
+    type(measured), intent(in) :: latitude
+    type(measured), intent(in) :: longitude
+    type(measured), intent(in) :: height_m
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(5)
+    real(c_double) :: v(5), u(5), ov(2), os(2), grad(10), cbuf(25)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "jd_ut1", "delta_t", "latitude", "longitude", "height_m"]
+    v = [jd_ut1%value, delta_t%value, latitude%value, longitude%value, height_m%value]
+    u = [jd_ut1%std_dev, delta_t%std_dev, latitude%std_dev, longitude%std_dev, height_m%std_dev]
+    call sky_u_corr(5, corr, cbuf, cp)
+    detail%code = 0
+    code = c_moon_topocentric_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(5, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_moon_topocentric_m
+
+  subroutine sky_moon_horizontal_m(jd_ut1, delta_t, latitude, longitude, height_m, out, err, corr)
+    type(measured), intent(in) :: jd_ut1
+    type(measured), intent(in) :: delta_t
+    type(measured), intent(in) :: latitude
+    type(measured), intent(in) :: longitude
+    type(measured), intent(in) :: height_m
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(5)
+    real(c_double) :: v(5), u(5), ov(2), os(2), grad(10), cbuf(25)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "jd_ut1", "delta_t", "latitude", "longitude", "height_m"]
+    v = [jd_ut1%value, delta_t%value, latitude%value, longitude%value, height_m%value]
+    u = [jd_ut1%std_dev, delta_t%std_dev, latitude%std_dev, longitude%std_dev, height_m%std_dev]
+    call sky_u_corr(5, corr, cbuf, cp)
+    detail%code = 0
+    code = c_moon_horizontal_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(5, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_moon_horizontal_m
+
+  subroutine sky_geocentric_observer_m(latitude, height_m, out, err, corr)
+    type(measured), intent(in) :: latitude
+    type(measured), intent(in) :: height_m
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(2)
+    real(c_double) :: v(2), u(2), ov(2), os(2), grad(4), cbuf(4)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "latitude", "height_m"]
+    v = [latitude%value, height_m%value]
+    u = [latitude%std_dev, height_m%std_dev]
+    call sky_u_corr(2, corr, cbuf, cp)
+    detail%code = 0
+    code = c_geocentric_observer_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(2, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_geocentric_observer_m
+
+  subroutine sky_topocentric_equatorial_m(right_ascension, declination, distance_km, latitude, &
+    height_m, local_sidereal_time, out, err, corr)
+    type(measured), intent(in) :: right_ascension
+    type(measured), intent(in) :: declination
+    type(measured), intent(in) :: distance_km
+    type(measured), intent(in) :: latitude
+    type(measured), intent(in) :: height_m
+    type(measured), intent(in) :: local_sidereal_time
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(6)
+    real(c_double) :: v(6), u(6), ov(2), os(2), grad(12), cbuf(36)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "right_ascension", "declination", "distance_km", "latitude", &
+      "height_m", "local_sidereal_time"]
+    v = [right_ascension%value, declination%value, distance_km%value, latitude%value, &
+      height_m%value, local_sidereal_time%value]
+    u = [right_ascension%std_dev, declination%std_dev, distance_km%std_dev, latitude%std_dev, &
+      height_m%std_dev, local_sidereal_time%std_dev]
+    call sky_u_corr(6, corr, cbuf, cp)
+    detail%code = 0
+    code = c_topocentric_equatorial_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(6, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_topocentric_equatorial_m
+
+  subroutine sky_refraction_from_apparent_m(altitude, pressure_hpa, temperature_c, out, err, corr)
+    type(measured), intent(in) :: altitude
+    type(measured), intent(in) :: pressure_hpa
+    type(measured), intent(in) :: temperature_c
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(1), os(1), grad(3), cbuf(9)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "altitude", "pressure_hpa", "temperature_c"]
+    v = [altitude%value, pressure_hpa%value, temperature_c%value]
+    u = [altitude%std_dev, pressure_hpa%std_dev, temperature_c%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_refraction_from_apparent_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_refraction_from_apparent_m
+
+  subroutine sky_refraction_from_true_m(altitude, pressure_hpa, temperature_c, out, err, corr)
+    type(measured), intent(in) :: altitude
+    type(measured), intent(in) :: pressure_hpa
+    type(measured), intent(in) :: temperature_c
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(1), os(1), grad(3), cbuf(9)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "altitude", "pressure_hpa", "temperature_c"]
+    v = [altitude%value, pressure_hpa%value, temperature_c%value]
+    u = [altitude%std_dev, pressure_hpa%std_dev, temperature_c%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_refraction_from_true_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_refraction_from_true_m
+
+  subroutine sky_equation_of_time_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_equation_of_time_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_equation_of_time_m
+
+  subroutine sky_sun_hour_angle_m(jd_ut1, delta_t, longitude, out, err, corr)
+    type(measured), intent(in) :: jd_ut1
+    type(measured), intent(in) :: delta_t
+    type(measured), intent(in) :: longitude
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(3)
+    real(c_double) :: v(3), u(3), ov(1), os(1), grad(3), cbuf(9)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_ut1", "delta_t", "longitude"]
+    v = [jd_ut1%value, delta_t%value, longitude%value]
+    u = [jd_ut1%std_dev, delta_t%std_dev, longitude%std_dev]
+    call sky_u_corr(3, corr, cbuf, cp)
+    detail%code = 0
+    code = c_sun_hour_angle_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(3, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_sun_hour_angle_m
+
+  subroutine sky_sun_horizontal_m(jd_ut1, delta_t, latitude, longitude, out, err, corr)
+    type(measured), intent(in) :: jd_ut1
+    type(measured), intent(in) :: delta_t
+    type(measured), intent(in) :: latitude
+    type(measured), intent(in) :: longitude
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(4)
+    real(c_double) :: v(4), u(4), ov(2), os(2), grad(8), cbuf(16)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "jd_ut1", "delta_t", "latitude", "longitude"]
+    v = [jd_ut1%value, delta_t%value, latitude%value, longitude%value]
+    u = [jd_ut1%std_dev, delta_t%std_dev, latitude%std_dev, longitude%std_dev]
+    call sky_u_corr(4, corr, cbuf, cp)
+    detail%code = 0
+    code = c_sun_horizontal_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(4, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_sun_horizontal_m
+
+  subroutine sky_tt_from_ut1_m(jd_ut1, delta_t, out, err, corr)
+    type(measured), intent(in) :: jd_ut1
+    type(measured), intent(in) :: delta_t
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(2)
+    real(c_double) :: v(2), u(2), ov(1), os(1), grad(2), cbuf(4)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_ut1", "delta_t"]
+    v = [jd_ut1%value, delta_t%value]
+    u = [jd_ut1%std_dev, delta_t%std_dev]
+    call sky_u_corr(2, corr, cbuf, cp)
+    detail%code = 0
+    code = c_tt_from_ut1_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(2, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_tt_from_ut1_m
+
+  subroutine sky_ut1_from_tt_m(jd_tt, delta_t, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(measured), intent(in) :: delta_t
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(2)
+    real(c_double) :: v(2), u(2), ov(1), os(1), grad(2), cbuf(4)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt", "delta_t"]
+    v = [jd_tt%value, delta_t%value]
+    u = [jd_tt%std_dev, delta_t%std_dev]
+    call sky_u_corr(2, corr, cbuf, cp)
+    detail%code = 0
+    code = c_ut1_from_tt_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(2, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_ut1_from_tt_m
+
+  subroutine sky_jd_from_unix_m(seconds, out, err, corr)
+    type(measured), intent(in) :: seconds
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "seconds"]
+    v = [seconds%value]
+    u = [seconds%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_jd_from_unix_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_jd_from_unix_m
+
+  subroutine sky_unix_from_jd_m(jd, out, err, corr)
+    type(measured), intent(in) :: jd
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd"]
+    v = [jd%value]
+    u = [jd%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_unix_from_jd_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_unix_from_jd_m
+
+  subroutine sky_moon_position_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out(7)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(7), os(7), grad(7), cbuf(1)
+    integer(c_int32_t) :: onote(7), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(7)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_moon_position_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 7, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_moon_position_m
+
+  subroutine sky_lunar_shadow_radii_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(2), os(2), grad(2), cbuf(1)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_lunar_shadow_radii_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_lunar_shadow_radii_m
+
+  subroutine sky_next_moon_quarter_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_next_moon_quarter_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_next_moon_quarter_m
+
+  subroutine sky_next_moon_apsis_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_next_moon_apsis_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_next_moon_apsis_m
+
+  subroutine sky_next_moon_node_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_next_moon_node_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_next_moon_node_m
+
+  subroutine sky_next_lunar_eclipse_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_next_lunar_eclipse_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_next_lunar_eclipse_m
+
+  subroutine sky_next_solar_eclipse_m(jd_tt, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(1)
+    real(c_double) :: v(1), u(1), ov(1), os(1), grad(1), cbuf(1)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt"]
+    v = [jd_tt%value]
+    u = [jd_tt%std_dev]
+    call sky_u_corr(1, corr, cbuf, cp)
+    detail%code = 0
+    code = c_next_solar_eclipse_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(1, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_next_solar_eclipse_m
+
+  subroutine sky_next_solar_longitude_m(jd_tt, longitude, out, err, corr)
+    type(measured), intent(in) :: jd_tt
+    type(measured), intent(in) :: longitude
+    type(sky_measured_result), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(2)
+    real(c_double) :: v(2), u(2), ov(1), os(1), grad(2), cbuf(4)
+    integer(c_int32_t) :: onote(1), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(1)
+    names = [character(len=24) :: "jd_tt", "longitude"]
+    v = [jd_tt%value, longitude%value]
+    u = [jd_tt%std_dev, longitude%std_dev]
+    call sky_u_corr(2, corr, cbuf, cp)
+    detail%code = 0
+    code = c_next_solar_longitude_propagate(v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(2, 1, names, ov, os, onote, grad, tmp)
+    out = tmp(1)
+  end subroutine sky_next_solar_longitude_m
+
+  subroutine sky_next_apsis_kepler_m(apsis, jd_tt, epoch_jd_tt, mean_anomaly, mean_motion, &
+    semi_major_axis, eccentricity, out, err, corr)
+    integer(c_int32_t), intent(in) :: apsis
+    type(measured), intent(in) :: jd_tt
+    type(measured), intent(in) :: epoch_jd_tt
+    type(measured), intent(in) :: mean_anomaly
+    type(measured), intent(in) :: mean_motion
+    type(measured), intent(in) :: semi_major_axis
+    type(measured), intent(in) :: eccentricity
+    type(sky_measured_result), intent(out) :: out(2)
+    type(sky_error), intent(out) :: err
+    real(c_double), intent(in), optional :: corr(:, :)
+    character(len=24) :: names(6)
+    real(c_double) :: v(6), u(6), ov(2), os(2), grad(12), cbuf(36)
+    integer(c_int32_t) :: onote(2), code
+    type(c_ptr) :: cp
+    type(c_error_detail) :: detail
+    type(sky_measured_result) :: tmp(2)
+    names = [character(len=24) :: "jd_tt", "epoch_jd_tt", "mean_anomaly", "mean_motion", &
+      "semi_major_axis", "eccentricity"]
+    v = [jd_tt%value, epoch_jd_tt%value, mean_anomaly%value, mean_motion%value, &
+      semi_major_axis%value, eccentricity%value]
+    u = [jd_tt%std_dev, epoch_jd_tt%std_dev, mean_anomaly%std_dev, mean_motion%std_dev, &
+      semi_major_axis%std_dev, eccentricity%std_dev]
+    call sky_u_corr(6, corr, cbuf, cp)
+    detail%code = 0
+    code = c_next_apsis_kepler_propagate(apsis, v, u, cp, ov, os, onote, grad, detail)
+    call fill_error(code, detail, err)
+    if (code /= 0) return
+    call sky_u_fill(6, 2, names, ov, os, onote, grad, tmp)
+    out = tmp
+  end subroutine sky_next_apsis_kepler_m
+! END GENERATED MEASURED BODY
 
 end module ricemath_sky
