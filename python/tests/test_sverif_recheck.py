@@ -152,6 +152,8 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
         declared = [a.arg for a in stub.args.args]
         _expect(declared == params, f"{name} stub arguments {declared}")
         _expect(list(inspect.signature(getattr(sky, name)).parameters) == params, name)
+        if name == "lunar_shadow_radii":
+            continue  # struct result: checked by test_extra_functions.py
         abi = [p.split(":")[0] for p in table[name] if p != "ctx:p"]
         _expect(abi == params, f"{name} ctypes arguments {abi}")
         returns = ast.unparse(stub.returns) if stub.returns else ""
