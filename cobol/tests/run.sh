@@ -19,6 +19,11 @@ if [ -f cobol/examples/example.cob ]; then
        block { print }' cobol/README.md > "$out/example.expected"
   diff -u "$out/example.expected" "$out/example.out"
 fi
+# The functions constellation_at, constellation_at_b1875 and local_solar_eclipse against the reference files.
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c cobol/tests/rows.c -o "$out/rows.o"
+cobc -x -free -fstatic-call -I cobol/copy -o "$out/functions-test" cobol/tests/functions_test.cob "$out/rows.o" "$out/support.o" "$lib" -ldl -lpthread -lm
+"$out/functions-test" | tee "$out/functions-test.out"
+grep -q "functions: all checks passed" "$out/functions-test.out"
 # The -U programs (numbers with an uncertainty): the generated source is current, then the tests and the example.
 python3 -I tools/gen_cobol_u.py >/dev/null
 git diff --exit-code -- cobol/src/rmsky-u.cob >/dev/null || { echo "cobol/src/rmsky-u.cob is not current: run tools/gen_cobol_u.py" >&2; exit 1; }
