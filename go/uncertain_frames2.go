@@ -281,7 +281,7 @@ func runApsis(apsis Apsis, m []Measured, corr [][]float64, strict bool) (ApsisEv
 	if apsis == Aphelion {
 		target, factor, dfactor = math.Pi, 1.0+e, 1.0
 	}
-	warning, _ := NearLimitWarning(x, u, apsisIn)
+	warning := nearLimitOnly(x, u, apsisIn)
 	timeField := apsisTime(plain.JdTt, x, target, u, corr, warning, strict)
 	dist := Output(plain.Distance, []float64{0, 0, 0, 0, factor, a * dfactor}, u, corr, apsisIn, warning, strict)
 	return ApsisEventU{timeField, dist}, nil
@@ -309,8 +309,8 @@ func apsisTime(value float64, x []float64, target float64, u []float64, corr [][
 			w2 = w - 2*math.Pi
 		}
 		g1, g2 := timeGrad(w), timeGrad(w2)
-		s1, _ := Sigma(g1, u, corr, apsisIn, strict)
-		s2, _ := Sigma(g2, u, corr, apsisIn, strict)
+		s1 := sigmaOrZero(g1, u, corr, apsisIn, strict)
+		s2 := sigmaOrZero(g2, u, corr, apsisIn, strict)
 		best, big := g1, s1
 		if s2 > s1 {
 			best, big = g2, s2

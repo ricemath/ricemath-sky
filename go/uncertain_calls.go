@@ -83,7 +83,7 @@ func runCall(s callSpec, m []Measured, corr [][]float64, strict bool) ([]Field, 
 	if err != nil {
 		return nil, err
 	}
-	w, _ := NearLimitWarning(x, u, s.inputs) // the plain call has already checked the ranges
+	w := nearLimitOnly(x, u, s.inputs) // the plain call has already checked the ranges
 	gs, w, un := s.grads(x, u, w)
 	out := make([]Field, len(vals))
 	for k, v := range vals {

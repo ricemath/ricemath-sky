@@ -28,7 +28,7 @@ func solarLongitudeRun(m []Measured, corr [][]float64, strict bool) (Propagated,
 	if slope > 0 && !math.IsInf(slope, 0) {
 		g = []float64{0, 1 / slope}
 	}
-	w, _ := NearLimitWarning(x, u, solarLongitudeIn)
+	w := nearLimitOnly(x, u, solarLongitudeIn)
 	f := Output(t, g, u, corr, solarLongitudeIn, w, strict)
 	if f.Err != nil {
 		return Propagated{}, f.Err

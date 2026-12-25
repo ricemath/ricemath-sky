@@ -337,3 +337,22 @@ func Propagate(value float64, grad, std []float64, corr [][]float64, inputs []In
 	}
 	return Output(value, best, std, corr, inputs, w, strict)
 }
+
+// nearLimitOnly returns the near-limit warning of NearLimitWarning. A range error gives no warning:
+// the plain call has already checked the ranges.
+func nearLimitOnly(x, std []float64, inputs []Input) *Warning {
+	w, err := NearLimitWarning(x, std, inputs)
+	if err != nil {
+		return nil
+	}
+	return w
+}
+
+// sigmaOrZero returns the Sigma value, or 0 when Sigma reports an unavailable gradient.
+func sigmaOrZero(grad, std []float64, corr [][]float64, inputs []Input, strict bool) float64 {
+	s, err := Sigma(grad, std, corr, inputs, strict)
+	if err != nil {
+		return 0
+	}
+	return s
+}

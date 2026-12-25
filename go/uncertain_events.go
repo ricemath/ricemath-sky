@@ -18,7 +18,7 @@ func startOnly(event, eventJd float64, plain func(t float64) (float64, bool), st
 			return Uncertain{}, err
 		}
 	}
-	w, _ := NearLimitWarning(x, u, sunJdIn)
+	w := nearLimitOnly(x, u, sunJdIn)
 	f := Output(event, []float64{0}, u, corr, sunJdIn, w, strict)
 	if f.Err != nil {
 		return Uncertain{}, f.Err
@@ -231,7 +231,7 @@ func quarterRun(m Measured, corr [][]float64, strict bool) (MoonQuarter, Propaga
 	if d.g[0] > 0 && !math.IsInf(d.g[0], 0) {
 		g[0] = 0
 	}
-	w, _ := NearLimitWarning([]float64{m.Value}, u, sunJdIn)
+	w := nearLimitOnly([]float64{m.Value}, u, sunJdIn)
 	f := Output(q.JdTt, g, u, corr, sunJdIn, w, strict)
 	if f.Err != nil {
 		return q, Propagated{}, f.Err
