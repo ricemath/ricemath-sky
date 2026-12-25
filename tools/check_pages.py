@@ -38,6 +38,7 @@ BANNED = (
     "route O", "route X", "not yet published", "names no overlap",
 )
 PAGES = [
+    "docs/guide/numbers-with-an-uncertainty.md",
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md",
 ]
@@ -137,7 +138,7 @@ def run(root: pathlib.Path) -> int:
         text = path.read_text(encoding="utf-8")
         if MARK not in text:
             continue
-        whole = path.name in ("functions.md", "under-construction.md")
+        whole = path.name in ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
         text = text + "\n## Release notes\n" if whole else text
         names = [] if whole else funcs
         rel = path.relative_to(root)
