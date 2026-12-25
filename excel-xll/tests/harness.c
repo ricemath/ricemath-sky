@@ -514,7 +514,7 @@ static void check_reference_row(HMODULE xll, char *line) {
   check(cells[1].xltype == xltypeNum && fabs(cells[1].val.num - expect) <= 1e-9 * (expect > 1.0 ? expect : 1.0), "std_dev agrees with the reference gradient", row->proc);
   check(note_is(&cells[2], "") && cells[2].val.str[0] == 0, "note is empty", row->proc);
 }
-static void check_uncertain(HMODULE xll) {
+static void replay_reference_table(HMODULE xll) {
   FILE *stream = fopen("tests/data/uncertain_reference.tsv", "r");
   check(stream != NULL, "reference table opens", "tests/data/uncertain_reference.tsv");
   if (stream != NULL) {
@@ -532,6 +532,9 @@ static void check_uncertain(HMODULE xll) {
     (void)fclose(stream);
     check(rows_read >= 20U, "reference rows replayed", "");
   }
+}
+static void check_uncertain(HMODULE xll) {
+  replay_reference_table(xll);
   const URow *delta = u_row("delta_t");
   FARPROC entry = delta != NULL ? GetProcAddress(xll, delta->proc) : NULL;
   if (entry == NULL) { check(0, "delta_t_u export", ""); return; }
