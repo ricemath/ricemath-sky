@@ -33,6 +33,13 @@ is
       Note     : Uncertain.Note;
    end record;
 
+   type Name_Array is array (Positive range <>) of Text;
+
+   --  A correlation matrix of N inputs; No_Corr (an empty matrix) means the
+   --  identity.
+   type Matrix is array (Positive range <>, Positive range <>) of Real;
+   No_Corr : constant Matrix (1 .. 0, 1 .. 0) := [others => [others => 0.0]];
+
    --  Raised by a bad std_dev, an error of the core, or a read of an
    --  unavailable value. The message names the reason.
    Binding_Error : exception;
@@ -41,6 +48,27 @@ is
 
    --  "", "near_limit: <input>" or "unavailable: <reason>".
    function Image (N : Note) return String;
+
+   --  The name as an array element (blank padded).
+   function Name_Of (S : String) return Text;
+
+   --  Checks the std_devs and the correlation matrix (diagonal 1, symmetric,
+   --  positive semidefinite), raises Binding_Error when bad. Builds the
+   --  result: the raw value, the gradient, the std_dev from the full
+   --  gradient and the correlation matrix (identity when Corr is
+   --  No_Corr), and the near_limit note for the first input whose
+   --  value +- 2 std_dev leaves [Lo, Hi]. A given Note of Kind /= None
+   --  replaces the range note.
+   function Build
+     (Raw   : Real;
+      Grad  : Gradient_Array;
+      X, Sd : Gradient_Array;
+      Lo    : Gradient_Array;
+      Hi    : Gradient_Array;
+      Names : Name_Array;
+      Corr  : Matrix := No_Corr;
+      Extra : Note := (Kind => None, Len => 0, Name => [others => ' ']))
+      return Propagated;
 
    function Value (P : Propagated) return Real;
 
