@@ -14,11 +14,13 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include "ricemath_sky.h" // IWYU pragma: keep (C calls expand from udf_list.h)
+#include "ricemath_sky_uncertain.h" // IWYU pragma: keep (rm_sky_note_text and the note kinds)
 #include "xll_abi.h"
 #include "udf_list.h"
+#include "udf_u_abi.h"
 _Static_assert(sizeof(XLOPER12) == 32U, "Excel x64 ABI size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24U, "Excel x64 ABI type offset");
-#define MAX_CALLS 64U
+#define MAX_CALLS 128U
 #define TEXT_MAX 256U
 typedef struct {
   char text[4][TEXT_MAX]; /* procedure, type text, Excel name, category */
@@ -207,6 +209,26 @@ static const Row rows[] = {
 #undef X
 };
 #define ROW_COUNT (sizeof rows / sizeof rows[0])
+typedef struct {
+  const char *proc, *types, *name, *base;
+  size_t nin, nout, count;
+  XLOPER12 *(*invoke)(FARPROC entry, const double *args);
+} URow;
+#define XU(c, id, n, pre, nin, nout, types, args, help, names)                      \
+  static XLOPER12 *invoke_u_##c(FARPROC entry, const double *args) {              \
+    XLOPER12 *(*udf)(XLL_UTYPES_##n) = NULL;                                       \
+    memcpy((void *)&udf, (const void *)&entry, sizeof udf);                        \
+    return XLL_UCALLV_##n(udf, args);                                              \
+  }
+#include "udf_u_list.h"
+#undef XU
+static const URow u_rows[] = {
+#define XU(c, id, n, pre, nin, nout, types, args, help, names) \
+  {"xll_" #c "_u", types, "SKY." id, #c, nin, nout, n, invoke_u_##c},
+#include "udf_u_list.h"
+#undef XU
+};
+#define U_COUNT (sizeof u_rows / sizeof u_rows[0])
 static int replay_hex(char *text, double *values, size_t *count) {
   *count = 0;
   if (strcmp(text, "-") == 0) { return 1; }
@@ -349,7 +371,18 @@ static void check_registration(void) {
     }
     check(seen == 1, "registered once", rows[i].proc);
   }
-  check(registered_count == ROW_COUNT, "no other registration", "");
+  for (size_t i = 0; i < U_COUNT; i++) {
+    int seen = 0;
+    for (size_t j = 0; j < registered_count; j++) {
+      const Registration *entry = &registered[j];
+      if (strcmp(entry->text[0], u_rows[i].proc) != 0) { continue; }
+      seen++;
+      check(strcmp(entry->text[1], u_rows[i].types) == 0 && strchr(entry->text[1], '$') != NULL, "type text", u_rows[i].proc);
+      check(strcmp(entry->text[2], u_rows[i].name) == 0, "Excel name", u_rows[i].proc);
+    }
+    check(seen == 1, "registered once", u_rows[i].proc);
+  }
+  check(registered_count == ROW_COUNT + U_COUNT, "no other registration", "");
 }
 static void good_arguments(const Row *row, double *good) {
   const double initial[7] = {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.0};
@@ -413,6 +446,106 @@ static void check_integer_inputs(HMODULE xll) {
     }
   }
 }
+
+static const URow *u_row(const char *base) {
+  for (size_t i = 0; i < U_COUNT; i++) {
+    if (strcmp(u_rows[i].base, base) == 0) { return &u_rows[i]; }
+  }
+  return NULL;
+}
+static int cell_bits_equal(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int note_is(const XLOPER12 *cell, const char *prefix) {
+  const size_t length = strlen(prefix);
+  if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] < length) { return 0; }
+  for (size_t i = 0; i < length; i++) {
+    if (cell->val.str[i + 1U] != (XCHAR)(unsigned char)prefix[i]) { return 0; }
+  }
+  return 1;
+}
+/* One reference row: the tab separated fields function, output, x0..x3, g0..g3 (some empty). */
+static void check_reference_row(HMODULE xll, char *line) {
+  char *fields[10] = {NULL};
+  size_t count = 0;
+  for (char *at = line; count < 10U; ) {
+    fields[count++] = at;
+    char *tab = strchr(at, '\t');
+    if (tab == NULL) { break; }
+    *tab = '\0';
+    at = tab + 1;
+  }
+  const URow *row = count == 10U ? u_row(fields[0]) : NULL;
+  const Row *plain = count == 10U ? replay_row(fields[0]) : NULL;
+  check(row != NULL && plain != NULL, "reference function has a _U row", fields[0]);
+  if (row == NULL || plain == NULL) { return; }
+  const size_t output = (size_t)strtoul(fields[1], NULL, 10);
+  double args[12] = {0};
+  double gradient[4] = {0};
+  for (size_t i = 0; i < row->nin; i++) {
+    args[row->count - 2U * row->nin + i] = strtod(fields[2U + i], NULL);
+    gradient[i] = strtod(fields[6U + i], NULL);
+  }
+  const size_t first = row->count - 2U * row->nin;
+  double plain_args[7] = {0};
+  memcpy(plain_args, args + 0, (first + row->nin) * sizeof(double));
+  double variance = 0.0;
+  for (size_t i = 0; i < row->nin; i++) {
+    args[first + row->nin + i] = 0.001 * (double)(i + 1U);
+    variance += (gradient[i] * args[first + row->nin + i]) * (gradient[i] * args[first + row->nin + i]);
+  }
+  FARPROC entry = GetProcAddress(xll, row->proc);
+  check(entry != NULL, "UDF exported", row->proc);
+  if (entry == NULL) { return; }
+  const XLOPER12 *result = row->invoke(entry, args);
+  check(result->xltype == xltypeMulti && result->val.array.rows == (int32_t)row->nout &&
+        result->val.array.columns == 3 && result->val.array.lparray != NULL, "U result is nout rows of 3 cells", row->proc);
+  if (!(result->xltype == xltypeMulti && result->val.array.lparray != NULL && output < row->nout)) { return; }
+  const XLOPER12 *cells = result->val.array.lparray + output * 3U;
+  double want[16] = {0};
+  check(plain->reference(plain_args, want) == 0, "plain C function code 0", row->proc);
+  check(cells[0].xltype == xltypeNum && cell_bits_equal(cells[0].val.num, want[output]), "value has the bits of the plain result", row->proc);
+  const double expect = sqrt(variance);
+  check(cells[1].xltype == xltypeNum && fabs(cells[1].val.num - expect) <= 1e-9 * (expect > 1.0 ? expect : 1.0), "std_dev agrees with the reference gradient", row->proc);
+  check(note_is(&cells[2], "") && cells[2].val.str[0] == 0, "note is empty", row->proc);
+}
+static void check_uncertain(HMODULE xll) {
+  FILE *stream = fopen("tests/data/uncertain_reference.tsv", "r");
+  check(stream != NULL, "reference table opens", "tests/data/uncertain_reference.tsv");
+  if (stream != NULL) {
+    char line[2000];
+    unsigned rows_read = 0;
+    int header = 1;
+    while (fgets(line, sizeof line, stream) != NULL) {
+      line[strcspn(line, "\r\n")] = '\0';
+      if (line[0] == '#' || line[0] == '\0') { continue; }
+      if (header) { header = 0; continue; }
+      check_reference_row(xll, line);
+      rows_read++;
+    }
+    (void)fclose(stream);
+    check(rows_read >= 20U, "reference rows replayed", "");
+  }
+  const URow *delta = u_row("delta_t");
+  FARPROC entry = delta != NULL ? GetProcAddress(xll, delta->proc) : NULL;
+  if (entry == NULL) { check(0, "delta_t_u export", ""); return; }
+  double args[2] = {2024.5, 0.0};
+  const XLOPER12 *result = delta->invoke(entry, args);
+  check(result->xltype == xltypeMulti && result->val.array.lparray[1].val.num == 0.0, "exact input: std_dev 0", "");
+  args[1] = -1.0;
+  result = delta->invoke(entry, args);
+  check(result->xltype == xltypeErr && result->val.err == xlerrNum, "negative std_dev gives #NUM!", "");
+  args[1] = (double)NAN;
+  result = delta->invoke(entry, args);
+  check(result->xltype == xltypeErr && result->val.err == xlerrNum, "NaN std_dev gives #NUM!", "");
+  args[0] = (double)NAN; args[1] = 0.0;
+  result = delta->invoke(entry, args);
+  check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid value gives #NUM!", "");
+  const URow *observer = u_row("geocentric_observer");
+  FARPROC observer_entry = observer != NULL ? GetProcAddress(xll, observer->proc) : NULL;
+  if (observer_entry == NULL) { check(0, "geocentric_observer_u export", ""); return; }
+  const double near_pole[4] = {1.5705963267948966, 0.0, 0.001, 0.0};
+  result = observer->invoke(observer_entry, near_pole);
+  check(result->xltype == xltypeMulti && result->val.array.rows == 2 && note_is(&result->val.array.lparray[2], "near_limit: latitude"), "near_limit note names the input", "");
+}
 static void check_constellation_matrices(HMODULE xll) {
   FARPROC entry = GetProcAddress(xll, "xll_constellation_at_b1875");
   XLOPER12 *(*udf)(double, double, const XLOPER12 *) = NULL;
@@ -454,6 +587,7 @@ int main(int argc, char **argv) {
     check_coverage();
     check_constellation_matrices(xll);
     check_integer_inputs(xll);
+    check_uncertain(xll);
     replay(xll, argc > 2 ? argv[2] : NULL);
     check(free_calls == 1, "host module name freed", "");
     for (reject_registration = 1; reject_registration <= 2; reject_registration++) {
