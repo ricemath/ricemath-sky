@@ -859,4 +859,38 @@ is
       end;
    end Equatorial_To_Galactic;
 
+   function Galactic_To_Equatorial
+     (Longitude, Latitude : Measured; Corr : Matrix := U.No_Corr)
+      return Pair
+   is
+      P : constant Equatorial_Results.Result :=
+        Galactic_To_Equatorial (Longitude.Value, Latitude.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         L   : constant Dual := Var (Longitude.Value, 1);
+         B   : constant Dual := Var (Latitude.Value, 2);
+         Ap  : constant Real := Deg (Pole_Ra_Deg);
+         Dp  : constant Real := Deg (Pole_Dec_Deg);
+         Phi : constant Dual := -L + Deg (Ncp_Lon_Deg);
+         X2  : constant Dual := -(Cos (B) * Cos (Phi));
+         Y2  : constant Dual := Cos (B) * Sin (Phi);
+         Sp  : constant Real := Sin (Dp);
+         Cp  : constant Real := Cos (Dp);
+         X1  : constant Dual := X2 * Sp + Sin (B) * Cp;
+         Z1  : constant Dual := Sin (B) * Sp - X2 * Cp;
+         Sa  : constant Real := Sin (Ap);
+         Ca  : constant Real := Cos (Ap);
+         X3  : constant Dual := X1 * Ca - Y2 * Sa;
+         Y3  : constant Dual := X1 * Sa + Y2 * Ca;
+      begin
+         return Fin2 (P.Value.Right_Ascension, P.Value.Declination,
+                      Atan2 (Y3, X3), Atan2 (Z1, Hypot (X3, Y3)),
+                      [Longitude, Latitude],
+                      [Any_Of ("longitude"), Lat_Of ("latitude")], Corr);
+      end;
+   end Galactic_To_Equatorial;
+
 end Ricemath_Sky.Frames;

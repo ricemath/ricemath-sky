@@ -175,4 +175,8 @@ is
      (Right_Ascension, Declination : Measured; Corr : Matrix := U.No_Corr)
       return Pair;
 
+   function Galactic_To_Equatorial
+     (Longitude, Latitude : Measured; Corr : Matrix := U.No_Corr)
+      return Pair;
+
 end Ricemath_Sky.Frames;
