@@ -160,7 +160,7 @@ fn sun_body(jd_tt: f64, standard_altitude: f64) -> Result<BodyState, Error> {
 ///
 /// Method: `docs/methods/sun_events.md#sun_rise_set`. Status: gap: the only named source (Meeus) was not read.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn sun_rise_set(
     jd_ut1_start: f64,
     delta_t: f64,

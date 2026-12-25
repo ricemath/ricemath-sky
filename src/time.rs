@@ -118,7 +118,7 @@ fn floor_to_i32(x: f64) -> i32 {
 ///
 /// Method: `docs/methods/time.md#julian_day`. Status: gap: the only named source (Meeus) was not read.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
         return Err(invalid("year", "must be in -9999 ..= 9999"));
@@ -181,7 +181,7 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 ///
 /// Method: `docs/methods/time.md#calendar_date`. Status: gap: the only named source (Meeus) was not read.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error> {
     if !(jd.is_finite() && (JD_CALENDAR_MIN..JD_CALENDAR_END).contains(&jd)) {
         return Err(invalid(
@@ -294,7 +294,7 @@ const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
 ///
 /// Method: `docs/methods/time.md#delta_t`. Status: gap: the only named source (Morrison and Stephenson 2004) was not read; fitted coefficients.
 ///
-/// - Morrison, L. V.; Stephenson, F. R. (2004), Historical Values of the Earth's Clock Error Δ and the Calculation of Eclipses, Journal for the History of Astronomy, 35, 327-336, doi:10.1177/002182860403500305; locator: missing; not read: no one has read this work yet.
+/// - Morrison, L. V.; Stephenson, F. R. (2004), Historical Values of the Earth's Clock Error Δ and the Calculation of Eclipses, Journal for the History of Astronomy, 35, 327-336, doi:10.1177/002182860403500305; not read: no one has read this work yet; locator: missing; read: none.
 pub fn delta_t(year: f64) -> Result<f64, Error> {
     if !(year.is_finite() && (-9999.0..=9999.0).contains(&year)) {
         return Err(invalid("year", "must be finite and in [-9999, 9999]"));

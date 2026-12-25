@@ -339,8 +339,8 @@ class Repo:
             return [f"Same as [`{ent['of']}`]: see its references. Status: " + self.status(name)]
         out = [f"Method: `{ent['method']}`. Status: " + self.status(name), ""]
         out.extend(
-            f"- {self.cite(r['work'])}; locator: {r.get('locator', 'missing')}; "
-            f"{PLAIN_READ[r['read']]}."
+            f"- {self.cite(r['work'])}; {PLAIN_READ[r['read']]}; "
+            f"locator: {r.get('locator', 'missing')}; read: {r['read']}."
             for r in ent.get("refs", [])
         )
         if not ent.get("refs"):

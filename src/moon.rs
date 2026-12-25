@@ -153,7 +153,7 @@ pub struct MoonPosition {
 ///
 /// Method: `docs/methods/moon.md#moon_position`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn moon_position(jd_tt: f64) -> Result<MoonPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let centuries = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;

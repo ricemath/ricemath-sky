@@ -111,7 +111,7 @@ pub struct SunPosition {
 ///
 /// Method: `docs/methods/sun.md#sun_position`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
@@ -163,7 +163,7 @@ pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
 ///
 /// Method: `docs/methods/sun.md#equation_of_time`. Status: gap: the only named source (Meeus) was not read.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
     let sun = sun_position(jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;

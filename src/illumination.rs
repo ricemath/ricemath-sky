@@ -208,7 +208,7 @@ pub fn illuminated_fraction(phase_angle: f64) -> Result<f64, Error> {
 ///
 /// Method: `docs/methods/illumination.md#bright_limb_angle`. Status: gap: the only named source (Meeus) was not read; no derivation yet.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn bright_limb_angle(
     sun_right_ascension: f64,
     sun_declination: f64,

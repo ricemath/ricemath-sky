@@ -153,7 +153,7 @@ pub struct MoonQuarter {
 ///
 /// Method: `docs/methods/phases.md#moon_illumination`. Status: gap: the only named source (Meeus) was not read.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error> {
     check_jd("jd_tt", jd_tt)?;
     let s = sun_position(jd_tt)?;
@@ -230,7 +230,7 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 ///
 /// Method: `docs/methods/phases.md#next_moon_quarter`. Status: gap: the only named source (Meeus) was not read.
 ///
-/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; locator: missing; not read: no one has read this work yet.
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     check_jd("jd_tt", jd_tt)?;
     let q = longitude_difference(jd_tt)?;
