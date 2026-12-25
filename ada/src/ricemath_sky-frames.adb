@@ -423,7 +423,7 @@ is
 
    Inf : constant Real := Real'Last;
 
-   type Grad4 is array (1 .. 4) of Real;
+   subtype Grad4 is U.Gradient_Array (1 .. 4);
    type Dual is record
       V : Real;
       G : Grad4;
@@ -431,8 +431,7 @@ is
 
    Zero_G : constant Grad4 := [others => 0.0];
 
-   function K (X : Long_Float) return Dual is ((C (X), Zero_G));
-   function Var (X : Real; I : Positive) return Dual is
+      function Var (X : Real; I : Positive) return Dual is
      ((X, [for J in 1 .. 4 => (if J = I then 1.0 else 0.0)]));
    function Lin (A, B : Dual; Ka, Kb, V : Real) return Dual is
      ((V, [for J in 1 .. 4 => Ka * A.G (J) + Kb * B.G (J)]));
@@ -442,13 +441,12 @@ is
      (Lin (A, B, 1.0, -1.0, A.V - B.V));
    function "*" (A, B : Dual) return Dual is
      (Lin (A, B, B.V, A.V, A.V * B.V));
-   function "*" (A : Dual; X : Long_Float) return Dual is
-     (Lin (A, A, C (X), 0.0, A.V * C (X)));
    function "*" (A : Dual; X : Real) return Dual is
      (Lin (A, A, X, 0.0, A.V * X));
-   function "+" (A : Dual; X : Long_Float) return Dual is ((A.V + C (X), A.G));
-   function "/" (A : Dual; X : Long_Float) return Dual is
-     (Lin (A, A, 1.0 / C (X), 0.0, A.V / C (X)));
+   function "+" (A : Dual; X : Real) return Dual is ((A.V + X, A.G));
+   function "-" (A : Dual; X : Real) return Dual is ((A.V - X, A.G));
+   function "/" (A : Dual; X : Real) return Dual is
+     (Lin (A, A, 1.0 / X, 0.0, A.V / X));
    function "-" (A : Dual) return Dual is (Lin (A, A, -1.0, 0.0, -A.V));
 
    function Sin (A : Dual) return Dual is
@@ -465,7 +463,7 @@ is
      (Lin (A, A, C (Sky.Pi_64 / 180.0), 0.0, M.Deg_To_Rad (A.V)));
 
    function Cent (Jd : Dual) return Dual is
-     ((Jd + (-Long_Float (Sky.J2000))) / Long_Float (Sky.Days_Per_Julian_Century));
+     ((Jd - Sky.J2000) / Sky.Days_Per_Julian_Century);
 
    function Obliquity_D (Jd : Dual) return Dual is
       T : constant Dual := Cent (Jd);
@@ -491,9 +489,9 @@ is
    end Nutation_D;
 
    function Gmst_D (Jd : Dual) return Dual is
-      D : constant Dual := Jd + (-Long_Float (Sky.J2000));
-      T : constant Dual := D / Long_Float (Sky.Days_Per_Julian_Century);
-      Fraction : constant Dual := D + (-Long_Float (M.Floor (D.V)));
+      D : constant Dual := Jd - Sky.J2000;
+      T : constant Dual := D / Sky.Days_Per_Julian_Century;
+      Fraction : constant Dual := D - M.Floor (D.V);
    begin
       return Deg_Rad
         ((Fraction * 360.0 + 280.460_618_37) + D * 0.985_647_366_29
