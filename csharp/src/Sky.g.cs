@@ -1044,12 +1044,17 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls JulianDay with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="year">The integer input.</param>
+    /// <param name="month">The integer input.</param>
+    /// <param name="day">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult JulianDay(int year, uint month, Measured day) =>
         JulianDayPropagate(year, month, [day.Value], [day.StdDev]);
 
     /// <summary>Calls rm_sky_julian_day_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="year">The integer input.</param>
+    /// <param name="month">The integer input.</param>
     /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
     /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
     /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>
@@ -1075,6 +1080,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls SunPosition with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult SunPosition(Measured jdTt) =>
@@ -1106,6 +1112,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls MoonIllumination with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult MoonIllumination(Measured jdTt) =>
@@ -1137,6 +1144,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls IlluminatedFraction with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="phaseAngle">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult IlluminatedFraction(Measured phaseAngle) =>
@@ -1168,6 +1176,10 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls AngularSeparation with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="ra1">The measured input: value and standard deviation.</param>
+    /// <param name="dec1">The measured input: value and standard deviation.</param>
+    /// <param name="ra2">The measured input: value and standard deviation.</param>
+    /// <param name="dec2">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult AngularSeparation(Measured ra1, Measured dec1, Measured ra2, Measured dec2) =>
@@ -1199,6 +1211,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls DeltaT with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="year">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult DeltaT(Measured year) =>
@@ -1230,6 +1243,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls MeanObliquity with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult MeanObliquity(Measured jdTt) =>
@@ -1261,6 +1275,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls Nutation with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult Nutation(Measured jdTt) =>
@@ -1292,6 +1307,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls EclipticToEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="obliquity">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult EclipticToEquatorial(Measured longitude, Measured latitude, Measured obliquity) =>
@@ -1323,6 +1341,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls EquatorialToEcliptic with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="obliquity">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult EquatorialToEcliptic(Measured rightAscension, Measured declination, Measured obliquity) =>
@@ -1354,6 +1375,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls EquatorialToHorizontal with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="hourAngle">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult EquatorialToHorizontal(Measured hourAngle, Measured declination, Measured latitude) =>
@@ -1385,6 +1409,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls HorizontalToEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="azimuth">The measured input: value and standard deviation.</param>
+    /// <param name="altitude">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult HorizontalToEquatorial(Measured azimuth, Measured altitude, Measured latitude) =>
@@ -1416,6 +1443,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls ParallacticAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="hourAngle">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult ParallacticAngle(Measured hourAngle, Measured declination, Measured latitude) =>
@@ -1447,6 +1477,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls GreenwichMeanSiderealTime with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult GreenwichMeanSiderealTime(Measured jdUt1) =>
@@ -1478,6 +1509,8 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls GreenwichApparentSiderealTime with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult GreenwichApparentSiderealTime(Measured jdUt1, Measured jdTt) =>
@@ -1509,6 +1542,10 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls PrecessEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="jdTtFrom">The measured input: value and standard deviation.</param>
+    /// <param name="jdTtTo">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult PrecessEquatorial(Measured rightAscension, Measured declination, Measured jdTtFrom, Measured jdTtTo) =>
@@ -1540,6 +1577,8 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls EquatorialToGalactic with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult EquatorialToGalactic(Measured rightAscension, Measured declination) =>
@@ -1571,6 +1610,8 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls GalacticToEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult GalacticToEquatorial(Measured longitude, Measured latitude) =>
@@ -1602,6 +1643,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls PhaseAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="elongation">The measured input: value and standard deviation.</param>
+    /// <param name="sunDistanceKm">The measured input: value and standard deviation.</param>
+    /// <param name="moonDistanceKm">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult PhaseAngle(Measured elongation, Measured sunDistanceKm, Measured moonDistanceKm) =>
@@ -1633,6 +1677,10 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls BrightLimbAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="sunRightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="sunDeclination">The measured input: value and standard deviation.</param>
+    /// <param name="moonRightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="moonDeclination">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult BrightLimbAngle(Measured sunRightAscension, Measured sunDeclination, Measured moonRightAscension, Measured moonDeclination) =>
@@ -1664,6 +1712,11 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls MoonTopocentric with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult MoonTopocentric(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude, Measured heightM) =>
@@ -1695,6 +1748,11 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls MoonHorizontal with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult MoonHorizontal(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude, Measured heightM) =>
@@ -1726,6 +1784,8 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls GeocentricObserver with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult GeocentricObserver(Measured latitude, Measured heightM) =>
@@ -1757,6 +1817,12 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls TopocentricEquatorial with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="rightAscension">The measured input: value and standard deviation.</param>
+    /// <param name="declination">The measured input: value and standard deviation.</param>
+    /// <param name="distanceKm">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="heightM">The measured input: value and standard deviation.</param>
+    /// <param name="localSiderealTime">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult TopocentricEquatorial(Measured rightAscension, Measured declination, Measured distanceKm, Measured latitude, Measured heightM, Measured localSiderealTime) =>
@@ -1788,6 +1854,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls RefractionFromApparent with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="altitude">The measured input: value and standard deviation.</param>
+    /// <param name="pressureHpa">The measured input: value and standard deviation.</param>
+    /// <param name="temperatureC">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult RefractionFromApparent(Measured altitude, Measured pressureHpa, Measured temperatureC) =>
@@ -1819,6 +1888,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls RefractionFromTrue with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="altitude">The measured input: value and standard deviation.</param>
+    /// <param name="pressureHpa">The measured input: value and standard deviation.</param>
+    /// <param name="temperatureC">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult RefractionFromTrue(Measured altitude, Measured pressureHpa, Measured temperatureC) =>
@@ -1850,6 +1922,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls EquationOfTime with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult EquationOfTime(Measured jdTt) =>
@@ -1881,6 +1954,9 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls SunHourAngle with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult SunHourAngle(Measured jdUt1, Measured deltaT, Measured longitude) =>
@@ -1912,6 +1988,10 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls SunHorizontal with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
+    /// <param name="latitude">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult SunHorizontal(Measured jdUt1, Measured deltaT, Measured latitude, Measured longitude) =>
@@ -1943,6 +2023,8 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls TtFromUt1 with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdUt1">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult TtFromUt1(Measured jdUt1, Measured deltaT) =>
@@ -1974,6 +2056,8 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls Ut1FromTt with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <param name="deltaT">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult Ut1FromTt(Measured jdTt, Measured deltaT) =>
@@ -2005,6 +2089,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls JdFromUnix with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="seconds">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult JdFromUnix(Measured seconds) =>
@@ -2036,6 +2121,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls UnixFromJd with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jd">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult UnixFromJd(Measured jd) =>
@@ -2067,6 +2153,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls MoonPosition with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult MoonPosition(Measured jdTt) =>
@@ -2098,6 +2185,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls LunarShadowRadii with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult LunarShadowRadii(Measured jdTt) =>
@@ -2129,6 +2217,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls NextMoonQuarter with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult NextMoonQuarter(Measured jdTt) =>
@@ -2160,6 +2249,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls NextMoonApsis with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult NextMoonApsis(Measured jdTt) =>
@@ -2191,6 +2281,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls NextMoonNode with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult NextMoonNode(Measured jdTt) =>
@@ -2222,6 +2313,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls NextLunarEclipse with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult NextLunarEclipse(Measured jdTt) =>
@@ -2253,6 +2345,7 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls NextSolarEclipse with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult NextSolarEclipse(Measured jdTt) =>
@@ -2284,6 +2377,8 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls NextSolarLongitude with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <param name="longitude">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult NextSolarLongitude(Measured jdTt, Measured longitude) =>
@@ -2315,12 +2410,20 @@ public static unsafe partial class Sky
     }
 
     /// <summary>Calls NextApsisKepler with measured inputs; the value has the same bits as the plain call.</summary>
+    /// <param name="apsis">The integer input.</param>
+    /// <param name="jdTt">The measured input: value and standard deviation.</param>
+    /// <param name="epochJdTt">The measured input: value and standard deviation.</param>
+    /// <param name="meanAnomaly">The measured input: value and standard deviation.</param>
+    /// <param name="meanMotion">The measured input: value and standard deviation.</param>
+    /// <param name="semiMajorAxis">The measured input: value and standard deviation.</param>
+    /// <param name="eccentricity">The measured input: value and standard deviation.</param>
     /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>
     /// <exception cref="SkyException">An input is outside its range, or no output is left.</exception>
     public static MeasuredResult NextApsisKepler(int apsis, Measured jdTt, Measured epochJdTt, Measured meanAnomaly, Measured meanMotion, Measured semiMajorAxis, Measured eccentricity) =>
         NextApsisKeplerPropagate(apsis, [jdTt.Value, epochJdTt.Value, meanAnomaly.Value, meanMotion.Value, semiMajorAxis.Value, eccentricity.Value], [jdTt.StdDev, epochJdTt.StdDev, meanAnomaly.StdDev, meanMotion.StdDev, semiMajorAxis.StdDev, eccentricity.StdDev]);
 
     /// <summary>Calls rm_sky_next_apsis_kepler_propagate with spans and an optional correlation matrix.</summary>
+    /// <param name="apsis">The integer input.</param>
     /// <param name="values">The nominal values of the real inputs, in the order of the plain call.</param>
     /// <param name="stdDevs">The standard deviations; 0 is an exact input.</param>
     /// <param name="corr">The row-major correlation matrix, or empty for independent inputs.</param>

@@ -270,12 +270,15 @@ def gen_propagate(out: list[str], natives: list[str]) -> None:
         meas = [f"Measured {camel(i)}" for i in inputs]
         out += [
             f"    /// <summary>Calls {pascal_name} with measured inputs; the value has the same bits as the plain call.</summary>",
+            *[f"    /// <param name=\"{u}\">The integer input.</param>" for u in lead_use],
+            *[f"    /// <param name=\"{camel(i)}\">The measured input: value and standard deviation.</param>" for i in inputs],
             "    /// <returns>Value, standard deviation and gradient of each output, with near_limit warnings.</returns>",
             "    /// <exception cref=\"SkyException\">An input is outside its range, or no output is left.</exception>",
             f"    public static MeasuredResult {pascal_name}({', '.join(lead_sig + meas)}) =>",
             f"        {pascal_name}Propagate({', '.join(lead_use + ['[' + ', '.join(camel(i) + '.Value' for i in inputs) + ']', '[' + ', '.join(camel(i) + '.StdDev' for i in inputs) + ']'])});",
             "",
             f"    /// <summary>Calls rm_sky_{name}_propagate with spans and an optional correlation matrix.</summary>",
+            *[f"    /// <param name=\"{u}\">The integer input.</param>" for u in lead_use],
             "    /// <param name=\"values\">The nominal values of the real inputs, in the order of the plain call.</param>",
             "    /// <param name=\"stdDevs\">The standard deviations; 0 is an exact input.</param>",
             "    /// <param name=\"corr\">The row-major correlation matrix, or empty for independent inputs.</param>",
