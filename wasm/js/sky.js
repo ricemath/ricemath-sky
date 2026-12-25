@@ -334,12 +334,16 @@ export async function load(source) {
    * @returns {(...args: any[]) => unknown}
    */
   function withMeasured(plain, name, keys, camelCase) {
-    const { pre, inputs } = MEASURED[name];
+    const { pre, inputs, outputs, order } = MEASURED[name];
+    // An event function: the measured form gives the event time only, not the plain record.
+    if (outputs !== undefined) keys = outputs.map(output => (camelCase ? output.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()) : output));
     const styled = inputs.map(input => (camelCase ? input.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()) : input));
-    return (...args) => {
-      if (args.every(v => typeof v === 'number')) return plain(...args);
+    return (...plainArgs) => {
+      if (plainArgs.every(v => typeof v === 'number')) return plain(...plainArgs);
       // Records are inspected only now, after the numeric check found a non-number.
-      if (!args.some(v => v !== null && typeof v === 'object')) return plain(...args);
+      if (!plainArgs.some(v => v !== null && typeof v === 'object')) return plain(...plainArgs);
+      // A function whose plain argument order differs from the measured order is put in the measured order.
+      const args = order !== undefined && plainArgs.length === order.length ? order.map(i => plainArgs[i]) : plainArgs;
       if (args.length !== pre + inputs.length) throw new TypeError(`${name} takes ${pre + inputs.length} arguments`);
       /** @type {number[]} */
       const values = [];

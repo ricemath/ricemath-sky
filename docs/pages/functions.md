@@ -632,6 +632,8 @@ This table lists, for each function, the uncertain form, the limits that give a 
 | moon_illumination, lunar_shadow_radii, illuminated_fraction, phase_angle, bright_limb_angle | `_u` forms with the same names. | `jd_tt`, distances and angles near their ranges. | none; the elongation has no slope at a lunar latitude of 0 with equal longitudes. |
 | next_apsis_kepler | `next_apsis_kepler_u`. | orbit elements near their ranges. | the time jumps by one period within 2 standard deviations of the apsis: unavailable. |
 | precess_equatorial, equatorial_to_galactic, galactic_to_equatorial | `_u` forms with the same names. | a declination near pi/2. | none. |
+
+JavaScript, Excel and Fortran have the form with an uncertainty for each function in this table. In JavaScript, call the same name with `{ value, stdDev }` records. In Excel, use the function with the ending `_U`. In Fortran, call the same `sky_` name with `measured` arguments; the subroutine `sky_<name>_m` is the specific form. For the event functions (`next_moon_quarter`, `next_moon_apsis`, `next_moon_node`, `next_lunar_eclipse`, `next_solar_eclipse`, `next_apsis_kepler`), the result of a call with an uncertainty is the event time (`next_apsis_kepler` also gives the distance). The kind, the node direction and the other whole-number fields are not in that result. A function that takes a callback has no form with an uncertainty in these languages and is not in this table.
 | local_solar_eclipse, day_of_week, rise_transit_set, constellation_at, constellation_at_b1875 | none: plain numbers only. | none. | none. |
 
 All other functions take plain numbers only.

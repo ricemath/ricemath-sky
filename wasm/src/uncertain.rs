@@ -59,6 +59,48 @@ macro_rules! entry {
     };
 }
 
+/// A measured call through the array form `_propagate` of the C library (the functions that have no
+/// `_u` form). The gradient comes from the C library.
+macro_rules! entry_p {
+    ($fname:ident, $capi:ident, $np:literal, [$($pre:ident: $pty:ty),*], $n:literal, $m:literal) => {
+        fn $fname(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+            let Some((pre_args, rest)) = args.split_at_checked($np) else {
+                return bad_call(detail, "wrong argument count");
+            };
+            if rest.len() != 2 * $n {
+                return bad_call(detail, "wrong argument count");
+            }
+            let pre_it = &mut pre_args.iter();
+            $(
+                let Some(Ok($pre)) = pre_it.next().map(|v| v.to_string().parse::<$pty>()) else {
+                    return bad_call(detail, "invalid integer argument");
+                };
+            )*
+            let _ = &pre_it;
+            let (xs, us) = rest.split_at($n);
+            let mut ov = [0.0_f64; $m];
+            let mut os = [0.0_f64; $m];
+            let mut on = [0_i32; $m];
+            let mut grad = [0.0_f64; { $m * $n }];
+            // SAFETY: the buffers have the sizes of the call and `detail` is a writable error detail.
+            let code = unsafe {
+                capi::$capi(
+                    $($pre,)* xs.as_ptr(), us.as_ptr(), core::ptr::null(), ov.as_mut_ptr(),
+                    os.as_mut_ptr(), on.as_mut_ptr(), grad.as_mut_ptr(), core::ptr::from_mut(detail),
+                )
+            };
+            if code != 0 {
+                return code;
+            }
+            let rows = ov.iter().zip(os.iter()).zip(on.iter()).zip(grad.chunks_exact($n));
+            for (((value, std_dev), note), row) in rows {
+                out.extend([*value, *std_dev, f64::from(*note)]);
+                out.extend(row.iter().copied());
+            }
+            0
+        }
+    };
+}
 entry! { julian_day, rm_sky_julian_day_u, 2, [year: i32, month: u32], [day], 1, 1, |x, u| one(ricemath_sky::time::julian_day_propagate(year, month, x, u, None)) }
 entry! { delta_t, rm_sky_delta_t_u, 0, [], [year], 1, 1, |x, u| one(ricemath_sky::time::delta_t_propagate(x, u, None)) }
 entry! { tt_from_ut1, rm_sky_tt_from_ut1_u, 0, [], [jd_ut1, delta_t], 2, 1, |x, u| one(ricemath_sky::time::tt_from_ut1_propagate(x, u, None)) }
@@ -95,9 +137,15 @@ entry! { bright_limb_angle, rm_sky_bright_limb_angle_u, 0, [], [sun_right_ascens
 entry! { moon_illumination, rm_sky_moon_illumination_u, 0, [], [jd_tt], 1, 3, |x, u| ricemath_sky::phases::moon_illumination_propagate(x, u, None) }
 entry! { lunar_shadow_radii, rm_sky_lunar_shadow_radii_u, 0, [], [jd_tt], 1, 2, |x, u| ricemath_sky::phases::lunar_shadow_radii_propagate(x, u, None) }
 entry! { next_solar_longitude, rm_sky_next_solar_longitude_u, 0, [], [jd_tt, longitude], 2, 1, |x, u| one(ricemath_sky::sun_events::next_solar_longitude_propagate(x, u, None)) }
+entry_p! { next_moon_quarter, rm_sky_next_moon_quarter_propagate, 0, [], 1, 1 }
+entry_p! { next_moon_apsis, rm_sky_next_moon_apsis_propagate, 0, [], 1, 1 }
+entry_p! { next_moon_node, rm_sky_next_moon_node_propagate, 0, [], 1, 1 }
+entry_p! { next_lunar_eclipse, rm_sky_next_lunar_eclipse_propagate, 0, [], 1, 1 }
+entry_p! { next_solar_eclipse, rm_sky_next_solar_eclipse_propagate, 0, [], 1, 1 }
+entry_p! { next_apsis_kepler, rm_sky_next_apsis_kepler_propagate, 1, [apsis: i32], 6, 2 }
 
 /// Names of the measured functions, in dispatch order.
-pub(crate) const NAMES: [&CStr; 36] = [
+pub(crate) const NAMES: [&CStr; 42] = [
     c"julian_day",
     c"delta_t",
     c"tt_from_ut1",
@@ -134,9 +182,15 @@ pub(crate) const NAMES: [&CStr; 36] = [
     c"moon_illumination",
     c"lunar_shadow_radii",
     c"next_solar_longitude",
+    c"next_moon_quarter",
+    c"next_moon_apsis",
+    c"next_moon_node",
+    c"next_lunar_eclipse",
+    c"next_solar_eclipse",
+    c"next_apsis_kepler",
 ];
 type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-const HANDLERS: [Handler; 36] = [
+const HANDLERS: [Handler; 42] = [
     julian_day,
     delta_t,
     tt_from_ut1,
@@ -173,6 +227,12 @@ const HANDLERS: [Handler; 36] = [
     moon_illumination,
     lunar_shadow_radii,
     next_solar_longitude,
+    next_moon_quarter,
+    next_moon_apsis,
+    next_moon_node,
+    next_lunar_eclipse,
+    next_solar_eclipse,
+    next_apsis_kepler,
 ];
 /// Runs a numbered measured function. Bad calls return 100; failures clear `out`.
 pub(crate) fn call_u(

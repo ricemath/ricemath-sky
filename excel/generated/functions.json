@@ -2820,6 +2820,210 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "NEXT_MOON_QUARTER_U",
+      "name": "NEXT_MOON_QUARTER_U",
+      "description": "Find the next quarter of the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_MOON_APSIS_U",
+      "name": "NEXT_MOON_APSIS_U",
+      "description": "Find the next apsis of the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_MOON_NODE_U",
+      "name": "NEXT_MOON_NODE_U",
+      "description": "Find the next node of the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_LUNAR_ECLIPSE_U",
+      "name": "NEXT_LUNAR_ECLIPSE_U",
+      "description": "Find the next lunar eclipse. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_SOLAR_ECLIPSE_U",
+      "name": "NEXT_SOLAR_ECLIPSE_U",
+      "description": "Find the next solar eclipse. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_APSIS_KEPLER_U",
+      "name": "NEXT_APSIS_KEPLER_U",
+      "description": "Find the next perihelion or aphelion on a two-body (Kepler) orbit. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "apsis",
+          "description": "0 for perihelion, 1 for aphelion.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epoch_jd_tt",
+          "description": "Epoch of the orbit, TT Julian day.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_anomaly",
+          "description": "Mean anomaly at the epoch in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_motion",
+          "description": "Mean motion in radians per day, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "semi_major_axis",
+          "description": "Semi-major axis in au, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eccentricity",
+          "description": "Eccentricity, from 0 to below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "epoch_jd_tt_std",
+          "description": "Standard deviation of epoch_jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_anomaly_std",
+          "description": "Standard deviation of mean_anomaly, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean_motion_std",
+          "description": "Standard deviation of mean_motion, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "semi_major_axis_std",
+          "description": "Standard deviation of semi_major_axis, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eccentricity_std",
+          "description": "Standard deviation of eccentricity, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

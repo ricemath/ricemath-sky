@@ -107,6 +107,12 @@ const associations: Record<string, (...args: never[]) => unknown> = {
   MOON_ILLUMINATION_U: functions.moon_illumination_u,
   LUNAR_SHADOW_RADII_U: functions.lunar_shadow_radii_u,
   NEXT_SOLAR_LONGITUDE_U: functions.next_solar_longitude_u,
+  NEXT_MOON_QUARTER_U: functions.next_moon_quarter_u,
+  NEXT_MOON_APSIS_U: functions.next_moon_apsis_u,
+  NEXT_MOON_NODE_U: functions.next_moon_node_u,
+  NEXT_LUNAR_ECLIPSE_U: functions.next_lunar_eclipse_u,
+  NEXT_SOLAR_ECLIPSE_U: functions.next_solar_eclipse_u,
+  NEXT_APSIS_KEPLER_U: functions.next_apsis_kepler_u,
 };
 
 await Office.onReady();

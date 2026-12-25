@@ -32,12 +32,20 @@ export function measured(
   pre: number,
   inputs: number[],
   deviations: (number | null)[],
+  plainOrder?: { member: string; plainAt: number },
 ): Cell[][] {
-  const run = (engine().f64 as unknown as Record<string, Run>)[name];
+  // A function with no numeric member is run by its member of the JavaScript package; its
+  // one integer input is at the index plainAt of the plain order.
+  const table = plainOrder ? (engine() as unknown as Record<string, Run>) : engine().f64;
+  const run = (table as unknown as Record<string, Run>)[plainOrder?.member ?? name];
   if (!run) throw new Error(`no measured function ${name}`);
-  const args = inputs.map((value, i): number | Item =>
-    i < pre ? value : { value, stdDev: deviations[i - pre] ?? 0 },
-  );
+  const at = plainOrder?.plainAt;
+  const args = inputs.map((value, i): number | Item => {
+    if (at !== undefined) {
+      return i === at ? value : { value, stdDev: deviations[i - (i > at ? 1 : 0)] ?? 0 };
+    }
+    return i < pre ? value : { value, stdDev: deviations[i - pre] ?? 0 };
+  });
   const result = call(() => run(...args));
   const { warnings } = result;
   if ("value" in result) {

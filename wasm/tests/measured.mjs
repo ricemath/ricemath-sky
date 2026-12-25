@@ -16,7 +16,7 @@ console.warn = message => { warned.push(String(message)); };
 
 // Scenario: Plain JavaScript compatibility. Given numbers only, the result is the plain result, bit for bit.
 {
-  assert.equal(Object.keys(MEASURED).length, 36);
+  assert.equal(Object.keys(MEASURED).length, 42);
   assert.equal(bits(sky.deltaT(2024.5)), bits(sky.call('delta_t', [2024.5])[0]));
   assert.equal(bits(sky.f64.delta_t(2024.5)), bits(sky.call('delta_t', [2024.5])[0]));
   assert.deepEqual(Object.keys(sky.sunPosition(2460000.5)), ['trueLongitude', 'apparentLongitude', 'distance', 'rightAscension', 'declination']);
@@ -109,6 +109,28 @@ console.warn = message => { warned.push(String(message)); };
   assert.throws(() => sky.f64.delta_t({ value: 1900, stdDev: 1e-9 }), e => e instanceof SkyError && e.code === 8);
   // Given the zenith, every output of the horizontal conversion is lost: an error.
   assert.throws(() => sky.f64.equatorial_to_horizontal({ value: 0, stdDev: 0.01 }, 0.5, 0.5), e => e instanceof SkyError && e.code === 8);
+}
+
+// Scenario: event functions. Given a start day with an uncertainty, the event time keeps the plain bits and has a deviation.
+{
+  const jd = 2460000.5;
+  for (const name of ['next_moon_quarter', 'next_moon_apsis', 'next_moon_node', 'next_lunar_eclipse', 'next_solar_eclipse']) {
+    const plain = sky.f64[name](jd);
+    const got = sky.f64[name]({ value: jd, stdDev: 0.01 });
+    assert.deepEqual(Object.keys(got), ['jd_tt', 'warnings', 'unavailable'], name);
+    assert.equal(bits(got.jd_tt.value), bits(plain.jd_tt), `${name} value bits`);
+    assert.ok(got.jd_tt.stdDev >= 0 && Number.isFinite(got.jd_tt.gradient[0]), `${name} deviation`);
+    assert.equal(sky.f64[name]({ value: jd, stdDev: 0 }).jd_tt.stdDev, 0, `${name} exact input`);
+    // Given a negative deviation, the call fails with an invalid input error.
+    assert.throws(() => sky.f64[name]({ value: jd, stdDev: -1 }), e => e instanceof SkyError, `${name} invalid`);
+  }
+  assert.deepEqual(Object.keys(sky.nextMoonQuarter({ value: jd, stdDev: 0.01 })), ['jdTt', 'warnings', 'unavailable']);
+  const orbit = [2451545, 0.5, 0.07, 0.387, 0.2];
+  const plain = sky.nextApsisKepler(jd, 1, ...orbit);
+  const got = sky.nextApsisKepler({ value: jd, stdDev: 0.01 }, 1, ...orbit);
+  assert.equal(bits(got.jdTt.value), bits(plain.jdTt));
+  assert.equal(bits(got.distance.value), bits(plain.distance));
+  assert.throws(() => sky.nextApsisKepler({ value: jd, stdDev: -1 }, 1, ...orbit), e => e instanceof SkyError);
 }
 
 console.warn = realWarn;

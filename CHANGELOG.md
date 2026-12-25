@@ -4,8 +4,8 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- JavaScript, Excel and Fortran: the forms with an uncertainty that were missing. JavaScript and Excel (`_U`) have `next_moon_quarter`, `next_moon_apsis`, `next_moon_node`, `next_lunar_eclipse`, `next_solar_eclipse` and `next_apsis_kepler`. Fortran has 36 forms (`sky_<name>_m`, made by `tools/fortran/gen_measured.py`). A coverage test (`tests/uncertainty_coverage_js_excel_fortran.rs`) in the gate fails when a form is missing. The plain calls do not change.
 - Tests: the last tests that start `bash`, `sha256sum`, `cc` or `g++` now skip with a SKIP line when the program is missing; with `RICEMATH_REPO_TESTS=1` a missing program still fails.
-
 - C#: numbers with an uncertainty: `Measured` (value, `StdDev`) and an overload of the same name for each in-scope method, a `MeasuredResult` with `Value`, `StdDev`, `Gradient`, `IsAvailable` and `Warnings`, and a method with the ending `Propagate` that takes spans and a correlation matrix. `SkyErrorKind` gains `BadCorrelation` and `Unavailable`. Plain calls do not change. Added to `csharp/README.md` and the guide page.
 - New guide page `docs/guide/numbers-with-an-uncertainty.md`: when to use numbers with an uncertainty, the plain and the uncertain call side by side in each language, warnings, corners, unavailable outputs and correlated inputs. README.md and `docs/pages/functions.md` link to it. Plain calls do not change.
 - Excel XLL: 17 more worksheet functions (`SKY.DAY_OF_WEEK`, `DAY_OF_YEAR`, `GREGORIAN_EASTER`, `JD_FROM_UNIX`, `UNIX_FROM_JD`, `EQUINOX_SOLSTICE`, `EQUATION_OF_TIME`, `SUN_HOUR_ANGLE`, `SUN_HORIZONTAL`, `MOON_HORIZONTAL`, `MOON_TOPOCENTRIC`, `LUNAR_SHADOW_RADII`, `NEXT_SOLAR_LONGITUDE`, `NEXT_MOON_APSIS`, `NEXT_MOON_NODE`, `NEXT_LUNAR_ECLIPSE`, `NEXT_SOLAR_ECLIPSE`); `rise_transit_set`, `next_apsis_search` and `planet_transit_search` stay out because they need a function as input.

@@ -14,6 +14,15 @@ PAT = re.compile(
     r"\|x, u\| (.*) \}$",
     re.MULTILINE,
 )
+PROPAGATE = (ROOT / "capi/src/uncertain.rs").read_text()
+ARRAY_FORM = [
+    ("next_moon_quarter", ["jd_tt"]),
+    ("next_moon_apsis", ["jd_tt"]),
+    ("next_moon_node", ["jd_tt"]),
+    ("next_lunar_eclipse", ["jd_tt"]),
+    ("next_solar_eclipse", ["jd_tt"]),
+    ("next_apsis_kepler", None),
+]
 TEMPLATES = ROOT / "tools/wasm_measured"
 
 
@@ -32,6 +41,7 @@ def main() -> None:
         "export const MEASURED = Object.freeze({",
     ]
     names = []
+    array_js = []
     for m in PAT.finditer(SRC):
         capi, pre, args = m[1], split(m[2]), split(m[3])
         name = capi.removeprefix("rm_sky_")
@@ -42,6 +52,30 @@ def main() -> None:
         quoted = ", ".join(repr(a) for a in args)
         js.append(f"  {name}: {{ pre: {len(pre)}, inputs: [{quoted}] }},")
         names.append(name)
+    # Functions with only the array form `_propagate` in the C library:
+    # (name, outputs of the JS record).
+    for name, outputs in ARRAY_FORM:
+        m = re.search(
+            r'^propagate! \{ "[^"]*", rm_sky_'
+            + name
+            + r"_propagate, \w+,\n\[([^\]]*)\], \[([^\]]*)\], (\d+), (\d+),",
+            PROPAGATE,
+            re.MULTILINE,
+        )
+        assert m, name
+        pre, args = split(m[1]), split(m[2])
+        rust.append(
+            f"entry_p! {{ {name}, rm_sky_{name}_propagate, {len(pre)}, "
+            f"[{', '.join(pre)}], {m[3]}, {m[4]} }}\n"
+        )
+        quoted = ", ".join(repr(a.strip('"')) for a in args)
+        extra = f", outputs: [{', '.join(repr(o) for o in outputs)}]" if outputs else ""
+        if name == "next_apsis_kepler":
+            # The plain call takes the day first, the measured call takes the integer input first.
+            extra += ", order: [1, 0, 2, 3, 4, 5, 6]"
+        array_js.append(f"  {name}: {{ pre: {len(pre)}, inputs: [{quoted}]{extra} }},")
+        names.append(name)
+    js.extend(array_js)
     tail = (TEMPLATES / "tail.rs.txt").read_text()
     tail = tail.replace("@COUNT@", str(len(names)))
     tail = tail.replace("@NAMES@", ", ".join(f'c"{n}"' for n in names))

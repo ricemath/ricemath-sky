@@ -130,7 +130,9 @@ export async function checkF64(sky) {
     const overloads = (plain, mresult, ptype) => measured
       ? `{ (${plain}): ${ptype}; (${args.map((_, i) => `a${i}: number${i >= measured.pre ? ' | Measurement' : ''}`).join(', ')}): ${mresult} }`
       : `(${plain}) => ${ptype}`;
-    const measuredResult = r => (keys ? `MeasuredFields<${r}>` : 'MeasuredSingle');
+    const measuredResult = (r, camelCase = false) => (measured?.outputs
+      ? `MeasuredFields<{ ${measured.outputs.map(o => `${camelCase ? camel(o) : o}: number`).join('; ')} }>`
+      : keys ? `MeasuredFields<${r}>` : 'MeasuredSingle');
     lines.push(`type Sig_${name} = Check<Equal<Sky['f64']['${name}'], ${overloads(params, measuredResult(result), result)}>>;`);
     lines.push(`const out_${name}: ${result} = sky.f64.${name}(${args.join(', ')});`);
     lines.push('// @ts-expect-error missing arguments', `sky.f64.${name}();`);
@@ -143,7 +145,7 @@ export async function checkF64(sky) {
       const events = keys?.[0] === 'rise';
       const old = keys ? `{ ${keys.slice(0, events ? 3 : keys.length)
         .map(key => `${camel(key)}: number${events ? ' | null' : ''}`).join('; ')} }` : 'number';
-      lines.push(`type Old_${name} = Check<Equal<Sky['${legacy}'], ${overloads(params, measuredResult(old), old)}>>;`);
+      lines.push(`type Old_${name} = Check<Equal<Sky['${legacy}'], ${overloads(params, measuredResult(old, true), old)}>>;`);
       lines.push(`const old_${name}: ${old} = sky.${legacy}(${args.join(', ')});`);
     }
   }
