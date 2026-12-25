@@ -141,9 +141,9 @@ def test_pyproject_builds_with_maturin() -> None:
         maturin["module-name"] == "pyrmathsky._native_pyo3",
         'maturin["module-name"] == "pyrmathsky._native_pyo3"',
     )
-    _check("pyo3/abi3-py311" in maturin["features"], '"pyo3/abi3-py311" in maturin["features"]')
     cargo = (PYTHON / maturin["manifest-path"]).read_text(encoding="utf-8")
-    _check('"abi3-py311"' in cargo, "'\"abi3-py311\"' in cargo")
+    _check('abi3 = ["pyo3/abi3-py311"]' in cargo, "abi3 feature turns on pyo3/abi3-py311")
+    _check('default = ["abi3"]' in cargo, "abi3 is a default feature")
 
 
 def test_wheel_workflow_has_no_publish_step_and_no_secret() -> None:
