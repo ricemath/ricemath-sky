@@ -19,3 +19,20 @@ if [ -f cobol/examples/example.cob ]; then
        block { print }' cobol/README.md > "$out/example.expected"
   diff -u "$out/example.expected" "$out/example.out"
 fi
+# The -U programs (numbers with an uncertainty): the generated source is current, then the tests and the example.
+python3 -I tools/gen_cobol_u.py >/dev/null
+git diff --exit-code -- cobol/src/rmsky-u.cob >/dev/null || { echo "cobol/src/rmsky-u.cob is not current: run tools/gen_cobol_u.py" >&2; exit 1; }
+usrc="cobol/src/rmsky-u.cob cobol/src/rmsky-u-finish.cob"
+cobc -x -free -fstatic-call -I cobol/copy -o "$out/uncertain-test" cobol/tests/uncertain_test.cob $usrc "$out/support.o" "$lib" -ldl -lpthread -lm
+"$out/uncertain-test" tests/data/uncertain_reference.tsv | tee "$out/uncertain-test.out"
+grep -q "all checks passed" "$out/uncertain-test.out"
+cobc -x -free -fstatic-call -I cobol/copy -o "$out/uncertain-example" cobol/examples/uncertain.cob $usrc "$lib" -ldl -lpthread -lm
+"$out/uncertain-example" > "$out/uncertain-example.out"
+awk '/^<!-- expected output of cobol\/examples\/uncertain.cob -->$/ { marker = 1; next }
+     marker && /^```/ { if (block) exit; block = 1; next }
+     block { print }' cobol/README.md > "$out/uncertain-example.expected"
+diff -u "$out/uncertain-example.expected" "$out/uncertain-example.out"
+# Coverage: each in-scope propagate call has a -U program.
+for f in $(grep -o 'rm_sky_[a-z0-9_]*_propagate(' capi/include/ricemath_sky_uncertain.h | sed 's/rm_sky_//;s/_propagate(//' | sort -u); do
+  grep -q "rm_sky_${f}_propagate\" using" cobol/src/rmsky-u.cob || { echo "no -U program for $f" >&2; exit 1; }
+done
