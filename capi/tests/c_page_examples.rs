@@ -5,8 +5,12 @@
 //! that follows is the output, in a block with the language `text` or `output`.
 //! Set `C_PAGE_PRINT=1` to print the real output of each example, to paste it into the page.
 
+#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+mod tool_present;
 
 /// Return the text of the page.
 fn page() -> String {
@@ -86,6 +90,7 @@ fn static_library() -> Result<PathBuf, String> {
 }
 
 /// Compile one C file with the page rules, run it and return what it prints.
+#[cfg(all(unix, not(target_env = "musl")))]
 fn compile_and_run(dir: &Path, name: &str, source: &str) -> Result<String, String> {
     let c_file = dir.join(format!("{name}.c"));
     let exe = dir.join(name);
@@ -114,6 +119,7 @@ fn compile_and_run(dir: &Path, name: &str, source: &str) -> Result<String, Strin
 }
 
 /// Run every pair and return the first difference as an error.
+#[cfg(all(unix, not(target_env = "musl")))]
 fn run_all() -> Result<usize, String> {
     let dir = root().join("target/capi/page-examples");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -141,8 +147,12 @@ fn run_all() -> Result<usize, String> {
 }
 
 /// Given docs/c-api.md, when each example is compiled and run, then its output is the block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn page_examples_print_the_text_on_the_page() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let result = run_all();
     assert!(
         result.as_ref().is_ok_and(|count| *count >= 28),

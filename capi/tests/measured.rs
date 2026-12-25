@@ -1,8 +1,12 @@
 //! Compiles and runs `capi/tests/measured.c` as C99, and checks that each measured declaration
 //! has an export and a pair (double and single precision).
 
+#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
+
 use std::path::PathBuf;
 use std::process::Command;
+
+mod tool_present;
 
 type Step = Result<(), String>;
 
@@ -10,8 +14,12 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_measured_program() -> Step {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let dir = root().join("target/capi/measured");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let exe = dir.join("measured");
