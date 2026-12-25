@@ -78,7 +78,22 @@ def generate() -> str:
             lines.append(f"export function {name}_u(")
             lines.extend(f"  {s}," for s in signature)
             lines.append("): (number | string | Error)[][] {")
-        lines.append(f'  return measured("{name}", {pre}, [{values}], [{devs}]);')
+        call = f'  return measured("{name}", {pre}, [{values}], [{devs}]);'
+        if len(call) <= 100:
+            lines.append(call)
+        else:
+            lines.append("  return measured(")
+            lines.append(f'    "{name}",')
+            lines.append(f"    {pre},")
+            for items in (values, devs):
+                row = f"    [{items}],"
+                if len(row) <= 100:
+                    lines.append(row)
+                else:
+                    lines.append("    [")
+                    lines.extend(f"      {i}," for i in items.split(", "))
+                    lines.append("    ],")
+            lines.append("  );")
         lines.append("}")
         text = "\n".join(lines)
         text = text.replace("ROW + UNAVAILABLE", "One row for each output: value, std_dev, note. "
