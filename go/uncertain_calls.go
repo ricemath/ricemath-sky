@@ -133,7 +133,7 @@ func oneP(s callSpec, x, u []float64, corr [][]float64) (Propagated, error) {
 }
 
 // two runs a two-output function. The error is not nil only when both outputs are unavailable.
-func two(s callSpec, m []Measured, corr [][]float64, strict bool) (Field, Field, error) {
+func two(s callSpec, m []Measured, corr [][]float64, strict bool) (first, second Field, err error) {
 	f, err := runCall(s, m, corr, strict)
 	if err != nil {
 		return Field{}, Field{}, err
@@ -141,7 +141,7 @@ func two(s callSpec, m []Measured, corr [][]float64, strict bool) (Field, Field,
 	return f[0], f[1], FirstError(f[0], f[1])
 }
 
-func twoP(s callSpec, x, u []float64, corr [][]float64) (Field, Field, error) {
+func twoP(s callSpec, x, u []float64, corr [][]float64) (first, second Field, err error) {
 	m, err := measuredFrom(x, u, len(s.inputs))
 	if err != nil {
 		return Field{}, Field{}, err

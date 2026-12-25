@@ -132,7 +132,7 @@ var deltaTSegments = [6]struct {
 }
 
 // deltaTPiece returns the value and derivative of piece k at y; the piece is extended past its years.
-func deltaTPiece(k int, y float64) (float64, float64) {
+func deltaTPiece(k int, y float64) (value, slope float64) {
 	if k >= 1 && k <= len(deltaTSegments) {
 		s := deltaTSegments[k-1]
 		t := y - s.origin

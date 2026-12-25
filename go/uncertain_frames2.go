@@ -21,7 +21,7 @@ const (
 	galNcpLonDeg  = 122.931_92
 )
 
-func precessDual(ra, dec, from, to dual) (dual, dual) {
+func precessDual(ra, dec, from, to dual) (ra2, dec2 dual) {
 	t0 := dualCenturies(from)
 	t := dualCenturies(to).sub(t0)
 	base := t0.scale(-0.000_139).addc(1.396_56).mul(t0).addc(2_306.218_1)
