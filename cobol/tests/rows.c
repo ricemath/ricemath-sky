@@ -1,4 +1,5 @@
 /* Test helper for functions_test.cob: read a tab file line by line, and build a boundary table from text. */
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
