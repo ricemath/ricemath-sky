@@ -212,6 +212,7 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       return (True, (C.Value.Rising, C.Value.Jd));
    end Next_Moon_Node;
 
+   use type Sky.Quarter;
    Sun_Radius_Km : constant Real := 695_700.0;
    Moon_Radius_Km : constant Real := 1_737.4;
    type Vector is array (1 .. 3) of Real;

@@ -220,6 +220,7 @@ package body Phase_Tests is
    procedure Measured_More (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use type P.F.U.Note_Kind;
+      use type P.Lunar_Eclipse_Kind;
       J0 : constant Real := Real (Sky.J2000);
       H : constant Real := 0.01;
    begin
