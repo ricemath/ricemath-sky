@@ -3,12 +3,13 @@
 use std::{fs, path::PathBuf};
 
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn read(relative: &str) -> Result<String, std::io::Error> {
@@ -244,6 +245,56 @@ fn uncertain_examples_compile_and_read_note_after_status_zero() -> Result<(), St
             ran.status.success() && text.contains(want),
             "{name}: {text}"
         );
+    }
+    Ok(())
+}
+
+#[test]
+fn workflow_has_ten_archives_with_levels_and_no_fused_multiply_add() -> Result<(), std::io::Error> {
+    // Given the workflow, when read, then 10 matrix entries, the RUSTFLAGS text and the count hold.
+    let source = read(".github/workflows/c-release.yml")?;
+    let (_, rest) = source.split_once("        include:\n").unwrap_or(("", ""));
+    let matrix = rest.split("    runs-on:").next().unwrap_or("");
+    assert_eq!(matrix.matches("          - target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline\n").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3\n").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4\n").count(), 2);
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    for required in [
+        "-C target-cpu=$LEVEL -C target-feature=-fma",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "built and not run",
+        "-eq 10",
+        "RICEMATH_SKY_LIB",
+        "RICEMATH_SKY_RESULTS",
+        "tests/c-archives/cpu.rs",
+    ] {
+        assert!(source.contains(required), "missing: {required}");
+    }
+    assert!(!source.contains("target-cpu=native"));
+    assert!(!source.contains("-eq 5"));
+    let cpu = read("tests/c-archives/cpu.rs")?;
+    for feature in ["avx512vl", "movbe", "lzcnt", "f16c", "bmi2"] {
+        assert!(cpu.contains(feature), "cpu.rs lacks {feature}");
+    }
+    Ok(())
+}
+
+#[test]
+fn docs_list_the_archive_table_with_the_normal_archive_first() -> Result<(), std::io::Error> {
+    // Given the C guide, when read, then the normal archive is first and levels are explained.
+    let docs = read("docs/c-api.md")?;
+    let normal = docs.find("| `x86_64-unknown-linux-gnu` | baseline");
+    let level = docs.find("| `x86_64-unknown-linux-gnu` | `x86-64-v3`");
+    assert!(normal.is_some() && normal < level);
+    for required in [
+        "aarch64-pc-windows-msvc",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+        "ricemath-sky-capi-<version>-<target>-<level>",
+        "A program stops on a processor below the level of its archive.",
+    ] {
+        assert!(docs.contains(required), "missing documentation: {required}");
     }
     Ok(())
 }

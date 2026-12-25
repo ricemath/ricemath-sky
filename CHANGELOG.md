@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- C library: archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for the processor levels `x86-64-v3` and `x86-64-v4` (Linux and Windows x86_64); the normal archives stay baseline.
 - Java: the shared types for numbers with an uncertainty: `Measured` (with `Measured.exact`), `MeasuredResult` (value, std_dev, gradient, near_limit warnings, unavailable outputs with reasons), the error kinds `BAD_CORRELATION` and `UNAVAILABLE` of `SkyException`, and the helper `Propagate` over the C `_propagate` calls. Every in-scope method with a C `_propagate` form now has an overload of the same name with `Measured` arguments that returns a `MeasuredResult`; its value has the same bits as the plain result. The plain calls do not change.
 - Fortran: numbers with an uncertainty (first group) for `sky_julian_day`, `sky_delta_t`, `sky_sun_position`, `sky_moon_illumination`, `sky_illuminated_fraction` and `sky_angular_separation`: the same generic name accepts `measured(value, std_dev)` inputs and an optional correlation matrix. The plain calls do not change.
 
