@@ -8,6 +8,7 @@ hand-written form (HAND) is left out. A function with no plain Fortran form is l
 
 import pathlib
 import re
+from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SRC = (ROOT / "capi/src/uncertain.rs").read_text()
@@ -23,7 +24,8 @@ HAND = {
     "angular_separation",
 }
 PAT = re.compile(
-    r'^propagate! \{ "[^"]*", rm_sky_(\w+?)_propagate, \w+,\n\[([^\]]*)\], \[([^\]]*)\], (\d+), (\d+),',
+    r'^propagate! \{ "[^"]*", rm_sky_(\w+?)_propagate, \w+,\n'
+    r"\[([^\]]*)\], \[([^\]]*)\], (\d+), (\d+),",
     re.MULTILINE,
 )
 BEGIN = "! BEGIN GENERATED MEASURED (tools/fortran/gen_measured.py)"
@@ -61,7 +63,7 @@ def wrap(head, items, tail, indent):
     return "\n".join(lines)
 
 
-def entries(plain_names):
+def entries(plain_names: set[str]) -> Iterator[tuple]:
     """Yield (name, pre, args, n, m) for the functions to write."""
     skipped = []
     for mt in PAT.finditer(SRC):
@@ -76,15 +78,23 @@ def entries(plain_names):
         print("no plain Fortran form:", ", ".join(skipped))
 
 
-def c_interface(name, pre, args):
+def c_interface(name: str, pre: list[str]) -> str:
     """Return the interface of the C function."""
     dummies = [p.split(":")[0].strip() for p in pre]
-    head = ["value", "std_dev", "corr", "out_value", "out_std_dev", "out_note", "out_grad", "detail"]
+    head = [
+        "value",
+        "std_dev",
+        "corr",
+        "out_value",
+        "out_std_dev",
+        "out_note",
+        "out_grad",
+        "detail",
+    ]
     out = [wrap(f"    function c_{name}_propagate(", dummies + head, ") &", "    ")]
     out.append(f'      bind(C, name="rm_sky_{name}_propagate") result(code)')
     out.append("      import")
-    for d in dummies:
-        out.append(f"      integer(c_int32_t), value :: {d}")
+    out.extend(f"      integer(c_int32_t), value :: {d}" for d in dummies)
     out += [
         "      real(c_double), intent(in) :: value(*)",
         "      real(c_double), intent(in) :: std_dev(*)",
@@ -100,10 +110,10 @@ def c_interface(name, pre, args):
     return "\n".join(out)
 
 
-def wrapper(name, pre, args, n, m):
+def wrapper(name: str, pre: list[str], args: list[str], n: int, m: int) -> str:
     """Return the Fortran subroutine of one function."""
     pnames = [p.split(":")[0].strip() for p in pre]
-    out = [wrap(f"  subroutine sky_{name}_m(", pnames + args + ["out", "err", "corr"], ")", "  ")]
+    out = [wrap(f"  subroutine sky_{name}_m(", [*pnames, *args, "out", "err", "corr"], ")", "  ")]
     out += [f"    integer(c_int32_t), intent(in) :: {p}" for p in pnames]
     out += [f"    type(measured), intent(in) :: {a}" for a in args]
     dim = "" if m == 1 else f"({m})"
@@ -137,7 +147,7 @@ def wrapper(name, pre, args, n, m):
     return "\n".join(out)
 
 
-def splice(path, text, anchor):
+def splice(path: pathlib.Path, text: str, anchor: str) -> None:
     """Put text between the markers in path; the first run puts them before anchor."""
     body = path.read_text()
     block = f"{BEGIN}\n{text}\n{END}\n"
@@ -151,10 +161,10 @@ def splice(path, text, anchor):
     path.write_text(body)
 
 
-def test_text(items):
+def test_text(items: list[tuple]) -> str:
     """Return the Fortran test program."""
     calls = []
-    for name, pre, args, n, m in items:
+    for name, pre, args, _n, m in items:
         pv = [("0_c_int32_t" if p.startswith("apsis") else "1_c_int32_t") for p in pre]
         good = pv + [f"measured({SAMPLE[a]}_c_double, 1.0e-6_c_double)" for a in args]
         bad = pv + [f"measured({SAMPLE[a]}_c_double, -1.0_c_double)" for a in args]
@@ -162,12 +172,19 @@ def test_text(items):
         out = "r1" if m == 1 else "rn"
         first = out if m == 1 else "rn(1)"
         calls.append(f"    ! {name}")
-        calls.append(wrap(f"    call sky_{name}(", good + [out, "err"], ")", "    "))
-        calls.append(f"    call check(err%code == 0 .and. {first}%value == {first}%value, '{name} status')")
-        calls.append(wrap(f"    call sky_{name}(", zero + [out, "err"], ")", "    "))
-        calls.append(f"    call check(err%code == 0 .and. {first}%std_dev == 0.0_c_double, '{name} exact input')")
-        calls.append(wrap(f"    call sky_{name}(", bad + [out, "err"], ")", "    "))
-        calls.append(f"    call check(err%code /= 0, '{name} negative std_dev is an error')")
+        calls.append(wrap(f"    call sky_{name}(", [*good, out, "err"], ")", "    "))
+        calls.append(
+            f"    call check(err%code == 0 .and. {first}%value == {first}%value, '{name} status')"
+        )
+        calls.append(wrap(f"    call sky_{name}(", [*zero, out, "err"], ")", "    "))
+        calls.append(
+            f"    call check(err%code == 0 .and. {first}%std_dev == 0.0_c_double, "
+            f"'{name} exact input')"
+        )
+        calls.append(wrap(f"    call sky_{name}(", [*bad, out, "err"], ")", "    "))
+        calls.append(
+            f"    call check(err%code /= 0, '{name} negative std_dev is an error')"
+        )
     return (
         "! Generated by python3 -I tools/fortran/gen_measured.py. Do not edit by hand.\n"
         "! Each generated measured form: a good call, an exact input, one invalid input.\n"
@@ -176,25 +193,29 @@ def test_text(items):
         "  type(sky_error) :: err\n\n"
         + "\n".join(calls)
         + "\n  if (failures /= 0) then\n    print '(a,i0,a)', 'FAILED: ', failures, ' check(s)'\n"
-        "    stop 1\n  end if\n  print '(a,i0,a)', 'measured_all: ', " + str(len(items)) + ", ' forms checked'\n\ncontains\n\n"
-        "  subroutine check(ok, what)\n    logical, intent(in) :: ok\n    character(len=*), intent(in) :: what\n"
+        "    stop 1\n  end if\n  print '(a,i0,a)', 'measured_all: ', "
+        + str(len(items))
+        + ", ' forms checked'\n\ncontains\n\n"
+        "  subroutine check(ok, what)\n    logical, intent(in) :: ok\n"
+        "    character(len=*), intent(in) :: what\n"
         "    if (.not. ok) then\n      failures = failures + 1\n      print '(2a)', 'check failed: ', what\n"
         "    end if\n  end subroutine check\n\nend program test_measured_all\n"
     )
 
 
-def main():
+def main() -> None:
     """Write all generated text."""
     main_text = MAIN.read_text()
     plain = set(re.findall(r"^  subroutine sky_(\w+)\(", main_text, re.MULTILINE))
     items = list(entries(plain))
     generics = "\n".join(
-        f"  interface sky_{i[0]}\n    module procedure sky_{i[0]}\n    module procedure sky_{i[0]}_m\n"
+        f"  interface sky_{i[0]}\n    module procedure sky_{i[0]}\n"
+        f"    module procedure sky_{i[0]}_m\n"
         f"  end interface sky_{i[0]}\n"
         for i in items
     )
     wrappers = "\n\n".join(wrapper(*i) for i in items)
-    ifaces = "\n".join(c_interface(i[0], i[1], i[2]) for i in items)
+    ifaces = "\n".join(c_interface(i[0], i[1]) for i in items)
     publics = "\n".join(f"  public :: c_{i[0]}_propagate" for i in items)
     splice(MAIN, generics, "contains\n")
     # wrappers go before "end module"; markers differ, so use a second pair
@@ -210,7 +231,11 @@ def main():
         body = body[:k] + block + "\n" + body[k:]
     MAIN.write_text(body)
     ub = UMOD.read_text()
-    for tag, text, anchor in (("PUBLIC", publics, "\n  integer, parameter :: SKY_NOTE_NONE"), ("IFACE", ifaces, "  end interface\n")):
+    parts = (
+        ("PUBLIC", publics, "\n  integer, parameter :: SKY_NOTE_NONE"),
+        ("IFACE", ifaces, "  end interface\n"),
+    )
+    for tag, text, anchor in parts:
         b0, e0 = f"{BEGIN} {tag}", f"{END} {tag}"
         block = f"{b0}\n{text}\n{e0}\n"
         if b0 in ub:
