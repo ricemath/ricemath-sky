@@ -6,8 +6,9 @@ python3 tools/gen_ada_uncertainty_docs.py   (add --check to compare with the fil
 """
 
 import re
-import sys
 from pathlib import Path
+
+from uncertainty_docs_common import write_or_check
 
 ROOT = Path(__file__).resolve().parent.parent
 FUNC = re.compile(
@@ -28,7 +29,10 @@ def overloads() -> dict[str, tuple[str, list[tuple[str, str]]]]:
     out = {}
     for p in sorted((ROOT / "ada/src").glob("*.ads")):
         text = re.sub(r"--[^\n]*", "", p.read_text(encoding="utf-8"))
-        pkg = re.search(r"^package\s+([\w.]+)", text, re.MULTILINE).group(1)
+        found = re.search(r"^package\s+([\w.]+)", text, re.MULTILINE)
+        if found is None:
+            continue
+        pkg = found.group(1)
         for m in FUNC.finditer(text):
             if "Measured" not in m.group(2):
                 continue
@@ -71,12 +75,7 @@ def render() -> str:
 
 def main() -> None:
     """Write the page, or with --check fail when the file on disk is stale."""
-    target = ROOT / "docs/pages/ada-uncertainty.md"
-    text = render()
-    if "--check" in sys.argv:
-        stale = target.read_text(encoding="utf-8") != text
-        sys.exit("ada-uncertainty.md is stale" if stale else 0)
-    target.write_text(text, encoding="utf-8")
+    write_or_check(ROOT / "docs/pages/ada-uncertainty.md", render())
 
 
 if __name__ == "__main__":
