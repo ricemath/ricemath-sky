@@ -134,7 +134,7 @@ package body Planet_Event_Tests is
         Pe.Next_Apsis_Kepler
           (((T0 + P - 1.0E-4), 1.0E-3), Pe.Perihelion,
            Elements (Exact (T0), Exact (0.0), Exact (E)));
-      Near : constant Pe.Apsis_Propagated :=
+      Edge : constant Pe.Apsis_Propagated :=
         Pe.Next_Apsis_Kepler
           (Exact (T0 + 1.0), Pe.Aphelion,
            Elements (Exact (T0), Exact (0.0), (0.99, 0.01)));
@@ -151,9 +151,9 @@ package body Planet_Event_Tests is
       Near (Sure.Distance.Gradient (6), -A, 1.0E-15, "d r / d e");
       Near (Both.Jd_Tt.Std_Dev, Want, 1.0E-12, "correlated std_dev");
       Assert (Seam.Jd_Tt.Note.Kind = Pe.F.U.Unavailable, "seam unavailable");
-      Assert (Near.Distance.Note.Kind = Pe.F.U.Near_Limit,
+      Assert (Edge.Distance.Note.Kind = Pe.F.U.Near_Limit,
               "near limit warning");
-      Assert (Near.Distance.Raw = A * (1.0 + 0.99), "near-limit bits");
+      Assert (Edge.Distance.Raw = A * (1.0 + 0.99), "near-limit bits");
    end Test_Kepler_Measured;
 
    procedure Test_Search (T : in out AUnit.Test_Cases.Test_Case'Class) is
