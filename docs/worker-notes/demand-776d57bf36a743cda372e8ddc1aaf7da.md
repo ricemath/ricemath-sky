@@ -1,2 +1,0 @@
-start: fix allow attrs, baseline, eprintln
-- 2026-12-25T13:41:10Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: CHANGELOG.md, capi/tests/c_page_examples.rs, capi/tests/measured.rs, capi/tests/tool_present/mod.rs, docs/ada.md, docs/pages/ada-uncertainty.md, docs/uncertainty-scope.md, docs/worker-notes/demand-776d57bf36a743cda372e8ddc1aaf7da.md, tests/ada_uncertainty_coverage.rs, tests/tool_present/mod.rs, tools/gate.sh, tools/gen_ada_uncertainty_docs.py.
