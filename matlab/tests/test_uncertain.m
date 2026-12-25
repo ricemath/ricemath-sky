@@ -1,5 +1,5 @@
 function test_uncertain()
-    % TEST_UNCERTAIN Given scalar measurement structs, the same-name calls return the reference slopes.
+    % TEST_UNCERTAIN Scalar measurement structs give the reference slopes.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     check_plain_unchanged();
@@ -48,7 +48,8 @@ function check_reference(path)
             record = result.(names{output});
         end
         assert(all(abs(record.gradient - g) <= 1e-9 * abs(g) + 1e-12), cells{1});
-        assert(abs(record.std_dev - sqrt(sum(g .^ 2)) * 1e-6) <= 1e-9 * abs(record.std_dev) + 1e-12);
+        expected = sqrt(sum(g.^2)) * 1e-6;
+        assert(abs(record.std_dev - expected) <= 1e-9 * abs(record.std_dev) + 1e-12);
         seen = seen + 1;
     end
     assert(seen > 0);
@@ -83,7 +84,8 @@ function check_jump_and_warning()
     lastwarn('');
     result = ricemath.sky.geocentric_observer(measured(1.5707, 0.001), 100);
     [~, id] = lastwarn();
-    assert(strcmp(id, 'ricemath:sky:near_limit') && isstruct(result) && isfield(result, 'unavailable') == 0);
+    assert(strcmp(id, 'ricemath:sky:near_limit') && isstruct(result));
+    assert(~isfield(result, 'unavailable'));
 end
 
 %!test
