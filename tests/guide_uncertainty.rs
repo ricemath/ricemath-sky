@@ -42,7 +42,7 @@ fn guide_warning_example_prints_shown_line() {
     assert_eq!(shown, got);
 }
 
-/// Given a negative std_dev, when `Measured::new` runs, then the error names std_dev.
+/// Given a negative `std_dev`, when `Measured::new` runs, then the error names `std_dev`.
 #[test]
 fn guide_bad_std_dev_error_names_std_dev() {
     let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
