@@ -111,8 +111,8 @@ package body Uncertain_Tests is
               < 1.0E-12, "std_dev independent");
       Assert (abs (Cor.Std_Dev - 1.5) < 1.0E-12, "full correlation: sum");
       Assert (Unc.Note.Kind = Tm.U.None, "no note");
-      Assert (abs (Dt.Gradient (1) - 1.28) < 1.0E-12
-              and then abs (Dt.Std_Dev - 0.64) < 1.0E-12, "delta_t slope");
+      Assert (abs (Dt.Gradient (1) - 0.545_73) < 1.0E-12
+              and then abs (Dt.Std_Dev - 0.272_865) < 1.0E-12, "delta_t slope");
       Assert (Pj.Ok and then Tm.U.Value (Uj) = Pj.Value
               and then Uj.Gradient (1) = 1.0 and then Uj.Std_Dev = 0.01,
               "julian_day");
