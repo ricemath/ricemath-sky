@@ -386,6 +386,10 @@ def function_sections() -> tuple[str, list[str]]:
                       "days, and the name of the argument gives the scale.", ""]
         else:
             lines += [doc.strip(), ""]
+    for pname, *_rest in PROPAGATE:
+        lines += [f"### `{pascal(pname)}Propagate`", "",
+                  f"Calls `rm_sky_{pname}_propagate` with spans of values and standard deviations and an optional "
+                  f"correlation matrix. `{pascal(pname)}` with `Measured` arguments calls it.", ""]
     for name, text in (("error_kind", "Gives the kind of error for a diagnostic code."),
                        ("error_kind_name", "Gives the name of an error kind."),
                        ("version", "Gives the version text of the C library.")):
