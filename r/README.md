@@ -397,6 +397,16 @@ Each function takes plain numbers and gives a number or a named list.
 
 **It fails when:** `jd_tt` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size.
 
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers returns the same numbers, with the same bits, as before, and `Imports` has no new entry.
+
+A value of S3 class `uncertain` can go in any real argument, mixed with plain numbers. The package uses only the class name, the `nominal()` and `std_dev()` accessors you define, an optional `covariance()` accessor, and your operators. A result field is `NA` when it is not available, and the `unavailable` element of the result names the reason. A `near_limit` warning (class `near_limit`, with the input name) tells you that an input is near a limit. Plain and uncertain calls side by side:
+
+| Plain call | Call with an uncertain year (`std_dev` 0.1) |
+|---|---|
+| `delta_t(2000)` gives `63.86` | `nominal(delta_t(year))` is `63.86` and `std_dev(delta_t(year))` is about `0.0334` |
+
 ## Not in this language
 
 Not in this language: rise_transit_set

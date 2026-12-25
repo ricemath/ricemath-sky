@@ -1520,6 +1520,18 @@ No one compared the results with an independent astronomy package.
 The Sun is correct to about 0.01 degree.
 The Moon is correct to about 10 arcseconds.
 
+### Uncertainty
+
+Plain calls do not change. A call with plain numbers returns the same type and the same bits as before, and the package does not read any uncertainty attribute of a plain number.
+
+A number that has `nominal` and `std_dev` attributes (a measured number) can go in any real argument, mixed with plain numbers. The result then has a `nominal` and a `std_dev`. Plain and uncertain calls side by side:
+
+| Plain call | Call with a measured year (`std_dev` 0.1) |
+|---|---|
+| `delta_t(2000.0)` gives `63.86` | `delta_t(year).nominal` is `63.86` and `delta_t(year).std_dev` is about `0.0334` |
+
+Results of two calls that share one input keep their correlation, so their difference has the standard deviation of the combined derivative.
+
 ## Release notes
 
 Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) file.
