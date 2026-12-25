@@ -3,6 +3,7 @@
 
 import math
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -68,7 +69,7 @@ def _rows() -> list[tuple[str, str, tuple[float, ...], str, float, float, str]]:
     return rows
 
 
-def _call(name: str, inputs: tuple[float, ...]) -> object:
+def _call(name: str, inputs: tuple[float, ...]) -> Any:
     """Call the public function; integer arguments are the year and the season number."""
     if name == "equinox_solstice":
         return sky.equinox_solstice(int(inputs[0]), int(inputs[1]))

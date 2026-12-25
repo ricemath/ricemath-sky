@@ -49,13 +49,11 @@ _NAMES = [
     "equatorial_to_galactic",
     "galactic_to_equatorial",
 ]
-_PUBLIC_NAMES = []
 for _line in FUNCTIONS.split(";"):
     _name, *_inputs, _, _output = _line.split()
     if _name in _NAMES:
         _kinds = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
         globals()[_name] = _bind(_name, _kinds, _output)
-        _PUBLIC_NAMES.append(_name)
 
 
 @dataclass(frozen=True)
@@ -82,5 +80,3 @@ def lunar_shadow_radii(jd_tt: float) -> ShadowRadii:
     check(_shadow(jd_tt, ct.byref(umbra), ct.byref(penumbra), ct.byref(detail)), detail)
     return ShadowRadii(umbra.value, penumbra.value)
 
-
-PUBLIC = (*_PUBLIC_NAMES, "lunar_shadow_radii")
