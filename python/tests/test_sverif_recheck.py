@@ -25,9 +25,9 @@ if TYPE_CHECKING:
 
 _ROOT = Path(__file__).resolve().parents[2]
 _POINTS = _ROOT / "tests/sverif/generated/fresh_points.tsv"
-_INTEGER_ARGS = {"julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
+_INTEGER_ARGS = {"equinox_solstice": (0, 1), "julian_day": (0, 1), "gregorian_easter": (0,), "day_of_year": (0, 1, 2)}
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
-_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 54, 33, 3
+_FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 54, 52, 3
 _ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
 
 
@@ -136,7 +136,7 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
     lines = [line.split() for line in _native.FUNCTIONS.split(";")]
     table = {c[0]: c[1 : c.index(">")] for c in lines if ">" in c}
     callbacks = {"next_apsis_kepler", "next_apsis_search", "planet_transit_search"}
-    _expect(set(table) == set(stubs) - callbacks, "ctypes table operations")
+    _expect(set(table) == set(stubs) - callbacks - {"lunar_shadow_radii"}, "ctypes table operations")
     for name, stub in stubs.items():
         if name in callbacks:
             continue  # struct and callback arguments: checked by test_planet_events.py

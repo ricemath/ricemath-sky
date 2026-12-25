@@ -20,9 +20,10 @@ _CLASSES = {
 _PY = {"d": float, "i": int}
 for _name in _CLASSES:
     _pairs = [(n, "i" if t is TYPES["i"] else "d") for n, t in TYPES[_name]._fields_]
+    _fields = [(n, bool if n in ("perigee", "ascending") else _PY[t]) for n, t in _pairs]
     _RESULTS[_name] = make_dataclass(
         _CLASSES[_name],
-        [(n, _PY[t]) for n, t in _pairs],
+        _fields,
         frozen=True,
         namespace={"__module__": __name__},
     )
