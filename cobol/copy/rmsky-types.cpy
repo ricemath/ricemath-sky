@@ -105,3 +105,30 @@
            05  filler pic x(4).
            05  solar-eclipse-jd-tt usage comp-2.
            05  solar-eclipse-axis-distance usage comp-2.
+       01  rm-sky-constellation-boundary.
+           05  boundary-ra-low usage comp-2.
+           05  boundary-ra-high usage comp-2.
+           05  boundary-dec-low usage comp-2.
+           05  boundary-abbreviation pic x(3).
+           05  filler pic x(5).
+       01  rm-sky-constellation.
+           05  constellation-has-match usage binary-long signed.
+           05  constellation-abbreviation pic x(3).
+           05  filler pic x(1).
+       01  rm-sky-local-eclipse.
+           05  local-eclipse-has-eclipse usage binary-long signed.
+           05  local-eclipse-has-second usage binary-long signed.
+           05  local-eclipse-has-third usage binary-long signed.
+           05  local-eclipse-kind usage binary-long signed.
+           05  local-eclipse-maximum-jd-tt usage comp-2.
+           05  local-eclipse-maximum-altitude usage comp-2.
+           05  local-eclipse-magnitude usage comp-2.
+           05  local-eclipse-moon-sun-ratio usage comp-2.
+           05  local-eclipse-first-jd-tt usage comp-2.
+           05  local-eclipse-first-altitude usage comp-2.
+           05  local-eclipse-second-jd-tt usage comp-2.
+           05  local-eclipse-second-altitude usage comp-2.
+           05  local-eclipse-third-jd-tt usage comp-2.
+           05  local-eclipse-third-altitude usage comp-2.
+           05  local-eclipse-fourth-jd-tt usage comp-2.
+           05  local-eclipse-fourth-altitude usage comp-2.

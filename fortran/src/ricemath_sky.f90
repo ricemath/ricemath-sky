@@ -34,6 +34,9 @@ module ricemath_sky
   public :: sky_moon_node
   public :: sky_lunar_eclipse
   public :: sky_solar_eclipse
+  public :: sky_constellation_boundary, sky_constellation, sky_local_eclipse
+  public :: sky_constellation_at, sky_constellation_at_b1875, sky_local_solar_eclipse
+  public :: sky_constellation_label
   public :: sky_calendar_date
   public :: sky_delta_t
   public :: sky_tt_from_ut1
@@ -714,6 +717,77 @@ contains
     code = c_next_solar_eclipse(jd_tt, out, detail)
     call fill_error(code, detail, err)
   end subroutine sky_next_solar_eclipse
+
+  !> The three letters of a constellation result ('   ' when has_match is 0).
+  function sky_constellation_label(c) result(text)
+    type(sky_constellation), intent(in) :: c
+    character(len=3) :: text
+    integer :: i
+    text = ' '
+    if (c%has_match == 0) return
+    do i = 1, 3
+      text(i:i) = c%abbreviation(i)
+    end do
+  end function sky_constellation_label
+
+  !> Constellation of a J2000 position at TT jd_tt (radians). boundaries: rows in the B1875.0 frame.
+  subroutine sky_constellation_at(right_ascension, declination, jd_tt, boundaries, out, err)
+    real(c_double), intent(in) :: right_ascension
+    real(c_double), intent(in) :: declination
+    real(c_double), intent(in) :: jd_tt
+    type(sky_constellation_boundary), intent(in), target :: boundaries(:)
+    type(sky_constellation), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    type(sky_constellation_boundary), target :: none(1)
+    integer(c_int32_t) :: code
+    detail%code = 0
+    none(1) = sky_constellation_boundary(0.0_c_double, 0.0_c_double, 0.0_c_double, ['x', 'x', 'x'])
+    if (size(boundaries) == 0) then
+      code = c_constellation_at(right_ascension, declination, jd_tt, c_loc(none), 0_c_size_t, out, detail)
+    else
+      code = c_constellation_at(right_ascension, declination, jd_tt, c_loc(boundaries), &
+        int(size(boundaries), c_size_t), out, detail)
+    end if
+    call fill_error(code, detail, err)
+  end subroutine sky_constellation_at
+
+  !> Constellation of a position given in the B1875.0 frame (radians).
+  subroutine sky_constellation_at_b1875(right_ascension, declination, boundaries, out, err)
+    real(c_double), intent(in) :: right_ascension
+    real(c_double), intent(in) :: declination
+    type(sky_constellation_boundary), intent(in), target :: boundaries(:)
+    type(sky_constellation), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    type(sky_constellation_boundary), target :: none(1)
+    integer(c_int32_t) :: code
+    detail%code = 0
+    none(1) = sky_constellation_boundary(0.0_c_double, 0.0_c_double, 0.0_c_double, ['x', 'x', 'x'])
+    if (size(boundaries) == 0) then
+      code = c_constellation_at_b1875(right_ascension, declination, c_loc(none), 0_c_size_t, out, detail)
+    else
+      code = c_constellation_at_b1875(right_ascension, declination, c_loc(boundaries), &
+        int(size(boundaries), c_size_t), out, detail)
+    end if
+    call fill_error(code, detail, err)
+  end subroutine sky_constellation_at_b1875
+
+  !> Local circumstances of a solar eclipse. Radians, metres, TT Julian days. out%has_eclipse is 0 when none is seen.
+  subroutine sky_local_solar_eclipse(jd_tt, delta_t, latitude, longitude, height_m, out, err)
+    real(c_double), intent(in) :: jd_tt
+    real(c_double), intent(in) :: delta_t
+    real(c_double), intent(in) :: latitude
+    real(c_double), intent(in) :: longitude
+    real(c_double), intent(in) :: height_m
+    type(sky_local_eclipse), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: code
+    detail%code = 0
+    code = c_local_solar_eclipse(jd_tt, delta_t, latitude, longitude, height_m, out, detail)
+    call fill_error(code, detail, err)
+  end subroutine sky_local_solar_eclipse
 
   subroutine sky_next_solar_longitude(jd_tt, longitude, out, err)
     real(c_double), intent(in) :: jd_tt
