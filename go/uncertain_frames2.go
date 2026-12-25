@@ -282,6 +282,14 @@ func runApsis(apsis Apsis, m []Measured, corr [][]float64, strict bool) (ApsisEv
 		target, factor, dfactor = math.Pi, 1.0+e, 1.0
 	}
 	warning, _ := NearLimitWarning(x, u, apsisIn)
+	timeField := apsisTime(plain.JdTt, x, target, u, corr, warning, strict)
+	dist := Output(plain.Distance, []float64{0, 0, 0, 0, factor, a * dfactor}, u, corr, apsisIn, warning, strict)
+	return ApsisEventU{timeField, dist}, nil
+}
+
+// apsisTime builds the time output, with the seam rule of the Rust core.
+func apsisTime(value float64, x []float64, target float64, u []float64, corr [][]float64, warning *Warning, strict bool) Field {
+	jd, ep, m0, n := x[0], x[1], x[2], x[3]
 	dt := jd - ep
 	w := wrapTau(target - wrapTau(m0+n*dt))
 	timeGrad := func(w float64) []float64 {
@@ -290,16 +298,12 @@ func runApsis(apsis Apsis, m []Measured, corr [][]float64, strict bool) (ApsisEv
 	grad := timeGrad(w)
 	timeWarning := warning
 	// SEAM: the time jumps by one period where the mean anomaly passes the apsis.
-	nowGrad := []float64{n, -n, 1, dt, 0, 0}
-	nowSd, uerr := Sigma(nowGrad, u, corr, apsisIn, false)
+	nowSd, uerr := Sigma([]float64{n, -n, 1, dt, 0, 0}, u, corr, apsisIn, false)
 	if uerr != nil {
 		nowSd = 0
 	}
 	fromSeam := wrapTau(m0 + n*dt - target)
-	near := math.Min(fromSeam, 2*math.Pi-fromSeam)
-	var timeField Field
-	unavail := false
-	if nowSd > 0 && near <= 2*nowSd {
+	if near := math.Min(fromSeam, 2*math.Pi-fromSeam); nowSd > 0 && near <= 2*nowSd {
 		w2 := w + 2*math.Pi
 		if w > math.Pi {
 			w2 = w - 2*math.Pi
@@ -313,24 +317,18 @@ func runApsis(apsis Apsis, m []Measured, corr [][]float64, strict bool) (ApsisEv
 		}
 		step := 2 * math.Pi / n
 		if step > 0.01*big {
-			unavail = true
-			timeField = unavailable(grad, timeWarning, &UnavailableError{"the time jumps by one orbital period within 2 standard deviations of the apsis"})
-		} else {
-			k := (big + step) / big
-			grad = make([]float64, 6)
-			for i, g := range best {
-				grad[i] = g * k
-			}
-			if warning == nil {
-				timeWarning = &Warning{NearLimit, "mean_anomaly"}
-			}
+			return unavailable(grad, timeWarning, &UnavailableError{"the time jumps by one orbital period within 2 standard deviations of the apsis"})
+		}
+		k := (big + step) / big
+		grad = make([]float64, 6)
+		for i, g := range best {
+			grad[i] = g * k
+		}
+		if warning == nil {
+			timeWarning = &Warning{NearLimit, "mean_anomaly"}
 		}
 	}
-	if !unavail {
-		timeField = Output(plain.JdTt, grad, u, corr, apsisIn, timeWarning, strict)
-	}
-	dist := Output(plain.Distance, []float64{0, 0, 0, 0, factor, a * dfactor}, u, corr, apsisIn, warning, strict)
-	return ApsisEventU{timeField, dist}, nil
+	return Output(value, grad, u, corr, apsisIn, timeWarning, strict)
 }
 
 // NextApsisKeplerU is NextApsisKepler with a measured time and measured orbit elements. The apsis stays plain.
