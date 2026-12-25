@@ -98,8 +98,8 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
     _check(pyo3["version"].startswith("="), 'pyo3["version"].startswith("=")')
     _check(pyo3["version"].count(".") == EXACT_VERSION_DOTS, "pyo3 version has three parts")
     _check(
-        set(pyo3["features"]) == {"abi3-py311", "extension-module"},
-        'set(pyo3["features"]) == {"abi3-py311", "extension-module"}',
+        set(pyo3["features"]) == {"extension-module"},
+        'set(pyo3["features"]) == {"extension-module"}',
     )
     deps = set(crate["dependencies"]) | set(crate.get("dev-dependencies", {}))
     _check(not any("numpy" in d for d in deps), 'not any("numpy" in d for d in deps)')
