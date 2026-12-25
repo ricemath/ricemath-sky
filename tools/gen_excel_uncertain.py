@@ -83,9 +83,7 @@ def generate() -> str:
         if len(call) <= 100:
             lines.append(call)
         else:
-            lines.append("  return measured(")
-            lines.append(f'    "{name}",')
-            lines.append(f"    {pre},")
+            lines.extend(("  return measured(", f'    "{name}",', f"    {pre},"))
             for items in (values, devs):
                 row = f"    [{items}],"
                 if len(row) <= 100:
@@ -110,13 +108,12 @@ def generate() -> str:
 
 def main() -> None:
     """Write the file, or with --check compare it."""
-    text = generate()
-    if "--check" in sys.argv:
-        if TARGET.read_text() != text:
-            print("stale: excel/src/functions_u.ts")
-            sys.exit(1)
-        return
-    TARGET.write_text(text)
+    checking = "--check" in sys.argv
+    fresh = generate()
+    if checking and TARGET.read_text() != fresh:
+        sys.exit("stale: excel/src/functions_u.ts")
+    if not checking:
+        TARGET.write_text(fresh)
 
 
 main()
