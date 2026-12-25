@@ -130,6 +130,10 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HCALL_S6(c) rm_sky_##c(args[0], args[1], args[2], args[3], args[4], args[5], &value, NULL)
 #define HCALL_A7(c) rm_sky_##c(args[0], (int32_t)args[1], args[2], args[3], args[4], args[5], args[6], &value, NULL)
 #define HCALL_J3(c) rm_sky_##c((int32_t)args[0], (uint32_t)args[1], args[2], &value, NULL)
+#define HCALL_I1(c) rm_sky_##c((int32_t)args[0], &value.month, &value.day, NULL)
+#define HCALL_W1(c) rm_sky_##c(args[0], &value.umbra, &value.penumbra, NULL)
+#define HCALL_I2(c) rm_sky_##c((int32_t)args[0], (uint32_t)args[1], &value, NULL)
+#define HCALL_I3(c) rm_sky_##c((int32_t)args[0], (uint32_t)args[1], (uint32_t)args[2], &value, NULL)
 #define HCALL_T5(c) rm_sky_##c(args[0], args[1], args[2], args[3], (int32_t)args[4], &value, NULL)
 #define HCALL_S3(c) rm_sky_##c(args[0], args[1], args[2], &value, NULL)
 #define HPROTO_S1 XLOPER12 *(*udf)(double)
@@ -138,6 +142,10 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HPROTO_S5 XLOPER12 *(*udf)(double, double, double, double, double)
 #define HPROTO_S6 XLOPER12 *(*udf)(double, double, double, double, double, double)
 #define HPROTO_J3 HPROTO_S3
+#define HPROTO_I1 HPROTO_S1
+#define HPROTO_W1 HPROTO_S1
+#define HPROTO_I2 HPROTO_S2
+#define HPROTO_I3 HPROTO_S3
 #define HPROTO_A7 XLOPER12 *(*udf)(double, double, double, double, double, double, double)
 #define HPROTO_T5 XLOPER12 *(*udf)(double, double, double, double, double)
 #define HPROTO_S3 XLOPER12 *(*udf)(double, double, double)
@@ -147,10 +155,21 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HINVOKE_S5 udf(args[0], args[1], args[2], args[3], args[4])
 #define HINVOKE_S6 udf(args[0], args[1], args[2], args[3], args[4], args[5])
 #define HINVOKE_J3 HINVOKE_S3
+#define HINVOKE_I1 HINVOKE_S1
+#define HINVOKE_W1 HINVOKE_S1
+#define HINVOKE_I2 HINVOKE_S2
+#define HINVOKE_I3 HINVOKE_S3
 #define HINVOKE_A7 udf(args[0], args[1], args[2], args[3], args[4], args[5], args[6])
 #define HINVOKE_T5 udf(args[0], args[1], args[2], args[3], args[4])
 #define HINVOKE_S3 udf(args[0], args[1], args[2])
 #define HCOUNT_double 1U
+#define HCOUNT_uint32_t 1U
+#define HCOUNT_xll_month_day 2U
+#define HCOUNT_xll_shadow_radii 2U
+#define HCOUNT_rm_sky_moon_apsis 3U
+#define HCOUNT_rm_sky_moon_node 2U
+#define HCOUNT_rm_sky_lunar_eclipse 5U
+#define HCOUNT_rm_sky_solar_eclipse 3U
 #define HCOUNT_rm_sky_apsis_event 2U
 #define HCOUNT_rm_sky_equatorial 2U
 #define HCOUNT_rm_sky_horizontal 2U
@@ -167,6 +186,14 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HCOUNT_rm_sky_moon_position_values 7U
 #define HCOUNT_rm_sky_moon_illumination_values 3U
 #define HOUT_double(v) memcpy(out, &(v), sizeof(v))
+#define HOUT_uint32_t(v) out[0] = (double)(v)
+#define HOUT_xll_month_day(v) out[0] = (double)(v).month; out[1] = (double)(v).day
+#define HOUT_xll_shadow_radii(v) out[0] = (v).umbra; out[1] = (v).penumbra
+#define HOUT_rm_sky_moon_apsis(v) out[0] = (v).perigee; out[1] = (v).jd_tt; out[2] = (v).distance
+#define HOUT_rm_sky_moon_node(v) out[0] = (v).ascending; out[1] = (v).jd_tt
+#define HOUT_rm_sky_lunar_eclipse(v) out[0] = (v).kind; out[1] = (v).jd_tt; out[2] = (v).separation; \
+  out[3] = (v).umbral_magnitude; out[4] = (v).penumbral_magnitude
+#define HOUT_rm_sky_solar_eclipse(v) out[0] = (v).kind; out[1] = (v).jd_tt; out[2] = (v).axis_distance
 #define HOUT_rm_sky_apsis_event(v) memcpy(out, &(v), sizeof(v))
 #define HOUT_rm_sky_equatorial(v) memcpy(out, &(v), sizeof(v))
 #define HOUT_rm_sky_horizontal(v) memcpy(out, &(v), sizeof(v))
@@ -399,6 +426,13 @@ static void good_arguments(const Row *row, double *good) {
   if (strcmp(row->proc, "xll_topocentric_equatorial") == 0) { good[2] = 384400.0; }
   if (strcmp(row->proc, "xll_julian_day") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
   if (strcmp(row->proc, "xll_twilight") == 0) { good[4] = 0.0; }
+  if (strstr(row->proc, "sun_h") != NULL || strstr(row->proc, "moon_h") != NULL ||
+      strstr(row->proc, "moon_topo") != NULL || strcmp(row->proc, "xll_sun_hour_angle") == 0) { good[0] = 2451545.0; good[1] = 64.0; }
+  if (strcmp(row->proc, "xll_day_of_year") == 0) { good[0] = 2024.0; good[1] = 6.0; good[2] = 21.0; }
+  if (strcmp(row->proc, "xll_gregorian_easter") == 0) { good[0] = 2024.0; }
+  if (strcmp(row->proc, "xll_equinox_solstice") == 0) { good[0] = 2024.0; good[1] = 1.0; }
+  if (strcmp(row->proc, "xll_next_solar_longitude") == 0) { good[0] = 2451545.0; }
+  if (strcmp(row->proc, "xll_jd_from_unix") == 0) { good[0] = 1700000000.0; }
   if (strcmp(row->proc, "xll_local_solar_eclipse") == 0) { good[0] = 2460409.26; good[1] = 69.0; good[2] = 0.57; good[3] = -1.69; good[4] = 150.0; }
   if (strcmp(row->proc, "xll_next_apsis_kepler") == 0) {
     const double orbit[7] = {2460000.0, 0.0, 2451545.0, 0.5, 0.07, 0.387, 0.2};
@@ -410,7 +444,8 @@ static void check_row(const Row *row, FARPROC entry) {
   double good[7];
   good_arguments(row, good);
   double bad[7]; memcpy(bad, good, sizeof bad);
-  bad[0] = strcmp(row->proc, "xll_julian_day") == 0 ? 10000.0 : (double)NAN;
+  bad[0] = (strcmp(row->proc, "xll_julian_day") == 0 || strcmp(row->proc, "xll_day_of_year") == 0 ||
+            strcmp(row->proc, "xll_gregorian_easter") == 0 || strcmp(row->proc, "xll_equinox_solstice") == 0) ? 10000.0 : (double)NAN;
   double reference[16] = {0};
   const XLOPER12 *result = row->invoke(entry, good);
   check(row->reference(good, reference) == 0, "C function code 0", row->proc);
