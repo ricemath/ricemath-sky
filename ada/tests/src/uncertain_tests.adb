@@ -104,7 +104,8 @@ package body Uncertain_Tests is
       Raised : Boolean := False;
    begin
       Assert (Plain.Ok and then Tm.U.Value (Unc) = Plain.Value, "bits");
-      Assert (Unc.Gradient (1) = 1.0 and then Unc.Gradient (2) = 1.0 / 86_400.0,
+      Assert (Unc.Gradient (1) = 1.0
+              and then Unc.Gradient (2) = 1.0 / 86_400.0,
               "gradient of tt_from_ut1");
       Assert (abs (Unc.Std_Dev - Sqrt_Of (0.25 + 4.0 / 86_400.0 ** 2))
               < 1.0E-12, "std_dev independent");
@@ -116,7 +117,7 @@ package body Uncertain_Tests is
               and then Uj.Gradient (1) = 1.0 and then Uj.Std_Dev = 0.01,
               "julian_day");
       --  Near limit: the year range edge.
-      Assert (Image (Tm.Delta_T ((9999.0, 1.0)).Note) = "near_limit: year",
+      Assert (Tm.U.Image (Tm.Delta_T ((9999.0, 1.0)).Note) = "near_limit: year",
               "near limit year");
       --  Seam: the step at 1900 is a jump, so the value is unavailable.
       begin
