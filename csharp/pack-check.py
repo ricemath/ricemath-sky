@@ -1,4 +1,4 @@
-"""Check the packed RiceMath.Sky package: version of Cargo.toml, metadata, readme and the native files.
+"""Check the packed RiceMath.Sky package: Cargo.toml version, metadata, readme, native files.
 
 Usage: python3 -I csharp/pack-check.py <rid>... (each rid must have its library in the package)
 """
@@ -9,10 +9,15 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = {"linux": "libricemath_sky_capi.so", "osx": "libricemath_sky_capi.dylib", "win": "ricemath_sky_capi.dll"}
+FILES = {
+    "linux": "libricemath_sky_capi.so",
+    "osx": "libricemath_sky_capi.dylib",
+    "win": "ricemath_sky_capi.dll",
+}
 
 
 def main(rids: list[str]) -> int:
+    """Check the NuGet package for the native library of each runtime identifier."""
     version = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
     path = ROOT / "target" / "nupkg" / f"RiceMath.Sky.{version}.nupkg"
     if not path.is_file():

@@ -5,9 +5,8 @@ import math
 from pathlib import Path
 from typing import cast
 
-import pytest
-
 import pyrmathsky as sky
+import pytest
 
 _DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 _NAMES = {
@@ -76,9 +75,10 @@ def _call(name: str, inputs: tuple[float, ...]) -> object:
     return getattr(sky, name)(*inputs)
 
 
-@pytest.mark.parametrize(("name", "variant", "inputs", "error", "oracle", "tol", "period"), _rows())
-def test_reference_rows(name, variant, inputs, error, oracle, tol, period) -> None:
+@pytest.mark.parametrize("row", _rows())
+def test_reference_rows(row: tuple) -> None:
     """Agree with every oracle row within its tolerance; an error row raises SkyError."""
+    name, variant, inputs, error, oracle, tol, period = row
     if error != "-":
         with pytest.raises(sky.SkyError):
             _call(name, inputs)

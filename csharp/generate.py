@@ -447,8 +447,8 @@ def function_sections() -> tuple[str, list[str]]:
     for pname, *_rest in PROPAGATE:
         lines += [f"### `{pascal(pname)}Propagate`", "",
                   (f"Calls `rm_sky_{pname}_propagate` with spans of values and standard "
-                   f"deviations and an optional correlation matrix. `{pascal(pname)}` with `Measured` "
-                   "arguments calls it."), ""]
+                   f"deviations and an optional correlation matrix. "
+                   f"`{pascal(pname)}` with `Measured` arguments calls it."), ""]
     for name, text in (("error_kind", "Gives the kind of error for a diagnostic code."),
                        ("error_kind_name", "Gives the name of an error kind."),
                        ("version", "Gives the version text of the C library.")):
