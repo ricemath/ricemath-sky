@@ -48,6 +48,8 @@ def generate() -> str:
         if name not in found:
             continue  # the XLL has no plain function of this name
         m = found[name]
+        if m[3] not in OUT_COUNT:
+            continue  # the XLL has no uncertain form for this record type
         names = m[4].split(",")
         real = names[pre:]
         count = len(names) + len(real)
