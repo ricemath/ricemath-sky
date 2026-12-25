@@ -106,6 +106,50 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
      (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
       return Node_Propagated;
 
+   --  Next lunar eclipse strictly after TT Jd_Tt among eight full Moons:
+   --  the minimum of the antisolar separation within full Moon +/- 0.25 day
+   --  (bisection to 2**(-30) day). Magnitudes use the lunar disk diameter.
+   type Lunar_Eclipse_Kind is (Penumbral, Partial, Total);
+   type Lunar_Eclipse is record
+      Kind : Lunar_Eclipse_Kind;
+      Jd_Tt, Separation, Umbral_Magnitude, Penumbral_Magnitude : Real;
+   end record;
+   package Lunar_Eclipse_Results is new F.Results (Lunar_Eclipse);
+   function Next_Lunar_Eclipse (Jd_Tt : Real)
+      return Lunar_Eclipse_Results.Result;
+
+   --  Next solar eclipse strictly after TT Jd_Tt among eight new Moons:
+   --  least distance of the shadow axis from the geocentre, in Earth
+   --  equatorial radii.
+   type Solar_Eclipse_Kind is (Partial, Annular, Total);
+   type Solar_Eclipse is record
+      Kind : Solar_Eclipse_Kind;
+      Jd_Tt, Axis_Distance : Real;
+   end record;
+   package Solar_Eclipse_Results is new F.Results (Solar_Eclipse);
+   function Next_Solar_Eclipse (Jd_Tt : Real)
+      return Solar_Eclipse_Results.Result;
+
+   --  Numbers with an uncertainty for the two eclipse searches: a Measured
+   --  start day; it only selects the event, so gradient and std_dev are 0.
+   --  Binding_Error "unavailable: ..." when the selected eclipse changes
+   --  within 2 std_dev of the start day.
+   type Lunar_Eclipse_Propagated is record
+      Kind : Lunar_Eclipse_Kind;
+      Jd_Tt, Separation, Umbral_Magnitude, Penumbral_Magnitude :
+        Propagated (1);
+   end record;
+   type Solar_Eclipse_Propagated is record
+      Kind : Solar_Eclipse_Kind;
+      Jd_Tt, Axis_Distance : Propagated (1);
+   end record;
+   function Next_Lunar_Eclipse
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Lunar_Eclipse_Propagated;
+   function Next_Solar_Eclipse
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Solar_Eclipse_Propagated;
+
    type Local_Solar_Eclipse_Kind is (Partial, Annular, Total);
    --  TT Julian day; altitude of the Sun centre, radians, no refraction.
    type Local_Contact is record

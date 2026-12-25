@@ -272,6 +272,38 @@ package body Phase_Tests is
          end;
          Assert (Seam, "seam unavailable");
       end;
+      declare
+         L : constant P.Lunar_Eclipse_Results.Result :=
+           P.Next_Lunar_Eclipse (J0);
+         So : constant P.Solar_Eclipse_Results.Result :=
+           P.Next_Solar_Eclipse (J0);
+         ML : constant P.Lunar_Eclipse_Propagated :=
+           P.Next_Lunar_Eclipse ((J0, 1.0E-4));
+         MS : constant P.Solar_Eclipse_Propagated :=
+           P.Next_Solar_Eclipse ((J0, 1.0E-4));
+         Seam : Boolean := False;
+      begin
+         Assert (L.Ok and then So.Ok, "eclipse ok");
+         Assert (L.Value.Jd_Tt > J0 and then So.Value.Jd_Tt > J0, "after");
+         Assert (L.Value.Penumbral_Magnitude > 0.0, "penumbral magnitude");
+         Assert (ML.Jd_Tt.Raw = L.Value.Jd_Tt
+                 and then ML.Separation.Raw = L.Value.Separation
+                 and then ML.Umbral_Magnitude.Raw = L.Value.Umbral_Magnitude
+                 and then ML.Kind = L.Value.Kind, "lunar bits");
+         Assert (MS.Jd_Tt.Raw = So.Value.Jd_Tt
+                 and then MS.Axis_Distance.Raw = So.Value.Axis_Distance
+                 and then Integer (MS.Kind'Enum_Rep) >= 0, "solar bits");
+         Assert (ML.Jd_Tt.Std_Dev = 0.0 and then MS.Jd_Tt.Std_Dev = 0.0,
+                 "start only selects");
+         declare
+            Unused : P.Solar_Eclipse_Propagated;
+         begin
+            Unused := P.Next_Solar_Eclipse ((So.Value.Jd_Tt - 1.0E-4, 1.0E-3));
+         exception
+            when P.F.U.Binding_Error => Seam := True;
+         end;
+         Assert (Seam, "eclipse seam unavailable");
+      end;
    end Measured_More;
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
