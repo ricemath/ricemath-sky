@@ -93,9 +93,10 @@ macro_rules! entry_p {
             if code != 0 {
                 return code;
             }
-            for k in 0..$m {
-                out.extend([ov[k], os[k], f64::from(on[k])]);
-                out.extend(grad[k * $n..(k + 1) * $n].iter().copied());
+            let rows = ov.iter().zip(os.iter()).zip(on.iter()).zip(grad.chunks_exact($n));
+            for (((value, std_dev), note), row) in rows {
+                out.extend([*value, *std_dev, f64::from(*note)]);
+                out.extend(row.iter().copied());
             }
             0
         }
