@@ -103,6 +103,10 @@ The callback-based `rise_transit_set` is not exposed as a worksheet function.
 | `SKY.SUN_RISE_SET` | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_sun_rise_set` |
 | `SKY.TWILIGHT` | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_twilight` |
 
+Examples of the new functions (output of the C library, which the harness compares bit for bit):
+`=SKY.GREGORIAN_EASTER(2024)` gives the row 3, 31; `=SKY.DAY_OF_WEEK(2460482.5)` gives 5 (Friday);
+`=SKY.EQUINOX_SOLSTICE(2024,1)` gives 2460482.36769. An invalid input (year 10000, NaN) gives `#NUM!`.
+
 Quarter codes: 0 new Moon, 1 first quarter, 2 full Moon, 3 last quarter.
 Twilight kind: 0 civil (-6 degrees), 1 nautical (-12 degrees), 2 astronomical
 (-18 degrees). Event rows contain rise, upper transit, set (UT1 Julian days), then
