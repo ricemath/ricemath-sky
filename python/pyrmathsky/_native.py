@@ -28,7 +28,11 @@ local_eclipse has_eclipse:i has_second_contact:i has_third_contact:i kind:i maxi
 maximum_sun_altitude:d magnitude:d moon_sun_ratio:d first_contact_jd_tt:d
 first_contact_sun_altitude:d second_contact_jd_tt:d second_contact_sun_altitude:d
 third_contact_jd_tt:d third_contact_sun_altitude:d fourth_contact_jd_tt:d
-fourth_contact_sun_altitude:d
+fourth_contact_sun_altitude:d;
+ecliptic longitude:d latitude:d; hour_angle_declination hour_angle:d declination:d;
+galactic longitude:d latitude:d; moon_apsis perigee:i jd_tt:d distance:d;
+moon_node ascending:i jd_tt:d; lunar_eclipse kind:i jd_tt:d separation:d umbral_magnitude:d
+penumbral_magnitude:d; solar_eclipse kind:i jd_tt:d axis_distance:d
 """
 TYPES.update({"s": ct.c_char_p, "char32": ct.c_char * 32, "char128": ct.c_char * 128})
 for _line in _LAYOUTS.split(";"):
@@ -58,7 +62,16 @@ jd_ut1_start delta_t latitude longitude body:b ctx:p > day_events;julian_day yea
 moon_topocentric jd_ut1 delta_t latitude longitude height_m > equatorial;
 moon_horizontal jd_ut1 delta_t latitude longitude height_m > horizontal;
 error_kind code:i = i;error_kind_name code:i = s;version = s;local_solar_eclipse
-jd_tt delta_t latitude longitude height_m > local_eclipse
+jd_tt delta_t latitude longitude height_m > local_eclipse;
+day_of_week jd > u;jd_from_unix seconds > d;unix_from_jd jd > d;equation_of_time jd_tt > d;
+sun_hour_angle jd_ut1 delta_t longitude > d;sun_horizontal jd_ut1 delta_t latitude longitude >
+horizontal;next_moon_apsis jd_tt > moon_apsis;next_moon_node jd_tt > moon_node;next_lunar_eclipse
+jd_tt > lunar_eclipse;next_solar_eclipse jd_tt > solar_eclipse;next_solar_longitude jd_tt longitude
+> d;equinox_solstice year:i k:u > d;parallactic_angle hour_angle declination latitude > d;
+equatorial_to_ecliptic right_ascension declination obliquity > ecliptic;horizontal_to_equatorial
+azimuth altitude latitude > hour_angle_declination;precess_equatorial right_ascension declination
+jd_tt_from jd_tt_to > equatorial;equatorial_to_galactic right_ascension declination >
+galactic;galactic_to_equatorial longitude latitude > equatorial
 """
 
 

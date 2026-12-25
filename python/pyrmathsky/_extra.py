@@ -5,15 +5,9 @@ import ctypes as ct
 from dataclasses import dataclass, make_dataclass
 
 from ._errors import check
-from ._native import LIB, TYPES
+from ._native import FUNCTIONS, LIB, TYPES
 from ._time_frames import _RESULTS, _bind
 
-_STRUCTS = """
-ecliptic longitude:d latitude:d; hour_angle_declination hour_angle:d declination:d;
-galactic longitude:d latitude:d; moon_apsis perigee:i jd_tt:d distance:d;
-moon_node ascending:i jd_tt:d; lunar_eclipse kind:i jd_tt:d separation:d umbral_magnitude:d
-penumbral_magnitude:d; solar_eclipse kind:i jd_tt:d axis_distance:d
-"""
 _CLASSES = {
     "ecliptic": "Ecliptic",
     "hour_angle_declination": "HourAngleDeclination",
@@ -24,14 +18,8 @@ _CLASSES = {
     "solar_eclipse": "SolarEclipse",
 }
 _PY = {"d": float, "i": int}
-for _line in " ".join(_STRUCTS.split()).split(";"):
-    _name, *_fields = _line.split()
-    _pairs = [tuple(f.split(":")) for f in _fields]
-    TYPES[_name] = type(
-        "rm_sky_" + _name,
-        (ct.Structure,),
-        {"_fields_": [(n, TYPES[t]) for n, t in _pairs]},
-    )
+for _name in _CLASSES:
+    _pairs = [(n, "i" if t is TYPES["i"] else "d") for n, t in TYPES[_name]._fields_]
     _RESULTS[_name] = make_dataclass(
         _CLASSES[_name],
         [(n, _PY[t]) for n, t in _pairs],
@@ -40,30 +28,19 @@ for _line in " ".join(_STRUCTS.split()).split(";"):
     )
     globals()[_CLASSES[_name]] = _RESULTS[_name]
 
-# name, inputs (name:kind, kind d by default), output
-_TABLE = """
-day_of_week jd > u;jd_from_unix seconds > d;unix_from_jd jd > d;equation_of_time jd_tt > d;
-sun_hour_angle jd_ut1 delta_t longitude > d;sun_horizontal jd_ut1 delta_t latitude longitude >
-horizontal;next_moon_apsis jd_tt > moon_apsis;next_moon_node jd_tt > moon_node;next_lunar_eclipse
-jd_tt > lunar_eclipse;next_solar_eclipse jd_tt > solar_eclipse;next_solar_longitude jd_tt longitude
-> d;equinox_solstice year:i k:u > d;parallactic_angle hour_angle declination latitude > d;
-equatorial_to_ecliptic right_ascension declination obliquity > ecliptic;horizontal_to_equatorial
-azimuth altitude latitude > hour_angle_declination;precess_equatorial right_ascension declination
-jd_tt_from jd_tt_to > equatorial;equatorial_to_galactic right_ascension declination >
-galactic;galactic_to_equatorial longitude latitude > equatorial
-"""
+_NAMES = (
+    "day_of_week jd_from_unix unix_from_jd equation_of_time sun_hour_angle sun_horizontal "
+    "next_moon_apsis next_moon_node next_lunar_eclipse next_solar_eclipse next_solar_longitude "
+    "equinox_solstice parallactic_angle equatorial_to_ecliptic horizontal_to_equatorial "
+    "precess_equatorial equatorial_to_galactic galactic_to_equatorial"
+).split()
 _PUBLIC_NAMES = []
-for _line in " ".join(_TABLE.split()).split(";"):
+for _line in FUNCTIONS.split(";"):
     _name, *_inputs, _, _output = _line.split()
-    _kinds = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
-    _function = getattr(LIB, "rm_sky_" + _name)
-    _function.argtypes = [TYPES[t] for _, t in _kinds] + [
-        ct.POINTER(TYPES[_output]),
-        ct.POINTER(TYPES["error_detail"]),
-    ]
-    _function.restype = ct.c_int32
-    globals()[_name] = _bind(_name, _kinds, _output)
-    _PUBLIC_NAMES.append(_name)
+    if _name in _NAMES:
+        _kinds = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
+        globals()[_name] = _bind(_name, _kinds, _output)
+        _PUBLIC_NAMES.append(_name)
 
 
 @dataclass(frozen=True)
