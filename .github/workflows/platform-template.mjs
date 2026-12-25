@@ -67,8 +67,9 @@ test('Given Maven workflow, when inspected, then only version tags publish with 
   assert.match(text, /tags: \['v\*'\]/);
   assert.match(text, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
   assert.match(text, /environment: maven-central/);
+  // The Maven jar has no Windows ARM64 platform yet: only the C archive has it.
   for (const target of workflow('c-release').matchAll(/- target: (\S+)/g))
-    assert.ok(text.includes(`- target: ${target[1]}`), target[1]);
+    if (target[1] !== 'aarch64-pc-windows-msvc') assert.ok(text.includes(`- target: ${target[1]}`), target[1]);
   assert.match(text, /--enable-native-access=ALL-UNNAMED/);
   assert.match(text, /BindingTest/);
   assert.match(text, /MAVEN_CENTRAL_USERNAME/);
