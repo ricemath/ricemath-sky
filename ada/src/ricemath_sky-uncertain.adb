@@ -135,8 +135,10 @@ is
                   else Corr (Corr'First (1) + I - 1, Corr'First (2) + J - 1));
             begin
                if Rij /= 0.0 then
-                  V := V + Grad (Grad'First + I - 1) * Grad (Grad'First + J - 1)
-                    * Rij * Sd (Sd'First + I - 1) * Sd (Sd'First + J - 1);
+                  V := V
+                    + Grad (Grad'First + I - 1) * Sd (Sd'First + I - 1)
+                    * Rij
+                    * Grad (Grad'First + J - 1) * Sd (Sd'First + J - 1);
                end if;
             end;
          end loop;
