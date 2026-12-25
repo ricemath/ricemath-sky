@@ -3,6 +3,7 @@
 
 import math
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -84,7 +85,7 @@ def test_reference_rows(name, variant, inputs, error, oracle, tol, period) -> No
         return
     result = _call(name, inputs)
     value = result if name in _SCALAR else getattr(result, variant)
-    difference = float(value) - oracle
+    difference = float(cast("float", value)) - oracle
     if period == "tau":
         difference = (difference + math.pi) % math.tau - math.pi
     assert abs(difference) <= tol, f"{name} {variant} {inputs}"
