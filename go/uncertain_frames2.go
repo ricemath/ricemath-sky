@@ -55,8 +55,11 @@ var (
 		r, err := PrecessEquatorial(x[0], x[1], x[2], x[3])
 		return r.RightAscension, r.Declination, err
 	}, func(d []dual) (dual, dual) { return precessDual(d[0], d[1], d[2], d[3]) },
-		[]Input{anyIn("right_ascension"), latIn("declination"),
-			{"jd_tt_from", J2000 - JDSpan, J2000 + JDSpan}, {"jd_tt_to", J2000 - JDSpan, J2000 + JDSpan}})
+		[]Input{
+			anyIn("right_ascension"), latIn("declination"),
+			{"jd_tt_from", J2000 - JDSpan, J2000 + JDSpan},
+			{"jd_tt_to", J2000 - JDSpan, J2000 + JDSpan},
+		})
 
 	equatorialToGalacticSpec = twoOut(func(x []float64) (float64, float64, error) {
 		r, err := EquatorialToGalactic(x[0], x[1])

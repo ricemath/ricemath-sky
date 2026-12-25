@@ -106,12 +106,18 @@ func TestUncertainFrames2ValueBits(t *testing.T) {
 	ap, _ := NextApsisKeplerU(m(2451545), Perihelion, OrbitU{m(2451545), m(1), m(0.017), m(1), m(0.0167)})
 	pap, _ := NextApsisKepler(2451545, Perihelion, Orbit{2451545, 1, 0.017, 1, 0.0167})
 	pairs := [][2]float64{
-		{g.Value, pg}, {a.Value, pa},
-		{p.RightAscension.Output.Value, pp.RightAscension}, {p.Declination.Output.Value, pp.Declination},
-		{e.Longitude.Output.Value, pe.Longitude}, {e.Latitude.Output.Value, pe.Latitude},
-		{q.RightAscension.Output.Value, pq.RightAscension}, {q.Declination.Output.Value, pq.Declination},
-		{ph.Value, pph}, {b.Value, pb},
-		{ap.JdTt.Output.Value, pap.JdTt}, {ap.Distance.Output.Value, pap.Distance},
+		{g.Value, pg},
+		{a.Value, pa},
+		{p.RightAscension.Output.Value, pp.RightAscension},
+		{p.Declination.Output.Value, pp.Declination},
+		{e.Longitude.Output.Value, pe.Longitude},
+		{e.Latitude.Output.Value, pe.Latitude},
+		{q.RightAscension.Output.Value, pq.RightAscension},
+		{q.Declination.Output.Value, pq.Declination},
+		{ph.Value, pph},
+		{b.Value, pb},
+		{ap.JdTt.Output.Value, pap.JdTt},
+		{ap.Distance.Output.Value, pap.Distance},
 	}
 	for i, pr := range pairs {
 		if math.Float64bits(pr[0]) != math.Float64bits(pr[1]) {
