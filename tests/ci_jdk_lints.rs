@@ -2,6 +2,8 @@
 
 use std::process::Command;
 
+mod tool_present;
+
 const INSTALLATION_CASES: &str = r#"
 import hashlib
 import io
@@ -87,6 +89,9 @@ print('JDK installer: 12 offline platform and failure cases passed')
 
 #[test]
 fn jdk_installation_preserves_release_runner_behavior() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     // Given local archives, when installed, then exports and version checks stay intact.
     let output = Command::new("python3")
         .args(["-I", "-c", INSTALLATION_CASES])
