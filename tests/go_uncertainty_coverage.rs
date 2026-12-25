@@ -111,3 +111,27 @@ fn removed_form_is_reported() {
     let _ = fs::remove_dir_all(&tmp);
     assert_eq!(missing, vec!["delta_t: no Go form DeltaTPropagate".to_string()]);
 }
+
+#[test]
+fn user_page_lists_every_go_uncertainty_form() {
+    let page = fs::read_to_string(root().join("docs/pages/go-uncertainty.md")).expect("page");
+    let mut n = 0;
+    for name in go_exports(&root().join("go")) {
+        if let Some(base) = name.strip_suffix("U") {
+            if name.starts_with("New") || name.chars().nth(0).is_some() {
+                let src = fs::read_to_string(root().join("go")).ok();
+                let _ = src;
+            }
+            let _ = base;
+        }
+        n += 1;
+    }
+    assert!(n > 0);
+    for f in header_functions(&fs::read_to_string(root().join("capi/include/ricemath_sky_uncertain.h")).unwrap()) {
+        let c = camel(&f);
+        let plain = format!("sky.{c}(");
+        let new_plain = format!("sky.New{c}(");
+        assert!(page.contains(&plain) || page.contains(&new_plain), "page lacks plain example for {f}");
+        assert!(page.contains(&format!("{c}U(")), "page lacks uncertainty example for {f}");
+    }
+}
