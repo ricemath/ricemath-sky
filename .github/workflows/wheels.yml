@@ -126,6 +126,82 @@ jobs:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
 
+  # The source package serves each platform that has Rust and has no wheel. It holds no built C library:
+  # the pyo3 module file carries the C functions. Artifacts start with extra-: publish takes only wheels-*.
+  sdist:
+    name: source package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the source package
+        shell: bash
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          cp LICENSE-MIT LICENSE-APACHE python/
+          (cd python && python -m maturin sdist --out ../sdist-out)
+      - name: Install the source package and replay the fixtures
+        shell: bash
+        run: |
+          cargo run --locked --release --quiet -p "$LIB_WASM_PACKAGE" --example fixture_results > fixture_results.tsv
+          CARGO_NET_OFFLINE=false bash tools/python/sdist_install_check.sh sdist-out fixture_results.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-sdist
+          path: sdist-out/*.tar.gz
+
+  # Free-threaded Python (3.14t) cannot use the abi3 wheels: this job builds its own wheels.
+  freethreaded:
+    name: free-threaded ${{ matrix.python }} ${{ matrix.os }}
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.ref, 'refs/tags/') && endsWith(github.ref_name, '.0.0'))
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.14t"]
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the wheel
+        shell: bash
+        run: |
+          cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
+          case "$RUNNER_OS" in
+            macOS) cp "target/release/lib${LIB_CAPI_FILE}.dylib" python/"$LIB_PYTHON_PACKAGE"/_lib/ ;;
+            Linux) cp "target/release/lib${LIB_CAPI_FILE}.so" python/"$LIB_PYTHON_PACKAGE"/_lib/ ;;
+            *) cp "target/release/${LIB_CAPI_FILE}.dll" python/"$LIB_PYTHON_PACKAGE"/_lib/ ;;
+          esac
+          python -m pip install "maturin>=1.7,<2" pytest
+          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+      - name: Test the wheel with the fixture replay and four threads
+        shell: bash
+        run: |
+          cargo run --locked --release --quiet -p "$LIB_WASM_PACKAGE" --example fixture_results > fixture_results.tsv
+          python -m venv wheel-venv
+          if [ "$RUNNER_OS" = Windows ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest
+          "$py" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          mkdir wheel-run && cd wheel-run
+          "../$py" -c "import sys, pyrmathsky; assert not sys._is_gil_enabled()"
+          RICEMATH_SKY_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" PYRMATHSKY_EXPECT_BACKEND=pyo3 \
+            "../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_threads_four.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
   # Runs only for a py-v* tag. The only job that asks for an OIDC token (PyPI trusted publishing, no token).
   publish:
     name: publish to PyPI
