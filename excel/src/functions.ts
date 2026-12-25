@@ -1,6 +1,8 @@
 import { SkyError } from "../../wasm/js/sky.js";
 import { call, engine } from "./engine.ts";
 
+export * from "./functions_u.ts";
+
 const f64 = (): ReturnType<typeof engine>["f64"] => engine().f64;
 const RA_DEC = ["right_ascension", "declination"] as const;
 const row = <T, K extends keyof T>(result: T, ...keys: K[]): T[K][][] => [

@@ -82,7 +82,14 @@ await test("every example block equals the replayed cell value", async (): Promi
     let text: string;
     try {
       const value = run(...list.split(",").map(Number));
-      text = typeof value === "number" ? digits(value) : (value[0] ?? []).map(digits).join(" | ");
+      const cell = (c: unknown): string =>
+        typeof c === "number" ? digits(c) : c instanceof Error ? "#N/A" : String(c);
+      text =
+        typeof value === "number"
+          ? digits(value)
+          : id.endsWith("_U")
+            ? value.map((r) => r.map(cell).join(" | ").trimEnd()).join(" ; ")
+            : (value[0] ?? []).map(digits).join(" | ");
     } catch (error: unknown) {
       text = error instanceof Error ? error.message : String(error);
     }
