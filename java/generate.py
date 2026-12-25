@@ -262,6 +262,60 @@ for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", HEADER):
         "",
     ]
 
+# Measured overloads: one per C function that ends in _propagate (shape from capi/src/uncertain.rs).
+PROPAGATE = re.findall(
+    r"rm_sky_(\w+?)_propagate,\s*rm_sky_\w+_f32,\s*\[(.*?)\],\s*\[(.*?)\],\s*(\d+),\s*(\d+),",
+    (ROOT / "capi/src/uncertain.rs").read_text(),
+)
+PLAIN = {
+    name: arguments(params)
+    for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", HEADER)
+}
+for name, _pre, names, n_text, m_text in PROPAGATE:
+    n, m = int(n_text), int(m_text)
+    inputs = re.findall(r'"(\w+)"', names)
+    assert len(inputs) == n, name
+    args = PLAIN[name][:-1]
+    outs = []
+    while args and args[-1][1].startswith("*"):
+        outs.insert(0, args.pop())
+    if len(outs) > 1:
+        outputs = [o[1].lstrip("*") for o in outs]
+    elif outs[0][0] == "double":
+        outputs = ["value"]
+    else:
+        outputs = [f[1] for f in STRUCTS[outs[0][0]][1] if f[0] == "double"][:m]
+    assert len(outputs) == m, name
+    sig, leading, order = [], [], []
+    for ct, an in args:
+        jn = camel(an)
+        if ct in ("int32_t", "uint32_t"):
+            sig.append(f"int {jn}")
+            leading.append(jn)
+        else:
+            sig.append(f"Measured {jn}")
+            order.append(an)
+    assert order == inputs, (name, order, inputs)
+
+    def quoted(items):
+        return ", ".join(f'"{i}"' for i in items)
+
+    lines += [
+        f"    /** Call {{@code rm_sky_{name}_propagate}} with measured inputs; the value has the",
+        "     * same bits as the plain call.",
+        *[f"     * @param {p.split()[1]} {'integer input' if p.startswith('int') else 'measured input'}" for p in sig],
+        "     * @return value, standard deviation and gradient of each output, with warnings",
+        "     * @throws SkyException if an input is outside its range or no output is left",
+        "     */",
+        f"    public static MeasuredResult {camel(name)}({', '.join(sig)}) {{",
+        f"        return Propagate.run(\"{name}\", new int[] {{{', '.join(leading)}}},",
+        f"            java.util.List.of({quoted(inputs)}), java.util.List.of({quoted(outputs)}),",
+        f"            new double[] {{{', '.join(camel(i) + '.value()' for i in inputs)}}},",
+        f"            new double[] {{{', '.join(camel(i) + '.stdDev()' for i in inputs)}}}, null);",
+        "    }",
+        "",
+    ]
+
 lines += [
     "    /** Decode a diagnostic C code without exposing a status return.",
     "     * @param code diagnostic code @return decoded error category */",
