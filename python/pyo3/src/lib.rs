@@ -157,6 +157,11 @@ fn scalar(v: f64) -> f64 {
     v
 }
 
+/// The value of an unsigned integer result.
+fn scalar_u32(v: u32) -> u32 {
+    v
+}
+
 /// The fields of a calendar date.
 fn calendar(v: ricemath_sky::CalendarDate) -> (i32, u32, f64) {
     (v.year, v.month, v.day)
@@ -229,6 +234,64 @@ fn events(v: ricemath_sky::DayEvents) -> (Option<f64>, Option<f64>, Option<f64>)
     (v.rise, v.transit, v.set)
 }
 
+/// The fields of an ecliptic direction.
+fn ecliptic(v: ricemath_sky::frames::Ecliptic) -> (f64, f64) {
+    (v.longitude, v.latitude)
+}
+
+/// The fields of a galactic direction.
+fn galactic(v: ricemath_sky::frames::Galactic) -> (f64, f64) {
+    (v.longitude, v.latitude)
+}
+
+/// The fields of an hour angle and declination.
+fn hour_angle_declination(v: ricemath_sky::frames::HourAngleDeclination) -> (f64, f64) {
+    (v.hour_angle, v.declination)
+}
+
+/// The umbra and penumbra radii of the Earth shadow.
+fn shadow_radii(v: (f64, f64)) -> (f64, f64) {
+    v
+}
+
+/// The fields of a Moon apsis.
+fn moon_apsis(v: ricemath_sky::phases::MoonApsis) -> (bool, f64, f64) {
+    (v.perigee, v.jd_tt, v.distance)
+}
+
+/// The fields of a Moon node.
+fn moon_node(v: ricemath_sky::phases::MoonNode) -> (bool, f64) {
+    (v.ascending, v.jd_tt)
+}
+
+/// The fields of a lunar eclipse; the kind has the C code.
+fn lunar_eclipse(v: ricemath_sky::phases::LunarEclipse) -> (i32, f64, f64, f64, f64) {
+    use ricemath_sky::phases::LunarEclipseKind;
+    let kind = match v.kind {
+        LunarEclipseKind::Penumbral => 0,
+        LunarEclipseKind::Partial => 1,
+        _ => 2,
+    };
+    (
+        kind,
+        v.jd_tt,
+        v.separation,
+        v.umbral_magnitude,
+        v.penumbral_magnitude,
+    )
+}
+
+/// The fields of a solar eclipse; the kind has the C code.
+fn solar_eclipse(v: ricemath_sky::phases::SolarEclipse) -> (i32, f64, f64) {
+    use ricemath_sky::phases::SolarEclipseKind;
+    let kind = match v.kind {
+        SolarEclipseKind::Partial => 0,
+        SolarEclipseKind::Annular => 1,
+        _ => 2,
+    };
+    (kind, v.jd_tt, v.axis_distance)
+}
+
 /// The integer `value` of input `name` as a C integer in `[low, high)`, or the error that the
 /// ctypes layer raises for an integer outside the C type range.
 fn c_int<T: TryFrom<i64>>(
@@ -271,6 +334,39 @@ fn julian_day(module: &Bound<'_, PyModule>, year: i64, month: i64, day: f64) -> 
     module
         .py()
         .detach(|| ricemath_sky::time::julian_day(y, m, day))
+        .or_else(|e| Err(to_py_err(module, &e, &inputs)?))
+}
+
+// Functions added for the C library functions that this layer lacked.
+math! { "Day of the week of a Julian day, 0 Sunday to 6 Saturday.", day_of_week, ricemath_sky::time::day_of_week, scalar_u32, (jd) }
+math! { "Julian day from Unix seconds.", jd_from_unix, ricemath_sky::time::jd_from_unix, scalar, (seconds) }
+math! { "Unix seconds from a Julian day.", unix_from_jd, ricemath_sky::time::unix_from_jd, scalar, (jd) }
+math! { "Equation of time in radians at a TT Julian day.", equation_of_time, ricemath_sky::sun::equation_of_time, scalar, (jd_tt) }
+math! { "Hour angle of the Sun in radians.", sun_hour_angle, ricemath_sky::sun::sun_hour_angle, scalar, (jd_ut1, delta_t, longitude) }
+math! { "Azimuth and altitude of the Sun in radians.", sun_horizontal, ricemath_sky::sun::sun_horizontal, horizontal, (jd_ut1, delta_t, latitude, longitude) }
+math! { "Parallactic angle in radians.", parallactic_angle, ricemath_sky::frames::parallactic_angle, scalar, (hour_angle, declination, latitude) }
+math! { "Equatorial to ecliptic coordinates: `(longitude, latitude)`.", equatorial_to_ecliptic, ricemath_sky::frames::equatorial_to_ecliptic, ecliptic, (right_ascension, declination, obliquity) }
+math! { "Horizontal to equatorial coordinates: `(hour_angle, declination)`.", horizontal_to_equatorial, ricemath_sky::frames::horizontal_to_equatorial, hour_angle_declination, (azimuth, altitude, latitude) }
+math! { "Precession of equatorial coordinates between two TT Julian days.", precess_equatorial, ricemath_sky::frames::precess_equatorial, equatorial, (right_ascension, declination, jd_tt_from, jd_tt_to) }
+math! { "Equatorial to galactic coordinates: `(longitude, latitude)`.", equatorial_to_galactic, ricemath_sky::frames::equatorial_to_galactic, galactic, (right_ascension, declination) }
+math! { "Galactic to equatorial coordinates: `(right_ascension, declination)`.", galactic_to_equatorial, ricemath_sky::frames::galactic_to_equatorial, equatorial, (longitude, latitude) }
+math! { "Umbra and penumbra radii of the Earth shadow at the Moon, in radians.", lunar_shadow_radii, ricemath_sky::phases::lunar_shadow_radii, shadow_radii, (jd_tt) }
+math! { "Next TT Julian day when the Sun has an ecliptic longitude.", next_solar_longitude, ricemath_sky::sun_events::next_solar_longitude, scalar, (jd_tt, longitude) }
+math! { "Next Moon apsis: `(perigee, jd_tt, distance)`.", next_moon_apsis, ricemath_sky::phases::next_moon_apsis, moon_apsis, (jd_tt) }
+math! { "Next Moon node: `(ascending, jd_tt)`.", next_moon_node, ricemath_sky::phases::next_moon_node, moon_node, (jd_tt) }
+math! { "Next lunar eclipse: `(kind, jd_tt, separation, umbral_magnitude, penumbral_magnitude)`.", next_lunar_eclipse, ricemath_sky::phases::next_lunar_eclipse, lunar_eclipse, (jd_tt) }
+math! { "Next solar eclipse: `(kind, jd_tt, axis_distance)`.", next_solar_eclipse, ricemath_sky::phases::next_solar_eclipse, solar_eclipse, (jd_tt) }
+
+/// TT Julian day of an equinox (`k` 0 or 2) or a solstice (`k` 1 or 3) of a year.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (year, k))]
+fn equinox_solstice(module: &Bound<'_, PyModule>, year: i64, k: i64) -> PyResult<f64> {
+    let inputs = ["year", "k"];
+    let y: i32 = c_int(module, &inputs, "year", year, I32_RANGE)?;
+    let k: u32 = c_int(module, &inputs, "k", k, U32_RANGE)?;
+    module
+        .py()
+        .detach(|| ricemath_sky::sun_events::equinox_solstice(y, k))
         .or_else(|e| Err(to_py_err(module, &e, &inputs)?))
 }
 
@@ -751,6 +847,25 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(planet_transit_search, m)?)?;
     m.add_function(wrap_pyfunction!(constellation_at, m)?)?;
     m.add_function(wrap_pyfunction!(constellation_at_b1875, m)?)?;
+    m.add_function(wrap_pyfunction!(day_of_week, m)?)?;
+    m.add_function(wrap_pyfunction!(jd_from_unix, m)?)?;
+    m.add_function(wrap_pyfunction!(unix_from_jd, m)?)?;
+    m.add_function(wrap_pyfunction!(equation_of_time, m)?)?;
+    m.add_function(wrap_pyfunction!(sun_hour_angle, m)?)?;
+    m.add_function(wrap_pyfunction!(sun_horizontal, m)?)?;
+    m.add_function(wrap_pyfunction!(parallactic_angle, m)?)?;
+    m.add_function(wrap_pyfunction!(equatorial_to_ecliptic, m)?)?;
+    m.add_function(wrap_pyfunction!(horizontal_to_equatorial, m)?)?;
+    m.add_function(wrap_pyfunction!(precess_equatorial, m)?)?;
+    m.add_function(wrap_pyfunction!(equatorial_to_galactic, m)?)?;
+    m.add_function(wrap_pyfunction!(galactic_to_equatorial, m)?)?;
+    m.add_function(wrap_pyfunction!(lunar_shadow_radii, m)?)?;
+    m.add_function(wrap_pyfunction!(next_solar_longitude, m)?)?;
+    m.add_function(wrap_pyfunction!(next_moon_apsis, m)?)?;
+    m.add_function(wrap_pyfunction!(next_moon_node, m)?)?;
+    m.add_function(wrap_pyfunction!(next_lunar_eclipse, m)?)?;
+    m.add_function(wrap_pyfunction!(next_solar_eclipse, m)?)?;
+    m.add_function(wrap_pyfunction!(equinox_solstice, m)?)?;
     Ok(())
 }
 
