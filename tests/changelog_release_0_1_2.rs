@@ -91,5 +91,5 @@ fn other_unreleased_entries_are_kept() {
     ] {
         assert!(unreleased.contains(marker), "lost entry: {marker}");
     }
-    assert_eq!(unreleased.lines().filter(|l| l.starts_with("- ")).count(), 24);
+    assert_eq!(unreleased.lines().filter(|l| l.starts_with("- ")).count(), 25);
 }
