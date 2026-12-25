@@ -37,8 +37,8 @@ Distances are km except the Sun position distance, which is au; heights are metr
 See [C input rules](c-api.md#names-types-and-units) and the
 [Rust input limits](../README.md#handle-errors-and-inputs) for remaining domains.
 
-`next_apsis_search` and `planet_transit_search` are not in the XLL: each needs a function as an input,
-and a cell cannot hold a function.
+`next_apsis_search`, `planet_transit_search` and `rise_transit_set` are not in the XLL: each needs a function as an input,
+and a cell cannot hold a function. The 17 other functions of the C library that this XLL lacked (day of week and year, Easter, Unix time, equinox and solstice, equation of time, Sun hour angle, Sun and Moon horizontal and topocentric positions, lunar shadow radii, next solar longitude, Moon apsis and node, lunar and solar eclipse) are in the table below. Their `_U` forms are not written yet.
 
 A result with several fields is one row in the order shown. Use a dynamic array
 (spill) formula or `INDEX` to select a field. All cells, including flags and enum
@@ -83,6 +83,23 @@ The callback-based `rise_transit_set` is not exposed as a worksheet function.
 | `SKY.NEXT_MOON_QUARTER` | jd_tt | row: quarter (0 new, 1 first, 2 full, 3 last), jd_tt | `rm_sky_next_moon_quarter` |
 | `SKY.NEXT_APSIS_KEPLER` | jd_tt, apsis (0 perihelion, 1 aphelion), epoch_jd_tt, mean_anomaly (radians), mean_motion (radians per day), semi_major_axis (au), eccentricity | row: jd_tt, distance (au) | `rm_sky_next_apsis_kepler` |
 | `SKY.LOCAL_SOLAR_ECLIPSE` | jd_tt, delta_t, latitude, longitude, height_m | row of 16: has_eclipse, has_second, has_third, kind, maximum, magnitude, ratio, contacts 1 to 4 | `rm_sky_local_solar_eclipse` |
+| `SKY.DAY_OF_WEEK` | jd (Julian day) | day of the week, 0 Sunday to 6 Saturday | `rm_sky_day_of_week` |
+| `SKY.DAY_OF_YEAR` | year (whole), month (whole), day (whole) | day of the year, 1 to 366 | `rm_sky_day_of_year` |
+| `SKY.GREGORIAN_EASTER` | year (whole, [-9999, 9999]) | row: month, day | `rm_sky_gregorian_easter` |
+| `SKY.JD_FROM_UNIX` | seconds (Unix seconds) | Julian day | `rm_sky_jd_from_unix` |
+| `SKY.UNIX_FROM_JD` | jd (Julian day) | Unix seconds | `rm_sky_unix_from_jd` |
+| `SKY.EQUINOX_SOLSTICE` | year (whole), k (0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice) | TT Julian day | `rm_sky_equinox_solstice` |
+| `SKY.EQUATION_OF_TIME` | jd_tt | radians | `rm_sky_equation_of_time` |
+| `SKY.SUN_HOUR_ANGLE` | jd_ut1, delta_t (seconds), longitude (radians, east positive) | radians | `rm_sky_sun_hour_angle` |
+| `SKY.SUN_HORIZONTAL` | jd_ut1, delta_t, latitude, longitude (radians) | row: azimuth, altitude (radians) | `rm_sky_sun_horizontal` |
+| `SKY.MOON_HORIZONTAL` | jd_ut1, delta_t, latitude, longitude (radians), height_m (metres) | row: azimuth, altitude (radians) | `rm_sky_moon_horizontal` |
+| `SKY.MOON_TOPOCENTRIC` | jd_ut1, delta_t, latitude, longitude (radians), height_m (metres) | row: right_ascension, declination (radians) | `rm_sky_moon_topocentric` |
+| `SKY.LUNAR_SHADOW_RADII` | jd_tt | row: umbra, penumbra (radians) | `rm_sky_lunar_shadow_radii` |
+| `SKY.NEXT_SOLAR_LONGITUDE` | jd_tt, longitude (radians) | TT Julian day | `rm_sky_next_solar_longitude` |
+| `SKY.NEXT_MOON_APSIS` | jd_tt | row: perigee (1 perigee, 0 apogee), jd_tt, distance (km) | `rm_sky_next_moon_apsis` |
+| `SKY.NEXT_MOON_NODE` | jd_tt | row: ascending (1 ascending, 0 descending), jd_tt | `rm_sky_next_moon_node` |
+| `SKY.NEXT_LUNAR_ECLIPSE` | jd_tt | row: kind (0 penumbral, 1 partial, 2 total), jd_tt, separation, umbral_magnitude, penumbral_magnitude | `rm_sky_next_lunar_eclipse` |
+| `SKY.NEXT_SOLAR_ECLIPSE` | jd_tt | row: kind (0 partial, 1 annular, 2 total), jd_tt, axis_distance (Earth equatorial radii) | `rm_sky_next_solar_eclipse` |
 | `SKY.SUN_RISE_SET` | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_sun_rise_set` |
 | `SKY.TWILIGHT` | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_twilight` |
 
