@@ -3,8 +3,16 @@
 use std::fs;
 use std::process::Command;
 
+mod tool_present;
+
 #[test]
 fn ci_jdk_keeps_only_the_documented_subprocess_exception() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    if !tool_present::tool_present("ruff", "--version") {
+        return;
+    }
     // Given the installer, when baseline pairs are checked, then its sole exception is verified.
     let script = r#"
 import json

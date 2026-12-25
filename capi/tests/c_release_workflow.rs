@@ -2,6 +2,8 @@
 
 use std::{fs, path::PathBuf};
 
+mod tool_present;
+
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
@@ -206,8 +208,12 @@ fn uncertainty_section_comes_after_the_plain_part_and_ends_with_the_propagation_
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn uncertain_examples_compile_and_read_note_after_status_zero() -> Result<(), String> {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     // Given a warning input, when the example runs, then note is read after status 0 and the result stays.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let dir = root.join("target/capi/uncertain-examples");
