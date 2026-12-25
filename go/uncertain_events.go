@@ -96,8 +96,8 @@ func startProp[T any](f func(float64) (T, error), jd func(T) float64, x, u []flo
 	if err != nil {
 		return Propagated{}, err
 	}
-	if err := CheckStd(u, sunJdIn); err != nil {
-		return Propagated{}, err
+	if cerr := CheckStd(u, sunJdIn); cerr != nil {
+		return Propagated{}, cerr
 	}
 	e, err := f(x[0])
 	if err != nil {

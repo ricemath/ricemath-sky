@@ -13,14 +13,14 @@ func TestUncertainEventsStartOnly(t *testing.T) {
 	if err != nil || p.Output.Value != a.JdTt || p.Gradient[0] != 0 {
 		t.Fatalf("%v %v", p, err)
 	}
-	if _, err := NextMoonNodeU(Measured{Value: start, StdDev: 1e-3}); err != nil {
-		t.Fatal(err)
+	if _, e := NextMoonNodeU(Measured{Value: start, StdDev: 1e-3}); e != nil {
+		t.Fatal(e)
 	}
-	if _, err := NextLunarEclipseU(Exact(start)); err != nil {
-		t.Fatal(err)
+	if _, e := NextLunarEclipseU(Exact(start)); e != nil {
+		t.Fatal(e)
 	}
-	if _, err := NextSolarEclipseU(Exact(start)); err != nil {
-		t.Fatal(err)
+	if _, e := NextSolarEclipseU(Exact(start)); e != nil {
+		t.Fatal(e)
 	}
 	q := mustVal(NextMoonQuarter(start))
 	r2, err := NextMoonQuarterU(Exact(start))

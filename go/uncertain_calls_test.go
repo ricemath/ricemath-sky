@@ -97,11 +97,11 @@ func TestUncertainCallsDiagnostics(t *testing.T) {
 	}
 	// delta_t jump: the pieces at 2005 differ by more than 0.01 u within 2 sd.
 	var un *UnavailableError
-	if _, err := DeltaTU(Measured{1986.0, 0.0}); err != nil {
-		t.Fatalf("exact at an edge: %v", err)
+	if _, e := DeltaTU(Measured{1986.0, 0.0}); e != nil {
+		t.Fatalf("exact at an edge: %v", e)
 	}
-	if _, err := DeltaTU(Measured{1941.0, 5}); err != nil && !errors.As(err, &un) {
-		t.Fatalf("jump: %v", err)
+	if _, e := DeltaTU(Measured{1941.0, 5}); e != nil && !errors.As(e, &un) {
+		t.Fatalf("jump: %v", e)
 	}
 	// refraction corner near the zenith: warning, still available.
 	c, err := RefractionFromApparentU(Measured{math.Pi/2 - 0.0001, 0.01}, Exact(1000), Exact(12))

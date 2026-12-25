@@ -26,9 +26,9 @@ func nutationDual(jd dual) (dpsi, deps dual) {
 	omega := t.divc(450_000.0).addc(0.002_070_8).mul(t).addc(-1_934.136_261).mul(t).addc(125.044_52).rad()
 	sun := t.scale(36_000.769_8).addc(280.466_5).rad()
 	moon := t.scale(481_267.881_3).addc(218.316_5).rad()
-	dpsi := omega.sin().scale(-17.20).add(sun.scale(2).sin().scale(-1.32)).
+	dpsi = omega.sin().scale(-17.20).add(sun.scale(2).sin().scale(-1.32)).
 		add(moon.scale(2).sin().scale(-0.23)).add(omega.scale(2).sin().scale(0.21))
-	deps := omega.cos().scale(9.20).add(sun.scale(2).cos().scale(0.57)).
+	deps = omega.cos().scale(9.20).add(sun.scale(2).cos().scale(0.57)).
 		add(moon.scale(2).cos().scale(0.10)).add(omega.scale(2).cos().scale(-0.09))
 	return dpsi.scale(arcsec), deps.scale(arcsec)
 }
