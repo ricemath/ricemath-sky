@@ -107,6 +107,7 @@ export interface Sky {
   moonIllumination(jdTt: number): MoonIllumination;
   moonIllumination(jdTt: number | Measurement): MeasuredFields<MoonIllumination>;
   nextMoonQuarter(jdTt: number): MoonQuarter;
+  nextMoonQuarter(jdTt: number | Measurement): MeasuredFields<{ jdTt: number; }>;
   sunRiseSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number): DayEvents;
   moonRiseSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number): DayEvents;
   twilight(jdUt1Start: number, deltaT: number, latitude: number, longitude: number, kind: number): DayEvents;
@@ -114,6 +115,7 @@ export interface Sky {
   julianDay(year: number, month: number, day: number | Measurement): MeasuredSingle;
   riseTransitSet(jdUt1Start: number, deltaT: number, latitude: number, longitude: number, body: (jdTt: number) => BodyState): DayEvents;
   nextApsisKepler(jdTt: number, apsis: number, epochJdTt: number, meanAnomaly: number, meanMotion: number, semiMajorAxis: number, eccentricity: number): ApsisEvent;
+  nextApsisKepler(jdTt: number | Measurement, apsis: number, epochJdTt: number | Measurement, meanAnomaly: number | Measurement, meanMotion: number | Measurement, semiMajorAxis: number | Measurement, eccentricity: number | Measurement): MeasuredFields<{ jdTt: number; distance: number; }>;
   nextApsisSearch(jdTt: number, apsis: number, stepDays: number, distanceAu: (jdTt: number) => number): ApsisEvent;
   /** Returns null when there is no transit in the window. */
   /** Constellation label of a direction of the equinox of `jdTt`, or null when no row matches. */
@@ -176,6 +178,7 @@ export interface F64 {
   moon_illumination(jd_tt: number): { elongation: number; phase_angle: number; illuminated_fraction: number; };
   moon_illumination(jd_tt: number | Measurement): MeasuredFields<{ elongation: number; phase_angle: number; illuminated_fraction: number; }>;
   next_moon_quarter(jd_tt: number): { quarter: number; jd_tt: number; };
+  next_moon_quarter(jd_tt: number | Measurement): MeasuredFields<{ jd_tt: number; }>;
   sun_rise_set(jd_ut1_start: number, delta_t: number, latitude: number, longitude: number): { rise: number; transit: number; set: number; has_rise: number; has_transit: number; has_set: number; };
   moon_rise_set(jd_ut1_start: number, delta_t: number, latitude: number, longitude: number): { rise: number; transit: number; set: number; has_rise: number; has_transit: number; has_set: number; };
   twilight(jd_ut1_start: number, delta_t: number, latitude: number, longitude: number, kind: number): { rise: number; transit: number; set: number; has_rise: number; has_transit: number; has_set: number; };
@@ -209,9 +212,13 @@ export interface F64 {
   moon_horizontal(jd_ut1: number, delta_t: number, latitude: number, longitude: number, height_m: number): { azimuth: number; altitude: number; };
   moon_horizontal(jd_ut1: number | Measurement, delta_t: number | Measurement, latitude: number | Measurement, longitude: number | Measurement, height_m: number | Measurement): MeasuredFields<{ azimuth: number; altitude: number; }>;
   next_moon_apsis(jd_tt: number): { perigee: number; jd_tt: number; distance: number; };
+  next_moon_apsis(jd_tt: number | Measurement): MeasuredFields<{ jd_tt: number; }>;
   next_moon_node(jd_tt: number): { ascending: number; jd_tt: number; };
+  next_moon_node(jd_tt: number | Measurement): MeasuredFields<{ jd_tt: number; }>;
   next_lunar_eclipse(jd_tt: number): { kind: number; jd_tt: number; separation: number; umbral_magnitude: number; penumbral_magnitude: number; };
+  next_lunar_eclipse(jd_tt: number | Measurement): MeasuredFields<{ jd_tt: number; }>;
   next_solar_eclipse(jd_tt: number): { kind: number; jd_tt: number; axis_distance: number; };
+  next_solar_eclipse(jd_tt: number | Measurement): MeasuredFields<{ jd_tt: number; }>;
   next_solar_longitude(jd_tt: number, longitude: number): number;
   next_solar_longitude(jd_tt: number | Measurement, longitude: number | Measurement): MeasuredSingle;
   day_of_year(year: number, month: number, day: number): number;
