@@ -178,9 +178,9 @@ package body Uncertain_Tests is
       Nu : constant Fr.Pair := Fr.Nutation ((2_451_545.0, 1.0));
       Sep : constant Fr.Propagated :=
         Fr.Angular_Separation ((1.0, 0.01), (0.2, 0.01), (1.3, 0.01),
-                               (0.4, 0.01), [[1.0, 1.0, 0.0, 0.0],
-                                             [1.0, 1.0, 0.0, 0.0],
-                                             [0.0, 0.0, 1.0, 0.0],
+                               (0.4, 0.01), [[1.0, 0.0, 1.0, 0.0],
+                                             [0.0, 1.0, 0.0, 0.0],
+                                             [1.0, 0.0, 1.0, 0.0],
                                              [0.0, 0.0, 0.0, 1.0]]);
       Sep_Plain : constant Fr.Real_Results.Result :=
         Fr.Angular_Separation (1.0, 0.2, 1.3, 0.4);
