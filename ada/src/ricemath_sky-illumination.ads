@@ -2,6 +2,7 @@
 --  angle of the bright limb of the Moon. Angles are in radians. Same checks
 --  and same order as src/illumination.rs.
 with Ricemath_Sky.Types;
+with Ricemath_Sky.Uncertain;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
@@ -40,5 +41,31 @@ is
    function Bright_Limb_Angle
      (Sun_Right_Ascension, Sun_Declination,
       Moon_Right_Ascension, Moon_Declination : Real) return Result;
+
+   --  Numbers with an uncertainty: same names, a Measured (value, std_dev)
+   --  for each input in the order of the plain call, and an optional
+   --  correlation matrix (the identity when it is left out). The value has
+   --  the bits of the plain call; the std_dev uses the full gradient and
+   --  the correlation matrix. There is no seam. Bright_Limb_Angle has no
+   --  single slope when the Sun and the Moon are in the same or the opposite
+   --  direction: the call raises Binding_Error ("unavailable") when an
+   --  input with std_dev > 0 is there. A bad std_dev or correlation matrix,
+   --  or a core error, raises Binding_Error.
+   package U is new Ricemath_Sky.Uncertain (Real);
+   subtype Measured is U.Measured;
+   subtype Propagated is U.Propagated;
+   subtype Matrix is U.Matrix;
+
+   function Phase_Angle
+     (Elongation, Sun_Distance_Km, Moon_Distance_Km : Measured;
+      Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Illuminated_Fraction
+     (Phase_Angle : Measured; Corr : Matrix := U.No_Corr) return Propagated;
+
+   function Bright_Limb_Angle
+     (Sun_Right_Ascension, Sun_Declination,
+      Moon_Right_Ascension, Moon_Declination : Measured;
+      Corr : Matrix := U.No_Corr) return Propagated;
 
 end Ricemath_Sky.Illumination;
