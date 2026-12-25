@@ -59,3 +59,45 @@ macro_rules! entry {
     };
 }
 
+
+/// A measured call through the array form `_propagate` of the C library (the functions that have no
+/// `_u` form). The gradient comes from the C library.
+macro_rules! entry_p {
+    ($fname:ident, $capi:ident, $np:literal, [$($pre:ident: $pty:ty),*], $n:literal, $m:literal) => {
+        fn $fname(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+            let Some((pre_args, rest)) = args.split_at_checked($np) else {
+                return bad_call(detail, "wrong argument count");
+            };
+            if rest.len() != 2 * $n {
+                return bad_call(detail, "wrong argument count");
+            }
+            let pre_it = &mut pre_args.iter();
+            $(
+                let Some(Ok($pre)) = pre_it.next().map(|v| v.to_string().parse::<$pty>()) else {
+                    return bad_call(detail, "invalid integer argument");
+                };
+            )*
+            let _ = &pre_it;
+            let (xs, us) = rest.split_at($n);
+            let mut ov = [0.0_f64; $m];
+            let mut os = [0.0_f64; $m];
+            let mut on = [0_i32; $m];
+            let mut grad = [0.0_f64; { $m * $n }];
+            // SAFETY: the buffers have the sizes of the call and `detail` is a writable error detail.
+            let code = unsafe {
+                capi::$capi(
+                    $($pre,)* xs.as_ptr(), us.as_ptr(), core::ptr::null(), ov.as_mut_ptr(),
+                    os.as_mut_ptr(), on.as_mut_ptr(), grad.as_mut_ptr(), core::ptr::from_mut(detail),
+                )
+            };
+            if code != 0 {
+                return code;
+            }
+            for k in 0..$m {
+                out.extend([ov[k], os[k], f64::from(on[k])]);
+                out.extend(grad[k * $n..(k + 1) * $n].iter().copied());
+            }
+            0
+        }
+    };
+}

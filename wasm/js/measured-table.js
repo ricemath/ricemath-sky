@@ -38,4 +38,10 @@ export const MEASURED = Object.freeze({
   moon_illumination: { pre: 0, inputs: ['jd_tt'] },
   lunar_shadow_radii: { pre: 0, inputs: ['jd_tt'] },
   next_solar_longitude: { pre: 0, inputs: ['jd_tt', 'longitude'] },
+  next_moon_quarter: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
+  next_moon_apsis: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
+  next_moon_node: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
+  next_lunar_eclipse: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
+  next_solar_eclipse: { pre: 0, inputs: ['jd_tt'], outputs: ['jd_tt'] },
+  next_apsis_kepler: { pre: 1, inputs: ['jd_tt', 'epoch_jd_tt', 'mean_anomaly', 'mean_motion', 'semi_major_axis', 'eccentricity'] },
 });

@@ -334,7 +334,9 @@ export async function load(source) {
    * @returns {(...args: any[]) => unknown}
    */
   function withMeasured(plain, name, keys, camelCase) {
-    const { pre, inputs } = MEASURED[name];
+    const { pre, inputs, outputs } = MEASURED[name];
+    // An event function: the measured form gives the event time only, not the plain record.
+    if (outputs !== undefined) keys = outputs.map(output => (camelCase ? output.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()) : output));
     const styled = inputs.map(input => (camelCase ? input.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()) : input));
     return (...args) => {
       if (args.every(v => typeof v === 'number')) return plain(...args);
