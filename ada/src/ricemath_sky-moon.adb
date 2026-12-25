@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ricemath_Sky.Math;
 with Ricemath_Sky.Time;
 with Ricemath_Sky.Parallax;
@@ -201,6 +202,179 @@ package body Ricemath_Sky.Moon with SPARK_Mode => Off is  --  float math
       begin
          return F.Equatorial_To_Horizontal
            (Lst - Q.Value.Right_Ascension, Q.Value.Declination, Latitude);
+      end;
+   end Moon_Horizontal;
+
+   --  Numeric-gradient overloads (see the spec).
+   package U renames F.U;
+   U_Tau     : constant Real := Real (2.0 * Sky.Pi_64);
+   U_Half_Pi : constant Real := Real (Sky.Pi_64 / 2.0);
+   U_Inf     : constant Real := Real'Last;
+   U_Jd_Lo   : constant Real := Sky.J2000 - Sky.Jd_Span;
+   U_Jd_Hi   : constant Real := Sky.J2000 + Sky.Jd_Span;
+
+   function U_Name (S : String) return U.Text is (U.Name_Of (S));
+
+   function Raise_Fault (E : Error) return U.Gradient_Array is
+   begin
+      raise U.Binding_Error with Error_Text (E);
+      return [0.0];
+   end Raise_Fault;
+
+   procedure Check_Std (Sd : U.Gradient_Array; Nm : U.Name_Array) is
+   begin
+      for I in Sd'Range loop
+         if not U.Is_Valid_Std (Sd (I)) then
+            raise U.Binding_Error with
+              "std_dev of " & Ada.Strings.Fixed.Trim
+                (Nm (I), Ada.Strings.Right)
+              & " must be finite and at least 0";
+         end if;
+      end loop;
+   end Check_Std;
+
+   function Moon_Position
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Position_Propagated
+   is
+      Pl : constant Position_Results.Result := Moon_Position (Jd_Tt.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant Position_Results.Result := Moon_Position (X (X'First));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Longitude, R.Value.Latitude, R.Value.Distance,
+                 R.Value.Parallax, R.Value.Apparent_Longitude,
+                 R.Value.Right_Ascension, R.Value.Declination];
+      end Ev;
+
+      function One (Index : Positive; Raw, Wrap : Real) return Propagated is
+        (U.Num_Propagate
+           (Ev'Access, Index, Raw, [Jd_Tt.Value], [Jd_Tt.Std_Dev], [0.01],
+            Wrap, [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      Check_Std ([Jd_Tt.Std_Dev], [U_Name ("jd_tt")]);
+      return
+        (Longitude          => One (1, Pl.Value.Longitude, U_Tau),
+         Latitude           => One (2, Pl.Value.Latitude, 0.0),
+         Distance           => One (3, Pl.Value.Distance, 0.0),
+         Parallax           => One (4, Pl.Value.Parallax, 0.0),
+         Apparent_Longitude => One (5, Pl.Value.Apparent_Longitude, U_Tau),
+         Right_Ascension    => One (6, Pl.Value.Right_Ascension, U_Tau),
+         Declination        => One (7, Pl.Value.Declination, 0.0));
+   end Moon_Position;
+
+   Obs_X_Step : constant U.Gradient_Array (1 .. 5) :=
+     [0.01, 1.0, 1.0E-4, 1.0E-4, 10.0];
+
+   function Obs_Lo return U.Gradient_Array is
+     ([U_Jd_Lo, -Real (1.0E6), -U_Half_Pi, -U_Inf, -Real (10_000.0)]);
+   function Obs_Hi return U.Gradient_Array is
+     ([U_Jd_Hi, Real (1.0E6), U_Half_Pi, U_Inf, Real (100_000.0)]);
+   function Obs_Names return U.Name_Array is
+     ([U_Name ("jd_ut1"), U_Name ("delta_t"), U_Name ("latitude"),
+       U_Name ("longitude"), U_Name ("height_m")]);
+
+   function Moon_Topocentric
+     (Jd_Ut1, Delta_T, Latitude, Longitude, Height_M : Measured;
+      Corr : Matrix := F.U.No_Corr) return F.Pair
+   is
+      P : constant F.Equatorial_Results.Result :=
+        Moon_Topocentric
+          (Jd_Ut1.Value, Delta_T.Value, Latitude.Value, Longitude.Value,
+           Height_M.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant F.Equatorial_Results.Result :=
+           Moon_Topocentric
+             (X (X'First), X (X'First + 1), X (X'First + 2),
+              X (X'First + 3), X (X'First + 4));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Right_Ascension, R.Value.Declination];
+      end Ev;
+
+      X  : constant U.Gradient_Array (1 .. 5) :=
+        [Jd_Ut1.Value, Delta_T.Value, Latitude.Value, Longitude.Value,
+         Height_M.Value];
+      Sd : constant U.Gradient_Array (1 .. 5) :=
+        [Jd_Ut1.Std_Dev, Delta_T.Std_Dev, Latitude.Std_Dev,
+         Longitude.Std_Dev, Height_M.Std_Dev];
+   begin
+      if not P.Ok then
+         raise U.Binding_Error with Error_Text (P.Fault);
+      end if;
+      Check_Std (Sd, Obs_Names);
+      declare
+         A : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 1, P.Value.Right_Ascension, X, Sd, Obs_X_Step,
+              U_Tau, Obs_Lo, Obs_Hi, Obs_Names, Corr);
+         B : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 2, P.Value.Declination, X, Sd, Obs_X_Step, 0.0,
+              Obs_Lo, Obs_Hi, Obs_Names, Corr);
+      begin
+         return (N => 5, A => A, B => B);
+      end;
+   end Moon_Topocentric;
+
+   function Moon_Horizontal
+     (Jd_Ut1, Delta_T, Latitude, Longitude, Height_M : Measured;
+      Corr : Matrix := F.U.No_Corr) return F.Pair
+   is
+      P : constant F.Horizontal_Results.Result :=
+        Moon_Horizontal
+          (Jd_Ut1.Value, Delta_T.Value, Latitude.Value, Longitude.Value,
+           Height_M.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant F.Horizontal_Results.Result :=
+           Moon_Horizontal
+             (X (X'First), X (X'First + 1), X (X'First + 2),
+              X (X'First + 3), X (X'First + 4));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Azimuth, R.Value.Altitude];
+      end Ev;
+
+      X  : constant U.Gradient_Array (1 .. 5) :=
+        [Jd_Ut1.Value, Delta_T.Value, Latitude.Value, Longitude.Value,
+         Height_M.Value];
+      Sd : constant U.Gradient_Array (1 .. 5) :=
+        [Jd_Ut1.Std_Dev, Delta_T.Std_Dev, Latitude.Std_Dev,
+         Longitude.Std_Dev, Height_M.Std_Dev];
+   begin
+      if not P.Ok then
+         raise U.Binding_Error with Error_Text (P.Fault);
+      end if;
+      Check_Std (Sd, Obs_Names);
+      if abs (U_Half_Pi - abs P.Value.Altitude) < Real (1.0E-9)
+        and then (for some I in Sd'Range => Sd (I) > 0.0)
+      then
+         raise U.Binding_Error with
+           "unavailable: the azimuth has no slope at the zenith";
+      end if;
+      declare
+         A : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 1, P.Value.Azimuth, X, Sd, Obs_X_Step, U_Tau,
+              Obs_Lo, Obs_Hi, Obs_Names, Corr);
+         B : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 2, P.Value.Altitude, X, Sd, Obs_X_Step, 0.0,
+              Obs_Lo, Obs_Hi, Obs_Names, Corr);
+      begin
+         return (N => 5, A => A, B => B);
       end;
    end Moon_Horizontal;
 end Ricemath_Sky.Moon;

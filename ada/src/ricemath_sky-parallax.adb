@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ricemath_Sky.Math;
 package body Ricemath_Sky.Parallax
   with SPARK_Mode => Off  --  float order of operations
@@ -103,4 +104,135 @@ is
       end;
    end Topocentric_Equatorial;
 
+
+   --  Numeric-gradient overloads (see the spec).
+   package U renames F.U;
+   U_Tau     : constant Real := Real (2.0 * Sky.Pi_64);
+   U_Half_Pi : constant Real := Real (Sky.Pi_64 / 2.0);
+   U_Inf     : constant Real := Real'Last;
+
+   function U_Name (S : String) return U.Text is (U.Name_Of (S));
+
+   function Raise_Fault (E : Error) return U.Gradient_Array is
+   begin
+      raise U.Binding_Error with Error_Text (E);
+      return [0.0];
+   end Raise_Fault;
+
+   procedure Check_Std (Sd : U.Gradient_Array; Nm : U.Name_Array) is
+   begin
+      for I in Sd'Range loop
+         if not U.Is_Valid_Std (Sd (I)) then
+            raise U.Binding_Error with
+              "std_dev of " & Ada.Strings.Fixed.Trim
+                (Nm (I), Ada.Strings.Right)
+              & " must be finite and at least 0";
+         end if;
+      end loop;
+   end Check_Std;
+
+   function Geocentric_Observer
+     (Latitude, Height_M : Measured; Corr : Matrix := F.U.No_Corr)
+      return F.Pair
+   is
+      P : constant Observer_Results.Result :=
+        Geocentric_Observer (Latitude.Value, Height_M.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant Observer_Results.Result :=
+           Geocentric_Observer (X (X'First), X (X'First + 1));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Rho_Sin, R.Value.Rho_Cos];
+      end Ev;
+
+      X  : constant U.Gradient_Array (1 .. 2) :=
+        [Latitude.Value, Height_M.Value];
+      Sd : constant U.Gradient_Array (1 .. 2) :=
+        [Latitude.Std_Dev, Height_M.Std_Dev];
+      St : constant U.Gradient_Array (1 .. 2) := [1.0E-4, 10.0];
+      Lo : constant U.Gradient_Array (1 .. 2) :=
+        [-U_Half_Pi, -Real (10_000.0)];
+      Hi : constant U.Gradient_Array (1 .. 2) :=
+        [U_Half_Pi, Real (100_000.0)];
+      Nm : constant U.Name_Array (1 .. 2) :=
+        [U_Name ("latitude"), U_Name ("height_m")];
+   begin
+      if not P.Ok then
+         raise U.Binding_Error with Error_Text (P.Fault);
+      end if;
+      Check_Std (Sd, Nm);
+      declare
+         A : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 1, P.Value.Rho_Sin, X, Sd, St, 0.0, Lo, Hi, Nm,
+              Corr);
+         B : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 2, P.Value.Rho_Cos, X, Sd, St, 0.0, Lo, Hi, Nm,
+              Corr);
+      begin
+         return (N => 2, A => A, B => B);
+      end;
+   end Geocentric_Observer;
+
+   function Topocentric_Equatorial
+     (Right_Ascension, Declination, Distance_Km, Latitude, Height_M,
+      Local_Sidereal_Time : Measured; Corr : Matrix := F.U.No_Corr)
+      return F.Pair
+   is
+      P : constant Equatorial_Results.Result :=
+        Topocentric_Equatorial
+          (Right_Ascension.Value, Declination.Value, Distance_Km.Value,
+           Latitude.Value, Height_M.Value, Local_Sidereal_Time.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant Equatorial_Results.Result :=
+           Topocentric_Equatorial
+             (X (X'First), X (X'First + 1), X (X'First + 2),
+              X (X'First + 3), X (X'First + 4), X (X'First + 5));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Right_Ascension, R.Value.Declination];
+      end Ev;
+
+      X  : constant U.Gradient_Array (1 .. 6) :=
+        [Right_Ascension.Value, Declination.Value, Distance_Km.Value,
+         Latitude.Value, Height_M.Value, Local_Sidereal_Time.Value];
+      Sd : constant U.Gradient_Array (1 .. 6) :=
+        [Right_Ascension.Std_Dev, Declination.Std_Dev, Distance_Km.Std_Dev,
+         Latitude.Std_Dev, Height_M.Std_Dev, Local_Sidereal_Time.Std_Dev];
+      St : constant U.Gradient_Array (1 .. 6) :=
+        [1.0E-4, 1.0E-4, 100.0, 1.0E-4, 10.0, 1.0E-4];
+      Lo : constant U.Gradient_Array (1 .. 6) :=
+        [-U_Inf, -U_Half_Pi, Real (10_000.0), -U_Half_Pi,
+         -Real (10_000.0), -U_Inf];
+      Hi : constant U.Gradient_Array (1 .. 6) :=
+        [U_Inf, U_Half_Pi, U_Inf, U_Half_Pi, Real (100_000.0), U_Inf];
+      Nm : constant U.Name_Array (1 .. 6) :=
+        [U_Name ("right_ascension"), U_Name ("declination"),
+         U_Name ("distance_km"), U_Name ("latitude"), U_Name ("height_m"),
+         U_Name ("local_sidereal_time")];
+   begin
+      if not P.Ok then
+         raise U.Binding_Error with Error_Text (P.Fault);
+      end if;
+      Check_Std (Sd, Nm);
+      declare
+         A : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 1, P.Value.Right_Ascension, X, Sd, St, U_Tau, Lo,
+              Hi, Nm, Corr);
+         B : constant Propagated :=
+           U.Num_Propagate
+             (Ev'Access, 2, P.Value.Declination, X, Sd, St, 0.0, Lo, Hi, Nm,
+              Corr);
+      begin
+         return (N => 6, A => A, B => B);
+      end;
+   end Topocentric_Equatorial;
 end Ricemath_Sky.Parallax;
