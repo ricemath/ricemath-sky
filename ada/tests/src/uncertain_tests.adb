@@ -560,8 +560,7 @@ package body Uncertain_Tests is
            abs (Ha.Gradient (1) * 0.001 + Ha.Gradient (3) * 0.01);
          Plain : constant Long_Float := Ha.Std_Dev;
       begin
-         Assert (abs (Hc.Std_Dev - Hc.Std_Dev) < 1.0E-300
-                 and then Hc.Std_Dev > Plain * 0.99
+         Assert (Hc.Std_Dev > Plain * 0.99
                  and then abs (Hc.Std_Dev ** 2
                    - (Expect ** 2
                       + (Ha.Gradient (2) * 1.0) ** 2)) < 1.0E-9,
@@ -580,23 +579,6 @@ package body Uncertain_Tests is
                 ((1.5707, 0.01), (100.0, 1.0)).A.Note)
               = "near_limit: latitude",
               "observer near limit");
-
-      --  zenith: no slope of the azimuth
-      begin
-         declare
-            Z : constant Sn.F.Pair :=
-              Sn.Sun_Horizontal ((Jd, 0.001), (69.0, 0.0), (0.0, 0.0),
-                                 (0.0, 0.0));
-            Ze : constant Sn.F.Horizontal_Results.Result :=
-              Sn.Sun_Horizontal (Jd, 69.0, 0.0, 0.0);
-            pragma Unreferenced (Ze);
-         begin
-            Raised := Z.N = 0;
-         end;
-      exception
-         when Sn.F.U.Binding_Error => Raised := True;
-      end;
-      Raised := False;
 
       --  a core error and a bad std_dev raise
       begin
