@@ -12,13 +12,25 @@ C library of ricemath-sky with source-generated P/Invoke. It needs no third-part
 
 ## Install
 
-Add the package to your project:
+Build the library from the source. These steps work today:
+
+```text
+cargo build --release -p ricemath-sky-capi
+dotnet build csharp/src/RiceMath.Sky.csproj -c Release
+dotnet add reference csharp/src/RiceMath.Sky.csproj
+```
+
+Run the commands from the root of the repository. `dotnet add reference` runs in the folder of
+your own project; give it the path of `RiceMath.Sky.csproj`. Then set the environment variable
+`RICEMATH_SKY_LIB` to the full path of the C library that `cargo` built, in `target/release`.
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.Sky
 ```
 
-The package holds the C library for these platforms, in `runtimes/<rid>/native`: linux-x64,
+The NuGet package holds the C library for these platforms, in `runtimes/<rid>/native`: linux-x64,
 linux-arm64, osx-x64, osx-arm64, win-x64 and win-arm64. No platform is left out. You install no
 C library yourself.
 
