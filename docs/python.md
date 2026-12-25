@@ -255,6 +255,17 @@ next_moon_quarter 2 2460483.548077075
 error 513 1 invalid_input 1 month
 ```
 
-## Measured arguments
+## Uncertainty
+
+Plain calls do not change. A call with plain numbers returns the same type and the same bits as before, and the package does not read any uncertainty attribute of a plain number.
+
+A number that has `nominal` and `std_dev` attributes (a measured number) can go in any real argument, mixed with plain numbers. The result then has a `nominal` and a `std_dev`. Plain and uncertain calls side by side:
+
+| Plain call | Call with a measured year (`std_dev` 0.1) |
+|---|---|
+| `delta_t(2000.0)` gives `63.86` | `delta_t(year).nominal` is `63.86` and `delta_t(year).std_dev` is about `0.0334` |
+
+Results of two calls that share one input keep their correlation, so their difference has the standard deviation of the combined derivative.
+
 
 Scalar functions with a C `_propagate` export accept duck-typed measured objects (attributes `nominal` and `std_dev`, caller arithmetic) in any real argument, mixed with plain numbers. The plain call runs first; only when it rejects an argument as not a number are `nominal` and `std_dev` read. Each available output is `value + sum(g[i] * (x[i] - x[i].nominal))`, so correlations survive later arithmetic. When a measured object has a `covariance(other)` method, the input correlation matrix goes to C. A multi-field result has `None` in unavailable fields and an `unavailable` mapping of field names to reasons. This path uses the ctypes backend. `python3 -I tools/gen_python_uncertain_stubs.py` adds the uncertain overloads to the stub.

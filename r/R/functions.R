@@ -64,11 +64,121 @@ galactic_to_equatorial|longitude latitude|right_ascension declination
 }
 
 # Call the C function by name with numbers; return the numbers or raise the error.
-.rm_run <- function(fname, args, fields) {
-  res <- .Call(C_rm_call, fname, as.double(args))
+# Plain numbers take the first path. A value of S3 class "uncertain" takes the second path.
+.rm_run <- function(fname, args, fields, env = parent.frame()) {
+  if (any(vapply(args, inherits, NA, what = "uncertain"))) {
+    return(.rm_run_uncertain(fname, args, fields, env))
+  }
+  res <- .Call(C_rm_call, fname, as.double(do.call(c, args)))
   if (res$status != 0L) .rm_stop(fname, res)
   if (length(fields) == 0L) return(res$values)
   stats::setNames(as.list(res$values), fields)
+}
+
+# Result fields that are whole numbers or flags: they are not uncertain and come from the plain call.
+.rm_plain_only <- c(next_moon_quarter = "quarter", next_moon_apsis = "perigee",
+                    next_moon_node = "ascending", next_lunar_eclipse = "kind",
+                    next_solar_eclipse = "kind")
+
+# Find an accessor function (nominal, std_dev or covariance) from the caller, then from the search path.
+.rm_accessor <- function(name, env) get0(name, envir = env, mode = "function", inherits = TRUE)
+
+# Correlation matrix (row-major, as a vector) from the covariance accessor; NULL if none exists.
+.rm_correlation <- function(vals, sds, covariance) {
+  n <- length(vals)
+  if (is.null(covariance)) return(NULL)
+  m <- diag(1, n)
+  have <- FALSE
+  for (i in seq_len(n)) for (j in seq_len(n)) {
+    if (i < j && inherits(vals[[i]], "uncertain") && inherits(vals[[j]], "uncertain") &&
+        sds[i] > 0 && sds[j] > 0) {
+      v <- as.double(covariance(vals[[i]], vals[[j]]))
+      if (length(v) == 1L && is.finite(v)) {
+        m[i, j] <- m[j, i] <- v / (sds[i] * sds[j])
+        have <- TRUE
+      }
+    }
+  }
+  if (!have) return(NULL)
+  as.double(t(m))
+}
+
+.rm_near_limit <- function(fname, field, text, input) {
+  msg <- sprintf("%s: %s: %s%s", fname, if (nzchar(field)) field else "value", text,
+                 if (nzchar(input)) sprintf(" (input %s)", input) else "")
+  warning(structure(class = c("near_limit", "warning", "condition"),
+                    list(message = msg, call = NULL, input = input, field = field)))
+}
+
+# Run a function with some uncertain arguments through the C propagate call.
+.rm_run_uncertain <- function(fname, args, fields, env) {
+  argn <- names(formals(get(fname, envir = environment(.rm_run))))
+  nominal <- .rm_accessor("nominal", env)
+  std_dev <- .rm_accessor("std_dev", env)
+  if (is.null(nominal) || is.null(std_dev)) {
+    stop("uncertain arguments need nominal() and std_dev() accessors", call. = FALSE)
+  }
+  covariance <- .rm_accessor("covariance", env)
+  is_u <- vapply(args, inherits, NA, what = "uncertain")
+  for (a in args[is_u]) {
+    if (length(nominal(a)) != 1L || length(std_dev(a)) != 1L) {
+      stop(sprintf("%s: uncertain arrays and batch samples are not supported; use one scalar", fname),
+           call. = FALSE)
+    }
+  }
+  ints <- if (fname == "julian_day") 1:2 else integer(0)
+  if (any(is_u[ints])) {
+    stop(sprintf("%s: argument %s must be a plain number", fname, argn[ints[is_u[ints]][1]]),
+         call. = FALSE)
+  }
+  real <- setdiff(seq_along(args), ints)
+  vals <- args[real]
+  nom <- vapply(vals, function(v) if (inherits(v, "uncertain")) as.double(nominal(v)) else as.double(v), 0)
+  sds <- vapply(vals, function(v) if (inherits(v, "uncertain")) as.double(std_dev(v)) else 0, 0)
+  plain_args <- vapply(seq_along(args), function(i) {
+    if (is_u[i]) as.double(nominal(args[[i]])) else as.double(args[[i]])
+  }, 0)
+  skip <- .rm_plain_only[fname]
+  out_fields <- if (length(fields) == 0L) "" else fields[!(fields %in% skip)]
+  if (fname == "next_moon_quarter") out_fields <- "jd_tt"
+  res <- .Call(C_rm_propagate, fname, nom, sds,
+               .rm_correlation(vals, sds, covariance), as.double(unlist(args[ints])),
+               length(out_fields))
+  if (res$status == 8L && !nzchar(res$field)) res$field <- out_fields[1]
+  if (res$status != 0L) .rm_stop(fname, res)
+  size <- length(real)
+  values <- list(); unavailable <- character(0)
+  for (k in seq_along(out_fields)) {
+    f <- out_fields[k]
+    note <- res$note[k]
+    kind <- bitwAnd(note, 255L)
+    if (kind == 2L) {
+      values[[f]] <- NA_real_
+      unavailable[f] <- res$note_text[k]
+      next
+    }
+    if (kind != 0L) {
+      idx <- bitwShiftR(note, 8L) - 1L
+      who <- if (idx >= 0L && idx < size) argn[real[idx + 1L]] else ""
+      .rm_near_limit(fname, f, res$note_text[k], who)
+    }
+    result <- res$value[k]
+    for (i in seq_len(size)) {
+      if (inherits(vals[[i]], "uncertain")) {
+        result <- result + res$grad[(k - 1L) * size + i] * (vals[[i]] - nom[i])
+      }
+    }
+    values[[f]] <- result
+  }
+  if (length(values) == 0L || all(vapply(values, function(v) !inherits(v, "uncertain") && is.na(v), NA))) {
+    .rm_stop(fname, list(status = 8L, field = out_fields[1], reason = "every output is unavailable"))
+  }
+  if (length(fields) == 0L) return(values[[1L]])
+  plain <- .Call(C_rm_call, fname, plain_args)
+  all_values <- stats::setNames(as.list(plain$values), fields)
+  for (f in names(values)) all_values[[f]] <- values[[f]]
+  all_values$unavailable <- as.list(unavailable)
+  all_values
 }
 
 # Same call, but return the status and the details instead of an error.
@@ -84,7 +194,7 @@ galactic_to_equatorial|longitude latitude|right_ascension declination
   fields <- if (length(p) >= 3L) strsplit(p[3], " ", fixed = TRUE)[[1]] else character(0)
   f <- function() NULL
   formals(f) <- stats::setNames(rep(list(quote(expr = )), length(argn)), argn)
-  body(f) <- bquote(.rm_run(.(fname), c(..(lapply(argn, as.name))), .(fields)),
+  body(f) <- bquote(.rm_run(.(fname), list(..(lapply(argn, as.name))), .(fields), parent.frame()),
                     splice = TRUE)
   f
 }
