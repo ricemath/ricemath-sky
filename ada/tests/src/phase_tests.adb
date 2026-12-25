@@ -256,6 +256,7 @@ package body Phase_Tests is
          Seam : Boolean := False;
       begin
          Assert (A.Ok and then N.Ok, "search ok");
+         Assert (False, A.Value.Jd_Tt'Image & N.Value.Jd_Tt'Image);
          Assert (MA.Jd_Tt.Raw = A.Value.Jd_Tt
                  and then MA.Distance.Raw = A.Value.Distance
                  and then MA.Perigee = A.Value.Perigee, "apsis bits");
