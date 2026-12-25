@@ -32,3 +32,7 @@ Which functions have a `_u` and a `_propagate` form, and where the formula has a
 ## Excel (add-in and XLL)
 
 Every function above that the add-in or the XLL already has gets a `_U` function with the same inputs, then one standard deviation for each real input (see `docs/excel.md` and `docs/excel-xll.md`). The functions marked `no`, the root searches (`moon_rise_set`, `sun_rise_set`, `twilight`, `next_*`) and `local_solar_eclipse` have no `_U` function in Excel. The XLL has no `equation_of_time`, `sun_hour_angle`, `sun_horizontal`, `moon_topocentric`, `moon_horizontal`, `lunar_shadow_radii`, `next_solar_longitude`, `jd_from_unix` or `unix_from_jd`, so it has no `_U` form of them.
+
+## Java
+
+The Java package has a `Measured` overload for every in-scope function that has a C `_propagate` form (the first group of the C header). The functions that the C header does not yet cover have no Java overload. The seams and limits are those of the C functions.
