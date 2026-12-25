@@ -188,22 +188,37 @@ is
       N : constant Positive := X'Length;
       G : Gradient_Array (1 .. N) := [others => 0.0];
 
-      function Diff (I : Positive; H : Real) return Real is
-         Xp : Gradient_Array := X;
-         Xm : Gradient_Array := X;
+      --  A difference between the points Xa and Xb of input I.
+      function Slope (I : Positive; Ha, Hb : Real) return Real is
+         Xa : Gradient_Array := X;
+         Xb : Gradient_Array := X;
          Pt : constant Positive := X'First + I - 1;
       begin
-         Xp (Pt) := X (Pt) + H;
-         Xm (Pt) := X (Pt) - H;
+         Xa (Pt) := X (Pt) + Ha;
+         Xb (Pt) := X (Pt) + Hb;
          declare
-            Dx : constant Real := Xp (Pt) - Xm (Pt);
-            D  : Real := Eval (Xp) (Index) - Eval (Xm) (Index);
+            Dx : constant Real := Xa (Pt) - Xb (Pt);
+            D  : Real := Eval (Xa) (Index) - Eval (Xb) (Index);
          begin
             if Wrap > 0.0 then
                D := D - Wrap * Real'Rounding (D / Wrap);
             end if;
             return D / Dx;
          end;
+      end Slope;
+
+      --  Central difference; at the edge of the range of the plain call
+      --  (the perturbed call raises) a one-sided difference.
+      function Diff (I : Positive; H : Real) return Real is
+      begin
+         return Slope (I, H, -H);
+      exception
+         when Binding_Error =>
+            begin
+               return Slope (I, 0.0, -H);
+            exception
+               when Binding_Error => return Slope (I, H, 0.0);
+            end;
       end Diff;
    begin
       for I in 1 .. N loop
