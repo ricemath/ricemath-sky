@@ -386,7 +386,9 @@ is
       end Poly;
    begin
       case K is
-         when 1 => Poly (1900.0, [-2.79, 1.494_119, -0.059_893_9, 0.006_196_6, -0.000_197]);
+         when 1 =>
+            Poly (1900.0, [-2.79, 1.494_119, -0.059_893_9, 0.006_196_6,
+                           -0.000_197]);
          when 2 => Poly (1920.0, [21.20, 0.844_93, -0.076_100, 0.002_093_6]);
          when 3 => Poly (1950.0, [29.07, 0.407, -1.0 / 233.0, 1.0 / 2547.0]);
          when 4 => Poly (1975.0, [45.45, 1.067, -1.0 / 260.0, -1.0 / 718.0]);
@@ -466,7 +468,8 @@ is
       if Sd > 0.0 and then Last > First then
          if Step > 0.01 * Best_G then
             raise U.Binding_Error with
-              "unavailable: delta_t jumps within 2 standard deviations of year";
+              "unavailable: delta_t jumps within 2 standard deviations"
+              & " of year";
          end if;
          Delta_T_Piece (Best_K, Y, V, G);
          declare
