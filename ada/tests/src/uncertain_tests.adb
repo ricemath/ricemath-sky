@@ -630,7 +630,7 @@ package body Uncertain_Tests is
    begin
       --  Same bits, zero slope for the start day.
       Assert (Uq.Jd_Tt.Raw = Q.Value.Jd_Tt, "quarter value bits");
-      Assert (Uq.Quarter = Q.Value.Phase, "quarter kind");
+      Assert (Sky."=" (Uq.Quarter, Q.Value.Phase), "quarter kind");
       Assert (Uq.Jd_Tt.Std_Dev = 0.0 and then Uq.Jd_Tt.Gradient (1) = 0.0,
               "quarter std_dev is 0");
       --  Seam: the event is within 2 std_dev of the start day.
@@ -650,7 +650,7 @@ package body Uncertain_Tests is
          E : constant Ph.Quarter_Propagated := Ph.Next_Moon_Quarter
            ((Sky.J2000 + Sky.Jd_Span - 30.0, 0.001));
       begin
-         Assert (E.Jd_Tt.Note.Kind = Ph.F.U.None, "no warning inside");
+         Assert (Ph.F.U."=" (E.Jd_Tt.Note.Kind, Ph.F.U.None), "no warning inside");
       end;
       Assert (Sl.Ok and then Us.Raw = Sl.Value, "solar longitude bits");
       --  Slope of the apparent solar longitude is about 0.0172 rad/day.
