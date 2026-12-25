@@ -98,6 +98,64 @@ package body Planet_Event_Tests is
       Check (T0 - 10.0, Pe.Perihelion, T0, A * (1.0 - E));
    end Test_Kepler;
 
+   --  Given the closed forms of the two-body apsis, when the Measured form
+   --  runs, then the values have the bits of the plain call, the gradients
+   --  and the std_dev follow the closed form (also with a correlation), and
+   --  the seam and the near-limit notes are set.
+   procedure Test_Kepler_Measured
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type Pe.F.U.Note_Kind;
+      A : constant Long_Float := 0.387;
+      E : constant Long_Float := 0.2056;
+      P : constant Long_Float := 87.969;
+      N : constant Long_Float := Tau / P;
+      O : constant Pe.Orbit := (T0, 0.0, N, A, E);
+      function Exact (V : Long_Float) return Pe.Measured is ((V, 0.0));
+      function Elements (Ep, M0, Ec : Pe.Measured) return Pe.Orbit_Measured
+      is ((Ep, M0, Exact (N), Exact (A), Ec));
+      Plain : constant Pe.Apsis_Results.Result :=
+        Pe.Next_Apsis_Kepler (T0 + 1.0, Pe.Perihelion, O);
+      Sure : constant Pe.Apsis_Propagated :=
+        Pe.Next_Apsis_Kepler
+          (Exact (T0 + 1.0), Pe.Perihelion,
+           Elements (Exact (T0), Exact (0.0), Exact (E)));
+      Corr : constant Pe.Matrix (1 .. 6, 1 .. 6) :=
+        [for I in 1 .. 6 => [for J in 1 .. 6 =>
+           (if I = J then 1.0 elsif I + J = 5 then 0.5 else 0.0)]];
+      S1   : constant Long_Float := 1.0E-3;
+      S2   : constant Long_Float := 1.0E-4;
+      Both : constant Pe.Apsis_Propagated :=
+        Pe.Next_Apsis_Kepler
+          (Exact (T0 + 1.0), Pe.Perihelion,
+           Elements ((T0, S1), (0.0, S2), Exact (E)), Corr);
+      Seam : constant Pe.Apsis_Propagated :=
+        Pe.Next_Apsis_Kepler
+          (((T0 + P - 1.0E-4), 1.0E-3), Pe.Perihelion,
+           Elements (Exact (T0), Exact (0.0), Exact (E)));
+      Near : constant Pe.Apsis_Propagated :=
+        Pe.Next_Apsis_Kepler
+          (Exact (T0 + 1.0), Pe.Aphelion,
+           Elements (Exact (T0), Exact (0.0), (0.99, 0.01)));
+      Want : constant Long_Float :=
+        Sqrt (S1 * S1 + S2 * S2 / (N * N) - 2.0 * 0.5 * S1 * S2 / N);
+   begin
+      Assert (Plain.Ok, "plain ok");
+      Assert (Sure.Jd_Tt.Raw = Plain.Value.Jd_Tt, "time bits");
+      Assert (Sure.Distance.Raw = Plain.Value.Distance, "distance bits");
+      Assert (Sure.Jd_Tt.Std_Dev = 0.0 and then Sure.Distance.Std_Dev = 0.0,
+              "exact inputs");
+      Near (Sure.Jd_Tt.Gradient (3), -1.0 / N, 1.0E-12, "d time / d m0");
+      Near (Sure.Distance.Gradient (5), 1.0 - E, 1.0E-15, "d r / d a");
+      Near (Sure.Distance.Gradient (6), -A, 1.0E-15, "d r / d e");
+      Near (Both.Jd_Tt.Std_Dev, Want, 1.0E-12, "correlated std_dev");
+      Assert (Seam.Jd_Tt.Note.Kind = Pe.F.U.Unavailable, "seam unavailable");
+      Assert (Near.Distance.Note.Kind = Pe.F.U.Near_Limit,
+              "near limit warning");
+      Assert (Near.Distance.Raw = A * (1.0 + 0.99), "near-limit bits");
+   end Test_Kepler_Measured;
+
    procedure Test_Search (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
 
@@ -268,6 +326,8 @@ package body Planet_Event_Tests is
    begin
       Register_Routine (T, Test_Kepler'Unrestricted_Access,
                         "two-body apsides");
+      Register_Routine (T, Test_Kepler_Measured'Unrestricted_Access,
+                        "two-body apsides with an uncertainty");
       Register_Routine (T, Test_Search'Unrestricted_Access,
                         "searched apsides");
       Register_Routine (T, Test_Apsis_Errors'Unrestricted_Access,
