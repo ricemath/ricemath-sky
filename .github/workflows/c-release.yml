@@ -90,7 +90,6 @@ jobs:
     env:
       TARGET: ${{ matrix.target }}
       LEVEL: ${{ matrix.level }}
-      BASE_RUSTFLAGS: ''
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
