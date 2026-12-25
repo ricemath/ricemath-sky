@@ -37,6 +37,19 @@ package Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
      (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
       return Illumination_Propagated;
 
+   --  Numbers with an uncertainty for Next_Moon_Quarter: a Measured start
+   --  day. The start day only selects the event, so the gradient and the
+   --  std_dev are 0. Binding_Error "unavailable: ..." when the event that
+   --  the search selects changes within 2 std_dev of the start day.
+   type Quarter_Propagated is record
+      Quarter : Sky.Quarter;
+      Jd_Tt   : Propagated (1);
+   end record;
+
+   function Next_Moon_Quarter
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Quarter_Propagated;
+
    type Local_Solar_Eclipse_Kind is (Partial, Annular, Total);
    --  TT Julian day; altitude of the Sun centre, radians, no refraction.
    type Local_Contact is record

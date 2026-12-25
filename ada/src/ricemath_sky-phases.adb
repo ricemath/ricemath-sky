@@ -340,4 +340,38 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
          Phase_Angle          => One (2, Pl.Value.Phase_Angle),
          Illuminated_Fraction => One (3, Pl.Value.Illuminated_Fraction));
    end Moon_Illumination;
+
+   function Next_Moon_Quarter
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Quarter_Propagated
+   is
+      Pl : constant Quarter_Results.Result := Next_Moon_Quarter (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Quarter_Results.Result :=
+           Next_Moon_Quarter (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      if not U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+         raise U.Binding_Error with
+           "std_dev of jd_tt must be finite and at least 0";
+      end if;
+      if Jd_Tt.Std_Dev > 0.0
+        and then (Moved (-2.0 * Jd_Tt.Std_Dev) or else Moved (2.0 * Jd_Tt.Std_Dev))
+      then
+         raise U.Binding_Error with
+           "unavailable: the selected event changes within 2 standard"
+           & " deviations of the start day";
+      end if;
+      return
+        (Quarter => Pl.Value.Phase,
+         Jd_Tt   => U.Build
+           (Pl.Value.Jd_Tt, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+            [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   end Next_Moon_Quarter;
 end Ricemath_Sky.Phases;
