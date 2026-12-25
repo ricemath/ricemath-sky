@@ -92,8 +92,7 @@ def c_interface(name: str, pre: list[str]) -> str:
         "detail",
     ]
     out = [wrap(f"    function c_{name}_propagate(", dummies + head, ") &", "    ")]
-    out.append(f'      bind(C, name="rm_sky_{name}_propagate") result(code)')
-    out.append("      import")
+    out.extend((f'      bind(C, name="rm_sky_{name}_propagate") result(code)', "      import"))
     out.extend(f"      integer(c_int32_t), value :: {d}" for d in dummies)
     out += [
         "      real(c_double), intent(in) :: value(*)",
@@ -171,8 +170,12 @@ def test_text(items: list[tuple]) -> str:
         zero = pv + [f"measured({SAMPLE[a]}_c_double, 0.0_c_double)" for a in args]
         out = "r1" if m == 1 else "rn"
         first = out if m == 1 else "rn(1)"
-        calls.append(f"    ! {name}")
-        calls.append(wrap(f"    call sky_{name}(", [*good, out, "err"], ")", "    "))
+        calls.extend(
+            (
+                f"    ! {name}",
+                wrap(f"    call sky_{name}(", [*good, out, "err"], ")", "    "),
+            )
+        )
         calls.append(
             f"    call check(err%code == 0 .and. {first}%value == {first}%value, '{name} status')"
         )
