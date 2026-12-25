@@ -1520,7 +1520,7 @@ No one compared the results with an independent astronomy package.
 The Sun is correct to about 0.01 degree.
 The Moon is correct to about 10 arcseconds.
 
-## Uncertainty
+### Uncertainty
 
 Plain calls do not change. A call with plain numbers returns the same type and the same bits as before, and the package does not read any uncertainty attribute of a plain number.
 

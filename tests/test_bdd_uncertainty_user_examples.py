@@ -2,6 +2,7 @@
 """Scenarios of tests/features/uncertainty_user_examples.feature (page checks only)."""
 
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ PAGES = ["python/README.md", "docs/python.md", "r/README.md"]
 def test_plain_first_uncertainty_examples(page: str) -> None:
     """Scenario: Plain-first uncertainty examples."""
     text = (ROOT / page).read_text()
-    head, _, tail = text.partition("\n## Uncertainty")
+    head, tail, *_ = re.split(r"\n#{2,3} Uncertainty", text, maxsplit=1) + [""]
     assert tail, f"{page} has no Uncertainty section"
     assert "uncertain" not in head.lower().replace("uncertainty-scope", "")
     assert "Plain calls do not change." in tail
