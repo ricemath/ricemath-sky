@@ -17,6 +17,12 @@ import { measured } from "./uncertain.ts";
 """
 
 
+# Functions that the engine has only as a member of the JavaScript package, with the index of the
+# integer input in the plain order: name -> (member, index).
+PLAIN_AT = {"next_apsis_kepler": 1}
+MEMBER = {"next_apsis_kepler": "nextApsisKepler"}
+
+
 def table() -> dict[str, int]:
     """Return the measured function names with their count of leading integer inputs."""
     text = (ROOT / "wasm/js/measured-table.js").read_text()
@@ -57,7 +63,8 @@ def generate() -> str:
     out = [HEADER]
     for name, pre in pre_of.items():
         description, params = docs[name]
-        real = params[pre:]
+        at = PLAIN_AT.get(name)
+        real = [q for k, q in enumerate(params) if k != at] if at is not None else params[pre:]
         lines = [f"/** {description} With a standard deviation for each input."]
         lines.append(f" * @customfunction {name.upper()}_U")
         for p, doc in params:
@@ -79,7 +86,10 @@ def generate() -> str:
             lines.append(f"export function {name}_u(")
             lines.extend(f"  {s}," for s in signature)
             lines.append("): (number | string | Error)[][] {")
-        call = f'  return measured("{name}", {pre}, [{values}], [{devs}]);'
+        extra = ""
+        if at is not None:
+            extra = f', {{ member: "{MEMBER[name]}", plainAt: {at} }}'
+        call = f'  return measured("{name}", {pre}, [{values}], [{devs}]{extra});'
         if len(call) <= 100:
             lines.append(call)
         else:
@@ -92,6 +102,8 @@ def generate() -> str:
                     lines.append("    [")
                     lines.extend(f"      {i}," for i in items.split(", "))
                     lines.append("    ],")
+            if at is not None:
+                lines.append(f'    {{ member: "{MEMBER[name]}", plainAt: {at} }},')
             lines.append("  );")
         lines.append("}")
         text = "\n".join(lines)

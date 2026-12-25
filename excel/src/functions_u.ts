@@ -689,3 +689,104 @@ export function next_solar_longitude_u(
 ): (number | string | Error)[][] {
   return measured("next_solar_longitude", 0, [jd_tt, longitude], [jd_tt_std, longitude_std]);
 }
+/** Find the next quarter of the Moon. With a standard deviation for each input.
+ * @customfunction NEXT_MOON_QUARTER_U
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param jd_tt_std Standard deviation of jd_tt, in its unit; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
+export function next_moon_quarter_u(
+  jd_tt: number,
+  jd_tt_std: number | null,
+): (number | string | Error)[][] {
+  return measured("next_moon_quarter", 0, [jd_tt], [jd_tt_std]);
+}
+/** Find the next apsis of the Moon. With a standard deviation for each input.
+ * @customfunction NEXT_MOON_APSIS_U
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param jd_tt_std Standard deviation of jd_tt, in its unit; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
+export function next_moon_apsis_u(
+  jd_tt: number,
+  jd_tt_std: number | null,
+): (number | string | Error)[][] {
+  return measured("next_moon_apsis", 0, [jd_tt], [jd_tt_std]);
+}
+/** Find the next node of the Moon. With a standard deviation for each input.
+ * @customfunction NEXT_MOON_NODE_U
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param jd_tt_std Standard deviation of jd_tt, in its unit; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
+export function next_moon_node_u(
+  jd_tt: number,
+  jd_tt_std: number | null,
+): (number | string | Error)[][] {
+  return measured("next_moon_node", 0, [jd_tt], [jd_tt_std]);
+}
+/** Find the next lunar eclipse. With a standard deviation for each input.
+ * @customfunction NEXT_LUNAR_ECLIPSE_U
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param jd_tt_std Standard deviation of jd_tt, in its unit; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
+export function next_lunar_eclipse_u(
+  jd_tt: number,
+  jd_tt_std: number | null,
+): (number | string | Error)[][] {
+  return measured("next_lunar_eclipse", 0, [jd_tt], [jd_tt_std]);
+}
+/** Find the next solar eclipse. With a standard deviation for each input.
+ * @customfunction NEXT_SOLAR_ECLIPSE_U
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param jd_tt_std Standard deviation of jd_tt, in its unit; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
+export function next_solar_eclipse_u(
+  jd_tt: number,
+  jd_tt_std: number | null,
+): (number | string | Error)[][] {
+  return measured("next_solar_eclipse", 0, [jd_tt], [jd_tt_std]);
+}
+/** Find the next perihelion or aphelion on a two-body (Kepler) orbit. With a standard deviation for each input.
+ * @customfunction NEXT_APSIS_KEPLER_U
+ * @param jd_tt TT Julian day, finite and within 365250 days of J2000.0 (2451545).
+ * @param apsis 0 for perihelion, 1 for aphelion.
+ * @param epoch_jd_tt Epoch of the orbit, TT Julian day.
+ * @param mean_anomaly Mean anomaly at the epoch in radians.
+ * @param mean_motion Mean motion in radians per day, positive.
+ * @param semi_major_axis Semi-major axis in au, positive.
+ * @param eccentricity Eccentricity, from 0 to below 1.
+ * @param jd_tt_std Standard deviation of jd_tt, in its unit; empty counts as 0.
+ * @param epoch_jd_tt_std Standard deviation of epoch_jd_tt, in its unit; empty counts as 0.
+ * @param mean_anomaly_std Standard deviation of mean_anomaly, in its unit; empty counts as 0.
+ * @param mean_motion_std Standard deviation of mean_motion, in its unit; empty counts as 0.
+ * @param semi_major_axis_std Standard deviation of semi_major_axis, in its unit; empty counts as 0.
+ * @param eccentricity_std Standard deviation of eccentricity, in its unit; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning. An unavailable output has #N/A in the first two cells and the reason in the note. */
+export function next_apsis_kepler_u(
+  jd_tt: number,
+  apsis: number,
+  epoch_jd_tt: number,
+  mean_anomaly: number,
+  mean_motion: number,
+  semi_major_axis: number,
+  eccentricity: number,
+  jd_tt_std: number | null,
+  epoch_jd_tt_std: number | null,
+  mean_anomaly_std: number | null,
+  mean_motion_std: number | null,
+  semi_major_axis_std: number | null,
+  eccentricity_std: number | null,
+): (number | string | Error)[][] {
+  return measured(
+    "next_apsis_kepler",
+    1,
+    [jd_tt, apsis, epoch_jd_tt, mean_anomaly, mean_motion, semi_major_axis, eccentricity],
+    [
+      jd_tt_std,
+      epoch_jd_tt_std,
+      mean_anomaly_std,
+      mean_motion_std,
+      semi_major_axis_std,
+      eccentricity_std,
+    ],
+    { member: "nextApsisKepler", plainAt: 1 },
+  );
+}

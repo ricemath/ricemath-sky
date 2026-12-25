@@ -68,3 +68,36 @@ await test("an input near its limit gives the full result and a near_limit note"
     console.warn = warn;
   }
 });
+
+await test("event functions: the _U form keeps the plain event time and rejects a bad deviation", (): void => {
+  const jd = 2460000.5;
+  for (const name of [
+    "next_moon_quarter",
+    "next_moon_apsis",
+    "next_moon_node",
+    "next_lunar_eclipse",
+    "next_solar_eclipse",
+  ]) {
+    const plain = (table[name]?.(jd) as unknown as number[][])[0] ?? [];
+    const got = table[`${name}_u`]?.(jd, 0.01) as [number, number, string][];
+    assert.equal(got.length, 1, `${name} gives one row`);
+    assert.equal(got[0]?.[0], plain[1], `${name} time`);
+    assert.ok((got[0]?.[1] ?? NaN) >= 0, `${name} std_dev`);
+    assert.equal((table[`${name}_u`]?.(jd, null) as [number, number, string][])[0]?.[1], 0);
+    assert.throws(() => table[`${name}_u`]?.(jd, -1), /#NUM!.*std_dev/, `${name} invalid`);
+  }
+  const orbit = [2451545, 0.5, 0.07, 0.387, 0.2] as const;
+  const plain = (table.next_apsis_kepler?.(jd, 1, ...orbit) as unknown as number[][])[0] ?? [];
+  const got = table.next_apsis_kepler_u?.(jd, 1, ...orbit, 0.01, null, null, null, null, null) as [
+    number,
+    number,
+    string,
+  ][];
+  assert.equal(got.length, 2);
+  assert.equal(got[0]?.[0], plain[0]);
+  assert.equal(got[1]?.[0], plain[1]);
+  assert.throws(
+    () => table.next_apsis_kepler_u?.(jd, 1, ...orbit, -1, null, null, null, null, null),
+    /#NUM!.*std_dev/,
+  );
+});
