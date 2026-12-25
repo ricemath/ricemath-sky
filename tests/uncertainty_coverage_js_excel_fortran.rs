@@ -110,7 +110,11 @@ fn a_folder_without_one_function_fails_and_names_it() {
 
 #[test]
 fn every_skip_has_a_reason() {
-    for (name, reason) in NO_JS_FORM.iter().chain(NO_EXCEL_FORM).chain(NO_FORTRAN_FORM) {
+    for (name, reason) in NO_JS_FORM
+        .iter()
+        .chain(NO_EXCEL_FORM)
+        .chain(NO_FORTRAN_FORM)
+    {
         assert!(reason.len() > 20, "{name}: the reason is too short");
     }
 }
