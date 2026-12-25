@@ -178,10 +178,15 @@ def test_text(items: list[tuple]) -> str:
         )
         calls.extend(
             (
-                f"    call check(err%code == 0 .and. {first}%value == {first}%value, '{name} status')",
+                (
+                    f"    call check(err%code == 0 .and. {first}%value == {first}%value, "
+                    f"'{name} status')"
+                ),
                 wrap(f"    call sky_{name}(", [*zero, out, "err"], ")", "    "),
-                f"    call check(err%code == 0 .and. {first}%std_dev == 0.0_c_double, "
-                f"'{name} exact input')",
+                (
+                    f"    call check(err%code == 0 .and. {first}%std_dev == 0.0_c_double, "
+                    f"'{name} exact input')"
+                ),
                 wrap(f"    call sky_{name}(", [*bad, out, "err"], ")", "    "),
                 f"    call check(err%code /= 0, '{name} negative std_dev is an error')",
             )
