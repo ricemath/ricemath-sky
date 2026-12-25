@@ -41,12 +41,12 @@ func TestUncertainCallsGradientsMatchDifferences(t *testing.T) {
 	}
 	for _, c := range cases {
 		u := make([]float64, len(c.x))
-		w, _ := NearLimitWarning(c.x, u, c.spec.inputs)
+		w := mustVal(NearLimitWarning(c.x, u, c.spec.inputs))
 		gs, _, un := c.spec.grads(c.x, u, w)
 		if un != nil {
 			t.Fatalf("%s: %v", c.name, un)
 		}
-		plain := func(x []float64) []float64 { v, _ := c.spec.plain(x); return v }
+		plain := func(x []float64) []float64 { return mustVal(c.spec.plain(x)) }
 		for k := range gs {
 			fd := fdGrad(c.x, k, plain)
 			for i := range fd {
@@ -60,7 +60,7 @@ func TestUncertainCallsGradientsMatchDifferences(t *testing.T) {
 
 func TestUncertainCallsNominalBitsAndEqualForms(t *testing.T) {
 	r, err := TtFromUt1U(Measured{2451545, 0.01}, Measured{69, 0.5})
-	want, _ := TtFromUt1(2451545, 69)
+	want := mustVal(TtFromUt1(2451545, 69))
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) {
 		t.Fatalf("%v %v", r, err)
 	}

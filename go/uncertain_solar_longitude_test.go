@@ -13,8 +13,8 @@ func TestUncertainSolarLongitudeGradient(t *testing.T) {
 		t.Fatalf("%v %v", p, err)
 	}
 	h := 1e-6
-	a, _ := NextSolarLongitude(start, 1.0+h)
-	b, _ := NextSolarLongitude(start, 1.0-h)
+	a := mustVal(NextSolarLongitude(start, 1.0+h))
+	b := mustVal(NextSolarLongitude(start, 1.0-h))
 	if fd := (a - b) / (2 * h); !closeTo(p.Gradient[1], fd, 1e-4) {
 		t.Fatalf("%v vs %v", p.Gradient[1], fd)
 	}

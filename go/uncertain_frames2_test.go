@@ -27,7 +27,7 @@ func TestUncertainFrames2GradientsMatchDifferences(t *testing.T) {
 		if un != nil {
 			t.Fatalf("%s: %v", name, un)
 		}
-		plain := func(x []float64) []float64 { v, _ := c.spec.plain(x); return v }
+		plain := func(x []float64) []float64 { return mustVal(c.spec.plain(x)) }
 		for k := range gs {
 			fd := fdGrad(c.x, k, plain)
 			for i := range fd {
@@ -57,7 +57,7 @@ func TestUncertainFrames2ReferenceRows(t *testing.T) {
 		for i := 2; i < 6; i++ {
 			if v, err := strconv.ParseFloat(c[i], 64); err == nil {
 				x = append(x, v)
-				w, _ := strconv.ParseFloat(c[i+4], 64)
+				w := mustVal(strconv.ParseFloat(c[i+4], 64))
 				g = append(g, w)
 			}
 		}
@@ -89,22 +89,22 @@ func TestUncertainFrames2ReferenceRows(t *testing.T) {
 // Given the same inputs, when the U and Propagate forms run, then each value has the bits of the plain result.
 func TestUncertainFrames2ValueBits(t *testing.T) {
 	m := func(v float64) Measured { return Measured{v, 1e-6} }
-	g, _ := GreenwichMeanSiderealTimeU(m(2451545.3))
-	pg, _ := GreenwichMeanSiderealTime(2451545.3)
-	a, _ := GreenwichApparentSiderealTimeU(m(2451545.3), m(2451545.31))
-	pa, _ := GreenwichApparentSiderealTime(2451545.3, 2451545.31)
-	p, _ := PrecessEquatorialU(m(1), m(.2), m(2451545), m(2460000))
-	pp, _ := PrecessEquatorial(1, .2, 2451545, 2460000)
-	e, _ := EquatorialToGalacticU(m(1), m(.2))
-	pe, _ := EquatorialToGalactic(1, .2)
-	q, _ := GalacticToEquatorialU(m(1), m(.2))
-	pq, _ := GalacticToEquatorial(1, .2)
-	ph, _ := PhaseAngleU(m(1), m(149597870.7), m(384400))
-	pph, _ := PhaseAngle(1, 149597870.7, 384400)
-	b, _ := BrightLimbAngleU(m(1), m(.2), m(1.3), m(.1))
-	pb, _ := BrightLimbAngle(1, .2, 1.3, .1)
-	ap, _ := NextApsisKeplerU(m(2451545), Perihelion, OrbitU{m(2451545), m(1), m(0.017), m(1), m(0.0167)})
-	pap, _ := NextApsisKepler(2451545, Perihelion, Orbit{2451545, 1, 0.017, 1, 0.0167})
+	g := mustVal(GreenwichMeanSiderealTimeU(m(2451545.3)))
+	pg := mustVal(GreenwichMeanSiderealTime(2451545.3))
+	a := mustVal(GreenwichApparentSiderealTimeU(m(2451545.3), m(2451545.31)))
+	pa := mustVal(GreenwichApparentSiderealTime(2451545.3, 2451545.31))
+	p := mustVal(PrecessEquatorialU(m(1), m(.2), m(2451545), m(2460000)))
+	pp := mustVal(PrecessEquatorial(1, .2, 2451545, 2460000))
+	e := mustVal(EquatorialToGalacticU(m(1), m(.2)))
+	pe := mustVal(EquatorialToGalactic(1, .2))
+	q := mustVal(GalacticToEquatorialU(m(1), m(.2)))
+	pq := mustVal(GalacticToEquatorial(1, .2))
+	ph := mustVal(PhaseAngleU(m(1), m(149597870.7), m(384400)))
+	pph := mustVal(PhaseAngle(1, 149597870.7, 384400))
+	b := mustVal(BrightLimbAngleU(m(1), m(.2), m(1.3), m(.1)))
+	pb := mustVal(BrightLimbAngle(1, .2, 1.3, .1))
+	ap := mustVal(NextApsisKeplerU(m(2451545), Perihelion, OrbitU{m(2451545), m(1), m(0.017), m(1), m(0.0167)}))
+	pap := mustVal(NextApsisKepler(2451545, Perihelion, Orbit{2451545, 1, 0.017, 1, 0.0167}))
 	pairs := [][2]float64{
 		{g.Value, pg},
 		{a.Value, pa},
@@ -147,7 +147,7 @@ func TestUncertainFrames2Correlation(t *testing.T) {
 	if !closeTo(p.Output.StdDev, math.Sqrt(v), 1e-12) {
 		t.Fatalf("%v vs %v", p.Output.StdDev, math.Sqrt(v))
 	}
-	if q, _ := BrightLimbAnglePropagate(x, u, nil); q.Output.StdDev == p.Output.StdDev {
+	if q := mustVal(BrightLimbAnglePropagate(x, u, nil)); q.Output.StdDev == p.Output.StdDev {
 		t.Fatal("correlation had no effect")
 	}
 	// A linked pair in the apsis form: the epoch and the mean anomaly.
@@ -159,7 +159,7 @@ func TestUncertainFrames2Correlation(t *testing.T) {
 	}
 	c[1][2], c[2][1] = 0.9, 0.9
 	r, err := NextApsisKeplerPropagate(Perihelion, ax, au, c)
-	r0, _ := NextApsisKeplerPropagate(Perihelion, ax, au, nil)
+	r0 := mustVal(NextApsisKeplerPropagate(Perihelion, ax, au, nil))
 	if err != nil || r.JdTt.Err != nil || r.JdTt.Output.StdDev == r0.JdTt.Output.StdDev {
 		t.Fatalf("apsis correlation: %+v %v", r, err)
 	}
@@ -174,7 +174,7 @@ func TestUncertainFrames2NearLimitAndSeam(t *testing.T) {
 	if err != nil || r.Warning == nil || r.Warning.Kind != NearLimit {
 		t.Fatalf("near limit: %+v %v", r, err)
 	}
-	if r, _ := PhaseAngleU(Measured{1, 0.01}, Exact(149597870.7), Exact(384400)); r.Warning != nil {
+	if r := mustVal(PhaseAngleU(Measured{1, 0.01}, Exact(149597870.7), Exact(384400))); r.Warning != nil {
 		t.Fatal("far from limit")
 	}
 	m := func(v, s float64) Measured { return Measured{v, s} }
@@ -186,7 +186,7 @@ func TestUncertainFrames2NearLimitAndSeam(t *testing.T) {
 	}
 	// Far from the seam: available, no slope on the exact time.
 	o.MeanAnomaly = m(1, 1e-3)
-	if s, _ := NextApsisKeplerU(Exact(2451545), Perihelion, o); s.JdTt.Err != nil || s.JdTt.Output.StdDev <= 0 {
+	if s := mustVal(NextApsisKeplerU(Exact(2451545), Perihelion, o)); s.JdTt.Err != nil || s.JdTt.Output.StdDev <= 0 {
 		t.Fatalf("no seam: %+v", s)
 	}
 	if _, err := NextApsisKeplerU(Exact(1e12), Perihelion, o); err == nil {

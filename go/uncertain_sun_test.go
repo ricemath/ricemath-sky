@@ -20,12 +20,12 @@ func TestUncertainSunGradientsMatchDifferences(t *testing.T) {
 	}
 	for _, c := range cases {
 		u := make([]float64, len(c.x))
-		w, _ := NearLimitWarning(c.x, u, c.spec.inputs)
+		w := mustVal(NearLimitWarning(c.x, u, c.spec.inputs))
 		gs, _, un := c.spec.grads(c.x, u, w)
 		if un != nil {
 			t.Fatalf("%s: %v", c.name, un)
 		}
-		plain := func(x []float64) []float64 { v, _ := c.spec.plain(x); return v }
+		plain := func(x []float64) []float64 { return mustVal(c.spec.plain(x)) }
 		for k := range gs {
 			fd := fdGrad(c.x, k, plain)
 			for i := range fd {
@@ -38,7 +38,7 @@ func TestUncertainSunGradientsMatchDifferences(t *testing.T) {
 }
 
 func TestUncertainSunUMatchesPropagateAndPlain(t *testing.T) {
-	p, _ := NewSunPosition(2451545.3)
+	p := mustVal(NewSunPosition(2451545.3))
 	r, err := NewSunPositionU(Measured{Value: 2451545.3, StdDev: 1e-4})
 	if err != nil || r.Distance.Err != nil || r.Distance.Output.Value != p.Distance {
 		t.Fatalf("%v %v", r, err)

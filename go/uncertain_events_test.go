@@ -4,7 +4,7 @@ import "testing"
 
 func TestUncertainEventsStartOnly(t *testing.T) {
 	const start = 2451545.0
-	a, _ := NextMoonApsis(start)
+	a := mustVal(NextMoonApsis(start))
 	r, err := NextMoonApsisU(Exact(start))
 	if err != nil || r.JdTt.Value != a.JdTt || r.JdTt.StdDev != 0 || r.Distance.Value != a.Distance {
 		t.Fatalf("%v %v", r, err)
@@ -22,7 +22,7 @@ func TestUncertainEventsStartOnly(t *testing.T) {
 	if _, err := NextSolarEclipseU(Exact(start)); err != nil {
 		t.Fatal(err)
 	}
-	q, _ := NextMoonQuarter(start)
+	q := mustVal(NextMoonQuarter(start))
 	r2, err := NextMoonQuarterU(Exact(start))
 	if err != nil || r2.JdTt.Value != q.JdTt {
 		t.Fatalf("%v %v", r2, err)

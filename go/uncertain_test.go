@@ -18,11 +18,11 @@ func TestUncertainPropagateIndependentAndCorrelated(t *testing.T) {
 		t.Fatalf("identity: %v %v", s, err)
 	}
 	r := [][]float64{{1, 0.5}, {0.5, 1}}
-	s, _ = Sigma(g, u, r, testInputs, false)
+	s = sigmaOrZero(g, u, r, testInputs, false)
 	if !near(s, math.Sqrt(1+0.5625+2*2*3*0.5*0.25*0.5)) {
 		t.Fatalf("correlated: %v", s)
 	}
-	s, _ = Sigma(g, []float64{0, 0}, nil, testInputs, false)
+	s = sigmaOrZero(g, []float64{0, 0}, nil, testInputs, false)
 	if s != 0 {
 		t.Fatalf("exact: %v", s)
 	}
