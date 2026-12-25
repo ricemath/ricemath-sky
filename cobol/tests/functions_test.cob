@@ -13,6 +13,7 @@ copy "rmsky-types.cpy".
 01 num-text pic x(64).
 01 st usage binary-long.
 01 got usage binary-long.
+01 kind-of-st usage binary-long.
 01 n-rows usage binary-long.
 01 rows-ptr usage pointer.
 01 nil usage pointer value null.
@@ -37,18 +38,15 @@ copy "rmsky-types.cpy".
 01 failures pic 9(6) value 0.
 01 ok-a usage binary-long.
 01 ok-b usage binary-long.
-01 one-tau usage binary-long value 0.
 01 big-lat usage comp-2 value 1.6.
 01 big-height usage comp-2 value 200000.0.
 01 jd-eclipse usage comp-2 value 2460409.26.
 01 dt-eclipse usage comp-2 value 69.0.
 01 lat-ok usage comp-2 value 0.5.
 01 lon-ok usage comp-2 value -1.7.
-01 zero usage comp-2 value 0.0.
 01 h100 usage comp-2 value 100.0.
 01 one usage comp-2 value 1.0.
 01 half usage comp-2 value 0.5.
-01 two usage comp-2 value 2.0.
 procedure division.
 main-line.
     perform constellations
@@ -142,7 +140,8 @@ constellation-row.
     end-if
     if fld(7)(1:13) = "InvalidInput:"
         move fld(7)(14:) to field-name
-        if st not = RM-SKY-INVALID-INPUT
+        call "rm_sky_error_kind" using by value st returning kind-of-st
+        if kind-of-st not = RM-SKY-INVALID-INPUT
            or error-detail-field(1:function length(function trim(field-name)))
               not = function trim(field-name)
             add 1 to failures
@@ -259,14 +258,16 @@ invalid-inputs.
     call "rm_sky_local_solar_eclipse" using by value jd-eclipse by value dt-eclipse
         by value big-lat by value lon-ok by value h100
         by reference rm-sky-local-eclipse rm-sky-error-detail returning st
-    if st not = RM-SKY-INVALID-INPUT or error-detail-field(1:8) not = "latitude"
+    call "rm_sky_error_kind" using by value st returning kind-of-st
+    if kind-of-st not = RM-SKY-INVALID-INPUT or error-detail-field(1:8) not = "latitude"
         add 1 to failures
         display "FAIL latitude out of range"
     end-if
     call "rm_sky_local_solar_eclipse" using by value jd-eclipse by value dt-eclipse
         by value lat-ok by value lon-ok by value big-height
         by reference rm-sky-local-eclipse rm-sky-error-detail returning st
-    if st not = RM-SKY-INVALID-INPUT or error-detail-field(1:8) not = "height_m"
+    call "rm_sky_error_kind" using by value st returning kind-of-st
+    if kind-of-st not = RM-SKY-INVALID-INPUT or error-detail-field(1:8) not = "height_m"
         add 1 to failures
         display "FAIL height out of range"
     end-if
@@ -277,7 +278,8 @@ invalid-inputs.
     call "rm_sky_constellation_at_b1875" using by value one by value dec
         by value rows-ptr by value count-c
         by reference rm-sky-constellation rm-sky-error-detail returning st
-    if st not = RM-SKY-INVALID-INPUT or error-detail-field(1:11) not = "declination"
+    call "rm_sky_error_kind" using by value st returning kind-of-st
+    if kind-of-st not = RM-SKY-INVALID-INPUT or error-detail-field(1:11) not = "declination"
         add 1 to failures
         display "FAIL declination out of range"
     end-if
