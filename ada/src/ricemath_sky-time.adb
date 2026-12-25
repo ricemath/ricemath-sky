@@ -296,4 +296,193 @@ is
       return (True, (Jd - Unix_Epoch_Jd) * Sky.Seconds_Per_Day);
    end Unix_From_Jd;
 
+   --  Numbers with an uncertainty.
+
+   Inf : constant Real := Real'Last;
+
+   procedure Fail_On (Plain : Real_Results.Result) is
+   begin
+      if not Plain.Ok then
+         raise U.Binding_Error with Error_Text (Plain.Fault);
+      end if;
+   end Fail_On;
+
+   function One
+     (Plain : Real_Results.Result; X, Lo, Hi, Slope : Real;
+      Sd : Real; Name : String; Corr : Matrix) return Propagated
+   is
+   begin
+      Fail_On (Plain);
+      return U.Build
+        (Raw => Plain.Value, Grad => [Slope], X => [X], Sd => [Sd],
+         Lo => [Lo], Hi => [Hi], Names => [U.Name_Of (Name)], Corr => Corr);
+   end One;
+
+   function Two
+     (Plain : Real_Results.Result; X1, X2, Lo2, Hi2, G1, G2, S1, S2 : Real;
+      N1, N2 : String; Corr : Matrix) return Propagated
+   is
+   begin
+      Fail_On (Plain);
+      return U.Build
+        (Raw => Plain.Value, Grad => [G1, G2], X => [X1, X2],
+         Sd => [S1, S2], Lo => [-Inf, Lo2], Hi => [Inf, Hi2],
+         Names => [U.Name_Of (N1), U.Name_Of (N2)], Corr => Corr);
+   end Two;
+
+   function Julian_Day
+     (Year : Integer; Month : Integer; Day : Measured;
+      Corr : Matrix := U.No_Corr) return Propagated
+   is
+      Last : constant Real :=
+        (if Month in 1 .. 12 then Real (Days_In_Month (Year, Month))
+         else 31.0);
+   begin
+      return One (Julian_Day (Year, Month, Day.Value), Day.Value, 1.0,
+                  Last + 1.0, 1.0, Day.Std_Dev, "day", Corr);
+   end Julian_Day;
+
+   function Tt_From_Ut1
+     (Jd_Ut1, Delta_T : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated is
+     (Two (Tt_From_Ut1 (Jd_Ut1.Value, Delta_T.Value),
+           Jd_Ut1.Value, Delta_T.Value, -Delta_T_Limit, Delta_T_Limit,
+           1.0, 1.0 / Sky.Seconds_Per_Day, Jd_Ut1.Std_Dev, Delta_T.Std_Dev,
+           "jd_ut1", "delta_t", Corr));
+
+   function Ut1_From_Tt
+     (Jd_Tt, Delta_T : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated is
+     (Two (Ut1_From_Tt (Jd_Tt.Value, Delta_T.Value),
+           Jd_Tt.Value, Delta_T.Value, -Delta_T_Limit, Delta_T_Limit,
+           1.0, -1.0 / Sky.Seconds_Per_Day, Jd_Tt.Std_Dev, Delta_T.Std_Dev,
+           "jd_tt", "delta_t", Corr));
+
+   function Jd_From_Unix
+     (Seconds : Measured; Corr : Matrix := U.No_Corr) return Propagated is
+     (One (Jd_From_Unix (Seconds.Value), Seconds.Value,
+           (Sky.Jd_Calendar_Min - Unix_Epoch_Jd) * Sky.Seconds_Per_Day,
+           (Sky.Jd_Calendar_End - Unix_Epoch_Jd) * Sky.Seconds_Per_Day,
+           1.0 / Sky.Seconds_Per_Day, Seconds.Std_Dev, "seconds", Corr));
+
+   function Unix_From_Jd
+     (Jd : Measured; Corr : Matrix := U.No_Corr) return Propagated is
+     (One (Unix_From_Jd (Jd.Value), Jd.Value, Sky.Jd_Calendar_Min,
+           Sky.Jd_Calendar_End, Sky.Seconds_Per_Day, Jd.Std_Dev, "jd", Corr));
+
+   --  Value and slope of piece K of the delta T formula at Y (the piece is
+   --  extended past its own years).
+   procedure Delta_T_Piece (K : Natural; Y : Real; V, D : out Real) is
+      procedure Poly (Origin : Long_Float; Co : Coefficients) is
+         T  : constant Real := Y - C (Origin);
+         Pw : Real := 1.0;
+      begin
+         V := Horner (Co, T);
+         D := 0.0;
+         for I in Co'First + 1 .. Co'Last loop
+            D := D + Real (I - Co'First) * C (Co (I)) * Pw;
+            Pw := Pw * T;
+         end loop;
+      end Poly;
+   begin
+      case K is
+         when 1 =>
+            Poly (1900.0, [-2.79, 1.494_119, -0.059_893_9, 0.006_196_6,
+                           -0.000_197]);
+         when 2 => Poly (1920.0, [21.20, 0.844_93, -0.076_100, 0.002_093_6]);
+         when 3 => Poly (1950.0, [29.07, 0.407, -1.0 / 233.0, 1.0 / 2547.0]);
+         when 4 => Poly (1975.0, [45.45, 1.067, -1.0 / 260.0, -1.0 / 718.0]);
+         when 5 => Poly (2000.0, [63.86, 0.3345, -0.060_374, 0.001_727_5,
+                                  0.000_651_814, 0.000_023_735_99]);
+         when 6 => Poly (2000.0, [62.92, 0.322_17, 0.005_589]);
+         when others =>
+            declare
+               W : constant Real := (Y - 1820.0) / 100.0;
+            begin
+               V := 32.0 * W * W - 20.0;
+               D := 64.0 * W / 100.0;
+               if K = 7 then
+                  V := V + C (0.5628) * (Y - 2150.0);
+                  D := D + C (0.5628);
+               end if;
+            end;
+      end case;
+   end Delta_T_Piece;
+
+   Edges : constant array (1 .. 8) of Real :=
+     [1900.0, 1920.0, 1941.0, 1961.0, 1986.0, 2005.0, 2050.0, 2150.0];
+
+   function Piece_At (V : Real) return Natural is
+      N : Natural := 0;
+   begin
+      for E of Edges loop
+         if V >= E then
+            N := N + 1;
+         end if;
+      end loop;
+      return N;
+   end Piece_At;
+
+   function Delta_T
+     (Year : Measured; Corr : Matrix := U.No_Corr) return Propagated
+   is
+      Plain : constant Real_Results.Result := Delta_T (Year.Value);
+      Y     : constant Real := Year.Value;
+      Sd    : constant Real := Year.Std_Dev;
+      First, Last, Own : Natural;
+      Best_K : Natural;
+      Best_G, Step, V, D, V2, D2, G, S : Real;
+      Slope : Real;
+      Extra : U.Note;
+   begin
+      Fail_On (Plain);
+      if not U.Is_Valid_Std (Sd) then
+         raise U.Binding_Error with
+           "std_dev of year must be finite and at least 0";
+      end if;
+      First := Piece_At (Y - 2.0 * Sd);
+      Last  := Piece_At (Y + 2.0 * Sd);
+      Own   := Piece_At (Y);
+      Delta_T_Piece (Own, Y, V, D);
+      Best_K := Own;
+      Best_G := abs D * Sd;
+      Step := 0.0;
+      Slope := D;
+      for K in First .. Last loop
+         Delta_T_Piece (K, Y, V, G);
+         if abs G * Sd > Best_G then
+            Best_K := K;
+            Best_G := abs G * Sd;
+         end if;
+         if K > First then
+            declare
+               Edge : constant Real := Edges (K);
+            begin
+               Delta_T_Piece (K, Edge, V, D2);
+               Delta_T_Piece (K - 1, Edge, V2, D2);
+               S := abs (V - V2);
+               Step := Real'Max (Step, S);
+            end;
+         end if;
+      end loop;
+      if Sd > 0.0 and then Last > First then
+         if Step > 0.01 * Best_G then
+            raise U.Binding_Error with
+              "unavailable: delta_t jumps within 2 standard deviations"
+              & " of year";
+         end if;
+         Delta_T_Piece (Best_K, Y, V, G);
+         declare
+            Total : constant Real := Best_G + Step;
+         begin
+            Slope := (if Best_G > 0.0 then G * Total / Best_G else G);
+         end;
+         Extra := U.Make_Note (U.Near_Limit, "year");
+      end if;
+      return U.Build
+        (Raw => Plain.Value, Grad => [Slope], X => [Y], Sd => [Sd],
+         Lo => [-9999.0], Hi => [9999.0], Names => [U.Name_Of ("year")],
+         Corr => Corr, Extra => Extra);
+   end Delta_T;
+
 end Ricemath_Sky.Time;

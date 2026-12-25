@@ -2,6 +2,7 @@
 --  ascension and declination of a near body. Angles are in radians. Same
 --  checks and same order as src/parallax.rs.
 with Ricemath_Sky.Types;
+with Ricemath_Sky.Frames;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
@@ -45,4 +46,24 @@ is
      (Right_Ascension, Declination, Distance_Km, Latitude, Height_M,
       Local_Sidereal_Time : Real) return Equatorial_Results.Result;
 
+
+   --  Numbers with an uncertainty (a Measured for each real input in the
+   --  order of the plain call, an optional correlation matrix). The value
+   --  has the bits of the plain call; the gradient is a central difference
+   --  (one Richardson step) of the plain call; the wrap of an angle is
+   --  removed from the difference. No seam. A is the first output (rho sin
+   --  or the right ascension) and B the second (rho cos or the declination).
+   package F is new Ricemath_Sky.Frames (Real, Sky);
+   subtype Measured is F.Measured;
+   subtype Propagated is F.Propagated;
+   subtype Matrix is F.Matrix;
+
+   function Geocentric_Observer
+     (Latitude, Height_M : Measured; Corr : Matrix := F.U.No_Corr)
+      return F.Pair;
+
+   function Topocentric_Equatorial
+     (Right_Ascension, Declination, Distance_Km, Latitude, Height_M,
+      Local_Sidereal_Time : Measured; Corr : Matrix := F.U.No_Corr)
+      return F.Pair;
 end Ricemath_Sky.Parallax;
