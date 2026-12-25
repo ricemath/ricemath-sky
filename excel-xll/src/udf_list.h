@@ -12,6 +12,12 @@
 #define XLL_TYPES_T5 "QBBBBB$"
 #define XLL_TYPES_A7 "QBBBBBBB$"
 #define XLL_TYPES_S3 "QBBB$"
+#define XLL_TYPES_I2 "QBB$"
+#define XLL_TYPES_I3 "QBBB$"
+#define XLL_TYPES_I1 "QB$"
+#define XLL_TYPES_W1 "QB$"
+typedef struct { uint32_t month; uint32_t day; } xll_month_day;
+typedef struct { double umbra; double penumbra; } xll_shadow_radii;
 #endif
 #ifdef X
 X(constellation_at, CONSTELLATION_AT, C3, rm_sky_constellation, "right_ascension,declination,jd_tt,boundaries", "Row: has_match, packed_label. Radians, finite; epoch TT JD. Matrix columns: ra_low, ra_high, dec_low, b0*65536+b1*256+b2; north to south. Example: see docs/excel.md CONSTELLATION_AT.")
