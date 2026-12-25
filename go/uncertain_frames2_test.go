@@ -144,14 +144,14 @@ func TestUncertainFrames2Correlation(t *testing.T) {
 	if q, _ := BrightLimbAnglePropagate(x, u, nil); q.Output.StdDev == p.Output.StdDev {
 		t.Fatal("correlation had no effect")
 	}
-	// A linked pair in the apsis form: the time and the epoch.
+	// A linked pair in the apsis form: the epoch and the mean anomaly.
 	ax, au := []float64{2451545, 2451545, 1, 0.017, 1, 0.0167}, []float64{1e-3, 1e-3, 1e-4, 1e-6, 0, 0}
 	c := make([][]float64, 6)
 	for i := range c {
 		c[i] = make([]float64, 6)
 		c[i][i] = 1
 	}
-	c[0][1], c[1][0] = 0.9, 0.9
+	c[1][2], c[2][1] = 0.9, 0.9
 	r, err := NextApsisKeplerPropagate(Perihelion, ax, au, c)
 	r0, _ := NextApsisKeplerPropagate(Perihelion, ax, au, nil)
 	if err != nil || r.JdTt.Err != nil || r.JdTt.Output.StdDev == r0.JdTt.Output.StdDev {
