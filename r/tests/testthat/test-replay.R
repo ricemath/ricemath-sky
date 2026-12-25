@@ -23,6 +23,9 @@ test_that("every fixture row of the C library replays from R", {
   for (r in rows) {
     name <- r[2]
     if (!exists(name, envir = asNamespace("ricemathsky"), inherits = FALSE)) next
+    # These take R functions or boundary rows, not plain numbers: test-search.R and test-constellations.R cover them.
+    if (name %in% c("rise_transit_set", "next_apsis_search", "planet_transit_search",
+                    "constellation_at", "constellation_at_b1875")) next
     got <- sky_try(name, hex_to_double(r[4]))
     code <- as.integer(r[5])
     id <- paste(name, r[3])

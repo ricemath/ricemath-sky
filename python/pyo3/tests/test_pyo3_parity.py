@@ -56,12 +56,35 @@ VALID: dict[str, tuple[object, ...]] = {
     "moon_rise_set": (JD, 64.0, LAT, LON),
     "twilight": (JD, 64.0, LAT, LON, 1),
     "next_apsis_kepler": (JD, 0, JD - 10.0, 0.0, 0.0172, 1.0, 0.0167),
+    "day_of_week": (JD,),
+    "jd_from_unix": (0.0,),
+    "unix_from_jd": (2_440_587.5,),
+    "equation_of_time": (JD,),
+    "sun_hour_angle": (JD, 64.0, LON),
+    "sun_horizontal": (JD, 64.0, LAT, LON),
+    "parallactic_angle": (1.0, 0.5, LAT),
+    "equatorial_to_ecliptic": (1.0, 0.5, 0.409),
+    "horizontal_to_equatorial": (1.0, 0.5, 0.7),
+    "precess_equatorial": (1.0, 0.5, JD, 2_460_000.5),
+    "equatorial_to_galactic": (1.0, 0.5),
+    "galactic_to_equatorial": (1.0, 0.5),
+    "lunar_shadow_radii": (JD,),
+    "next_solar_longitude": (2_460_390.0, 0.0),
+    "next_moon_apsis": (JD,),
+    "next_moon_node": (JD,),
+    "next_lunar_eclipse": (JD,),
+    "next_solar_eclipse": (JD,),
+    "equinox_solstice": (2024, 0),
     "constellation_at": (1.0, 0.2, JD, _WHOLE_SKY),
     "constellation_at_b1875": (1.0, 0.2, _WHOLE_SKY),
 }
 # Inputs that make the ctypes layer raise SkyError, at least one per public function.
 BAD: list[tuple[str, tuple[object, ...]]] = [
-    *((name, (NAN, *args[1:])) for name, args in VALID.items() if name != "julian_day"),
+    *(
+        (name, (NAN, *args[1:]))
+        for name, args in VALID.items()
+        if name not in ("julian_day", "equinox_solstice")
+    ),
     ("julian_day", (2**31, 1, 1.0)),
     ("julian_day", (2000, -1, 1.0)),
     ("julian_day", (2000, 2**32, 1.0)),

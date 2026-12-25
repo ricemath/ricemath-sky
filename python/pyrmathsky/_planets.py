@@ -107,7 +107,7 @@ def _apsis_code(apsis: int) -> int:
         detail = _ERROR()
         detail.field, detail.reason = b"apsis", b"integer outside C type range"
         check(1 + 256 * 2, detail)
-    return int(apsis)
+    return apsis
 
 
 def _run(call: Callable[[], None], kept: list[BaseException]) -> None:
@@ -185,7 +185,7 @@ def next_apsis_search(
     def callback(_ctx: object, jd: float, out: object) -> int:
         with suppress(BaseException):
             try:
-                out[0] = float(distance_au(jd))  # type: ignore[index]
+                out[0] = distance_au(jd)  # type: ignore[index]
             except BaseException as error:
                 kept.append(error)
                 raise

@@ -12,6 +12,12 @@
 #define XLL_TYPES_T5 "QBBBBB$"
 #define XLL_TYPES_A7 "QBBBBBBB$"
 #define XLL_TYPES_S3 "QBBB$"
+#define XLL_TYPES_I2 "QBB$"
+#define XLL_TYPES_I3 "QBBB$"
+#define XLL_TYPES_I1 "QB$"
+#define XLL_TYPES_W1 "QB$"
+typedef struct { uint32_t month; uint32_t day; } xll_month_day;
+typedef struct { double umbra; double penumbra; } xll_shadow_radii;
 #endif
 #ifdef X
 X(constellation_at, CONSTELLATION_AT, C3, rm_sky_constellation, "right_ascension,declination,jd_tt,boundaries", "Row: has_match, packed_label. Radians, finite; epoch TT JD. Matrix columns: ra_low, ra_high, dec_low, b0*65536+b1*256+b2; north to south. Example: see docs/excel.md CONSTELLATION_AT.")
@@ -50,4 +56,21 @@ X(next_apsis_kepler, NEXT_APSIS_KEPLER, A7, rm_sky_apsis_event, "jd_tt,apsis,epo
 X(sun_rise_set, SUN_RISE_SET, S4, rm_sky_day_events, "jd_ut1_start,delta_t,latitude,longitude", "One row: rise, transit, set (UT1 JD), presence flags; UT1 JD, delta T seconds, angles rad.")
 X(twilight, TWILIGHT, T5, rm_sky_day_events, "jd_ut1_start,delta_t,latitude,longitude,kind", "One row: rise, transit, set (UT1 JD), flags; delta T seconds, angles rad; kind 0 civil, 1 nautical, 2 astronomical.")
 X(local_solar_eclipse, LOCAL_SOLAR_ECLIPSE, S5, rm_sky_local_eclipse, "jd_tt,delta_t,latitude,longitude,height_m", "One row of 16: has_eclipse, has_second, has_third, kind (0 partial, 1 annular, 2 total), max JD TT, max Sun altitude, magnitude, Moon/Sun ratio, then JD TT and Sun altitude of contacts 1 to 4; absent is NaN; angles rad, delta T s, height m.")
+X(day_of_week, DAY_OF_WEEK, S1, uint32_t, "jd", "Day of the week, 0 Sunday to 6 Saturday; Julian day.")
+X(day_of_year, DAY_OF_YEAR, I3, uint32_t, "year,month,day", "Day of the year, 1 to 366; whole year, month, day.")
+X(gregorian_easter, GREGORIAN_EASTER, I1, xll_month_day, "year", "One row: month, day of Gregorian Easter; whole year.")
+X(jd_from_unix, JD_FROM_UNIX, S1, double, "seconds", "Julian day from Unix seconds.")
+X(unix_from_jd, UNIX_FROM_JD, S1, double, "jd", "Unix seconds from Julian day.")
+X(equinox_solstice, EQUINOX_SOLSTICE, I2, double, "year,k", "TT Julian day of an equinox or solstice; whole year, k 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice.")
+X(equation_of_time, EQUATION_OF_TIME, S1, double, "jd_tt", "Equation of time in radians; TT Julian day.")
+X(sun_hour_angle, SUN_HOUR_ANGLE, S3, double, "jd_ut1,delta_t,longitude", "Hour angle of the Sun in radians; UT1 Julian day, delta T seconds, longitude rad east.")
+X(sun_horizontal, SUN_HORIZONTAL, S4, rm_sky_horizontal, "jd_ut1,delta_t,latitude,longitude", "One row: azimuth, altitude of the Sun; radians.")
+X(moon_horizontal, MOON_HORIZONTAL, S5, rm_sky_horizontal, "jd_ut1,delta_t,latitude,longitude,height_m", "One row: azimuth, altitude of the Moon; radians, height metres.")
+X(moon_topocentric, MOON_TOPOCENTRIC, S5, rm_sky_equatorial, "jd_ut1,delta_t,latitude,longitude,height_m", "One row: right ascension, declination of the Moon seen from the site; radians.")
+X(lunar_shadow_radii, LUNAR_SHADOW_RADII, W1, xll_shadow_radii, "jd_tt", "One row: umbra, penumbra radii of the Earth shadow at the Moon; TT Julian day.")
+X(next_solar_longitude, NEXT_SOLAR_LONGITUDE, S2, double, "jd_tt,longitude", "TT Julian day when the Sun next has this longitude; radians.")
+X(next_moon_apsis, NEXT_MOON_APSIS, S1, rm_sky_moon_apsis, "jd_tt", "One row: perigee flag (1 perigee, 0 apogee), TT Julian day, distance km.")
+X(next_moon_node, NEXT_MOON_NODE, S1, rm_sky_moon_node, "jd_tt", "One row: ascending flag (1 ascending, 0 descending), TT Julian day.")
+X(next_lunar_eclipse, NEXT_LUNAR_ECLIPSE, S1, rm_sky_lunar_eclipse, "jd_tt", "One row: kind (0 penumbral, 1 partial, 2 total), TT Julian day, separation, umbral magnitude, penumbral magnitude.")
+X(next_solar_eclipse, NEXT_SOLAR_ECLIPSE, S1, rm_sky_solar_eclipse, "jd_tt", "One row: kind (0 partial, 1 annular, 2 total), TT Julian day, axis distance.")
 #endif
