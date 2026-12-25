@@ -16,7 +16,16 @@ import typing
 from collections.abc import Callable
 from types import ModuleType
 
-from . import _constellations, _eclipses, _events, _extra, _native, _planets, _positions, _time_frames
+from . import (
+    _constellations,
+    _eclipses,
+    _events,
+    _extra,
+    _native,
+    _planets,
+    _positions,
+    _time_frames,
+)
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
 from ._native import LibraryNotFoundError
 from ._uncertain import NearLimitWarning

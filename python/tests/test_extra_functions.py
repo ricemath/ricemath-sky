@@ -31,14 +31,40 @@ def _rows() -> list[tuple[str, str, tuple[float, ...], str, float, float, str]]:
             if line.startswith("#") or f[0] not in _NAMES:
                 continue
             if path.stem == "calendar":
-                name, variant, args, error, oracle, tol, period = f[0], "-", f[1:4], f[4], f[5], f[7], "-"
+                name, variant, args, error, oracle, tol, period = (
+                    f[0],
+                    "-",
+                    f[1:4],
+                    f[4],
+                    f[5],
+                    f[7],
+                    "-",
+                )
             elif path.stem == "frame_inverses":
-                name, variant, args, error, oracle, tol, period = f[0], f[4], f[1:4], f[9], f[5], f[6], f[7]
+                name, variant, args, error, oracle, tol, period = (
+                    f[0],
+                    f[4],
+                    f[1:4],
+                    f[9],
+                    f[5],
+                    f[6],
+                    f[7],
+                )
             else:
-                name, variant, args, error, oracle, tol, period = f[0], f[1], f[2:9], f[9], f[10], f[12], f[13]
+                name, variant, args, error, oracle, tol, period = (
+                    f[0],
+                    f[1],
+                    f[2:9],
+                    f[9],
+                    f[10],
+                    f[12],
+                    f[13],
+                )
             inputs = tuple(float(a) for a in args if a != "-")
             number = float(oracle) if oracle != "-" else math.nan
-            rows.append((name, variant, inputs, error, number, float(tol) if tol != "-" else 0.0, period))
+            rows.append(
+                (name, variant, inputs, error, number, float(tol) if tol != "-" else 0.0, period),
+            )
     return rows
 
 

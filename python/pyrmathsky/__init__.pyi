@@ -590,7 +590,9 @@ def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ..
 * Units: jd_ut1 in days, delta_t in seconds, latitude and longitude in radians; azimuth and altitude in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: sun_horizontal(2451545.0, 64.0, 0.7, 0.1)""")
-def sun_horizontal(jd_ut1: float, delta_t: float, latitude: float, longitude: float) -> Horizontal: ...
+def sun_horizontal(
+    jd_ut1: float, delta_t: float, latitude: float, longitude: float,
+) -> Horizontal: ...
 @_doc("""
 * Units: jd_tt in days; the result time is a TT Julian day and the distance is in km.
 * Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
@@ -630,17 +632,23 @@ def parallactic_angle(hour_angle: float, declination: float, latitude: float) ->
 * Units: all angles in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: equatorial_to_ecliptic(1.0, 0.5, 0.409)""")
-def equatorial_to_ecliptic(right_ascension: float, declination: float, obliquity: float) -> Ecliptic: ...
+def equatorial_to_ecliptic(
+    right_ascension: float, declination: float, obliquity: float,
+) -> Ecliptic: ...
 @_doc("""
 * Units: all angles in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: horizontal_to_equatorial(1.0, 0.5, 0.7)""")
-def horizontal_to_equatorial(azimuth: float, altitude: float, latitude: float) -> HourAngleDeclination: ...
+def horizontal_to_equatorial(
+    azimuth: float, altitude: float, latitude: float,
+) -> HourAngleDeclination: ...
 @_doc("""
 * Units: angles in radians; jd_tt_from and jd_tt_to are TT Julian days.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: precess_equatorial(1.0, 0.5, 2451545.0, 2469807.5)""")
-def precess_equatorial(right_ascension: float, declination: float, jd_tt_from: float, jd_tt_to: float) -> Equatorial: ...
+def precess_equatorial(
+    right_ascension: float, declination: float, jd_tt_from: float, jd_tt_to: float,
+) -> Equatorial: ...
 @_doc("""
 * Units: angles in radians (J2000.0 equatorial to IAU galactic).
 * Errors: InvalidInputError for a non-finite or out-of-range argument.

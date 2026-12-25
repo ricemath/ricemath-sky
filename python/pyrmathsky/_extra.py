@@ -29,12 +29,7 @@ for _name in _CLASSES:
     )
     globals()[_CLASSES[_name]] = _RESULTS[_name]
 
-_NAMES = (
-    "day_of_week jd_from_unix unix_from_jd equation_of_time sun_hour_angle sun_horizontal "
-    "next_moon_apsis next_moon_node next_lunar_eclipse next_solar_eclipse next_solar_longitude "
-    "equinox_solstice parallactic_angle equatorial_to_ecliptic horizontal_to_equatorial "
-    "precess_equatorial equatorial_to_galactic galactic_to_equatorial"
-).split()
+_NAMES = ["day_of_week", "jd_from_unix", "unix_from_jd", "equation_of_time", "sun_hour_angle", "sun_horizontal", "next_moon_apsis", "next_moon_node", "next_lunar_eclipse", "next_solar_eclipse", "next_solar_longitude", "equinox_solstice", "parallactic_angle", "equatorial_to_ecliptic", "horizontal_to_equatorial", "precess_equatorial", "equatorial_to_galactic", "galactic_to_equatorial"]
 _PUBLIC_NAMES = []
 for _line in FUNCTIONS.split(";"):
     _name, *_inputs, _, _output = _line.split()
