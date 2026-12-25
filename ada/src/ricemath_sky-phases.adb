@@ -482,7 +482,8 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
                if not Radii.Ok then return (False, Radii.Fault); end if;
                Lunar := M.Moon_Position (Best.Value);
                if not Lunar.Ok then return (False, Lunar.Fault); end if;
-               Radius := Math.Elementary.Arcsin (1737.4 / Lunar.Value.Distance);
+               Radius := Math.Elementary.Arcsin
+                 (1737.4 / Lunar.Value.Distance);
                C.Jd_Tt := Best.Value;
                C.Separation := Sep.Value;
                C.Kind :=
