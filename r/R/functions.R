@@ -50,6 +50,8 @@ horizontal_to_equatorial|azimuth altitude latitude|hour_angle declination
 precess_equatorial|right_ascension declination jd_tt_from jd_tt_to|right_ascension declination
 equatorial_to_galactic|right_ascension declination|longitude latitude
 galactic_to_equatorial|longitude latitude|right_ascension declination
+local_solar_eclipse|jd_tt delta_t latitude longitude height_m|has_eclipse has_second_contact has_third_contact kind maximum_jd_tt maximum_sun_altitude magnitude moon_sun_ratio first_contact_jd_tt first_contact_sun_altitude second_contact_jd_tt second_contact_sun_altitude third_contact_jd_tt third_contact_sun_altitude fourth_contact_jd_tt fourth_contact_sun_altitude
+next_apsis_kepler|jd_tt apsis epoch_jd_tt mean_anomaly mean_motion semi_major_axis eccentricity|jd_tt distance
 "
 
 # Raise an error of class ricemath_sky_error that carries the status, kind, field and reason.

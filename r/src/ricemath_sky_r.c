@@ -122,6 +122,22 @@ static int32_t f_lunar_shadow_radii(const double *a, double *o, int *n, rm_sky_e
   int32_t c = rm_sky_lunar_shadow_radii(a[0], &o[0], &o[1], d); if (c == 0) *n = 2; return c;
 }
 
+static int32_t f_local_solar_eclipse(const double *a, double *o, int *n, rm_sky_error_detail *d) {
+  rm_sky_local_eclipse v; int32_t c = rm_sky_local_solar_eclipse(a[0], a[1], a[2], a[3], a[4], &v, d);
+  if (c == 0) {
+    o[0] = v.has_eclipse; o[1] = v.has_second_contact; o[2] = v.has_third_contact; o[3] = v.kind;
+    o[4] = v.maximum_jd_tt; o[5] = v.maximum_sun_altitude; o[6] = v.magnitude; o[7] = v.moon_sun_ratio;
+    o[8] = v.first_contact_jd_tt; o[9] = v.first_contact_sun_altitude;
+    o[10] = v.second_contact_jd_tt; o[11] = v.second_contact_sun_altitude;
+    o[12] = v.third_contact_jd_tt; o[13] = v.third_contact_sun_altitude;
+    o[14] = v.fourth_contact_jd_tt; o[15] = v.fourth_contact_sun_altitude; *n = 16;
+  } return c;
+}
+static int32_t f_next_apsis_kepler(const double *a, double *o, int *n, rm_sky_error_detail *d) {
+  rm_sky_apsis_event v; int32_t c = rm_sky_next_apsis_kepler(a[0], (int32_t)a[1], a[2], a[3], a[4], a[5], a[6], &v, d);
+  if (c == 0) { o[0] = v.jd_tt; o[1] = v.distance; *n = 2; } return c;
+}
+
 typedef struct { const char *name; adapter fn; int nargs; } entry;
 #define E(N, K) { #N, f_##N, K }
 static const entry TABLE[] = {
@@ -138,12 +154,13 @@ static const entry TABLE[] = {
   E(next_solar_eclipse, 1), E(next_solar_longitude, 2), E(equinox_solstice, 2),
   E(lunar_shadow_radii, 1), E(parallactic_angle, 3), E(unix_from_jd, 1), E(moon_horizontal, 5),
   E(equatorial_to_ecliptic, 3), E(horizontal_to_equatorial, 3), E(precess_equatorial, 4),
-  E(equatorial_to_galactic, 2), E(galactic_to_equatorial, 2),
+  E(equatorial_to_galactic, 2), E(galactic_to_equatorial, 2), E(local_solar_eclipse, 5),
+  E(next_apsis_kepler, 7),
 };
 
 /* .Call(C_rm_call, name, args): list(status, values, field, reason). */
 SEXP rm_call(SEXP name, SEXP args) {
-  const char *nm; size_t i; int n = 0; double o[8]; rm_sky_error_detail d; int32_t c;
+  const char *nm; size_t i; int n = 0; double o[16]; rm_sky_error_detail d; int32_t c;
   SEXP out, nms, vals;
   if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(args) != REALSXP) Rf_error("bad call");
   nm = CHAR(STRING_ELT(name, 0));
