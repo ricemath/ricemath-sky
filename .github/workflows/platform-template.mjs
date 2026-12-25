@@ -38,9 +38,9 @@ test('Given the wheel template, when adapted, then its matrix and build method r
   assert.doesNotMatch(text, /catalog|wheel_replay\.py|pyrmathroots/);
   assert.equal((text.match(/RUSTUP_TOOLCHAIN: stable|export RUSTUP_TOOLCHAIN=stable/g) ?? []).length, 3);
   assert.equal((text.match(/maturin build --release --locked --out \.\.\/wheelhouse/g) ?? []).length, 2);
-  assert.equal((text.match(/python\/tests\/test_replay\.py/g) ?? []).length, 2);
-  assert.equal((text.match(/--example fixture_results > fixture_results\.tsv/g) ?? []).length, 2);
-  assert.equal((text.match(/PYRMATHSKY_EXPECT_BACKEND=pyo3/g) ?? []).length, 2);
+  assert.equal((text.match(/python\/tests\/test_replay\.py/g) ?? []).length, 3);
+  assert.equal((text.match(/--example fixture_results > fixture_results\.tsv/g) ?? []).length, 4);
+  assert.equal((text.match(/PYRMATHSKY_EXPECT_BACKEND=pyo3/g) ?? []).length, 3);
   assert.equal((text.match(/importlib\.import_module\(os\.environ\["LIB_PYTHON_PACKAGE"\]\)/g) ?? []).length, 2);
   assert.ok(text.includes('python/"$LIB_PYTHON_PACKAGE"/_lib'));
   const publish = text.split('\n  publish:\n')[1];
