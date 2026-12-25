@@ -17,7 +17,7 @@
 #include "ricemath_sky_uncertain.h" // IWYU pragma: keep (rm_sky_note_text and the note kinds)
 #include "xll_abi.h"
 #include "udf_list.h"
-#include "udf_u_abi.h"
+#include "udf_u_abi.h" // IWYU pragma: keep (U row tables)
 _Static_assert(sizeof(XLOPER12) == 32U, "Excel x64 ABI size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24U, "Excel x64 ABI type offset");
 #define MAX_CALLS 128U
@@ -453,7 +453,14 @@ static const URow *u_row(const char *base) {
   }
   return NULL;
 }
-static int cell_bits_equal(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int cell_bits_equal(double a, double b) {
+  uint64_t x = 0;
+  uint64_t y = 0;
+  _Static_assert(sizeof x == sizeof a, "double is 64 bits");
+  (void)memcpy(&x, &a, sizeof x);
+  (void)memcpy(&y, &b, sizeof y);
+  return x == y;
+}
 static int note_is(const XLOPER12 *cell, const char *prefix) {
   const size_t length = strlen(prefix);
   if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] < length) { return 0; }
@@ -515,7 +522,8 @@ static void check_uncertain(HMODULE xll) {
     unsigned rows_read = 0;
     int header = 1;
     while (fgets(line, sizeof line, stream) != NULL) {
-      line[strcspn(line, "\r\n")] = '\0';
+      const size_t eol = strcspn(line, "\r\n");
+      if (eol < sizeof line) { line[eol] = '\0'; }
       if (line[0] == '#' || line[0] == '\0') { continue; }
       if (header) { header = 0; continue; }
       check_reference_row(xll, line);

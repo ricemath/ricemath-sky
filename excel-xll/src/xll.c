@@ -10,7 +10,7 @@
 #include "ricemath_sky_uncertain.h"
 #include "xll_abi.h"
 #include "udf_list.h"
-#include "udf_u_abi.h"
+#include "udf_u_abi.h" // IWYU pragma: keep (U row tables)
 typedef XLOPER12 *XllResult;
 #define XLL_EXPORT __declspec(dllexport)
 #define XLL_STR_MAX 255U
