@@ -70,6 +70,26 @@ is
       Extra : Note := (Kind => None, Len => 0, Name => [others => ' ']))
       return Propagated;
 
+   --  Builds one output of a function with no closed gradient here: the
+   --  gradient is a central difference with one Richardson step (error of
+   --  order step**4) of Eval, which returns all outputs of the plain call
+   --  for the inputs X and raises Binding_Error for a core error. Step is
+   --  the base step of each input, widened to 8 ulp of the value. Wrap
+   --  (above 0) is the period of an angle output: a jump of a whole turn
+   --  in a difference is removed. Raw is the plain value, never recomputed.
+   function Num_Propagate
+     (Eval  : not null access function (X : Gradient_Array)
+                                        return Gradient_Array;
+      Index : Positive;
+      Raw   : Real;
+      X, Sd : Gradient_Array;
+      Step  : Gradient_Array;
+      Wrap  : Real;
+      Lo    : Gradient_Array;
+      Hi    : Gradient_Array;
+      Names : Name_Array;
+      Corr  : Matrix := No_Corr) return Propagated;
+
    function Value (P : Propagated) return Real;
 
    function Is_Valid_Std (S : Real) return Boolean is

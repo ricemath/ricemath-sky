@@ -172,4 +172,54 @@ is
       return P.Raw;
    end Value;
 
+   function Num_Propagate
+     (Eval  : not null access function (X : Gradient_Array)
+                                        return Gradient_Array;
+      Index : Positive;
+      Raw   : Real;
+      X, Sd : Gradient_Array;
+      Step  : Gradient_Array;
+      Wrap  : Real;
+      Lo    : Gradient_Array;
+      Hi    : Gradient_Array;
+      Names : Name_Array;
+      Corr  : Matrix := No_Corr) return Propagated
+   is
+      N : constant Positive := X'Length;
+      G : Gradient_Array (1 .. N) := [others => 0.0];
+
+      function Diff (I : Positive; H : Real) return Real is
+         Xp : Gradient_Array := X;
+         Xm : Gradient_Array := X;
+         Pt : constant Positive := X'First + I - 1;
+      begin
+         Xp (Pt) := X (Pt) + H;
+         Xm (Pt) := X (Pt) - H;
+         declare
+            Dx : constant Real := Xp (Pt) - Xm (Pt);
+            D  : Real := Eval (Xp) (Index) - Eval (Xm) (Index);
+         begin
+            if Wrap > 0.0 then
+               D := D - Wrap * Real'Rounding (D / Wrap);
+            end if;
+            return D / Dx;
+         end;
+      end Diff;
+   begin
+      for I in 1 .. N loop
+         begin
+            declare
+               H : constant Real :=
+                 Real'Max (Step (Step'First + I - 1),
+                           8.0 * abs X (X'First + I - 1) * Real'Epsilon);
+               D1 : constant Real := Diff (I, H);
+               D2 : constant Real := Diff (I, H / 2.0);
+            begin
+               G (I) := (4.0 * D2 - D1) / 3.0;
+            end;
+         end;
+      end loop;
+      return Build (Raw, G, X, Sd, Lo, Hi, Names, Corr);
+   end Num_Propagate;
+
 end Ricemath_Sky.Uncertain;
