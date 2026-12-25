@@ -133,6 +133,25 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`rise_transit_set`](#rise_transit_set) | Rise, transit, set and twilight: events for a body that you supply |
 | [`constellation_at`](#constellation_at) | Constellation lookup: label of a direction at the date you give |
 | [`constellation_at_b1875`](#constellation_at_b1875) | Constellation lookup: label of a direction already at B1875.0 |
+| [`day_of_week`](#day_of_week) | Dates and time scales: day of the week |
+| [`jd_from_unix`](#jd_from_unix) | Dates and time scales: Unix seconds to Julian day |
+| [`unix_from_jd`](#unix_from_jd) | Dates and time scales: Julian day to Unix seconds |
+| [`equinox_solstice`](#equinox_solstice) | Dates and time scales: equinox or solstice of a year |
+| [`equation_of_time`](#equation_of_time) | Positions and observer corrections: equation of time |
+| [`sun_hour_angle`](#sun_hour_angle) | Positions and observer corrections: hour angle of the Sun |
+| [`sun_horizontal`](#sun_horizontal) | Positions and observer corrections: Sun azimuth and altitude |
+| [`parallactic_angle`](#parallactic_angle) | Frames and sidereal time: parallactic angle |
+| [`equatorial_to_ecliptic`](#equatorial_to_ecliptic) | Frames and sidereal time: equatorial to ecliptic coordinates |
+| [`horizontal_to_equatorial`](#horizontal_to_equatorial) | Frames and sidereal time: horizontal to equatorial coordinates |
+| [`equatorial_to_galactic`](#equatorial_to_galactic) | Frames and sidereal time: equatorial to galactic coordinates |
+| [`galactic_to_equatorial`](#galactic_to_equatorial) | Frames and sidereal time: galactic to equatorial coordinates |
+| [`precess_equatorial`](#precess_equatorial) | Frames and sidereal time: precession between two dates |
+| [`lunar_shadow_radii`](#lunar_shadow_radii) | Eclipses: radii of the Earth shadow |
+| [`next_solar_longitude`](#next_solar_longitude) | Rise, transit, set and twilight: next time the Sun has a longitude |
+| [`next_moon_apsis`](#next_moon_apsis) | Moon light and phases: next perigee or apogee |
+| [`next_moon_node`](#next_moon_node) | Moon light and phases: next node of the Moon |
+| [`next_lunar_eclipse`](#next_lunar_eclipse) | Eclipses: next lunar eclipse |
+| [`next_solar_eclipse`](#next_solar_eclipse) | Eclipses: next solar eclipse |
 
 A function that finds an event gives `None` for an event that does not occur. The event functions sample each hour, so they can miss two crossings within one hour.
 Each function takes plain Python numbers and returns a number or a small result object with named fields.
@@ -1434,6 +1453,624 @@ Aaa
 ```
 
 - **Method:** It takes the first row with `ra_low` less than or equal to the right ascension, the right ascension less than `ra_high`, and the declination greater than or equal to `dec_low`. No precession is applied. The example row is made up and covers the whole sky, so the label is the label of that row.
+
+### `day_of_week`
+
+- **In plain words:** Gives the day of the week for a Julian day. 0 is Sunday and 6 is Saturday.
+
+- **Call:** `day_of_week(jd: float) -> int`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd` | `float` | days | Julian day. Finite. |
+
+- **Result:** Type `int`. 0 to 6, with 0 for Sunday.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(sky.day_of_week(2460390.0))
+```
+
+```text
+3
+```
+
+- **Method:** It calls the C library function `rm_sky_day_of_week` and gives its result.
+
+### `jd_from_unix`
+
+- **In plain words:** Turns Unix time (seconds since 1970-01-01 00:00:00 UTC) into a Julian day.
+
+- **Call:** `jd_from_unix(seconds: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `seconds` | `float` | seconds | Seconds since the Unix epoch. Finite. |
+
+- **Result:** Type `float`. The Julian day, in days.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(sky.jd_from_unix(0.0))
+```
+
+```text
+2440587.5
+```
+
+- **Method:** It calls the C library function `rm_sky_jd_from_unix` and gives its result.
+
+### `unix_from_jd`
+
+- **In plain words:** Turns a Julian day into Unix time (seconds since 1970-01-01 00:00:00 UTC).
+
+- **Call:** `unix_from_jd(jd: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd` | `float` | days | Julian day. Finite. |
+
+- **Result:** Type `float`. Seconds since the Unix epoch.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(sky.unix_from_jd(2440587.5))
+```
+
+```text
+0.0
+```
+
+- **Method:** It calls the C library function `rm_sky_unix_from_jd` and gives its result.
+
+### `equinox_solstice`
+
+- **In plain words:** Finds the time of an equinox or a solstice of a year.
+
+- **Call:** `equinox_solstice(year: int, k: int) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `year` | `int` | calendar year | Whole year, from -9999 to 9999. |
+  | `k` | `int` | none | 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice. |
+
+- **Result:** Type `float`. The time as a TT Julian day, in days.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(sky.equinox_solstice(2024, 0))
+```
+
+```text
+2460389.6279706988
+```
+
+- **Method:** It calls the C library function `rm_sky_equinox_solstice` and gives its result.
+
+### `equation_of_time`
+
+- **In plain words:** Gives the difference between apparent and mean solar time.
+
+- **Call:** `equation_of_time(jd_tt: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | TT Julian day. Finite. |
+
+- **Result:** Type `float`. The equation of time, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(f"{sky.equation_of_time(2451545.0):.9f}")
+```
+
+```text
+-0.014402289
+```
+
+- **Method:** It calls the C library function `rm_sky_equation_of_time` and gives its result.
+
+### `sun_hour_angle`
+
+- **In plain words:** Gives the hour angle of the Sun for an observer.
+
+- **Call:** `sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_ut1` | `float` | days (UT1) | UT1 Julian day. Finite. |
+  | `delta_t` | `float` | seconds | TT minus UT1. At most 1000000 in size. |
+  | `longitude` | `float` | radians | East is positive. At most 2 pi in size. |
+
+- **Result:** Type `float`. The hour angle, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(f"{sky.sun_hour_angle(2451545.0, 64.0, 0.0):.9f}")
+```
+
+```text
+6.268766591
+```
+
+- **Method:** It calls the C library function `rm_sky_sun_hour_angle` and gives its result.
+
+### `sun_horizontal`
+
+- **In plain words:** Gives the azimuth and the altitude of the Sun for an observer.
+
+- **Call:** `sun_horizontal(jd_ut1: float, delta_t: float, latitude: float, longitude: float) -> Horizontal`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_ut1` | `float` | days (UT1) | UT1 Julian day. Finite. |
+  | `delta_t` | `float` | seconds | TT minus UT1. At most 1000000 in size. |
+  | `latitude` | `float` | radians | From -pi/2 to pi/2. |
+  | `longitude` | `float` | radians | East is positive. At most 2 pi in size. |
+
+- **Result:** Type `Horizontal`. A `Horizontal` with `azimuth` and `altitude`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+h = sky.sun_horizontal(2451545.0, 64.0, 0.9, 0.1)
+print(f"{h.azimuth:.6f} {h.altitude:.6f}")
+```
+
+```text
+3.223228 0.266633
+```
+
+- **Method:** It calls the C library function `rm_sky_sun_horizontal` and gives its result.
+
+### `parallactic_angle`
+
+- **In plain words:** Gives the angle at a body between the direction to the north pole of the sky and the direction to the zenith.
+
+- **Call:** `parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `hour_angle` | `float` | radians | Hour angle. Finite. |
+  | `declination` | `float` | radians | From -pi/2 to pi/2. |
+  | `latitude` | `float` | radians | From -pi/2 to pi/2. |
+
+- **Result:** Type `float`. The parallactic angle, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(f"{sky.parallactic_angle(1.0, 0.5, 0.9):.9f}")
+```
+
+```text
+0.782207346
+```
+
+- **Method:** It calls the C library function `rm_sky_parallactic_angle` and gives its result.
+
+### `equatorial_to_ecliptic`
+
+- **In plain words:** Turns right ascension and declination into ecliptic longitude and latitude.
+
+- **Call:** `equatorial_to_ecliptic(right_ascension: float, declination: float, obliquity: float) -> Ecliptic`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `right_ascension` | `float` | radians | Finite. |
+  | `declination` | `float` | radians | From -pi/2 to pi/2. |
+  | `obliquity` | `float` | radians | Obliquity of the ecliptic. Finite. |
+
+- **Result:** Type `Ecliptic`. An `Ecliptic` with `longitude` and `latitude`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+e = sky.equatorial_to_ecliptic(1.0, 0.5, 0.409)
+print(f"{e.longitude:.6f} {e.latitude:.6f}")
+```
+
+```text
+1.070928 0.146728
+```
+
+- **Method:** It calls the C library function `rm_sky_equatorial_to_ecliptic` and gives its result.
+
+### `horizontal_to_equatorial`
+
+- **In plain words:** Turns azimuth and altitude into hour angle and declination.
+
+- **Call:** `horizontal_to_equatorial(azimuth: float, altitude: float, latitude: float) -> HourAngleDeclination`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `azimuth` | `float` | radians | Finite. |
+  | `altitude` | `float` | radians | From -pi/2 to pi/2. |
+  | `latitude` | `float` | radians | From -pi/2 to pi/2. |
+
+- **Result:** Type `HourAngleDeclination`. A `HourAngleDeclination` with `hour_angle` and `declination`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+h = sky.horizontal_to_equatorial(1.0, 0.5, 0.7)
+print(f"{h.hour_angle:.6f} {h.declination:.6f}")
+```
+
+```text
+4.795106 0.736247
+```
+
+- **Method:** It calls the C library function `rm_sky_horizontal_to_equatorial` and gives its result.
+
+### `equatorial_to_galactic`
+
+- **In plain words:** Turns right ascension and declination (J2000.0) into galactic longitude and latitude.
+
+- **Call:** `equatorial_to_galactic(right_ascension: float, declination: float) -> Galactic`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `right_ascension` | `float` | radians | Finite. |
+  | `declination` | `float` | radians | From -pi/2 to pi/2. |
+
+- **Result:** Type `Galactic`. A `Galactic` with `longitude` and `latitude`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+g = sky.equatorial_to_galactic(1.0, 0.5)
+print(f"{g.longitude:.6f} {g.latitude:.6f}")
+```
+
+```text
+2.857237 -0.345932
+```
+
+- **Method:** It calls the C library function `rm_sky_equatorial_to_galactic` and gives its result.
+
+### `galactic_to_equatorial`
+
+- **In plain words:** Turns galactic longitude and latitude into right ascension and declination (J2000.0).
+
+- **Call:** `galactic_to_equatorial(longitude: float, latitude: float) -> Equatorial`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `longitude` | `float` | radians | Finite. |
+  | `latitude` | `float` | radians | From -pi/2 to pi/2. |
+
+- **Result:** Type `Equatorial`. An `Equatorial` with `right_ascension` and `declination`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+e = sky.galactic_to_equatorial(1.0, 0.5)
+print(f"{e.right_ascension:.6f} {e.declination:.6f}")
+```
+
+```text
+4.620574 0.571402
+```
+
+- **Method:** It calls the C library function `rm_sky_galactic_to_equatorial` and gives its result.
+
+### `precess_equatorial`
+
+- **In plain words:** Moves equatorial coordinates from the equinox of one date to the equinox of another date.
+
+- **Call:** `precess_equatorial(right_ascension: float, declination: float, jd_tt_from: float, jd_tt_to: float) -> Equatorial`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `right_ascension` | `float` | radians | Finite. |
+  | `declination` | `float` | radians | From -pi/2 to pi/2. |
+  | `jd_tt_from` | `float` | days (TT) | Start date, as a TT Julian day. |
+  | `jd_tt_to` | `float` | days (TT) | End date, as a TT Julian day. |
+
+- **Result:** Type `Equatorial`. An `Equatorial` with `right_ascension` and `declination`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+e = sky.precess_equatorial(1.0, 0.5, 2451545.0, 2460000.5)
+print(f"{e.right_ascension:.6f} {e.declination:.6f}")
+```
+
+```text
+1.006215 0.501209
+```
+
+- **Method:** It calls the C library function `rm_sky_precess_equatorial` and gives its result.
+
+### `lunar_shadow_radii`
+
+- **In plain words:** Gives the radii of the umbra and the penumbra of the Earth shadow at the distance of the Moon.
+
+- **Call:** `lunar_shadow_radii(jd_tt: float) -> ShadowRadii`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | TT Julian day. Finite. |
+
+- **Result:** Type `ShadowRadii`. A `ShadowRadii` with `umbra` and `penumbra`, in radians.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+r = sky.lunar_shadow_radii(2451545.0)
+print(f"{r.umbra:.6f} {r.penumbra:.6f}")
+```
+
+```text
+0.011384 0.021036
+```
+
+- **Method:** It calls the C library function `rm_sky_lunar_shadow_radii` and gives its result.
+
+### `next_solar_longitude`
+
+- **In plain words:** Finds the next time that the Sun has a given ecliptic longitude.
+
+- **Call:** `next_solar_longitude(jd_tt: float, longitude: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Start of the search, as a TT Julian day. |
+  | `longitude` | `float` | radians | Target longitude. Finite. |
+
+- **Result:** Type `float`. The time as a TT Julian day, in days.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+print(f"{sky.next_solar_longitude(2460390.0, 0.0):.4f}")
+```
+
+```text
+2460754.8687
+```
+
+- **Method:** It calls the C library function `rm_sky_next_solar_longitude` and gives its result.
+
+### `next_moon_apsis`
+
+- **In plain words:** Finds the next perigee or apogee of the Moon after a date.
+
+- **Call:** `next_moon_apsis(jd_tt: float) -> MoonApsis`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Start of the search, as a TT Julian day. |
+
+- **Result:** Type `MoonApsis`. A `MoonApsis` with `perigee` (True for perigee), `jd_tt` and `distance` (km).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+a = sky.next_moon_apsis(2451545.0)
+print(a.perigee, f"{a.jd_tt:.3f} {a.distance:.1f}")
+```
+
+```text
+0 2451548.017 406414.1
+```
+
+- **Method:** It calls the C library function `rm_sky_next_moon_apsis` and gives its result.
+
+### `next_moon_node`
+
+- **In plain words:** Finds the next time that the Moon crosses the plane of the ecliptic.
+
+- **Call:** `next_moon_node(jd_tt: float) -> MoonNode`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Start of the search, as a TT Julian day. |
+
+- **Result:** Type `MoonNode`. A `MoonNode` with `ascending` (True for an ascending node) and `jd_tt`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+n = sky.next_moon_node(2451545.0)
+print(n.ascending, f"{n.jd_tt:.3f}")
+```
+
+```text
+0 2451551.758
+```
+
+- **Method:** It calls the C library function `rm_sky_next_moon_node` and gives its result.
+
+### `next_lunar_eclipse`
+
+- **In plain words:** Finds the next lunar eclipse after a date.
+
+- **Call:** `next_lunar_eclipse(jd_tt: float) -> LunarEclipse`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Start of the search, as a TT Julian day. |
+
+- **Result:** Type `LunarEclipse`. A `LunarEclipse` with `kind` (0 penumbral, 1 partial, 2 total), `jd_tt`, `separation`, `umbral_magnitude` and `penumbral_magnitude`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+e = sky.next_lunar_eclipse(2451545.0)
+print(e.kind, f"{e.jd_tt:.3f} {e.umbral_magnitude:.4f}")
+```
+
+```text
+2 2451564.698 1.3352
+```
+
+- **Method:** It calls the C library function `rm_sky_next_lunar_eclipse` and gives its result.
+
+### `next_solar_eclipse`
+
+- **In plain words:** Finds the next solar eclipse after a date.
+
+- **Call:** `next_solar_eclipse(jd_tt: float) -> SolarEclipse`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `jd_tt` | `float` | days (TT) | Start of the search, as a TT Julian day. |
+
+- **Result:** Type `SolarEclipse`. A `SolarEclipse` with `kind` (0 partial, 1 annular, 2 total), `jd_tt` and `axis_distance` (Earth radii).
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside its range. Correct it: give inputs inside the limits of the table.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+e = sky.next_solar_eclipse(2451545.0)
+print(e.kind, f"{e.jd_tt:.3f} {e.axis_distance:.4f}")
+```
+
+```text
+0 2451580.035 1.2234
+```
+
+- **Method:** It calls the C library function `rm_sky_next_solar_eclipse` and gives its result.
 
 ## Errors
 
