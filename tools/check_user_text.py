@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the text that users read for work-only words (standard library only).
 
 Fails, with file and line, on:
@@ -67,27 +66,28 @@ def src_doc_lines(path):
     """Yield (line number, text) of Rust doc comments."""
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
-        if stripped.startswith("///") or stripped.startswith("//!"):
+        if stripped.startswith(("///", "//!")):
             yield number, stripped
+
+
+def markdown_files():
+    """Yield the Markdown files that users read."""
+    for name in ("README.md", "CHANGELOG.md"):
+        if (ROOT / name).is_file():
+            yield ROOT / name
+    yield from sorted(ROOT.glob("*/README.md"))
+    for path in sorted(ROOT.glob("docs/*.md")):
+        if path.name not in WORK_NOTES:
+            yield path
+    for folder in ("docs/pages", "docs/guide", "docs/validation"):
+        if (ROOT / folder).is_dir():
+            yield from sorted((ROOT / folder).rglob("*.md"))
 
 
 def user_text_files():
     """Yield (path, reader) pairs for every file that users read."""
-    for name in ("README.md", "CHANGELOG.md"):
-        path = ROOT / name
-        if path.is_file():
-            yield path, markdown_lines
-    for path in sorted(ROOT.glob("*/README.md")):
+    for path in markdown_files():
         yield path, markdown_lines
-    for path in sorted(ROOT.glob("docs/*.md")):
-        if path.name in WORK_NOTES:
-            continue
-        yield path, markdown_lines
-    for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        base = ROOT / folder
-        if base.is_dir():
-            for path in sorted(base.rglob("*.md")):
-                yield path, markdown_lines
     for path in sorted(ROOT.glob("spec/*.yaml")):
         yield path, spec_citation_lines
     for path in sorted(ROOT.glob("src/**/*.rs")):
