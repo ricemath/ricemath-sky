@@ -256,7 +256,6 @@ package body Phase_Tests is
          Seam : Boolean := False;
       begin
          Assert (A.Ok and then N.Ok, "search ok");
-         Assert (False, A.Value.Jd_Tt'Image & N.Value.Jd_Tt'Image);
          Assert (MA.Jd_Tt.Raw = A.Value.Jd_Tt
                  and then MA.Distance.Raw = A.Value.Distance
                  and then MA.Perigee = A.Value.Perigee, "apsis bits");
@@ -265,10 +264,9 @@ package body Phase_Tests is
          Assert (MA.Jd_Tt.Std_Dev = 0.0 and then MN.Jd_Tt.Std_Dev = 0.0
                  and then MN.Jd_Tt.Gradient (1) = 0.0, "start only selects");
          declare
-            Unused : constant P.Node_Propagated :=
-              P.Next_Moon_Node ((N.Value.Jd_Tt - 1.0E-4, 1.0E-3));
+            Unused : P.Node_Propagated;
          begin
-            null;
+            Unused := P.Next_Moon_Node ((N.Value.Jd_Tt - 1.0E-4, 1.0E-3));
          exception
             when P.F.U.Binding_Error => Seam := True;
          end;
