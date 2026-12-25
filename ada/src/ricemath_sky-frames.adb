@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ricemath_Sky.Math;
 package body Ricemath_Sky.Frames
   with SPARK_Mode => Off  --  float order of operations
@@ -414,6 +415,481 @@ is
       begin
          return (Ok    => True,
                  Value => Angles (X1 * Ca - Y2 * Sa, X1 * Sa + Y2 * Ca, Z1));
+      end;
+   end Galactic_To_Equatorial;
+
+   --  Numbers with an uncertainty: forward-mode derivatives of the same
+   --  formulas (as src/frames.rs); the value is the plain result.
+
+   Inf : constant Real := Real'Last;
+
+   subtype Grad4 is U.Gradient_Array (1 .. 4);
+   type Dual is record
+      V : Real;
+      G : Grad4;
+   end record;
+
+      function Var (X : Real; I : Positive) return Dual is
+     ((X, [for J in 1 .. 4 => (if J = I then 1.0 else 0.0)]));
+   function Lin (A, B : Dual; Ka, Kb, V : Real) return Dual is
+     ((V, [for J in 1 .. 4 => Ka * A.G (J) + Kb * B.G (J)]));
+
+   function "+" (A, B : Dual) return Dual is (Lin (A, B, 1.0, 1.0, A.V + B.V));
+   function "-" (A, B : Dual) return Dual is
+     (Lin (A, B, 1.0, -1.0, A.V - B.V));
+   function "*" (A, B : Dual) return Dual is
+     (Lin (A, B, B.V, A.V, A.V * B.V));
+   function "*" (A : Dual; X : Real) return Dual is
+     (Lin (A, A, X, 0.0, A.V * X));
+   function "+" (A : Dual; X : Real) return Dual is ((A.V + X, A.G));
+   function "-" (A : Dual; X : Real) return Dual is ((A.V - X, A.G));
+   function "/" (A : Dual; X : Real) return Dual is
+     (Lin (A, A, 1.0 / X, 0.0, A.V / X));
+   function "-" (A : Dual) return Dual is (Lin (A, A, -1.0, 0.0, -A.V));
+
+   function Sin (A : Dual) return Dual is
+     (Lin (A, A, Cos (A.V), 0.0, Sin (A.V)));
+   function Cos (A : Dual) return Dual is
+     (Lin (A, A, -Sin (A.V), 0.0, Cos (A.V)));
+   function Hypot (A, B : Dual) return Dual is
+     (Lin (A, B, A.V / Hypot (A.V, B.V), B.V / Hypot (A.V, B.V),
+           Hypot (A.V, B.V)));
+   function Atan2 (Y, X : Dual) return Dual is
+     (Lin (Y, X, X.V / Hypot (X.V, Y.V) / Hypot (X.V, Y.V),
+           -Y.V / Hypot (X.V, Y.V) / Hypot (X.V, Y.V), Atan2 (Y.V, X.V)));
+   function Deg_Rad (A : Dual) return Dual is
+     (Lin (A, A, C (Sky.Pi_64 / 180.0), 0.0, M.Deg_To_Rad (A.V)));
+
+   function Cent (Jd : Dual) return Dual is
+     ((Jd - Sky.J2000) / Sky.Days_Per_Julian_Century);
+
+   function Obliquity_D (Jd : Dual) return Dual is
+      T : constant Dual := Cent (Jd);
+   begin
+      return (((T * 0.001_813 + (-0.000_59)) * T + (-46.815_0)) * T
+              + 84_381.448) * Arcsec;
+   end Obliquity_D;
+
+   procedure Nutation_D (Jd : Dual; Dpsi, Deps : out Dual) is
+      T     : constant Dual := Cent (Jd);
+      Omega : constant Dual :=
+        Deg_Rad (((T / 450_000.0 + 0.002_070_8) * T + (-1_934.136_261)) * T
+                 + 125.044_52);
+      Sun   : constant Dual := Deg_Rad (T * 36_000.769_8 + 280.466_5);
+      Moon  : constant Dual := Deg_Rad (T * 481_267.881_3 + 218.316_5);
+   begin
+      Dpsi := (Sin (Omega) * (-17.20) + Sin (Sun * 2.0) * (-1.32)
+               + Sin (Moon * 2.0) * (-0.23) + Sin (Omega * 2.0) * 0.21)
+              * Arcsec;
+      Deps := (Cos (Omega) * 9.20 + Cos (Sun * 2.0) * 0.57
+               + Cos (Moon * 2.0) * 0.10 + Cos (Omega * 2.0) * (-0.09))
+              * Arcsec;
+   end Nutation_D;
+
+   function Gmst_D (Jd : Dual) return Dual is
+      D : constant Dual := Jd - Sky.J2000;
+      T : constant Dual := D / Sky.Days_Per_Julian_Century;
+      Fraction : constant Dual := D - M.Floor (D.V);
+   begin
+      return Deg_Rad
+        ((Fraction * 360.0 + 280.460_618_37) + D * 0.985_647_366_29
+         + T * T * ((T / 38_710_000.0) * (-1.0) + 0.000_387_933));
+   end Gmst_D;
+
+   --  Range and name of one input.
+   type Spec is record
+      Lo, Hi : Real;
+      Name   : U.Text;
+   end record;
+   type Spec_Array is array (Positive range <>) of Spec;
+   type Measured_Array is array (Positive range <>) of Measured;
+
+   function Any_Of (N : String) return Spec is (-Inf, Inf, U.Name_Of (N));
+   function Lat_Of (N : String) return Spec is
+     (-Half_Pi, Half_Pi, U.Name_Of (N));
+   function Jd_Of (N : String) return Spec is
+     (Sky.J2000 - Sky.Jd_Span, Sky.J2000 + Sky.Jd_Span, U.Name_Of (N));
+
+   procedure Fail (F : Error) is
+   begin
+      raise U.Binding_Error with Error_Text (F);
+   end Fail;
+
+   function Fin
+     (Raw : Real; D : Dual; Ms : Measured_Array; Sp : Spec_Array;
+      Corr : Matrix) return Propagated
+   is
+      N : constant Positive := Ms'Length;
+      X, Sd, Lo, Hi : U.Gradient_Array (1 .. N);
+      Names : U.Name_Array (1 .. N);
+   begin
+      for I in 1 .. N loop
+         X (I) := Ms (Ms'First + I - 1).Value;
+         Sd (I) := Ms (Ms'First + I - 1).Std_Dev;
+         Lo (I) := Sp (Sp'First + I - 1).Lo;
+         Hi (I) := Sp (Sp'First + I - 1).Hi;
+         Names (I) := Sp (Sp'First + I - 1).Name;
+      end loop;
+      for I in 1 .. N loop
+         if Sd (I) > 0.0 and then Sd (I) <= Inf
+           and then not (abs D.G (I) <= Inf)
+         then
+            raise U.Binding_Error with
+              "unavailable: no single slope with respect to "
+              & Ada.Strings.Fixed.Trim (Names (I), Ada.Strings.Right);
+         end if;
+      end loop;
+      return U.Build (Raw, D.G (1 .. N), X, Sd, Lo, Hi, Names, Corr);
+   end Fin;
+
+   function Fin2
+     (Ra, Rb : Real; Da, Db : Dual; Ms : Measured_Array; Sp : Spec_Array;
+      Corr : Matrix) return Pair
+   is
+      A : constant Propagated := Fin (Ra, Da, Ms, Sp, Corr);
+      B : constant Propagated := Fin (Rb, Db, Ms, Sp, Corr);
+   begin
+      return (N => A.N, A => A, B => B);
+   end Fin2;
+
+   function Mean_Obliquity
+     (Jd_Tt : Measured; Corr : Matrix := U.No_Corr) return Propagated
+   is
+      P : constant Real_Results.Result := Mean_Obliquity (Jd_Tt.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      return Fin (P.Value, Obliquity_D (Var (Jd_Tt.Value, 1)), [Jd_Tt],
+                  [Jd_Of ("jd_tt")], Corr);
+   end Mean_Obliquity;
+
+   function Nutation
+     (Jd_Tt : Measured; Corr : Matrix := U.No_Corr) return Pair
+   is
+      P : constant Nutation_Results.Result := Nutation (Jd_Tt.Value);
+      Dp, De : Dual;
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      Nutation_D (Var (Jd_Tt.Value, 1), Dp, De);
+      return Fin2 (P.Value.Longitude, P.Value.Obliquity, Dp, De, [Jd_Tt],
+                   [Jd_Of ("jd_tt")], Corr);
+   end Nutation;
+
+   function Ecliptic_To_Equatorial
+     (Longitude, Latitude, Obliquity : Measured; Corr : Matrix := U.No_Corr)
+      return Pair
+   is
+      P : constant Equatorial_Results.Result :=
+        Ecliptic_To_Equatorial
+          (Longitude.Value, Latitude.Value, Obliquity.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         L : constant Dual := Var (Longitude.Value, 1);
+         B : constant Dual := Var (Latitude.Value, 2);
+         E : constant Dual := Var (Obliquity.Value, 3);
+         X : constant Dual := Cos (B) * Cos (L);
+         Y : constant Dual := Cos (B) * Sin (L) * Cos (E) - Sin (B) * Sin (E);
+         Z : constant Dual := Sin (B) * Cos (E) + Cos (B) * Sin (E) * Sin (L);
+      begin
+         return Fin2 (P.Value.Right_Ascension, P.Value.Declination,
+                      Atan2 (Y, X), Atan2 (Z, Hypot (X, Y)),
+                      [Longitude, Latitude, Obliquity],
+                      [Any_Of ("longitude"), Lat_Of ("latitude"),
+                       Lat_Of ("obliquity")], Corr);
+      end;
+   end Ecliptic_To_Equatorial;
+
+   function Equatorial_To_Ecliptic
+     (Right_Ascension, Declination, Obliquity : Measured;
+      Corr : Matrix := U.No_Corr) return Pair
+   is
+      P : constant Ecliptic_Results.Result :=
+        Equatorial_To_Ecliptic
+          (Right_Ascension.Value, Declination.Value, Obliquity.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         A : constant Dual := Var (Right_Ascension.Value, 1);
+         D : constant Dual := Var (Declination.Value, 2);
+         E : constant Dual := Var (Obliquity.Value, 3);
+         X : constant Dual := Cos (D) * Cos (A);
+         Y : constant Dual := Cos (D) * Sin (A) * Cos (E) + Sin (D) * Sin (E);
+         Z : constant Dual := Sin (D) * Cos (E) - Cos (D) * Sin (A) * Sin (E);
+      begin
+         return Fin2 (P.Value.Longitude, P.Value.Latitude,
+                      Atan2 (Y, X), Atan2 (Z, Hypot (X, Y)),
+                      [Right_Ascension, Declination, Obliquity],
+                      [Any_Of ("right_ascension"), Lat_Of ("declination"),
+                       Lat_Of ("obliquity")], Corr);
+      end;
+   end Equatorial_To_Ecliptic;
+
+   function Equatorial_To_Horizontal
+     (Hour_Angle, Declination, Latitude : Measured;
+      Corr : Matrix := U.No_Corr) return Pair
+   is
+      P : constant Horizontal_Results.Result :=
+        Equatorial_To_Horizontal
+          (Hour_Angle.Value, Declination.Value, Latitude.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         H  : constant Dual := Var (Hour_Angle.Value, 1);
+         D  : constant Dual := Var (Declination.Value, 2);
+         Ph : constant Dual := Var (Latitude.Value, 3);
+         X  : constant Dual :=
+           Sin (D) * Cos (Ph) - Cos (D) * Sin (Ph) * Cos (H);
+         Y  : constant Dual := -(Cos (D) * Sin (H));
+         Z  : constant Dual :=
+           Sin (Ph) * Sin (D) + Cos (Ph) * Cos (D) * Cos (H);
+      begin
+         return Fin2 (P.Value.Azimuth, P.Value.Altitude,
+                      Atan2 (Y, X), Atan2 (Z, Hypot (X, Y)),
+                      [Hour_Angle, Declination, Latitude],
+                      [Any_Of ("hour_angle"), Lat_Of ("declination"),
+                       Lat_Of ("latitude")], Corr);
+      end;
+   end Equatorial_To_Horizontal;
+
+   function Horizontal_To_Equatorial
+     (Azimuth, Altitude, Latitude : Measured; Corr : Matrix := U.No_Corr)
+      return Pair
+   is
+      P : constant Hour_Angle_Results.Result :=
+        Horizontal_To_Equatorial
+          (Azimuth.Value, Altitude.Value, Latitude.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         A  : constant Dual := Var (Azimuth.Value, 1);
+         H  : constant Dual := Var (Altitude.Value, 2);
+         Ph : constant Dual := Var (Latitude.Value, 3);
+         X  : constant Dual := Cos (H) * Cos (A);
+         Y  : constant Dual := Cos (H) * Sin (A);
+         Sd : constant Dual := Cos (Ph) * X + Sin (Ph) * Sin (H);
+         Ch : constant Dual := -(Sin (Ph) * X) + Cos (Ph) * Sin (H);
+      begin
+         return Fin2 (P.Value.Hour_Angle, P.Value.Declination,
+                      Atan2 (-Y, Ch), Atan2 (Sd, Hypot (Y, Ch)),
+                      [Azimuth, Altitude, Latitude],
+                      [Any_Of ("azimuth"), Lat_Of ("altitude"),
+                       Lat_Of ("latitude")], Corr);
+      end;
+   end Horizontal_To_Equatorial;
+
+   function Parallactic_Angle
+     (Hour_Angle, Declination, Latitude : Measured;
+      Corr : Matrix := U.No_Corr) return Propagated
+   is
+      P : constant Real_Results.Result :=
+        Parallactic_Angle
+          (Hour_Angle.Value, Declination.Value, Latitude.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         H  : constant Dual := Var (Hour_Angle.Value, 1);
+         D  : constant Dual := Var (Declination.Value, 2);
+         Ph : constant Dual := Var (Latitude.Value, 3);
+      begin
+         return Fin (P.Value,
+                     Atan2 (Sin (H) * Cos (Ph),
+                            Sin (Ph) * Cos (D) - Cos (Ph) * Sin (D) * Cos (H)),
+                     [Hour_Angle, Declination, Latitude],
+                     [Any_Of ("hour_angle"), Lat_Of ("declination"),
+                      Lat_Of ("latitude")], Corr);
+      end;
+   end Parallactic_Angle;
+
+   function Greenwich_Mean_Sidereal_Time
+     (Jd_Ut1 : Measured; Corr : Matrix := U.No_Corr) return Propagated
+   is
+      P : constant Real_Results.Result :=
+        Greenwich_Mean_Sidereal_Time (Jd_Ut1.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      return Fin (P.Value, Gmst_D (Var (Jd_Ut1.Value, 1)), [Jd_Ut1],
+                  [Jd_Of ("jd_ut1")], Corr);
+   end Greenwich_Mean_Sidereal_Time;
+
+   function Greenwich_Apparent_Sidereal_Time
+     (Jd_Ut1, Jd_Tt : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated
+   is
+      P : constant Real_Results.Result :=
+        Greenwich_Apparent_Sidereal_Time (Jd_Ut1.Value, Jd_Tt.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         B : constant Dual := Var (Jd_Tt.Value, 2);
+         Dpsi, Deps : Dual;
+      begin
+         Nutation_D (B, Dpsi, Deps);
+         return Fin (P.Value,
+                     Gmst_D (Var (Jd_Ut1.Value, 1))
+                     + Dpsi * Cos (Obliquity_D (B) + Deps),
+                     [Jd_Ut1, Jd_Tt], [Jd_Of ("jd_ut1"), Jd_Of ("jd_tt")],
+                     Corr);
+      end;
+   end Greenwich_Apparent_Sidereal_Time;
+
+   function Angular_Separation
+     (Ra1, Dec1, Ra2, Dec2 : Measured; Corr : Matrix := U.No_Corr)
+      return Propagated
+   is
+      P : constant Real_Results.Result :=
+        Angular_Separation (Ra1.Value, Dec1.Value, Ra2.Value, Dec2.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         A1 : constant Dual := Var (Ra1.Value, 1);
+         D1 : constant Dual := Var (Dec1.Value, 2);
+         A2 : constant Dual := Var (Ra2.Value, 3);
+         D2 : constant Dual := Var (Dec2.Value, 4);
+         Da : constant Dual := A2 - A1;
+         Num : constant Dual :=
+           Hypot (Cos (D2) * Sin (Da),
+                  Cos (D1) * Sin (D2) - Sin (D1) * Cos (D2) * Cos (Da));
+      begin
+         return Fin (P.Value,
+                     Atan2 (Num, Sin (D1) * Sin (D2)
+                                 + Cos (D1) * Cos (D2) * Cos (Da)),
+                     [Ra1, Dec1, Ra2, Dec2],
+                     [Any_Of ("ra1"), Lat_Of ("dec1"), Any_Of ("ra2"),
+                      Lat_Of ("dec2")], Corr);
+      end;
+   end Angular_Separation;
+
+   function Precess_Equatorial
+     (Right_Ascension, Declination, Jd_Tt_From, Jd_Tt_To : Measured;
+      Corr : Matrix := U.No_Corr) return Pair
+   is
+      P : constant Equatorial_Results.Result :=
+        Precess_Equatorial
+          (Right_Ascension.Value, Declination.Value, Jd_Tt_From.Value,
+           Jd_Tt_To.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         Ra   : constant Dual := Var (Right_Ascension.Value, 1);
+         Dec  : constant Dual := Var (Declination.Value, 2);
+         T0   : constant Dual := Cent (Var (Jd_Tt_From.Value, 3));
+         T    : constant Dual := Cent (Var (Jd_Tt_To.Value, 4)) - T0;
+         Base : constant Dual :=
+           ((T0 * (-0.000_139) + 1.396_56) * T0) + 2_306.218_1;
+         Zeta : constant Dual :=
+           ((((T * 0.017_998 + (T0 * (-0.000_344) + 0.301_88)) * T) + Base)
+            * T) * Arcsec;
+         Z    : constant Dual :=
+           ((((T * 0.018_203 + (T0 * 0.000_066 + 1.094_68)) * T) + Base)
+            * T) * Arcsec;
+         Tb   : constant Dual :=
+           ((T0 * (-0.000_217) + (-0.853_30)) * T0) + 2_004.310_9;
+         Th   : constant Dual :=
+           ((((T * (-0.041_833) - (T0 * 0.000_217 + 0.426_65)) * T) + Tb)
+            * T) * Arcsec;
+         A    : constant Dual := Ra + Zeta;
+         X1   : constant Dual := Cos (Dec) * Cos (A);
+         Y1   : constant Dual := Cos (Dec) * Sin (A);
+         Z1   : constant Dual := Sin (Dec);
+         X2   : constant Dual := Cos (Th) * X1 - Sin (Th) * Z1;
+         Z2   : constant Dual := Sin (Th) * X1 + Cos (Th) * Z1;
+         X3   : constant Dual := Cos (Z) * X2 - Sin (Z) * Y1;
+         Y3   : constant Dual := Sin (Z) * X2 + Cos (Z) * Y1;
+      begin
+         return Fin2 (P.Value.Right_Ascension, P.Value.Declination,
+                      Atan2 (Y3, X3), Atan2 (Z2, Hypot (X3, Y3)),
+                      [Right_Ascension, Declination, Jd_Tt_From, Jd_Tt_To],
+                      [Any_Of ("right_ascension"), Lat_Of ("declination"),
+                       Jd_Of ("jd_tt_from"), Jd_Of ("jd_tt_to")], Corr);
+      end;
+   end Precess_Equatorial;
+
+   function Equatorial_To_Galactic
+     (Right_Ascension, Declination : Measured; Corr : Matrix := U.No_Corr)
+      return Pair
+   is
+      P : constant Galactic_Results.Result :=
+        Equatorial_To_Galactic (Right_Ascension.Value, Declination.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         Ra  : constant Dual := Var (Right_Ascension.Value, 1);
+         Dec : constant Dual := Var (Declination.Value, 2);
+         Ap  : constant Real := Deg (Pole_Ra_Deg);
+         Dp  : constant Real := Deg (Pole_Dec_Deg);
+         Da  : constant Dual := (Ra.V - Ap, Ra.G);
+         X1  : constant Dual := Cos (Dec) * Cos (Da);
+         Y1  : constant Dual := Cos (Dec) * Sin (Da);
+         Sp  : constant Real := Sin (Dp);
+         Cp  : constant Real := Cos (Dp);
+         X2  : constant Dual := X1 * Sp - Sin (Dec) * Cp;
+         Z2  : constant Dual := X1 * Cp + Sin (Dec) * Sp;
+         L   : constant Dual := -(Atan2 (Y1, -X2));
+      begin
+         return Fin2 (P.Value.Longitude, P.Value.Latitude,
+                      (L.V + Deg (Ncp_Lon_Deg), L.G),
+                      Atan2 (Z2, Hypot (X2, Y1)),
+                      [Right_Ascension, Declination],
+                      [Any_Of ("right_ascension"), Lat_Of ("declination")],
+                      Corr);
+      end;
+   end Equatorial_To_Galactic;
+
+   function Galactic_To_Equatorial
+     (Longitude, Latitude : Measured; Corr : Matrix := U.No_Corr)
+      return Pair
+   is
+      P : constant Equatorial_Results.Result :=
+        Galactic_To_Equatorial (Longitude.Value, Latitude.Value);
+   begin
+      if not P.Ok then
+         Fail (P.Fault);
+      end if;
+      declare
+         L   : constant Dual := Var (Longitude.Value, 1);
+         B   : constant Dual := Var (Latitude.Value, 2);
+         Ap  : constant Real := Deg (Pole_Ra_Deg);
+         Dp  : constant Real := Deg (Pole_Dec_Deg);
+         Phi : constant Dual := -L + Deg (Ncp_Lon_Deg);
+         X2  : constant Dual := -(Cos (B) * Cos (Phi));
+         Y2  : constant Dual := Cos (B) * Sin (Phi);
+         Sp  : constant Real := Sin (Dp);
+         Cp  : constant Real := Cos (Dp);
+         X1  : constant Dual := X2 * Sp + Sin (B) * Cp;
+         Z1  : constant Dual := Sin (B) * Sp - X2 * Cp;
+         Sa  : constant Real := Sin (Ap);
+         Ca  : constant Real := Cos (Ap);
+         X3  : constant Dual := X1 * Ca - Y2 * Sa;
+         Y3  : constant Dual := X1 * Sa + Y2 * Ca;
+      begin
+         return Fin2 (P.Value.Right_Ascension, P.Value.Declination,
+                      Atan2 (Y3, X3), Atan2 (Z1, Hypot (X3, Y3)),
+                      [Longitude, Latitude],
+                      [Any_Of ("longitude"), Lat_Of ("latitude")], Corr);
       end;
    end Galactic_To_Equatorial;
 
