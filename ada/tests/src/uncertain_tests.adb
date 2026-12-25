@@ -117,8 +117,8 @@ package body Uncertain_Tests is
               and then Uj.Gradient (1) = 1.0 and then Uj.Std_Dev = 0.01,
               "julian_day");
       --  Near limit: the year range edge.
-      Assert (Tm.U.Image (Tm.Delta_T ((9999.0, 1.0)).Note) = "near_limit: year",
-              "near limit year");
+      Assert (Tm.U.Image (Tm.Delta_T ((9999.0, 1.0)).Note)
+              = "near_limit: year", "near limit year");
       --  Seam: the step at 1900 is a jump, so the value is unavailable.
       begin
          declare
