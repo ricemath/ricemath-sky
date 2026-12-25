@@ -42,6 +42,9 @@ PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md",
 ]
+# Pages that must carry the user-page line, so that each function has a section or is on the
+# line "Not in this language".
+REQUIRED = ["docs/ada.md"]
 PAGE_GLOBS = ["docs/*.md", "docs/pages/*.md"]
 PARTS = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
 TECH = "\n## Technical notes"
@@ -132,6 +135,10 @@ def run(root: pathlib.Path) -> int:
     files = [root / name for name in PAGES]
     for pattern in PAGE_GLOBS:
         files += sorted(root.glob(pattern))
+    for name in REQUIRED:
+        path = root / name
+        if not path.is_file() or MARK not in path.read_text(encoding="utf-8"):
+            faults.append(f"{name}: the page or its user-page line is missing")
     for path in dict.fromkeys(files):
         if not path.is_file():
             continue
@@ -183,6 +190,7 @@ def self_test() -> int:
     assert check_page(page + "\n## Technical notes\n\nPLAN.md\n", funcs, plains) == []
     lib = "pub use a::{Foo, bar_baz, qux};\npub use b::quux;\npub mod x;\n"
     assert root_functions(lib) == ["bar_baz", "qux", "quux"], root_functions(lib)
+    assert "docs/ada.md" in REQUIRED
     sys.stdout.write("check_pages: self-test ok\n")
     return 0
 
