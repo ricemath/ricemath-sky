@@ -178,6 +178,7 @@ Results are frozen dataclasses with these fields, in order:
 | `InvalidInputError` | SkyError and ValueError; kind 1 |
 | `NoValueError` | SkyError and ArithmeticError; kind 2 |
 | `NoConvergenceError` | SkyError and ArithmeticError; kind 3 |
+| `NearLimitWarning` | UserWarning that names an input near a limit when a measured argument is used |
 | `LibraryNotFoundError` | OSError when the shared library cannot be loaded |
 
 `SkyError` and its subclasses copy these diagnostic fields into each exception:
@@ -253,3 +254,7 @@ twilight_set none
 next_moon_quarter 2 2460483.548077075
 error 513 1 invalid_input 1 month
 ```
+
+## Measured arguments
+
+Scalar functions with a C `_propagate` export accept duck-typed measured objects (attributes `nominal` and `std_dev`, caller arithmetic) in any real argument, mixed with plain numbers. The plain call runs first; only when it rejects an argument as not a number are `nominal` and `std_dev` read. Each available output is `value + sum(g[i] * (x[i] - x[i].nominal))`, so correlations survive later arithmetic. When a measured object has a `covariance(other)` method, the input correlation matrix goes to C. A multi-field result has `None` in unavailable fields and an `unavailable` mapping of field names to reasons. This path uses the ctypes backend. `python3 -I tools/gen_python_uncertain_stubs.py` adds the uncertain overloads to the stub.
