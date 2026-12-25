@@ -1124,3 +1124,47 @@ The source folder is [cobol/](https://github.com/ricemath/ricemath-sky/tree/main
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Numbers with an uncertainty (optional)
+
+This part is for people who know the standard deviation of their inputs. Plain calls do not change: you do not need it, and the plain calls above keep their names, arguments and results.
+
+Each function has a second program with the ending `-U`: `sky-delta-t-u` for `rm_sky_delta_t`. It takes the values and the standard deviations as two tables, in the order of the plain inputs (the integer inputs of `julian_day` and `next_apsis_kepler` come first, as in the plain call). `cobol/copy/rmsky-uncertain.cpy` has the tables. Two names are short: `sky-gmst-u` and `sky-gast-u` (a program name has at most 31 characters). Compile the source files `cobol/src/rmsky-u.cob` and `cobol/src/rmsky-u-finish.cob` with your program.
+
+```cobol
+      *> The plain call, then the same call with a standard deviation.
+call "rm_sky_delta_t" using by value plain-year by reference plain-delta-t
+    rm-sky-error-detail returning st
+move 2026.9 to rmsky-u-value(1)
+move 0.1 to rmsky-u-std(1)
+call "sky-delta-t-u" using rmsky-u-values rmsky-u-stds rmsky-u-out-values
+    rmsky-u-out-stds rmsky-u-out-grad rmsky-u-notes rmsky-u-status rmsky-u-error
+```
+
+The value of the uncertain result has the same bits as the plain result. `rmsky-u-out-std(k)` is its standard deviation, and `rmsky-u-grad((k - 1) * inputs + i)` is the slope of output k for input i.
+
+How to read the note: `rmsky-u-note(k)` is empty when there is nothing to report. `near_limit: latitude` means that the input is within 2 standard deviations of the end of its range, or a corner is near; the status is still 0 and the full result is there. `unavailable: ...` means that this output has no single slope; its value and standard deviation are NaN and the other outputs are normal. When no output is left, the status is 8. After an error, `rmsky-u-error` names the reason, and names `std_dev` for a standard deviation that is negative, infinite or NaN.
+
+The program `cobol/examples/uncertain.cob` shows all of this. Build it with:
+
+```sh
+cobc -x -free -fstatic-call -I cobol/copy -o uncertain cobol/examples/uncertain.cob \
+    cobol/src/rmsky-u.cob cobol/src/rmsky-u-finish.cob \
+    target/release/libricemath_sky_capi.a -ldl -lpthread -lm
+```
+
+<!-- expected output of cobol/examples/uncertain.cob -->
+```text
+Plain call
+status +0000000000 delta_t  5.6306292899
+Uncertain call
+status +0000000000 value  5.6306292899
+std_dev  0.0622858199
+note []
+Near the pole
+status +0000000000
+note [near_limit: latitude]
+A bad standard deviation
+status +0000000257
+error: std_dev: std_dev is negative, infinite or NaN
+```
