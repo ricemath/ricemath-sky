@@ -48,7 +48,9 @@ fn ada_measured(dir: &Path) -> BTreeSet<String> {
                 .chars()
                 .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
                 .collect();
-            let end = lower[start..].find(" return").map_or(lower.len(), |j| start + j);
+            let end = lower[start..]
+                .find(" return")
+                .map_or(lower.len(), |j| start + j);
             if lower[start..end].contains("measured") {
                 out.insert(name);
             }
