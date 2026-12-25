@@ -18,7 +18,8 @@ test_that("local_solar_eclipse agrees with the reference rows", {
     f <- map[[r[2]]]
     got <- res[[f]]
     if (r[2] == "kind") {
-      expect_equal(got, as.numeric(r[8]), info = paste(r, collapse = " "))
+      # The C kind is 0 partial, 1 annular, 2 total; the reference is 0 none, 1, 2, 3.
+      expect_equal(if (res$has_eclipse == 1) got + 1 else 0, as.numeric(r[8]), info = paste(r, collapse = " "))
     } else if (is.finite(as.numeric(r[8]))) {
       expect_lte(abs(got - as.numeric(r[8])), as.numeric(r[10]), label = paste(r, collapse = " "))
     }

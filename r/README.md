@@ -397,6 +397,42 @@ Each function takes plain numbers and gives a number or a named list.
 
 **It fails when:** `jd_tt` is not a number, or `delta_t` is not a number or is larger than 1000000 seconds in size.
 
+### `local_solar_eclipse`
+
+**In plain words:** Gives the local circumstances of a solar eclipse at a place: the four contacts, the maximum, the magnitude and the size ratio of Moon to Sun.
+
+**Inputs:**
+- `jd_tt`: a TT Julian day near the new Moon.
+- `delta_t`: TT minus UT1, in seconds.
+- `latitude`: geodetic latitude, in radians.
+- `longitude`: longitude, in radians. East is positive.
+- `height_m`: height above the ellipsoid, in meters.
+
+**Result:** a named list. `has_eclipse`, `has_second_contact` and `has_third_contact` are 1 or 0. `kind` is 0 partial, 1 annular, 2 total. Times (`maximum_jd_tt`, `first_contact_jd_tt`, ...) are TT Julian days. Altitudes are in radians. `magnitude` and `moon_sun_ratio` have no unit. A field that does not exist for the place is NaN or 0.
+
+**It fails when:** an input is not a number or is outside its range (class `ricemath_sky_error`).
+
+**Example:** `local_solar_eclipse(2460409.26, 69, 0.5721189288037413, -1.6894787159305111, 150)` gives `has_eclipse` 1, `kind` 2 (total), `maximum_jd_tt` 2460409.280858662 and `magnitude` 1.0184148872598855.
+
+### `next_apsis_kepler`
+
+**In plain words:** Finds the next perihelion or aphelion of a body on a two-body orbit.
+
+**Inputs:**
+- `jd_tt`: the TT Julian day to search from.
+- `apsis`: 0 for perihelion, 1 for aphelion.
+- `epoch_jd_tt`: the TT Julian day of the orbit elements.
+- `mean_anomaly`: mean anomaly at the epoch, in radians.
+- `mean_motion`: radians per day.
+- `semi_major_axis`: in AU.
+- `eccentricity`: from 0 up to, not including, 1.
+
+**Result:** a list with `jd_tt` (TT Julian day) and `distance` (same unit as `semi_major_axis`).
+
+**It fails when:** an input is not a number or is outside its range (class `ricemath_sky_error`).
+
+**Example:** `next_apsis_kepler(2451601.25, 0, 2451600.25, 0, 2*pi/87.969, 0.387, 0.2056)` gives `jd_tt` 2451688.219 (epoch plus one period) and `distance` 0.3074328.
+
 ## Uncertainty
 
 Plain calls do not change. A call with plain numbers returns the same numbers, with the same bits, as before, and `Imports` has no new entry.
@@ -409,9 +445,9 @@ A value of S3 class `uncertain` can go in any real argument, mixed with plain nu
 
 ## Not in this language
 
-Not in this language: rise_transit_set
+Not in this language: rise_transit_set, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875
 
-These functions take a function of your own as an input. Use the C page of this library for them.
+The first three take a function of your own as an input. An R error inside such a function would jump across the C call, and the package has no safe way to stop that. The two constellation functions take a table of boundary rows that this package does not ship. Use the C page of this library for them.
 
 ## Release notes
 
