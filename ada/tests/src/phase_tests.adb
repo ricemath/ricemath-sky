@@ -214,6 +214,66 @@ package body Phase_Tests is
       end loop;
       Assert (Rows > 50, "reference rows");
    end Local_Eclipse;
+   --  Given Measured inputs, when the shadow, apsis and node overloads run,
+   --  then the values have the bits of the plain call, the std_dev follows
+   --  the gradient, and the seam and near-limit rules hold.
+   procedure Measured_More (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type P.F.U.Note_Kind;
+      J0 : constant Real := Real (Sky.J2000);
+      H : constant Real := 0.01;
+   begin
+      if not Wide then
+         return;
+      end if;
+      declare
+         Plain : constant P.Shadow_Results.Result := P.Lunar_Shadow_Radii (J0);
+         Up : constant P.Shadow_Results.Result :=
+           P.Lunar_Shadow_Radii (J0 + H);
+         Dn : constant P.Shadow_Results.Result :=
+           P.Lunar_Shadow_Radii (J0 - H);
+         Got : constant P.Shadow_Propagated :=
+           P.Lunar_Shadow_Radii ((J0, 0.25));
+         Gu : constant Real := (Up.Value.Umbra - Dn.Value.Umbra) / (2.0 * H);
+         Edge : constant P.Shadow_Propagated :=
+           P.Lunar_Shadow_Radii ((Real (Sky.J2000 + Sky.Jd_Span) - 0.5, 1.0));
+      begin
+         Assert (Plain.Ok and then Up.Ok and then Dn.Ok, "plain ok");
+         Assert (Got.Umbra.Raw = Plain.Value.Umbra
+                 and then Got.Penumbra.Raw = Plain.Value.Penumbra, "bits");
+         Assert (abs (Got.Umbra.Gradient (1) - Gu) <= 1.0E-6 * abs Gu + 1.0E-9,
+                 "umbra gradient");
+         Assert (abs (Got.Umbra.Std_Dev - 0.25 * abs Gu)
+                 <= 1.0E-6 * abs Gu + 1.0E-9, "umbra std_dev");
+         Assert (Got.Umbra.Note.Kind = P.F.U.None, "no note");
+         Assert (Edge.Umbra.Note.Kind = P.F.U.Near_Limit, "near limit");
+      end;
+      declare
+         A : constant P.Apsis_Results.Result := P.Next_Moon_Apsis (J0);
+         N : constant P.Node_Results.Result := P.Next_Moon_Node (J0);
+         MA : constant P.Apsis_Propagated := P.Next_Moon_Apsis ((J0, 1.0E-4));
+         MN : constant P.Node_Propagated := P.Next_Moon_Node ((J0, 1.0E-4));
+         Seam : Boolean := False;
+      begin
+         Assert (A.Ok and then N.Ok, "search ok");
+         Assert (MA.Jd_Tt.Raw = A.Value.Jd_Tt
+                 and then MA.Distance.Raw = A.Value.Distance
+                 and then MA.Perigee = A.Value.Perigee, "apsis bits");
+         Assert (MN.Jd_Tt.Raw = N.Value.Jd_Tt
+                 and then MN.Ascending = N.Value.Ascending, "node bits");
+         Assert (MA.Jd_Tt.Std_Dev = 0.0 and then MN.Jd_Tt.Std_Dev = 0.0
+                 and then MN.Jd_Tt.Gradient (1) = 0.0, "start only selects");
+         declare
+            Unused : constant P.Node_Propagated :=
+              P.Next_Moon_Node ((N.Value.Jd_Tt - 1.0E-4, 1.0E-3));
+         begin
+            null;
+         exception
+            when P.F.U.Binding_Error => Seam := True;
+         end;
+         Assert (Seam, "seam unavailable");
+      end;
+   end Measured_More;
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -222,6 +282,8 @@ package body Phase_Tests is
       Register_Routine (T, Properties'Unrestricted_Access, "phase properties");
       Register_Routine
         (T, Local_Eclipse'Unrestricted_Access, "local solar eclipse");
+      Register_Routine
+        (T, Measured_More'Unrestricted_Access, "measured shadow apsis node");
    end Register_Tests;
    overriding function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
