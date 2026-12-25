@@ -11,7 +11,7 @@
 #define DOC_EXAMPLES 4U
 #define DOC_MAX_ARGS 3U
 #define DOC_ID_MAX 300U
-#define DOC_IDS_MAX 64U
+#define DOC_IDS_MAX 128U
 typedef XLOPER12 *(*DocUdf1)(double);
 typedef XLOPER12 *(*DocUdf3)(double, double, double);
 typedef struct { char line[DOC_LINE_MAX]; } DocExample;

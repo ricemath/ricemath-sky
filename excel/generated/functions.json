@@ -1380,6 +1380,1446 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "JULIAN_DAY_U",
+      "name": "JULIAN_DAY_U",
+      "description": "Convert a proleptic Gregorian date to a Julian day. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Astronomical year, a whole number in [-9999, 9999].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "month",
+          "description": "Month, a whole number in [1, 12].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "day",
+          "description": "Day of the month, with fraction, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "day_std",
+          "description": "Standard deviation of day, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DELTA_T_U",
+      "name": "DELTA_T_U",
+      "description": "Estimate Delta T for a decimal year. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Decimal year, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "year_std",
+          "description": "Standard deviation of year, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TT_FROM_UT1_U",
+      "name": "TT_FROM_UT1_U",
+      "description": "Change a UT1 Julian day to TT. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_ut1_std",
+          "description": "Standard deviation of jd_ut1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t_std",
+          "description": "Standard deviation of delta_t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UT1_FROM_TT_U",
+      "name": "UT1_FROM_TT_U",
+      "description": "Change a TT Julian day to UT1. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t_std",
+          "description": "Standard deviation of delta_t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JD_FROM_UNIX_U",
+      "name": "JD_FROM_UNIX_U",
+      "description": "Convert Unix time to a Julian day. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "seconds",
+          "description": "Unix time in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seconds_std",
+          "description": "Standard deviation of seconds, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNIX_FROM_JD_U",
+      "name": "UNIX_FROM_JD_U",
+      "description": "Convert a Julian day to Unix time. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd",
+          "description": "Julian day, finite and in the calendar range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_std",
+          "description": "Standard deviation of jd, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN_OBLIQUITY_U",
+      "name": "MEAN_OBLIQUITY_U",
+      "description": "Return the mean obliquity of the ecliptic. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NUTATION_U",
+      "name": "NUTATION_U",
+      "description": "Return the nutation in longitude and obliquity. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ECLIPTIC_TO_EQUATORIAL_U",
+      "name": "ECLIPTIC_TO_EQUATORIAL_U",
+      "description": "Rotate an ecliptic direction into equatorial coordinates. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "longitude",
+          "description": "Ecliptic longitude in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Ecliptic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "obliquity",
+          "description": "Obliquity in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_std",
+          "description": "Standard deviation of longitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "obliquity_std",
+          "description": "Standard deviation of obliquity, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATORIAL_TO_HORIZONTAL_U",
+      "name": "EQUATORIAL_TO_HORIZONTAL_U",
+      "description": "Rotate an hour angle and declination into azimuth and altitude. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle_std",
+          "description": "Standard deviation of hour_angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HORIZONTAL_TO_EQUATORIAL_U",
+      "name": "HORIZONTAL_TO_EQUATORIAL_U",
+      "description": "Rotate azimuth and altitude into an hour angle and declination. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "azimuth",
+          "description": "Azimuth in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "azimuth_std",
+          "description": "Standard deviation of azimuth, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude_std",
+          "description": "Standard deviation of altitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLACTIC_ANGLE_U",
+      "name": "PARALLACTIC_ANGLE_U",
+      "description": "Return the parallactic angle of a direction. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle_std",
+          "description": "Standard deviation of hour_angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GREENWICH_MEAN_SIDEREAL_TIME_U",
+      "name": "GREENWICH_MEAN_SIDEREAL_TIME_U",
+      "description": "Return the Greenwich mean sidereal time. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_ut1_std",
+          "description": "Standard deviation of jd_ut1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GREENWICH_APPARENT_SIDEREAL_TIME_U",
+      "name": "GREENWICH_APPARENT_SIDEREAL_TIME_U",
+      "description": "Return the Greenwich apparent sidereal time. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_ut1_std",
+          "description": "Standard deviation of jd_ut1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGULAR_SEPARATION_U",
+      "name": "ANGULAR_SEPARATION_U",
+      "description": "Return the angle between two equatorial directions. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ra1",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dec1",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra2",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dec2",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra1_std",
+          "description": "Standard deviation of ra1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dec1_std",
+          "description": "Standard deviation of dec1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra2_std",
+          "description": "Standard deviation of ra2, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dec2_std",
+          "description": "Standard deviation of dec2, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRECESS_EQUATORIAL_U",
+      "name": "PRECESS_EQUATORIAL_U",
+      "description": "Precess an equatorial direction between two TT dates. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_from",
+          "description": "Start TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_to",
+          "description": "End TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_ascension_std",
+          "description": "Standard deviation of right_ascension, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_from_std",
+          "description": "Standard deviation of jd_tt_from, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_to_std",
+          "description": "Standard deviation of jd_tt_to, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATORIAL_TO_ECLIPTIC_U",
+      "name": "EQUATORIAL_TO_ECLIPTIC_U",
+      "description": "Rotate an equatorial direction into ecliptic coordinates. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "obliquity",
+          "description": "Obliquity in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_ascension_std",
+          "description": "Standard deviation of right_ascension, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "obliquity_std",
+          "description": "Standard deviation of obliquity, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATORIAL_TO_GALACTIC_U",
+      "name": "EQUATORIAL_TO_GALACTIC_U",
+      "description": "Rotate an equatorial direction into galactic coordinates. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_ascension_std",
+          "description": "Standard deviation of right_ascension, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GALACTIC_TO_EQUATORIAL_U",
+      "name": "GALACTIC_TO_EQUATORIAL_U",
+      "description": "Rotate a galactic direction into equatorial coordinates. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "longitude",
+          "description": "Galactic longitude in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Galactic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_std",
+          "description": "Standard deviation of longitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUN_POSITION_U",
+      "name": "SUN_POSITION_U",
+      "description": "Return the geocentric position of the Sun. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUATION_OF_TIME_U",
+      "name": "EQUATION_OF_TIME_U",
+      "description": "Return the equation of time. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUN_HOUR_ANGLE_U",
+      "name": "SUN_HOUR_ANGLE_U",
+      "description": "Return the local hour angle of the Sun. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_ut1_std",
+          "description": "Standard deviation of jd_ut1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t_std",
+          "description": "Standard deviation of delta_t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_std",
+          "description": "Standard deviation of longitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUN_HORIZONTAL_U",
+      "name": "SUN_HORIZONTAL_U",
+      "description": "Return the horizontal position of the Sun. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_ut1_std",
+          "description": "Standard deviation of jd_ut1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t_std",
+          "description": "Standard deviation of delta_t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_std",
+          "description": "Standard deviation of longitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_POSITION_U",
+      "name": "MOON_POSITION_U",
+      "description": "Return the geocentric position of the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_TOPOCENTRIC_U",
+      "name": "MOON_TOPOCENTRIC_U",
+      "description": "Return the topocentric equatorial position of the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_ut1_std",
+          "description": "Standard deviation of jd_ut1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t_std",
+          "description": "Standard deviation of delta_t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_std",
+          "description": "Standard deviation of longitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m_std",
+          "description": "Standard deviation of height_m, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_HORIZONTAL_U",
+      "name": "MOON_HORIZONTAL_U",
+      "description": "Return the horizontal position of the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "UT1 Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Delta T in seconds, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude in radians, finite, east positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_ut1_std",
+          "description": "Standard deviation of jd_ut1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t_std",
+          "description": "Standard deviation of delta_t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_std",
+          "description": "Standard deviation of longitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m_std",
+          "description": "Standard deviation of height_m, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEOCENTRIC_OBSERVER_U",
+      "name": "GEOCENTRIC_OBSERVER_U",
+      "description": "Return the geocentric observer terms for a latitude and height. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m_std",
+          "description": "Standard deviation of height_m, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TOPOCENTRIC_EQUATORIAL_U",
+      "name": "TOPOCENTRIC_EQUATORIAL_U",
+      "description": "Correct an equatorial direction for parallax. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "right_ascension",
+          "description": "Right ascension in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_km",
+          "description": "Distance of the body in km, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Geodetic latitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m",
+          "description": "Height above the ellipsoid in metres, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "local_sidereal_time",
+          "description": "Local sidereal time in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_ascension_std",
+          "description": "Standard deviation of right_ascension, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_km_std",
+          "description": "Standard deviation of distance_km, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_m_std",
+          "description": "Standard deviation of height_m, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "local_sidereal_time_std",
+          "description": "Standard deviation of local_sidereal_time, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_APPARENT_U",
+      "name": "REFRACTION_FROM_APPARENT_U",
+      "description": "Return the refraction from an apparent altitude. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_hpa",
+          "description": "Pressure in hPa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature_c",
+          "description": "Temperature in degrees Celsius, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude_std",
+          "description": "Standard deviation of altitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_hpa_std",
+          "description": "Standard deviation of pressure_hpa, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature_c_std",
+          "description": "Standard deviation of temperature_c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_TRUE_U",
+      "name": "REFRACTION_FROM_TRUE_U",
+      "description": "Return the refraction from a true altitude. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Altitude in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_hpa",
+          "description": "Pressure in hPa, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature_c",
+          "description": "Temperature in degrees Celsius, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude_std",
+          "description": "Standard deviation of altitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_hpa_std",
+          "description": "Standard deviation of pressure_hpa, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature_c_std",
+          "description": "Standard deviation of temperature_c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHASE_ANGLE_U",
+      "name": "PHASE_ANGLE_U",
+      "description": "Return the Sun-Moon-Earth phase angle. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "elongation",
+          "description": "Elongation of the Moon from the Sun in radians, finite and in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sun_distance_km",
+          "description": "Distance of the Sun in km, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_distance_km",
+          "description": "Distance of the Moon in km, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "elongation_std",
+          "description": "Standard deviation of elongation, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sun_distance_km_std",
+          "description": "Standard deviation of sun_distance_km, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_distance_km_std",
+          "description": "Standard deviation of moon_distance_km, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ILLUMINATED_FRACTION_U",
+      "name": "ILLUMINATED_FRACTION_U",
+      "description": "Return the lit fraction of the disc. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "phase_angle",
+          "description": "Phase angle in radians, finite and in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase_angle_std",
+          "description": "Standard deviation of phase_angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRIGHT_LIMB_ANGLE_U",
+      "name": "BRIGHT_LIMB_ANGLE_U",
+      "description": "Return the position angle of the Moon's bright limb. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "sun_right_ascension",
+          "description": "Right ascension of the Sun in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sun_declination",
+          "description": "Declination of the Sun in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_right_ascension",
+          "description": "Right ascension of the Moon in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_declination",
+          "description": "Declination of the Moon in radians, finite and in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sun_right_ascension_std",
+          "description": "Standard deviation of sun_right_ascension, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sun_declination_std",
+          "description": "Standard deviation of sun_declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_right_ascension_std",
+          "description": "Standard deviation of moon_right_ascension, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "moon_declination_std",
+          "description": "Standard deviation of moon_declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOON_ILLUMINATION_U",
+      "name": "MOON_ILLUMINATION_U",
+      "description": "Return the illumination of the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LUNAR_SHADOW_RADII_U",
+      "name": "LUNAR_SHADOW_RADII_U",
+      "description": "Return the radii of the Earth shadow at the Moon. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_SOLAR_LONGITUDE_U",
+      "name": "NEXT_SOLAR_LONGITUDE_U",
+      "description": "Find the next time the Sun reaches an ecliptic longitude. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "TT Julian day, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Ecliptic longitude in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "jd_tt_std",
+          "description": "Standard deviation of jd_tt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_std",
+          "description": "Standard deviation of longitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

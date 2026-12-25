@@ -31,6 +31,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24U, "xltype must be at offset 24")
 #define xltypeInt 0x0800U
 #define xlerrValue 15
 #define xlerrNum 36
+#define xlerrNA 42
 #define xlretSuccess 0
 /* Function numbers; the special numbers have the bit xlSpecial set. */
 #define xlSpecial 0x4000
