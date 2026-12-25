@@ -94,6 +94,47 @@ has_rise, has_transit, has_set. Moon position returns longitude, latitude, dista
 all its angular fields are radians. Sun position returns true longitude, apparent
 longitude, distance (au), right ascension, declination.
 
+## Uncertainty
+
+Existing formulas do not change: every function above keeps its name, its arguments and its result. For a measured input there is a second function with `_U` at the end. The same name cannot work, because a cell holds one number.
+
+| | Plain | With uncertainty |
+|---|---|---|
+| Formula | `=SKY.DELTA_T(2024.5)` | `=SKY.DELTA_T_U(2024.5, 0.001)` |
+| Result | one number | one row of three cells: value, std_dev, note |
+
+The arguments are the inputs in the same order as the plain function, then one standard deviation for each real input in the same order. The result has one row for each output: value, std_dev, note. An empty standard deviation cell counts as 0. A refused call (a negative, infinite or NaN std_dev, or an input out of range) shows `#NUM!`; an XLL cell cannot carry the reason text, so use the add-in (`docs/excel.md`) when you need it. The note cell is empty, or holds the `near_limit` warning as text. An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell. Functions that this XLL does not have (`EQUATION_OF_TIME`, `SUN_HOUR_ANGLE`, `SUN_HORIZONTAL`, `MOON_TOPOCENTRIC`, `MOON_HORIZONTAL`, `LUNAR_SHADOW_RADII`, `NEXT_SOLAR_LONGITUDE`, `JD_FROM_UNIX`, `UNIX_FROM_JD`) have no `_U` function here.
+
+| Excel name | Arguments | Result | C function |
+|---|---|---|---|
+| `SKY.JULIAN_DAY_U` | year, month, day, day_std | 1 row(s): value, std_dev, note | `rm_sky_julian_day_propagate` |
+| `SKY.DELTA_T_U` | year, year_std | 1 row(s): value, std_dev, note | `rm_sky_delta_t_propagate` |
+| `SKY.TT_FROM_UT1_U` | jd_ut1, delta_t, jd_ut1_std, delta_t_std | 1 row(s): value, std_dev, note | `rm_sky_tt_from_ut1_propagate` |
+| `SKY.UT1_FROM_TT_U` | jd_tt, delta_t, jd_tt_std, delta_t_std | 1 row(s): value, std_dev, note | `rm_sky_ut1_from_tt_propagate` |
+| `SKY.MEAN_OBLIQUITY_U` | jd_tt, jd_tt_std | 1 row(s): value, std_dev, note | `rm_sky_mean_obliquity_propagate` |
+| `SKY.NUTATION_U` | jd_tt, jd_tt_std | 2 row(s): value, std_dev, note | `rm_sky_nutation_propagate` |
+| `SKY.ECLIPTIC_TO_EQUATORIAL_U` | longitude, latitude, obliquity, longitude_std, latitude_std, obliquity_std | 2 row(s): value, std_dev, note | `rm_sky_ecliptic_to_equatorial_propagate` |
+| `SKY.EQUATORIAL_TO_HORIZONTAL_U` | hour_angle, declination, latitude, hour_angle_std, declination_std, latitude_std | 2 row(s): value, std_dev, note | `rm_sky_equatorial_to_horizontal_propagate` |
+| `SKY.HORIZONTAL_TO_EQUATORIAL_U` | azimuth, altitude, latitude, azimuth_std, altitude_std, latitude_std | 2 row(s): value, std_dev, note | `rm_sky_horizontal_to_equatorial_propagate` |
+| `SKY.PARALLACTIC_ANGLE_U` | hour_angle, declination, latitude, hour_angle_std, declination_std, latitude_std | 1 row(s): value, std_dev, note | `rm_sky_parallactic_angle_propagate` |
+| `SKY.GREENWICH_MEAN_SIDEREAL_TIME_U` | jd_ut1, jd_ut1_std | 1 row(s): value, std_dev, note | `rm_sky_greenwich_mean_sidereal_time_propagate` |
+| `SKY.GREENWICH_APPARENT_SIDEREAL_TIME_U` | jd_ut1, jd_tt, jd_ut1_std, jd_tt_std | 1 row(s): value, std_dev, note | `rm_sky_greenwich_apparent_sidereal_time_propagate` |
+| `SKY.ANGULAR_SEPARATION_U` | ra1, dec1, ra2, dec2, ra1_std, dec1_std, ra2_std, dec2_std | 1 row(s): value, std_dev, note | `rm_sky_angular_separation_propagate` |
+| `SKY.PRECESS_EQUATORIAL_U` | right_ascension, declination, jd_tt_from, jd_tt_to, right_ascension_std, declination_std, jd_tt_from_std, jd_tt_to_std | 2 row(s): value, std_dev, note | `rm_sky_precess_equatorial_propagate` |
+| `SKY.EQUATORIAL_TO_ECLIPTIC_U` | right_ascension, declination, obliquity, right_ascension_std, declination_std, obliquity_std | 2 row(s): value, std_dev, note | `rm_sky_equatorial_to_ecliptic_propagate` |
+| `SKY.EQUATORIAL_TO_GALACTIC_U` | right_ascension, declination, right_ascension_std, declination_std | 2 row(s): value, std_dev, note | `rm_sky_equatorial_to_galactic_propagate` |
+| `SKY.GALACTIC_TO_EQUATORIAL_U` | longitude, latitude, longitude_std, latitude_std | 2 row(s): value, std_dev, note | `rm_sky_galactic_to_equatorial_propagate` |
+| `SKY.SUN_POSITION_U` | jd_tt, jd_tt_std | 5 row(s): value, std_dev, note | `rm_sky_sun_position_propagate` |
+| `SKY.MOON_POSITION_U` | jd_tt, jd_tt_std | 7 row(s): value, std_dev, note | `rm_sky_moon_position_propagate` |
+| `SKY.GEOCENTRIC_OBSERVER_U` | latitude, height_m, latitude_std, height_m_std | 2 row(s): value, std_dev, note | `rm_sky_geocentric_observer_propagate` |
+| `SKY.TOPOCENTRIC_EQUATORIAL_U` | right_ascension, declination, distance_km, latitude, height_m, local_sidereal_time, right_ascension_std, declination_std, distance_km_std, latitude_std, height_m_std, local_sidereal_time_std | 2 row(s): value, std_dev, note | `rm_sky_topocentric_equatorial_propagate` |
+| `SKY.REFRACTION_FROM_APPARENT_U` | altitude, pressure_hpa, temperature_c, altitude_std, pressure_hpa_std, temperature_c_std | 1 row(s): value, std_dev, note | `rm_sky_refraction_from_apparent_propagate` |
+| `SKY.REFRACTION_FROM_TRUE_U` | altitude, pressure_hpa, temperature_c, altitude_std, pressure_hpa_std, temperature_c_std | 1 row(s): value, std_dev, note | `rm_sky_refraction_from_true_propagate` |
+| `SKY.PHASE_ANGLE_U` | elongation, sun_distance_km, moon_distance_km, elongation_std, sun_distance_km_std, moon_distance_km_std | 1 row(s): value, std_dev, note | `rm_sky_phase_angle_propagate` |
+| `SKY.ILLUMINATED_FRACTION_U` | phase_angle, phase_angle_std | 1 row(s): value, std_dev, note | `rm_sky_illuminated_fraction_propagate` |
+| `SKY.BRIGHT_LIMB_ANGLE_U` | sun_right_ascension, sun_declination, moon_right_ascension, moon_declination, sun_right_ascension_std, sun_declination_std, moon_right_ascension_std, moon_declination_std | 1 row(s): value, std_dev, note | `rm_sky_bright_limb_angle_propagate` |
+| `SKY.MOON_ILLUMINATION_U` | jd_tt, jd_tt_std | 3 row(s): value, std_dev, note | `rm_sky_moon_illumination_propagate` |
+
 ## Errors
 
 | C result kind | Excel cell |
