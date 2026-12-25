@@ -37,7 +37,11 @@ def test_import_keeps_the_gil_state() -> None:
         "assert not (before is False and after is not False), (before, after)\n"
     )
     result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", code], capture_output=True, text=True, check=False, timeout=60
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
     )
     if result.returncode != 0:
         pytest.fail(result.stderr)

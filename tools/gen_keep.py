@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_sky.h", "capi/include/ricemath_sky_uncertain.h")
 TARGET = ROOT / "python/pyo3/src/keep.rs"
+MAX_WIDTH = 100
 DECLARATION = re.compile(r"[\w*]\s+\**(rm_sky_\w+)\s*\(")
 
 
@@ -38,7 +39,11 @@ def render(functions: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    lines += [f"    AtomicPtr::new(ricemath_sky_capi::{name} as *mut ())," for name in functions]
+    for name in functions:
+        line = f"    AtomicPtr::new(ricemath_sky_capi::{name} as *mut ()),"
+        if len(line) > MAX_WIDTH:  # the layout that rustfmt gives
+            line = f"    AtomicPtr::new(\n        ricemath_sky_capi::{name} as *mut (),\n    ),"
+        lines.append(line)
     lines.append("];")
     return "\n".join(lines) + "\n"
 

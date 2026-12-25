@@ -70,7 +70,9 @@ pub(crate) static KEEP: [AtomicPtr<()>; 216] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_apparent_sidereal_time as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_apparent_sidereal_time_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_apparent_sidereal_time_propagate as *mut ()),
-    AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_apparent_sidereal_time_propagate_f32 as *mut ()),
+    AtomicPtr::new(
+        ricemath_sky_capi::rm_sky_greenwich_apparent_sidereal_time_propagate_f32 as *mut (),
+    ),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_apparent_sidereal_time_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_mean_sidereal_time as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_mean_sidereal_time_f32_u as *mut ()),
