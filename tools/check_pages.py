@@ -138,7 +138,11 @@ def run(root: pathlib.Path) -> int:
         text = path.read_text(encoding="utf-8")
         if MARK not in text:
             continue
-        whole = path.name in ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
+        whole = path.name in (
+            "functions.md",
+            "under-construction.md",
+            "numbers-with-an-uncertainty.md",
+        )
         text = text + "\n## Release notes\n" if whole else text
         names = [] if whole else funcs
         rel = path.relative_to(root)
