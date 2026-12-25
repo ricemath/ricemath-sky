@@ -27,6 +27,20 @@ package Ricemath_Sky.Sun_Events with SPARK_Mode => Off is  --  float math
    --  solar errors propagate. No_Convergence if no crossing is bracketed.
    function Next_Solar_Longitude (Jd_Tt, Longitude : Real)
       return F.Real_Results.Result;
+   --  Numbers with an uncertainty for Next_Solar_Longitude: a Measured for
+   --  Jd_Tt and for Longitude and an optional correlation matrix. The
+   --  start day only selects the event (slope 0); the longitude has the
+   --  implicit slope 1/L' of the apparent solar longitude at the event.
+   --  Binding_Error "unavailable: ..." when the selected event changes
+   --  within 2 std_dev of the start day.
+   subtype Measured is F.Measured;
+   subtype Propagated is F.Propagated;
+   subtype Matrix is F.Matrix;
+
+   function Next_Solar_Longitude
+     (Jd_Tt, Longitude : Measured; Corr : Matrix := F.U.No_Corr)
+      return Propagated;
+
    --  TT seasonal event from month 3+3*k, day 1, at longitude k*pi/2.
    --  k=0..3 selects March, June, September, December. Errors: year
    --  outside -9999..9999, then k outside 0..3; calendar/search errors

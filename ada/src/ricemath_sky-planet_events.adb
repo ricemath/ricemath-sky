@@ -1,11 +1,9 @@
-with Ricemath_Sky.Frames;
 with Ricemath_Sky.Math;
 package body Ricemath_Sky.Planet_Events
   with SPARK_Mode => Off  --  float order of operations
 is
 
    package M is new Ricemath_Sky.Math (Real);
-   package F is new Ricemath_Sky.Frames (Real, Sky);
 
    --  A constant that Rust builds from an f64.
    function C (X : Long_Float) return Real is (Real (X));
@@ -86,6 +84,135 @@ is
          return
            (Ok    => True,
             Value => (Time, Elements.Semi_Major_Axis * Factor));
+      end;
+   end Next_Apsis_Kepler;
+
+   function Next_Apsis_Kepler
+     (Jd_Tt    : Measured;
+      Kind     : Apsis;
+      Elements : Orbit_Measured;
+      Corr     : Matrix := F.U.No_Corr)
+      return Apsis_Propagated
+   is
+      use M.Elementary;
+      Big : constant Real := 1.0E30;
+      Tau : constant Real := 2.0 * Pi;
+      Orb : constant Orbit :=
+        (Epoch_Jd_Tt     => Elements.Epoch_Jd_Tt.Value,
+         Mean_Anomaly    => Elements.Mean_Anomaly.Value,
+         Mean_Motion     => Elements.Mean_Motion.Value,
+         Semi_Major_Axis => Elements.Semi_Major_Axis.Value,
+         Eccentricity    => Elements.Eccentricity.Value);
+      Pl : constant Apsis_Results.Result :=
+        Next_Apsis_Kepler (Jd_Tt.Value, Kind, Orb);
+      X  : constant F.U.Gradient_Array :=
+        [Jd_Tt.Value, Orb.Epoch_Jd_Tt, Orb.Mean_Anomaly, Orb.Mean_Motion,
+         Orb.Semi_Major_Axis, Orb.Eccentricity];
+      Sd : constant F.U.Gradient_Array :=
+        [Jd_Tt.Std_Dev, Elements.Epoch_Jd_Tt.Std_Dev,
+         Elements.Mean_Anomaly.Std_Dev, Elements.Mean_Motion.Std_Dev,
+         Elements.Semi_Major_Axis.Std_Dev, Elements.Eccentricity.Std_Dev];
+      Lo : constant F.U.Gradient_Array :=
+        [Sky.J2000 - Sky.Jd_Span, Sky.J2000 - Sky.Jd_Span, -Big, 0.0, 0.0,
+         0.0];
+      Hi : constant F.U.Gradient_Array :=
+        [Sky.J2000 + Sky.Jd_Span, Sky.J2000 + Sky.Jd_Span, Big, Big, Big,
+         1.0];
+      Names : constant F.U.Name_Array :=
+        [F.U.Name_Of ("jd_tt"), F.U.Name_Of ("epoch_jd_tt"),
+         F.U.Name_Of ("mean_anomaly"), F.U.Name_Of ("mean_motion"),
+         F.U.Name_Of ("semi_major_axis"), F.U.Name_Of ("eccentricity")];
+
+      --  The std_dev of a gradient with the correlation matrix.
+      function Sigma (G : F.U.Gradient_Array) return Real is
+         Sum : Real := 0.0;
+      begin
+         for I in G'Range loop
+            for J in G'Range loop
+               declare
+                  R : constant Real :=
+                    (if Corr'Length (1) = 0 then (if I = J then 1.0 else 0.0)
+                     else Corr (I, J));
+               begin
+                  Sum := Sum + G (I) * G (J) * Sd (I) * Sd (J) * R;
+               end;
+            end loop;
+         end loop;
+         return Sqrt (Real'Max (Sum, 0.0));
+      end Sigma;
+   begin
+      if not Pl.Ok then
+         raise F.U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      for S of Sd loop
+         if not F.U.Is_Valid_Std (S) then
+            raise F.U.Binding_Error with
+              "std_dev must be finite and at least 0";
+         end if;
+      end loop;
+      declare
+         Target : constant Real := (if Kind = Perihelion then 0.0 else Pi);
+         Factor : constant Real :=
+           (if Kind = Perihelion then 1.0 - Orb.Eccentricity
+            else 1.0 + Orb.Eccentricity);
+         Dfac   : constant Real := (if Kind = Perihelion then -1.0 else 1.0);
+         N  : constant Real := Orb.Mean_Motion;
+         Dt : constant Real := Jd_Tt.Value - Orb.Epoch_Jd_Tt;
+         W  : constant Real :=
+           M.Wrap_Tau (Target - M.Wrap_Tau (Orb.Mean_Anomaly + N * Dt));
+         function Time_Grad (V : Real) return F.U.Gradient_Array is
+           ([0.0, 1.0, -1.0 / N, -Dt / N - V / (N * N), 0.0, 0.0]);
+         Grad : F.U.Gradient_Array := Time_Grad (W);
+         Extra : F.U.Note;
+         Now_Grad : constant F.U.Gradient_Array :=
+           [N, -N, 1.0, Dt, 0.0, 0.0];
+         Now_Sd : constant Real := Sigma (Now_Grad);
+         From_Seam : constant Real :=
+           M.Wrap_Tau (Orb.Mean_Anomaly + N * Dt - Target);
+         Near : constant Real := Real'Min (From_Seam, Tau - From_Seam);
+         Unavailable : Boolean := False;
+         Zero : constant F.U.Gradient_Array (1 .. 6) := [others => 0.0];
+      begin
+         --  SEAM: the time jumps by one period where "now" passes the apsis.
+         if Now_Sd > 0.0 and then Near <= 2.0 * Now_Sd then
+            declare
+               W2 : constant Real := (if W > Pi then W - Tau else W + Tau);
+               G1 : constant F.U.Gradient_Array := Time_Grad (W);
+               G2 : constant F.U.Gradient_Array := Time_Grad (W2);
+               S1 : constant Real := Sigma (G1);
+               S2 : constant Real := Sigma (G2);
+               Best : constant F.U.Gradient_Array :=
+                 (if S2 > S1 then G2 else G1);
+               Big_S : constant Real := Real'Max (S1, S2);
+               Step : constant Real := Tau / N;
+            begin
+               if Step > 0.01 * Big_S then
+                  Unavailable := True;
+                  Extra := F.U.Make_Note
+                    (F.U.Unavailable,
+                     "the time jumps by one orbital period within 2 standard"
+                     & " deviations of the apsis");
+               else
+                  declare
+                     K : constant Real := (Big_S + Step) / Big_S;
+                  begin
+                     for I in Grad'Range loop
+                        Grad (I) := Best (I) * K;
+                     end loop;
+                     Extra := F.U.Make_Note
+                       (F.U.Near_Limit, "mean_anomaly");
+                  end;
+               end if;
+            end;
+         end if;
+         return
+           (Jd_Tt    => F.U.Build
+              (Pl.Value.Jd_Tt, (if Unavailable then Zero else Grad),
+               X, Sd, Lo, Hi, Names, Corr, Extra),
+            Distance => F.U.Build
+              (Pl.Value.Distance,
+               [0.0, 0.0, 0.0, 0.0, Factor, Orb.Semi_Major_Axis * Dfac],
+               X, Sd, Lo, Hi, Names, Corr));
       end;
    end Next_Apsis_Kepler;
 

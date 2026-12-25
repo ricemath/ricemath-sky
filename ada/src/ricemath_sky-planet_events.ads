@@ -5,12 +5,15 @@
 --  Citation: source: none (no external source text was read);
 --  locator: missing; read: none.
 with Ricemath_Sky.Types;
+with Ricemath_Sky.Frames;
 generic
    type Real is digits <>;
    with package Sky is new Ricemath_Sky.Types (Real);
 package Ricemath_Sky.Planet_Events
   with SPARK_Mode => Off  --  float arithmetic and callbacks
 is
+
+   package F is new Ricemath_Sky.Frames (Real, Sky);
 
    type Apsis is (Perihelion, Aphelion);
 
@@ -80,6 +83,36 @@ is
    function Next_Apsis_Kepler
      (Jd_Tt : Real; Kind : Apsis; Elements : Orbit)
       return Apsis_Results.Result;
+
+   --  Numbers with an uncertainty for Next_Apsis_Kepler: a Measured for
+   --  Jd_Tt and for each element, in the order jd_tt, epoch_jd_tt,
+   --  mean_anomaly, mean_motion, semi_major_axis, eccentricity, and an
+   --  optional correlation matrix. The values have the bits of the plain
+   --  call. The time has the note Unavailable (Value raises) where it jumps
+   --  by one orbital period within 2 std_dev of the apsis.
+   subtype Measured is F.Measured;
+   subtype Propagated is F.Propagated;
+   subtype Matrix is F.Matrix;
+
+   type Orbit_Measured is record
+      Epoch_Jd_Tt     : Measured;
+      Mean_Anomaly    : Measured;
+      Mean_Motion     : Measured;
+      Semi_Major_Axis : Measured;
+      Eccentricity    : Measured;
+   end record;
+
+   type Apsis_Propagated is record
+      Jd_Tt    : Propagated (6);
+      Distance : Propagated (6);
+   end record;
+
+   function Next_Apsis_Kepler
+     (Jd_Tt    : Measured;
+      Kind     : Apsis;
+      Elements : Orbit_Measured;
+      Corr     : Matrix := F.U.No_Corr)
+      return Apsis_Propagated;
 
    --  The first apsis at or after Jd_Tt as the extremum of the distance that
    --  Distance_Au gives. Step_Days is in (0, 10000]. An error of Distance_Au

@@ -109,4 +109,59 @@ package body Ricemath_Sky.Sun_Events with SPARK_Mode => Off is  --  float math
       if not Jd.Ok then return (False, Jd.Fault); end if;
       return Next_Solar_Longitude (Jd.Value, Real (K) * Real (Half_Pi));
    end Equinox_Solstice;
+
+   function Next_Solar_Longitude
+     (Jd_Tt, Longitude : Measured; Corr : Matrix := F.U.No_Corr)
+      return Propagated
+   is
+      Pl : constant F.Real_Results.Result :=
+        Next_Solar_Longitude (Jd_Tt.Value, Longitude.Value);
+      Target : constant Real := Math.Wrap_Tau (Longitude.Value);
+      Big : constant Real := 1.0E30;
+
+      function Moved (D : Real) return Boolean is
+         R : constant F.Real_Results.Result :=
+           Next_Solar_Longitude (Jd_Tt.Value + D, Longitude.Value);
+      begin
+         return R.Ok and then abs (R.Value - Pl.Value) > 1.0E-3;
+      end Moved;
+
+      --  Slope of the wrapped residual at the event, per day.
+      function Slope return Real is
+         H  : constant Real := 0.01;
+         Ra : constant F.Real_Results.Result :=
+           Residual (Pl.Value - H, Target);
+         Rb : constant F.Real_Results.Result :=
+           Residual (Pl.Value + H, Target);
+      begin
+         if not (Ra.Ok and then Rb.Ok) then
+            raise F.U.Binding_Error with
+              "unavailable: the slope is not defined";
+         end if;
+         return (Rb.Value - Ra.Value) / (2.0 * H);
+      end Slope;
+   begin
+      if not Pl.Ok then
+         raise F.U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      if not (F.U.Is_Valid_Std (Jd_Tt.Std_Dev)
+              and then F.U.Is_Valid_Std (Longitude.Std_Dev))
+      then
+         raise F.U.Binding_Error with
+           "std_dev must be finite and at least 0";
+      end if;
+      if Jd_Tt.Std_Dev > 0.0
+        and then (Moved (-2.0 * Jd_Tt.Std_Dev)
+                  or else Moved (2.0 * Jd_Tt.Std_Dev))
+      then
+         raise F.U.Binding_Error with
+           "unavailable: the selected event changes within 2 standard"
+           & " deviations of the start day";
+      end if;
+      return F.U.Build
+        (Pl.Value, [0.0, 1.0 / Slope], [Jd_Tt.Value, Longitude.Value],
+         [Jd_Tt.Std_Dev, Longitude.Std_Dev],
+         [Sky.J2000 - Sky.Jd_Span, -Big], [Sky.J2000 + Sky.Jd_Span, Big],
+         [F.U.Name_Of ("jd_tt"), F.U.Name_Of ("longitude")], Corr);
+   end Next_Solar_Longitude;
 end Ricemath_Sky.Sun_Events;

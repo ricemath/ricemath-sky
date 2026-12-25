@@ -10,6 +10,7 @@ with Ricemath_Sky.Sun;
 with Ricemath_Sky.Moon;
 with Ricemath_Sky.Parallax;
 with Ricemath_Sky.Phases;
+with Ricemath_Sky.Sun_Events;
 
 package body Uncertain_Tests is
 
@@ -24,6 +25,7 @@ package body Uncertain_Tests is
    package Mn is new Ricemath_Sky.Moon (Long_Float, Sky);
    package Pa is new Ricemath_Sky.Parallax (Long_Float, Sky);
    package Ph is new Ricemath_Sky.Phases (Long_Float, Sky);
+   package Se is new Ricemath_Sky.Sun_Events (Long_Float, Sky);
    use R.U;
 
    --  Plain literals still compile (no qualified expression) and the
@@ -607,6 +609,71 @@ package body Uncertain_Tests is
       Assert (Raised, "bad std_dev raises");
    end Test_Part_One;
 
+
+   --  Part 2: Next_Moon_Quarter and Next_Solar_Longitude.
+   procedure Test_Part_Two (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Jd : constant Long_Float := 2_459_000.5;
+      Q  : constant Ph.Quarter_Results.Result := Ph.Next_Moon_Quarter (Jd);
+      Uq : constant Ph.Quarter_Propagated :=
+        Ph.Next_Moon_Quarter ((Jd, 0.001));
+      Raised : Boolean := False;
+      Lon : constant Long_Float := 1.0;
+      Sl  : constant Se.F.Real_Results.Result :=
+        Se.Next_Solar_Longitude (Jd, Lon);
+      Corr : constant Se.Matrix (1 .. 2, 1 .. 2) :=
+        [[1.0, 0.5], [0.5, 1.0]];
+      Us : constant Se.Propagated := Se.Next_Solar_Longitude
+        ((Jd, 0.0), (Lon, 0.001), Corr);
+      Uc : constant Se.Propagated := Se.Next_Solar_Longitude
+        ((Jd, 0.01), (Lon, 0.001), Corr);
+   begin
+      --  Same bits, zero slope for the start day.
+      Assert (Uq.Jd_Tt.Raw = Q.Value.Jd_Tt, "quarter value bits");
+      Assert (Sky."=" (Uq.Quarter, Q.Value.Phase), "quarter kind");
+      Assert (Uq.Jd_Tt.Std_Dev = 0.0 and then Uq.Jd_Tt.Gradient (1) = 0.0,
+              "quarter std_dev is 0");
+      --  Seam: the event is within 2 std_dev of the start day.
+      begin
+         declare
+            B : constant Ph.Quarter_Propagated :=
+              Ph.Next_Moon_Quarter ((Q.Value.Jd_Tt - 0.001, 0.01));
+         begin
+            Assert (B.Jd_Tt.Std_Dev < 0.0, "unreachable");
+         end;
+      exception
+         when Ph.F.U.Binding_Error => Raised := True;
+      end;
+      Assert (Raised, "quarter seam is unavailable");
+      --  Near limit: the start day is near the range edge.
+      declare
+         E : constant Ph.Quarter_Propagated := Ph.Next_Moon_Quarter
+           ((Sky.J2000 + Sky.Jd_Span - 30.0, 0.001));
+      begin
+         Assert (Ph.F.U."=" (E.Jd_Tt.Note.Kind, Ph.F.U.None),
+              "no warning inside");
+      end;
+      Assert (Sl.Ok and then Us.Raw = Sl.Value, "solar longitude bits");
+      --  Slope of the apparent solar longitude is about 0.0172 rad/day.
+      Assert (Us.Gradient (1) = 0.0, "start day slope is 0");
+      Assert (abs (Us.Gradient (2) - 58.1) < 3.0, "longitude slope");
+      Assert (abs (Us.Std_Dev - 0.001 * Us.Gradient (2)) < 1.0E-12,
+              "std_dev uses the gradient");
+      Assert (Uc.Std_Dev = Us.Std_Dev, "start day slope 0 keeps std_dev");
+      Raised := False;
+      begin
+         declare
+            B : constant Se.Propagated := Se.Next_Solar_Longitude
+              ((Jd, -1.0), (Lon, 0.0));
+         begin
+            Assert (B.Std_Dev < 0.0, "unreachable");
+         end;
+      exception
+         when Se.F.U.Binding_Error => Raised := True;
+      end;
+      Assert (Raised, "bad std_dev raises");
+   end Test_Part_Two;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
@@ -625,6 +692,8 @@ package body Uncertain_Tests is
         (T, Test_Sun'Unrestricted_Access, "sun overloads");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Part_One'Unrestricted_Access, "part 1 overloads");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Part_Two'Unrestricted_Access, "part 2 overloads");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is

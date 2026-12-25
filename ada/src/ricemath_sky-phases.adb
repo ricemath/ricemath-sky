@@ -115,6 +115,104 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
         ("no lunar quarter bracketed in ten days"));
    end Next_Moon_Quarter;
 
+   function Lunar_Shadow_Radii (Jd_Tt : Real) return Shadow_Results.Result is
+      E : constant Error := F.Check_Jd ("jd_tt", Jd_Tt);
+      Lunar : M.Position_Results.Result;
+      Solar : S.Position_Results.Result;
+      Parallax, Semidiameter : Real;
+   begin
+      if E.Kind /= Ok then return (False, E); end if;
+      Lunar := M.Moon_Position (Jd_Tt);
+      if not Lunar.Ok then return (False, Lunar.Fault); end if;
+      Solar := S.Sun_Position (Jd_Tt);
+      if not Solar.Ok then return (False, Solar.Fault); end if;
+      Parallax := Lunar.Value.Parallax + Math.Elementary.Arcsin
+        (6378.14 / (Solar.Value.Distance * Sky.Astronomical_Unit_Km));
+      Semidiameter := 959.63 * Pi / (180.0 * 3600.0 * Solar.Value.Distance);
+      return (True, (1.02 * (Parallax - Semidiameter),
+                     1.02 * (Parallax + Semidiameter)));
+   end Lunar_Shadow_Radii;
+
+   type Crossing is record
+      Jd : Real;
+      Rising : Boolean;
+   end record;
+   package Crossing_Results is new F.Results (Crossing);
+
+   --  Shared scan and bisection of the apsis and node searches.
+   function Lunar_Crossing (Jd_Tt : Real; Apsis : Boolean)
+      return Crossing_Results.Result
+   is
+      E : constant Error := F.Check_Jd ("jd_tt", Jd_Tt);
+      Step : constant Real := (if Apsis then 0.25 else 1.0);
+      Steps : constant Positive := (if Apsis then 80 else 16);
+
+      function Value (T : Real) return F.Real_Results.Result is
+         A, B : M.Position_Results.Result;
+      begin
+         if not Apsis then
+            A := M.Moon_Position (T);
+            if not A.Ok then return (False, A.Fault); end if;
+            return (True, A.Value.Latitude);
+         end if;
+         A := M.Moon_Position (T + 1.0 / 128.0);
+         if not A.Ok then return (False, A.Fault); end if;
+         B := M.Moon_Position (T - 1.0 / 128.0);
+         if not B.Ok then return (False, B.Fault); end if;
+         return (True, A.Value.Distance - B.Value.Distance);
+      end Value;
+
+      A : Real := Jd_Tt;
+      B, Mid : Real;
+      Ga, Gb, G : F.Real_Results.Result;
+      Rising : Boolean;
+   begin
+      if E.Kind /= Ok then return (False, E); end if;
+      Ga := Value (A);
+      if not Ga.Ok then return (False, Ga.Fault); end if;
+      for J in 1 .. Steps loop
+         B := A + Step;
+         Gb := Value (B);
+         if not Gb.Ok then return (False, Gb.Fault); end if;
+         if (Ga.Value < 0.0 and then Gb.Value >= 0.0)
+           or else (Ga.Value > 0.0 and then Gb.Value <= 0.0)
+         then
+            Rising := Ga.Value < 0.0;
+            while B - A > Width loop
+               Mid := (A + B) / 2.0;
+               exit when Mid = A or else Mid = B;
+               G := Value (Mid);
+               if not G.Ok then return (False, G.Fault); end if;
+               if (G.Value < 0.0) = Rising then A := Mid;
+               else B := Mid; end if;
+            end loop;
+            return (True, ((A + B) / 2.0, Rising));
+         end if;
+         A := B;
+         Ga := Gb;
+      end loop;
+      return (False, No_Convergence_Error
+        ("no lunar event bracketed within the scan limit"));
+   end Lunar_Crossing;
+
+   function Next_Moon_Apsis (Jd_Tt : Real) return Apsis_Results.Result is
+      C : constant Crossing_Results.Result := Lunar_Crossing (Jd_Tt, True);
+      L : M.Position_Results.Result;
+   begin
+      if not C.Ok then return (False, C.Fault); end if;
+      L := M.Moon_Position (C.Value.Jd);
+      if not L.Ok then return (False, L.Fault); end if;
+      return (True, (C.Value.Rising, C.Value.Jd, L.Value.Distance));
+   end Next_Moon_Apsis;
+
+   function Next_Moon_Node (Jd_Tt : Real) return Node_Results.Result is
+      C : constant Crossing_Results.Result := Lunar_Crossing (Jd_Tt, False);
+   begin
+      if not C.Ok then return (False, C.Fault); end if;
+      return (True, (C.Value.Rising, C.Value.Jd));
+   end Next_Moon_Node;
+
+   use type Sky.Quarter;
    Sun_Radius_Km : constant Real := 695_700.0;
    Moon_Radius_Km : constant Real := 1_737.4;
    type Vector is array (1 .. 3) of Real;
@@ -291,6 +389,232 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
       when Failed => return (False, Fault);
    end Local_Solar_Eclipse;
 
+   --  Next lunar and solar eclipses, as src/phases.rs.
+   function Shadow_Separation (Jd : Real) return F.Real_Results.Result is
+      Lunar : constant M.Position_Results.Result := M.Moon_Position (Jd);
+      Solar : S.Position_Results.Result;
+   begin
+      if not Lunar.Ok then return (False, Lunar.Fault); end if;
+      Solar := S.Sun_Position (Jd);
+      if not Solar.Ok then return (False, Solar.Fault); end if;
+      return F.Angular_Separation
+        (Lunar.Value.Apparent_Longitude, Lunar.Value.Latitude,
+         Math.Wrap_Tau (Solar.Value.Apparent_Longitude + Pi), 0.0);
+   end Shadow_Separation;
+
+   --  Bisection of a falling-to-rising slope of Func within Centre +/- 0.25.
+   function Minimum
+     (Centre : Real; What : String;
+      Func : not null access function (Jd : Real)
+        return F.Real_Results.Result)
+      return F.Real_Results.Result
+   is
+      function Slope (T : Real) return F.Real_Results.Result is
+         Hi : constant F.Real_Results.Result := Func (T + 1.0 / 128.0);
+         Lo : F.Real_Results.Result;
+      begin
+         if not Hi.Ok then return Hi; end if;
+         Lo := Func (T - 1.0 / 128.0);
+         if not Lo.Ok then return Lo; end if;
+         return (True, Hi.Value - Lo.Value);
+      end Slope;
+      A : Real := Centre - 0.25;
+      B : Real := Centre + 0.25;
+      Mid : Real;
+      Sa : constant F.Real_Results.Result := Slope (A);
+      Sb : constant F.Real_Results.Result :=
+        (if Sa.Ok then Slope (B) else Sa);
+      G : F.Real_Results.Result;
+   begin
+      if not Sa.Ok then return Sa; end if;
+      if not Sb.Ok then return Sb; end if;
+      if Sa.Value >= 0.0 or else Sb.Value <= 0.0 then
+         return (False, No_Convergence_Error (What));
+      end if;
+      while B - A > Width loop
+         Mid := (A + B) / 2.0;
+         exit when Mid = A or else Mid = B;
+         G := Slope (Mid);
+         if not G.Ok then return G; end if;
+         if G.Value < 0.0 then A := Mid; else B := Mid; end if;
+      end loop;
+      return (True, (A + B) / 2.0);
+   end Minimum;
+
+   function Next_Lunar_Eclipse (Jd_Tt : Real)
+      return Lunar_Eclipse_Results.Result
+   is
+      E : constant Error := F.Check_Jd ("jd_tt", Jd_Tt);
+      Cursor : Real := Jd_Tt;
+   begin
+      if E.Kind /= Ok then return (False, E); end if;
+      for Round in 1 .. 8 loop
+         declare
+            Full : Real;
+         begin
+            loop
+               declare
+                  Q : constant Quarter_Results.Result :=
+                    Next_Moon_Quarter (Cursor);
+               begin
+                  if not Q.Ok then return (False, Q.Fault); end if;
+                  Cursor := Q.Value.Jd_Tt + 1.0E-7;
+                  if Q.Value.Phase = Sky.Full then
+                     Full := Q.Value.Jd_Tt;
+                     exit;
+                  end if;
+               end;
+            end loop;
+            declare
+               Best : constant F.Real_Results.Result := Minimum
+                 (Full, "no shadow minimum bracketed near full Moon",
+                  Shadow_Separation'Access);
+               Sep : F.Real_Results.Result;
+               Radii : Shadow_Results.Result;
+               Lunar : M.Position_Results.Result;
+               Radius : Real;
+               C : Lunar_Eclipse;
+            begin
+               if not Best.Ok then return (False, Best.Fault); end if;
+               Sep := Shadow_Separation (Best.Value);
+               if not Sep.Ok then return (False, Sep.Fault); end if;
+               Radii := Lunar_Shadow_Radii (Best.Value);
+               if not Radii.Ok then return (False, Radii.Fault); end if;
+               Lunar := M.Moon_Position (Best.Value);
+               if not Lunar.Ok then return (False, Lunar.Fault); end if;
+               Radius := Math.Elementary.Arcsin
+                 (1737.4 / Lunar.Value.Distance);
+               C.Jd_Tt := Best.Value;
+               C.Separation := Sep.Value;
+               C.Kind :=
+                 (if Sep.Value <= Radii.Value.Umbra - Radius then Total
+                  elsif Sep.Value < Radii.Value.Umbra + Radius then Partial
+                  else Penumbral);
+               C.Umbral_Magnitude :=
+                 (Radii.Value.Umbra + Radius - Sep.Value) / (2.0 * Radius);
+               C.Penumbral_Magnitude :=
+                 (Radii.Value.Penumbra + Radius - Sep.Value) / (2.0 * Radius);
+               if C.Jd_Tt > Jd_Tt and then C.Penumbral_Magnitude > 0.0 then
+                  return (True, C);
+               end if;
+            end;
+         end;
+      end loop;
+      return (False, No_Convergence_Error
+        ("no lunar eclipse among eight full Moons"));
+   end Next_Lunar_Eclipse;
+
+   type Axis is record
+      Perp, Length, Behind : Real;
+   end record;
+   package Axis_Results is new F.Results (Axis);
+
+   function Axis_Geometry (Jd : Real) return Axis_Results.Result is
+      use Math.Elementary;
+      Lunar : constant M.Position_Results.Result := M.Moon_Position (Jd);
+      Solar : S.Position_Results.Result;
+   begin
+      if not Lunar.Ok then return (False, Lunar.Fault); end if;
+      Solar := S.Sun_Position (Jd);
+      if not Solar.Ok then return (False, Solar.Fault); end if;
+      declare
+         Rs : constant Real :=
+           Solar.Value.Distance * Sky.Astronomical_Unit_Km;
+         Sl : constant Real := Sin (Solar.Value.Apparent_Longitude);
+         Scl : constant Real := Cos (Solar.Value.Apparent_Longitude);
+         Ml : constant Real := Sin (Lunar.Value.Apparent_Longitude);
+         Mcl : constant Real := Cos (Lunar.Value.Apparent_Longitude);
+         Lat_S : constant Real := Sin (Lunar.Value.Latitude);
+         Lat_C : constant Real := Cos (Lunar.Value.Latitude);
+         Sv : constant Vector := [Rs * Scl, Rs * Sl, 0.0];
+         Mv : constant Vector :=
+           [Lunar.Value.Distance * Lat_C * Mcl,
+            Lunar.Value.Distance * Lat_C * Ml,
+            Lunar.Value.Distance * Lat_S];
+         W : constant Vector :=
+           [Mv (1) - Sv (1), Mv (2) - Sv (2), Mv (3) - Sv (3)];
+         Len : constant Real := Sqrt (Dot (W, W));
+         D : constant Vector := [W (1) / Len, W (2) / Len, W (3) / Len];
+         Along : constant Real := Dot (Mv, D);
+         P : constant Vector :=
+           [Mv (1) - Along * D (1), Mv (2) - Along * D (2),
+            Mv (3) - Along * D (3)];
+      begin
+         return (True, (Sqrt (Dot (P, P)), Len, -Along));
+      end;
+   end Axis_Geometry;
+
+   function Axis_Distance (Jd : Real) return F.Real_Results.Result is
+      G : constant Axis_Results.Result := Axis_Geometry (Jd);
+   begin
+      if not G.Ok then return (False, G.Fault); end if;
+      return (True, G.Value.Perp / Sky.Earth_Equatorial_Radius_Km);
+   end Axis_Distance;
+
+   function Next_Solar_Eclipse (Jd_Tt : Real)
+      return Solar_Eclipse_Results.Result
+   is
+      use Math.Elementary;
+      E : constant Error := F.Check_Jd ("jd_tt", Jd_Tt);
+      Cursor : Real := Jd_Tt;
+      Earth : constant Real := Sky.Earth_Equatorial_Radius_Km;
+   begin
+      if E.Kind /= Ok then return (False, E); end if;
+      for Round in 1 .. 8 loop
+         declare
+            New_Day : Real;
+         begin
+            loop
+               declare
+                  Q : constant Quarter_Results.Result :=
+                    Next_Moon_Quarter (Cursor);
+               begin
+                  if not Q.Ok then return (False, Q.Fault); end if;
+                  Cursor := Q.Value.Jd_Tt + 1.0E-7;
+                  if Q.Value.Phase = Sky.New_Moon then
+                     New_Day := Q.Value.Jd_Tt;
+                     exit;
+                  end if;
+               end;
+            end loop;
+            declare
+               Best : constant F.Real_Results.Result := Minimum
+                 (New_Day, "no axis minimum bracketed near new Moon",
+                  Axis_Distance'Access);
+               G : Axis_Results.Result;
+               C : Solar_Eclipse;
+               Radius, Distance : Real;
+            begin
+               if not Best.Ok then return (False, Best.Fault); end if;
+               G := Axis_Geometry (Best.Value);
+               if not G.Ok then return (False, G.Fault); end if;
+               Distance := G.Value.Perp / Earth;
+               Radius := Moon_Radius_Km + G.Value.Behind
+                 * (Sun_Radius_Km + Moon_Radius_Km) / G.Value.Length;
+               C.Jd_Tt := Best.Value;
+               C.Axis_Distance := Distance;
+               if Distance >= 1.0 or else G.Value.Perp >= Earth then
+                  C.Kind := Partial;
+               else
+                  declare
+                     Near : constant Real := G.Value.Behind
+                       - Sqrt (Earth * Earth - G.Value.Perp * G.Value.Perp);
+                  begin
+                     C.Kind :=
+                       (if Moon_Radius_Km * (Near + G.Value.Length)
+                          > Sun_Radius_Km * Near then Total else Annular);
+                  end;
+               end if;
+               if C.Jd_Tt > Jd_Tt and then G.Value.Perp < Earth + Radius then
+                  return (True, C);
+               end if;
+            end;
+         end;
+      end loop;
+      return (False, No_Convergence_Error
+        ("no solar eclipse among eight new Moons"));
+   end Next_Solar_Eclipse;
+
    --  Numeric-gradient overload (see the spec).
    package U renames F.U;
    U_Jd_Lo   : constant Real := Sky.J2000 - Sky.Jd_Span;
@@ -340,4 +664,196 @@ package body Ricemath_Sky.Phases with SPARK_Mode => Off is  --  float math
          Phase_Angle          => One (2, Pl.Value.Phase_Angle),
          Illuminated_Fraction => One (3, Pl.Value.Illuminated_Fraction));
    end Moon_Illumination;
+
+   function Next_Moon_Quarter
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Quarter_Propagated
+   is
+      Pl : constant Quarter_Results.Result := Next_Moon_Quarter (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Quarter_Results.Result :=
+           Next_Moon_Quarter (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      if not U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+         raise U.Binding_Error with
+           "std_dev of jd_tt must be finite and at least 0";
+      end if;
+      if Jd_Tt.Std_Dev > 0.0
+        and then (Moved (-2.0 * Jd_Tt.Std_Dev)
+                  or else Moved (2.0 * Jd_Tt.Std_Dev))
+      then
+         raise U.Binding_Error with
+           "unavailable: the selected event changes within 2 standard"
+           & " deviations of the start day";
+      end if;
+      return
+        (Quarter => Pl.Value.Phase,
+         Jd_Tt   => U.Build
+           (Pl.Value.Jd_Tt, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+            [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   end Next_Moon_Quarter;
+
+   function Lunar_Shadow_Radii
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Shadow_Propagated
+   is
+      Pl : constant Shadow_Results.Result := Lunar_Shadow_Radii (Jd_Tt.Value);
+
+      function Ev (X : U.Gradient_Array) return U.Gradient_Array is
+         R : constant Shadow_Results.Result :=
+           Lunar_Shadow_Radii (X (X'First));
+      begin
+         if not R.Ok then
+            return Raise_Fault (R.Fault);
+         end if;
+         return [R.Value.Umbra, R.Value.Penumbra];
+      end Ev;
+
+      function One (Index : Positive; Raw : Real) return Propagated is
+        (U.Num_Propagate
+           (Ev'Access, Index, Raw, [Jd_Tt.Value], [Jd_Tt.Std_Dev], [0.01],
+            0.0, [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      if not U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+         raise U.Binding_Error with
+           "std_dev of jd_tt must be finite and at least 0";
+      end if;
+      return (Umbra    => One (1, Pl.Value.Umbra),
+              Penumbra => One (2, Pl.Value.Penumbra));
+   end Lunar_Shadow_Radii;
+
+   --  The start day only selects the event: the outputs have gradient 0.
+   --  Unavailable when the selected event moves within 2 std_dev.
+   procedure Check_Start
+     (Jd_Tt : Measured; Moved : not null access function (D : Real)
+                                  return Boolean) is
+   begin
+      if not U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+         raise U.Binding_Error with
+           "std_dev of jd_tt must be finite and at least 0";
+      end if;
+      if Jd_Tt.Std_Dev > 0.0
+        and then (Moved (-2.0 * Jd_Tt.Std_Dev)
+                  or else Moved (2.0 * Jd_Tt.Std_Dev))
+      then
+         raise U.Binding_Error with
+           "unavailable: the selected event changes within 2 standard"
+           & " deviations of the start day";
+      end if;
+   end Check_Start;
+
+   function Next_Moon_Apsis
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Apsis_Propagated
+   is
+      Pl : constant Apsis_Results.Result := Next_Moon_Apsis (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Apsis_Results.Result :=
+           Next_Moon_Apsis (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+
+      function One (Raw : Real) return Propagated is
+        (U.Build (Raw, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+                  [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      Check_Start (Jd_Tt, Moved'Access);
+      return (Perigee  => Pl.Value.Perigee,
+              Jd_Tt    => One (Pl.Value.Jd_Tt),
+              Distance => One (Pl.Value.Distance));
+   end Next_Moon_Apsis;
+
+   function Next_Moon_Node
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Node_Propagated
+   is
+      Pl : constant Node_Results.Result := Next_Moon_Node (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Node_Results.Result :=
+           Next_Moon_Node (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      Check_Start (Jd_Tt, Moved'Access);
+      return (Ascending => Pl.Value.Ascending,
+              Jd_Tt     => U.Build
+                (Pl.Value.Jd_Tt, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+                 [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   end Next_Moon_Node;
+
+   function Next_Lunar_Eclipse
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Lunar_Eclipse_Propagated
+   is
+      Pl : constant Lunar_Eclipse_Results.Result :=
+        Next_Lunar_Eclipse (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Lunar_Eclipse_Results.Result :=
+           Next_Lunar_Eclipse (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+
+      function One (Raw : Real) return Propagated is
+        (U.Build (Raw, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+                  [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      Check_Start (Jd_Tt, Moved'Access);
+      return (Kind => Pl.Value.Kind,
+              Jd_Tt => One (Pl.Value.Jd_Tt),
+              Separation => One (Pl.Value.Separation),
+              Umbral_Magnitude => One (Pl.Value.Umbral_Magnitude),
+              Penumbral_Magnitude => One (Pl.Value.Penumbral_Magnitude));
+   end Next_Lunar_Eclipse;
+
+   function Next_Solar_Eclipse
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Solar_Eclipse_Propagated
+   is
+      Pl : constant Solar_Eclipse_Results.Result :=
+        Next_Solar_Eclipse (Jd_Tt.Value);
+
+      function Moved (D : Real) return Boolean is
+         R : constant Solar_Eclipse_Results.Result :=
+           Next_Solar_Eclipse (Jd_Tt.Value + D);
+      begin
+         return R.Ok and then abs (R.Value.Jd_Tt - Pl.Value.Jd_Tt) > 1.0E-3;
+      end Moved;
+
+      function One (Raw : Real) return Propagated is
+        (U.Build (Raw, [0.0], [Jd_Tt.Value], [Jd_Tt.Std_Dev],
+                  [U_Jd_Lo], [U_Jd_Hi], [U_Name ("jd_tt")], Corr));
+   begin
+      if not Pl.Ok then
+         raise U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      Check_Start (Jd_Tt, Moved'Access);
+      return (Kind => Pl.Value.Kind,
+              Jd_Tt => One (Pl.Value.Jd_Tt),
+              Axis_Distance => One (Pl.Value.Axis_Distance));
+   end Next_Solar_Eclipse;
 end Ricemath_Sky.Phases;
