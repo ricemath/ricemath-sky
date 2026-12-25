@@ -165,7 +165,7 @@ class Repo:
                 best[ref.get("work", "")] = max(best.get(ref.get("work", ""), 0), RANK.get(ref.get("read"), 0))
         for path in sorted((self.root / "spec").glob("*.yaml")):
             text = path.read_text(encoding="utf-8")
-            for block in re.split(r"^\s+- source:", text, flags=re.MULTILINE)[1:]:
+            for block in re.split(r"^\s+- ", text, flags=re.MULTILINE)[1:]:
                 work = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
                 read = re.search(r"^\s+read:\s*(\S+)", block, re.MULTILINE)
                 if not work:
