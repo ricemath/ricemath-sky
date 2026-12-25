@@ -44,7 +44,7 @@ export function measured(
     const item = result as unknown as Item;
     return [[item.value, item.stdDev, noteOf(warnings, null)]];
   }
-  const unavailableText = result["unavailable"] as Record<string, string>;
+  const unavailableText = result.unavailable as Record<string, string>;
   return Object.keys(result)
     .filter((key) => key !== "warnings" && key !== "unavailable")
     .map((key): Cell[] => {
