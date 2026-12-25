@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Ada: numbers with an uncertainty: `Measured` overloads of the same name for `Galactic_To_Equatorial`, `Phase_Angle`, `Illuminated_Fraction`, `Bright_Limb_Angle` and `Sun_Position` (five outputs, each with its own std_dev and gradient), with the Frames, Time and refraction overloads already there. The value has the bits of the plain call. The plain calls do not change. The functions of the second half of the C header follow in a later task.
 - Python: a source package that needs no built C library (job `sdist` of `wheels.yml`) and wheels for free-threaded Python 3.14t (job `freethreaded`); both are artifacts named `extra-...` and are not published.
 - COBOL: numbers with an uncertainty: a program with the ending `-U` for each of the 42 functions that have a `_propagate` call (`cobol/src/rmsky-u.cob`, `cobol/copy/rmsky-uncertain.cpy`), a note text for each output (`near_limit: <input>` or `unavailable: <reason>`), and the example `cobol/examples/uncertain.cob`. The plain calls do not change. Ada and Fortran have the first group only; the rest follows in a later row.
 - R: the scalar functions accept values of S3 class `uncertain` in any real argument, mixed with plain numbers (accessors `nominal()`, `std_dev()`, optional `covariance()`). Unavailable fields are `NA` with an `unavailable` mapping; `near_limit` warnings name the input. Python and R pages have an Uncertainty section. The plain calls do not change.
