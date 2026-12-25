@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Fortran and COBOL: `constellation_at`, `constellation_at_b1875` and `local_solar_eclipse` (Fortran: `sky_constellation_at`, `sky_constellation_at_b1875`, `sky_local_solar_eclipse`; COBOL: `CALL` of the `rm_sky_` names with the new records in `rmsky-types.cpy`). Fortran has a user page, `fortran/README.md`.
 - COBOL: numbers with an uncertainty: a program with the ending `-U` for each of the 42 functions that have a `_propagate` call (`cobol/src/rmsky-u.cob`, `cobol/copy/rmsky-uncertain.cpy`), a note text for each output (`near_limit: <input>` or `unavailable: <reason>`), and the example `cobol/examples/uncertain.cob`. The plain calls do not change. Ada and Fortran have the first group only; the rest follows in a later row.
 - R: the scalar functions accept values of S3 class `uncertain` in any real argument, mixed with plain numbers (accessors `nominal()`, `std_dev()`, optional `covariance()`). Unavailable fields are `NA` with an `unavailable` mapping; `near_limit` warnings name the input. Python and R pages have an Uncertainty section. The plain calls do not change.
 - C library: archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for the processor levels `x86-64-v3` and `x86-64-v4` (Linux and Windows x86_64); the normal archives stay baseline.

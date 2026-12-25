@@ -630,6 +630,19 @@ Functions with this form: mean_obliquity, nutation, ecliptic_to_equatorial, equa
 
 **Outputs that are unavailable:** at a point where an output has no single slope (the zenith for azimuth and altitude, a separation of 0, a pole for an angle of longitude) an output with an input of standard deviation above 0 is unavailable, with a reason that names the input. A function with one output gives an error.
 
+## New in Fortran and COBOL: constellations and the local solar eclipse
+
+Three functions of the C library are now in the Fortran and COBOL folders: `constellation_at`, `constellation_at_b1875` and `local_solar_eclipse`. Angles are in radians, times are TT Julian days, `delta_t` is in seconds and `height_m` is in metres. An invalid input gives an error that names it (`declination`, `latitude`, `height_m`, `boundaries`). The inputs, results and errors are on `fortran/README.md` and `cobol/README.md`.
+
+Example (Fortran), with the real output:
+
+```fortran
+call sky_constellation_at_b1875(1.0_c_double, 0.5_c_double, rows, c, err)
+print *, sky_constellation_label(c)
+```
+
+For a table of one row, `0.0, 6.0, -1.5, Nea`, this prints `Nea`. A declination of 2.0 gives an error with `err%field` equal to `declination`.
+
 ## Numbers with an uncertainty (COBOL)
 
 In COBOL, each function that has the Rust form above has a program with the ending `-U`, for example `sky-delta-t-u` for `rm_sky_delta_t`. It takes the values and the standard deviations as two tables, in the order of the plain inputs, and gives a table of values, standard deviations and slopes. The plain call does not change. A note field for each output is empty, shows `near_limit: <input>` (the status is still 0 and the result is complete) or `unavailable: <reason>`. A bad standard deviation gives an error that names `std_dev`. See `cobol/README.md` and `cobol/examples/uncertain.cob`.
