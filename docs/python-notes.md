@@ -124,3 +124,7 @@ A `BodyState` with a NaN value raises `NoValueError`.
 - An absent event is `None`.
 - The `kind` argument of `twilight` accepts a `Twilight` enum or an `int`.
 - The units are the same as in Rust: angles are in radians, and times are Julian days in TT or UT1.
+
+## How the packages are built
+
+The abi3 wheels hold the pyo3 module and the C library in `_lib/`. The source package holds only Rust sources: the pyo3 module links the C functions into its own file (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), and the ctypes layer loads that file as its last choice. Free-threaded Python (3.14t) uses its own wheels, built with `--no-default-features --features free-threaded`, and the module then declares that it does not need the GIL.

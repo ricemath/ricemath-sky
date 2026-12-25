@@ -648,6 +648,48 @@ cp -R python/pyrmathsky target/pyo3-site/
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3-site/pyrmathsky/_native_pyo3.abi3.so
 PYTHONPATH=target/pyo3-site PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
+step "Python: keep.rs lists every exported C function (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+step "Python: pyo3 crate checks with the free-threaded feature and the normal Python"
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest-path "$PYO3_MANIFEST" --no-default-features --features free-threaded
+step "Python: source package (contents, install with no built C library, replay)"
+if command -v maturin >/dev/null 2>&1; then
+  python3 -I - <<'PY'
+import pathlib
+import shutil
+
+shutil.rmtree("target/sdist-out", ignore_errors=True)
+for name in ("LICENSE-MIT", "LICENSE-APACHE"):
+    shutil.copy(name, pathlib.Path("python") / name)
+PY
+  (cd python && maturin sdist --quiet --out ../target/sdist-out)
+  python3 -I - <<'PY'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path("target/sdist-out").glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = tar.getnames()
+top = names[0].split("/")[0]
+banned = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+bad = [n for n in names if n.endswith(banned)]
+if bad:
+    sys.exit(f"gate: ERROR: built files in the source package: {bad}")
+for need in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+             "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"):
+    if f"{top}/{need}" not in names:
+        sys.exit(f"gate: ERROR: {need} is not in the source package")
+PY
+  bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+else
+  fail "maturin is not installed (needed for the source package check)"
+fi
+python3 -I -c 'import pathlib; [pathlib.Path("python", n).unlink(missing_ok=True) for n in ("LICENSE-MIT", "LICENSE-APACHE")]'
+
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
   perl -Iperl/lib -c "$f"

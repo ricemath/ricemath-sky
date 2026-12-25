@@ -1549,6 +1549,14 @@ Newest first. The full list is in the [CHANGELOG.md](https://github.com/ricemath
 
 ## Help
 
+## Platforms
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 and later) | abi3 wheels | built by `wheels.yml` and published on a tag |
+| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python (3.14t) | own wheels (feature `free-threaded`) | built by `wheels.yml` for a manual run or a `.0.0` tag, not on PyPI yet |
+
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sky/issues).
 
 ---
