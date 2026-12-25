@@ -1,6 +1,0 @@
-SKY-BIBLIOGRAPHY-1: fix lint findings in bibliography tool, test and rustdoc
-
-Split check/check_entry into helpers, remove the shebang and unused name, fix
-type-narrowing in the test, and backtick names in generated gap reasons.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
