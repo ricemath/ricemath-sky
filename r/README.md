@@ -445,16 +445,39 @@ Each function takes plain numbers and gives a number or a named list.
 
 **Example:** with one row `list(ra_low = 0, ra_high = 2*pi, dec_low = 0.5, abbreviation = "Aaa")`, `constellation_at_b1875(1, 0.7, rows)` gives `"Aaa"` and `constellation_at_b1875(1, 0.2, rows)` gives `NULL`.
 
-### `rise_transit_set`, `next_apsis_search` and `planet_transit_search`
+### `rise_transit_set`
 
-**In plain words:** Search functions that take R functions of your own. An R error in your function is caught: the call stops with a `ricemath_sky_error` and R does not crash. A result of the wrong length is also an error.
+**In plain words:** Finds when any body rises, crosses the meridian and sets in one day at one place. You need it for a body that the library has no ready function for. You give the body as a small function.
 
-**Inputs and callbacks:**
-- `rise_transit_set(jd_ut1_start, delta_t, latitude, longitude, body)`: `body(jd_tt)` gives `c(right_ascension, declination, standard_altitude)` in radians.
-- `next_apsis_search(jd_tt, apsis, step_days, distance)`: `apsis` is 0 or 1 as in `next_apsis_kepler`; `distance(jd_tt)` gives one number.
-- `planet_transit_search(jd_tt_start, jd_tt_end, sun_radius_km, planet_radius_km, sun, planet)`: `sun(jd_tt)` and `planet(jd_tt)` give `c(right_ascension, declination, distance_au)`.
+**Inputs:**
+- `jd_ut1_start`, `delta_t`, `latitude`, `longitude`: the UT1 Julian day at the start of the day, TT minus UT1 in seconds, and the place in radians (east is positive).
+- `body`: an R function. `body(jd_tt)` gives `c(right_ascension, declination, standard_altitude)` in radians.
 
-**Result:** a named list: `rise`, `transit`, `set`, `has_rise`, `has_transit`, `has_set` (UT1 days; flag 0 and NaN time when the event does not happen); `jd_tt` and `distance`; or `has_transit`, `has_interior`, `exterior_ingress`, `interior_ingress`, `greatest`, `interior_egress`, `exterior_egress`, `min_separation` (TT days and radians).
+**Result:** a named list: `rise`, `transit`, `set` (UT1 Julian days) and `has_rise`, `has_transit`, `has_set` (1 or 0). An event that does not happen has flag 0 and time NaN.
+
+**It fails when:** an input is not a number or is outside its range, or `body` raises an R error or gives a result that is not three numbers (class `ricemath_sky_error`; R does not crash).
+
+**Example:** `rise_transit_set(2460000.5, 69, 0.5, 0, function(jd) c(1, 0.2, -0.0145))` gives all three flags 1.
+
+### `next_apsis_search`
+
+**In plain words:** Finds the next perihelion or aphelion from a distance function that you give.
+
+**Inputs:** `jd_tt` (TT Julian day to search from), `apsis` (0 perihelion, 1 aphelion), `step_days` (search step, days), `distance` (an R function: `distance(jd_tt)` gives one number).
+
+**Result:** a list with `jd_tt` and `distance` (unit of your function).
+
+**It fails when:** an input is not a number or is outside its range, or `distance` fails or gives more than one number (class `ricemath_sky_error`).
+
+**Example:** for a two-body orbit with `a` 1.5, `e` 0.3 and mean motion 0.01, `next_apsis_search` agrees with `next_apsis_kepler` to 1e-3 day (test `r/tests/testthat/test-search.R`).
+
+### `planet_transit_search`
+
+**In plain words:** Finds a transit of Mercury or Venus over the Sun from two position functions that you give.
+
+**Inputs:** `jd_tt_start`, `jd_tt_end` (a window of at most 30 days), `sun_radius_km`, `planet_radius_km`, `sun` and `planet` (R functions: `f(jd_tt)` gives `c(right_ascension, declination, distance_au)`).
+
+**Result:** a list: `has_transit`, `has_interior` (1 or 0), `exterior_ingress`, `interior_ingress`, `greatest`, `interior_egress`, `exterior_egress` (TT Julian days) and `min_separation` (radians).
 
 **It fails when:** an input is not a number or is outside its range, or a callback fails (class `ricemath_sky_error`).
 
