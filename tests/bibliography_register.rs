@@ -18,7 +18,11 @@ fn each_failure_of_the_check_is_proved_on_a_small_sample() {
         println!("SKIP: python3 cannot start");
         return;
     };
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -33,5 +37,9 @@ fn the_register_of_this_repository_passes_the_check() {
         println!("SKIP: python3 cannot start");
         return;
     };
-    assert!(checked.status.success(), "{}", String::from_utf8_lossy(&checked.stdout));
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stdout)
+    );
 }
