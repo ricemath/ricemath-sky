@@ -1,5 +1,6 @@
 //! Release verification with fresh independent references and contract probes.
 mod common;
+mod tool_present;
 use ricemath_sky::constants::{J2000, JD_CALENDAR_END, JD_CALENDAR_MIN, JD_SPAN};
 use ricemath_sky::*;
 
@@ -852,6 +853,9 @@ fn generator_manifest_lists_fixture_by_tests_fixtures_name() {
 #[test]
 fn reference_provenance_inventory() {
     // Given each oracle reference, when inspected, then hashes, versions, date, precision and routes are recorded.
+    if !tool_present::tool_present("sha256sum", "--version") {
+        return;
+    }
     let manifest = root_file("tests/fixtures/MANIFEST");
     let mut hashed = 0;
     for l in manifest
@@ -922,6 +926,9 @@ fn report_cells<'a>(report: &'a str, tag: &str) -> Vec<&'a str> {
 
 /// Each fresh-reference generator has its source hash, version, date and precision recorded.
 fn generator_source_hashes(report: &str, first: &str, second: &str) {
+    if !tool_present::tool_present("sha256sum", "--version") {
+        return;
+    }
     let shared = report_cells(report, "reference");
     let [version, date, precision] = shared[..] else {
         panic!("version, date, precision: {shared:?}");
