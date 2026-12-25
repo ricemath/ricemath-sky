@@ -44,12 +44,12 @@ SAMPLE = {
 }
 
 
-def split(text):
+def split(text: str) -> list[str]:
     """Return the non-empty comma separated items of text."""
     return [i.strip() for i in text.split(",") if i.strip()]
 
 
-def wrap(head, items, tail, indent):
+def wrap(head: str, items: list[str], tail: str, indent: str) -> str:
     """Return head + items + tail in lines of at most 100 characters."""
     lines, cur = [], head
     for k, item in enumerate(items):
@@ -134,7 +134,7 @@ def wrapper(name: str, pre: list[str], args: list[str], n: int, m: int) -> str:
         "    detail%code = 0",
         wrap(
             f"    code = c_{name}_propagate(",
-            pnames + ["v", "u", "cp", "ov", "os", "onote", "grad", "detail"],
+            [*pnames, "v", "u", "cp", "ov", "os", "onote", "grad", "detail"],
             ")",
             "    ",
         ),
@@ -198,7 +198,8 @@ def test_text(items: list[tuple]) -> str:
         + ", ' forms checked'\n\ncontains\n\n"
         "  subroutine check(ok, what)\n    logical, intent(in) :: ok\n"
         "    character(len=*), intent(in) :: what\n"
-        "    if (.not. ok) then\n      failures = failures + 1\n      print '(2a)', 'check failed: ', what\n"
+        "    if (.not. ok) then\n      failures = failures + 1\n"
+        "      print '(2a)', 'check failed: ', what\n"
         "    end if\n  end subroutine check\n\nend program test_measured_all\n"
     )
 

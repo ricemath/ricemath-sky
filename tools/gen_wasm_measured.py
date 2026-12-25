@@ -52,16 +52,22 @@ def main() -> None:
         quoted = ", ".join(repr(a) for a in args)
         js.append(f"  {name}: {{ pre: {len(pre)}, inputs: [{quoted}] }},")
         names.append(name)
-    # Functions with only the array form `_propagate` in the C library: (name, outputs of the JS record).
+    # Functions with only the array form `_propagate` in the C library:
+    # (name, outputs of the JS record).
     for name, outputs in ARRAY_FORM:
         m = re.search(
-            r'^propagate! \{ "[^"]*", rm_sky_' + name + r'_propagate, \w+,\n\[([^\]]*)\], \[([^\]]*)\], (\d+), (\d+),',
+            r'^propagate! \{ "[^"]*", rm_sky_'
+            + name
+            + r"_propagate, \w+,\n\[([^\]]*)\], \[([^\]]*)\], (\d+), (\d+),",
             PROPAGATE,
             re.MULTILINE,
         )
         assert m, name
         pre, args = split(m[1]), split(m[2])
-        rust.append(f"entry_p! {{ {name}, rm_sky_{name}_propagate, {len(pre)}, [{', '.join(pre)}], {m[3]}, {m[4]} }}\n")
+        rust.append(
+            f"entry_p! {{ {name}, rm_sky_{name}_propagate, {len(pre)}, "
+            f"[{', '.join(pre)}], {m[3]}, {m[4]} }}\n"
+        )
         quoted = ", ".join(repr(a.strip('"')) for a in args)
         extra = f", outputs: [{', '.join(repr(o) for o in outputs)}]" if outputs else ""
         if name == "next_apsis_kepler":
