@@ -2,6 +2,7 @@
 """Mirror the C ABI and load its shared library."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -62,21 +63,38 @@ jd_tt delta_t latitude longitude height_m > local_eclipse
 """
 
 
+def _module_file() -> str | None:
+    """Return the file of the pyo3 module without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return None if spec is None else spec.origin
+
+
 def load() -> ct.CDLL:
-    """Load RICEMATH_SKY_LIB, otherwise the wheel's _lib/, otherwise the repository library."""
+    """Load RICEMATH_SKY_LIB, _lib/, the repository library, then the pyo3 module file."""
     filename = "libricemath_sky_capi" + (".dylib" if sys.platform == "darwin" else ".so")
     if sys.platform == "win32":
         filename = "ricemath_sky_capi.dll"
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_SKY_LIB")
-    chosen = explicit or str(bundled if bundled.is_file() else default)
+    module = _module_file()
+    if explicit:
+        chosen = explicit
+    elif bundled.is_file():
+        chosen = str(bundled)
+    elif default.is_file() or module is None:
+        chosen = str(default)
+    else:
+        chosen = module
     try:
         library = ct.CDLL(chosen)
     except OSError as error:
         message = (
             f"Cannot load RICEMATH_SKY_LIB={explicit!r}; wheel library: {bundled}; "
-            f"repository library: {default}"
+            f"repository library: {default}; pyo3 module file: {module}"
         )
         raise LibraryNotFoundError(message) from error
     for line in FUNCTIONS.split(";"):

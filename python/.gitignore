@@ -1,2 +1,4 @@
 # The C library that the wheel build copies in (see pyproject.toml).
 /pyrmathsky/_lib/
+/LICENSE-MIT
+/LICENSE-APACHE
