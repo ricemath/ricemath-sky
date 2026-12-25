@@ -43,7 +43,7 @@ fn go_exports(dir: &Path) -> BTreeSet<String> {
     for e in fs::read_dir(dir).expect("read go dir") {
         let p = e.unwrap().path();
         let n = p.file_name().unwrap().to_string_lossy().to_string();
-        if !n.ends_with(".go") || n.ends_with("_test.go") {
+        if p.extension().is_none_or(|x| x != "go") || n.ends_with("_test.go") {
             continue;
         }
         for line in fs::read_to_string(&p).unwrap().lines() {
