@@ -32,3 +32,7 @@ Which functions have a `_u` and a `_propagate` form, and where the formula has a
 ## Java
 
 The Java package has a `Measured` overload for every in-scope function that has a C `_propagate` form (the first group of the C header). The functions that the C header does not yet cover have no Java overload. The seams and limits are those of the C functions.
+
+## Ada
+
+The Ada package has a `Measured` overload for the first functions of the C header (the first group plus `moon_illumination`, `moon_topocentric`, `moon_horizontal`, `geocentric_observer`, `topocentric_equatorial`, `equation_of_time`, `sun_hour_angle`, `sun_horizontal`, `moon_position`). The nine functions of part 1 use a numeric gradient of the plain call. `lunar_shadow_radii` and the event functions (`next_*`) are a later task. The seams and limits are those of the C functions.
