@@ -719,6 +719,8 @@ if command -v octave >/dev/null 2>&1 && command -v mkoctfile >/dev/null 2>&1; th
 fi
 printf 'MATLAB build/tests: %ss\n' "$((SECONDS - MATLAB_START))"
 
+step "Excel: generated _U sources are current"
+python3 -I tools/gen_excel_uncertain.py --check
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 EXCEL_START=$SECONDS
@@ -728,8 +730,6 @@ if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then
 else
   echo "SKIPPED: node or excel/tools/addin.mjs missing"
 fi
-step "Excel: generated _U sources are current"
-python3 -I tools/gen_excel_uncertain.py --check
 python3 -I tools/gen_xll_uncertain.py --check
 step "Excel: tsc --strict --noEmit"
 if command -v tsc >/dev/null 2>&1; then
