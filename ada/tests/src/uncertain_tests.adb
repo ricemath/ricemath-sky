@@ -6,6 +6,7 @@ with Ricemath_Sky.Refraction;
 with Ricemath_Sky.Time;
 with Ricemath_Sky.Frames;
 with Ricemath_Sky.Illumination;
+with Ricemath_Sky.Sun;
 
 package body Uncertain_Tests is
 
@@ -15,6 +16,7 @@ package body Uncertain_Tests is
    package R is new Ricemath_Sky.Refraction (Long_Float, Sky);
    package Tm is new Ricemath_Sky.Time (Long_Float, Sky);
    package Fr is new Ricemath_Sky.Frames (Long_Float, Sky);
+   package Sn is new Ricemath_Sky.Sun (Long_Float, Sky);
    package Il is new Ricemath_Sky.Illumination (Long_Float, Sky);
    use R.U;
 
@@ -301,6 +303,60 @@ package body Uncertain_Tests is
       Assert (Raised, "coincident directions are unavailable");
    end Test_Illumination;
 
+   --  Sun_Position overload: same bits as the plain call, each of the five
+   --  gradients equal to a central difference, a near-limit case, a bad
+   --  std_dev and a correlated 1 x 1 matrix.
+   procedure Test_Sun (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Jd : constant Long_Float := 2_459_000.5;
+      H  : constant Long_Float := 0.01;
+      P  : constant Sn.Position_Propagated := Sn.Sun_Position ((Jd, 0.1));
+      Pl : constant Sn.Position_Results.Result := Sn.Sun_Position (Jd);
+      Up : constant Sn.Position_Results.Result := Sn.Sun_Position (Jd + H);
+      Dn : constant Sn.Position_Results.Result := Sn.Sun_Position (Jd - H);
+      Edge : constant Sn.Position_Propagated :=
+        Sn.Sun_Position ((Sky.J2000 + Sky.Jd_Span - 0.5, 1.0));
+      Raised : Boolean := False;
+
+      function Close (G, Hi, Lo : Long_Float) return Boolean is
+        (abs (G - (Hi - Lo) / (2.0 * H)) < 1.0E-6);
+   begin
+      Assert (Pl.Ok and then Sn.F.U.Value (P.True_Longitude)
+                              = Pl.Value.True_Longitude
+              and then Sn.F.U.Value (P.Declination) = Pl.Value.Declination
+              and then Sn.F.U.Value (P.Distance) = Pl.Value.Distance,
+              "sun bits");
+      Assert (Close (P.True_Longitude.Gradient (1), Up.Value.True_Longitude,
+                     Dn.Value.True_Longitude)
+              and then Close (P.Apparent_Longitude.Gradient (1),
+                              Up.Value.Apparent_Longitude,
+                              Dn.Value.Apparent_Longitude)
+              and then Close (P.Distance.Gradient (1), Up.Value.Distance,
+                              Dn.Value.Distance)
+              and then Close (P.Right_Ascension.Gradient (1),
+                              Up.Value.Right_Ascension,
+                              Dn.Value.Right_Ascension)
+              and then Close (P.Declination.Gradient (1),
+                              Up.Value.Declination, Dn.Value.Declination),
+              "sun gradients against central difference");
+      Assert (abs (P.Right_Ascension.Std_Dev
+                   - 0.1 * abs (P.Right_Ascension.Gradient (1))) < 1.0E-12,
+              "sun std_dev");
+      Assert (Sn.F.U.Image (Edge.Distance.Note) = "near_limit: jd_tt",
+              "sun near limit: " & Sn.F.U.Image (Edge.Distance.Note));
+      begin
+         declare
+            B : constant Sn.Position_Propagated :=
+              Sn.Sun_Position ((Jd, -1.0));
+         begin
+            Assert (B.Distance.Std_Dev < 0.0, "unreachable");
+         end;
+      exception
+         when Sn.F.U.Binding_Error => Raised := True;
+      end;
+      Assert (Raised, "bad std_dev raises");
+   end Test_Sun;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
@@ -315,6 +371,8 @@ package body Uncertain_Tests is
         (T, Test_Frames'Unrestricted_Access, "frames overloads");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Illumination'Unrestricted_Access, "illumination overloads");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Sun'Unrestricted_Access, "sun overloads");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is

@@ -110,4 +110,93 @@ package body Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
            (H.Value, Sun_Position (Tt.Value).Value.Declination, Latitude);
       end;
    end Sun_Horizontal;
+
+   --  Derivatives of the formulas of Sun_Position by the chain rule (as
+   --  src/sun.rs): T in centuries, the output per day is the slope / 36525.
+   function Sun_Position
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Position_Propagated
+   is
+      Pl : constant Position_Results.Result := Sun_Position (Jd_Tt.Value);
+      K  : constant Real := C (Sky.Pi_64 / 180.0);
+   begin
+      if not Pl.Ok then
+         raise F.U.Binding_Error with Error_Text (Pl.Fault);
+      end if;
+      declare
+         Per_Day : constant Real := 1.0 / Sky.Days_Per_Julian_Century;
+         T  : constant Real :=
+           (Jd_Tt.Value - Sky.J2000) / Sky.Days_Per_Julian_Century;
+         Mr : constant Real :=
+           M.Deg_To_Rad
+             (C (357.52911) + C (35999.05029) * T - C (0.0001537) * T * T);
+         Dm : constant Real := K * (C (35999.05029) - C (0.0003074) * T);
+         C1 : constant Real :=
+           C (1.914602) - C (0.004817) * T - C (0.000014) * T * T;
+         C2 : constant Real := C (0.019993) - C (0.000101) * T;
+         Dc : constant Real :=
+           (-C (0.004817) - C (0.000028) * T) * Sin (Mr)
+           + C1 * Cos (Mr) * Dm
+           - C (0.000101) * Sin (2.0 * Mr)
+           + C2 * 2.0 * Cos (2.0 * Mr) * Dm
+           + C (0.000289) * 3.0 * Cos (3.0 * Mr) * Dm;
+         Dl0 : constant Real := C (36000.76983) + C (0.0006064) * T;
+         D_True : constant Real := Dl0 + Dc;
+         E  : constant Real := C (0.016708634) - C (0.000042037) * T
+           - C (0.0000001267) * T * T;
+         De : constant Real := -C (0.000042037) - C (0.0000002534) * T;
+         Centre : constant Real :=
+           C1 * Sin (Mr) + (C2 * Sin (2.0 * Mr)
+                            + C (0.000289) * Sin (3.0 * Mr));
+         V  : constant Real := Mr + Centre * K;
+         Dv : constant Real := Dm + Dc * K;
+         Den : constant Real := 1.0 + E * Cos (V);
+         Dden : constant Real := De * Cos (V) - E * Sin (V) * Dv;
+         D_Dist : constant Real :=
+           C (1.000001018)
+           * (-2.0 * E * De / Den - (1.0 - E * E) * Dden / (Den * Den));
+         Om : constant Real := M.Deg_To_Rad (C (125.04) - C (1934.136) * T);
+         Dom : constant Real := -C (1934.136) * K;
+         D_App : constant Real := K * (D_True - C (0.00478) * Cos (Om) * Dom);
+         Mo : constant Propagated := F.Mean_Obliquity ((Jd_Tt.Value, 0.0));
+         D_Obl : constant Real :=
+           Mo.Gradient (1)
+           - K * C (0.00256) * Sin (Om) * Dom * Per_Day;
+         Raw_Obl : constant Real :=
+           Mo.Raw + M.Deg_To_Rad (C (0.00256) * Cos (Om));
+         Eq : constant F.Pair :=
+           F.Ecliptic_To_Equatorial
+             ((Pl.Value.Apparent_Longitude, 0.0), (0.0, 0.0),
+              (Raw_Obl, 0.0));
+         X  : constant F.U.Gradient_Array (1 .. 1) := [Jd_Tt.Value];
+         Sd : constant F.U.Gradient_Array (1 .. 1) := [Jd_Tt.Std_Dev];
+         Lo : constant F.U.Gradient_Array (1 .. 1) :=
+           [Sky.J2000 - Sky.Jd_Span];
+         Hi : constant F.U.Gradient_Array (1 .. 1) :=
+           [Sky.J2000 + Sky.Jd_Span];
+         Nm : constant F.U.Name_Array (1 .. 1) := [F.U.Name_Of ("jd_tt")];
+
+         function One (Raw, Slope : Real) return Propagated is
+           (F.U.Build (Raw, [Slope], X, Sd, Lo, Hi, Nm, Corr));
+      begin
+         if not F.U.Is_Valid_Std (Jd_Tt.Std_Dev) then
+            raise F.U.Binding_Error with
+              "std_dev of jd_tt must be finite and at least 0";
+         end if;
+         return
+           (True_Longitude     => One (Pl.Value.True_Longitude,
+                                       K * D_True * Per_Day),
+            Apparent_Longitude => One (Pl.Value.Apparent_Longitude,
+                                       D_App * Per_Day),
+            Distance           => One (Pl.Value.Distance, D_Dist * Per_Day),
+            Right_Ascension    =>
+              One (Pl.Value.Right_Ascension,
+                   Eq.A.Gradient (1) * D_App * Per_Day
+                   + Eq.A.Gradient (3) * D_Obl),
+            Declination        =>
+              One (Pl.Value.Declination,
+                   Eq.B.Gradient (1) * D_App * Per_Day
+                   + Eq.B.Gradient (3) * D_Obl));
+      end;
+   end Sun_Position;
 end Ricemath_Sky.Sun;

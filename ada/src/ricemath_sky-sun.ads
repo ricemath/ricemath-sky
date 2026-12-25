@@ -21,4 +21,27 @@ package Ricemath_Sky.Sun with SPARK_Mode => Off is  --  float math
    --  Errors: jd_ut1, delta_t, latitude, longitude, then converted jd_tt.
    function Sun_Horizontal (Jd_Ut1, Delta_T, Latitude, Longitude : Real)
       return F.Horizontal_Results.Result;
+
+   --  Numbers with an uncertainty for Sun_Position: a Measured jd_tt and an
+   --  optional correlation matrix (a 1 x 1 matrix). Each of the five
+   --  outputs has its own std_dev and gradient; the value has the bits of
+   --  the plain call. No seam: the wrap of an angle to [0, 2 pi) changes a
+   --  value by a whole turn and no derivative. A jd_tt within 2 std_dev of
+   --  the range edge gives near_limit: jd_tt. A bad std_dev or a core error
+   --  raises Binding_Error.
+   subtype Measured is F.Measured;
+   subtype Propagated is F.Propagated;
+   subtype Matrix is F.Matrix;
+
+   type Position_Propagated is record
+      True_Longitude     : Propagated (1);
+      Apparent_Longitude : Propagated (1);
+      Distance           : Propagated (1);
+      Right_Ascension    : Propagated (1);
+      Declination        : Propagated (1);
+   end record;
+
+   function Sun_Position
+     (Jd_Tt : Measured; Corr : Matrix := F.U.No_Corr)
+      return Position_Propagated;
 end Ricemath_Sky.Sun;
