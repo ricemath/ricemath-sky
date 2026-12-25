@@ -46,6 +46,7 @@ class Repo:
     """The register of one checkout."""
 
     def __init__(self, root: pathlib.Path) -> None:
+        """Load the register files below `root`."""
         self.root = root
         bib = root / "docs/bibliography"
         self.works = self._toml(bib / "works.toml")
@@ -88,7 +89,7 @@ class Repo:
         return None
 
     def headings(self, ref: str) -> bool:
-        """True when a method reference docs/methods/<m>.md#<heading> exists."""
+        """Return True when a method reference docs/methods/<m>.md#<heading> exists."""
         file, _, anchor = ref.partition("#")
         path = self.root / file
         if not file.startswith("docs/methods/") or not path.exists() or not anchor:
@@ -109,7 +110,7 @@ class Repo:
         return ""
 
     def complete(self, name: str, seen: frozenset[str] = frozenset()) -> bool:
-        """The completeness rule of docs/bibliography/README.md."""
+        """Apply the completeness rule of docs/bibliography/README.md."""
         found = self.entry(name)
         if found is None or name in seen:
             return False
@@ -125,7 +126,7 @@ class Repo:
         return any(self.ref_counts(ref) for ref in ent.get("refs", []))
 
     def ref_counts(self, ref: dict) -> bool:
-        """True when one ref has a locator and was read directly or via a known work."""
+        """Return True when a ref has a locator and was read directly or via a known work."""
         if ref.get("read") not in ("direct", "via") or ref.get("locator", "missing") in (
             "",
             "missing",
@@ -149,7 +150,8 @@ class Repo:
             "missing",
         ):
             errors.append(
-                f"{name}: ref {work}: a direct or via ref needs a locator; write it from the text that was read"
+                f"{name}: ref {work}: a direct or via ref needs a locator; write it from the "
+                f"text that was read"
             )
 
     def check_entry(self, name: str, ent: dict, errors: list[str]) -> None:
@@ -165,13 +167,14 @@ class Repo:
             return
         if not self.headings(ent.get("method", "")):
             errors.append(
-                f"{name}: method heading missing; write docs/methods/<module>.md#<heading> and the section"
+                f"{name}: method heading missing; write docs/methods/<module>.md#<heading> "
+                f"and the section"
             )
         for ref in ent.get("refs", []):
             self.check_ref(name, ref, errors)
 
     def spec_faults(self, errors: list[str]) -> None:
-        """A spec citation with `work:` names a known work and does not claim more than the register."""
+        """Check that a spec citation with `work:` claims no more than the register."""
         best: dict[str, int] = {}
         for ent in self.funcs.values():
             for ref in ent.get("refs", []):
@@ -190,7 +193,8 @@ class Repo:
                     errors.append(f"{path.name}: citation work {key} is not in works.toml")
                 elif read and RANK.get(read.group(1), 0) > best.get(key, 0):
                     errors.append(
-                        f"{path.name}: citation of {key} says read: {read.group(1)}, the register says less"
+                        f"{path.name}: citation of {key} says read: {read.group(1)}, the "
+                        f"register says less"
                     )
 
     def source_faults(self, errors: list[str]) -> None:
@@ -198,11 +202,13 @@ class Repo:
         for name in self.src:
             if self.entry(name) is None and name not in self.gaps:
                 errors.append(
-                    f"{name}: public function with no entry; add it to functions.toml or to docs/missing-citations.txt"
+                    f"{name}: public function with no entry; add it to functions.toml or to "
+                    f"docs/missing-citations.txt"
                 )
             elif self.entry(name) and not self.complete(name) and name not in self.gaps:
                 errors.append(
-                    f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt or finish the entry"
+                    f"{name}: not complete; add `{name}<TAB>reason` to "
+                    f"docs/missing-citations.txt or finish the entry"
                 )
 
     def entry_faults(self, errors: list[str]) -> None:
@@ -222,7 +228,8 @@ class Repo:
                 errors.append(f"{name}: gap name does not exist in src/")
             if name not in self.first:
                 errors.append(
-                    f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)"
+                    f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list "
+                    f"only gets shorter)"
                 )
             if not reason:
                 errors.append(f"{name}: gap line needs a reason after a tab")
@@ -240,7 +247,8 @@ class Repo:
             have = path.read_text(encoding="utf-8") if path.exists() else None
             if have != text:
                 errors.append(
-                    f"{path.relative_to(self.root)}: differs from what --write gives; run tools/bibliography.py --write"
+                    f"{path.relative_to(self.root)}: differs from what --write gives; run "
+                    f"tools/bibliography.py --write"
                 )
         return errors
 
@@ -323,17 +331,18 @@ class Repo:
         return "\n".join(lines)
 
     def refs_text(self, name: str) -> list[str]:
-        """The # References lines (without the leading ///) of a function."""
+        """Return the # References lines (without the leading ///) of a function."""
         found = self.entry(name)
         assert found
         _key, ent = found
         if ent["kind"] == "same-as":
             return [f"Same as [`{ent['of']}`]: see its references. Status: " + self.status(name)]
         out = [f"Method: `{ent['method']}`. Status: " + self.status(name), ""]
-        for r in ent.get("refs", []):
-            out.append(
-                f"- {self.cite(r['work'])}; locator: {r.get('locator', 'missing')}; {PLAIN_READ[r['read']]}."
-            )
+        out.extend(
+            f"- {self.cite(r['work'])}; locator: {r.get('locator', 'missing')}; "
+            f"{PLAIN_READ[r['read']]}."
+            for r in ent.get("refs", [])
+        )
         if not ent.get("refs"):
             out.append(f"- This repository ({ent['kind']}).")
         return out
@@ -353,11 +362,12 @@ class Repo:
         return len(self.src), done, len(self.src) - done
 
     def readme_line(self) -> str:
-        """The README line with the true counts."""
+        """Return the README line with the true counts."""
         total, done, gap = self.counts()
         return (
             f"Sources: {done} of {total} public functions have a complete source and method entry; "
-            f"{gap} are open gaps (see [the bibliography](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/bibliography.md))."
+            f"{gap} are open gaps (see [the "
+            f"bibliography](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/bibliography.md))."
         )
 
     def outputs(self) -> dict[pathlib.Path, str]:
@@ -393,10 +403,8 @@ class Repo:
             else:
                 anchor = "\nFor the list of sources, what was read"
                 if anchor not in text:
-                    msg = "bibliography: README.md has no 'For the list of sources' line for the counts"
-                    raise SystemExit(
-                        msg
-                    )
+                    msg = "bibliography: README.md has no 'For the list of sources' line"
+                    raise SystemExit(msg)
                 text = text.replace(anchor, "\n" + block + "\n" + anchor, 1)
             out[readme] = text
         return out
@@ -439,7 +447,11 @@ class Repo:
                 continue
             ent = found_entry[1]
             works = ", ".join(sorted({r["work"] for r in ent.get("refs", [])})) or "none"
-            line = f"**Sources:** {ent['kind']}; works: {works}; method: `{ent.get('method', ent.get('of', ''))}`; {self.status(name)}"
+            method = ent.get("method", ent.get("of", ""))
+            line = (
+                f"**Sources:** {ent['kind']}; works: {works}; method: `{method}`; "
+                f"{self.status(name)}"
+            )
             parts[i + 1] = f"{body}\n\n{line}\n\n"
         return "".join(parts)
 
@@ -470,7 +482,8 @@ def main(argv: list[str]) -> int:
             print(f"bibliography: {e}")
         total, done, gap = repo.counts()
         print(
-            f"bibliography: {total} public functions, {done} complete, {gap} gaps, {len(errors)} faults"
+            f"bibliography: {total} public functions, {done} complete, {gap} gaps, "
+            f"{len(errors)} faults"
         )
         return 1 if errors else 0
     print(__doc__)
