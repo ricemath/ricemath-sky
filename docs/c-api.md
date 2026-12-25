@@ -55,15 +55,37 @@ This library holds a panic handler. Firmware must link only one Rust static libr
 ## Prebuilt archives
 
 Download the C archives from [GitHub Releases](https://github.com/ricemath/ricemath-sky/releases).
-The workflow builds archives for these targets:
+The workflow builds archives for these targets.
+The normal archive of a target is first in its group and is the one to use.
 
-| Target | System | Archive |
-|---|---|---|
-| `x86_64-unknown-linux-gnu` | Linux x86_64 (Ubuntu 24.04) | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | Linux ARM64 (Ubuntu 24.04) | `.tar.gz` |
-| `x86_64-apple-darwin` | macOS Intel | `.tar.gz` |
-| `aarch64-apple-darwin` | macOS Apple silicon | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | Windows x86_64 | `.zip` |
+| Target | Level | System | Archive |
+|---|---|---|---|
+| `x86_64-unknown-linux-gnu` | baseline (normal, recommended) | Linux x86_64 (Ubuntu 24.04) | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | baseline (normal, recommended) | Linux ARM64 (Ubuntu 24.04) | `.tar.gz` |
+| `x86_64-apple-darwin` | baseline (normal, recommended) | macOS Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | baseline (normal, recommended) | macOS Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | baseline (normal, recommended) | Windows x86_64 | `.zip` |
+| `aarch64-pc-windows-msvc` | baseline (normal, recommended) | Windows ARM64 | `.zip` |
+| `x86_64-unknown-linux-gnu` | `x86-64-v3` | Linux x86_64, processor level v3 | `.tar.gz` |
+| `x86_64-unknown-linux-gnu` | `x86-64-v4` | Linux x86_64, processor level v4 | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | `x86-64-v3` | Windows x86_64, processor level v3 | `.zip` |
+| `x86_64-pc-windows-msvc` | `x86-64-v4` | Windows x86_64, processor level v4 | `.zip` |
+
+The level archives are named `ricemath-sky-capi-<version>-<target>-<level>`.
+They use `-C target-cpu=<level>` and `-C target-feature=-fma`, so no fused multiply-add changes a result bit.
+Each one is replayed against the results of the baseline build before it is packed.
+If the build runner has no `x86-64-v4` processor, the archive is built and not run.
+The release text then says `<target> x86-64-v4: built and not run`.
+
+To see the level of a processor on Linux, run:
+
+```sh
+/lib64/ld-linux-x86-64.so.2 --help
+```
+
+The list at the end shows lines such as `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
+Use the normal archive when you do not know the level.
 
 The name is `ricemath-sky-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-sky-capi-<version>-<target>.zip`.
@@ -75,7 +97,7 @@ The Linux libraries need a system compatible with Ubuntu 24.04.
 
 Download `SHA256SUMS.txt` from the same release.
 Put it in the directory with the archives.
-To check all five archives, run:
+To check all the archives, run:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
