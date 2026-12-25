@@ -82,7 +82,7 @@ class BibliographyTests(unittest.TestCase):
         self.addCleanup(sample.close)
         faults = sample.faults()
         if expect is None:
-            assert faults == []
+            assert not faults
         else:
             assert any(expect in f for f in faults), f"{expect!r} not in {faults}"
 
