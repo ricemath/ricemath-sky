@@ -606,6 +606,12 @@ impl OrbitU {
     /// # See also
     ///
     /// [`next_apsis_kepler_u`]
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/planet_events.md#orbitunew_u`. Status: complete.
+    ///
+    /// - This repository (definition).
     pub fn new_u(orbit: &Orbit, std_dev: [f64; 5]) -> Result<Self, UncertainError> {
         let [a, b, c, d, e] = std_dev;
         Ok(Self {

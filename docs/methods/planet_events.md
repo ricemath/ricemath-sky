@@ -19,3 +19,7 @@ give the geocentric places at a TT Julian day in the same frame; the window is s
 separation is refined by golden-section search; the contacts are found by bisection where the separation
 equals the sum (exterior) or the difference (interior) of the semi-diameters `asin(radius / distance)`.
 No source is named by the spec.
+
+## OrbitU::new_u
+
+Definition: the function builds the five measured elements of an orbit (epoch, mean anomaly, mean motion, semi-major axis, eccentricity) from a plain `Orbit` and one standard deviation for each field, in that order. For each field it calls `Measured::new(value, std_dev)`, so the value is copied with no change and the first negative, infinite or NaN standard deviation gives an `UncertainError` (the function returns at that field). The value is not range checked here.

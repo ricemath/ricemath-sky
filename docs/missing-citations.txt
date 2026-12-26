@@ -42,7 +42,6 @@ next_solar_eclipse_propagate	same as next_solar_eclipse, which is a gap
 next_apsis_kepler	no source named; no derivation yet
 next_apsis_search	no source named; no derivation yet
 planet_transit_search	no source named; no derivation yet
-OrbitU::new_u	next part
 next_apsis_kepler_u	same as next_apsis_kepler, which is a gap
 next_apsis_kepler_propagate	same as next_apsis_kepler, which is a gap
 refraction_from_apparent	the only named source (Bennett 1982) was not read; fitted constants
@@ -66,7 +65,3 @@ delta_t	the only named source (Morrison and Stephenson 2004) was not read; fitte
 gregorian_easter	no source named; no derivation yet
 julian_day_u	same as julian_day, which is a gap
 julian_day_propagate	same as julian_day, which is a gap
-Measured::new	next part
-Measured::exact	next part
-Measured::value	next part
-Measured::std_dev	next part
