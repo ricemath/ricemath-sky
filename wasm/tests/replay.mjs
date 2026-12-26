@@ -129,8 +129,8 @@ for (const line of lines) {
 }
 
 const functions = m.functionNames;
-// The planet functions and local eclipse have no scalar fixtures. The tests in wasm/src/lib.rs compare them with Rust.
-const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'local_solar_eclipse']);
+// The planet functions, local eclipse and sun_times (a record result) have no scalar fixtures. wasm/src/lib.rs and wasm/tests/sun_times.mjs compare them with Rust.
+const noFixtures = new Set(['next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'local_solar_eclipse', 'sun_times']);
 for (const f of functions) if (!noFixtures.has(f) && !seen.has(f)) diffs.push([f, '-', 'no R line']);
 if (endCount !== rows) diffs.push(['-', '-', `R lines ${rows} != END ${endCount}`]);
 if (diffs.length) {
