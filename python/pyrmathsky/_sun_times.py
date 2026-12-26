@@ -47,7 +47,7 @@ _line = next(x for x in FUNCTIONS.split(";") if x.split()[0] == "sun_times")
 _name, *_inputs, _, _output = _line.split()
 _params = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
 sun_times = _bind(_name, _params, _output)
-sun_times.__doc__ = """Sunrise, solar noon, sunset, the three twilights and the day length of one day.
+sun_times.__doc__ = """Sunrise, noon, sunset, the three twilights and the day length of one day.
 
 Inputs: year, month (1 to 12) and day of the local clock day; utc_offset_hours (local clock
 minus UTC, with summer time in it); latitude_deg and longitude_deg in degrees (north and east

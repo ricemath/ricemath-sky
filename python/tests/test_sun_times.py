@@ -1,13 +1,23 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """sun_times: the worked examples, the Rust bits, and the error that names the argument."""
 
 import math
+import shutil
 import struct
 import subprocess
 from pathlib import Path
 
-import pyrmathsky as sky
 import pytest
+
+import pyrmathsky as sky
+
+
+def _ok(condition: object) -> None:
+    """Raise AssertionError when the condition is false."""
+    if not condition:
+        raise AssertionError
+
 
 ROOT = Path(__file__).resolve().parents[2]
 LONDON = {
@@ -30,22 +40,22 @@ def test_london_example() -> None:
         "nautical_dusk": 23.396688,
     }  # fmt: skip
     for name, value in want.items():
-        assert getattr(t, name) == pytest.approx(value, abs=1e-4)
-    assert t.astronomical_dawn is None
-    assert t.astronomical_dusk is None
-    assert t.kind == sky.DayKind.NORMAL
+        _ok(getattr(t, name) == pytest.approx(value, abs=1e-4))
+    _ok(t.astronomical_dawn is None)
+    _ok(t.astronomical_dusk is None)
+    _ok(t.kind == sky.DayKind.NORMAL)
 
 
 def test_polar_night_example() -> None:
     """Given the Tromso example, when sun_times is called, then there is no sunrise or sunset."""
     t = sky.sun_times(**TROMSO)
-    assert (t.sunrise, t.sunset, t.day_length) == (None, None, 0)
-    assert t.kind == sky.DayKind.POLAR_NIGHT
-    assert t.noon == pytest.approx(11.7034, abs=1e-4)
-    assert t.civil_dawn == pytest.approx(9.520183, abs=1e-4)
-    assert t.nautical_dusk == pytest.approx(15.628532, abs=1e-4)
-    assert t.astronomical_dawn == pytest.approx(6.471635, abs=1e-4)
-    assert t.astronomical_dusk == pytest.approx(16.934894, abs=1e-4)
+    _ok((t.sunrise, t.sunset, t.day_length) == (None, None, 0))
+    _ok(t.kind == sky.DayKind.POLAR_NIGHT)
+    _ok(t.noon == pytest.approx(11.7034, abs=1e-4))
+    _ok(t.civil_dawn == pytest.approx(9.520183, abs=1e-4))
+    _ok(t.nautical_dusk == pytest.approx(15.628532, abs=1e-4))
+    _ok(t.astronomical_dawn == pytest.approx(6.471635, abs=1e-4))
+    _ok(t.astronomical_dusk == pytest.approx(16.934894, abs=1e-4))
 
 
 def test_record_is_frozen_and_positional_call_works() -> None:
@@ -53,7 +63,7 @@ def test_record_is_frozen_and_positional_call_works() -> None:
     t = sky.sun_times(**LONDON)
     with pytest.raises(AttributeError):
         t.sunrise = 0.0  # type: ignore[misc]
-    assert sky.sun_times(*LONDON.values()) == t
+    _ok(sky.sun_times(*LONDON.values()) == t)
 
 
 @pytest.mark.parametrize(
@@ -72,13 +82,21 @@ def test_invalid_input_names_the_argument(change: dict[str, float], field: str) 
     """Given an invalid input, when called, then SkyError names the argument."""
     with pytest.raises(sky.InvalidInputError) as caught:
         sky.sun_times(**{**LONDON, **change})
-    assert caught.value.field == field
+    _ok(caught.value.field == field)
 
 
 def test_same_bits_as_rust() -> None:
     """Given each example, when Python and Rust run, then the numbers have the same bits."""
     out = subprocess.run(
-        ["cargo", "run", "--offline", "--locked", "--quiet", "--example", "sun_times_bits"],
+        [
+            shutil.which("cargo") or "cargo",
+            "run",
+            "--offline",
+            "--locked",
+            "--quiet",
+            "--example",
+            "sun_times_bits",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -87,5 +105,6 @@ def test_same_bits_as_rust() -> None:
     rows = [[int(x) for x in line.split()] for line in out.splitlines()]
     for row, args in zip(rows, (LONDON, TROMSO), strict=True):
         t = sky.sun_times(**args)
-        got = [struct.unpack("<Q", struct.pack("<d", v))[0] for v in (t.noon, t.day_length, t.delta_t)]
-        assert got == row
+        values = (t.noon, t.day_length, t.delta_t)
+        got = [struct.unpack("<Q", struct.pack("<d", v))[0] for v in values]
+        _ok(got == row)
