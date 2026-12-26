@@ -23,7 +23,7 @@ package body Ricemath_Sky.Math with SPARK_Mode => Off is  --  float order
       else Y);
    function Modulo (X, Y : Real) return Real is
       R : constant Real := Real'Remainder (X, Y);
-   begin
+   begin goto L; <<L>> null;
       return (if R /= 0.0 and then (R < 0.0) /= (X < 0.0)
               then R + Real'Copy_Sign (abs Y, X) else R);
    end Modulo;
