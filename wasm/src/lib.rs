@@ -745,6 +745,56 @@ mod tests {
     }
     use ricemath_sky::{frames, moon, phases, sun, sun_events, time};
     #[test]
+    fn sun_times_equals_rust_bits() {
+        let id = number("sun_times");
+        for (args, place) in [
+            ([2026.0, 6.0, 21.0, 1.0, 51.5, -0.1], 0),
+            ([2026.0, 12.0, 21.0, 1.0, 69.65, 18.96], 1),
+        ] {
+            let (mut out, mut d) = (Vec::new(), ZERO_DETAIL);
+            assert_eq!(call(id, &args, &mut out, &mut d), 0);
+            let want = ricemath_sky::whole_task::sun_times(
+                2026,
+                [6, 12][place],
+                21,
+                1.0,
+                args[4],
+                args[5],
+            )
+            .unwrap();
+            let rust = [
+                want.sunrise,
+                want.noon,
+                want.sunset,
+                want.civil_dawn,
+                want.civil_dusk,
+                want.nautical_dawn,
+                want.nautical_dusk,
+                want.astronomical_dawn,
+                want.astronomical_dusk,
+            ];
+            for (i, r) in rust.iter().enumerate() {
+                assert_eq!(out[9 + i], f64::from(r.is_some()));
+                if let Some(r) = r {
+                    assert_eq!(out[i].to_bits(), r.to_bits());
+                }
+            }
+            assert_eq!(out[18].to_bits(), want.day_length.to_bits());
+            assert_eq!(out[20].to_bits(), want.delta_t.to_bits());
+        }
+        let (mut out, mut d) = (Vec::new(), ZERO_DETAIL);
+        let code = call(id, &[2026.0, 13.0, 21.0, 1.0, 51.5, -0.1], &mut out, &mut d);
+        assert_eq!(code, 513);
+        assert!(out.is_empty());
+        let code = call(
+            id,
+            &[2026.0, 6.0, 21.0, 1.0, f64::NAN, 0.0],
+            &mut out,
+            &mut d,
+        );
+        assert_eq!(code, 1281);
+    }
+    #[test]
     fn local_solar_eclipse_equals_rust() {
         let id = number("local_solar_eclipse");
         let mut seen = 0;

@@ -29,7 +29,8 @@ assert.equal(london.deltaT, flat[20]);
 
 const bad = { year: 2026, month: 6, day: 21, utcOffsetHours: 1, latitudeDeg: 51.5, longitudeDeg: -0.1 };
 for (const [key, field] of [['month', 'month'], ['latitudeDeg', 'latitude_deg'], ['utcOffsetHours', 'utc_offset_hours']]) {
-  for (const value of [key === 'month' ? 13 : 1e9, NaN, Infinity]) {
+  // A whole-number input (month) that is not a whole number is a bad call, as for julianDay.
+  for (const value of key === 'month' ? [13, 0, -1] : [1e9, NaN, Infinity]) {
     assert.throws(() => sky.sunTimes({ ...bad, [key]: value }), error => error instanceof SkyError && error.field === field);
   }
 }
