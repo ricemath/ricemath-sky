@@ -20,7 +20,7 @@ fn detail() -> RmSkyErrorDetail {
     }
 }
 
-fn run(args: [f64; 6]) -> (i32, RmSkySunTimesValues, RmSkyErrorDetail) {
+fn run(args: [f64; 5]) -> (i32, RmSkySunTimesValues, RmSkyErrorDetail) {
     let mut out = core::mem::MaybeUninit::<RmSkySunTimesValues>::zeroed();
     let mut d = detail();
     // SAFETY: `out` and `d` are separate, aligned and writable for one value.
