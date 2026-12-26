@@ -27,6 +27,7 @@ Which functions have a `_u` and a `_propagate` form, and where the formula has a
 | `moon_illumination`, `lunar_shadow_radii` | yes (part 3) | none (smooth); range of `jd_tt`; the elongation has no slope at a lunar latitude of 0 with equal longitudes |
 | `next_moon_apsis`, `next_moon_node`, `next_lunar_eclipse`, `next_solar_eclipse` | yes (part 3) | the only real input is the start day `jd_tt`, which only selects the event: every slope is 0 and std_dev is 0; JUMP (error) when the event is within 2 standard deviations of the start day; range of `jd_tt` |
 | `local_solar_eclipse` | no | not written: its observer inputs (`delta_t`, `latitude`, `longitude`, `height_m`) move the time of greatest eclipse, which needs the implicit derivative of a minimum search of the disk separation; a later row writes it |
+| `sun_times` | no | not in scope for the C forms: the result is a record, and each part has its own form for uncertain numbers (`sun_rise_set` and `twilight`); the Rust function `sun_times_u` takes a measured latitude and longitude |
 | `moon_topocentric`, `moon_horizontal` | yes | none; ranges of `jd_ut1`, `delta_t`, `latitude`, `height_m`; the azimuth has no slope at the zenith (output unavailable when the input has std_dev > 0) |
 
 ## Excel (add-in and XLL)
