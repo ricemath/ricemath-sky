@@ -464,6 +464,42 @@ def rise_transit_set(
     body: Callable[[float], BodyState],
 ) -> DayEvents: ...
 
+class DayKind(IntEnum):
+    NORMAL = 0
+    POLAR_DAY = 1
+    POLAR_NIGHT = 2
+
+@dataclass(frozen=True)
+class SunTimes:
+    sunrise: float | None
+    noon: float | None
+    sunset: float | None
+    civil_dawn: float | None
+    civil_dusk: float | None
+    nautical_dawn: float | None
+    nautical_dusk: float | None
+    astronomical_dawn: float | None
+    astronomical_dusk: float | None
+    day_length: float
+    kind: DayKind
+    delta_t: float
+
+@_doc("""
+* Units: year, month and day of the local clock day; utc_offset_hours in hours (summer time
+* included); latitude_deg and longitude_deg in degrees (north and east positive). Times in the
+* result are local hours, None when absent; day_length in hours; delta_t in seconds.
+* Range: month 1 to 12, a real day of the month, |utc_offset_hours| <= 24, |latitude_deg| <= 90,
+* |longitude_deg| <= 180. Plain numbers only: use sun_rise_set_u and twilight_u for measured inputs.
+* Example: sun_times(year=2026, month=6, day=21, utc_offset_hours=1.0, latitude_deg=51.5, longitude_deg=-0.1)""")
+def sun_times(
+    year: int,
+    month: int,
+    day: int,
+    utc_offset_hours: float,
+    latitude_deg: float,
+    longitude_deg: float,
+) -> SunTimes: ...
+
 class LocalSolarEclipseKind(IntEnum):
     PARTIAL = 0
     ANNULAR = 1

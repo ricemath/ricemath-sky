@@ -55,6 +55,7 @@ VALID: dict[str, tuple[object, ...]] = {
     "sun_rise_set": (JD, 64.0, LAT, LON),
     "moon_rise_set": (JD, 64.0, LAT, LON),
     "twilight": (JD, 64.0, LAT, LON, 1),
+    "sun_times": (2026, 6, 21, 1.0, 51.5, -0.1),
     "next_apsis_kepler": (JD, 0, JD - 10.0, 0.0, 0.0172, 1.0, 0.0167),
     "day_of_week": (JD,),
     "jd_from_unix": (0.0,),
@@ -83,13 +84,16 @@ BAD: list[tuple[str, tuple[object, ...]]] = [
     *(
         (name, (NAN, *args[1:]))
         for name, args in VALID.items()
-        if name not in ("julian_day", "equinox_solstice")
+        if name not in ("julian_day", "equinox_solstice", "sun_times")
     ),
     ("julian_day", (2**31, 1, 1.0)),
     ("julian_day", (2000, -1, 1.0)),
     ("julian_day", (2000, 2**32, 1.0)),
     ("julian_day", (2000, 13, 1.0)),
     ("julian_day", (2000, 1, NAN)),
+    ("sun_times", (2026, 13, 21, 1.0, 51.5, -0.1)),
+    ("sun_times", (2026, -1, 21, 1.0, 51.5, -0.1)),
+    ("sun_times", (2026, 6, 21, 1.0, NAN, -0.1)),
     ("twilight", (JD, 64.0, LAT, LON, 3)),
     ("twilight", (JD, 64.0, LAT, LON, -(2**31) - 1)),
     ("twilight", (JD, 64.0, 9.0, LON, 0)),

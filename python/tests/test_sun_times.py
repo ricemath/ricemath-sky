@@ -1,0 +1,90 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""sun_times: the worked examples, the Rust bits, and the error that names the argument."""
+
+import json
+import math
+import subprocess
+from pathlib import Path
+
+import pyrmathsky as sky
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+LONDON = {
+    "year": 2026,
+    "month": 6,
+    "day": 21,
+    "utc_offset_hours": 1.0,
+    "latitude_deg": 51.5,
+    "longitude_deg": -0.1,
+}
+TROMSO = {**LONDON, "month": 12, "latitude_deg": 69.65, "longitude_deg": 18.96}
+
+
+def test_london_example() -> None:
+    """Given the London example, when sun_times is called, then the fields agree to 1e-4 hour."""
+    t = sky.sun_times(**LONDON)
+    want = {
+        "sunrise": 4.717027, "noon": 13.037207, "sunset": 21.357295, "day_length": 16.640268,
+        "civil_dawn": 3.921063, "civil_dusk": 22.153225, "nautical_dawn": 2.677480,
+        "nautical_dusk": 23.396688,
+    }  # fmt: skip
+    for name, value in want.items():
+        assert getattr(t, name) == pytest.approx(value, abs=1e-4)
+    assert t.astronomical_dawn is None
+    assert t.astronomical_dusk is None
+    assert t.kind == sky.DayKind.NORMAL
+
+
+def test_polar_night_example() -> None:
+    """Given the Tromso example, when sun_times is called, then there is no sunrise or sunset."""
+    t = sky.sun_times(**TROMSO)
+    assert (t.sunrise, t.sunset, t.day_length) == (None, None, 0)
+    assert t.kind == sky.DayKind.POLAR_NIGHT
+    assert t.noon == pytest.approx(11.7034, abs=1e-4)
+    assert t.civil_dawn == pytest.approx(9.520183, abs=1e-4)
+    assert t.nautical_dusk == pytest.approx(15.628532, abs=1e-4)
+    assert t.astronomical_dawn == pytest.approx(6.471635, abs=1e-4)
+    assert t.astronomical_dusk == pytest.approx(16.934894, abs=1e-4)
+
+
+def test_record_is_frozen_and_positional_call_works() -> None:
+    """Given a result, when a field is set, then it fails; positional and keyword calls agree."""
+    t = sky.sun_times(**LONDON)
+    with pytest.raises(AttributeError):
+        t.sunrise = 0.0  # type: ignore[misc]
+    assert sky.sun_times(*LONDON.values()) == t
+
+
+@pytest.mark.parametrize(
+    ("change", "field"),
+    [
+        ({"month": 13}, "month"),
+        ({"month": -1}, "month"),
+        ({"day": 40}, "day"),
+        ({"utc_offset_hours": math.nan}, "utc_offset_hours"),
+        ({"latitude_deg": 91.0}, "latitude_deg"),
+        ({"latitude_deg": math.nan}, "latitude_deg"),
+        ({"longitude_deg": math.inf}, "longitude_deg"),
+    ],
+)
+def test_invalid_input_names_the_argument(change: dict[str, float], field: str) -> None:
+    """Given an invalid input, when called, then SkyError names the argument."""
+    with pytest.raises(sky.InvalidInputError) as caught:
+        sky.sun_times(**{**LONDON, **change})
+    assert caught.value.field == field
+
+
+def test_same_bits_as_rust() -> None:
+    """Given each example, when Python and Rust run, then the numbers have the same bits."""
+    out = subprocess.run(
+        ["cargo", "run", "--offline", "--locked", "--quiet", "--example", "sun_times_bits"],  # noqa: S607
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    rows = json.loads(out)
+    for row, args in zip(rows, (LONDON, TROMSO), strict=True):
+        t = sky.sun_times(**args)
+        assert [float.hex(t.noon), float.hex(t.day_length), float.hex(t.delta_t)] == row
