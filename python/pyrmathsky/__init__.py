@@ -24,6 +24,7 @@ from . import (
     _native,
     _planets,
     _positions,
+    _sun_times,
     _time_frames,
 )
 from ._errors import InvalidInputError, NoConvergenceError, NoValueError, SkyError
@@ -36,6 +37,7 @@ __all__ = [
     "BodyState",
     "CalendarDate",
     "DayEvents",
+    "DayKind",
     "Ecliptic",
     "Equatorial",
     "Galactic",
@@ -63,6 +65,7 @@ __all__ = [
     "SkyPosition",
     "SolarEclipse",
     "SunPosition",
+    "SunTimes",
     "Transit",
     "Twilight",
     "__version__",
@@ -115,6 +118,7 @@ __all__ = [
     "sun_hour_angle",
     "sun_position",
     "sun_rise_set",
+    "sun_times",
     "topocentric_equatorial",
     "tt_from_ut1",
     "twilight",
@@ -125,7 +129,16 @@ __all__ = [
 
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
-    for module in (_time_frames, _positions, _events, _eclipses, _planets, _constellations, _extra):
+    for module in (
+        _time_frames,
+        _positions,
+        _events,
+        _eclipses,
+        _planets,
+        _constellations,
+        _extra,
+        _sun_times,
+    ):
         if name in vars(module):
             return vars(module)[name]
     raise AttributeError(name)
@@ -213,6 +226,7 @@ ApsisEvent = _public("ApsisEvent")
 BodyState = _public("BodyState")
 CalendarDate = _public("CalendarDate")
 DayEvents = _public("DayEvents")
+DayKind = _public("DayKind")
 Equatorial = _public("Equatorial")
 Horizontal = _public("Horizontal")
 LocalContact = _public("LocalContact")
@@ -226,6 +240,7 @@ ObserverPosition = _public("ObserverPosition")
 Quarter = _public("Quarter")
 SkyPosition = _public("SkyPosition")
 SunPosition = _public("SunPosition")
+SunTimes = _public("SunTimes")
 Transit = _public("Transit")
 Twilight = _public("Twilight")
 angular_separation = _public("angular_separation")
@@ -259,6 +274,7 @@ refraction_from_true = _public("refraction_from_true")
 rise_transit_set = _public("rise_transit_set")
 sun_position = _public("sun_position")
 sun_rise_set = _public("sun_rise_set")
+sun_times = _public("sun_times")
 topocentric_equatorial = _public("topocentric_equatorial")
 tt_from_ut1 = _public("tt_from_ut1")
 twilight = _public("twilight")
