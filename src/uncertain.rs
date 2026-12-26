@@ -16,7 +16,7 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 use crate::error::Error;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The error of an uncertain call.
 ///
