@@ -380,3 +380,12 @@ of = "julian_day"
 ["OrbitU::new_u"]
 kind = "definition"
 method = "docs/methods/planet_events.md#orbitunew_u"
+
+# ---- whole_task
+["sun_times"]
+kind = "definition"
+method = "docs/methods/whole_task.md#sun_times"
+
+["sun_times_u"]
+kind = "same-as"
+of = "sun_times"

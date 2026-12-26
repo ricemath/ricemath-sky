@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: whole_task
+module: whole_task
+status: implemented
+row: SKY-WHOLE-SUN-TIMES-1-RS
+functions: [sun_times]
+signatures: |
+  pub fn sun_times(year: i32, month: u32, day: u32, utc_offset_hours: f64, latitude_deg: f64, longitude_deg: f64) -> Result<SunTimes, Error>
+summary: "sunrise, noon, sunset, three twilights and the day length of one clock day, as one record"
+fixture: ../data/whole_task.tsv sun_times
+formula: "calls sun_rise_set and twilight; hour = (event - start) * 24 with start = julian_day - utc_offset_hours / 24; day length from the events or the noon altitude"
+range_note: "utc_offset_hours in [-14, 14]; latitude_deg in [-90, 90]; longitude_deg in [-180, 180]; a real calendar date; results in local clock hours"
+citations:
+  - source: "crate functions sun_rise_set and twilight; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 40 digits: the Sun of route O and an Illinois solve, shifted to local hours"
+    test: tests/whole_task.rs
+  - route: X
+    what: "no x values; each field equals the direct call of the function that makes it, same bits"
+    test: tests/whole_task.rs
+  - route: P
+    what: "polar day and night, a wrong offset that puts the sunset before the sunrise, and one bad input for each argument"
+    test: tests/whole_task.rs
+types: [f64]

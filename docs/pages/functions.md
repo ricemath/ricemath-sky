@@ -559,6 +559,28 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **Sources:** algorithm; works: meeus; method: `docs/methods/moon_events.md#moon_rise_set`; gap: the only named source (Meeus) was not read.
 
+### `sun_times`
+
+**In plain words:** Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. Available in Rust now (`ricemath_sky::whole_task::sun_times`); it is not at the crate root and the other languages do not have it yet.
+
+**Inputs:**
+- `year`, `month`, `day`: a real calendar date.
+- `utc_offset_hours`: the clock offset from UTC, with summer time in it (London in June: 1). From -14 to 14.
+- `latitude_deg`: latitude in degrees, north positive. From -90 to 90.
+- `longitude_deg`: longitude in degrees, east positive. From -180 to 180.
+
+**Result:** a `SunTimes` with `sunrise`, `noon`, `sunset`, `civil_dawn`, `civil_dusk`, `nautical_dawn`, `nautical_dusk`, `astronomical_dawn` and `astronomical_dusk` as local clock hours from 0 to 24 (`None` when the event does not happen), `day_length` in hours, `kind` (`Normal`, `PolarDay` or `PolarNight`) and `delta_t` in seconds. `sun_times_u` takes a `Measured` latitude and longitude.
+
+**It fails when:** the date does not exist, or an input is NaN, infinite or outside its range. The error names the argument.
+
+**Method:** It calls `sun_rise_set` and `twilight` and changes the Julian days to local hours. UTC is used as UT1; the difference is less than 1 second.
+
+**More detail:** The horizon is flat and the refraction is normal. Mountains and weather change the real time by minutes.
+
+**How it fits:** It joins [sun_rise_set](#sun_rise_set) and [twilight](#twilight) so that no one must select and join them.
+
+**Sources:** definition; works: none; method: `docs/methods/whole_task.md#sun_times`; complete.
+
 ## Illumination and phases
 
 ### `phase_angle`
