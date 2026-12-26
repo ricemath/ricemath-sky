@@ -38,8 +38,21 @@ class SunTimes:
 
 def _sun_times_record(*values: float) -> SunTimes:
     """Convert the nine values, the nine presence flags and the three scalars of the C record."""
-    times = tuple(v if flag else None for v, flag in zip(values[:9], values[9:18], strict=True))
-    return SunTimes(*times, values[18], DayKind(values[19]), values[20])
+    t = [v if flag else None for v, flag in zip(values[:9], values[9:18], strict=True)]
+    return SunTimes(
+        sunrise=t[0],
+        noon=t[1],
+        sunset=t[2],
+        civil_dawn=t[3],
+        civil_dusk=t[4],
+        nautical_dawn=t[5],
+        nautical_dusk=t[6],
+        astronomical_dawn=t[7],
+        astronomical_dusk=t[8],
+        day_length=values[18],
+        kind=DayKind(values[19]),
+        delta_t=values[20],
+    )
 
 
 _RESULTS["sun_times_values"] = _sun_times_record
@@ -47,7 +60,7 @@ _line = next(x for x in FUNCTIONS.split(";") if x.split()[0] == "sun_times")
 _name, *_inputs, _, _output = _line.split()
 _params = tuple((n, t or "d") for n, _, t in (x.partition(":") for x in _inputs))
 sun_times = _bind(_name, _params, _output)
-sun_times.__doc__ = """Sunrise, noon, sunset, the three twilights and the day length of one day.
+sun_times.__doc__ = """  # noqaSunrise, noon, sunset, the three twilights and the day length of one day.
 
 Inputs: year, month (1 to 12) and day of the local clock day; utc_offset_hours (local clock
 minus UTC, with summer time in it); latitude_deg and longitude_deg in degrees (north and east
