@@ -482,6 +482,27 @@ ascension, declination in radians, distance in au). Each takes one TT Julian day
 
 **Method:** It calls `rise_transit_set` with the Sun and the standard altitude of -50 arcminutes.
 
+### `sunTimes`
+
+`SunTimes sunTimes(int year, int month, int day, double utcOffsetHours, double latitudeDeg, double longitudeDeg)`
+
+**In plain words:** Gives sunrise, solar noon, sunset, all three twilights and day length for one local calendar day in one record.
+
+**Inputs:**
+
+- `year`, `month`, `day`: a real Gregorian date; the calendar accepts years -9999 to 9999, and the Sun model must also accept the date.
+- `utcOffsetHours`: local time minus UTC, in hours, from -14 to 14.
+- `latitudeDeg`: geodetic latitude in degrees, from -90 to 90; north is positive.
+- `longitudeDeg`: longitude in degrees, from -180 to 180; east is positive.
+
+**Result:** a `SunTimes` record with `sunrise()`, `noon()`, `sunset()`, `civilDawn()`, `civilDusk()`, `nauticalDawn()`, `nauticalDusk()`, `astronomicalDawn()` and `astronomicalDusk()` in local clock hours from 0 to 24. Each time has a matching integer flag, such as `hasSunrise()`: 1 means present, 0 means absent with a NaN time. `dayLength()` is hours with the Sun up during that clock day. `kind()` is 0 for normal, 1 for polar day or 2 for polar night. `deltaT()` is the TT minus UT1 estimate used, in seconds.
+
+For example, `Sky.sunTimes(2026, 6, 21, 1.0, 51.5, -0.1)` gives sunrise near 4.717027 local hours and day length near 16.640268 hours. A missing event, such as astronomical dawn on that date, has a zero flag.
+
+**It fails when:** the date does not exist, a floating-point input is NaN, infinite or outside its range, or the date is outside the Sun model. It throws `SkyException`; `field()` names the rejected C argument, such as `latitude_deg`.
+
+**Method:** It calls the Rust whole-day function through C. That function joins the existing Sun rise/set and civil, nautical and astronomical twilight searches, converts their UT1 Julian days to local hours, and finds the time with the Sun up within the clock day.
+
 ### `twilight`
 
 `DayEvents twilight(double jdUt1Start, double deltaT, double latitude, double longitude, int kind)`
