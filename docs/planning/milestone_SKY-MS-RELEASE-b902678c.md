@@ -1,0 +1,39 @@
+# Milestone SKY-MS-RELEASE-b902678c: Release: the next version
+
+- SKY-CSHARP-1-BINDING-TESTS-AND-PAGE | sky: C# binding in csharp/ over the C library, with replay tests and the user page | 8423f6051ebe803708ab19b9fef65f5afa4bcf11
+  - SKY-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | sky: Java jar with the C library for each platform, and the Maven Central workflow | 74dc386bbdcc571876e1cb978c3bc4f17a543bfc
+    - SKY-JAVA-1-BINDING-TESTS-AND-PAGE | sky: Java binding in java/ over the C library, with replay tests and the user page | e9f28d143030db5f0cf79ca36a5c1dd4279dd9ef
+    - SKY-PLATFORM-TEMPLATE | ricemath-sky: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | a219ff4a14cd806a4b668406b7cfbddaa5f75452
+- SKY-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | sky: NuGet package with the C library for each platform, and its publish workflow | dbd36b5c9b47bb014980fb64313a92c41d81142f
+- SKY-UNCERTAIN-04-PYTHON-AND-R | sky: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - SKY-UNCERTAIN-03-C-ABI | sky: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - SKY-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | sky: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | a42e3599763d0c401d812574d072fd7f7534b7af
+      - SKY-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | sky: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | c04862b60d824cf8ca592733999dbe06fcdea1d0
+        - SKY-UNCERTAIN-02-RUST-U-FUNCTIONS | sky: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | 2bb80f2511530b33ccb839c7680dc6a928a88dc9
+          - SKY-UNCERTAIN-01-PLAIN-CALLS-PINNED | sky: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | df7b1dd097bad69111217f4eaa7348afd2dd3369
+    - SKY-UNCERTAIN-03-C-ABI-1 | sky: Add the optional C uncertainty ABI and propagation functions | c37fbf04d87dc5e4902f5ca09a11dcee7409f82e
+    - SKY-UNCERTAIN-03-C-ABI-2 | sky: Export measured C calls for all in-scope functions | b2c6f891de8469bd8d7789a35c591b86ac3afcbe
+    - SKY-UNCERTAIN-03-C-ABI-3 | sky: Package and document the optional C uncertainty API | 05892d2d22aff3832d85c0df624179dd2ec1e6b7
+  - SKY-UNCERTAIN-04-PYTHON-AND-R-1 | Complete the shared C propagation contract for all scoped functions | a0a079908726bf3e8d3244764a4f7139c2b50f09
+  - SKY-UNCERTAIN-04-PYTHON-AND-R-2 | Accept correlated uncertain scalars through existing Python function names | c788ee89a66175c221613d2c3476085422eaf815
+  - SKY-UNCERTAIN-04-PYTHON-AND-R-3 | Add R uncertain scalars and complete user examples and integration checks | 57bb56d492a0fdeca54e49937e8586f61af88026
+- SKY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | sky: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - SKY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | Expose same-name uncertain calls in JavaScript through WebAssembly | 976428f8e2c803f37077ae370c00332bd4b02de9
+  - SKY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | Accept uncertain measurement records in the existing Perl functions | 742c1083c48d5e4dce9bd6db01086ec6435456ce
+  - SKY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | Support scalar uncertainty structs through MATLAB MEX and verify all bindings | dc4c45feac176984c3f455b2eb9fe0d83139c799
+- SKY-UNCERTAIN-06-ADA-FORTRAN-COBOL | sky: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - SKY-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | sky: Ada accepts uncertain numbers under the same name with Measured overloads | 24fde124d48e04d6640c13867c0bd4c153741ac8
+    - SKY-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | ca2252e205e409bed5889d5e13b9f1e2c9b0ca82
+  - SKY-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | sky: Fortran accepts uncertain numbers through generic interfaces with the same name | a4c70c066d426047db5c4c9c37d17458b7759fe6
+  - SKY-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | sky: COBOL has -U calls for uncertain numbers, and the three languages pass one final check | 5b00ec9882500dfbbfc144860b43b6c0ef690501
+- SKY-UNCERTAIN-07-GO | sky: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - SKY-UNCERTAIN-07-GO-1 | sky: Build the native Go uncertainty types and propagation calculations | b19bbf6cd8e55768269ed14dea9b5e9d01aa2cae
+  - SKY-UNCERTAIN-07-GO-2 | sky: Add U and Propagate calls for every in-scope Go function | 68200b758e7cc61e1b70a8c111d36c5dc880102f
+  - SKY-UNCERTAIN-07-GO-3 | sky: Document Go uncertainty calls and verify the completed change | 45d19327584b3890f185b5780c1d783ebb315efe
+- SKY-UNCERTAIN-08-EXCEL | sky: Excel functions with _U take values and standard deviations from cells | c5c3e0a6e93c8143974e7efa53d88c324d6ad456
+- SKY-UNCERTAIN-09-JAVA | sky: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - SKY-UNCERTAIN-09-JAVA-1 | java: Measured record, result record, error kinds and Propagate core | d8b12e1917e3fb068a17ea9200299a9dfffb79a0
+  - SKY-UNCERTAIN-09-JAVA-2 | java: Measured overloads for every in-scope method, plain-call proof and reference replay | a86b02d90491b178f3d5e75278e668b63b88ae79
+  - SKY-UNCERTAIN-09-JAVA-3 | java: README, pages, changelog, scope file and gate green | 66ba5dc5fe7f0e997462b4a346e6faa35e8821ed
+- SKY-UNCERTAIN-10-USER-DOCUMENTATION | sky: user pages explain numbers with an uncertainty and that plain calls do not change | deb5f04d5a0faa99d2aeb259fdd1d2d5bc2e2a85
+- SKY-UNCERTAIN-11-CSHARP | sky: C# methods accept uncertain numbers under the same name | 0756c83436089671eca98e225d839321e945e6a8
