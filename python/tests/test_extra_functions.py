@@ -7,6 +7,7 @@ from typing import cast
 
 import pytest
 
+# isort: split
 import pyrmathsky as sky
 
 _DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
