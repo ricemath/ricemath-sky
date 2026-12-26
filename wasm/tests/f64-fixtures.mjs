@@ -21,11 +21,13 @@ const distance = (a, b, period) => {
 };
 
 // uncertain_reference.tsv has its own replay in tests/uncertain_reference.rs.
+// whole_task.tsv holds record results (sun_times); tests/whole_task.rs replays it, and WebAssembly has no such function yet.
+const own = new Set(['uncertain_reference.tsv', 'whole_task.tsv']);
 export async function checkF64Fixtures(sky, contract) {
   const start = performance.now();
   const data = new URL('../../tests/data/', import.meta.url);
   const tables = [new URL('../../tests/fixtures/values.tsv', import.meta.url),
-    ...(await readdir(data)).filter(name => name.endsWith('.tsv') && name !== 'uncertain_reference.tsv').sort().map(name => new URL(name, data))];
+    ...(await readdir(data)).filter(name => name.endsWith('.tsv') && !own.has(name)).sort().map(name => new URL(name, data))];
   const shapes = new Map(contract.map(([name, , keys]) => [name, keys]));
   const seen = new Set(), errors = new Set();
   let rows = 0, errorRows = 0, absentRows = 0;
