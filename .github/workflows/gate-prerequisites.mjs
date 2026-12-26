@@ -92,7 +92,6 @@ test('gate prerequisite names match the block', () => {
     '  echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"',
     '  echo "SKIPPED: node or wasm target missing"',
     '  echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"',
-    '  echo "SKIPPED: gnatcheck"',
   ]);
   assert.doesNotMatch(gate, /\bhave(_go)?\s*\(\)/);
 });
@@ -127,7 +126,6 @@ test('Given missing optional Excel tools, when Excel steps run, then they skip a
       'SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing',
       'SKIPPED: node or wasm target missing',
       'SKIPPED: node, tsc or excel/tools/addin.mjs missing',
-      'SKIPPED: gnatcheck',
     ]);
     assert.match(result.stdout, /\nGATE GREEN\n$/);
   } finally {
