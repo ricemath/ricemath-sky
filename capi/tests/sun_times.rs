@@ -20,18 +20,18 @@ fn detail() -> RmSkyErrorDetail {
     }
 }
 
-fn run(args: [f64; 5]) -> (i32, RmSkySunTimesValues, RmSkyErrorDetail) {
+fn run(month: i32, day: i32, args: [f64; 3]) -> (i32, RmSkySunTimesValues, RmSkyErrorDetail) {
     let mut out = core::mem::MaybeUninit::<RmSkySunTimesValues>::zeroed();
     let mut d = detail();
     // SAFETY: `out` and `d` are separate, aligned and writable for one value.
     let code = unsafe {
         rm_sky_sun_times(
             2026,
-            args[0] as i32,
-            args[1] as i32,
+            month,
+            day,
+            args[0],
+            args[1],
             args[2],
-            args[3],
-            args[4],
             out.as_mut_ptr(),
             &raw mut d,
         )
@@ -46,16 +46,16 @@ fn near(a: f64, b: f64) {
 
 #[test]
 fn worked_example_london() {
-    let (code, v, _) = run([6.0, 21.0, 1.0, 51.5, -0.1]);
+    let (code, v, _) = run(6, 21, [1.0, 51.5, -0.1]);
     assert_eq!(code, 0);
-    near(v.sunrise, 4.717027);
-    near(v.noon, 13.037207);
-    near(v.sunset, 21.357295);
-    near(v.day_length, 16.640268);
-    near(v.civil_dawn, 3.921063);
-    near(v.civil_dusk, 22.153225);
-    near(v.nautical_dawn, 2.677480);
-    near(v.nautical_dusk, 23.396688);
+    near(v.sunrise, 4.717_027);
+    near(v.noon, 13.037_207);
+    near(v.sunset, 21.357_295);
+    near(v.day_length, 16.640_268);
+    near(v.civil_dawn, 3.921_063);
+    near(v.civil_dusk, 22.153_225);
+    near(v.nautical_dawn, 2.677_480);
+    near(v.nautical_dusk, 23.396_688);
     assert_eq!((v.has_astronomical_dawn, v.has_astronomical_dusk), (0, 0));
     assert!(v.astronomical_dawn.is_nan() && v.astronomical_dusk.is_nan());
     assert_eq!((v.has_sunrise, v.kind), (1, RM_SKY_DAY_KIND_NORMAL));
@@ -63,35 +63,35 @@ fn worked_example_london() {
 
 #[test]
 fn worked_example_polar_night() {
-    let (code, v, _) = run([12.0, 21.0, 1.0, 69.65, 18.96]);
+    let (code, v, _) = run(12, 21, [1.0, 69.65, 18.96]);
     assert_eq!(code, 0);
     assert_eq!((v.has_sunrise, v.has_sunset), (0, 0));
     assert!(v.sunrise.is_nan() && v.sunset.is_nan());
     near(v.noon, 11.7034);
-    near(v.civil_dawn, 9.520183);
-    near(v.civil_dusk, 13.886392);
-    near(v.nautical_dawn, 7.778023);
-    near(v.nautical_dusk, 15.628532);
-    near(v.astronomical_dawn, 6.471635);
-    near(v.astronomical_dusk, 16.934894);
+    near(v.civil_dawn, 9.520_183);
+    near(v.civil_dusk, 13.886_392);
+    near(v.nautical_dawn, 7.778_023);
+    near(v.nautical_dusk, 15.628_532);
+    near(v.astronomical_dawn, 6.471_635);
+    near(v.astronomical_dusk, 16.934_894);
     assert_eq!((v.day_length, v.kind), (0.0, RM_SKY_DAY_KIND_POLAR_NIGHT));
 }
 
 #[test]
 fn same_bits_as_rust() {
-    for args in [
-        [6.0, 21.0, 1.0, 51.5, -0.1],
-        [12.0, 21.0, 1.0, 69.65, 18.96],
+    for (month, day, args) in [
+        (6_i32, 21_i32, [1.0, 51.5, -0.1]),
+        (12, 21, [1.0, 69.65, 18.96]),
     ] {
-        let (code, v, _) = run(args);
+        let (code, v, _) = run(month, day, args);
         assert_eq!(code, 0);
         let want = ricemath_sky::whole_task::sun_times(
             2026,
-            args[0] as u32,
-            args[1] as u32,
+            u32::try_from(month).unwrap(),
+            u32::try_from(day).unwrap(),
+            args[0],
+            args[1],
             args[2],
-            args[3],
-            args[4],
         )
         .unwrap();
         assert_eq!(v.noon.to_bits(), want.noon.unwrap().to_bits());
@@ -107,17 +107,14 @@ fn same_bits_as_rust() {
 
 #[test]
 fn invalid_input_names_the_argument() {
-    let (code, _, d) = run([13.0, 21.0, 1.0, 51.5, -0.1]);
+    let (code, _, d) = run(13, 21, [1.0, 51.5, -0.1]);
     assert_eq!(code, 1 + 256 * 2);
-    assert_eq!(
-        d.field[..5],
-        [b'm', b'o', b'n', b't', b'h'].map(|b| b as i8)
-    );
-    let (code, _, _) = run([-1.0, 21.0, 1.0, 51.5, -0.1]);
+    assert_eq!(d.field[..5], b"month".map(|b| i8::from_ne_bytes([b])));
+    let (code, _, _) = run(-1, 21, [1.0, 51.5, -0.1]);
     assert_eq!(code, 1 + 256 * 2);
-    let (code, _, _) = run([6.0, 21.0, 1.0, f64::NAN, -0.1]);
+    let (code, _, _) = run(6, 21, [1.0, f64::NAN, -0.1]);
     assert_eq!(code, 1 + 256 * 5);
-    let (code, _, _) = run([6.0, 21.0, f64::INFINITY, 51.5, -0.1]);
+    let (code, _, _) = run(6, 21, [f64::INFINITY, 51.5, -0.1]);
     assert_eq!(code, 1 + 256 * 4);
 }
 
