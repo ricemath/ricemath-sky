@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """sun_times: the worked examples, the Rust bits, and the error that names the argument."""
 
-import json
 import math
+import struct
 import subprocess
 from pathlib import Path
 
@@ -84,7 +84,8 @@ def test_same_bits_as_rust() -> None:
         text=True,
         check=True,
     ).stdout
-    rows = json.loads(out)
+    rows = [[int(x) for x in line.split()] for line in out.splitlines()]
     for row, args in zip(rows, (LONDON, TROMSO), strict=True):
         t = sky.sun_times(**args)
-        assert [float.hex(t.noon), float.hex(t.day_length), float.hex(t.delta_t)] == row
+        got = [struct.unpack("<Q", struct.pack("<d", v))[0] for v in (t.noon, t.day_length, t.delta_t)]
+        assert got == row
