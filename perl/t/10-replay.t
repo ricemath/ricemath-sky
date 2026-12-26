@@ -36,7 +36,7 @@ is( [ @{$rows}[ 0 .. $#{$legacy} ] ], $legacy, 'legacy rows remain byte-identica
 my @expected_ids;
 for my $path ( sort glob "$FindBin::Bin/../../tests/{fixtures/values,data/*}.tsv" ) {
     next if $path =~ m{/uncertain_reference[.]tsv\z}msx;  # replayed by tests/uncertain_reference.rs
-    next if $path =~ m{/whole_task[.]tsv\z}msx;  # record results, replayed by tests/whole_task.rs; Perl has no such function yet
+    next if $path =~ m{/whole_task[.]tsv\z}msx;  # Rust-only record file
     open my $fixture, '<', $path or croak "fixture $path: $!";
     my ($family) = $path =~ m{([^/]+)\z}msx;
     while ( my $line = <$fixture> ) {
