@@ -37,96 +37,92 @@ is
       return T;
    end Name_Of;
 
-   function Build
-     (Raw   : Real;
-      Grad  : Gradient_Array;
-      X, Sd : Gradient_Array;
-      Lo    : Gradient_Array;
-      Hi    : Gradient_Array;
-      Names : Name_Array;
-      Corr  : Matrix := No_Corr;
-      Extra : Note := (Kind => None, Len => 0, Name => [others => ' ']))
-      return Propagated
-   is
-      N : constant Positive := Grad'Length;
-      R : Propagated (N) :=
-        (N => N, Raw => Raw, Std_Dev => 0.0, Gradient => Grad,
-         Note => Extra);
-      V : Real := 0.0;
-      Has_Corr : constant Boolean := Corr'Length (1) > 0;
+   function Trim (T : Text) return String is
+      L : Natural := T'Last;
+   begin
+      while L > 0 and then T (L) = ' ' loop
+         L := L - 1;
+      end loop;
+      return T (1 .. L);
+   end Trim;
 
-      function Trim (T : Text) return String is
-         L : Natural := T'Last;
-      begin
-         while L > 0 and then T (L) = ' ' loop
-            L := L - 1;
-         end loop;
-         return T (1 .. L);
-      end Trim;
+   --  The check of the matrix shape and of the entries (diagonal, symmetry).
+   procedure Check_Entries (N : Positive; C : Matrix) is
    begin
       for I in 1 .. N loop
-         if not Is_Valid_Std (Sd (Sd'First + I - 1)) then
+         if not (C (I, I) = 1.0) then
             raise Binding_Error with
-              "std_dev of " & Trim (Names (Names'First + I - 1))
-              & " must be finite and at least 0";
+              "correlation matrix has a diagonal other than 1";
          end if;
+         for J in 1 .. N loop
+            if not (C (I, J) = C (J, I))
+              or else abs C (I, J) > Real'Last
+            then
+               raise Binding_Error with
+                 "correlation matrix is not symmetric";
+            end if;
+         end loop;
       end loop;
-      if Has_Corr then
-         if Corr'Length (1) /= N or else Corr'Length (2) /= N then
-            raise Binding_Error with "correlation matrix has the wrong size";
-         end if;
-         declare
-            C : constant Matrix (1 .. N, 1 .. N) := Corr;
-            L : Matrix (1 .. N, 1 .. N) := [others => [others => 0.0]];
-         begin
-            for I in 1 .. N loop
-               if not (C (I, I) = 1.0) then
-                  raise Binding_Error with
-                    "correlation matrix has a diagonal other than 1";
-               end if;
-               for J in 1 .. N loop
-                  if not (C (I, J) = C (J, I))
-                    or else abs C (I, J) > Real'Last
-                  then
-                     raise Binding_Error with
-                       "correlation matrix is not symmetric";
-                  end if;
-               end loop;
-            end loop;
-            --  Cholesky with a tolerance, as the Rust core.
-            for J in 1 .. N loop
-               declare
-                  S : Real := C (J, J);
-                  D : Real;
-               begin
-                  for K in 1 .. J - 1 loop
-                     S := S - L (J, K) * L (J, K);
-                  end loop;
-                  if S < -1.0E-10 then
-                     raise Binding_Error with
-                       "correlation matrix is not positive semidefinite";
-                  end if;
-                  D := (if S > 0.0 then Elementary_Sqrt (S) else 0.0);
-                  L (J, J) := D;
-                  for I in J + 1 .. N loop
-                     declare
-                        T : Real := C (I, J);
-                     begin
-                        for K in 1 .. J - 1 loop
-                           T := T - L (I, K) * L (J, K);
-                        end loop;
-                        if D > 1.0E-12 then
-                           L (I, J) := T / D;
-                        elsif abs T > 1.0E-10 then
-                           raise Binding_Error with
-                             "correlation matrix is not positive semidefinite";
-                        end if;
-                     end;
-                  end loop;
-               end;
-            end loop;
-         end;
+   end Check_Entries;
+
+   --  One column J of the Cholesky factor, with a tolerance, as the Rust core.
+   procedure Cholesky_Column
+     (N : Positive; J : Positive; C : Matrix; L : in out Matrix)
+   is
+      S : Real := C (J, J);
+      D : Real;
+   begin
+      for K in 1 .. J - 1 loop
+         S := S - L (J, K) * L (J, K);
+      end loop;
+      if S < -1.0E-10 then
+         raise Binding_Error with
+           "correlation matrix is not positive semidefinite";
       end if;
+      D := (if S > 0.0 then Elementary_Sqrt (S) else 0.0);
+      L (J, J) := D;
+      for I in J + 1 .. N loop
+         declare
+            T : Real := C (I, J);
+         begin
+            for K in 1 .. J - 1 loop
+               T := T - L (I, K) * L (J, K);
+            end loop;
+            if D > 1.0E-12 then
+               L (I, J) := T / D;
+            elsif abs T > 1.0E-10 then
+               raise Binding_Error with
+                 "correlation matrix is not positive semidefinite";
+            end if;
+         end;
+      end loop;
+   end Cholesky_Column;
+
+   procedure Check_Corr (N : Positive; Corr : Matrix) is
+   begin
+      if Corr'Length (1) /= N or else Corr'Length (2) /= N then
+         raise Binding_Error with "correlation matrix has the wrong size";
+      end if;
+      declare
+         C : constant Matrix (1 .. N, 1 .. N) := Corr;
+         L : Matrix (1 .. N, 1 .. N) := [others => [others => 0.0]];
+      begin
+         Check_Entries (N, C);
+         for J in 1 .. N loop
+            Cholesky_Column (N, J, C, L);
+         end loop;
+      end;
+   end Check_Corr;
+
+   --  The quadratic form of the gradient with the covariance.
+   function Variance
+     (N        : Positive;
+      Grad, Sd : Gradient_Array;
+      Corr     : Matrix;
+      Has_Corr : Boolean) return Real
+   is
+      V : Real := 0.0;
+   begin
       for I in 1 .. N loop
          for J in 1 .. N loop
             declare
@@ -143,23 +139,63 @@ is
             end;
          end loop;
       end loop;
-      R.Std_Dev := Elementary_Sqrt (Real'Max (V, 0.0));
+      return V;
+   end Variance;
+
+   --  The note for the first input within two Sd of a limit, if any.
+   function Limit_Note
+     (N : Positive; X, Sd, Lo, Hi : Gradient_Array; Names : Name_Array;
+      Old : Note) return Note
+   is
+   begin
+      for I in 1 .. N loop
+         declare
+            Xi : constant Real := X (X'First + I - 1);
+            Si : constant Real := Sd (Sd'First + I - 1);
+         begin
+            if Si > 0.0
+              and then (Xi - 2.0 * Si < Lo (Lo'First + I - 1)
+                        or else Xi + 2.0 * Si > Hi (Hi'First + I - 1))
+            then
+               return Make_Note
+                 (Near_Limit, Trim (Names (Names'First + I - 1)));
+            end if;
+         end;
+      end loop;
+      return Old;
+   end Limit_Note;
+
+   function Build
+     (Raw   : Real;
+      Grad  : Gradient_Array;
+      X, Sd : Gradient_Array;
+      Lo    : Gradient_Array;
+      Hi    : Gradient_Array;
+      Names : Name_Array;
+      Corr  : Matrix := No_Corr;
+      Extra : Note := (Kind => None, Len => 0, Name => [others => ' ']))
+      return Propagated
+   is
+      N : constant Positive := Grad'Length;
+      R : Propagated (N) :=
+        (N => N, Raw => Raw, Std_Dev => 0.0, Gradient => Grad,
+         Note => Extra);
+      Has_Corr : constant Boolean := Corr'Length (1) > 0;
+   begin
+      for I in 1 .. N loop
+         if not Is_Valid_Std (Sd (Sd'First + I - 1)) then
+            raise Binding_Error with
+              "std_dev of " & Trim (Names (Names'First + I - 1))
+              & " must be finite and at least 0";
+         end if;
+      end loop;
+      if Has_Corr then
+         Check_Corr (N, Corr);
+      end if;
+      R.Std_Dev :=
+        Elementary_Sqrt (Real'Max (Variance (N, Grad, Sd, Corr, Has_Corr), 0.0));
       if R.Note.Kind = None then
-         for I in 1 .. N loop
-            declare
-               Xi : constant Real := X (X'First + I - 1);
-               Si : constant Real := Sd (Sd'First + I - 1);
-            begin
-               if Si > 0.0
-                 and then (Xi - 2.0 * Si < Lo (Lo'First + I - 1)
-                           or else Xi + 2.0 * Si > Hi (Hi'First + I - 1))
-               then
-                  R.Note := Make_Note
-                    (Near_Limit, Trim (Names (Names'First + I - 1)));
-                  exit;
-               end if;
-            end;
-         end loop;
+         R.Note := Limit_Note (N, X, Sd, Lo, Hi, Names, R.Note);
       end if;
       return R;
    end Build;
