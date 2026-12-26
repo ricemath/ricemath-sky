@@ -694,6 +694,8 @@ All other functions take plain numbers only.
 
 ## Numbers with an uncertainty (Rust)
 
+The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared by the ricemath libraries: they come from `ricemath-core` and are exported again at `ricemath_sky::uncertain`.
+
 Each function below has a form that takes a number with a standard deviation for each input and gives a result with a standard deviation. The plain call does not change. In Rust, `name_u` takes one `Measured` for each input, in the same order, and `name_propagate` takes arrays and an optional correlation matrix and also gives the gradient. The value of the result is the plain result, bit for bit. A standard deviation of 0 is an exact input.
 
 ```rust

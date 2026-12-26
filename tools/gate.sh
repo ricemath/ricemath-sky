@@ -248,6 +248,8 @@ PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 
 step "GitHub Actions pins: no old publish pin, every uses sha is 40 hex (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
