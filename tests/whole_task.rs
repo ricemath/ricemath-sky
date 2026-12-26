@@ -20,16 +20,16 @@ fn london_midsummer() {
     // Given the worked example of London on 2026-06-21, when sun_times runs, then each field agrees.
     let t = sun_times(2026, 6, 21, 1.0, 51.5, -0.1).unwrap();
     let tol = 1e-4;
-    near(t.sunrise, Some(4.717027), tol);
-    near(t.noon, Some(13.037207), tol);
-    near(t.sunset, Some(21.357295), tol);
-    near(t.civil_dawn, Some(3.921063), tol);
-    near(t.civil_dusk, Some(22.153225), tol);
-    near(t.nautical_dawn, Some(2.677480), tol);
-    near(t.nautical_dusk, Some(23.396688), tol);
+    near(t.sunrise, Some(4.717_027), tol);
+    near(t.noon, Some(13.037_207), tol);
+    near(t.sunset, Some(21.357_295), tol);
+    near(t.civil_dawn, Some(3.921_063), tol);
+    near(t.civil_dusk, Some(22.153_225), tol);
+    near(t.nautical_dawn, Some(2.677_480), tol);
+    near(t.nautical_dusk, Some(23.396_688), tol);
     near(t.astronomical_dawn, None, tol);
     near(t.astronomical_dusk, None, tol);
-    assert!((t.day_length - 16.640268).abs() <= tol);
+    assert!((t.day_length - 16.640_268).abs() <= tol);
     assert_eq!(t.kind, DayKind::Normal);
 }
 
@@ -39,13 +39,13 @@ fn tromso_polar_night() {
     let tol = 1e-4;
     near(t.sunrise, None, tol);
     near(t.sunset, None, tol);
-    near(t.noon, Some(11.703400), tol);
-    near(t.civil_dawn, Some(9.520183), tol);
-    near(t.civil_dusk, Some(13.886392), tol);
-    near(t.nautical_dawn, Some(7.778023), tol);
-    near(t.nautical_dusk, Some(15.628532), tol);
-    near(t.astronomical_dawn, Some(6.471635), tol);
-    near(t.astronomical_dusk, Some(16.934894), tol);
+    near(t.noon, Some(11.703_400), tol);
+    near(t.civil_dawn, Some(9.520_183), tol);
+    near(t.civil_dusk, Some(13.886_392), tol);
+    near(t.nautical_dawn, Some(7.778_023), tol);
+    near(t.nautical_dusk, Some(15.628_532), tol);
+    near(t.astronomical_dawn, Some(6.471_635), tol);
+    near(t.astronomical_dusk, Some(16.934_894), tol);
     assert_eq!(t.day_length, 0.0);
     assert_eq!(t.kind, DayKind::PolarNight);
 }
@@ -78,7 +78,11 @@ fn fields_equal_the_direct_calls() {
         for (kind, dawn, dusk) in [
             (Twilight::Civil, t.civil_dawn, t.civil_dusk),
             (Twilight::Nautical, t.nautical_dawn, t.nautical_dusk),
-            (Twilight::Astronomical, t.astronomical_dawn, t.astronomical_dusk),
+            (
+                Twilight::Astronomical,
+                t.astronomical_dawn,
+                t.astronomical_dusk,
+            ),
         ] {
             let e = twilight(start, dt, la, lo, kind).unwrap();
             assert_eq!(dawn.map(f64::to_bits), h(e.rise));
@@ -117,13 +121,22 @@ fn bad_inputs_name_the_argument() {
     assert_eq!(name(sun_times(2026, 13, 1, ok.3, ok.4, ok.5)), "month");
     assert_eq!(name(sun_times(10_000, 6, 1, ok.3, ok.4, ok.5)), "year");
     for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 14.1, -14.1] {
-        assert_eq!(name(sun_times(ok.0, ok.1, ok.2, v, ok.4, ok.5)), "utc_offset_hours");
+        assert_eq!(
+            name(sun_times(ok.0, ok.1, ok.2, v, ok.4, ok.5)),
+            "utc_offset_hours"
+        );
     }
     for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 90.1, -90.1] {
-        assert_eq!(name(sun_times(ok.0, ok.1, ok.2, ok.3, v, ok.5)), "latitude_deg");
+        assert_eq!(
+            name(sun_times(ok.0, ok.1, ok.2, ok.3, v, ok.5)),
+            "latitude_deg"
+        );
     }
     for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 180.1, -180.1] {
-        assert_eq!(name(sun_times(ok.0, ok.1, ok.2, ok.3, ok.4, v)), "longitude_deg");
+        assert_eq!(
+            name(sun_times(ok.0, ok.1, ok.2, ok.3, ok.4, v)),
+            "longitude_deg"
+        );
     }
 }
 
@@ -153,7 +166,15 @@ fn measured_values_match_the_plain_call_and_day_length_uses_gradients() {
     assert!(day.std_dev > 0.0);
     assert!((day.std_dev - independent).abs() > 1e-9);
     // Exact inputs give zero spread.
-    let e = sun_times_u(2026, 6, 21, 1.0, Measured::exact(51.5), Measured::exact(-0.1)).unwrap();
+    let e = sun_times_u(
+        2026,
+        6,
+        21,
+        1.0,
+        Measured::exact(51.5),
+        Measured::exact(-0.1),
+    )
+    .unwrap();
     assert_eq!(e.day_length.unwrap().std_dev, 0.0);
     // Polar night.
     let p = sun_times_u(2026, 12, 21, 1.0, m(69.65, 0.01), m(18.96, 0.01)).unwrap();

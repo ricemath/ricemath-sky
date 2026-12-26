@@ -280,7 +280,14 @@ pub fn sun_times(
     latitude_deg: f64,
     longitude_deg: f64,
 ) -> Result<SunTimes, Error> {
-    let d = prepare(year, month, day, utc_offset_hours, latitude_deg, longitude_deg)?;
+    let d = prepare(
+        year,
+        month,
+        day,
+        utc_offset_hours,
+        latitude_deg,
+        longitude_deg,
+    )?;
     let main = sun_rise_set(d.start, d.delta_t, d.latitude, d.longitude)?;
     let tw = |kind| twilight(d.start, d.delta_t, d.latitude, d.longitude, kind);
     let civil = tw(Twilight::Civil)?;
@@ -319,20 +326,18 @@ fn to_field(e: &Event, start: f64) -> Option<Field<f64>> {
     })
 }
 
+/// The gradients and the warning of one bounding event, or `None` for a clock edge.
+type Bound = Option<([f64; 2], Option<Warning>)>;
+
 /// The uncertain day length from the gradients of the rise and the set together.
 ///
 /// `lo` and `hi` are the events that bound the Sun-up time; a missing bound is the clock edge
 /// (0 or 24 h) with no gradient. `wrap` adds the part before the sunset and after the sunrise.
-fn day_length_u(
-    rise: &Event,
-    set: &Event,
-    std_rad: [f64; 2],
-    value: f64,
-) -> Field<f64> {
+fn day_length_u(rise: &Event, set: &Event, std_rad: [f64; 2], value: f64) -> Field<f64> {
     let unavailable = Unavailable {
         reason: "a bounding event of the day length is unavailable",
     };
-    let grads = |e: &Event| -> Result<Option<([f64; 2], Option<Warning>)>, Unavailable> {
+    let grads = |e: &Event| -> Result<Bound, Unavailable> {
         match e {
             None => Ok(None),
             Some(Err(_)) => Err(unavailable),
