@@ -1,0 +1,69 @@
+# One table for each work. The key is the first author and the year.
+# `checked` says where the publication data were checked and the date, or "no".
+# A work in this file is not a work that someone read: the read state is in functions.toml.
+
+[bennett1982]
+kind = "paper"
+authors = ["Bennett, G. G."]
+title = "The Calculation of Astronomical Refraction in Marine Navigation"
+year = 1982
+container = "Journal of Navigation"
+volume = "35"
+issue = "2"
+pages = "255-259"
+doi = "10.1017/s0373463300022037"
+checked = "Crossref register, 2026-12-25"
+
+[morrison2004]
+kind = "paper"
+authors = ["Morrison, L. V.", "Stephenson, F. R."]
+title = "Historical Values of the Earth's Clock Error Δ and the Calculation of Eclipses"
+year = 2004
+container = "Journal for the History of Astronomy"
+volume = "35"
+issue = "3"
+pages = "327-336"
+doi = "10.1177/002182860403500305"
+checked = "Crossref register, 2026-12-25"
+
+[saemundsson1986]
+kind = "paper"
+authors = ["Saemundsson, T."]
+title = "title not given in the spec; not checked"
+year = 1986
+checked = "no"
+
+[meeus]
+kind = "book"
+authors = ["Meeus, J."]
+title = "Astronomical Algorithms"
+year = "edition not given in the spec"
+checked = "no"
+
+[lieske1977]
+kind = "paper"
+authors = ["Lieske, J. H. et al."]
+title = "title not given in the spec; not checked (IAU 1976 precession and IAU 1980 obliquity)"
+year = 1977
+checked = "no"
+
+[aoki1982]
+kind = "paper"
+authors = ["Aoki, S. et al."]
+title = "title not given in the spec; not checked (IAU 1982 sidereal time)"
+year = 1982
+checked = "no"
+
+[roman1987]
+kind = "paper"
+authors = ["Roman, N. G."]
+title = "title not given in the spec; not checked (lookup of a place in a constellation boundary table)"
+year = 1987
+checked = "no"
+
+[iau1958galactic]
+kind = "report"
+authors = ["International Astronomical Union"]
+title = "IAU 1958 galactic coordinate system (pole and node constants)"
+year = 1958
+checked = "no"

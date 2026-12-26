@@ -1,0 +1,378 @@
+# One table for each public function. See docs/bibliography/README.md for the form.
+# In this part no work was read by anyone, so each function with a source is a gap
+# (docs/missing-citations.txt). A function is complete only by a stated definition or a full derivation.
+
+# ---- constellations
+["constellation_at_b1875"]
+kind = "algorithm"
+method = "docs/methods/constellations.md#constellation_at_b1875"
+refs = [{ work = "roman1987", locator = "missing", read = "none", role = "algorithm" }]
+note = "First-row rule on rows ordered by declination; no boundary table is in the repository."
+
+["constellation_at"]
+kind = "algorithm"
+method = "docs/methods/constellations.md#constellation_at"
+refs = [
+  { work = "roman1987", locator = "missing", read = "none", role = "algorithm" },
+  { work = "lieske1977", locator = "missing", read = "none", role = "formula" },
+]
+
+# ---- frames
+["mean_obliquity"]
+kind = "published"
+method = "docs/methods/frames.md#mean_obliquity"
+refs = [{ work = "lieske1977", locator = "missing", read = "none", role = "formula" }]
+note = "Fitted polynomial coefficients; they cannot be derived."
+
+["nutation"]
+kind = "textbook"
+method = "docs/methods/frames.md#nutation"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+note = "Four-term series with fitted coefficients."
+
+["ecliptic_to_equatorial"]
+kind = "derived"
+method = "docs/methods/frames.md#ecliptic_to_equatorial"
+
+["equatorial_to_ecliptic"]
+kind = "derived"
+method = "docs/methods/frames.md#equatorial_to_ecliptic"
+
+["equatorial_to_horizontal"]
+kind = "derived"
+method = "docs/methods/frames.md#equatorial_to_horizontal"
+
+["horizontal_to_equatorial"]
+kind = "derived"
+method = "docs/methods/frames.md#horizontal_to_equatorial"
+
+["parallactic_angle"]
+kind = "textbook"
+method = "docs/methods/frames.md#parallactic_angle"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+["greenwich_mean_sidereal_time"]
+kind = "published"
+method = "docs/methods/frames.md#greenwich_mean_sidereal_time"
+refs = [{ work = "aoki1982", locator = "missing", read = "none", role = "formula" }]
+note = "Fitted polynomial coefficients; they cannot be derived."
+
+["greenwich_apparent_sidereal_time"]
+kind = "textbook"
+method = "docs/methods/frames.md#greenwich_apparent_sidereal_time"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+["angular_separation"]
+kind = "derived"
+method = "docs/methods/frames.md#angular_separation"
+
+["precess_equatorial"]
+kind = "published"
+method = "docs/methods/frames.md#precess_equatorial"
+refs = [{ work = "lieske1977", locator = "missing", read = "none", role = "formula" }]
+note = "Fitted polynomial coefficients; they cannot be derived."
+
+["equatorial_to_galactic"]
+kind = "constants"
+method = "docs/methods/frames.md#equatorial_to_galactic"
+refs = [{ work = "iau1958galactic", locator = "missing", read = "none", role = "constants" }]
+
+["galactic_to_equatorial"]
+kind = "constants"
+method = "docs/methods/frames.md#galactic_to_equatorial"
+refs = [{ work = "iau1958galactic", locator = "missing", read = "none", role = "constants" }]
+note = "The inverse rotation of the same pole and node constants."
+
+# ---- illumination
+["phase_angle"]
+kind = "derived"
+method = "docs/methods/illumination.md#phase_angle"
+
+["illuminated_fraction"]
+kind = "derived"
+method = "docs/methods/illumination.md#illuminated_fraction"
+
+["bright_limb_angle"]
+kind = "textbook"
+method = "docs/methods/illumination.md#bright_limb_angle"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+# ---- moon
+["moon_position"]
+kind = "published"
+method = "docs/methods/moon.md#moon_position"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+note = "Truncated lunar series with fitted coefficients."
+
+["moon_topocentric"]
+kind = "algorithm"
+method = "docs/methods/moon.md#moon_topocentric"
+
+["moon_horizontal"]
+kind = "algorithm"
+method = "docs/methods/moon.md#moon_horizontal"
+
+["moon_position_u"]
+kind = "same-as"
+of = "moon_position"
+
+["moon_position_propagate"]
+kind = "same-as"
+of = "moon_position"
+
+# ---- moon_events
+["moon_rise_set"]
+kind = "algorithm"
+method = "docs/methods/moon_events.md#moon_rise_set"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "see-also" }]
+
+# ---- parallax
+["geocentric_observer"]
+kind = "textbook"
+method = "docs/methods/parallax.md#geocentric_observer"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+["topocentric_equatorial"]
+kind = "textbook"
+method = "docs/methods/parallax.md#topocentric_equatorial"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+# ---- phases
+["moon_illumination"]
+kind = "algorithm"
+method = "docs/methods/phases.md#moon_illumination"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "see-also" }]
+
+["next_moon_quarter"]
+kind = "algorithm"
+method = "docs/methods/phases.md#next_moon_quarter"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "see-also" }]
+
+["next_moon_apsis"]
+kind = "algorithm"
+method = "docs/methods/phases.md#next_moon_apsis"
+
+["next_moon_node"]
+kind = "algorithm"
+method = "docs/methods/phases.md#next_moon_node"
+
+["lunar_shadow_radii"]
+kind = "algorithm"
+method = "docs/methods/phases.md#lunar_shadow_radii"
+note = "The 1.02 enlargement is the stated Chauvenet model; no source text was read."
+
+["next_lunar_eclipse"]
+kind = "algorithm"
+method = "docs/methods/phases.md#next_lunar_eclipse"
+
+["next_solar_eclipse"]
+kind = "algorithm"
+method = "docs/methods/phases.md#next_solar_eclipse"
+
+["local_solar_eclipse"]
+kind = "algorithm"
+method = "docs/methods/phases.md#local_solar_eclipse"
+
+["moon_illumination_u"]
+kind = "same-as"
+of = "moon_illumination"
+
+["moon_illumination_propagate"]
+kind = "same-as"
+of = "moon_illumination"
+
+["lunar_shadow_radii_u"]
+kind = "same-as"
+of = "lunar_shadow_radii"
+
+["lunar_shadow_radii_propagate"]
+kind = "same-as"
+of = "lunar_shadow_radii"
+
+["next_moon_quarter_u"]
+kind = "same-as"
+of = "next_moon_quarter"
+note = "The start day only selects the quarter; the standard deviation of the result is 0."
+
+["next_moon_quarter_propagate"]
+kind = "same-as"
+of = "next_moon_quarter"
+
+["next_moon_apsis_u"]
+kind = "same-as"
+of = "next_moon_apsis"
+
+["next_moon_apsis_propagate"]
+kind = "same-as"
+of = "next_moon_apsis"
+
+["next_moon_node_u"]
+kind = "same-as"
+of = "next_moon_node"
+
+["next_moon_node_propagate"]
+kind = "same-as"
+of = "next_moon_node"
+
+["next_lunar_eclipse_u"]
+kind = "same-as"
+of = "next_lunar_eclipse"
+
+["next_lunar_eclipse_propagate"]
+kind = "same-as"
+of = "next_lunar_eclipse"
+
+["next_solar_eclipse_u"]
+kind = "same-as"
+of = "next_solar_eclipse"
+
+["next_solar_eclipse_propagate"]
+kind = "same-as"
+of = "next_solar_eclipse"
+
+# ---- planet_events
+["next_apsis_kepler"]
+kind = "algorithm"
+method = "docs/methods/planet_events.md#next_apsis_kepler"
+
+["next_apsis_search"]
+kind = "algorithm"
+method = "docs/methods/planet_events.md#next_apsis_search"
+
+["planet_transit_search"]
+kind = "algorithm"
+method = "docs/methods/planet_events.md#planet_transit_search"
+
+["next_apsis_kepler_u"]
+kind = "same-as"
+of = "next_apsis_kepler"
+
+["next_apsis_kepler_propagate"]
+kind = "same-as"
+of = "next_apsis_kepler"
+
+# ---- refraction
+["refraction_from_apparent"]
+kind = "published"
+method = "docs/methods/refraction.md#refraction_from_apparent"
+refs = [{ work = "bennett1982", locator = "missing", read = "none", role = "formula" }]
+note = "Bennett's cotangent form with its fitted constants 7.31 and 4.4; the spec says the paper was not read."
+
+["refraction_from_true"]
+kind = "published"
+method = "docs/methods/refraction.md#refraction_from_true"
+refs = [{ work = "saemundsson1986", locator = "missing", read = "none", role = "formula" }]
+note = "Saemundsson's cotangent form with its fitted constants 1.02, 10.3 and 5.11; the spec says the paper was not read."
+
+# ---- riseset
+["rise_transit_set"]
+kind = "algorithm"
+method = "docs/methods/riseset.md#rise_transit_set"
+
+# ---- sun
+["sun_position"]
+kind = "published"
+method = "docs/methods/sun.md#sun_position"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+note = "Short solar series with fitted coefficients."
+
+["equation_of_time"]
+kind = "textbook"
+method = "docs/methods/sun.md#equation_of_time"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+["sun_hour_angle"]
+kind = "algorithm"
+method = "docs/methods/sun.md#sun_hour_angle"
+
+["sun_horizontal"]
+kind = "algorithm"
+method = "docs/methods/sun.md#sun_horizontal"
+
+["sun_position_u"]
+kind = "same-as"
+of = "sun_position"
+
+["sun_position_propagate"]
+kind = "same-as"
+of = "sun_position"
+
+# ---- sun_events
+["sun_rise_set"]
+kind = "algorithm"
+method = "docs/methods/sun_events.md#sun_rise_set"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "see-also" }]
+
+["twilight"]
+kind = "algorithm"
+method = "docs/methods/sun_events.md#twilight"
+
+["next_solar_longitude"]
+kind = "algorithm"
+method = "docs/methods/sun_events.md#next_solar_longitude"
+
+["equinox_solstice"]
+kind = "algorithm"
+method = "docs/methods/sun_events.md#equinox_solstice"
+
+["next_solar_longitude_u"]
+kind = "same-as"
+of = "next_solar_longitude"
+
+["next_solar_longitude_propagate"]
+kind = "same-as"
+of = "next_solar_longitude"
+
+# ---- time
+["julian_day"]
+kind = "textbook"
+method = "docs/methods/time.md#julian_day"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+["calendar_date"]
+kind = "textbook"
+method = "docs/methods/time.md#calendar_date"
+refs = [{ work = "meeus", locator = "missing", read = "none", role = "formula" }]
+
+["delta_t"]
+kind = "published"
+method = "docs/methods/time.md#delta_t"
+refs = [{ work = "morrison2004", locator = "missing", read = "none", role = "formula" }]
+note = "Polynomial segments with coefficients written from memory in the seed session (the spec also names Espenak and Meeus, NASA 2006, not in the register); the parabola before 1900 and from 2150 is the long-term parabola of this paper. Fitted coefficients cannot be derived."
+
+["tt_from_ut1"]
+kind = "definition"
+method = "docs/methods/time.md#tt_from_ut1"
+
+["ut1_from_tt"]
+kind = "definition"
+method = "docs/methods/time.md#ut1_from_tt"
+
+["day_of_week"]
+kind = "definition"
+method = "docs/methods/time.md#day_of_week"
+
+["day_of_year"]
+kind = "definition"
+method = "docs/methods/time.md#day_of_year"
+
+["gregorian_easter"]
+kind = "algorithm"
+method = "docs/methods/time.md#gregorian_easter"
+note = "Integer Gregorian computus; no source named in the spec."
+
+["jd_from_unix"]
+kind = "definition"
+method = "docs/methods/time.md#jd_from_unix"
+
+["unix_from_jd"]
+kind = "definition"
+method = "docs/methods/time.md#unix_from_jd"
+
+["julian_day_u"]
+kind = "same-as"
+of = "julian_day"
+
+["julian_day_propagate"]
+kind = "same-as"
+of = "julian_day"

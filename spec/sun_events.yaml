@@ -12,7 +12,8 @@ fixture: values.tsv sun_rise_set
 formula: "rise_transit_set with the apparent Sun of crate::sun and the standard altitude -50 arcminutes (rise and set) or -6, -12, -18 degrees (twilight)"
 range_note: "as rise_transit_set; None in polar day or night"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
   - source: "Astronomy Engine (MIT); not installed, no code or test data read or copied"

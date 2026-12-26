@@ -145,6 +145,12 @@ fn observer_position(latitude: f64, height_m: f64) -> ObserverPosition {
 /// [`crate::equatorial_to_horizontal`] rotates a direction into the local sky.
 ///
 /// Background: [Geodetic coordinates](https://en.wikipedia.org/wiki/Geodetic_coordinates).
+///
+/// # References
+///
+/// Method: `docs/methods/parallax.md#geocentric_observer`. Status: gap: the only named source (Meeus) was not read; no derivation yet.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosition, Error> {
     check_latitude("latitude", latitude)?;
     check_height(height_m)?;
@@ -211,6 +217,12 @@ pub fn geocentric_observer(latitude: f64, height_m: f64) -> Result<ObserverPosit
 /// [`crate::equatorial_to_horizontal`] gives azimuth and altitude after correction.
 ///
 /// Background: [Parallax](https://en.wikipedia.org/wiki/Parallax).
+///
+/// # References
+///
+/// Method: `docs/methods/parallax.md#topocentric_equatorial`. Status: gap: the only named source (Meeus) was not read; no derivation yet.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn topocentric_equatorial(
     right_ascension: f64,
     declination: f64,

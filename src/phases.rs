@@ -148,6 +148,12 @@ pub struct MoonQuarter {
 /// [`crate::phase_angle`] and [`crate::illuminated_fraction`] accept geometry directly.
 ///
 /// Background: [Lunar phase](https://en.wikipedia.org/wiki/Lunar_phase).
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#moon_illumination`. Status: gap: the only named source (Meeus) was not read.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn moon_illumination(jd_tt: f64) -> Result<MoonIllumination, Error> {
     check_jd("jd_tt", jd_tt)?;
     let s = sun_position(jd_tt)?;
@@ -219,6 +225,12 @@ fn residual(jd_tt: f64, target: f64) -> Result<f64, Error> {
 /// [`crate::ut1_from_tt`] converts the returned TT time with a supplied delta T.
 ///
 /// Background: [Lunar phase](https://en.wikipedia.org/wiki/Lunar_phase).
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#next_moon_quarter`. Status: gap: the only named source (Meeus) was not read.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn next_moon_quarter(jd_tt: f64) -> Result<MoonQuarter, Error> {
     check_jd("jd_tt", jd_tt)?;
     let q = longitude_difference(jd_tt)?;
@@ -344,6 +356,12 @@ fn lunar_crossing(jd_tt: f64, apsis: bool) -> Result<(f64, bool), Error> {
 ///
 /// [`moon_position`] gives the lunar distance at a chosen time; [`next_moon_node`] finds
 /// the next crossing of the ecliptic.
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#next_moon_apsis`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
     let (jd_tt, perigee) = lunar_crossing(jd_tt, true)?;
     let distance = moon_position(jd_tt)?.distance;
@@ -375,6 +393,12 @@ pub fn next_moon_apsis(jd_tt: f64) -> Result<MoonApsis, Error> {
 ///
 /// [`moon_position`] gives the lunar latitude at a chosen time; [`next_moon_apsis`] finds
 /// the next distance extremum.
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#next_moon_node`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn next_moon_node(jd_tt: f64) -> Result<MoonNode, Error> {
     let (jd_tt, ascending) = lunar_crossing(jd_tt, false)?;
     Ok(MoonNode { ascending, jd_tt })
@@ -432,6 +456,12 @@ pub struct LunarEclipse {
 /// [`next_lunar_eclipse`] searches for greatest eclipse.
 ///
 /// Citation: source: none read (see `spec/lunar_eclipse.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#lunar_shadow_radii`. Status: gap: no source named; the 1.02 enlargement is a stated model.
+///
+/// - This repository (algorithm).
 pub fn lunar_shadow_radii(jd_tt: f64) -> Result<(f64, f64), Error> {
     check_jd("jd_tt", jd_tt)?;
     let moon = moon_position(jd_tt)?;
@@ -508,6 +538,12 @@ fn greatest_eclipse(full: f64) -> Result<LunarEclipse, Error> {
 /// [`lunar_shadow_radii`] evaluates shadow geometry; [`next_moon_quarter`] finds phases.
 ///
 /// Citation: source: none read (see `spec/lunar_eclipse.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#next_lunar_eclipse`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn next_lunar_eclipse(jd_tt: f64) -> Result<LunarEclipse, Error> {
     check_jd("jd_tt", jd_tt)?;
     let mut cursor = jd_tt;
@@ -665,6 +701,12 @@ fn greatest_solar(new: f64) -> Result<(SolarEclipse, bool), Error> {
 /// # See also
 ///
 /// [`next_lunar_eclipse`] for the Moon in the Earth shadow; [`next_moon_quarter`] finds phases.
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#next_solar_eclipse`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn next_solar_eclipse(jd_tt: f64) -> Result<SolarEclipse, Error> {
     check_jd("jd_tt", jd_tt)?;
     let mut cursor = jd_tt;
@@ -914,6 +956,12 @@ impl Observer {
 /// # See also
 ///
 /// [`next_solar_eclipse`] finds the eclipse for the Earth as a whole.
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#local_solar_eclipse`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn local_solar_eclipse(
     jd_tt: f64,
     delta_t: f64,
@@ -1069,6 +1117,10 @@ pub struct MoonIlluminationU {
 /// # See also
 ///
 /// [`moon_illumination`]
+///
+/// # References
+///
+/// Same as [`moon_illumination`]: see its references. Status: gap: same as `moon_illumination`, which is a gap.
 pub fn moon_illumination_u(jd_tt: Measured<f64>) -> Result<MoonIlluminationU, UncertainError> {
     let [a, b, c] = run_moon_illumination(&[jd_tt], None, false)?;
     Ok(MoonIlluminationU {
@@ -1101,6 +1153,10 @@ pub fn moon_illumination_u(jd_tt: Measured<f64>) -> Result<MoonIlluminationU, Un
 /// # See also
 ///
 /// [`moon_illumination`], [`moon_illumination_u`]
+///
+/// # References
+///
+/// Same as [`moon_illumination`]: see its references. Status: gap: same as `moon_illumination`, which is a gap.
 pub fn moon_illumination_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1179,6 +1235,10 @@ pub struct ShadowRadiiU {
 /// # See also
 ///
 /// [`lunar_shadow_radii`]
+///
+/// # References
+///
+/// Same as [`lunar_shadow_radii`]: see its references. Status: gap: same as `lunar_shadow_radii`, which is a gap.
 pub fn lunar_shadow_radii_u(jd_tt: Measured<f64>) -> Result<ShadowRadiiU, UncertainError> {
     let [a, b] = run_shadow_radii(&[jd_tt], None, false)?;
     Ok(ShadowRadiiU {
@@ -1210,6 +1270,10 @@ pub fn lunar_shadow_radii_u(jd_tt: Measured<f64>) -> Result<ShadowRadiiU, Uncert
 /// # See also
 ///
 /// [`lunar_shadow_radii`], [`lunar_shadow_radii_u`]
+///
+/// # References
+///
+/// Same as [`lunar_shadow_radii`]: see its references. Status: gap: same as `lunar_shadow_radii`, which is a gap.
 pub fn lunar_shadow_radii_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1297,6 +1361,10 @@ pub struct MoonQuarterU {
 /// # See also
 ///
 /// [`next_moon_quarter`]
+///
+/// # References
+///
+/// Same as [`next_moon_quarter`]: see its references. Status: gap: same as `next_moon_quarter`, which is a gap.
 pub fn next_moon_quarter_u(jd_tt: Measured<f64>) -> Result<MoonQuarterU, UncertainError> {
     let (quarter, p) = run_next_moon_quarter(&[jd_tt], None, false)?;
     Ok(MoonQuarterU {
@@ -1328,6 +1396,10 @@ pub fn next_moon_quarter_u(jd_tt: Measured<f64>) -> Result<MoonQuarterU, Uncerta
 /// # See also
 ///
 /// [`next_moon_quarter`], [`next_moon_quarter_u`]
+///
+/// # References
+///
+/// Same as [`next_moon_quarter`]: see its references. Status: gap: same as `next_moon_quarter`, which is a gap.
 pub fn next_moon_quarter_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1481,6 +1553,10 @@ pub struct SolarEclipseU {
 /// # See also
 ///
 /// [`next_moon_apsis`]
+///
+/// # References
+///
+/// Same as [`next_moon_apsis`]: see its references. Status: gap: same as `next_moon_apsis`, which is a gap.
 pub fn next_moon_apsis_u(jd_tt: Measured<f64>) -> Result<MoonApsisU, UncertainError> {
     let e = next_moon_apsis(jd_tt.value())?;
     let f = |v: f64| {
@@ -1526,6 +1602,10 @@ pub fn next_moon_apsis_u(jd_tt: Measured<f64>) -> Result<MoonApsisU, UncertainEr
 /// # See also
 ///
 /// [`next_moon_apsis`], [`next_moon_apsis_u`]
+///
+/// # References
+///
+/// Same as [`next_moon_apsis`]: see its references. Status: gap: same as `next_moon_apsis`, which is a gap.
 pub fn next_moon_apsis_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1570,6 +1650,10 @@ pub fn next_moon_apsis_propagate(
 /// # See also
 ///
 /// [`next_moon_node`]
+///
+/// # References
+///
+/// Same as [`next_moon_node`]: see its references. Status: gap: same as `next_moon_node`, which is a gap.
 pub fn next_moon_node_u(jd_tt: Measured<f64>) -> Result<MoonNodeU, UncertainError> {
     let e = next_moon_node(jd_tt.value())?;
     let t = run_start_only(
@@ -1610,6 +1694,10 @@ pub fn next_moon_node_u(jd_tt: Measured<f64>) -> Result<MoonNodeU, UncertainErro
 /// # See also
 ///
 /// [`next_moon_node`], [`next_moon_node_u`]
+///
+/// # References
+///
+/// Same as [`next_moon_node`]: see its references. Status: gap: same as `next_moon_node`, which is a gap.
 pub fn next_moon_node_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1654,6 +1742,10 @@ pub fn next_moon_node_propagate(
 /// # See also
 ///
 /// [`next_lunar_eclipse`]
+///
+/// # References
+///
+/// Same as [`next_lunar_eclipse`]: see its references. Status: gap: same as `next_lunar_eclipse`, which is a gap.
 pub fn next_lunar_eclipse_u(jd_tt: Measured<f64>) -> Result<LunarEclipseU, UncertainError> {
     let e = next_lunar_eclipse(jd_tt.value())?;
     let f = |v: f64| {
@@ -1701,6 +1793,10 @@ pub fn next_lunar_eclipse_u(jd_tt: Measured<f64>) -> Result<LunarEclipseU, Uncer
 /// # See also
 ///
 /// [`next_lunar_eclipse`], [`next_lunar_eclipse_u`]
+///
+/// # References
+///
+/// Same as [`next_lunar_eclipse`]: see its references. Status: gap: same as `next_lunar_eclipse`, which is a gap.
 pub fn next_lunar_eclipse_propagate(
     x: [f64; 1],
     u: [f64; 1],
@@ -1745,6 +1841,10 @@ pub fn next_lunar_eclipse_propagate(
 /// # See also
 ///
 /// [`next_solar_eclipse`]
+///
+/// # References
+///
+/// Same as [`next_solar_eclipse`]: see its references. Status: gap: same as `next_solar_eclipse`, which is a gap.
 pub fn next_solar_eclipse_u(jd_tt: Measured<f64>) -> Result<SolarEclipseU, UncertainError> {
     let e = next_solar_eclipse(jd_tt.value())?;
     let f = |v: f64| {
@@ -1790,6 +1890,10 @@ pub fn next_solar_eclipse_u(jd_tt: Measured<f64>) -> Result<SolarEclipseU, Uncer
 /// # See also
 ///
 /// [`next_solar_eclipse`], [`next_solar_eclipse_u`]
+///
+/// # References
+///
+/// Same as [`next_solar_eclipse`]: see its references. Status: gap: same as `next_solar_eclipse`, which is a gap.
 pub fn next_solar_eclipse_propagate(
     x: [f64; 1],
     u: [f64; 1],

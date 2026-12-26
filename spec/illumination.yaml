@@ -13,7 +13,8 @@ fixture: values.tsv phase_angle
 formula: "i = atan2(R sin psi, Delta - R cos psi); k = cos(i / 2)^2; chi = atan2(cos d0 sin(a0 - a), sin d0 cos d - cos d0 sin d cos(a0 - a))"
 range_note: "elongation and phase_angle in [0, pi]; distances finite and > 0; right ascensions finite; declinations in [-pi/2, pi/2] (else InvalidInput with the name)"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"

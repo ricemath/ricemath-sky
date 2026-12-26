@@ -106,6 +106,12 @@ pub struct SunPosition {
 /// daily solar events; [`crate::tt_from_ut1`] converts the input time scale.
 ///
 /// Background: [Position of the Sun](https://en.wikipedia.org/wiki/Position_of_the_Sun).
+///
+/// # References
+///
+/// Method: `docs/methods/sun.md#sun_position`. Status: gap: the only named source (Meeus) was not read; fitted coefficients.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
     check_jd("jd_tt", jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
@@ -152,6 +158,12 @@ pub fn sun_position(jd_tt: f64) -> Result<SunPosition, Error> {
 /// [`sun_hour_angle`] gives local apparent solar time.
 ///
 /// Citation: source: none read (see `spec/sun_local.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/sun.md#equation_of_time`. Status: gap: the only named source (Meeus) was not read.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
     let sun = sun_position(jd_tt)?;
     let t = (jd_tt - J2000) / DAYS_PER_JULIAN_CENTURY;
@@ -180,6 +192,12 @@ pub fn equation_of_time(jd_tt: f64) -> Result<f64, Error> {
 /// [`sun_horizontal`] rotates into the observer's horizon frame.
 ///
 /// Citation: source: none read (see `spec/sun_local.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/sun.md#sun_hour_angle`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, Error> {
     check_jd("jd_ut1", jd_ut1)?;
     check_delta_t("delta_t", delta_t)?;
@@ -208,6 +226,12 @@ pub fn sun_hour_angle(jd_ut1: f64, delta_t: f64, longitude: f64) -> Result<f64, 
 /// [`sun_hour_angle`] supplies the local hour angle.
 ///
 /// Citation: source: none read (see `spec/sun_local.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/sun.md#sun_horizontal`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn sun_horizontal(
     jd_ut1: f64,
     delta_t: f64,
@@ -327,6 +351,10 @@ fn run_sun_position(
 /// # See also
 ///
 /// [`sun_position`]
+///
+/// # References
+///
+/// Same as [`sun_position`]: see its references. Status: gap: same as `sun_position`, which is a gap.
 pub fn sun_position_u(jd_tt: Measured<f64>) -> Result<SunPositionU, UncertainError> {
     let [a, b, c, d, e] = run_sun_position(&[jd_tt], None, false)?;
     Ok(SunPositionU {
@@ -362,6 +390,10 @@ pub fn sun_position_u(jd_tt: Measured<f64>) -> Result<SunPositionU, UncertainErr
 /// # See also
 ///
 /// [`sun_position`], [`sun_position_u`]
+///
+/// # References
+///
+/// Same as [`sun_position`]: see its references. Status: gap: same as `sun_position`, which is a gap.
 pub fn sun_position_propagate(
     x: [f64; 1],
     u: [f64; 1],

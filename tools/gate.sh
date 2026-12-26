@@ -267,6 +267,10 @@ python3 -I tools/check_user_text.py
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "source register: every public function has its entry and method, the written files match (standard-library check)"
+python3 -I tests/bibliography/test_bibliography.py
+python3 -I tools/bibliography.py --check
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

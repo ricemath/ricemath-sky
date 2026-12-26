@@ -11,7 +11,8 @@ fixture: values.tsv moon_position
 formula: "fundamental arguments L', D, M, M', F, A1..A3 and E; 60 sine terms in longitude, 60 cosine terms in distance, 60 sine terms in latitude, plus the additive terms of A1, A2, A3; apparent longitude with the nutation of crate::frames"
 range_note: "jd_tt finite and within 365250 days of J2000.0 (else InvalidInput jd_tt); fixtures: the whole range"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
   - source: "Astronomy Engine (MIT); not installed, no code or test data read or copied"

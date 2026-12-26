@@ -1,0 +1,72 @@
+constellation_at_b1875	the only named source (Roman 1987) was not read
+constellation_at	the named sources (Roman 1987, Lieske et al. 1977) were not read
+mean_obliquity	the only named source (Lieske et al. 1977) was not read; fitted coefficients
+nutation	the only named source (Meeus) was not read; fitted coefficients
+parallactic_angle	the only named source (Meeus) was not read; no derivation yet
+greenwich_mean_sidereal_time	the only named source (Aoki et al. 1982) was not read; fitted coefficients
+greenwich_apparent_sidereal_time	the only named source (Meeus) was not read
+precess_equatorial	the only named source (Lieske et al. 1977) was not read; fitted coefficients
+equatorial_to_galactic	the only named source (IAU 1958 constants) was not read
+galactic_to_equatorial	the only named source (IAU 1958 constants) was not read
+bright_limb_angle	the only named source (Meeus) was not read; no derivation yet
+moon_position	the only named source (Meeus) was not read; fitted coefficients
+moon_topocentric	no source named; no derivation yet
+moon_horizontal	no source named; no derivation yet
+moon_position_u	same as moon_position, which is a gap
+moon_position_propagate	same as moon_position, which is a gap
+moon_rise_set	the only named source (Meeus) was not read
+geocentric_observer	the only named source (Meeus) was not read; no derivation yet
+topocentric_equatorial	the only named source (Meeus) was not read; no derivation yet
+moon_illumination	the only named source (Meeus) was not read
+next_moon_quarter	the only named source (Meeus) was not read
+next_moon_apsis	no source named; no derivation yet
+next_moon_node	no source named; no derivation yet
+lunar_shadow_radii	no source named; the 1.02 enlargement is a stated model
+next_lunar_eclipse	no source named; no derivation yet
+next_solar_eclipse	no source named; no derivation yet
+local_solar_eclipse	no source named; no derivation yet
+moon_illumination_u	same as moon_illumination, which is a gap
+moon_illumination_propagate	same as moon_illumination, which is a gap
+lunar_shadow_radii_u	same as lunar_shadow_radii, which is a gap
+lunar_shadow_radii_propagate	same as lunar_shadow_radii, which is a gap
+next_moon_quarter_u	same as next_moon_quarter, which is a gap
+next_moon_quarter_propagate	same as next_moon_quarter, which is a gap
+next_moon_apsis_u	same as next_moon_apsis, which is a gap
+next_moon_apsis_propagate	same as next_moon_apsis, which is a gap
+next_moon_node_u	same as next_moon_node, which is a gap
+next_moon_node_propagate	same as next_moon_node, which is a gap
+next_lunar_eclipse_u	same as next_lunar_eclipse, which is a gap
+next_lunar_eclipse_propagate	same as next_lunar_eclipse, which is a gap
+next_solar_eclipse_u	same as next_solar_eclipse, which is a gap
+next_solar_eclipse_propagate	same as next_solar_eclipse, which is a gap
+next_apsis_kepler	no source named; no derivation yet
+next_apsis_search	no source named; no derivation yet
+planet_transit_search	no source named; no derivation yet
+OrbitU::new_u	next part
+next_apsis_kepler_u	same as next_apsis_kepler, which is a gap
+next_apsis_kepler_propagate	same as next_apsis_kepler, which is a gap
+refraction_from_apparent	the only named source (Bennett 1982) was not read; fitted constants
+refraction_from_true	the only named source (Saemundsson 1986) was not read; fitted constants
+rise_transit_set	no source named; no derivation yet
+sun_position	the only named source (Meeus) was not read; fitted coefficients
+equation_of_time	the only named source (Meeus) was not read
+sun_hour_angle	no source named; no derivation yet
+sun_horizontal	no source named; no derivation yet
+sun_position_u	same as sun_position, which is a gap
+sun_position_propagate	same as sun_position, which is a gap
+sun_rise_set	the only named source (Meeus) was not read
+twilight	no source named; no derivation yet
+next_solar_longitude	no source named; no derivation yet
+equinox_solstice	no source named; no derivation yet
+next_solar_longitude_u	same as next_solar_longitude, which is a gap
+next_solar_longitude_propagate	same as next_solar_longitude, which is a gap
+julian_day	the only named source (Meeus) was not read
+calendar_date	the only named source (Meeus) was not read
+delta_t	the only named source (Morrison and Stephenson 2004) was not read; fitted coefficients
+gregorian_easter	no source named; no derivation yet
+julian_day_u	same as julian_day, which is a gap
+julian_day_propagate	same as julian_day, which is a gap
+Measured::new	next part
+Measured::exact	next part
+Measured::value	next part
+Measured::std_dev	next part

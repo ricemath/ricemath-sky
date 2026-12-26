@@ -94,6 +94,12 @@ fn moon_body(jd_tt: f64) -> Result<BodyState, Error> {
 /// [`crate::sun_rise_set`] searches for solar events.
 ///
 /// Background: [Moonrise and moonset](https://en.wikipedia.org/wiki/Moonrise_and_moonset).
+///
+/// # References
+///
+/// Method: `docs/methods/moon_events.md#moon_rise_set`. Status: gap: the only named source (Meeus) was not read.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn moon_rise_set(
     jd_ut1_start: f64,
     delta_t: f64,

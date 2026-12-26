@@ -107,6 +107,12 @@ fn scaled_radians(raw_arcmin: f64, pressure_hpa: f64, temperature_c: f64) -> f64
 /// [`crate::equatorial_to_horizontal`] supplies an airless horizontal direction.
 ///
 /// Background: [Atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
+///
+/// # References
+///
+/// Method: `docs/methods/refraction.md#refraction_from_apparent`. Status: gap: the only named source (Bennett 1982) was not read; fitted constants.
+///
+/// - Bennett, G. G. (1982), The Calculation of Astronomical Refraction in Marine Navigation, Journal of Navigation, 35, 255-259, doi:10.1017/s0373463300022037; not read: no one has read this work yet; locator: missing; read: none.
 pub fn refraction_from_apparent(
     altitude: f64,
     pressure_hpa: f64,
@@ -175,6 +181,12 @@ pub fn refraction_from_apparent(
 /// [`crate::equatorial_to_horizontal`] supplies the true altitude to correct.
 ///
 /// Background: [Atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
+///
+/// # References
+///
+/// Method: `docs/methods/refraction.md#refraction_from_true`. Status: gap: the only named source (Saemundsson 1986) was not read; fitted constants.
+///
+/// - Saemundsson, T. (1986), title not given in the spec; not checked; not read: no one has read this work yet; locator: missing; read: none.
 pub fn refraction_from_true(
     altitude: f64,
     pressure_hpa: f64,

@@ -113,6 +113,12 @@ fn floor_to_i32(x: f64) -> i32 {
 /// [`ut1_from_tt`] changes TT to UT1.
 ///
 /// Background: [Julian day](https://en.wikipedia.org/wiki/Julian_day).
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#julian_day`. Status: gap: the only named source (Meeus) was not read.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     if !(-9999..=9999).contains(&year) {
         return Err(invalid("year", "must be in -9999 ..= 9999"));
@@ -170,6 +176,12 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 /// [`ut1_from_tt`] changes TT to UT1.
 ///
 /// Background: [Julian day](https://en.wikipedia.org/wiki/Julian_day).
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#calendar_date`. Status: gap: the only named source (Meeus) was not read.
+///
+/// - Meeus, J. (edition not given in the spec), Astronomical Algorithms; not read: no one has read this work yet; locator: missing; read: none.
 pub fn calendar_date(jd: f64) -> Result<CalendarDate, Error> {
     if !(jd.is_finite() && (JD_CALENDAR_MIN..JD_CALENDAR_END).contains(&jd)) {
         return Err(invalid(
@@ -277,6 +289,12 @@ const SEGMENTS: [(f64, f64, f64, &[f64]); 6] = [
 /// [`julian_day`] converts a calendar date without changing its time scale.
 ///
 /// Background: [Delta T](https://en.wikipedia.org/wiki/%CE%94T_(timekeeping)).
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#delta_t`. Status: gap: the only named source (Morrison and Stephenson 2004) was not read; fitted coefficients.
+///
+/// - Morrison, L. V.; Stephenson, F. R. (2004), Historical Values of the Earth's Clock Error Δ and the Calculation of Eclipses, Journal for the History of Astronomy, 35, 327-336, doi:10.1177/002182860403500305; not read: no one has read this work yet; locator: missing; read: none.
 pub fn delta_t(year: f64) -> Result<f64, Error> {
     if !(year.is_finite() && (-9999.0..=9999.0).contains(&year)) {
         return Err(invalid("year", "must be finite and in [-9999, 9999]"));
@@ -334,6 +352,12 @@ pub fn delta_t(year: f64) -> Result<f64, Error> {
 /// [`julian_day`] converts calendar fields to a Julian day.
 ///
 /// Background: [Terrestrial Time](https://en.wikipedia.org/wiki/Terrestrial_Time).
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#tt_from_ut1`. Status: complete.
+///
+/// - This repository (definition).
 pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_ut1", jd_ut1)?;
     check_delta_t("delta_t", delta_t)?;
@@ -377,6 +401,12 @@ pub fn tt_from_ut1(jd_ut1: f64, delta_t: f64) -> Result<f64, Error> {
 /// [`calendar_date`] converts the resulting Julian day to calendar fields.
 ///
 /// Background: [Universal Time](https://en.wikipedia.org/wiki/Universal_Time).
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#ut1_from_tt`. Status: complete.
+///
+/// - This repository (definition).
 pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
     check_finite("jd_tt", jd_tt)?;
     check_delta_t("delta_t", delta_t)?;
@@ -396,6 +426,12 @@ pub fn ut1_from_tt(jd_tt: f64, delta_t: f64) -> Result<f64, Error> {
 /// [`julian_day`] supplies a Julian day; [`day_of_year`] gives the ordinal day.
 ///
 /// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#day_of_week`. Status: complete.
+///
+/// - This repository (definition).
 pub fn day_of_week(jd: f64) -> Result<u32, Error> {
     calendar_date(jd)?;
     Ok(floor_to_i32(jd + 1.5).rem_euclid(7).unsigned_abs())
@@ -415,6 +451,12 @@ pub fn day_of_week(jd: f64) -> Result<u32, Error> {
 /// [`day_of_week`] gives the weekday; [`julian_day`] accepts fractional days.
 ///
 /// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#day_of_year`. Status: complete.
+///
+/// - This repository (definition).
 pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
     julian_day(year, month, f64::from(day))?;
     let mut total = day;
@@ -441,6 +483,12 @@ pub fn day_of_year(year: i32, month: u32, day: u32) -> Result<u32, Error> {
 /// [`julian_day`] and [`day_of_week`] convert and identify the resulting Sunday.
 ///
 /// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#gregorian_easter`. Status: gap: no source named; no derivation yet.
+///
+/// - This repository (algorithm).
 pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error> {
     if !(1583..=9999).contains(&year) {
         return Err(invalid("year", "must be in 1583 ..= 9999"));
@@ -470,6 +518,12 @@ pub fn gregorian_easter(year: i32) -> Result<(u32, u32), Error> {
 /// [`unix_from_jd`] is the inverse; [`calendar_date`] gives the calendar date.
 ///
 /// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#jd_from_unix`. Status: complete.
+///
+/// - This repository (definition).
 pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
     let start = (JD_CALENDAR_MIN - 2_440_587.5) * SECONDS_PER_DAY;
     let end = (JD_CALENDAR_END - 2_440_587.5) * SECONDS_PER_DAY;
@@ -496,6 +550,12 @@ pub fn jd_from_unix(seconds: f64) -> Result<f64, Error> {
 /// [`jd_from_unix`] is the inverse; [`tt_from_ut1`] changes a physical time scale.
 ///
 /// Citation: source: none read (see `spec/calendar.yaml`); locator: missing; read: none.
+///
+/// # References
+///
+/// Method: `docs/methods/time.md#unix_from_jd`. Status: complete.
+///
+/// - This repository (definition).
 pub fn unix_from_jd(jd: f64) -> Result<f64, Error> {
     calendar_date(jd)?;
     Ok((jd - 2_440_587.5) * SECONDS_PER_DAY)
@@ -672,6 +732,10 @@ fn run_julian_day(
 /// # See also
 ///
 /// [`julian_day`]
+///
+/// # References
+///
+/// Same as [`julian_day`]: see its references. Status: gap: same as `julian_day`, which is a gap.
 pub fn julian_day_u(
     year: i32,
     month: u32,
@@ -703,6 +767,10 @@ pub fn julian_day_u(
 /// # See also
 ///
 /// [`julian_day`]
+///
+/// # References
+///
+/// Same as [`julian_day`]: see its references. Status: gap: same as `julian_day`, which is a gap.
 pub fn julian_day_propagate(
     year: i32,
     month: u32,

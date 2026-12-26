@@ -118,6 +118,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** It is the usual first call. Feed the result to [tt_from_ut1](#tt_from_ut1) or to [sun_rise_set](#sun_rise_set). [calendar_date](#calendar_date) does the reverse.
 
+**Sources:** textbook; works: meeus; method: `docs/methods/time.md#julian_day`; gap: the only named source (Meeus) was not read.
+
 ### `calendar_date`
 
 **In plain words:** Turns a Julian day number back into a calendar date. You need it to show a result to a person.
@@ -135,6 +137,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Use it last, to show a time that another function gave, such as the `jd_tt` of [next_moon_quarter](#next_moon_quarter). It is the inverse of [julian_day](#julian_day).
 
+**Sources:** textbook; works: meeus; method: `docs/methods/time.md#calendar_date`; gap: the only named source (Meeus) was not read.
+
 ### `delta_t`
 
 **In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
@@ -151,6 +155,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** The Earth turns a little unevenly, so [UT1](https://en.wikipedia.org/wiki/Universal_Time) and [TT](https://en.wikipedia.org/wiki/Terrestrial_Time) drift apart. Delta T is that gap, TT minus UT1, in seconds. For 2000.0 this function gives 63.86 s. From 1900 to 2050 it uses polynomial pieces of the year. After that it uses a parabola, `-20 + 32 u^2` with `u = (year - 1820) / 100`, with a straight-line term from 2050 to 2150. The rule is continuous to 0.05 s at each join, except at 1900, where it steps by 3.27 s. It is an estimate. Use a measured value when you have one.
 
 **How it fits:** Pass the result to [tt_from_ut1](#tt_from_ut1) or [ut1_from_tt](#ut1_from_tt), or give it as the `delta_t` input of [sun_rise_set](#sun_rise_set) and the other event functions.
+
+**Sources:** published; works: morrison2004; method: `docs/methods/time.md#delta_t`; gap: the only named source (Morrison and Stephenson 2004) was not read; fitted coefficients.
 
 ### `tt_from_ut1`
 
@@ -170,6 +176,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Call it after [julian_day](#julian_day) and [delta_t](#delta_t), and before [sun_position](#sun_position) or [moon_position](#moon_position). [ut1_from_tt](#ut1_from_tt) does the reverse.
 
+**Sources:** definition; works: none; method: `docs/methods/time.md#tt_from_ut1`; complete.
+
 ### `ut1_from_tt`
 
 **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
@@ -187,6 +195,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** This function is the reverse of [tt_from_ut1](#tt_from_ut1). It subtracts `delta_t / 86400` days from a [TT](https://en.wikipedia.org/wiki/Terrestrial_Time) Julian day to get the [UT1](https://en.wikipedia.org/wiki/Universal_Time) Julian day. Use it to turn a time from a model, such as the time of a quarter Moon, into a time that matches the turning Earth.
 
 **How it fits:** Use it after [next_moon_quarter](#next_moon_quarter) and before [calendar_date](#calendar_date). The delta T comes from [delta_t](#delta_t).
+
+**Sources:** definition; works: none; method: `docs/methods/time.md#ut1_from_tt`; complete.
 
 ## Frames
 
@@ -207,6 +217,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Give the result to [ecliptic_to_equatorial](#ecliptic_to_equatorial). Add the obliquity part of [nutation](#nutation) for an apparent position.
 
+**Sources:** published; works: lieske1977; method: `docs/methods/frames.md#mean_obliquity`; gap: the only named source (Lieske et al. 1977) was not read; fitted coefficients.
+
 ### `nutation`
 
 **In plain words:** Tells you how much the Earth's axis wobbles at a given time. You need it when you want sky positions that are exact to a few arcseconds.
@@ -223,6 +235,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** [Nutation](https://en.wikipedia.org/wiki/Nutation) is a small wobble of the Earth's axis. The pull of the Moon and the Sun on the bulge of the Earth causes it. The result has two parts. `longitude` shifts positions along the ecliptic by up to about 17 arcseconds. `obliquity` changes the tilt by up to about 9 arcseconds. The code sums four sine and cosine terms. Their arguments depend on the Moon's node and on the mean longitudes of the Sun and the Moon. The error is about 0.5 arcsecond in longitude and 0.1 arcsecond in obliquity.
 
 **How it fits:** It feeds [greenwich_apparent_sidereal_time](#greenwich_apparent_sidereal_time) and is added to [mean_obliquity](#mean_obliquity) for the true tilt. [sun_position](#sun_position) and [moon_position](#moon_position) already use it.
+
+**Sources:** textbook; works: meeus; method: `docs/methods/frames.md#nutation`; gap: the only named source (Meeus) was not read; fitted coefficients.
 
 ### `ecliptic_to_equatorial`
 
@@ -243,6 +257,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Get the obliquity from [mean_obliquity](#mean_obliquity). Go on to [equatorial_to_horizontal](#equatorial_to_horizontal) to see the point from your place.
 
+**Sources:** derived; works: none; method: `docs/methods/frames.md#ecliptic_to_equatorial`; complete.
+
 ### `equatorial_to_horizontal`
 
 **In plain words:** Tells you where in your own sky a body is: its compass direction and its height above the horizon. You need it to point a telescope or to know if a body is up.
@@ -262,6 +278,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Get the hour angle as local sidereal time minus right ascension. The sidereal time comes from [greenwich_mean_sidereal_time](#greenwich_mean_sidereal_time) plus your longitude. Right ascension and declination come from [sun_position](#sun_position), [moon_position](#moon_position) or [topocentric_equatorial](#topocentric_equatorial).
 
+**Sources:** derived; works: none; method: `docs/methods/frames.md#equatorial_to_horizontal`; complete.
+
 ### `greenwich_mean_sidereal_time`
 
 **In plain words:** Tells you which part of the sky is on the meridian at Greenwich, in star time. You need it to find the hour angle of a body.
@@ -278,6 +296,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** [Sidereal time](https://en.wikipedia.org/wiki/Sidereal_time) counts the turn of the Earth against the stars, not against the Sun. One sidereal day is about 4 minutes shorter than a solar day. This function gives the angle at Greenwich, from 0 up to 2 pi radians (not hours). The code uses the IAU 1982 polynomial `280.46061837 + 360.98564736629 d + 0.000387933 T^2 - T^3 / 38710000` degrees, with `d` the days and `T` the centuries since [J2000.0](https://en.wikipedia.org/wiki/Epoch_(astronomy)). Add your east-positive longitude to get the local sidereal time. It needs a UT1 time, not TT.
 
 **How it fits:** Subtract the right ascension of a body from the local sidereal time to get its hour angle for [equatorial_to_horizontal](#equatorial_to_horizontal). For the most exact answer use [greenwich_apparent_sidereal_time](#greenwich_apparent_sidereal_time).
+
+**Sources:** published; works: aoki1982; method: `docs/methods/frames.md#greenwich_mean_sidereal_time`; gap: the only named source (Aoki et al. 1982) was not read; fitted coefficients.
 
 ### `greenwich_apparent_sidereal_time`
 
@@ -297,6 +317,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Use it with apparent right ascensions, such as those of [sun_position](#sun_position) and [moon_position](#moon_position). [rise_transit_set](#rise_transit_set) uses it inside. For a mean position use [greenwich_mean_sidereal_time](#greenwich_mean_sidereal_time).
 
+**Sources:** textbook; works: meeus; method: `docs/methods/frames.md#greenwich_apparent_sidereal_time`; gap: the only named source (Meeus) was not read.
+
 ### `angular_separation`
 
 **In plain words:** Tells you how far apart two points on the sky are, as an angle. You need it to ask if two bodies are close.
@@ -314,6 +336,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** Two points on the sky are two directions from you. The angle between them is the [angular distance](https://en.wikipedia.org/wiki/Angular_distance). It is the same on the sky as the great-circle distance on a globe. The code uses an `atan2` form of the formula. A formula that uses `acos` loses digits for angles near 0 or near pi. The `atan2` form stays exact for points that are very close and for points that are opposite. The result is in 0 to pi.
 
 **How it fits:** Feed it right ascensions and declinations from [sun_position](#sun_position) and [moon_position](#moon_position). The elongation that [phase_angle](#phase_angle) needs is this angle between the Sun and the Moon.
+
+**Sources:** derived; works: none; method: `docs/methods/frames.md#angular_separation`; complete.
 
 ## Positions
 
@@ -334,6 +358,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Convert your clock time first with [tt_from_ut1](#tt_from_ut1). Pass the right ascension and declination to [equatorial_to_horizontal](#equatorial_to_horizontal). For rise and set times call [sun_rise_set](#sun_rise_set) instead.
 
+**Sources:** published; works: meeus; method: `docs/methods/sun.md#sun_position`; gap: the only named source (Meeus) was not read; fitted coefficients.
+
 ### `moon_position`
 
 **In plain words:** Tells you where the Moon is on the sky at a given time, and how far away it is. You need it for moonrise, eclipses and tides.
@@ -350,6 +376,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** The Moon is hard to model, because the Sun and the Earth pull on it. The code sums a truncated [lunar series](https://en.wikipedia.org/wiki/Lunar_theory): 60 terms for longitude and distance, and 60 for latitude. Each term is a sine or cosine of a combination of four angles of the orbit. The error is about 10 arcseconds. The distance is in kilometres, and the [parallax](https://en.wikipedia.org/wiki/Parallax) is `asin(6378.14 / distance)`. The mean longitude has no nutation. The apparent longitude and the equatorial coordinates include it.
 
 **How it fits:** Use it like [sun_position](#sun_position). For your own place, pass the result to [topocentric_equatorial](#topocentric_equatorial) to remove the parallax. [moon_illumination](#moon_illumination) and [moon_rise_set](#moon_rise_set) call it inside.
+
+**Sources:** published; works: meeus; method: `docs/methods/moon.md#moon_position`; gap: the only named source (Meeus) was not read; fitted coefficients.
 
 ## Observer and atmosphere
 
@@ -370,6 +398,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** The Earth is a little flat, so a place at latitude 45 degrees is not exactly 45 degrees from the centre. The code uses the [ellipsoid shape](https://en.wikipedia.org/wiki/Earth_ellipsoid) of the Earth: the flattening is 1/298.257 and the equatorial radius is 6378.14 km. It finds the reduced latitude `u` and adds the effect of the height. `rho_sin` is the distance from the equator plane and `rho_cos` is the distance from the polar axis, both in Earth radii. At the equator at sea level they are 0 and 1.
 
 **How it fits:** It supplies the observer vector that [topocentric_equatorial](#topocentric_equatorial) uses. You rarely need to call it alone.
+
+**Sources:** textbook; works: meeus; method: `docs/methods/parallax.md#geocentric_observer`; gap: the only named source (Meeus) was not read; no derivation yet.
 
 ### `topocentric_equatorial`
 
@@ -393,6 +423,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Take the observer from [geocentric_observer](#geocentric_observer) and the body from [moon_position](#moon_position). Then call [equatorial_to_horizontal](#equatorial_to_horizontal).
 
+**Sources:** textbook; works: meeus; method: `docs/methods/parallax.md#topocentric_equatorial`; gap: the only named source (Meeus) was not read; no derivation yet.
+
 ### `refraction_from_apparent`
 
 **In plain words:** Tells you how much the air lifts a body that you see at a given height. Use it to find the true height from the height that you see.
@@ -412,6 +444,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Use it when you measured a height and want the true one. [refraction_from_true](#refraction_from_true) goes the other way. [equatorial_to_horizontal](#equatorial_to_horizontal) gives the true (airless) height.
 
+**Sources:** published; works: bennett1982; method: `docs/methods/refraction.md#refraction_from_apparent`; gap: the only named source (Bennett 1982) was not read; fitted constants.
+
 ### `refraction_from_true`
 
 **In plain words:** Tells you how much the air lifts a body at a given true height. Use it to find the height that you will see from the true height.
@@ -430,6 +464,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** This function is the twin of [refraction_from_apparent](#refraction_from_apparent). It starts from the true height, which is the height with no air. It uses [Saemundsson](https://en.wikipedia.org/wiki/Atmospheric_refraction)'s cotangent form and the same pressure and temperature factor. The apparent altitude is the true altitude plus this result. At 1010 hPa and 10 degrees Celsius, the two forms agree to 0.1 arcminute.
 
 **How it fits:** Call it after [equatorial_to_horizontal](#equatorial_to_horizontal) to add the lift of the air. Use [refraction_from_apparent](#refraction_from_apparent) for the reverse.
+
+**Sources:** published; works: saemundsson1986; method: `docs/methods/refraction.md#refraction_from_true`; gap: the only named source (Saemundsson 1986) was not read; fitted constants.
 
 ## Events
 
@@ -454,6 +490,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** It is the engine under [sun_rise_set](#sun_rise_set), [twilight](#twilight) and [moon_rise_set](#moon_rise_set). It uses [greenwich_apparent_sidereal_time](#greenwich_apparent_sidereal_time) inside. Call it yourself only for a body that has no ready function.
 
+**Sources:** algorithm; works: none; method: `docs/methods/riseset.md#rise_transit_set`; gap: no source named; no derivation yet.
+
 ### `sun_rise_set`
 
 **In plain words:** Tells you when the Sun rises, when it is highest and when it sets on a given day at a given place.
@@ -473,6 +511,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** The [sunrise and sunset](https://en.wikipedia.org/wiki/Sunrise) of the Sun is the moment when its upper edge meets the horizon. The standard altitude is -50 arcminutes. It is made of about 34 arcminutes of [refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction) and about 16 arcminutes for the radius of the Sun. The transit is solar noon, when the Sun is highest. Near the poles the Sun may stay up or down all day ([polar night](https://en.wikipedia.org/wiki/Polar_night)). Then `rise` and `set` are `None`.
 
 **How it fits:** It calls [rise_transit_set](#rise_transit_set) with the Sun from [sun_position](#sun_position). For dawn and dusk use [twilight](#twilight). For the Moon use [moon_rise_set](#moon_rise_set).
+
+**Sources:** algorithm; works: meeus; method: `docs/methods/sun_events.md#sun_rise_set`; gap: the only named source (Meeus) was not read.
 
 ### `twilight`
 
@@ -495,6 +535,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** It is like [sun_rise_set](#sun_rise_set) with a deeper altitude. Both call [rise_transit_set](#rise_transit_set).
 
+**Sources:** algorithm; works: none; method: `docs/methods/sun_events.md#twilight`; gap: no source named; no derivation yet.
+
 ### `moon_rise_set`
 
 **In plain words:** Tells you when the Moon rises, when it is highest and when it sets on a given day at a given place. The Moon can rise late, so a day can have no moonrise.
@@ -514,6 +556,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** The Moon moves east against the stars, so it rises about 50 minutes later each day. Some days have no moonrise or no moonset. The standard altitude is not fixed. It is `0.7275 parallax - 0.5667 degree`, with the parallax of the Moon at that time. This covers the [parallax](https://en.wikipedia.org/wiki/Parallax) of the Moon and the [refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction) of the air, and the size of the disc. The parallax changes with the distance of the Moon.
 
 **How it fits:** It calls [rise_transit_set](#rise_transit_set) with the Moon from [moon_position](#moon_position). [sun_rise_set](#sun_rise_set) is the Sun version.
+
+**Sources:** algorithm; works: meeus; method: `docs/methods/moon_events.md#moon_rise_set`; gap: the only named source (Meeus) was not read.
 
 ## Illumination and phases
 
@@ -536,6 +580,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Get the elongation from [angular_separation](#angular_separation). Pass the result to [illuminated_fraction](#illuminated_fraction). [moon_illumination](#moon_illumination) does all of it from a date.
 
+**Sources:** derived; works: none; method: `docs/methods/illumination.md#phase_angle`; complete.
+
 ### `illuminated_fraction`
 
 **In plain words:** Tells you how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit). You need it to draw the Moon or to say how bright the night is.
@@ -552,6 +598,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** The lit part of the disc is the [phase angle](https://en.wikipedia.org/wiki/Phase_angle_(astronomy)) seen from the Moon. The fraction is `(1 + cos i) / 2`. The code uses the equal form `cos(i / 2)^2`, because the first form loses digits when `i` is near pi. At phase angle 0 the fraction is 1 (full Moon). At pi it is 0 (new Moon). At pi/2 it is one half.
 
 **How it fits:** Feed it the output of [phase_angle](#phase_angle). [moon_illumination](#moon_illumination) gives the same number from a date.
+
+**Sources:** derived; works: none; method: `docs/methods/illumination.md#illuminated_fraction`; complete.
 
 ### `bright_limb_angle`
 
@@ -573,6 +621,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** Take the positions from [sun_position](#sun_position) and [moon_position](#moon_position). For the amount of light, use [illuminated_fraction](#illuminated_fraction).
 
+**Sources:** textbook; works: meeus; method: `docs/methods/illumination.md#bright_limb_angle`; gap: the only named source (Meeus) was not read; no derivation yet.
+
 ### `moon_illumination`
 
 **In plain words:** Tells you how lit the Moon is at a given time. It gives the elongation, the phase angle and the lit fraction in one call.
@@ -590,6 +640,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 **How it fits:** It combines [angular_separation](#angular_separation), [phase_angle](#phase_angle) and [illuminated_fraction](#illuminated_fraction). To find when a phase happens, use [next_moon_quarter](#next_moon_quarter).
 
+**Sources:** algorithm; works: meeus; method: `docs/methods/phases.md#moon_illumination`; gap: the only named source (Meeus) was not read.
+
 ### `next_moon_quarter`
 
 **In plain words:** Tells you the next new Moon, first quarter, full Moon or last quarter after a given time, and when it happens.
@@ -606,6 +658,8 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 **More detail:** The principal phases are set by the angle between the Sun and the Moon along the ecliptic. It is 0 at new Moon, pi/2 at first quarter, pi at full Moon and 3 pi/2 at last quarter. The code steps forward in steps of one day until the angle crosses the next multiple of pi/2. It then halves the window by [bisection](https://en.wikipedia.org/wiki/Bisection_method) until it is shorter than 2^-30 day. The search covers up to ten days. The time is in TT.
 
 **How it fits:** Pass the TT time to [ut1_from_tt](#ut1_from_tt) and then to [calendar_date](#calendar_date) to show it. [moon_illumination](#moon_illumination) tells you how lit the Moon is at a time you choose.
+
+**Sources:** algorithm; works: meeus; method: `docs/methods/phases.md#next_moon_quarter`; gap: the only named source (Meeus) was not read.
 
 ## The uncertain form of each function
 

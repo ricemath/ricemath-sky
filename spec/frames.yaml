@@ -17,10 +17,12 @@ fixture: values.tsv mean_obliquity
 formula: "eps0 = 84381.448 - 46.8150 T - 0.00059 T^2 + 0.001813 T^3 arcsec; dpsi, deps four terms; rotations by atan2 of unit-vector parts; GMST = 280.46061837 + 360.98564736629 d + 0.000387933 T^2 - T^3 / 38710000 deg with 360 d split; GAST = GMST + dpsi cos(eps); separation by the atan2 (Vincenty) form"
 range_note: "dates within 365250 days of J2000.0; latitudes, declinations and obliquity in [-pi/2, pi/2]; other angles finite (else InvalidInput with the name); tol 1e-14 rad, plus 8 eps / cos(latitude-type output) for a right ascension or azimuth, plus the rounding of 0.9856 d for the sidereal time"
 citations:
-  - source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
+  - work: meeus
+    source: "Meeus, J., Astronomical Algorithms (book; the formulas of practical astronomy as it gives them); not read in the seed session, not on this machine"
     locator: "missing"
     read: none
-  - source: "The IAU 1980 obliquity polynomial (Lieske et al. 1977) and the IAU 1982 sidereal time (Aoki et al. 1982); written from memory; not read"
+  - work: lieske1977
+    source: "The IAU 1980 obliquity polynomial (Lieske et al. 1977) and the IAU 1982 sidereal time (Aoki et al. 1982); written from memory; not read"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause) 1.3.0 and numpy (BSD-3-Clause) 2.3.5"
