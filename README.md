@@ -1142,7 +1142,7 @@ For the list of sources, what was read and the licences, see [PROVENANCE.md](htt
 
 You can skip this section. Everything above works without it.
 
-When you measured an input, give it a standard deviation and the result gets one too:
+When you measured an input, give it a standard deviation and the result gets one too. The `Measured` type is shared by the ricemath libraries (it is the type of `ricemath-core`), so one value goes into the `_u` functions of each of them:
 
 ```rust
 use ricemath_sky::time::{delta_t, delta_t_u};
