@@ -26,13 +26,13 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
 const cHeader = read('capi/include/ricemath_sky.h');
 // Bound in C and wasm with callbacks or flat structs, so the generic shape checks below cannot read
 // them. capi/tests/planet_events.rs and the wasm crate tests compare their results with Rust.
-const byHand = ['constellation_at', 'constellation_at_b1875', 'local_solar_eclipse', 'next_apsis_kepler', 'next_apsis_search', 'planet_transit_search'];
+const byHand = ['constellation_at', 'constellation_at_b1875', 'local_solar_eclipse', 'next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'sun_times'];
 for (const name of byHand) {
   assert.ok(cHeader.includes(`int32_t rm_sky_${name}(`), `rm_sky_${name}`);
   assert.ok(rust.delete(name), `${name} is not a public Rust function`);
 }
-// Rust-only record functions: the C, WebAssembly and Python forms come in a later task.
-for (const name of ['sun_times', 'sun_times_u']) rust.delete(name);
+// Measured record functions use a separate uncertainty contract.
+rust.delete('sun_times_u');
 assert.equal(rust.size, 50);
 
 // The C header takes the Rust argument names, in order, ahead of its output pointers.
@@ -52,7 +52,7 @@ const f64 = dts.split('export interface F64 {')[1].split('\n}')[0];
 const object = dts.split('export interface Sky {')[1].split('\n}')[0];
 /** Fields of one declared TypeScript interface, inherited fields included. */
 function fields(name) {
-  const [, base, body] = new RegExp(`interface ${name}(?: extends (\\w+))? \\{(.*?)\\}`).exec(dts);
+  const [, base, body] = new RegExp(`interface ${name}(?: extends (\\w+))? \\{([\\s\\S]*?)\\}`).exec(dts);
   return [...(base ? fields(base) : []), ...names(/(\w+):/g, body)];
 }
 // The plain signature is the first overload of a name; the measured overload after it is not a plain contract.
@@ -60,6 +60,13 @@ const declarations = text => [...text.matchAll(/^ {2}(\w+)\((.*)\): (.+);$/gm)]
   .filter(([, name], at, all) => all.findIndex(row => row[1] === name) === at)
   .map(([, name, params, result]) => ({ name, params: names(/(?:^|, )(\w+):/g, params), result }));
 const sorted = list => [...list].sort();
+// sunTimes accepts named inputs and a record, so check its shape outside the positional contracts.
+assert.deepEqual(fields('SunTimesInput'), ['year', 'month', 'day', 'utcoffsethours', 'latitudedeg', 'longitudedeg']);
+assert.deepEqual(fields('SunTimes'), structs.get('SunTimes'));
+assert.ok(declarations(object).some(d => d.name === 'sunTimes' && d.params.join() === 'input' && d.result === 'SunTimes'));
+assert.match(object, /sunTimes\(input: SunTimesInput\): SunTimes;/);
+assert.match(header, /rm_sky_sun_times\(int32_t year, int32_t month, int32_t day, double utc_offset_hours, double latitude_deg, double longitude_deg, rm_sky_sun_times_values \*out, rm_sky_error_detail \*detail\);/);
+
 const eventFields = ['rise', 'transit', 'set'];
 const tupleFields = { gregorian_easter: ['month', 'day'], lunar_shadow_radii: ['umbra', 'penumbra'] };
 
