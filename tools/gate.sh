@@ -283,6 +283,9 @@ try:
     folders = [d for d in unpack.iterdir() if d.is_dir()]
     if len(folders) != 1:
         fail(f"expected one folder in the package, found {folders}")
+    # A new folder each time: make each file new, so that cargo builds again and bakes in the new path.
+    for found in unpack.rglob("*"):
+        os.utime(found)
     bindir = work / "bin"
     bindir.mkdir()
     for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
