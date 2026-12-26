@@ -78,7 +78,7 @@ def test_invalid_input_names_the_argument(change: dict[str, float], field: str) 
 def test_same_bits_as_rust() -> None:
     """Given each example, when Python and Rust run, then the numbers have the same bits."""
     out = subprocess.run(
-        ["cargo", "run", "--offline", "--locked", "--quiet", "--example", "sun_times_bits"],  # noqa: S607
+        ["cargo", "run", "--offline", "--locked", "--quiet", "--example", "sun_times_bits"],
         cwd=ROOT,
         capture_output=True,
         text=True,

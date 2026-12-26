@@ -785,7 +785,7 @@ mod tests {
         let (mut out, mut d) = (Vec::new(), ZERO_DETAIL);
         let code = call(id, &[2026.0, 13.0, 21.0, 1.0, 51.5, -0.1], &mut out, &mut d);
         assert_eq!(code, 513);
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
         let code = call(
             id,
             &[2026.0, 6.0, 21.0, 1.0, f64::NAN, 0.0],
