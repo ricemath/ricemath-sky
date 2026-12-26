@@ -886,6 +886,27 @@ printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"
 step "Ada: AUnit tests built in a clean folder and run from ada/ (ada/run_tests.sh)"
 /bin/bash ada/run_tests.sh
 
+# Ada coding rules (gnatcheck). The tool lives in a folder that is not on the default PATH.
+# Not found: SKIPPED (the GitHub runner has none). Found: any exit code other than 0 fails,
+# and the findings (gnatcheck.out in the object folder) or the tool messages are printed.
+step "Ada: coding rules (gnatcheck, ada/gnatcheck.rules)"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+if ! command -v gnatcheck >/dev/null 2>&1; then
+  SKIP_WORD=SKIPPED; echo "$SKIP_WORD: gnatcheck"
+else
+  mkdir -p target
+  GC_OBJ=$(mktemp -d "$PWD/target/ada-gnatcheck-XXXXXX")
+  GC_STATUS=0
+  (cd ada && RICEMATH_ADA_OBJ="$GC_OBJ" gnatcheck -P ricemath_sky.gpr -j2 -rules -from=gnatcheck.rules) \
+    >"$GC_OBJ/tool.log" 2>&1 || GC_STATUS=$?
+  if [ "$GC_STATUS" != 0 ]; then
+    if [ -f "$GC_OBJ/lib/gnatcheck.out" ]; then cat "$GC_OBJ/lib/gnatcheck.out"; fi
+    cat "$GC_OBJ/tool.log"
+    fail "gnatcheck exited with status $GC_STATUS"
+  fi
+  echo "gnatcheck: no findings"
+fi
+
 # Fortran: every test of fortran/test built and run with fpm (a missing tool fails, no SKIPPED).
 step "Fortran: all tests of fortran/test (replay, uncertain, functions; tools/fortran/run_uncertain.sh)"
 /bin/bash fortran/run_tests.sh
