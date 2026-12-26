@@ -139,6 +139,7 @@ Status of each D1 function per present binding, read from that binding's declara
 | `sun_hour_angle` | exposed | exposed | missing | exposed | missing | exposed | missing | exposed | exposed | exposed | missing |
 | `sun_position` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
 | `sun_rise_set` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
+| `sun_times` | exposed | missing | exposed | missing | missing | exposed | exposed | missing | missing | missing | missing |
 | `topocentric_equatorial` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | missing | exposed | exposed | exposed |
 | `tt_from_ut1` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
 | `twilight` | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed | exposed |
