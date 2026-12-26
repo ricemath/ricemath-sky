@@ -18,6 +18,12 @@ include = [
     "!/tests/oracle_density.rs", "!/tests/refactory_formulas_check_specs.rs",
     "!/tests/refactory_lints_fixtures.rs", "!/tests/refactory_validation_report.rs",
     "!/tests/sverif.rs",
+    "!/tests/ada_uncertainty_coverage.rs", "!/tests/bibliography_register.rs",
+    "!/tests/ci_jdk_lints.rs", "!/tests/constellations_sources.rs",
+    "!/tests/go_uncertainty_coverage.rs", "!/tests/guide_uncertainty.rs",
+    "!/tests/plain_api_unchanged.rs", "!/tests/refactory_ci_jdk.rs",
+    "!/tests/uncertainty_coverage_js_excel_fortran.rs", "!/tests/version_gate.rs",
+    "!/tests/tool_present/**",
 ]
 
 [lib]

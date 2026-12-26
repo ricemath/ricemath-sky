@@ -246,6 +246,73 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack it outside the repository and run its tests with no python3, node or git"
+python3 -I - "$PWD" <<'PY'
+import glob
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+repo = pathlib.Path(sys.argv[1])
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: package test: {message}")
+
+
+# Until the shared number crate version of Cargo.toml is on the registry, the checked copy stands in.
+patch = ["--config", f'patch.crates-io.ricemath-core.path="{repo}/vendor/generated/num-core"']
+for old in glob.glob(str(repo / "target" / "package" / "ricemath-sky-*.crate")):
+    os.remove(old)
+done = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
+                      capture_output=True, text=True, check=False)
+if done.returncode != 0:
+    fail(f"cargo package failed (exit {done.returncode}): {done.stderr.strip()}")
+crates = glob.glob(str(repo / "target" / "package" / "ricemath-sky-*.crate"))
+if len(crates) != 1:
+    fail(f"expected exactly one .crate file, found {crates}")
+work = pathlib.Path(tempfile.mkdtemp(prefix="sky-package-test-"))
+try:
+    unpack = work / "unpacked"
+    unpack.mkdir()
+    shutil.unpack_archive(crates[0], unpack, "gztar")
+    folders = [d for d in unpack.iterdir() if d.is_dir()]
+    if len(folders) != 1:
+        fail(f"expected one folder in the package, found {folders}")
+    # A new folder each time: make each file new, so that cargo builds again and bakes in the new path.
+    for found in unpack.rglob("*"):
+        os.utime(found)
+    bindir = work / "bin"
+    bindir.mkdir()
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, bindir / tool)
+    for tool in ("python3", "node", "git"):
+        script = bindir / tool
+        script.write_text(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        script.chmod(0o755)
+    env = dict(os.environ)
+    env["PATH"] = str(bindir)
+    env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
+    run = subprocess.run(["cargo", "test", "--offline", *patch], cwd=folders[0], env=env,
+                         capture_output=True, text=True, check=False)
+    if run.returncode != 0:
+        print(run.stdout)
+        print(run.stderr, file=sys.stderr)
+        fail(f"cargo test failed in the unpacked package (exit {run.returncode})")
+    total = sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", run.stdout, re.M))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 python3 -I tools/check_core_snapshot.py

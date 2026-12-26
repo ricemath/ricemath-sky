@@ -101,6 +101,6 @@ fn other_unreleased_entries_are_kept() {
     }
     assert_eq!(
         unreleased.lines().filter(|l| l.starts_with("- ")).count(),
-        30
+        31
     );
 }
