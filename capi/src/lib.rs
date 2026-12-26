@@ -440,6 +440,88 @@ pub unsafe extern "C" fn rm_sky_twilight(
     let result = unsafe { call(out, &inputs, search) };
     finish(result, detail)
 }
+/// Day kind code: the Sun rises and sets.
+pub const RM_SKY_DAY_KIND_NORMAL: i32 = 0;
+/// Day kind code: the Sun stays up all day.
+pub const RM_SKY_DAY_KIND_POLAR_DAY: i32 = 1;
+/// Day kind code: the Sun stays down all day.
+pub const RM_SKY_DAY_KIND_POLAR_NIGHT: i32 = 2;
+c_struct! { "The sun times of one clock day; absent times have flag 0 and value NaN.", RmSkySunTimesValues {
+    sunrise: f64 => "Sunrise, local hours; NaN when absent.", noon: f64 => "Noon, local hours; NaN when absent.", sunset: f64 => "Sunset, local hours; NaN when absent.", civil_dawn: f64 => "Civil dawn, local hours; NaN when absent.", civil_dusk: f64 => "Civil dusk, local hours; NaN when absent.", nautical_dawn: f64 => "Nautical dawn, local hours; NaN when absent.", nautical_dusk: f64 => "Nautical dusk, local hours; NaN when absent.", astronomical_dawn: f64 => "Astronomical dawn, local hours; NaN when absent.", astronomical_dusk: f64 => "Astronomical dusk, local hours; NaN when absent.",
+    has_sunrise: i32 => "1 when sunrise is present, else 0.", has_noon: i32 => "1 when noon is present, else 0.", has_sunset: i32 => "1 when sunset is present, else 0.", has_civil_dawn: i32 => "1 when civil_dawn is present, else 0.", has_civil_dusk: i32 => "1 when civil_dusk is present, else 0.", has_nautical_dawn: i32 => "1 when nautical_dawn is present, else 0.", has_nautical_dusk: i32 => "1 when nautical_dusk is present, else 0.", has_astronomical_dawn: i32 => "1 when astronomical_dawn is present, else 0.", has_astronomical_dusk: i32 => "1 when astronomical_dusk is present, else 0.",
+    day_length: f64 => "Time with the Sun up, hours.", kind: i32 => "Day kind code.", delta_t: f64 => "Delta T used, seconds."
+} }
+impl From<ricemath_sky::whole_task::SunTimes> for RmSkySunTimesValues {
+    fn from(v: ricemath_sky::whole_task::SunTimes) -> Self {
+        use ricemath_sky::whole_task::DayKind;
+        let kind = match v.kind {
+            DayKind::PolarDay => RM_SKY_DAY_KIND_POLAR_DAY,
+            DayKind::PolarNight => RM_SKY_DAY_KIND_POLAR_NIGHT,
+            _ => RM_SKY_DAY_KIND_NORMAL,
+        };
+        Self {
+            sunrise: v.sunrise.unwrap_or(f64::NAN),
+            noon: v.noon.unwrap_or(f64::NAN),
+            sunset: v.sunset.unwrap_or(f64::NAN),
+            civil_dawn: v.civil_dawn.unwrap_or(f64::NAN),
+            civil_dusk: v.civil_dusk.unwrap_or(f64::NAN),
+            nautical_dawn: v.nautical_dawn.unwrap_or(f64::NAN),
+            nautical_dusk: v.nautical_dusk.unwrap_or(f64::NAN),
+            astronomical_dawn: v.astronomical_dawn.unwrap_or(f64::NAN),
+            astronomical_dusk: v.astronomical_dusk.unwrap_or(f64::NAN),
+            has_sunrise: i32::from(v.sunrise.is_some()),
+            has_noon: i32::from(v.noon.is_some()),
+            has_sunset: i32::from(v.sunset.is_some()),
+            has_civil_dawn: i32::from(v.civil_dawn.is_some()),
+            has_civil_dusk: i32::from(v.civil_dusk.is_some()),
+            has_nautical_dawn: i32::from(v.nautical_dawn.is_some()),
+            has_nautical_dusk: i32::from(v.nautical_dusk.is_some()),
+            has_astronomical_dawn: i32::from(v.astronomical_dawn.is_some()),
+            has_astronomical_dusk: i32::from(v.astronomical_dusk.is_some()),
+            day_length: v.day_length,
+            kind,
+            delta_t: v.delta_t,
+        }
+    }
+}
+/// All sun times of one clock day; hours are local, angles in degrees, UTC offset in hours.
+///
+/// # Safety
+/// `out` is null or aligned and writable for one value. `detail` is null or aligned
+/// and writable for one struct, separate from other arguments. Each call in progress
+/// uses its own detail struct. Overlap is not checked.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_sun_times(
+    year: i32,
+    month: i32,
+    day: i32,
+    utc_offset_hours: f64,
+    latitude_deg: f64,
+    longitude_deg: f64,
+    out: *mut RmSkySunTimesValues,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    let inputs = ["year", "month", "day", "utc_offset_hours", "latitude_deg", "longitude_deg"];
+    let search = || {
+        let part = |value: i32, name: &'static str| {
+            u32::try_from(value).map_err(|_| Error::InvalidInput {
+                name,
+                reason: "the value is out of range",
+            })
+        };
+        ricemath_sky::whole_task::sun_times(
+            year,
+            part(month, "month")?,
+            part(day, "day")?,
+            utc_offset_hours,
+            latitude_deg,
+            longitude_deg,
+        )
+    };
+    // SAFETY: the caller supplies a null or aligned, writable output.
+    let result = unsafe { call(out, &inputs, search) };
+    finish(result, detail)
+}
 /// Called with a TT Julian day; writes the body state to `out` and returns 0.
 /// Any nonzero return stops the search. `ctx` is passed unchanged, including null.
 pub type RmSkyBodyFn =

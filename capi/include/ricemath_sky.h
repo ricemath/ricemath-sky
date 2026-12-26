@@ -36,6 +36,9 @@ extern "C" {
 #define RM_SKY_TWILIGHT_CIVIL 0
 #define RM_SKY_TWILIGHT_NAUTICAL 1
 #define RM_SKY_TWILIGHT_ASTRONOMICAL 2
+#define RM_SKY_DAY_KIND_NORMAL 0
+#define RM_SKY_DAY_KIND_POLAR_DAY 1
+#define RM_SKY_DAY_KIND_POLAR_NIGHT 2
 #define RM_SKY_LUNAR_ECLIPSE_PENUMBRAL 0
 #define RM_SKY_LUNAR_ECLIPSE_PARTIAL 1
 #define RM_SKY_LUNAR_ECLIPSE_TOTAL 2
@@ -57,6 +60,7 @@ typedef struct rm_sky_day_events { double rise; double transit; double set; int3
 typedef struct rm_sky_ecliptic { double longitude; double latitude; } rm_sky_ecliptic;
 typedef struct rm_sky_hour_angle_declination { double hour_angle; double declination; } rm_sky_hour_angle_declination;
 typedef struct rm_sky_galactic { double longitude; double latitude; } rm_sky_galactic;
+typedef struct rm_sky_sun_times_values { double sunrise; double noon; double sunset; double civil_dawn; double civil_dusk; double nautical_dawn; double nautical_dusk; double astronomical_dawn; double astronomical_dusk; int32_t has_sunrise; int32_t has_noon; int32_t has_sunset; int32_t has_civil_dawn; int32_t has_civil_dusk; int32_t has_nautical_dawn; int32_t has_nautical_dusk; int32_t has_astronomical_dawn; int32_t has_astronomical_dusk; double day_length; int32_t kind; double delta_t; } rm_sky_sun_times_values;
 typedef int32_t (*rm_sky_body_fn)(void *ctx, double jd_tt, rm_sky_body_state *out);
 typedef struct rm_sky_sky_position { double right_ascension; double declination; double distance; } rm_sky_sky_position;
 typedef struct rm_sky_apsis_event { double jd_tt; double distance; } rm_sky_apsis_event;
@@ -103,6 +107,9 @@ int32_t rm_sky_next_moon_quarter(double jd_tt, rm_sky_moon_quarter *out, rm_sky_
 int32_t rm_sky_sun_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
+/* time: Julian days, delta T seconds, calendar. */
+int32_t rm_sky_sun_times(int32_t year, int32_t month, int32_t day, double utc_offset_hours, double latitude_deg, double longitude_deg, rm_sky_sun_times_values *out, rm_sky_error_detail *detail);
+/* events: radians, delta T seconds; UT1 days. */
 int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
 /* constellations: radians; TT Julian days; boundary rows as a row array and its length. */
 int32_t rm_sky_constellation_at(double right_ascension, double declination, double jd_tt, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
