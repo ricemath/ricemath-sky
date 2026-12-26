@@ -128,6 +128,7 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`next_apsis_search`](#next_apsis_search) | Planet events: perihelion or aphelion from a distance function |
 | [`planet_transit_search`](#planet_transit_search) | Planet events: transit of a planet across the Sun |
 | [`sun_rise_set`](#sun_rise_set) | Rise, transit, set and twilight: sunrise, solar noon and sunset |
+| [`sun_times`](#sun_times) | Rise, transit, set and twilight: the whole sun-times task of one day in one call |
 | [`moon_rise_set`](#moon_rise_set) | Rise, transit, set and twilight: moonrise, transit and moonset |
 | [`twilight`](#twilight) | Rise, transit, set and twilight: civil, nautical or astronomical twilight |
 | [`rise_transit_set`](#rise_transit_set) | Rise, transit, set and twilight: events for a body that you supply |
@@ -1245,6 +1246,45 @@ set 18.23 h UT1
 ```
 
 - **Method:** It calls `rise_transit_set` with the Sun and the standard altitude of -50 arcminutes.
+
+### `sun_times`
+
+- **In plain words:** Gives sunrise, solar noon, sunset, the three twilights and the length of the day for one day at one place, in one call.
+
+- **Call:** `sun_times(year: int, month: int, day: int, utc_offset_hours: float, latitude_deg: float, longitude_deg: float) -> SunTimes`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning and limits |
+  |---|---|---|---|
+  | `year` | `int` | year | calendar year of the local day. A whole number. |
+  | `month` | `int` | month | month of the local day. From 1 to 12. |
+  | `day` | `int` | day | day of the month. A real day of that month. |
+  | `utc_offset_hours` | `float` | hours | local clock minus UTC, with summer time in it. At most 24 in size. |
+  | `latitude_deg` | `float` | degrees | latitude, north is positive. From -90 to 90. |
+  | `longitude_deg` | `float` | degrees | longitude, east is positive. From -180 to 180. |
+
+  The inputs are plain numbers. A caller with measured inputs uses `sun_rise_set_u` and `twilight_u`.
+
+- **Result:** Type `SunTimes`, a frozen record. Fields: `sunrise`, `noon`, `sunset`, `civil_dawn`, `civil_dusk`, `nautical_dawn`, `nautical_dusk`, `astronomical_dawn` and `astronomical_dusk` are local hours, or `None` when that time does not happen on the day. `day_length` is the time with the Sun up, in hours. `kind` is a `DayKind` (`NORMAL`, `POLAR_DAY` or `POLAR_NIGHT`). `delta_t` is the delta T that was used, in seconds.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not a number or is outside its range. Correct it: give inputs inside the limits of the table; the `field` of the error names the input.
+  - `TypeError`. Cause: an argument has the wrong type, for example a `str`. Correct it: pass a number.
+
+- **Example:**
+
+```python
+import pyrmathsky as sky
+
+t = sky.sun_times(year=2026, month=6, day=21, utc_offset_hours=1.0, latitude_deg=51.5, longitude_deg=-0.1)
+print(f"{t.sunrise:.2f} {t.sunset:.2f} {t.day_length:.2f} {sky.DayKind(t.kind).name}")
+```
+
+```text
+4.72 21.36 16.64 NORMAL
+```
+
+- **Method:** It calls the sunrise and the twilight search of the Rust core for the local day and joins the results. The method is in `docs/methods/whole_task.md`.
 
 ### `moon_rise_set`
 
