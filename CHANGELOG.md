@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Gate: the Ada coding rules check (gnatcheck) runs when the tool is installed (the gate adds `$HOME/.local/opt/gnatcheck/gate-bin` to PATH) and fails on any finding. `ada/gnatcheck.rules` uses `+RMetrics_Cyclomatic_Complexity:20`; `Uncertain.Build` is split into private helpers with no change of result.
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer push cancels an older gate run of the same ref except for tags and release branches.
 - JavaScript, Excel and Fortran: the forms with an uncertainty that were missing. JavaScript and Excel (`_U`) have `next_moon_quarter`, `next_moon_apsis`, `next_moon_node`, `next_lunar_eclipse`, `next_solar_eclipse` and `next_apsis_kepler`. Fortran has 36 forms (`sky_<name>_m`, made by `tools/fortran/gen_measured.py`). A coverage test (`tests/uncertainty_coverage_js_excel_fortran.rs`) in the gate fails when a form is missing. The plain calls do not change.
 - Tests: the last tests that start `bash`, `sha256sum`, `cc` or `g++` now skip with a SKIP line when the program is missing; with `RICEMATH_REPO_TESTS=1` a missing program still fails.
