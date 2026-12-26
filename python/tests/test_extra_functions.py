@@ -5,9 +5,8 @@ import math
 from pathlib import Path
 from typing import cast
 
-import pytest
-
 import pyrmathsky as sky
+import pytest
 
 _DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 _NAMES = {

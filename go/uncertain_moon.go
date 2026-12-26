@@ -33,12 +33,12 @@ func newMoonDualArgs(t dual) moonDualArgs {
 	}
 }
 
-func (a moonDualArgs) termAngle(d, m, l, f int) dual {
+func (a *moonDualArgs) termAngle(d, m, l, f int) dual {
 	return a.elongation.scale(float64(d)).add(a.solar.scale(float64(m))).
 		add(a.lunar.scale(float64(l))).add(a.node.scale(float64(f))).rad()
 }
 
-func (a moonDualArgs) weight(solar int) dual {
+func (a *moonDualArgs) weight(solar int) dual {
 	w := dualConst(1, len(a.ecc.g))
 	for p := max(solar, -solar); p > 0; p-- {
 		w = w.mul(a.ecc)

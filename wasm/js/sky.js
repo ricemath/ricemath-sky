@@ -334,22 +334,24 @@ export async function load(source) {
    * @returns {(...args: any[]) => unknown}
    */
   function withMeasured(plain, name, keys, camelCase) {
-    const { pre, inputs, outputs, order } = MEASURED[name];
+    /** @type {{ pre: number, inputs: readonly string[], outputs?: readonly string[], order?: readonly number[] }} */
+    const entry = MEASURED[name];
+    const { pre, inputs, outputs, order } = entry;
     // An event function: the measured form gives the event time only, not the plain record.
-    if (outputs !== undefined) keys = outputs.map(output => (camelCase ? output.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()) : output));
+    if (outputs !== undefined) keys = outputs.map((/** @type {string} */ output) => (camelCase ? output.replace(/_([a-z0-9])/g, (/** @type {string} */ _, /** @type {string} */ c) => c.toUpperCase()) : output));
     const styled = inputs.map(input => (camelCase ? input.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()) : input));
     return (...plainArgs) => {
       if (plainArgs.every(v => typeof v === 'number')) return plain(...plainArgs);
       // Records are inspected only now, after the numeric check found a non-number.
       if (!plainArgs.some(v => v !== null && typeof v === 'object')) return plain(...plainArgs);
       // A function whose plain argument order differs from the measured order is put in the measured order.
-      const args = order !== undefined && plainArgs.length === order.length ? order.map(i => plainArgs[i]) : plainArgs;
+      const args = order !== undefined && plainArgs.length === order.length ? order.map((/** @type {number} */ i) => plainArgs[i]) : plainArgs;
       if (args.length !== pre + inputs.length) throw new TypeError(`${name} takes ${pre + inputs.length} arguments`);
       /** @type {number[]} */
       const values = [];
       /** @type {number[]} */
       const deviations = [];
-      args.forEach((arg, at) => {
+      args.forEach((/** @type {any} */ arg, /** @type {number} */ at) => {
         if (at < pre) {
           if (typeof arg !== 'number') throw new TypeError(`argument ${at + 1} of ${name} must be a number`);
           values.push(arg);
