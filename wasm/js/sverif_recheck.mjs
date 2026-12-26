@@ -31,6 +31,8 @@ for (const name of byHand) {
   assert.ok(cHeader.includes(`int32_t rm_sky_${name}(`), `rm_sky_${name}`);
   assert.ok(rust.delete(name), `${name} is not a public Rust function`);
 }
+// Rust-only record functions: the C, WebAssembly and Python forms come in a later task.
+for (const name of ['sun_times', 'sun_times_u']) rust.delete(name);
 assert.equal(rust.size, 50);
 
 // The C header takes the Rust argument names, in order, ahead of its output pointers.
