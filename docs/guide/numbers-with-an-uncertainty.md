@@ -17,7 +17,7 @@ You choose uncertainty only when you want it. The change is small: give one meas
 
 `std_dev` is the standard deviation of an input or of a result. It has the unit of its value. For a temperature, it is a difference in degrees. A `std_dev` of 0 means that the input is exact. When all inputs are exact, the result has `std_dev` 0.
 
-The value of an uncertain result is the plain result, bit for bit. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. In Rust, `Measured::new(2000.0, -0.1)` gives:
+The value of an uncertain result is the plain result, bit for bit. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. In Rust (the `Measured` type is shared by the ricemath libraries), `Measured::new(2000.0, -0.1)` gives:
 
 <!-- output: bad std_dev -->
 ```text

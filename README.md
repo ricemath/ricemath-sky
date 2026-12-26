@@ -1133,7 +1133,7 @@ This page gives no page reference and no equation reference.
 The code reads no source file of other libraries, and it copies no code.
 
 <!-- bibliography:start -->
-Sources: 18 of 85 public functions have a complete source and method entry; 67 are open gaps (see [the bibliography](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/bibliography.md)).
+Sources: 14 of 81 public functions have a complete source and method entry; 67 are open gaps (see [the bibliography](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/bibliography.md)).
 <!-- bibliography:end -->
 
 For the list of sources, what was read and the licences, see [PROVENANCE.md](https://github.com/ricemath/ricemath-sky/blob/main/PROVENANCE.md).
@@ -1142,7 +1142,7 @@ For the list of sources, what was read and the licences, see [PROVENANCE.md](htt
 
 You can skip this section. Everything above works without it.
 
-When you measured an input, give it a standard deviation and the result gets one too:
+When you measured an input, give it a standard deviation and the result gets one too. The `Measured` type is shared by the ricemath libraries (it is the type of `ricemath-core`), so one value goes into the `_u` functions of each of them:
 
 ```rust
 use ricemath_sky::time::{delta_t, delta_t_u};
