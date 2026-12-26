@@ -25,7 +25,10 @@ for (const file of readdirSync(new URL('src/', root)).filter(name => name.endsWi
 }
 const cHeader = read('capi/include/ricemath_sky.h');
 // Bound in C and wasm with callbacks or flat structs, so the generic shape checks below cannot read
-// them. capi/tests/planet_events.rs and the wasm crate tests compare their results with Rust.
+// them. The C and wasm binding tests compare their results with Rust;
+// wasm/tests/sun_times.mjs checks every field of the sun_times record.
+const sunTimes = rust.get('sun_times');
+assert.ok(sunTimes, 'sun_times is a public Rust function');
 const byHand = ['constellation_at', 'constellation_at_b1875', 'local_solar_eclipse', 'next_apsis_kepler', 'next_apsis_search', 'planet_transit_search', 'sun_times'];
 for (const name of byHand) {
   assert.ok(cHeader.includes(`int32_t rm_sky_${name}(`), `rm_sky_${name}`);
@@ -61,7 +64,7 @@ const declarations = text => [...text.matchAll(/^ {2}(\w+)\((.*)\): (.+);$/gm)]
   .map(([, name, params, result]) => ({ name, params: names(/(?:^|, )(\w+):/g, params), result }));
 const sorted = list => [...list].sort();
 // sunTimes accepts named inputs and a record, so check its shape outside the positional contracts.
-assert.deepEqual(fields('SunTimesInput'), ['year', 'month', 'day', 'utcoffsethours', 'latitudedeg', 'longitudedeg']);
+assert.deepEqual(fields('SunTimesInput'), sunTimes.params);
 assert.deepEqual(fields('SunTimes'), structs.get('SunTimes'));
 assert.ok(declarations(object).some(d => d.name === 'sunTimes' && d.params.join() === 'input' && d.result === 'SunTimes'));
 assert.match(object, /sunTimes\(input: SunTimesInput\): SunTimes;/);

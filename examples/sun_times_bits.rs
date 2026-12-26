@@ -1,5 +1,5 @@
-//! Prints all sun_times result fields as decimal bit patterns for both worked examples.
-//! Missing events use u64::MAX; kind uses its integer code. Python and wasm compare these rows.
+//! Prints all `sun_times` result fields as decimal bit patterns for both worked examples.
+//! Missing events use `u64::MAX`; kind uses its integer code. Python and wasm compare these rows.
 
 use ricemath_sky::whole_task::sun_times;
 use std::io::Write;
