@@ -59,13 +59,14 @@ const members = [
   ['constellationAt', 'constellation_at', null],
   ['constellationAtB1875', 'constellation_at_b1875', null],
   ['localSolarEclipse', 'local_solar_eclipse', null],
+  ['sunTimes', 'sun_times', null],
 ];
 
 /** Functions that take host callbacks: Sky members only, no F64 entry.
  * The value is the argument position of the first handle. */
 const CALLBACK_AT = Object.freeze({ rise_transit_set: 4, next_apsis_search: 3, planet_transit_search: 4 });
 /** Functions with no F64 entry: the callback functions and the orbit function that has Sky object results only. */
-const SKY_ONLY = new Set([...Object.keys(CALLBACK_AT), 'next_apsis_kepler', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse']);
+const SKY_ONLY = new Set([...Object.keys(CALLBACK_AT), 'next_apsis_kepler', 'constellation_at', 'constellation_at_b1875', 'local_solar_eclipse', 'sun_times']);
 
 /**
  * Flatten boundary rows to four numbers each: raLow, raHigh, decLow and the label as b0 * 65536 + b1 * 256 + b2.
@@ -274,6 +275,22 @@ export async function load(source) {
           if (!values[0]) return null;
           const n = values[1];
           return String.fromCharCode(n >> 16, (n >> 8) & 255, n & 255);
+        }
+        if (name === 'sun_times') {
+          const input = args[0];
+          if (args.length !== 1 || input === null || typeof input !== 'object') throw new TypeError('sunTimes takes one object with year, month, day, utcOffsetHours, latitudeDeg and longitudeDeg');
+          /** @type {Record<string, number>} */
+          const named = /** @type {any} */ (input);
+          const order = ['year', 'month', 'day', 'utcOffsetHours', 'latitudeDeg', 'longitudeDeg'];
+          for (const key of order) if (typeof named[key] !== 'number') throw new TypeError(`${key} must be a number`);
+          const v = call(name, order.map(key => named[key]));
+          const keys = ['sunrise', 'noon', 'sunset', 'civilDawn', 'civilDusk', 'nauticalDawn', 'nauticalDusk', 'astronomicalDawn', 'astronomicalDusk'];
+          return {
+            ...Object.fromEntries(keys.map((key, i) => [key, v[9 + i] ? v[i] : null])),
+            dayLength: v[18],
+            kind: ['normal', 'polarDay', 'polarNight'][v[19]],
+            deltaT: v[20],
+          };
         }
         const values = call(name, /** @type {number[]} */ (args));
         if (name === 'planet_transit_search') {

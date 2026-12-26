@@ -88,10 +88,10 @@ macro_rules! handlers {
      appended { $($nt:expr, $nn:ident [$($na:ident),+] -> $nty:ty, $nv:ident => [$($ne:expr),+];)+ }) => {
         $(handlers!(@one $on [$($oa),+] -> $oty, $ov => [$($oe),+]);)+
         $(handlers!(@one $nn [$($na),+] -> $nty, $nv => [$($ne),+]);)+
-        /// Stable dispatch names: 55 numeric functions and the host callback at number 26.
-        pub const FUNCTION_NAMES: [&CStr; 56] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search", c"constellation_at", c"constellation_at_b1875", c"local_solar_eclipse"];
+        /// Stable dispatch names: 56 numeric functions and the host callback at number 26.
+        pub const FUNCTION_NAMES: [&CStr; 57] = [$($ot,)+ c"twilight", c"julian_day", c"rise_transit_set", $($nt,)+ c"day_of_year", c"gregorian_easter", c"equinox_solstice", c"lunar_shadow_radii", c"next_apsis_kepler", c"next_apsis_search", c"planet_transit_search", c"constellation_at", c"constellation_at_b1875", c"local_solar_eclipse", c"sun_times"];
         type Handler = fn(&[f64], &mut Vec<f64>, &mut RmSkyErrorDetail) -> i32;
-        const HANDLERS: [Handler; 56] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875, local_solar_eclipse];
+        const HANDLERS: [Handler; 57] = [$($on,)+ twilight, julian_day, rise_transit_set, $($nn,)+ day_of_year, gregorian_easter, equinox_solstice, lunar_shadow_radii, next_apsis_kepler, next_apsis_search, planet_transit_search, constellation_at, constellation_at_b1875, local_solar_eclipse, sun_times];
     };
     (@one $name:ident [$($arg:ident),+] -> $ty:ty, $v:ident => [$($value:expr),+]) => {
         fn $name(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
@@ -376,6 +376,19 @@ fn rise_transit_set(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDet
     let ctx = core::ptr::without_provenance_mut::<c_void>(handle);
     invoke!(rm_sky_rise_transit_set, capi::RmSkyDayEvents, [*a, *b, *c, *d, Some(body), ctx], v => [v.rise, v.transit, v.set, f64::from(v.has_rise), f64::from(v.has_transit), f64::from(v.has_set)], out, detail)
 }
+fn sun_times(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
+    let [year, month, day, offset, latitude, longitude] = args else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (Ok(year), Ok(month), Ok(day)) = (
+        year.to_string().parse::<i32>(),
+        month.to_string().parse::<i32>(),
+        day.to_string().parse::<i32>(),
+    ) else {
+        return bad_call(detail, "invalid integer argument");
+    };
+    invoke!(rm_sky_sun_times, capi::RmSkySunTimesValues, [year, month, day, *offset, *latitude, *longitude], v => [v.sunrise, v.noon, v.sunset, v.civil_dawn, v.civil_dusk, v.nautical_dawn, v.nautical_dusk, v.astronomical_dawn, v.astronomical_dusk, f64::from(v.has_sunrise), f64::from(v.has_noon), f64::from(v.has_sunset), f64::from(v.has_civil_dawn), f64::from(v.has_civil_dusk), f64::from(v.has_nautical_dawn), f64::from(v.has_nautical_dusk), f64::from(v.has_astronomical_dawn), f64::from(v.has_astronomical_dusk), v.day_length, f64::from(v.kind), v.delta_t], out, detail)
+}
 /// Dispatches C inputs in header order, returning C status and flattened result fields.
 /// Bad calls return 100; all failures clear `out` and replace `detail`.
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
@@ -449,7 +462,7 @@ exports! {
     rm_sky_wasm_result_ptr() -> u32, "Returns the last result list address.", STATE.with(|s| address(s.borrow().out.as_ptr()));
     rm_sky_wasm_result_len() -> u32, "Returns the last result count.", STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     rm_sky_wasm_detail_ptr() -> u32, "Returns the last 208-byte C error detail address.", STATE.with(|s| address(core::ptr::addr_of!(s.borrow().detail)));
-    rm_sky_wasm_function_count() -> u32, "Returns 56: 55 numeric functions and the host callback.", 56;
+    rm_sky_wasm_function_count() -> u32, "Returns 57: 56 numeric functions and the host callback.", 57;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
     rm_sky_wasm_call_u(function: u32) -> i32, "Runs a numbered measured function: integer inputs, values, then standard deviations. The result holds value, standard deviation, note and gradient for each output.", run_u(function);
@@ -539,7 +552,7 @@ mod tests {
     error_tests! {
         invalid_month, 25, vec![2024.0, 13.0, 1.0], 513, "month", None::<&str>;
         callback_wrong_count, 26, vec![], 100, "", Some("wrong argument count");
-        unknown, 56, vec![], 100, "", Some("unknown function");
+        unknown, 57, vec![], 100, "", Some("unknown function");
         wrong_count, 1, vec![2024.0, 0.0], 100, "", Some("wrong argument count");
         fractional_year, 25, vec![2024.5, 6.0, 21.0], 100, "", Some("invalid integer argument");
         nonfinite_year, 25, vec![f64::NAN, 6.0, 21.0], 100, "", Some("invalid integer argument");
@@ -710,7 +723,7 @@ mod tests {
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
         expected.sort_unstable();
         assert_eq!(expected, names.as_slice());
-        for n in 0..56 {
+        for n in 0..57 {
             let mut out = vec![123.0];
             let mut detail = ZERO_DETAIL;
             assert_eq!(call(n, &[], &mut out, &mut detail), 100);
@@ -724,8 +737,8 @@ mod tests {
         // SAFETY: the C helper returns a static NUL-terminated version string.
         let version = unsafe { CStr::from_ptr(capi::rm_sky_version()) };
         assert_eq!(version.to_str(), Ok(core_sky::VERSION));
-        assert_eq!(rm_sky_wasm_function_count(), 56);
-        assert_eq!(rm_sky_wasm_function_name(56), 0);
+        assert_eq!(rm_sky_wasm_function_count(), 57);
+        assert_eq!(rm_sky_wasm_function_name(57), 0);
         assert_eq!(size_of::<RmSkyErrorDetail>(), 208);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, field), 48);
         assert_eq!(core::mem::offset_of!(RmSkyErrorDetail, reason), 80);
