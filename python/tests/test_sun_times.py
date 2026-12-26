@@ -52,6 +52,8 @@ def test_polar_night_example() -> None:
     _ok(t.kind == sky.DayKind.POLAR_NIGHT)
     _ok(t.noon == pytest.approx(11.7034, abs=1e-4))
     _ok(t.civil_dawn == pytest.approx(9.520183, abs=1e-4))
+    _ok(t.civil_dusk == pytest.approx(13.886392, abs=1e-4))
+    _ok(t.nautical_dawn == pytest.approx(7.778023, abs=1e-4))
     _ok(t.nautical_dusk == pytest.approx(15.628532, abs=1e-4))
     _ok(t.astronomical_dawn == pytest.approx(6.471635, abs=1e-4))
     _ok(t.astronomical_dusk == pytest.approx(16.934894, abs=1e-4))
@@ -88,11 +90,16 @@ def test_same_bits_as_rust() -> None:
     """Given each example, when Python and Rust run, then the numbers have the same bits."""
     out = subprocess.run(
         [
+            shutil.which("nice") or "nice",
+            "-n",
+            "10",
             shutil.which("cargo") or "cargo",
             "run",
             "--offline",
             "--locked",
             "--quiet",
+            "-j",
+            "2",
             "--example",
             "sun_times_bits",
         ],
@@ -100,10 +107,19 @@ def test_same_bits_as_rust() -> None:
         capture_output=True,
         text=True,
         check=True,
+        timeout=60,
     ).stdout
     rows = [[int(x) for x in line.split()] for line in out.splitlines()]
     for row, args in zip(rows, (LONDON, TROMSO), strict=True):
         t = sky.sun_times(**args)
-        values = (t.noon, t.day_length, t.delta_t)
-        got = [struct.unpack("<Q", struct.pack("<d", v))[0] for v in values]
+        values = (
+            t.sunrise, t.noon, t.sunset, t.civil_dawn, t.civil_dusk,
+            t.nautical_dawn, t.nautical_dusk, t.astronomical_dawn, t.astronomical_dusk,
+            t.day_length, float(t.kind), t.delta_t,
+        )
+        got = [
+            (1 << 64) - 1 if v is None else struct.unpack("<Q", struct.pack("<d", v))[0]
+            for v in values
+        ]
+        got[10] = int(t.kind)
         _ok(got == row)

@@ -1,5 +1,6 @@
 // Checks sky.sunTimes against the worked examples and the error of the package. Usage: node sun_times.mjs <module.wasm>
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { load, SkyError } from '../js/sky.js';
 
@@ -18,9 +19,28 @@ assert.equal(tromso.sunrise, null);
 assert.equal(tromso.sunset, null);
 near(tromso.noon, 11.7034, 1e-4);
 near(tromso.civilDawn, 9.520183, 1e-4);
+near(tromso.civilDusk, 13.886392, 1e-4);
+near(tromso.nauticalDawn, 7.778023, 1e-4);
+near(tromso.nauticalDusk, 15.628532, 1e-4);
+near(tromso.astronomicalDawn, 6.471635, 1e-4);
 near(tromso.astronomicalDusk, 16.934894, 1e-4);
 assert.equal(tromso.dayLength, 0);
 assert.equal(tromso.kind, 'polarNight');
+
+// Compare every field with the native Rust result, including absence and kind.
+const native = execFileSync('nice', ['-n', '10', 'cargo', 'run', '--offline', '--locked', '-j', '2', '--quiet', '--example', 'sun_times_bits'], {
+  cwd: new URL('../../', import.meta.url), encoding: 'utf8', timeout: 60000,
+}).trim().split('\n').map(line => line.split(' ').map(BigInt));
+assert.equal(native.length, 2);
+for (const [index, result] of [london, tromso].entries()) {
+  const numbers = ['sunrise', 'noon', 'sunset', 'civilDawn', 'civilDusk', 'nauticalDawn', 'nauticalDusk', 'astronomicalDawn', 'astronomicalDusk', 'dayLength', 'kind', 'deltaT'];
+  const bits = numbers.map(key => {
+    if (key === 'kind') return BigInt(['normal', 'polarDay', 'polarNight'].indexOf(result.kind));
+    if (result[key] === null) return (1n << 64n) - 1n;
+    return new BigUint64Array(Float64Array.of(result[key]).buffer)[0];
+  });
+  assert.deepEqual(bits, native[index], `Rust parity for example ${index}`);
+}
 
 // The wrapper gives the same bits as the numeric call.
 const flat = sky.call('sun_times', [2026, 6, 21, 1, 51.5, -0.1]);
