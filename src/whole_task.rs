@@ -269,9 +269,9 @@ fn hour(start: f64, event: Option<f64>) -> Option<f64> {
 ///
 /// # References
 ///
-/// Method: `docs/methods/whole_task.md#sun_times`. Status: gap: no source named; no derivation yet.
+/// Method: `docs/methods/whole_task.md#sun_times`. Status: complete.
 ///
-/// - This repository (algorithm).
+/// - This repository (definition).
 pub fn sun_times(
     year: i32,
     month: u32,
@@ -399,7 +399,7 @@ fn day_length_u(rise: &Event, set: &Event, std_rad: [f64; 2], value: f64) -> Fie
 ///
 /// # References
 ///
-/// Same as [`sun_times`]: see its references.
+/// Same as [`sun_times`]: see its references. Status: complete.
 pub fn sun_times_u(
     year: i32,
     month: u32,

@@ -184,3 +184,37 @@ fn measured_values_match_the_plain_call_and_day_length_uses_gradients() {
     // Bad input.
     assert!(sun_times_u(2026, 2, 31, 1.0, m(0.0, 0.0), m(0.0, 0.0)).is_err());
 }
+
+const DATA: &str = include_str!("data/whole_task.tsv");
+
+#[test]
+fn replay_generated_rows() {
+    // Given the rows of the generator (route O), each field agrees within the row tolerance.
+    let mut rows = 0;
+    for line in DATA.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let c: Vec<&str> = line.split('\t').collect();
+        let t = sun_times(
+            c[2].parse().unwrap(),
+            c[3].parse().unwrap(),
+            c[4].parse().unwrap(),
+            c[5].parse().unwrap(),
+            c[6].parse().unwrap(),
+            c[7].parse().unwrap(),
+        )
+        .unwrap();
+        let got = match c[1] {
+            "sunrise" => t.sunrise,
+            "noon" => t.noon,
+            "sunset" => t.sunset,
+            "civil_dawn" => t.civil_dawn,
+            "civil_dusk" => t.civil_dusk,
+            "nautical_dawn" => t.nautical_dawn,
+            "nautical_dusk" => t.nautical_dusk,
+            "astronomical_dawn" => t.astronomical_dawn,
+            _ => t.astronomical_dusk,
+        };
+        near(got, c[8].parse().ok(), c[9].parse().unwrap());
+        rows += 1;
+    }
+    assert_eq!(rows, 45);
+}
