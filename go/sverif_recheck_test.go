@@ -275,7 +275,7 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 	// x06-local-circumstances-of-solar.md).
 	// constellation_at and constellation_at_b1875 are bound (constellations.go, constellations_test.go) but have no oracle
 	// tuples, so they stay out of svFunctions.
-	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search", "constellation_at", "constellation_at_b1875", "sun_times", "sun_times_u"} {
+	for _, name := range []string{"next_apsis_kepler", "next_apsis_search", "planet_transit_search", "constellation_at", "constellation_at_b1875", "sun_times"} {
 		svDropRustOnly(t, rust, name)
 	}
 	if len(rust) != 51 || len(svFunctions) != 51 {
