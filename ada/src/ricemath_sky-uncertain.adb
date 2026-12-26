@@ -192,8 +192,8 @@ is
       if Has_Corr then
          Check_Corr (N, Corr);
       end if;
-      R.Std_Dev :=
-        Elementary_Sqrt (Real'Max (Variance (N, Grad, Sd, Corr, Has_Corr), 0.0));
+      R.Std_Dev := Elementary_Sqrt
+        (Real'Max (Variance (N, Grad, Sd, Corr, Has_Corr), 0.0));
       if R.Note.Kind = None then
          R.Note := Limit_Note (N, X, Sd, Lo, Hi, Names, R.Note);
       end if;
