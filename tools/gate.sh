@@ -264,9 +264,11 @@ def fail(message):
     sys.exit(f"gate: ERROR: package test: {message}")
 
 
+# Until the shared number crate version of Cargo.toml is on the registry, the checked copy stands in.
+patch = ["--config", f'patch.crates-io.ricemath-core.path="{repo}/vendor/generated/num-core"']
 for old in glob.glob(str(repo / "target" / "package" / "ricemath-sky-*.crate")):
     os.remove(old)
-done = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+done = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
                       capture_output=True, text=True, check=False)
 if done.returncode != 0:
     fail(f"cargo package failed (exit {done.returncode}): {done.stderr.strip()}")
@@ -294,7 +296,7 @@ try:
     env = dict(os.environ)
     env["PATH"] = str(bindir)
     env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
-    run = subprocess.run(["cargo", "test", "--offline"], cwd=folders[0], env=env,
+    run = subprocess.run(["cargo", "test", "--offline", *patch], cwd=folders[0], env=env,
                          capture_output=True, text=True, check=False)
     if run.returncode != 0:
         print(run.stdout)
