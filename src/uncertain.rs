@@ -15,230 +15,8 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 
 use crate::error::Error;
 
-/// A value with a standard deviation (same unit as the value). `std_dev` 0 is an exact input.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl Measured<f64> {
-    /// A measured number. The value is not checked here: the function that receives it checks
-    /// the range, as the plain call does.
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Usage
-    ///
-    /// Make one `Measured` for each real input of a `_u` function. Both numbers have the unit of the input (for example radian or degree, as the function says); the range of `std_dev` is at least 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_sky::uncertain::Measured;
-    /// let m = Measured::new(2.0, 0.1).unwrap();
-    /// assert_eq!(m.value(), 2.0);
-    /// assert!(Measured::new(2.0, -1.0).is_err());
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::exact`]
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measurednew`. Status: complete.
-    ///
-    /// - This repository (definition).
-    pub fn new(value: f64, std_dev: f64) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= 0.0 {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    #[must_use]
-    /// An exact number: `std_dev` is 0. The value has the unit of the input, such as radian or degree, and is not checked here (range: any finite or non-finite number).
-    ///
-    /// # Usage
-    ///
-    /// For an input that has no uncertainty.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_sky::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.5).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::new`]
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredexact`. Status: complete.
-    ///
-    /// - This repository (definition).
-    pub fn exact(value: f64) -> Self {
-        Self {
-            value,
-            std_dev: 0.0,
-        }
-    }
-
-    #[must_use]
-    /// The value, in the unit of the input, such as radian or degree (range: not checked).
-    ///
-    /// # Usage
-    ///
-    /// Reads the nominal value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_sky::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.5).value(), 1.5);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::std_dev`]
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredvalue`. Status: complete.
-    ///
-    /// - This repository (definition).
-    pub fn value(&self) -> f64 {
-        self.value
-    }
-
-    #[must_use]
-    /// The standard deviation, in the unit of the input, such as radian or degree (range: at least 0).
-    ///
-    /// # Usage
-    ///
-    /// Reads the standard deviation.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_sky::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.5).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::value`]
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredstd_dev`. Status: complete.
-    ///
-    /// - This repository (definition).
-    pub fn std_dev(&self) -> f64 {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value plus or minus 2 standard deviations leaves the range of an input.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    NearLimit,
-}
-
-/// A warning that names the input.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub kind: WarningKind,
-    /// The name of the input.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-
-/// A result with a standard deviation and an optional warning.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// The value (the bits of the plain result).
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub value: T,
-    /// The standard deviation, in the unit of the input, such as radian or degree (range: at least 0).
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub std_dev: T,
-    /// A warning, when there is one.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        match self.warning {
-            Some(w) => write!(f, " (warning: {w})"),
-            None => Ok(()),
-        }
-    }
-}
-
-/// An output that has no correct standard deviation, with the reason.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// The reason.
-    ///
-    /// Citation: source: none (no external source text was read); locator: missing; read: none.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-///
-/// Citation: source: none (no external source text was read); locator: missing; read: none.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
 
 /// The error of an uncertain call.
 ///
@@ -292,6 +70,18 @@ impl fmt::Display for UncertainError {
 }
 
 impl core::error::Error for UncertainError {}
+
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match e {
+            Shared::BadStdDev { input } => Self::BadStdDev { input },
+            Shared::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Shared::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
@@ -615,8 +405,8 @@ pub(crate) fn split<const N: usize>(m: &[Measured<f64>; N]) -> ([f64; N], [f64; 
     let mut x = [0.0; N];
     let mut u = [0.0; N];
     for ((m, a), b) in m.iter().zip(&mut x).zip(&mut u) {
-        *a = m.value;
-        *b = m.std_dev;
+        *a = m.value();
+        *b = m.std_dev();
     }
     (x, u)
 }
@@ -681,10 +471,7 @@ pub(crate) fn join<const N: usize>(
     check_std(u, inputs)?;
     let mut m = [Measured::exact(0.0); N];
     for ((slot, a), b) in m.iter_mut().zip(x).zip(u) {
-        *slot = Measured {
-            value: *a,
-            std_dev: *b,
-        };
+        *slot = Measured::new(*a, *b)?;
     }
     Ok(m)
 }
