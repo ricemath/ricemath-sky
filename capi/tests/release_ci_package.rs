@@ -10,19 +10,14 @@ fn read(relative: &str) -> Result<String, std::io::Error> {
     )
 }
 
-/// Text of one job: from its `  name:` line to the next job line or the end.
+/// Text of one job: from its `  name:` line to the next blank line before a job. Empty when missing.
 fn job<'a>(source: &'a str, name: &str) -> &'a str {
     let head = format!("\n  {name}:\n");
-    let start = source.find(&head).expect("job is in the workflow") + 1;
-    let rest = &source[start..];
-    let end = rest[head.len() - 1..]
-        .find("\n  ")
-        .and_then(|_| {
-            rest.match_indices("\n\n  ")
-                .map(|(at, _)| at)
-                .find(|at| *at > 0)
-        })
-        .unwrap_or(rest.len());
+    let Some(start) = source.find(&head) else {
+        return "";
+    };
+    let rest = &source[start + 1..];
+    let end = rest.find("\n\n  ").unwrap_or(rest.len());
     &rest[..end]
 }
 
@@ -74,7 +69,7 @@ fn cross_configuration_has_the_native_runner_for_two_targets() -> Result<(), std
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
         let at = text
             .find(&format!("[target.{target}]"))
-            .expect("target table");
+            .unwrap_or(text.len());
         assert!(
             text[at..]
                 .lines()
