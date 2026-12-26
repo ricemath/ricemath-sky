@@ -71,4 +71,4 @@ delta_t in seconds. Raises SkyError, naming the argument, when an input is outsi
 Example: sun_times(year=2026, month=6, day=21, utc_offset_hours=1.0, latitude_deg=51.5,
 longitude_deg=-0.1).sunrise is about 4.717.
 """
-sun_times.__doc__ = _DOC  # noqa
+sun_times.__doc__ = _DOC
