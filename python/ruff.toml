@@ -25,4 +25,4 @@ known-first-party = ["pyrmathsky"]
 # The name list is one long string split on spaces.
 "**/pyrmathsky/_extra.py" = ["E501", "PLC0206"]
 # The bits test runs the Rust example with a fixed command line (S603).
-"**/tests/test_sun_times.py" = ["S603"]
+"**/tests/test_sun_times.py" = ["INP001", "S603"]

@@ -1276,7 +1276,9 @@ set 18.23 h UT1
 ```python
 import pyrmathsky as sky
 
-t = sky.sun_times(year=2026, month=6, day=21, utc_offset_hours=1.0, latitude_deg=51.5, longitude_deg=-0.1)
+t = sky.sun_times(
+    year=2026, month=6, day=21, utc_offset_hours=1.0, latitude_deg=51.5, longitude_deg=-0.1
+)
 print(f"{t.sunrise:.2f} {t.sunset:.2f} {t.day_length:.2f} {sky.DayKind(t.kind).name}")
 ```
 

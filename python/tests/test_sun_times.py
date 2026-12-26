@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """sun_times: the worked examples, the Rust bits, and the error that names the argument."""
 
