@@ -38,7 +38,8 @@ HANDLE_HELP = {
 }
 
 
-NOT_IN_MATLAB: frozenset[str] = frozenset()
+# sun_times: a record of several results; the single functions that it joins are in this language.
+NOT_IN_MATLAB: frozenset[str] = frozenset({"sun_times"})
 # A boundary row array (`const T *name, size_t count`) is one N x 4 matrix argument:
 # ra_low, ra_high, dec_low and the label packed as 65536*a + 256*b + c (as in the wasm layer).
 ROW_ARRAY = ("const rm_sky_constellation_boundary", "*boundaries")
