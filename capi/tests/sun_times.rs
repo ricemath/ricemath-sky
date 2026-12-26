@@ -79,7 +79,10 @@ fn worked_example_polar_night() {
 
 #[test]
 fn same_bits_as_rust() {
-    for args in [[6.0, 21.0, 1.0, 51.5, -0.1], [12.0, 21.0, 1.0, 69.65, 18.96]] {
+    for args in [
+        [6.0, 21.0, 1.0, 51.5, -0.1],
+        [12.0, 21.0, 1.0, 69.65, 18.96],
+    ] {
         let (code, v, _) = run(args);
         assert_eq!(code, 0);
         let want = ricemath_sky::whole_task::sun_times(
@@ -94,7 +97,10 @@ fn same_bits_as_rust() {
         assert_eq!(v.noon.to_bits(), want.noon.unwrap().to_bits());
         assert_eq!(v.day_length.to_bits(), want.day_length.to_bits());
         assert_eq!(v.delta_t.to_bits(), want.delta_t.to_bits());
-        assert_eq!(v.sunrise.to_bits(), want.sunrise.unwrap_or(f64::NAN).to_bits());
+        assert_eq!(
+            v.sunrise.to_bits(),
+            want.sunrise.unwrap_or(f64::NAN).to_bits()
+        );
         assert_eq!(v.civil_dusk.to_bits(), want.civil_dusk.unwrap().to_bits());
     }
 }
@@ -103,7 +109,10 @@ fn same_bits_as_rust() {
 fn invalid_input_names_the_argument() {
     let (code, _, d) = run([13.0, 21.0, 1.0, 51.5, -0.1]);
     assert_eq!(code, 1 + 256 * 2);
-    assert_eq!(d.field[..5], [b'm', b'o', b'n', b't', b'h'].map(|b| b as i8));
+    assert_eq!(
+        d.field[..5],
+        [b'm', b'o', b'n', b't', b'h'].map(|b| b as i8)
+    );
     let (code, _, _) = run([-1.0, 21.0, 1.0, 51.5, -0.1]);
     assert_eq!(code, 1 + 256 * 2);
     let (code, _, _) = run([6.0, 21.0, 1.0, f64::NAN, -0.1]);
@@ -117,13 +126,31 @@ fn null_pointer_is_refused_and_null_detail_is_allowed() {
     // SAFETY: a null output is the case under test; the detail is a live local.
     let code = unsafe {
         let mut d = detail();
-        rm_sky_sun_times(2026, 6, 21, 1.0, 51.5, -0.1, core::ptr::null_mut(), &raw mut d)
+        rm_sky_sun_times(
+            2026,
+            6,
+            21,
+            1.0,
+            51.5,
+            -0.1,
+            core::ptr::null_mut(),
+            &raw mut d,
+        )
     };
     assert_eq!(code, 4 + 256 * 7);
     // SAFETY: a null detail is allowed.
     let code = unsafe {
         let mut out = core::mem::MaybeUninit::<RmSkySunTimesValues>::zeroed();
-        rm_sky_sun_times(2026, 6, 21, 1.0, 51.5, -0.1, out.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_sun_times(
+            2026,
+            6,
+            21,
+            1.0,
+            51.5,
+            -0.1,
+            out.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
 }

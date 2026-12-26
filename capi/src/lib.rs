@@ -501,7 +501,14 @@ pub unsafe extern "C" fn rm_sky_sun_times(
     out: *mut RmSkySunTimesValues,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    let inputs = ["year", "month", "day", "utc_offset_hours", "latitude_deg", "longitude_deg"];
+    let inputs = [
+        "year",
+        "month",
+        "day",
+        "utc_offset_hours",
+        "latitude_deg",
+        "longitude_deg",
+    ];
     let search = || {
         let part = |value: i32, name: &'static str| {
             u32::try_from(value).map_err(|_| Error::InvalidInput {
