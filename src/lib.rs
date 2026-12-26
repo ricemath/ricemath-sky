@@ -63,6 +63,7 @@ pub mod riseset;
 pub mod sun;
 pub mod sun_events;
 pub mod time;
+pub mod whole_task;
 pub mod uncertain;
 
 pub use error::Error;
