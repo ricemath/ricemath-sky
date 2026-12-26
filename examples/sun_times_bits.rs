@@ -10,8 +10,15 @@ fn main() {
         match sun_times(2026, month, 21, 1.0, latitude, longitude) {
             Ok(t) => {
                 let times = [
-                    t.sunrise, t.noon, t.sunset, t.civil_dawn, t.civil_dusk,
-                    t.nautical_dawn, t.nautical_dusk, t.astronomical_dawn, t.astronomical_dusk,
+                    t.sunrise,
+                    t.noon,
+                    t.sunset,
+                    t.civil_dawn,
+                    t.civil_dusk,
+                    t.nautical_dawn,
+                    t.nautical_dusk,
+                    t.astronomical_dawn,
+                    t.astronomical_dusk,
                 ];
                 for value in times {
                     if write!(out, "{} ", value.map_or(u64::MAX, f64::to_bits)).is_err() {
@@ -23,7 +30,15 @@ fn main() {
                     ricemath_sky::whole_task::DayKind::PolarDay => 1,
                     _ => 2,
                 };
-                if writeln!(out, "{} {} {}", t.day_length.to_bits(), kind, t.delta_t.to_bits()).is_err() {
+                if writeln!(
+                    out,
+                    "{} {} {}",
+                    t.day_length.to_bits(),
+                    kind,
+                    t.delta_t.to_bits()
+                )
+                .is_err()
+                {
                     std::process::exit(1);
                 }
             }

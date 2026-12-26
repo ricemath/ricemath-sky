@@ -113,9 +113,18 @@ def test_same_bits_as_rust() -> None:
     for row, args in zip(rows, (LONDON, TROMSO), strict=True):
         t = sky.sun_times(**args)
         values = (
-            t.sunrise, t.noon, t.sunset, t.civil_dawn, t.civil_dusk,
-            t.nautical_dawn, t.nautical_dusk, t.astronomical_dawn, t.astronomical_dusk,
-            t.day_length, float(t.kind), t.delta_t,
+            t.sunrise,
+            t.noon,
+            t.sunset,
+            t.civil_dawn,
+            t.civil_dusk,
+            t.nautical_dawn,
+            t.nautical_dusk,
+            t.astronomical_dawn,
+            t.astronomical_dusk,
+            t.day_length,
+            float(t.kind),
+            t.delta_t,
         )
         got = [
             (1 << 64) - 1 if v is None else struct.unpack("<Q", struct.pack("<d", v))[0]

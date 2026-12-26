@@ -94,14 +94,46 @@ fn same_bits_as_rust() {
             args[2],
         )
         .unwrap();
-        assert_eq!(v.noon.to_bits(), want.noon.unwrap().to_bits());
+        for ((value, has), expected) in [
+            (v.sunrise, v.has_sunrise),
+            (v.noon, v.has_noon),
+            (v.sunset, v.has_sunset),
+            (v.civil_dawn, v.has_civil_dawn),
+            (v.civil_dusk, v.has_civil_dusk),
+            (v.nautical_dawn, v.has_nautical_dawn),
+            (v.nautical_dusk, v.has_nautical_dusk),
+            (v.astronomical_dawn, v.has_astronomical_dawn),
+            (v.astronomical_dusk, v.has_astronomical_dusk),
+        ]
+        .into_iter()
+        .zip([
+            want.sunrise,
+            want.noon,
+            want.sunset,
+            want.civil_dawn,
+            want.civil_dusk,
+            want.nautical_dawn,
+            want.nautical_dusk,
+            want.astronomical_dawn,
+            want.astronomical_dusk,
+        ]) {
+            assert_eq!(has, i32::from(expected.is_some()));
+            if let Some(expected) = expected {
+                assert_eq!(value.to_bits(), expected.to_bits());
+            } else {
+                assert!(value.is_nan());
+            }
+        }
         assert_eq!(v.day_length.to_bits(), want.day_length.to_bits());
         assert_eq!(v.delta_t.to_bits(), want.delta_t.to_bits());
         assert_eq!(
-            v.sunrise.to_bits(),
-            want.sunrise.unwrap_or(f64::NAN).to_bits()
+            v.kind,
+            if month == 6 {
+                RM_SKY_DAY_KIND_NORMAL
+            } else {
+                RM_SKY_DAY_KIND_POLAR_NIGHT
+            }
         );
-        assert_eq!(v.civil_dusk.to_bits(), want.civil_dusk.unwrap().to_bits());
     }
 }
 
