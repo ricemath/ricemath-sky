@@ -55,7 +55,7 @@ public final class NativeComparisonTest {
             }
             count++;
         }
-        if (count != 51) throw new AssertionError("expected 51 scalar C functions, got " + count);
+        if (count != 52) throw new AssertionError("expected 52 scalar C functions, got " + count);
         System.out.println("native comparison: " + count + " functions passed");
     }
 
