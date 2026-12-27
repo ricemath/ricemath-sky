@@ -99,10 +99,10 @@ fn other_unreleased_entries_are_kept() {
     ] {
         assert!(unreleased.contains(marker), "lost entry: {marker}");
     }
-    // 36 bullets: the 34 of the base, the licence-file entry of the release workflow and
-    // the Apache licence text entry of perl/LICENSE.
+    // 37 bullets: the 34 of the base, the licence-file entry of the release workflow,
+    // the C shared library name entry and the Apache licence text entry of perl/LICENSE.
     assert_eq!(
         unreleased.lines().filter(|l| l.starts_with("- ")).count(),
-        36
+        37
     );
 }

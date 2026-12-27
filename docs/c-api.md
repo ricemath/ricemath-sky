@@ -23,6 +23,7 @@ The C library is in this repository. It is in no package registry. You build it 
 - **You need:** a C99 compiler (`cc`), a Rust toolchain (Rust 1.85 or newer) and `cargo`.
 - **Platforms:** Linux is tested. The library also builds as a static library for the microcontroller target `thumbv7em-none-eabihf`, without `std`.
 - **Import line:** `#include "ricemath_sky.h"`. The header is `capi/include/ricemath_sky.h`.
+- **Shared library:** the library names itself `libricemath_sky_capi.so` (Linux) or `@rpath/libricemath_sky_capi.dylib` (macOS), not a build folder, so a program finds it through an rpath or a standard folder where it is installed; during development, set `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS) to the folder with the library.
 
 From the repository root, build the static and shared host libraries:
 

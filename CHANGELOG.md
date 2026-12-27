@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- C: the shared library names itself (`libricemath_sky_capi.so` on Linux, `@rpath/libricemath_sky_capi.dylib` on macOS), so a program linked with it starts on another machine; it no longer looks for the build folder. `capi/tests/soname.rs` checks the Linux name.
 - Perl: `perl/LICENSE` has the full text of the Apache License, Version 2.0 as well as the MIT License, so the distribution carries both licence texts; `perl/t/21-dist.t` checks both.
 - Release: each wheel build step of `wheels.yml` runs `tools/python/stage_licences.sh` before `maturin build`, and each wheel job runs `tools/python/check_wheel_licences.py` on its output before the upload, so a wheel with no `LICENSE-MIT`, `LICENSE-APACHE` or `NOTICE` in its `dist-info/licenses/` folder is not published. `tests/release_wheel_licences.rs` checks the workflow text.
 - Release: the Python source package is built by `tools/python/build_sdist.sh OUT_FOLDER`, in the gate and in the `wheels.yml` source package job. It moves `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` out of `python/` for the build (maturin takes them from the root crate) and puts them back on exit, also after a failure. `tests/build_sdist_licences.rs` checks the script and that no workflow runs `maturin sdist` directly.
