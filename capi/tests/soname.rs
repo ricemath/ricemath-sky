@@ -2,33 +2,30 @@
 //! records only the short name, so it finds the library where it is installed.
 #![cfg(target_os = "linux")]
 
+use core::error::Error;
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+type TestResult = Result<(), Box<dyn Error>>;
+
 const LIB_FILE: &str = "libricemath_sky_capi.so";
 
 /// The built shared library sits in the profile folder, an ancestor of the test executable.
-fn built_library() -> PathBuf {
-    let exe = env::current_exe().expect("test executable path");
+fn built_library() -> Result<PathBuf, Box<dyn Error>> {
+    let exe = env::current_exe()?;
     exe.ancestors()
         .map(|dir| dir.join(LIB_FILE))
         .find(|candidate| candidate.is_file())
-        .unwrap_or_else(|| panic!("no {LIB_FILE} above {}", exe.display()))
+        .ok_or_else(|| format!("no {LIB_FILE} above {}", exe.display()).into())
 }
 
-fn readelf_dynamic(path: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("run readelf -d");
-    assert!(
-        out.status.success(),
-        "readelf -d failed for {}",
-        path.display()
-    );
-    String::from_utf8_lossy(&out.stdout).into_owned()
+fn readelf_dynamic(path: &Path) -> Result<String, Box<dyn Error>> {
+    let out = Command::new("readelf").arg("-d").arg(path).output()?;
+    if !out.status.success() {
+        return Err(format!("readelf -d failed for {}", path.display()).into());
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 fn needed_names(dynamic: &str) -> Vec<String> {
@@ -44,9 +41,9 @@ fn needed_names(dynamic: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_short_soname() {
-    let lib = built_library();
-    let dynamic = readelf_dynamic(&lib);
+fn shared_library_has_short_soname() -> TestResult {
+    let lib = built_library()?;
+    let dynamic = readelf_dynamic(&lib)?;
     let soname = dynamic
         .lines()
         .find_map(|l| {
@@ -54,15 +51,16 @@ fn shared_library_has_short_soname() {
             let end = l[start..].find(']')? + start;
             Some(l[start..end].to_string())
         })
-        .expect("the library has a SONAME");
+        .ok_or("the library has no SONAME")?;
     assert_eq!(soname, LIB_FILE);
+    Ok(())
 }
 
 #[test]
-fn program_linked_by_full_path_needs_only_short_name() {
-    let lib = built_library();
+fn program_linked_by_full_path_needs_only_short_name() -> TestResult {
+    let lib = built_library()?;
     let out_dir = env::temp_dir().join(format!("capi-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&out_dir).expect("create scratch folder");
+    std::fs::create_dir_all(&out_dir)?;
     let exe = out_dir.join("smoke-by-full-path");
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let status = Command::new("cc")
@@ -73,11 +71,12 @@ fn program_linked_by_full_path_needs_only_short_name() {
         .arg(&lib)
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
-        .status()
-        .expect("run cc");
-    assert!(status.success(), "linking by full path failed");
+        .status()?;
+    if !status.success() {
+        return Err("linking by full path failed".into());
+    }
 
-    let needed = needed_names(&readelf_dynamic(&exe));
+    let needed = needed_names(&readelf_dynamic(&exe)?);
     assert!(
         needed.iter().any(|n| n == LIB_FILE),
         "NEEDED list {needed:?} lacks {LIB_FILE}"
@@ -86,4 +85,5 @@ fn program_linked_by_full_path_needs_only_short_name() {
         needed.iter().all(|n| !n.contains('/')),
         "NEEDED list {needed:?} holds a path"
     );
+    Ok(())
 }
