@@ -719,10 +719,12 @@ if command -v maturin >/dev/null 2>&1; then
   find target/wheels -maxdepth 1 -name '*.whl' -delete
   # The ctypes layer of the wheel carries the C library (python/.gitignore keeps it out of git).
   cp target/release/libricemath_sky_capi.so python/pyrmathsky/_lib/
+  bash tools/python/stage_licences.sh
   CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --quiet --release --offline --locked --compatibility linux \
     --interpreter python3 --manifest-path python/pyo3/Cargo.toml --out target/wheels
   wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathsky-0.1.2-cp311-abi3-*.whl' | sort)
   [ "$(printf '%s\n' "$wheels" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathsky-0.1.2-cp311-abi3-*.whl, found: $wheels"
+  python3 -I tools/python/check_wheel_licences.py target/wheels || fail "a wheel in target/wheels lacks the licence files"
   # Read the whole list first: with pipefail, an early exit of "grep -q" in a pipe breaks the writer.
   listing=$(python3 -m zipfile -l "$wheels")
   grep -q 'pyrmathsky/_native_pyo3\.abi3\.so' <<<"$listing" || fail "wheel has no pyrmathsky/_native_pyo3.abi3.so: $wheels"

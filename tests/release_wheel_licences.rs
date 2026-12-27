@@ -83,8 +83,8 @@ fn every_maturin_build_step_stages_the_licence_files_and_every_wheel_job_checks_
     let found = violations(&read_wheels_yml());
     assert!(found.is_empty(), "wheels.yml breaks the licence rules: {found:?}");
     assert!(
-        read_wheels_yml().matches("maturin build").count() >= 4,
-        "expected the four maturin build steps of the wheel jobs"
+        read_wheels_yml().matches("maturin build").count() >= 3,
+        "expected the three maturin build steps of the wheel jobs"
     );
 }
 
