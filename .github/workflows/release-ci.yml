@@ -70,18 +70,20 @@ jobs:
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
-          mkdir -p target
+          target_dir="${CARGO_TARGET_DIR:-target}"
+          mkdir -p "$target_dir"
           libs=()
           if [[ "$RUNNER_OS" == Linux ]]; then
             libs=(-ldl -lpthread)
           fi
-          cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "target/release/lib${LIB_CAPI_FILE}.a" "${libs[@]}" -lm -o target/capi-smoke
-          target/capi-smoke
+          cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$target_dir/release/lib${LIB_CAPI_FILE}.a" "${libs[@]}" -lm -o "$target_dir/capi-smoke"
+          "$target_dir/capi-smoke"
       - name: C smoke test on Windows with the MSVC compiler
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force target | Out-Null
+          $targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
+          New-Item -ItemType Directory -Force $targetDir | Out-Null
           $output = & cargo rustc --release --locked -p $env:LIB_CAPI_PACKAGE --lib --crate-type staticlib -- --print native-static-libs 2>&1
           if ($LASTEXITCODE -ne 0) { throw 'Could not obtain Rust native libraries' }
           $libraryLines = @($output | ForEach-Object { "$_" } | Select-String 'native-static-libs:\s*(.+)$')
@@ -91,8 +93,9 @@ jobs:
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (-not $vs) { throw 'MSVC was not found' }
           $arch = if ($env:RUNNER_ARCH -eq 'ARM64') { 'arm64' } else { 'x64' }
-          $lib = "target\release\$($env:LIB_CAPI_FILE).lib"
-          $line = "cl /nologo /W3 /I capi\include capi\tests\smoke.c $lib $($libraries -join ' ') /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
+          $lib = Join-Path $targetDir "release\$($env:LIB_CAPI_FILE).lib"
+          $exe = Join-Path $targetDir 'capi-smoke.exe'
+          $line = "cl /nologo /W3 /I capi\include capi\tests\smoke.c $lib $($libraries -join ' ') /Fe:$exe && $exe"
           & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$arch -host_arch=$arch && $line"
           if ($LASTEXITCODE -ne 0) { throw 'C smoke test failed' }
 

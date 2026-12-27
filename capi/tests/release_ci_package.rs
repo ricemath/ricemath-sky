@@ -64,6 +64,11 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
         };
         assert!(covered, "{name} does not run the C package test suite");
     }
+    let native = job(&source, "native");
+    assert!(native.contains("target_dir=\"${CARGO_TARGET_DIR:-target}\""));
+    assert!(native.contains("$target_dir/release/lib${LIB_CAPI_FILE}.a"));
+    assert!(native.contains("$env:CARGO_TARGET_DIR"));
+    assert!(native.contains("Join-Path $targetDir \"release\\$($env:LIB_CAPI_FILE).lib\""));
     assert!(
         exceptions
             .iter()
