@@ -40,6 +40,16 @@ for my $line (@entries) {
 for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     ok( $listed{$required}, "distribution includes $required" );
 }
+{
+    my $licence_path = File::Spec->catfile( $source, 'LICENSE' );
+    open my $licence, '<', $licence_path or croak "LICENSE: $!";
+    my $licence_text = do { local $/ = undef; <$licence> };
+    close $licence or croak "LICENSE: $!";
+    like( $licence_text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/msx,
+        'LICENSE has the full Apache License text' );
+    like( $licence_text, qr/^Permission is hereby granted, free of charge/msx,
+        'LICENSE has the full MIT License text' );
+}
 my $original = getcwd();
 chdir $temporary or croak "chdir temporary directory: $!";
 
