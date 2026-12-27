@@ -768,7 +768,7 @@ shutil.rmtree("target/sdist-out", ignore_errors=True)
 for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     shutil.copy(name, pathlib.Path("python") / name)
 PY
-  (cd python && maturin sdist --out ../target/sdist-out)
+  bash tools/python/build_sdist.sh target/sdist-out
   python3 -I - <<'PY'
 import pathlib
 import sys
