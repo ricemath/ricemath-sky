@@ -49,7 +49,8 @@ for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     my $apache_line   = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
     my $mit_start     = 'Permission is hereby granted, free of charge';
     ok( ( grep { $_ eq $apache_line } @licence_lines ) ? 1 : 0,
-        'LICENSE has the full Apache License text' );
+        'LICENSE has the full Apache License text'
+    );
     ok( ( grep { index( $_, $mit_start ) == 0 } @licence_lines ) ? 1 : 0,
         'LICENSE has the full MIT License text' );
 }
