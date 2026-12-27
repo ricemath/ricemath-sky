@@ -1,3 +1,0 @@
-- Plan: fix the failing changelog test tests/changelog_release_0_1_2.rs (expects 33 unreleased entries, finds 34); check CHANGELOG.md; run only that test.
-- Cause: base had 33 Unreleased bullets; this branch adds the build_sdist entry (34). Set the exact count to 34 (same as commit 3f09660f). Next: run changelog and build_sdist tests.
-- Result: changelog_release_0_1_2 (6 pass) and build_sdist_licences (2 pass) green. Committing. Full gate not run (time budget); factory runs it.
