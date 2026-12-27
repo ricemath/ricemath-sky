@@ -1,0 +1,2 @@
+Plan: switch r/src/Makevars to static lib; add testthat test that runs README examples; keep gate green (partial run).
+- wrote Makevars (static lib) and r/tests/testthat/test-readme.R; next: run r/tests/run.sh with built .a
