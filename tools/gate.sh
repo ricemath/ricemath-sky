@@ -374,6 +374,20 @@ ruff check --no-cache --config tools/lint/ruff-baseline.toml java/ci-jdk.py $(fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "cargo check with the minimum Rust version (rust-version of Cargo.toml)"
+MSRV="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+[ -n "$MSRV" ] || fail "Cargo.toml has no rust-version"
+MSRV_TOOLCHAIN="$MSRV"
+if [[ "$MSRV" =~ ^[0-9]+\.[0-9]+$ ]]; then MSRV_TOOLCHAIN="$MSRV.0"; fi
+if rustup toolchain list | awk '{print $1}' | grep -q "^${MSRV_TOOLCHAIN}-"; then
+  RUSTUP_TOOLCHAIN="$MSRV_TOOLCHAIN" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+  echo "minimum Rust version check ran with Rust $MSRV_TOOLCHAIN"
+elif [ "${CI:-}" = "true" ]; then
+  fail "Rust $MSRV_TOOLCHAIN (rust-version in Cargo.toml) is not installed; CI=true makes this a fault"
+else
+  echo "NOT RUN: Rust $MSRV_TOOLCHAIN (rust-version in Cargo.toml) is not installed; the gate goes on"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
