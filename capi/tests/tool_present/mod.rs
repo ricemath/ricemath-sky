@@ -6,8 +6,7 @@ use std::path::{Path, PathBuf};
 /// Resolve Cargo's output directory using the same working directory as the package tests.
 pub(crate) fn target_dir(root: &Path) -> PathBuf {
     let configured = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("target"));
+        .map_or_else(|| PathBuf::from("target"), PathBuf::from);
     if configured.is_absolute() {
         configured
     } else {
