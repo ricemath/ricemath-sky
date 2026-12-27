@@ -45,6 +45,9 @@ require_tool dotnet
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "NOTICE: the compiled-in crate licence texts are current (python3 -I --check)"
+python3 -I tools/third_party_notices.py --check
+
 step "workflow files name no retired macOS runner (macos-13, macos-14)"
 node --input-type=module <<'JS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -762,7 +765,7 @@ import pathlib
 import shutil
 
 shutil.rmtree("target/sdist-out", ignore_errors=True)
-for name in ("LICENSE-MIT", "LICENSE-APACHE"):
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     shutil.copy(name, pathlib.Path("python") / name)
 PY
   (cd python && maturin sdist --out ../target/sdist-out)
@@ -783,7 +786,7 @@ if bad:
     sys.exit(f"gate: ERROR: built files in the source package: {bad}")
 for need in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
              "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
-             "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"):
+             "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     if f"{top}/{need}" not in names:
         sys.exit(f"gate: ERROR: {need} is not in the source package")
 PY
@@ -791,7 +794,7 @@ PY
 else
   fail "maturin is not installed (needed for the source package check)"
 fi
-python3 -I -c 'import pathlib; [pathlib.Path("python", n).unlink(missing_ok=True) for n in ("LICENSE-MIT", "LICENSE-APACHE")]'
+python3 -I -c 'import pathlib; [pathlib.Path("python", n).unlink(missing_ok=True) for n in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
