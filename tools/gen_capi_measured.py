@@ -253,8 +253,8 @@ rs = [
     "            let us = [$($a.std_dev),+];",
     "            // SAFETY: the contract is the `# Safety` section above; the layouts match.",
     (
-        "            unsafe { run_u::<f32, { 0 $(+ { let _ = stringify!($a); 1 })+ }, $m>(&names, xs, us, "
-        "out.cast::<MOut<f32>>(), detail, |$x, $u| $call) }"
+        "            unsafe { run_u::<f32, { 0 $(+ { let _ = stringify!($a); 1 })+ }, $m>("
+        "&names, xs, us, out.cast::<MOut<f32>>(), detail, |$x, $u| $call) }"
     ),
     "        }",
     "    };",
