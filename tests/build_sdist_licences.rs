@@ -98,6 +98,11 @@ fn no_workflow_job_runs_maturin_sdist_directly() {
     // Given the workflow files, when they are read, then no job runs `maturin sdist` itself;
     // the source package is built by tools/python/build_sdist.sh.
     let dir = repo().join(".github/workflows");
+    if !dir.is_dir() {
+        // The unpacked crate package has no .github/ folder; the check runs in the repository.
+        println!("SKIP: no .github/workflows in this copy of the crate");
+        return;
+    }
     let mut checked = 0;
     for entry in fs::read_dir(&dir).expect("read workflows") {
         let path: PathBuf = entry.expect("entry").path();

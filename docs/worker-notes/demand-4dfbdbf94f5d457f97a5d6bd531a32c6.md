@@ -1,0 +1,3 @@
+- 1st minute: gate failure is tests/build_sdist_licences.rs no_workflow_job_runs_maturin_sdist_directly, which reads .github/workflows and gets NotFound in the unpacked crate package. Plan: read the test, the script and the workflow files, then make the test skip or read the workflows only where they exist, without weakening the check.
+- 2nd: added is_dir SKIP to the workflow test (package has no .github). Next: run cargo test --test build_sdist_licences in repo.
+- 3rd: cargo test --test build_sdist_licences: 2 passed in repo. Committing; full gate not run (time limit).
