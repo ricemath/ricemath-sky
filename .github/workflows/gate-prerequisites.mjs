@@ -391,9 +391,8 @@ test('Given the CI workflow, when read, then push and PR run setup, prerequisite
   assert.match(workflow, /^concurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
+  assert.doesNotMatch(workflow, /setup-node|setup-go|rustup|apt-get|npm install/);
   const commands = [
-    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
-    'rustup default 1.100.1',
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
     'nice -n 10 tools/gate.sh',
@@ -410,35 +409,27 @@ test('Given the CI workflow, when read, then push and PR run setup, prerequisite
 });
 
 const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-// Tools that the setup installs, mapped to a text that the setup must hold. The rest are in the runner image.
-const installed = {
-  'clang-tidy': 'clang-tidy',
-  cobc: 'gnucobol3',
-  cppcheck: 'cppcheck',
-  gofumpt: 'mvdan.cc/gofumpt@v',
-  goimports: 'golang.org/x/tools/cmd/goimports@v',
-  'golangci-lint': 'golangci-lint@v',
-  perlcritic: 'libperl-critic-perl',
-  perltidy: 'perltidy',
-  R: 'r-base',
-  Rscript: 'r-base',
-  ruff: 'ruff==',
-  staticcheck: 'staticcheck@v',
-  tsc: 'typescript@',
-};
-const inImage = 'c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' ');
+// The gate image has every tool, so the setup must install none of them.
+const installers = [
+  /\bapt(-get)?\b/,
+  /\bnpm\s+install\b/,
+  /\bpip3?\s+install\b/,
+  /\bgo\s+install\b/,
+  /\brustup\s+(target|component|toolchain)\s+add\b/,
+  /\brustup\s+toolchain\s+install\b/,
+  /\bcargo\s+install\b/,
+  /\bsudo\b/,
+];
 
-function missingTools(text) {
-  return tools.filter((tool) => !inImage.includes(tool) && !text.includes(installed[tool] ?? `no entry for ${tool}`));
-}
-
-test('Given every tool of the gate block, when the setup is read, then each is installed or in the runner image', () => {
-  assert.deepEqual(missingTools(setup), []);
+test('Given the gate setup script, when read, then it installs no tool', () => {
+  for (const pattern of installers) {
+    assert.doesNotMatch(setup, pattern, `setup must not match ${pattern}`);
+  }
 });
 
-test('Given a tool name that is removed from the setup, when the check runs, then it fails and names the tool', () => {
-  const without = setup.replace(/^.*ruff==.*$/m, '');
-  assert.deepEqual(missingTools(without), ['ruff']);
+test('Given a tool installation added to the setup, when the check runs, then it fails', () => {
+  const withInstall = `${setup}\nsudo apt-get install -y cppcheck\n`;
+  assert.ok(installers.some((pattern) => pattern.test(withInstall)));
 });
 
 test('Given every Cargo.lock of the repository, when the setup is read, then it fetches each one', () => {
@@ -446,13 +437,23 @@ test('Given every Cargo.lock of the repository, when the setup is read, then it 
   assert.equal(list.status, 0, list.stderr);
   const locks = list.stdout.split('\n').filter(Boolean);
   assert.ok(locks.includes('python/pyo3/Cargo.lock'));
-  for (const lock of locks) {
-    const dir = lock.slice(0, -'Cargo.lock'.length);
-    const ok = dir === ''
-      ? /^cargo fetch --locked$/m.test(setup)
-      : setup.includes(`cargo fetch --locked --manifest-path ${dir}Cargo.toml`);
-    assert.ok(ok, `setup does not fetch ${lock}`);
-  }
+  assert.match(setup, /for lock in \$\(git ls-files '\*Cargo\.lock'\); do/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+});
+
+test('Given the CI gate job, when read, then it uses the gate image by digest, a full checkout and safe.directory', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+  assert.match(workflow, /ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.match(workflow, /^      - uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0$/m);
+  assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+});
+
+test('Given the gate job image, when checked, then a tag instead of a digest fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  const byTag = workflow.replace(/@sha256:[0-9a-f]{64}$/m, ':latest');
+  assert.notEqual(byTag, workflow);
+  assert.doesNotMatch(byTag, /ricemath-gate@sha256:/);
 });
 
 test('Given an unpinned uses line, when the pin step runs, then it fails', () => {
