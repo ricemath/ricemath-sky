@@ -1,2 +1,3 @@
 - Plan: check if build_sdist.sh exists; add script moving licence copies out of python/ around maturin sdist; workflow calls script; add test. Started.
 - Added Rust test tests/build_sdist_licences.rs and CHANGELOG line. Running focused test now.
+- Focused tests pass (3/3); snapshot commits captured the edits. Remaining: final notes line, commit.

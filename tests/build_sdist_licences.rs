@@ -64,18 +64,16 @@ fn script_builds_with_copies_present_and_restores_them() {
         assert_eq!(count, 1, "{entry} must be in the archive exactly once");
     }
     let _ = fs::remove_dir_all(&out);
+    script_restores_copies_after_a_failure();
 }
 
-#[test]
+// Run from the success test, not as its own test: both write into python/, and tests run in parallel.
 fn script_restores_copies_after_a_failure() {
     // Given the copies are in python/ and the build tool fails, when the script runs,
     // then it exits non-zero and the copies are back in python/.
     let root = repo();
     let python = root.join("python");
-    if NAMES.iter().any(|n| python.join(n).exists()) {
-        println!("SKIP: python/ already holds a licence copy; the test does not touch it");
-        return;
-    }
+    assert!(!NAMES.iter().any(|n| python.join(n).exists()), "python/ must hold no licence copy at start");
     let out = std::env::temp_dir().join(format!("sdist-fail-{}", std::process::id()));
     for n in NAMES {
         fs::copy(root.join(n), python.join(n)).expect("copy licence file into python/");
