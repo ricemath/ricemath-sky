@@ -30,3 +30,6 @@ r/src/*.o
 r/src/*.so
 ada/alire/
 ada/config/
+
+# wheel licence copies made by the gate and wheels.yml
+/python/NOTICE
