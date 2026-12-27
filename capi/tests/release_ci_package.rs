@@ -59,12 +59,15 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
         } else {
             "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""
         };
-        assert!(text.contains(command), "{name} does not run the C package tests");
+        assert!(
+            text.contains(command),
+            "{name} does not run the C package tests"
+        );
     }
     assert!(
-        exceptions.iter().all(|(name, reason)| {
-            c_test_files.contains(name) && !reason.trim().is_empty()
-        }),
+        exceptions
+            .iter()
+            .all(|(name, reason)| { c_test_files.contains(name) && !reason.trim().is_empty() }),
         "exception entries must name an existing C test file and give a reason"
     );
     assert!(c_test_files_are_covered(&source, &c_test_files));
