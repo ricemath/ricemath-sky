@@ -1,5 +1,5 @@
 //! NOTICE in the crate package: the NOTICE names libm as MIT only, with its licence section.
-//! The repository-only copy checks are in tests/notice_copies_repo.rs.
+//! The repository-only copy checks are in `tests/notice_copies_repo.rs`.
 
 use std::fs;
 use std::path::Path;
