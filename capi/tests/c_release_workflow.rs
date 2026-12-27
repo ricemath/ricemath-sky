@@ -216,7 +216,7 @@ fn uncertain_examples_compile_and_read_note_after_status_zero() -> Result<(), St
     }
     // Given a warning input, when the example runs, then note is read after status 0 and the result stays.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let dir = root.join("target/capi/uncertain-examples");
+    let dir = tool_present::target_dir(&root).join("capi/uncertain-examples");
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let build = std::process::Command::new("cargo")
         .args(["build", "--offline", "--release", "-p", "ricemath-sky-capi"])
@@ -235,7 +235,7 @@ fn uncertain_examples_compile_and_read_note_after_status_zero() -> Result<(), St
             .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
             .arg(root.join("capi/include"))
             .arg(root.join(format!("capi/examples/{name}.c")))
-            .arg(root.join("target/release/libricemath_sky_capi.a"))
+            .arg(tool_present::target_dir(&root).join("release/libricemath_sky_capi.a"))
             .args(["-ldl", "-lpthread", "-lm", "-o"])
             .arg(&exe)
             .output()

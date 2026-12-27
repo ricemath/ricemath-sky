@@ -31,7 +31,7 @@ fn c99_measured_program() -> Step {
     if !st.success() {
         return Err("cargo build failed".to_string());
     }
-    let lib = root().join("target/release/libricemath_sky_capi.a");
+    let lib = tool_present::target_dir(&root()).join("release/libricemath_sky_capi.a");
     let out = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("capi/include"))

@@ -47,6 +47,97 @@ fn each_job_tests_the_unpacked_package() -> Result<(), std::io::Error> {
 }
 
 #[test]
+fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io::Error> {
+    // Given C integration test files, when the release workflow is read, then each is covered or excepted.
+    let source = read(".github/workflows/release-ci.yml")?;
+    let c_test_files = test_files_from("tests")?;
+    let exceptions = exception_names(&source);
+    for name in ["native", "musl", "emulated"] {
+        let text = job(&source, name);
+        let command = if name == "emulated" {
+            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""
+        } else {
+            "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""
+        };
+        assert!(
+            text.contains(command),
+            "{name} does not run the C package tests"
+        );
+    }
+    assert!(
+        exceptions
+            .iter()
+            .all(|(name, reason)| { c_test_files.contains(name) && !reason.trim().is_empty() }),
+        "exception entries must name an existing C test file and give a reason"
+    );
+    assert!(c_test_files_are_covered(&source, &c_test_files));
+    let old_workflow = source
+        .replace(
+            "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+            "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        )
+        .replace(
+            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+            "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        );
+    assert!(!c_test_files_are_covered(&old_workflow, &c_test_files));
+    Ok(())
+}
+
+fn exception_names(source: &str) -> Vec<(String, String)> {
+    let Some(start) = source.find("c_test_exceptions:\n") else {
+        return Vec::new();
+    };
+    source[start..]
+        .lines()
+        .skip(1)
+        .take_while(|line| line.starts_with("    - "))
+        .filter_map(|line| {
+            let entry = line.trim().strip_prefix("- ")?;
+            let (name, reason) = entry.split_once(": ")?;
+            Some((name.to_owned(), reason.to_owned()))
+        })
+        .collect()
+}
+
+fn test_files_from(directory: &str) -> Result<Vec<String>, std::io::Error> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let mut files = fs::read_dir(root.join(directory))?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .filter_map(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .collect::<Vec<_>>();
+    files.sort();
+    Ok(files)
+}
+
+fn c_test_files_are_covered(source: &str, files: &[String]) -> bool {
+    let exceptions = exception_names(source);
+    ["native", "musl", "emulated"].iter().all(|name| {
+        let text = job(source, name);
+        let command = if *name == "emulated" {
+            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""
+        } else {
+            "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""
+        };
+        let discovery = text.contains(command)
+            && !text
+                .lines()
+                .any(|line| line.contains(command) && line.contains("--test "));
+        files.iter().all(|file| {
+            discovery
+                || exceptions
+                    .iter()
+                    .any(|(exception, reason)| exception == file && !reason.trim().is_empty())
+        })
+    })
+}
+
+#[test]
 fn native_and_alpine_check_one_crate_file_and_windows_uses_cygpath() -> Result<(), std::io::Error> {
     // Given the workflow, when the native and Alpine jobs are read, then each checks for one .crate file.
     let source = read(".github/workflows/release-ci.yml")?;
