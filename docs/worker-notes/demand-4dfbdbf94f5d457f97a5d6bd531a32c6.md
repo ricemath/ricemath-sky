@@ -1,2 +1,0 @@
-- Lint fix: backticks on doc comment, rustfmt on tests/build_sdist_licences.rs; fmt --check and clippy on that test target pass.
-- Next: run lint scripts if present, commit.
