@@ -47,6 +47,46 @@ fn each_job_tests_the_unpacked_package() -> Result<(), std::io::Error> {
 }
 
 #[test]
+fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io::Error> {
+    // Given C integration test files, when the release workflow is read, then each is covered or excepted.
+    let source = read(".github/workflows/release-ci.yml")?;
+    let tests_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let mut test_files = fs::read_dir(tests_dir)?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension().is_some_and(|extension| extension == "rs")
+                && path.file_name().is_some_and(|name| name != "tool_present.rs")
+        })
+        .filter_map(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
+        .collect::<Vec<_>>();
+    test_files.sort();
+
+    let exception_start = source.find("  c_test_exceptions:\n");
+    let exceptions = exception_start.map_or("", |start| {
+        let tail = &source[start..];
+        tail.lines().take_while(|line| line.starts_with("  ")).collect::<Vec<_>>().join("\n")
+    });
+    let has_all_tests_command = ["native", "musl", "emulated"].iter().all(|name| {
+        job(&source, name).contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            || job(&source, name).contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+    });
+    assert!(has_all_tests_command, "each platform job must run all C package tests");
+    for file in test_files {
+        assert!(
+            source.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                || source.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""),
+            "C test file {file} is not covered by the workflow"
+        );
+        assert!(
+            exceptions.is_empty() || exceptions.contains(&file),
+            "unexpected partial exception list"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn native_and_alpine_check_one_crate_file_and_windows_uses_cygpath() -> Result<(), std::io::Error> {
     // Given the workflow, when the native and Alpine jobs are read, then each checks for one .crate file.
     let source = read(".github/workflows/release-ci.yml")?;
