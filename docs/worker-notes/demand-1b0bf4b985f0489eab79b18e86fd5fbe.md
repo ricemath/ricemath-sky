@@ -1,4 +1,0 @@
-- Plan: fix MSRV (1.85) issues at capi/src/uncertain_u.rs:24,39; add RUSTUP_TOOLCHAIN=1.85.0 cargo check step to tools/gate.sh.
-- Check toolchain availability, then edit, then run focused checks only.
-- MSRV fix and gate step already present on branch; MSRV check passes (exit 0). Now fixing lint baseline mismatch (E501 gen_capi_measured.py).
-- Wrapped long line in tools/gen_capi_measured.py (E501 baseline mismatch); generator output unchanged; lint v1 ok; clippy lib ok. Committing.
