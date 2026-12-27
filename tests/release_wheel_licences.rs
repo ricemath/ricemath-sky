@@ -20,9 +20,8 @@ fn jobs(text: &str) -> Vec<String> {
     let body = &text[text.find("\njobs:").expect("jobs: section") + 1..];
     let mut out: Vec<String> = Vec::new();
     for line in body.lines().skip(1) {
-        let is_key = line.starts_with("  ")
-            && !line.starts_with("   ")
-            && line.trim_end().ends_with(':');
+        let is_key =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if is_key {
             out.push(String::new());
         }
@@ -56,13 +55,17 @@ fn violations(text: &str) -> Vec<String> {
         let name = job.lines().next().unwrap_or("").trim().to_string();
         let job_steps = steps(&job);
         if job.contains("build_sdist.sh") && job.contains(STAGE) {
-            bad.push(format!("{name}: the source package job must not call {STAGE}"));
+            bad.push(format!(
+                "{name}: the source package job must not call {STAGE}"
+            ));
         }
         if job.contains("maturin build") {
             for step in job_steps.iter().filter(|s| s.contains("maturin build")) {
                 match (step.find(STAGE), step.find("maturin build")) {
                     (Some(s), Some(m)) if s < m => {}
-                    _ => bad.push(format!("{name}: a step runs maturin build without {STAGE} before it")),
+                    _ => bad.push(format!(
+                        "{name}: a step runs maturin build without {STAGE} before it"
+                    )),
                 }
             }
             let upload = job_steps.iter().position(|s| s.contains("upload-artifact"));
@@ -81,7 +84,10 @@ fn every_maturin_build_step_stages_the_licence_files_and_every_wheel_job_checks_
     // Given the release workflow, when its jobs are read, then each step that runs maturin build
     // calls the staging script first, and each wheel job runs the checker before its upload.
     let found = violations(&read_wheels_yml());
-    assert!(found.is_empty(), "wheels.yml breaks the licence rules: {found:?}");
+    assert!(
+        found.is_empty(),
+        "wheels.yml breaks the licence rules: {found:?}"
+    );
     assert!(
         read_wheels_yml().matches("maturin build").count() >= 3,
         "expected the three maturin build steps of the wheel jobs"
@@ -93,7 +99,10 @@ fn a_changed_copy_without_the_staging_call_is_refused() {
     // Given a copy of wheels.yml whose staging call is replaced by true,
     // when the rules are checked, then the copy is refused.
     let copy = read_wheels_yml().replace("bash tools/python/stage_licences.sh", "true");
-    assert!(!violations(&copy).is_empty(), "a copy with no staging call must be refused");
+    assert!(
+        !violations(&copy).is_empty(),
+        "a copy with no staging call must be refused"
+    );
 }
 
 #[test]
@@ -104,7 +113,10 @@ fn a_changed_copy_without_the_wheel_check_is_refused() {
         "python3 -I tools/python/check_wheel_licences.py wheelhouse",
         "echo skipped",
     );
-    assert!(!violations(&copy).is_empty(), "a copy with no wheel check must be refused");
+    assert!(
+        !violations(&copy).is_empty(),
+        "a copy with no wheel check must be refused"
+    );
 }
 
 #[test]
@@ -120,8 +132,7 @@ fn checker_passes_wheels_with_root_copies_and_refuses_a_missing_or_changed_file(
     let root = repo();
     let dir = std::env::temp_dir().join(format!("wheel-licences-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
-    let script = format!(
-        r#"
+    let script = r#"
 import pathlib, sys, zipfile
 root, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 names = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
@@ -139,10 +150,9 @@ def make(folder, wheel, skip=None, change=None):
 make(out / "good", "pyrmathsky-0.1.2-py3-none-any.whl")
 make(out / "missing", "pyrmathsky-0.1.2-py3-none-any.whl", skip="NOTICE")
 make(out / "changed", "pyrmathsky-0.1.2-py3-none-any.whl", change="LICENSE-MIT")
-"#
-    );
+"#;
     let made = Command::new("python3")
-        .args(["-I", "-c", &script])
+        .args(["-I", "-c", script])
         .arg(&root)
         .arg(&dir)
         .status()
@@ -161,9 +171,18 @@ make(out / "changed", "pyrmathsky-0.1.2-py3-none-any.whl", change="LICENSE-MIT")
     let missing = run("missing");
     let changed = run("changed");
     let _ = fs::remove_dir_all(&dir);
-    assert!(good.success(), "the checker must pass a wheel with the root copies");
-    assert!(!missing.success(), "the checker must refuse a wheel with NOTICE missing");
-    assert!(!changed.success(), "the checker must refuse a wheel with a changed LICENSE-MIT");
+    assert!(
+        good.success(),
+        "the checker must pass a wheel with the root copies"
+    );
+    assert!(
+        !missing.success(),
+        "the checker must refuse a wheel with NOTICE missing"
+    );
+    assert!(
+        !changed.success(),
+        "the checker must refuse a wheel with a changed LICENSE-MIT"
+    );
 }
 
 #[test]
@@ -187,6 +206,12 @@ fn staging_script_stops_when_a_root_licence_file_is_missing() {
         .expect("start staging script");
     let copied = dir.join("python/LICENSE-MIT").exists();
     let _ = fs::remove_dir_all(&dir);
-    assert!(!status.success(), "the script must stop when NOTICE is missing in the root");
-    assert!(!copied, "the script must not copy any file when one is missing");
+    assert!(
+        !status.success(),
+        "the script must stop when NOTICE is missing in the root"
+    );
+    assert!(
+        !copied,
+        "the script must not copy any file when one is missing"
+    );
 }

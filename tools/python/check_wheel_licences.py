@@ -2,8 +2,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check that each wheel in FOLDER carries the licence files of the repository root.
 
-Each .whl must hold `*.dist-info/licenses/<name>` for LICENSE-MIT, LICENSE-APACHE and NOTICE, and each
-copy must equal the root file. Line ends are compared as LF, because Windows can change them.
+Each .whl must hold `*.dist-info/licenses/<name>` for LICENSE-MIT, LICENSE-APACHE and NOTICE,
+and each copy must equal the root file. Line ends are compared as LF, because Windows can
+change them.
 Usage: python3 -I tools/python/check_wheel_licences.py FOLDER
 """
 import pathlib
@@ -14,10 +15,12 @@ NAMES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 def normal(data: bytes) -> bytes:
+    """Return data with every line end made LF."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def check_wheel(wheel: pathlib.Path, root: pathlib.Path) -> list[str]:
+    """Return the problems of one wheel, an empty list when it is good."""
     problems = []
     with zipfile.ZipFile(wheel) as zf:
         names = zf.namelist()
@@ -25,7 +28,10 @@ def check_wheel(wheel: pathlib.Path, root: pathlib.Path) -> list[str]:
             want = normal((root / name).read_bytes())
             found = [n for n in names if n.endswith(".dist-info/licenses/" + name)]
             if len(found) != 1:
-                problems.append(f"{wheel.name}: {name} must be in one *.dist-info/licenses/ folder, found {found}")
+                problems.append(
+                    f"{wheel.name}: {name} must be in one *.dist-info/licenses/ folder, "
+                    f"found {found}"
+                )
                 continue
             if normal(zf.read(found[0])) != want:
                 problems.append(f"{wheel.name}: {found[0]} differs from the root {name}")
@@ -33,6 +39,7 @@ def check_wheel(wheel: pathlib.Path, root: pathlib.Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check the wheels in the folder given as the only argument."""
     if len(argv) != 1:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
