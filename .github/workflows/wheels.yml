@@ -65,6 +65,7 @@ jobs:
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
           cp "target/release/lib${LIB_CAPI_FILE}.so" python/"$LIB_PYTHON_PACKAGE"/_lib/
           cargo run --locked --release --quiet -p "$LIB_WASM_PACKAGE" --example fixture_results > fixture_results.tsv
+          bash tools/python/stage_licences.sh
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -103,8 +104,12 @@ jobs:
             *) cp "target/release/${LIB_CAPI_FILE}.dll" python/"$LIB_PYTHON_PACKAGE"/_lib/ ;;
           esac
           python -m pip install "maturin>=1.7,<2" pytest
+          bash tools/python/stage_licences.sh
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
+      - name: Check the licence files of the wheels
+        shell: bash
+        run: python3 -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
@@ -183,7 +188,11 @@ jobs:
             *) cp "target/release/${LIB_CAPI_FILE}.dll" python/"$LIB_PYTHON_PACKAGE"/_lib/ ;;
           esac
           python -m pip install "maturin>=1.7,<2" pytest
+          bash tools/python/stage_licences.sh
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+      - name: Check the licence files of the wheels
+        shell: bash
+        run: python3 -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay and four threads
         shell: bash
         run: |

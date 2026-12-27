@@ -15,7 +15,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "!/vendor/**",
     "!/tests/check_fn_docs.rs", "!/tests/doc_examples.rs", "!/tests/lint_standard.rs",
-    "!/tests/notice_copies_repo.rs",
+    "!/tests/notice_copies_repo.rs", "!/tests/release_wheel_licences.rs",
     "!/tests/oracle_density.rs", "!/tests/refactory_formulas_check_specs.rs",
     "!/tests/refactory_lints_fixtures.rs", "!/tests/refactory_validation_report.rs",
     "!/tests/sverif.rs",
