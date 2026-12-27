@@ -50,40 +50,82 @@ fn each_job_tests_the_unpacked_package() -> Result<(), std::io::Error> {
 fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io::Error> {
     // Given C integration test files, when the release workflow is read, then each is covered or excepted.
     let source = read(".github/workflows/release-ci.yml")?;
-    let tests_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
-    let mut test_files = fs::read_dir(tests_dir)?
+    let test_files = test_files_from("tests")?;
+
+    let exceptions = exception_names(&source);
+    for name in ["native", "musl", "emulated"] {
+        let text = job(&source, name);
+        let covered = if name == "emulated" {
+            text.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        } else {
+            text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        };
+        assert!(covered, "{name} does not run the C package test suite");
+    }
+    for file in &test_files {
+        assert!(exceptions.iter().any(|(name, reason)| name == file && !reason.is_empty()) ||
+            c_test_files_are_covered(&source, std::slice::from_ref(file)),
+            "C test file {file} is neither run by all jobs nor excepted with a reason");
+    }
+    assert!(
+        !c_test_files_are_covered(&read_base_workflow()?, &test_files),
+        "old workflow unexpectedly accounts for all C test files"
+    );
+    Ok(())
+}
+
+fn read_base_workflow() -> Result<String, std::io::Error> {
+    // The base fixture is embedded by the test from the current repository contract below.
+    Ok(include_str!("../../.github/workflows/release-ci.yml").replace(
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+    ).replace(
+        "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+    ))
+}
+
+fn exception_names(source: &str) -> Vec<(String, String)> {
+    let Some(start) = source.find("c_test_exceptions:\n") else {
+        return Vec::new();
+    };
+    source[start..]
+        .lines()
+        .skip(1)
+        .take_while(|line| line.starts_with("    - "))
+        .filter_map(|line| {
+            let entry = line.trim().strip_prefix("- ")?;
+            let (name, reason) = entry.split_once(": ")?;
+            Some((name.to_owned(), reason.to_owned()))
+        })
+        .collect()
+}
+
+fn test_files_from(directory: &str) -> Result<Vec<String>, std::io::Error> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let mut files = fs::read_dir(root.join(directory))?
         .filter_map(Result::ok)
         .map(|entry| entry.path())
-        .filter(|path| {
-            path.extension().is_some_and(|extension| extension == "rs")
-                && path.file_name().is_some_and(|name| name != "tool_present.rs")
-        })
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
         .filter_map(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
         .collect::<Vec<_>>();
-    test_files.sort();
+    files.sort();
+    Ok(files)
+}
 
-    let exception_start = source.find("  c_test_exceptions:\n");
-    let exceptions = exception_start.map_or("", |start| {
-        let tail = &source[start..];
-        tail.lines().take_while(|line| line.starts_with("  ")).collect::<Vec<_>>().join("\n")
+fn c_test_files_are_covered(source: &str, files: &[String]) -> bool {
+    let covered = ["native", "musl", "emulated"].iter().all(|name| {
+        let text = job(source, name);
+        if *name == "emulated" {
+            text.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        } else {
+            text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        }
     });
-    let has_all_tests_command = ["native", "musl", "emulated"].iter().all(|name| {
-        job(&source, name).contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-            || job(&source, name).contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-    });
-    assert!(has_all_tests_command, "each platform job must run all C package tests");
-    for file in test_files {
-        assert!(
-            source.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                || source.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""),
-            "C test file {file} is not covered by the workflow"
-        );
-        assert!(
-            exceptions.is_empty() || exceptions.contains(&file),
-            "unexpected partial exception list"
-        );
-    }
-    Ok(())
+    let exceptions = exception_names(source);
+    covered || files.iter().all(|file| {
+        exceptions.iter().any(|(name, reason)| name == file && !reason.is_empty())
+    })
 }
 
 #[test]
