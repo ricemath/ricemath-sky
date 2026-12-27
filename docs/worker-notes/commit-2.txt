@@ -1,0 +1,7 @@
+SKY-C-LIBRARY-NAME-HAS-NO-BUILD-FOLDER: count the new changelog entry
+
+The changelog test counts the bullets of Unreleased; the C library name entry makes 36.
+Focused tests run: capi c_release_workflow, c_page_examples, soname; ricemath-sky
+changelog_release_0_1_2 and notice_copies_repo. The whole gate was not run here.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
