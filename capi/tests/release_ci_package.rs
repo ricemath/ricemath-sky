@@ -64,12 +64,24 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
         };
         assert!(covered, "{name} does not run the C package test suite");
     }
-    assert!(exceptions.is_empty() || test_files.iter().all(|file| {
-        exceptions.iter().any(|(name, reason)| name == file && !reason.is_empty())
-    }), "exception entries must name a Rust test file and give a reason");
+    assert!(
+        exceptions.is_empty()
+            || test_files.iter().all(|file| {
+                exceptions
+                    .iter()
+                    .any(|(name, reason)| name == file && !reason.is_empty())
+            }),
+        "exception entries must name a Rust test file and give a reason"
+    );
     let old_workflow = source
-        .replace("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-        .replace("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"");
+        .replace(
+            "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+            "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        )
+        .replace(
+            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+            "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        );
     assert!(!c_test_files_are_covered(&old_workflow, &test_files));
     Ok(())
 }
@@ -96,7 +108,10 @@ fn test_files_from(directory: &str) -> Result<Vec<String>, std::io::Error> {
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
-        .filter_map(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
+        .filter_map(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
         .collect::<Vec<_>>();
     files.sort();
     Ok(files)
@@ -114,9 +129,12 @@ fn c_test_files_are_covered(source: &str, files: &[String]) -> bool {
         }
     });
     let exceptions = exception_names(source);
-    covered || files.iter().all(|file| {
-        exceptions.iter().any(|(name, reason)| name == file && !reason.is_empty())
-    })
+    covered
+        || files.iter().all(|file| {
+            exceptions
+                .iter()
+                .any(|(name, reason)| name == file && !reason.is_empty())
+        })
 }
 
 #[test]
