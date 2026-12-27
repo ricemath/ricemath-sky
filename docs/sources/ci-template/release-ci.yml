@@ -64,9 +64,10 @@ jobs:
           args=(--workspace --exclude "$LIB_CRATE" --lib)
           for name in constellations local_solar_eclipse measured mutants_1_error_kind mutants_2_quarter_code mutants_3_quarter_code mutants_4_quarter_code mutants_5_quarter_code mutants_6_quarter_code mutants_8_quarter_code mutants_9_quarter_code planet_events replay threads uncertain uncertain_more; do args+=(--test "$name"); done
           cargo test --release --locked "${args[@]}"
-      - name: Build the C library
-        if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+      - name: Test all C package tests
+        run: |
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
