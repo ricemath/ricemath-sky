@@ -57,8 +57,10 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
         let text = job(&source, name);
         let covered = if name == "emulated" {
             text.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                && text.contains("cross build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
         } else {
             text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                && text.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
         };
         assert!(covered, "{name} does not run the C package test suite");
     }
@@ -105,8 +107,10 @@ fn c_test_files_are_covered(source: &str, files: &[String]) -> bool {
         let text = job(source, name);
         if *name == "emulated" {
             text.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                && text.contains("cross build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
         } else {
             text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                && text.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
         }
     });
     let exceptions = exception_names(source);
