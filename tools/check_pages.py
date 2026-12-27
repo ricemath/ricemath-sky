@@ -197,7 +197,7 @@ def self_test() -> int:
     prep = page.replace("Not in this language: roof_pitch", "").replace(body, note)
     assert PREP in prep
     assert PREP not in page
-    assert check_page(prep, [], plains) == []
+    assert not check_page(prep, [], plains)
     assert check_page(prep.replace(PREP, ""), funcs, plains)
     sys.stdout.write("check_pages: self-test ok\n")
     return 0
