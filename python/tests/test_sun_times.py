@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """sun_times: the worked examples, the Rust bits, and the error that names the argument."""
 
+import asyncio
 import math
 import shutil
 import struct
@@ -9,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+# isort: split
 import pyrmathsky as sky
 
 
@@ -86,29 +88,47 @@ def test_invalid_input_names_the_argument(change: dict[str, float], field: str) 
     _ok(caught.value.field == field)
 
 
+async def _rust_bits_output() -> str:
+    """Run the fixed Rust example command without a shell and return its stdout."""
+    command = [
+        shutil.which("nice") or "nice",
+        "-n",
+        "10",
+        shutil.which("cargo") or "cargo",
+        "run",
+        "--offline",
+        "--locked",
+        "--quiet",
+        "-j",
+        "2",
+        "--example",
+        "sun_times_bits",
+    ]
+    child = await asyncio.create_subprocess_exec(
+        *command,
+        cwd=ROOT,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(child.communicate(), timeout=60)
+    except TimeoutError as error:
+        child.kill()
+        stdout, stderr = await child.communicate()
+        raise subprocess.TimeoutExpired(command, 60, output=stdout, stderr=stderr) from error
+    if child.returncode:
+        raise subprocess.CalledProcessError(
+            child.returncode,
+            command,
+            output=stdout.decode(),
+            stderr=stderr.decode(),
+        )
+    return stdout.decode()
+
+
 def test_same_bits_as_rust() -> None:
     """Given each example, when Python and Rust run, then the numbers have the same bits."""
-    out = subprocess.run(
-        [
-            shutil.which("nice") or "nice",
-            "-n",
-            "10",
-            shutil.which("cargo") or "cargo",
-            "run",
-            "--offline",
-            "--locked",
-            "--quiet",
-            "-j",
-            "2",
-            "--example",
-            "sun_times_bits",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=60,
-    ).stdout
+    out = asyncio.run(_rust_bits_output())
     rows = [[int(x) for x in line.split()] for line in out.splitlines()]
     for row, args in zip(rows, (LONDON, TROMSO), strict=True):
         t = sky.sun_times(**args)
