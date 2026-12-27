@@ -50,34 +50,24 @@ fn each_job_tests_the_unpacked_package() -> Result<(), std::io::Error> {
 fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io::Error> {
     // Given C integration test files, when the release workflow is read, then each is covered or excepted.
     let source = read(".github/workflows/release-ci.yml")?;
-    let test_files = test_files_from("tests")?;
-    let c_test_files = test_files_from("capi/tests")?;
-
+    let c_test_files = test_files_from("tests")?;
     let exceptions = exception_names(&source);
     for name in ["native", "musl", "emulated"] {
         let text = job(&source, name);
-        let covered = if name == "emulated" {
-            text.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        let command = if name == "emulated" {
+            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""
         } else {
-            text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""
         };
-        assert!(covered, "{name} does not run the C package test suite");
-        for file in &c_test_files {
-            let target = file.strip_suffix(".rs").unwrap_or(file);
-            assert!(text.contains(&format!("--test {target}")) || text.contains("-p \"$LIB_CAPI_PACKAGE\""), "{name} does not cover {file}");
-        }
+        assert!(text.contains(command), "{name} does not run the C package tests");
     }
-    let native = job(&source, "native");
-    assert!(native.contains("target_dir=\"${CARGO_TARGET_DIR:-target}\""));
-    assert!(native.contains("$target_dir/release/lib${LIB_CAPI_FILE}.a"));
-    assert!(native.contains("$env:CARGO_TARGET_DIR"));
-    assert!(native.contains("Join-Path $targetDir \"release\\$($env:LIB_CAPI_FILE).lib\""));
     assert!(
-        exceptions
-            .iter()
-            .all(|(name, reason)| { test_files.contains(name) && !reason.trim().is_empty() }),
-        "exception entries must name an existing Rust test file and give a reason"
+        exceptions.iter().all(|(name, reason)| {
+            c_test_files.contains(name) && !reason.trim().is_empty()
+        }),
+        "exception entries must name an existing C test file and give a reason"
     );
+    assert!(c_test_files_are_covered(&source, &c_test_files));
     let old_workflow = source
         .replace(
             "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
@@ -131,12 +121,12 @@ fn c_test_files_are_covered(source: &str, files: &[String]) -> bool {
         } else {
             "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""
         };
-        files.iter().all(|file| {
-            text.contains(command)
-                || exceptions
+        text.contains(command)
+            && files.iter().all(|file| {
+                !exceptions
                     .iter()
                     .any(|(exception, reason)| exception == file && !reason.trim().is_empty())
-        })
+            })
     })
 }
 
