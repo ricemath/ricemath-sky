@@ -118,7 +118,10 @@ async def _rust_bits_output() -> str:
         raise subprocess.TimeoutExpired(command, 60, output=stdout, stderr=stderr) from error
     if child.returncode:
         raise subprocess.CalledProcessError(
-            child.returncode, command, output=stdout.decode(), stderr=stderr.decode()
+            child.returncode,
+            command,
+            output=stdout.decode(),
+            stderr=stderr.decode(),
         )
     return stdout.decode()
 
