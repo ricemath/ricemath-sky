@@ -4,11 +4,48 @@ The main Excel page, with a plain-language section for every function, is
 [docs/excel.md](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md).
 This page keeps the install steps and the technical text of the XLL.
 
-## Status
+## Install
 
 The native add-in in `excel-xll/` supports **64-bit Excel for Windows only**.
-It is not signed and not published. The XLL is never code-signed (owner decision D55).
+It is not signed and not published. The XLL is never code-signed.
 The build has no signing step or certificate placeholder.
+
+### Build
+
+Run from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target and wine installed.
+
+Build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sky-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sky-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+It uses the reported native libraries to link `excel-xll/src/xll.c` as a shared
+library and `excel-xll/tests/harness.c` as an executable against
+`target/x86_64-pc-windows-gnu/release/libricemath_sky_capi.a`.
+The outputs are **`target/xll/ricemath_sky.xll`** and `target/xll/harness.exe`.
+No Microsoft SDK is required.
+
+### Add it to Excel
+
+Do these steps by hand on your computer, on Windows:
+
+1. Copy `ricemath_sky.xll` to a trusted folder that you control.
+2. For a downloaded file, right-click the copied XLL, select **Properties**, tick
+   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
+   Windows shows Unblock only when it has marked the file as downloaded.
+3. In 64-bit Excel choose **File > Options > Add-ins**. At **Manage**, select
+   **Excel Add-ins**, choose **Go > Browse**, and select the copied XLL. Enable
+   its checkbox and select **OK**.
+4. Enter a formula such as `=SKY.JULIAN_DAY(2024,6,21)`.
+
+The add-in is never signed. **Windows SmartScreen or Excel may warn about
+an unsigned add-in.** Unblock does not add a signature or override organizational
+policy. Follow the local trust policy of your organization; do not disable global protections.
+To stop loading it, clear its checkbox in Excel Add-ins. Close Excel before
+replacing the XLL file.
 
 ## Which route
 
@@ -176,48 +213,6 @@ The arguments are the inputs in the same order as the plain function, then one s
 Excel handles argument coercion for numeric arguments before entering a UDF.
 The XLL does not expose the C error-detail struct to a cell.
 
-## Build
-
-Run from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
-`x86_64-pc-windows-gnu` target and wine installed:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sky-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sky-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-It uses the reported native libraries to link `excel-xll/src/xll.c` as a shared
-library and `excel-xll/tests/harness.c` as an executable against
-`target/x86_64-pc-windows-gnu/release/libricemath_sky_capi.a`.
-The outputs are **`target/xll/ricemath_sky.xll`** and `target/xll/harness.exe`.
-No Microsoft SDK is required. XLL steps report `SKIPPED` if their prerequisites
-are missing; a skipped harness does not validate an XLL build.
-
-## Install and unblock
-
-These are **owner steps** on Windows, outside the gate:
-
-1. Copy `ricemath_sky.xll` to a trusted folder that you control.
-2. For a downloaded file, right-click the copied XLL, select **Properties**, tick
-   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
-   Windows shows Unblock only when it has marked the file as downloaded.
-3. In 64-bit Excel choose **File > Options > Add-ins**. At **Manage**, select
-   **Excel Add-ins**, choose **Go > Browse**, and select the copied XLL. Enable
-   its checkbox and select **OK**.
-4. Enter a formula such as `=SKY.JULIAN_DAY(2024,6,21)`.
-
-The add-in is never signed (D55). **Windows SmartScreen or Excel may warn about
-an unsigned add-in.** Unblock does not add a signature or override organizational
-policy. Follow the owner's local trust policy; do not disable global protections.
-To stop loading it, clear its checkbox in Excel Add-ins. Close Excel before
-replacing the XLL file.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` is the project's own declaration text from public Excel
@@ -230,7 +225,38 @@ Compile-time size checks pin the x64 layout: 8-byte pointers, 2-byte `XCHAR`,
 32-byte `XLOPER12`, and `xltype` at offset 24. The harness also checks the size
 and type offset. These checks do not establish compatibility with 32-bit Excel.
 
-## Lint and tests
+## Example
+
+`excel-xll/tests/docs.c` calls exported UDFs from three modules: frames,
+illumination and time. It prints the following lines with 12 significant digits
+and an invalid-month `#NUM!` case, then compares them with this block.
+It checks every registered Excel id against the function table above. A missing
+document, missing id or changed example fails the harness; for an example
+mismatch it prints the first differing line with both values.
+
+<!-- expected output of the XLL harness example -->
+```text
+SKY.MEAN_OBLIQUITY(2451545) = 0.409092804222
+SKY.ILLUMINATED_FRACTION(1) = 0.770151152934
+SKY.JULIAN_DAY(2024,6,21) = 2460482.5
+SKY.JULIAN_DAY(2024,13,1) = #NUM!
+```
+
+## Technical notes
+
+### Build with the gate
+
+Run from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target and wine installed:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+XLL steps report `SKIPPED` if their prerequisites
+are missing; a skipped harness does not validate an XLL build.
+
+### Lint and tests
 
 The gate uses gcc with `-std=c11 -O2 -static-libgcc`, `-Werror`, include paths
 `-Icapi/include -Iexcel-xll/src`, and these warning/analyzer flags:
@@ -257,7 +283,7 @@ and `docs.c`. The stand-in Excel host checks registration, ABI layout, exported
 functions, integer rejection, output shapes, error mapping and equality with C
 results. It replays the generated fixtures under wine and compares numeric bits.
 No Excel installation is needed for these checks; a real Excel install remains
-an owner check.
+a check that you can run.
 
 The gate generates replay results and runs the harness from the repository root:
 
@@ -269,20 +295,3 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and
 `mshtml` so the test does not request their installers. The full gate must exit 0
 with last line `GATE GREEN`.
-
-## Example
-
-`excel-xll/tests/docs.c` calls exported UDFs from three modules: frames,
-illumination and time. It prints the following lines with 12 significant digits
-and an invalid-month `#NUM!` case, then compares them with this block.
-It checks every registered Excel id against the function table above. A missing
-document, missing id or changed example fails the harness; for an example
-mismatch it prints the first differing line with both values.
-
-<!-- expected output of the XLL harness example -->
-```text
-SKY.MEAN_OBLIQUITY(2451545) = 0.409092804222
-SKY.ILLUMINATED_FRACTION(1) = 0.770151152934
-SKY.JULIAN_DAY(2024,6,21) = 2460482.5
-SKY.JULIAN_DAY(2024,13,1) = #NUM!
-```
