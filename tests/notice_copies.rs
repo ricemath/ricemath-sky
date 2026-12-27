@@ -1,5 +1,5 @@
-//! NOTICE copies: the Go copy, the npm package and the C archive carry the root NOTICE,
-//! and the NOTICE names libm as MIT only with a licence section.
+//! NOTICE in the crate package: the NOTICE names libm as MIT only, with its licence section.
+//! The repository-only copy checks are in tests/notice_copies_repo.rs.
 
 use std::fs;
 use std::path::Path;
@@ -7,18 +7,6 @@ use std::path::Path;
 fn read(rel: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     fs::read_to_string(root.join(rel)).unwrap_or_else(|e| panic!("cannot read {rel}: {e}"))
-}
-
-#[test]
-fn go_notice_equals_root_notice() {
-    assert_eq!(read("NOTICE"), read("go/NOTICE"));
-}
-
-#[test]
-fn npm_and_c_archive_ship_notice() {
-    assert!(read("wasm/build-npm.sh").contains("NOTICE"));
-    assert!(read("wasm/js/package.json").contains("\"NOTICE\""));
-    assert!(read(".github/workflows/c-release.yml").contains("NOTICE"));
 }
 
 #[test]
