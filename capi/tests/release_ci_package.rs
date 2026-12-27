@@ -65,9 +65,9 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
         assert!(covered, "{name} does not run the C package test suite");
     }
     assert!(
-        exceptions.iter().all(|(name, reason)| {
-            test_files.contains(name) && !reason.trim().is_empty()
-        }),
+        exceptions
+            .iter()
+            .all(|(name, reason)| { test_files.contains(name) && !reason.trim().is_empty() }),
         "exception entries must name an existing Rust test file and give a reason"
     );
     let old_workflow = source
