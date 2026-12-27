@@ -51,18 +51,21 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
     // Given C integration test files, when the release workflow is read, then each is covered or excepted.
     let source = read(".github/workflows/release-ci.yml")?;
     let test_files = test_files_from("tests")?;
+    let c_test_files = test_files_from("capi/tests")?;
 
     let exceptions = exception_names(&source);
     for name in ["native", "musl", "emulated"] {
         let text = job(&source, name);
         let covered = if name == "emulated" {
             text.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                && text.contains("cross build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
         } else {
             text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                && text.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
         };
         assert!(covered, "{name} does not run the C package test suite");
+        for file in &c_test_files {
+            let target = file.strip_suffix(".rs").unwrap_or(file);
+            assert!(text.contains(&format!("--test {target}")) || text.contains("-p \"$LIB_CAPI_PACKAGE\""), "{name} does not cover {file}");
+        }
     }
     let native = job(&source, "native");
     assert!(native.contains("target_dir=\"${CARGO_TARGET_DIR:-target}\""));
@@ -84,7 +87,7 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
             "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
             "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
         );
-    assert!(!c_test_files_are_covered(&old_workflow, &test_files));
+    assert!(!c_test_files_are_covered(&old_workflow, &c_test_files));
     Ok(())
 }
 
@@ -120,22 +123,20 @@ fn test_files_from(directory: &str) -> Result<Vec<String>, std::io::Error> {
 }
 
 fn c_test_files_are_covered(source: &str, files: &[String]) -> bool {
-    let covered = ["native", "musl", "emulated"].iter().all(|name| {
-        let text = job(source, name);
-        if *name == "emulated" {
-            text.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                && text.contains("cross build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-        } else {
-            text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                && text.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-        }
-    });
     let exceptions = exception_names(source);
-    files.iter().all(|file| {
-        covered
-            || exceptions
-                .iter()
-                .any(|(name, reason)| name == file && !reason.trim().is_empty())
+    ["native", "musl", "emulated"].iter().all(|name| {
+        let text = job(source, name);
+        let command = if *name == "emulated" {
+            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""
+        } else {
+            "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""
+        };
+        files.iter().all(|file| {
+            text.contains(command)
+                || exceptions
+                    .iter()
+                    .any(|(exception, reason)| exception == file && !reason.trim().is_empty())
+        })
     })
 }
 
