@@ -1,2 +1,2 @@
 PKG_CPPFLAGS = -I$(RICEMATH_SKY_INCLUDE_DIR)
-PKG_LIBS = -L$(RICEMATH_SKY_LIB_DIR) -Wl,-rpath,$(RICEMATH_SKY_LIB_DIR) -lricemath_sky_capi
+PKG_LIBS = $(RICEMATH_SKY_LIB_DIR)/libricemath_sky_capi.a -ldl -lpthread -lm
