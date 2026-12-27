@@ -59,8 +59,7 @@ addpath(fullfile(pwd(), 'matlab', 'src'), fullfile(pwd(), 'matlab', 'generated')
         fullfile(pwd(), 'target', 'matlab'));
 ```
 
-Adjust linker libraries and static library suffix for other platforms. The gate has no MATLAB licence and does not run this command. MATLAB `checkcode` and
-MATLAB execution remain owner steps (D54). The Octave `pkg` archive and `build_pkg` are for Octave; MATLAB uses the source paths and its own compiled MEX file.
+Adjust linker libraries and static library suffix for other platforms. This command is not tested with MATLAB, and neither are MATLAB `checkcode` and MATLAB execution. The Octave `pkg` archive and `build_pkg` are for Octave; MATLAB uses the source paths and its own compiled MEX file.
 
 ## Quick start
 

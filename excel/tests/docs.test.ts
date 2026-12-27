@@ -97,7 +97,7 @@ await test("every example block equals the replayed cell value", async (): Promi
   }
 });
 
-await test("the document has its sections, owner steps and no open items", (): void => {
+await test("the document has its sections, steps by hand and no open items", (): void => {
   const titles = [
     "Install",
     "Quick start",
@@ -115,6 +115,6 @@ await test("the document has its sections, owner steps and no open items", (): v
   for (const title of ["How it works", "Build and sideload", "Lint and tests", "Example"]) {
     assert.ok(doc.includes(`\n### ${title}\n`), `section ${title} is missing`);
   }
-  assert.ok(/owner step/i.test(doc), "sideload steps are not marked as owner steps");
+  assert.ok(/by hand/i.test(doc), "sideload steps are not marked as steps by hand");
   assert.ok(!doc.includes("TO" + "DO"), "the document has an open item");
 });

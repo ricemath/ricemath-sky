@@ -13,7 +13,7 @@ Excel has two routes. Both give the same function names `SKY.<NAME>`. Load only 
 - **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 53 functions that are below.
 - **XLL add-in.** Choose it for 64-bit Excel for Windows (desktop). It needs no web server and is faster for large sheets. It is not signed. It has fewer functions than the Office add-in. See [the XLL page](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md) for its steps and its function table.
 
-Neither add-in is in a store or a package registry. You build it from a checkout of the repository. These are owner steps for the Office add-in. You need Node.js 22.6 or later and the Rust toolchain with the `wasm32-unknown-unknown` target:
+Neither add-in is in a store or a package registry. You build it from a checkout of the repository. Do these steps by hand on your computer for the Office add-in. You need Node.js 22.6 or later and the Rust toolchain with the `wasm32-unknown-unknown` target:
 
 1. Build the WebAssembly module (`cargo build --release --target wasm32-unknown-unknown -p ricemath-sky-wasm`) and copy it to `target/wasm/ricemath_sky_wasm.wasm`.
 2. Build the add-in files: `node excel/tools/addin.mjs build target/excel/dist`.
@@ -1791,13 +1791,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sky/blob
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sky/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 Nothing is published: no AppSource entry and no npm package for the add-in. The XLL (a native add-in for desktop Excel) is described in [docs/excel-xll.md](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md).
@@ -1811,14 +1804,14 @@ Nothing is published: no AppSource entry and no npm package for the add-in. The 
 
 ### Build and sideload
 
-These are owner steps. The gate does not run them, and nothing here is published.
+Do these steps by hand on your computer. Nothing here is published.
 
-1. Build the add-in files: `node excel/tools/addin.mjs build target/excel/dist` (the gate runs this step too).
+1. Build the add-in files: `node excel/tools/addin.mjs build target/excel/dist`.
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000`, with a certificate that Excel trusts.
 3. In Excel choose Insert > Add-ins > Upload My Add-in and select the manifest of the output folder.
 4. Type a formula such as `=SKY.JULIAN_DAY(2024, 6, 21)`.
 
-The URLs in the manifest are placeholders. The online check `office-addin-manifest validate` is an owner check; the gate only runs the local `check-manifest`.
+The URLs in the manifest are placeholders. The online check `office-addin-manifest validate` is a check that you can run; the local check is `check-manifest`.
 
 ### Lint and tests
 
@@ -1908,3 +1901,10 @@ cells.forEach(([formula, run], index) => {
   console.log(`A${String(index + 1)} | ${formula} | ${text}`);
 });
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
