@@ -19,7 +19,7 @@ fn build_and_run(compiler: &str, args: &[&str], tag: &str) -> Step {
     let dir = root().join("target/capi/uncertain");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let exe = dir.join(tag);
-    let lib = root().join("target/release/libricemath_sky_capi.a");
+    let lib = tool_present::target_dir(&root()).join("release/libricemath_sky_capi.a");
     let st = Command::new("cargo")
         .args(["build", "--offline", "--release", "-p", "ricemath-sky-capi"])
         .current_dir(root())

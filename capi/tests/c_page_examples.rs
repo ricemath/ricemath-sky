@@ -75,7 +75,7 @@ fn root() -> PathBuf {
 
 /// Return the path of the static library, built if it is missing.
 fn static_library() -> Result<PathBuf, String> {
-    let path = root().join("target/release/libricemath_sky_capi.a");
+    let path = tool_present::target_dir(&root()).join("release/libricemath_sky_capi.a");
     if !path.is_file() {
         let status = Command::new("cargo")
             .args(["build", "--offline", "--release", "-p", "ricemath-sky-capi"])
