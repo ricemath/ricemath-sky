@@ -192,10 +192,11 @@ def self_test() -> int:
     lib = "pub use a::{Foo, bar_baz, qux};\npub use b::quux;\npub mod x;\n"
     assert root_functions(lib) == ["bar_baz", "qux", "quux"], root_functions(lib)
     assert "docs/ada.md" in REQUIRED
-    prep = page.replace("Not in this language: roof_pitch", "").replace(
-        sec.format("RafterLength", "Gives the length."), PREP + "\n\nThe X package is in preparation.\n\n"
-    )
-    assert PREP in prep and PREP not in page
+    body = sec.format("RafterLength", "Gives the length.")
+    note = PREP + "\n\nThe X package is in preparation.\n\n"
+    prep = page.replace("Not in this language: roof_pitch", "").replace(body, note)
+    assert PREP in prep
+    assert PREP not in page
     assert check_page(prep, [], plains) == []
     assert check_page(prep.replace(PREP, ""), funcs, plains)
     sys.stdout.write("check_pages: self-test ok\n")

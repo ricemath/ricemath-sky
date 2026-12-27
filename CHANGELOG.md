@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Pages: new pages `kotlin/README.md`, `php/README.md`, `swift/README.md` and `vb/README.md` (the packages are in preparation, each page names the page to use now). The Languages line links to them, and `docs/pages/under-construction.md` has no section for these languages.
 - C: the shared library names itself (`libricemath_sky_capi.so` on Linux, `@rpath/libricemath_sky_capi.dylib` on macOS), so a program linked with it starts on another machine; it no longer looks for the build folder. `capi/tests/soname.rs` checks the Linux name.
 - Perl: `perl/LICENSE` has the full text of the Apache License, Version 2.0 as well as the MIT License, so the distribution carries both licence texts; `perl/t/21-dist.t` checks both.
 - Release: each wheel build step of `wheels.yml` runs `tools/python/stage_licences.sh` before `maturin build`, and each wheel job runs `tools/python/check_wheel_licences.py` on its output before the upload, so a wheel with no `LICENSE-MIT`, `LICENSE-APACHE` or `NOTICE` in its `dist-info/licenses/` folder is not published. `tests/release_wheel_licences.rs` checks the workflow text.
