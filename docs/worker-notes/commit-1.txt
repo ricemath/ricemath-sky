@@ -1,7 +1,0 @@
-SKY-C-LIBRARY-NAME-HAS-NO-BUILD-FOLDER: name the C shared library by SONAME and install name
-
-Add capi/build.rs (SONAME on Linux, @rpath install name on macOS), a Linux test
-in capi/tests/soname.rs, and two release workflow steps that check the name and
-run the staged library from a relocated folder.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
