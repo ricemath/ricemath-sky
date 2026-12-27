@@ -11,13 +11,29 @@ type TestResult = Result<(), Box<dyn Error>>;
 
 const LIB_FILE: &str = "libricemath_sky_capi.so";
 
-/// The built shared library sits in the profile folder, an ancestor of the test executable.
+/// Builds the shared library with cargo itself (`cargo test` alone does not build it, and an old file
+/// may sit in the target folder), then returns its path in the debug profile folder.
 fn built_library() -> Result<PathBuf, Box<dyn Error>> {
-    let exe = env::current_exe()?;
-    exe.ancestors()
-        .map(|dir| dir.join(LIB_FILE))
-        .find(|candidate| candidate.is_file())
-        .ok_or_else(|| format!("no {LIB_FILE} above {}", exe.display()).into())
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "-p", "ricemath-sky-capi"])
+        .status()?;
+    if !status.success() {
+        return Err("cargo build of the shared library failed".into());
+    }
+    let target = match env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => manifest
+            .parent()
+            .ok_or("capi has no parent folder")?
+            .join("target"),
+    };
+    let lib = target.join("debug").join(LIB_FILE);
+    if lib.is_file() {
+        Ok(lib)
+    } else {
+        Err(format!("no {} after the build", lib.display()).into())
+    }
 }
 
 fn readelf_dynamic(path: &Path) -> Result<String, Box<dyn Error>> {
@@ -68,6 +84,7 @@ fn program_linked_by_full_path_needs_only_short_name() -> TestResult {
         .arg("-I")
         .arg(manifest.join("include"))
         .arg(manifest.join("tests").join("smoke.c"))
+        .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
