@@ -124,12 +124,16 @@ fn c_test_files_are_covered(source: &str, files: &[String]) -> bool {
         } else {
             "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""
         };
-        text.contains(command)
-            && files.iter().all(|file| {
-                !exceptions
+        let discovery = text.contains(command)
+            && !text
+                .lines()
+                .any(|line| line.contains(command) && line.contains("--test "));
+        files.iter().all(|file| {
+            discovery
+                || exceptions
                     .iter()
                     .any(|(exception, reason)| exception == file && !reason.trim().is_empty())
-            })
+        })
     })
 }
 
