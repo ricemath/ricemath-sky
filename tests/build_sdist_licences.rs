@@ -1,4 +1,4 @@
-//! Given/When/Then checks for the source package build script (tools/python/build_sdist.sh)
+//! Given/When/Then checks for the source package build script (`tools/python/build_sdist.sh`)
 //! and for the workflow jobs that build the source package.
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -42,8 +42,15 @@ fn script_builds_with_copies_present_and_restores_them() {
     for n in NAMES {
         let _ = fs::remove_file(python.join(n));
     }
-    assert!(status.success(), "build_sdist.sh failed with the copies present");
-    assert_eq!(restored, vec![true, true, true], "copies must be back in python/ after the script");
+    assert!(
+        status.success(),
+        "build_sdist.sh failed with the copies present"
+    );
+    assert_eq!(
+        restored,
+        vec![true, true, true],
+        "copies must be back in python/ after the script"
+    );
 
     let archives: Vec<PathBuf> = fs::read_dir(&out)
         .expect("read output folder")
@@ -57,7 +64,14 @@ fn script_builds_with_copies_present_and_restores_them() {
         .output()
         .expect("list the archive");
     let names = String::from_utf8_lossy(&listing.stdout);
-    let top = names.lines().next().unwrap_or("").split('/').next().unwrap_or("").to_string();
+    let top = names
+        .lines()
+        .next()
+        .unwrap_or("")
+        .split('/')
+        .next()
+        .unwrap_or("")
+        .to_string();
     for n in NAMES {
         let entry = format!("{top}/{n}");
         let count = names.lines().filter(|l| *l == entry).count();
@@ -73,7 +87,10 @@ fn script_restores_copies_after_a_failure() {
     // then it exits non-zero and the copies are back in python/.
     let root = repo();
     let python = root.join("python");
-    assert!(!NAMES.iter().any(|n| python.join(n).exists()), "python/ must hold no licence copy at start");
+    assert!(
+        !NAMES.iter().any(|n| python.join(n).exists()),
+        "python/ must hold no licence copy at start"
+    );
     let out = std::env::temp_dir().join(format!("sdist-fail-{}", std::process::id()));
     for n in NAMES {
         fs::copy(root.join(n), python.join(n)).expect("copy licence file into python/");
@@ -90,7 +107,10 @@ fn script_restores_copies_after_a_failure() {
     }
     let _ = fs::remove_dir_all(&out);
     assert!(!status.success(), "a failing build must fail the script");
-    assert!(restored, "copies must be back in python/ after a failed build");
+    assert!(
+        restored,
+        "copies must be back in python/ after a failed build"
+    );
 }
 
 #[test]
@@ -122,7 +142,10 @@ fn no_workflow_job_runs_maturin_sdist_directly() {
     }
     assert!(checked > 0, "no workflow files found");
     let wheels = fs::read_to_string(dir.join("wheels.yml")).expect("read wheels.yml");
-    assert!(wheels.contains("tools/python/build_sdist.sh"), "wheels.yml must call the script");
+    assert!(
+        wheels.contains("tools/python/build_sdist.sh"),
+        "wheels.yml must call the script"
+    );
     assert!(
         !wheels.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"),
         "wheels.yml must not copy licence files into python/ before the script"
@@ -130,5 +153,7 @@ fn no_workflow_job_runs_maturin_sdist_directly() {
 }
 
 fn display(path: &Path) -> String {
-    path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+    path.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
