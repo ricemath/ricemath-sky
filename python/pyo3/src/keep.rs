@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 216] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 217] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation_propagate as *mut ()),
@@ -205,6 +205,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 216] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_sun_position_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_sun_position_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_sun_rise_set as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_sun_times as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_topocentric_equatorial as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_topocentric_equatorial_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_topocentric_equatorial_propagate as *mut ()),

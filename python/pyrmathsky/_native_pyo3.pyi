@@ -26,6 +26,20 @@ class _BodyState:
     standard_altitude: float
 
 _DayEvents: TypeAlias = tuple[float | None, float | None, float | None]
+_SunTimes: TypeAlias = tuple[
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float,
+    int,
+    float,
+]
 
 # Source module time.
 _doc: Callable[[str], Callable[[Any], Any]]
@@ -248,6 +262,21 @@ def twilight(
     longitude: float,
     kind: int,
 ) -> _DayEvents: ...
+@_doc("""
+* Units: year, month and day of the local clock day; utc_offset_hours in hours; latitude_deg and
+* longitude_deg in degrees. The tuple is nine optional local hours (sunrise, noon, sunset, civil
+* dawn and dusk, nautical dawn and dusk, astronomical dawn and dusk), day_length in hours, the
+* kind code (0 normal, 1 polar day, 2 polar night) and delta_t in seconds.
+* Range: month 1 to 12, a real day of the month, |latitude_deg| <= 90, |longitude_deg| <= 180.
+* Example: sun_times(2026, 6, 21, 1.0, 51.5, -0.1)""")
+def sun_times(
+    year: int,
+    month: int,
+    day: int,
+    utc_offset_hours: float,
+    latitude_deg: float,
+    longitude_deg: float,
+) -> _SunTimes: ...
 @_doc("""
 * Units: jd_ut1_start is a Julian day in days; delta_t is in seconds; latitude and longitude
 * are radians (east positive); the body callback returns angles in radians.

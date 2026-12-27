@@ -142,6 +142,7 @@ and [function guides](guide/index.md) for domains and model limits.
 | `sun_rise_set` | `rm_sky_sun_rise_set` | DayEvents |
 | `moon_rise_set` | `rm_sky_moon_rise_set` | DayEvents |
 | `twilight` | `rm_sky_twilight` | DayEvents |
+| `sun_times` | `rm_sky_sun_times` | SunTimes |
 | `rise_transit_set` | `rm_sky_rise_transit_set` | DayEvents |
 | `constellation_at` | `rm_sky_constellation_at` | str or None |
 | `constellation_at_b1875` | `rm_sky_constellation_at_b1875` | str or None |
@@ -200,6 +201,8 @@ Results are frozen dataclasses with these fields, in order:
 | `Apsis` | IntEnum: PERIHELION=0, APHELION=1 |
 | `Twilight` | IntEnum: CIVIL=0, NAUTICAL=1, ASTRONOMICAL=2 (Sun altitude -6, -12, -18 degrees) |
 | `LocalSolarEclipseKind` | IntEnum: PARTIAL=0, ANNULAR=1, TOTAL=2 |
+| `DayKind` | IntEnum: NORMAL=0, POLAR_DAY=1, POLAR_NIGHT=2 |
+| `SunTimes` | `sunrise`, `noon`, `sunset`, `civil_dawn`, `civil_dusk`, `nautical_dawn`, `nautical_dusk`, `astronomical_dawn`, `astronomical_dusk` (local hours or None), `day_length` (hours), `kind` (`DayKind`), `delta_t` (seconds); a caller with measured inputs uses `sun_rise_set_u` and `twilight_u` |
 | `__version__` | String from `rm_sky_version` |
 | `SkyError` | Base exception for a failed C call |
 | `InvalidInputError` | SkyError and ValueError; kind 1 |

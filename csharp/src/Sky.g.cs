@@ -136,6 +136,32 @@ internal unsafe struct N_galactic
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct N_sun_times_values
+{
+    public double sunrise;
+    public double noon;
+    public double sunset;
+    public double civil_dawn;
+    public double civil_dusk;
+    public double nautical_dawn;
+    public double nautical_dusk;
+    public double astronomical_dawn;
+    public double astronomical_dusk;
+    public int has_sunrise;
+    public int has_noon;
+    public int has_sunset;
+    public int has_civil_dawn;
+    public int has_civil_dusk;
+    public int has_nautical_dawn;
+    public int has_nautical_dusk;
+    public int has_astronomical_dawn;
+    public int has_astronomical_dusk;
+    public double day_length;
+    public int kind;
+    public double delta_t;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct N_sky_position
 {
     public double right_ascension;
@@ -275,6 +301,9 @@ public readonly record struct HourAngleDeclination(double HourAngle, double Decl
 /// <summary>Result of the C type rm_sky_galactic; units follow the method.</summary>
 public readonly record struct Galactic(double Longitude, double Latitude);
 
+/// <summary>Result of the C type rm_sky_sun_times_values; units follow the method.</summary>
+public readonly record struct SunTimes(double Sunrise, double Noon, double Sunset, double CivilDawn, double CivilDusk, double NauticalDawn, double NauticalDusk, double AstronomicalDawn, double AstronomicalDusk, bool HasSunrise, bool HasNoon, bool HasSunset, bool HasCivilDawn, bool HasCivilDusk, bool HasNauticalDawn, bool HasNauticalDusk, bool HasAstronomicalDawn, bool HasAstronomicalDusk, double DayLength, int Kind, double DeltaT);
+
 /// <summary>Result of the C type rm_sky_sky_position; units follow the method.</summary>
 public readonly record struct SkyPosition(double RightAscension, double Declination, double Distance);
 
@@ -345,6 +374,7 @@ public static unsafe partial class Sky
     private static Ecliptic From(N_ecliptic v) => new(v.longitude, v.latitude);
     private static HourAngleDeclination From(N_hour_angle_declination v) => new(v.hour_angle, v.declination);
     private static Galactic From(N_galactic v) => new(v.longitude, v.latitude);
+    private static SunTimes From(N_sun_times_values v) => new(v.sunrise, v.noon, v.sunset, v.civil_dawn, v.civil_dusk, v.nautical_dawn, v.nautical_dusk, v.astronomical_dawn, v.astronomical_dusk, v.has_sunrise != 0, v.has_noon != 0, v.has_sunset != 0, v.has_civil_dawn != 0, v.has_civil_dusk != 0, v.has_nautical_dawn != 0, v.has_nautical_dusk != 0, v.has_astronomical_dawn != 0, v.has_astronomical_dusk != 0, v.day_length, v.kind, v.delta_t);
     private static SkyPosition From(N_sky_position v) => new(v.right_ascension, v.declination, v.distance);
     internal static N_sky_position ToNative(SkyPosition r)
     {
@@ -633,6 +663,17 @@ public static unsafe partial class Sky
         N_error_detail d = default;
         int code;
         code = Native.rm_sky_twilight(jdUt1Start, deltaT, latitude, longitude, kind, &result, &d);
+        Native.Check(code, d);
+        return From(result);
+    }
+
+    /// <summary>Calls rm_sky_sun_times; throws SkyException when the C library fails.</summary>
+    public static SunTimes SunTimes(int year, int month, int day, double utcOffsetHours, double latitudeDeg, double longitudeDeg)
+    {
+        N_sun_times_values result = default;
+        N_error_detail d = default;
+        int code;
+        code = Native.rm_sky_sun_times(year, month, day, utcOffsetHours, latitudeDeg, longitudeDeg, &result, &d);
         Native.Check(code, d);
         return From(result);
     }
@@ -2570,6 +2611,10 @@ internal static unsafe partial class Native
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int kind, N_day_events* result, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_sun_times(int year, int month, int day, double utc_offset_hours, double latitude_deg, double longitude_deg, N_sun_times_values* result, N_error_detail* detail);
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

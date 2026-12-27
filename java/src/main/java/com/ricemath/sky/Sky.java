@@ -187,6 +187,36 @@ public final class Sky {
         }
     }
 
+    /** C type {@code rm_sky_sun_times_values}; units follow the enclosing class.
+     * @param sunrise the C sunrise field
+     * @param noon the C noon field
+     * @param sunset the C sunset field
+     * @param civilDawn the C civil_dawn field
+     * @param civilDusk the C civil_dusk field
+     * @param nauticalDawn the C nautical_dawn field
+     * @param nauticalDusk the C nautical_dusk field
+     * @param astronomicalDawn the C astronomical_dawn field
+     * @param astronomicalDusk the C astronomical_dusk field
+     * @param hasSunrise the C has_sunrise field
+     * @param hasNoon the C has_noon field
+     * @param hasSunset the C has_sunset field
+     * @param hasCivilDawn the C has_civil_dawn field
+     * @param hasCivilDusk the C has_civil_dusk field
+     * @param hasNauticalDawn the C has_nautical_dawn field
+     * @param hasNauticalDusk the C has_nautical_dusk field
+     * @param hasAstronomicalDawn the C has_astronomical_dawn field
+     * @param hasAstronomicalDusk the C has_astronomical_dusk field
+     * @param dayLength the C day_length field
+     * @param kind the C kind field
+     * @param deltaT the C delta_t field
+     */
+    public record SunTimes(double sunrise, double noon, double sunset, double civilDawn, double civilDusk, double nauticalDawn, double nauticalDusk, double astronomicalDawn, double astronomicalDusk, int hasSunrise, int hasNoon, int hasSunset, int hasCivilDawn, int hasCivilDusk, int hasNauticalDawn, int hasNauticalDusk, int hasAstronomicalDawn, int hasAstronomicalDusk, double dayLength, int kind, double deltaT) {
+        static final MemoryLayout LAYOUT = Native.struct(Native.D, Native.D, Native.D, Native.D, Native.D, Native.D, Native.D, Native.D, Native.D, Native.I, Native.I, Native.I, Native.I, Native.I, Native.I, Native.I, Native.I, Native.I, Native.D, Native.I, Native.D);
+        static SunTimes read(MemorySegment p) {
+            return new SunTimes(p.get(Native.D, 0), p.get(Native.D, 8), p.get(Native.D, 16), p.get(Native.D, 24), p.get(Native.D, 32), p.get(Native.D, 40), p.get(Native.D, 48), p.get(Native.D, 56), p.get(Native.D, 64), p.get(Native.I, 72), p.get(Native.I, 76), p.get(Native.I, 80), p.get(Native.I, 84), p.get(Native.I, 88), p.get(Native.I, 92), p.get(Native.I, 96), p.get(Native.I, 100), p.get(Native.I, 104), p.get(Native.D, 112), p.get(Native.I, 120), p.get(Native.D, 128));
+        }
+    }
+
     /** C type {@code rm_sky_sky_position}; units follow the enclosing class.
      * @param rightAscension the C right_ascension field
      * @param declination the C declination field
@@ -791,6 +821,27 @@ public final class Sky {
                 new MemoryLayout[] {Native.D, Native.D, Native.D, Native.D, Native.I, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, jdUt1Start, deltaT, latitude, longitude, kind, out, detail);
             Native.finish(code, detail);
             return DayEvents.read(out);
+        }
+    }
+
+    /** Call {@code rm_sky_sun_times}.
+     * @param year C input year; units follow the enclosing class
+     * @param month C input month; units follow the enclosing class
+     * @param day C input day; units follow the enclosing class
+     * @param utcOffsetHours C input utcOffsetHours; units follow the enclosing class
+     * @param latitudeDeg C input latitudeDeg; units follow the enclosing class
+     * @param longitudeDeg C input longitudeDeg; units follow the enclosing class
+     * @return SunTimes result copied into Java
+     * @throws SkyException if the C library rejects an input or cannot find an answer
+     */
+    public static SunTimes sunTimes(int year, int month, int day, double utcOffsetHours, double latitudeDeg, double longitudeDeg) {
+        try (var arena = Arena.ofConfined()) {
+            var detail = arena.allocate(208, 8);
+            var out = arena.allocate(SunTimes.LAYOUT);
+            int code = (int) Native.invoke("sun_times", Native.I,
+                new MemoryLayout[] {Native.I, Native.I, Native.I, Native.D, Native.D, Native.D, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, year, month, day, utcOffsetHours, latitudeDeg, longitudeDeg, out, detail);
+            Native.finish(code, detail);
+            return SunTimes.read(out);
         }
     }
 

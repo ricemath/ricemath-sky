@@ -59,6 +59,32 @@ export class SkyError extends Error {
 }
 /** With no argument, loads `sky.wasm` packaged next to `sky.js`. */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sky>;
+/** The inputs of `sunTimes`. */
+export interface SunTimesInput {
+  year: number;
+  month: number;
+  day: number;
+  utcOffsetHours: number;
+  latitudeDeg: number;
+  longitudeDeg: number;
+}
+
+/** The result of `sunTimes`: local hours, null when the time does not happen; dayLength in hours; deltaT in seconds. */
+export interface SunTimes {
+  sunrise: number | null;
+  noon: number | null;
+  sunset: number | null;
+  civilDawn: number | null;
+  civilDusk: number | null;
+  nauticalDawn: number | null;
+  nauticalDusk: number | null;
+  astronomicalDawn: number | null;
+  astronomicalDusk: number | null;
+  dayLength: number;
+  kind: 'normal' | 'polarDay' | 'polarNight';
+  deltaT: number;
+}
+
 export interface Sky {
   f64: F64;
   version: string;
@@ -129,6 +155,13 @@ export interface Sky {
    * Example: sky.localSolarEclipse(jdTt, 69.2, latitude, longitude, 0);
    */
   localSolarEclipse(jdTt: number, deltaT: number, latitude: number, longitude: number, heightM: number): LocalSolarEclipse | null;
+  /**
+   * Sunrise, solar noon, sunset, the three twilights and the day length of one clock day, in one call.
+   * Times are local hours; an absent time is null. Angles in degrees, the UTC offset in hours.
+   * Range: month 1 to 12, a real day of that month, |utcOffsetHours| <= 24, |latitudeDeg| <= 90, |longitudeDeg| <= 180.
+   * Example: sky.sunTimes({ year: 2026, month: 6, day: 21, utcOffsetHours: 1, latitudeDeg: 51.5, longitudeDeg: -0.1 });
+   */
+  sunTimes(input: SunTimesInput): SunTimes;
 }
 
 /** Numeric ABI: radians, Julian days, and snake_case result fields.

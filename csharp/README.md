@@ -580,6 +580,24 @@ Functions that cannot be called from C#: none. Each function of the C library ha
 
 **Method:** It calls `rise_transit_set` with the Sun, at the depression that you chose.
 
+### `SunTimes`
+
+`SunTimes SunTimes(int year, int month, int day, double utcOffsetHours, double latitudeDeg, double longitudeDeg)`
+
+**In plain words:** Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. In Rust it is `ricemath_sky::whole_task::sun_times`, not at the crate root. C, WebAssembly and Python have it too. C, WebAssembly and Python take plain numbers: a caller with measured inputs uses `sun_rise_set_u` and `twilight_u`.
+
+**Inputs:**
+- `year`, `month`, `day`: a real calendar date.
+- `utc_offset_hours`: the clock offset from UTC, with summer time in it (London in June: 1). From -14 to 14.
+- `latitude_deg`: latitude in degrees, north positive. From -90 to 90.
+- `longitude_deg`: longitude in degrees, east positive. From -180 to 180.
+
+**Result:** a `SunTimes` with `sunrise`, `noon`, `sunset`, `civil_dawn`, `civil_dusk`, `nautical_dawn`, `nautical_dusk`, `astronomical_dawn` and `astronomical_dusk` as local clock hours from 0 to 24 (`None` when the event does not happen), `day_length` in hours, `kind` (`Normal`, `PolarDay` or `PolarNight`) and `delta_t` in seconds. `sun_times_u` takes a `Measured` latitude and longitude.
+
+**It fails when:** the date does not exist, or an input is NaN, infinite or outside its range. The error names the argument.
+
+**Method:** It calls `sun_rise_set` and `twilight` and changes the Julian days to local hours. UTC is used as UT1; the difference is less than 1 second.
+
 ### `RiseTransitSet`
 
 `DayEvents RiseTransitSet(double jdUt1Start, double deltaT, double latitude, double longitude, BodyFunc body)`

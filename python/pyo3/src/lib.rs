@@ -337,6 +337,87 @@ fn julian_day(module: &Bound<'_, PyModule>, year: i64, month: i64, day: f64) -> 
         .or_else(|e| Err(to_py_err(module, &e, &inputs)?))
 }
 
+/// The fields of `SunTimes`: nine optional hours, the day length, the kind code, delta T.
+type SunTimesFields = (
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    f64,
+    i32,
+    f64,
+);
+
+/// Sunrise, noon, sunset, the three twilights and the day length of one clock day.
+#[pyfunction(pass_module)]
+#[pyo3(signature = (year, month, day, utc_offset_hours, latitude_deg, longitude_deg))]
+fn sun_times(
+    module: &Bound<'_, PyModule>,
+    year: i64,
+    month: i64,
+    day: i64,
+    utc_offset_hours: f64,
+    latitude_deg: f64,
+    longitude_deg: f64,
+) -> PyResult<SunTimesFields> {
+    use ricemath_sky::whole_task::DayKind;
+    let inputs = [
+        "year",
+        "month",
+        "day",
+        "utc_offset_hours",
+        "latitude_deg",
+        "longitude_deg",
+    ];
+    let y: i32 = c_int(module, &inputs, "year", year, I32_RANGE)?;
+    let m: i32 = c_int(module, &inputs, "month", month, I32_RANGE)?;
+    let d: i32 = c_int(module, &inputs, "day", day, I32_RANGE)?;
+    let part = |value: i32, name: &'static str| {
+        u32::try_from(value).map_err(|_| Error::InvalidInput {
+            name,
+            reason: "the value is out of range",
+        })
+    };
+    let run = || {
+        ricemath_sky::whole_task::sun_times(
+            y,
+            part(m, "month")?,
+            part(d, "day")?,
+            utc_offset_hours,
+            latitude_deg,
+            longitude_deg,
+        )
+    };
+    let v = module
+        .py()
+        .detach(run)
+        .or_else(|e| Err(to_py_err(module, &e, &inputs)?))?;
+    let kind = match v.kind {
+        DayKind::PolarDay => 1,
+        DayKind::PolarNight => 2,
+        _ => 0,
+    };
+    Ok((
+        v.sunrise,
+        v.noon,
+        v.sunset,
+        v.civil_dawn,
+        v.civil_dusk,
+        v.nautical_dawn,
+        v.nautical_dusk,
+        v.astronomical_dawn,
+        v.astronomical_dusk,
+        v.day_length,
+        kind,
+        v.delta_t,
+    ))
+}
+
 // Functions added for the C library functions that this layer lacked.
 math! { "Day of the week of a Julian day, 0 Sunday to 6 Saturday.", day_of_week, ricemath_sky::time::day_of_week, scalar_u32, (jd) }
 math! { "Julian day from Unix seconds.", jd_from_unix, ricemath_sky::time::jd_from_unix, scalar, (seconds) }
@@ -840,6 +921,7 @@ fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(sun_rise_set, m)?)?;
     m.add_function(wrap_pyfunction!(moon_rise_set, m)?)?;
     m.add_function(wrap_pyfunction!(twilight, m)?)?;
+    m.add_function(wrap_pyfunction!(sun_times, m)?)?;
     m.add_function(wrap_pyfunction!(rise_transit_set, m)?)?;
     m.add_function(wrap_pyfunction!(local_solar_eclipse, m)?)?;
     m.add_function(wrap_pyfunction!(next_apsis_kepler, m)?)?;

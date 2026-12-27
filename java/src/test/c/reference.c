@@ -231,6 +231,34 @@ int main(void) {
     }
     {
         rm_sky_error_detail detail = {0};
+        rm_sky_sun_times_values out = {0};
+        int code = rm_sky_sun_times(2024, 6, 21, 0.1, 0.1, 0.1, &out, &detail);
+        printf("sun_times\t2024,6,21,0.1,0.1,0.1\t%d\t", code);
+        printf("%a,", (double)out.sunrise);
+        printf("%a,", (double)out.noon);
+        printf("%a,", (double)out.sunset);
+        printf("%a,", (double)out.civil_dawn);
+        printf("%a,", (double)out.civil_dusk);
+        printf("%a,", (double)out.nautical_dawn);
+        printf("%a,", (double)out.nautical_dusk);
+        printf("%a,", (double)out.astronomical_dawn);
+        printf("%a,", (double)out.astronomical_dusk);
+        printf("%a,", (double)out.has_sunrise);
+        printf("%a,", (double)out.has_noon);
+        printf("%a,", (double)out.has_sunset);
+        printf("%a,", (double)out.has_civil_dawn);
+        printf("%a,", (double)out.has_civil_dusk);
+        printf("%a,", (double)out.has_nautical_dawn);
+        printf("%a,", (double)out.has_nautical_dusk);
+        printf("%a,", (double)out.has_astronomical_dawn);
+        printf("%a,", (double)out.has_astronomical_dusk);
+        printf("%a,", (double)out.day_length);
+        printf("%a,", (double)out.kind);
+        printf("%a", (double)out.delta_t);
+        putchar('\n');
+    }
+    {
+        rm_sky_error_detail detail = {0};
         rm_sky_local_eclipse out = {0};
         int code = rm_sky_local_solar_eclipse(2451545.0, 64.0, 0.5, 0.2, 100.0, &out, &detail);
         printf("local_solar_eclipse\t2451545.0,64.0,0.5,0.2,100.0\t%d\t", code);

@@ -561,7 +561,7 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 ### `sun_times`
 
-**In plain words:** Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. Available in Rust now (`ricemath_sky::whole_task::sun_times`); it is not at the crate root and the other languages do not have it yet.
+**In plain words:** Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. In Rust it is `ricemath_sky::whole_task::sun_times`, not at the crate root. C, WebAssembly and Python have it too. C, WebAssembly and Python take plain numbers: a caller with measured inputs uses `sun_rise_set_u` and `twilight_u`.
 
 **Inputs:**
 - `year`, `month`, `day`: a real calendar date.

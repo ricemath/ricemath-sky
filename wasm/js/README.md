@@ -906,6 +906,40 @@ true 2 2460483.5481
 
 - **Method:** It steps forward in time and then bisects, which means it halves the search window, until the Moon and Sun longitudes have the angle of the quarter.
 
+### `sunTimes`
+
+- **In plain words:** Gives sunrise, solar noon, sunset, the three twilights and the length of the day for one day at one place, in one call.
+
+- **Call:** `sky.sunTimes({ year, month, day, utcOffsetHours, latitudeDeg, longitudeDeg })`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | `number` | year | calendar year of the local day | A whole number within the range of delta T. |
+| `month` | `number` | month | month of the local day | A whole number from 1 to 12. |
+| `day` | `number` | day | day of the month | A whole number that is a real day of that month. |
+| `utcOffsetHours` | `number` | hours | local clock minus UTC, with summer time in it | At most 24 in size. |
+| `latitudeDeg` | `number` | degrees | latitude, north is positive | From -90 to 90. |
+| `longitudeDeg` | `number` | degrees | longitude, east is positive | From -180 to 180. |
+
+The inputs are plain numbers. A caller with measured inputs uses `sunRiseSet` and `twilight` with a `{ value, stdDev }` record.
+
+- **Result:** Type `SunTimes` (an object). The fields `sunrise`, `noon`, `sunset`, `civilDawn`, `civilDusk`, `nauticalDawn`, `nauticalDusk`, `astronomicalDawn` and `astronomicalDusk` are local hours, or `null` when that time does not happen on the day. `dayLength` is the time with the Sun up in hours. `kind` is `'normal'`, `'polarDay'` or `'polarNight'`. `deltaT` is the delta T that was used, in seconds.
+- **Errors:** `SkyError` with `code`, `kindName`, `position` and `field`, when an input is outside its range or is not finite. Correct the input that `field` names. A month or a day that is not a whole number gives the error `bad_call`. An argument that is not a number can also throw `TypeError`.
+- **Example:**
+
+```js
+const t = sky.sunTimes({ year: 2026, month: 6, day: 21, utcOffsetHours: 1, latitudeDeg: 51.5, longitudeDeg: -0.1 });
+console.log(t.sunrise.toFixed(4), t.sunset.toFixed(4), t.dayLength.toFixed(4), t.kind);
+```
+
+```text
+4.7170 21.3573 16.6403 normal
+```
+
+- **Method:** It calls the sunrise and the twilight search of the Rust core for the local day and joins the results. The method is in `docs/methods/whole_task.md`.
+
 ### Measured inputs: both calls side by side
 
 Each function that has a measured form takes the same name and the same arguments in the same order.

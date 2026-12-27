@@ -33,7 +33,11 @@ fourth_contact_sun_altitude:d;
 ecliptic longitude:d latitude:d; hour_angle_declination hour_angle:d declination:d;
 galactic longitude:d latitude:d; moon_apsis perigee:i jd_tt:d distance:d;
 moon_node ascending:i jd_tt:d; lunar_eclipse kind:i jd_tt:d separation:d umbral_magnitude:d
-penumbral_magnitude:d; solar_eclipse kind:i jd_tt:d axis_distance:d
+penumbral_magnitude:d; solar_eclipse kind:i jd_tt:d axis_distance:d;
+sun_times_values sunrise:d noon:d sunset:d civil_dawn:d civil_dusk:d nautical_dawn:d
+nautical_dusk:d astronomical_dawn:d astronomical_dusk:d has_sunrise:i has_noon:i has_sunset:i
+has_civil_dawn:i has_civil_dusk:i has_nautical_dawn:i has_nautical_dusk:i has_astronomical_dawn:i
+has_astronomical_dusk:i day_length:d kind:i delta_t:d
 """
 TYPES.update({"s": ct.c_char_p, "char32": ct.c_char * 32, "char128": ct.c_char * 128})
 for _line in _LAYOUTS.split(";"):
@@ -72,7 +76,8 @@ jd_tt > lunar_eclipse;next_solar_eclipse jd_tt > solar_eclipse;next_solar_longit
 equatorial_to_ecliptic right_ascension declination obliquity > ecliptic;horizontal_to_equatorial
 azimuth altitude latitude > hour_angle_declination;precess_equatorial right_ascension declination
 jd_tt_from jd_tt_to > equatorial;equatorial_to_galactic right_ascension declination >
-galactic;galactic_to_equatorial longitude latitude > equatorial
+galactic;galactic_to_equatorial longitude latitude > equatorial;
+sun_times year:i month:i day:i utc_offset_hours latitude_deg longitude_deg > sun_times_values
 """
 
 
