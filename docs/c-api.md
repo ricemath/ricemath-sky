@@ -168,7 +168,7 @@ code 513, kind invalid_input, argument 1
 field month: must be in 1 ..= 12
 ```
 
-The complete C99 program [capi/examples/example.c](https://github.com/ricemath/ricemath-sky/blob/main/capi/examples/example.c) computes midsummer events at Greenwich and prints the detail of an invalid month. The gate compiles it with both the static and the shared library. It compares each run with this output, which the program printed:
+The complete C99 program [capi/examples/example.c](https://github.com/ricemath/ricemath-sky/blob/main/capi/examples/example.c) computes midsummer events at Greenwich and prints the detail of an invalid month. It builds with both the static and the shared library. Each run prints this output:
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -1465,6 +1465,10 @@ measured  0.205829253 +- 1.306e-04 note 0
 gradient -0.785726 0.445404 0.785726 -0.521803
 ```
 
+### Measured calls
+
+`ricemath_sky_uncertain.h` also declares `rm_sky_<name>_u` (double) and `rm_sky_<name>_f32_u` (float) for each in-scope function with real inputs and real outputs (see `docs/uncertainty-scope.md`). Integer inputs stay first and plain; each real input becomes one `rm_measured` (or `rm_measured_f32`) passed by value, in the plain order. One output is an `rm_measured_out`; several outputs are a struct `rm_sky_<name>_measured` (or `_measured_f32`) with one `rm_measured_out` for each field. The error detail pointer is last. To inspect a note, pass `note` to `rm_sky_note_text`: 0 is an ordinary result, else kind + 256 times the one-based input position. A result with status 0 is complete; an unavailable field has NaN value and `std_dev`. Any error leaves `out` as it was. Calls that return events, quarters, kinds or orbit structs (rise and set, quarters, apsides, nodes, eclipses, `next_apsis_kepler`) have no measured form yet: next rows.
+
 ## Release notes
 
 Newest first. These notes list what a user of the C library can see. The [full change list](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) is in CHANGELOG.md.
@@ -1494,7 +1498,3 @@ These notes are for maintainers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-### Measured calls
-
-`ricemath_sky_uncertain.h` also declares `rm_sky_<name>_u` (double) and `rm_sky_<name>_f32_u` (float) for each in-scope function with real inputs and real outputs (see `docs/uncertainty-scope.md`). Integer inputs stay first and plain; each real input becomes one `rm_measured` (or `rm_measured_f32`) passed by value, in the plain order. One output is an `rm_measured_out`; several outputs are a struct `rm_sky_<name>_measured` (or `_measured_f32`) with one `rm_measured_out` for each field. The error detail pointer is last. To inspect a note, pass `note` to `rm_sky_note_text`: 0 is an ordinary result, else kind + 256 times the one-based input position. A result with status 0 is complete; an unavailable field has NaN value and `std_dev`. Any error leaves `out` as it was. Calls that return events, quarters, kinds or orbit structs (rise and set, quarters, apsides, nodes, eclipses, `next_apsis_kepler`) have no measured form yet: next rows.

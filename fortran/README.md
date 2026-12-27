@@ -639,25 +639,6 @@ call sky_constellation_at_b1875(right_ascension, declination, boundaries, out, e
 call sky_local_solar_eclipse(jd_tt, delta_t, latitude, longitude, height_m, out, err)
 ```
 
-## Numbers with an uncertainty
-
-Six functions (`sky_julian_day`, `sky_delta_t`, `sky_sun_position`, `sky_moon_illumination`, `sky_illuminated_fraction` and `sky_angular_separation`) also accept `measured(value, std_dev)` for each input. See the technical notes.
-
-## Release notes
-
-See `CHANGELOG.md` in the source folder.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-## Technical notes
-
-Build the C library (`cargo build --release -p ricemath-sky-capi`), then use `fpm` with the link flag `-L<folder of the library>`.
-
 ## Plain call
 
 ```fortran
@@ -688,3 +669,14 @@ How to read the note: `sky_note_text(r)` gives an empty text, `near_limit: <inpu
 Plain calls do not change.
 
 Every function that the C library has with the ending `_propagate` has a form with `measured` arguments: the generic name is the plain name, and the specific subroutine is `sky_<name>_m`. The result is a `sky_measured_result` (one for each output; an array when the function has more than one output). The event functions (`sky_next_moon_quarter`, `sky_next_moon_apsis`, `sky_next_moon_node`, `sky_next_lunar_eclipse`, `sky_next_solar_eclipse`, `sky_next_apsis_kepler`) give the event time (and the distance for `sky_next_apsis_kepler`). `tools/fortran/gen_measured.py` writes these forms. The test `fortran/test/test_measured_all.f90` calls each one with a good input, an exact input and an invalid input, and `tests/uncertainty_coverage_js_excel_fortran.rs` fails when one is missing.
+
+## Release notes
+
+See `CHANGELOG.md` in the source folder.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

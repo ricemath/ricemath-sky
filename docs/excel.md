@@ -1791,13 +1791,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sky/blob
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sky/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 Nothing is published: no AppSource entry and no npm package for the add-in. The XLL (a native add-in for desktop Excel) is described in [docs/excel-xll.md](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md).
@@ -1908,3 +1901,10 @@ cells.forEach(([formula, run], index) => {
   console.log(`A${String(index + 1)} | ${formula} | ${text}`);
 });
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

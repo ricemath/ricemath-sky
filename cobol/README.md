@@ -1187,21 +1187,6 @@ CALL "rm_sky_galactic_to_equatorial" USING
 
 `rm_sky_error_kind` takes a status `BY VALUE` and returns its kind. `rm_sky_error_kind_name` and `rm_sky_version` return a `USAGE POINTER` to a text that ends with `X"00"`.
 
-## Release notes
-
-- First COBOL release: copybooks for the C header, one example and `CALL` lines for the functions.
-
-## Source
-
-The source folder is [cobol/](https://github.com/ricemath/ricemath-sky/tree/main/cobol).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Numbers with an uncertainty (optional)
 
 This part is for people who know the standard deviation of their inputs. Plain calls do not change: you do not need it, and the plain calls above keep their names, arguments and results.
@@ -1245,3 +1230,18 @@ A bad standard deviation
 status +0000000257
 error: std_dev: std_dev is negative, infinite or NaN
 ```
+
+## Release notes
+
+- First COBOL release: copybooks for the C header, one example and `CALL` lines for the functions.
+
+## Source
+
+The source folder is [cobol/](https://github.com/ricemath/ricemath-sky/tree/main/cobol).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
