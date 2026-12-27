@@ -33,3 +33,8 @@ ada/config/
 
 # wheel licence copies made by the gate and wheels.yml
 /python/NOTICE
+
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

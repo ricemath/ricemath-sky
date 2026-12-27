@@ -121,3 +121,5 @@ Carry errors as `Fault`; `finish` writes the whole detail once and returns the c
 The order is null checks, conversions, core call, outputs on success, detail, return.
 The code gives the C argument position; `field` gives the core input name.
 Each call in progress uses its own struct; the library stores no error state.
+
+- Language folders `kotlin/`, `php/`, `swift/` and `vb/`: each has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

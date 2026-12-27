@@ -11,7 +11,6 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MARK = "<!-- user-page -->"
 _B = "https://github.com/ricemath/ricemath-sky/blob/main/"
-_U = _B + "docs/pages/under-construction.md#"
 LANGUAGES = (
     "**Languages:** "
     f"[Rust]({_B}README.md) | [Go]({_B}go/README.md) | [Python]({_B}python/README.md) | "
@@ -19,11 +18,11 @@ LANGUAGES = (
     f"[COBOL]({_B}cobol/README.md) | "
     f"[R]({_B}r/README.md) | [Perl]({_B}docs/perl.md) | "
     f"[Java]({_B}java/README.md) | [Ada]({_B}docs/ada.md) | "
-    f"[Kotlin (under construction)]({_U}kotlin) | [Fortran]({_B}fortran/README.md) | "
+    f"[Kotlin]({_B}kotlin/README.md) | [Fortran]({_B}fortran/README.md) | "
     f"[MATLAB and Octave]({_B}docs/matlab.md) | "
     f"[C# and .NET]({_B}csharp/README.md) | [Excel]({_B}docs/excel.md) | "
-    f"[PHP (under construction)]({_U}php) | [Swift (under construction)]({_U}swift) | "
-    f"[Visual Basic (under construction)]({_U}vb)"
+    f"[PHP]({_B}php/README.md) | [Swift]({_B}swift/README.md) | "
+    f"[Visual Basic]({_B}vb/README.md)"
 )
 FOOTER = (
     "---\n"
@@ -33,6 +32,7 @@ FOOTER = (
     f"[MIT licence]({_B}LICENSE-MIT) or the [Apache Licence 2.0]({_B}LICENSE-APACHE), "
     f"at your option.\n\n{MARK}"
 )
+PREP = "<!-- package: in preparation -->"
 BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
@@ -41,6 +41,7 @@ PAGES = [
     "docs/guide/numbers-with-an-uncertainty.md",
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 ]
 # Pages that must carry the user-page line, so that each function has a section or is on the
 # line "Not in this language".
@@ -151,7 +152,7 @@ def run(root: pathlib.Path) -> int:
             "numbers-with-an-uncertainty.md",
         )
         text = text + "\n## Release notes\n" if whole else text
-        names = [] if whole else funcs
+        names = [] if whole or PREP in text else funcs
         rel = path.relative_to(root)
         faults += [f"{rel}: {x}" for x in check_page(text, names, plains)]
     for fault in faults:
@@ -191,6 +192,13 @@ def self_test() -> int:
     lib = "pub use a::{Foo, bar_baz, qux};\npub use b::quux;\npub mod x;\n"
     assert root_functions(lib) == ["bar_baz", "qux", "quux"], root_functions(lib)
     assert "docs/ada.md" in REQUIRED
+    body = sec.format("RafterLength", "Gives the length.")
+    note = PREP + "\n\nThe X package is in preparation.\n\n"
+    prep = page.replace("Not in this language: roof_pitch", "").replace(body, note)
+    assert PREP in prep
+    assert PREP not in page
+    assert not check_page(prep, [], plains)
+    assert check_page(prep.replace(PREP, ""), funcs, plains)
     sys.stdout.write("check_pages: self-test ok\n")
     return 0
 
