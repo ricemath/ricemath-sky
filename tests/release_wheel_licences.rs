@@ -113,7 +113,7 @@ fn checker_passes_wheels_with_root_copies_and_refuses_a_missing_or_changed_file(
     // when the checker runs on the folder of each,
     // then the good wheel passes and the other two are refused.
     let python3 = Command::new("python3").arg("--version").output();
-    if python3.is_err() {
+    if !python3.as_ref().is_ok_and(|out| out.status.success()) {
         println!("SKIP: python3 cannot start");
         return;
     }
