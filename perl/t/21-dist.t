@@ -45,9 +45,12 @@ for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     open my $licence, '<', $licence_path or croak "LICENSE: $!";
     my $licence_text = do { local $/ = undef; <$licence> };
     close $licence or croak "LICENSE: $!";
-    like( $licence_text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/ms,
+    my @licence_lines = split /\n/msx, $licence_text;
+    my $apache_line   = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
+    my $mit_start     = 'Permission is hereby granted, free of charge';
+    ok( ( grep { $_ eq $apache_line } @licence_lines ) ? 1 : 0,
         'LICENSE has the full Apache License text' );
-    like( $licence_text, qr/^Permission is hereby granted, free of charge/ms,
+    ok( ( grep { index( $_, $mit_start ) == 0 } @licence_lines ) ? 1 : 0,
         'LICENSE has the full MIT License text' );
 }
 my $original = getcwd();
