@@ -23,7 +23,11 @@ fn readelf_dynamic(path: &Path) -> String {
         .arg(path)
         .output()
         .expect("run readelf -d");
-    assert!(out.status.success(), "readelf -d failed for {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed for {}",
+        path.display()
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
