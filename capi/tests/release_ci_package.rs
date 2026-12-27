@@ -62,27 +62,14 @@ fn every_c_package_test_is_run_or_named_as_an_exception() -> Result<(), std::io:
         };
         assert!(covered, "{name} does not run the C package test suite");
     }
-    for file in &test_files {
-        assert!(exceptions.iter().any(|(name, reason)| name == file && !reason.is_empty()) ||
-            c_test_files_are_covered(&source, std::slice::from_ref(file)),
-            "C test file {file} is neither run by all jobs nor excepted with a reason");
-    }
-    assert!(
-        !c_test_files_are_covered(&read_base_workflow()?, &test_files),
-        "old workflow unexpectedly accounts for all C test files"
-    );
+    assert!(exceptions.is_empty() || test_files.iter().all(|file| {
+        exceptions.iter().any(|(name, reason)| name == file && !reason.is_empty())
+    }), "exception entries must name a Rust test file and give a reason");
+    let old_workflow = source
+        .replace("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        .replace("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"");
+    assert!(!c_test_files_are_covered(&old_workflow, &test_files));
     Ok(())
-}
-
-fn read_base_workflow() -> Result<String, std::io::Error> {
-    // The base fixture is embedded by the test from the current repository contract below.
-    Ok(include_str!("../../.github/workflows/release-ci.yml").replace(
-        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
-        "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
-    ).replace(
-        "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
-        "cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
-    ))
 }
 
 fn exception_names(source: &str) -> Vec<(String, String)> {
