@@ -410,35 +410,27 @@ test('Given the CI workflow, when read, then push and PR run setup, prerequisite
 });
 
 const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-// Tools that the setup installs, mapped to a text that the setup must hold. The rest are in the runner image.
-const installed = {
-  'clang-tidy': 'clang-tidy',
-  cobc: 'gnucobol3',
-  cppcheck: 'cppcheck',
-  gofumpt: 'mvdan.cc/gofumpt@v',
-  goimports: 'golang.org/x/tools/cmd/goimports@v',
-  'golangci-lint': 'golangci-lint@v',
-  perlcritic: 'libperl-critic-perl',
-  perltidy: 'perltidy',
-  R: 'r-base',
-  Rscript: 'r-base',
-  ruff: 'ruff==',
-  staticcheck: 'staticcheck@v',
-  tsc: 'typescript@',
-};
-const inImage = 'c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' ');
+// The gate image has every tool, so the setup must install none of them.
+const installers = [
+  /\bapt(-get)?\b/,
+  /\bnpm\s+install\b/,
+  /\bpip3?\s+install\b/,
+  /\bgo\s+install\b/,
+  /\brustup\s+(target|component|toolchain)\s+add\b/,
+  /\brustup\s+toolchain\s+install\b/,
+  /\bcargo\s+install\b/,
+  /\bsudo\b/,
+];
 
-function missingTools(text) {
-  return tools.filter((tool) => !inImage.includes(tool) && !text.includes(installed[tool] ?? `no entry for ${tool}`));
-}
-
-test('Given every tool of the gate block, when the setup is read, then each is installed or in the runner image', () => {
-  assert.deepEqual(missingTools(setup), []);
+test('Given the gate setup script, when read, then it installs no tool', () => {
+  for (const pattern of installers) {
+    assert.doesNotMatch(setup, pattern, `setup must not match ${pattern}`);
+  }
 });
 
-test('Given a tool name that is removed from the setup, when the check runs, then it fails and names the tool', () => {
-  const without = setup.replace(/^.*ruff==.*$/m, '');
-  assert.deepEqual(missingTools(without), ['ruff']);
+test('Given a tool installation added to the setup, when the check runs, then it fails', () => {
+  const withInstall = `${setup}\nsudo apt-get install -y cppcheck\n`;
+  assert.ok(installers.some((pattern) => pattern.test(withInstall)));
 });
 
 test('Given every Cargo.lock of the repository, when the setup is read, then it fetches each one', () => {
