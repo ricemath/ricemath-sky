@@ -1,0 +1,1 @@
+- Plan: check if build_sdist.sh exists; add script moving licence copies out of python/ around maturin sdist; workflow calls script; add test. Started.
