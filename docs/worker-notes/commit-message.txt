@@ -1,6 +1,0 @@
-SKY-C-LIBRARY-NAME-HAS-NO-BUILD-FOLDER: wrap the readelf assert in capi/tests/soname.rs for cargo fmt
-
-The gate's cargo fmt --check reported one line too long in the soname test.
-Only the formatting changed; the test logic is the same.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
