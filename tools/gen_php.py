@@ -17,6 +17,11 @@ END = "<!-- functions: end -->"
 NOTICE = "// DO NOT EDIT: made by tools/gen_php.py from the C headers."
 INT_TYPES = ("int32_t", "uint32_t")
 OUT_SLOTS = 64
+FAIL = (
+    "        if ($code !== 0) {\n"
+    "            throw SkyException::fromDetail($code, $detail);\n"
+    "        }"
+)
 
 
 class Param(NamedTuple):
@@ -136,7 +141,8 @@ def skip_reason(func: Func, structs: dict[str, Struct]) -> str | None:
         return "needs a row array; call the C library with the FFI object"
     for param in func.params:
         struct = structs.get(param.ctype)
-        if struct is not None and any("[" in field for _, field in struct.fields):
+        has_array = struct is not None and any("[" in f for _, f in struct.fields)
+        if has_array and not is_detail(param):
             return "result holds a byte array; call the C library with the FFI object"
     return None
 
@@ -151,13 +157,8 @@ def header_text() -> str:
     text = read_headers()
     lines = [
         "/* DO NOT EDIT: made by tools/gen_php.py from the C headers. */",
-        "typedef struct rm_sky_error_detail { int32_t code; uint32_t set; uint64_t expected;"
-        " uint64_t found; uint64_t index; double expected_value; double found_value;"
-        " char field[32]; char reason[128]; } rm_sky_error_detail;",
     ]
     for struct in parse_structs(text):
-        if struct.name == "rm_sky_error_detail":
-            continue
         body = " ".join(f"{ctype} {field};" for ctype, field in struct.fields)
         lines.append(f"typedef struct {struct.name} {{ {body} }} {struct.name};")
     lines += parse_callbacks(text)
@@ -207,7 +208,7 @@ def results_text() -> str:
         "    /**\n"
         "     * @param list<float> $values one value for each output\n"
         "     * @param list<float> $stdDevs one standard deviation for each output\n"
-        "     * @param list<int> $notes 0, or kind + 256 * (input position + 1); see Sky::noteText\n"
+        "     * @param list<int> $notes 0, or kind + 256 * (input position + 1)\n"
         "     * @param list<list<float>>|null $gradient d output k / d input i, or null\n"
         "     */\n"
         "    public function __construct(\n"
@@ -273,7 +274,7 @@ def status_method(func: Func, structs: dict[str, Struct]) -> str:
         call.append(f"\\FFI::addr(${camel(out.name)})")
     call.append("\\FFI::addr($detail)")
     lines.append(f"        $code = $ffi->{func.name}({', '.join(call)});")
-    lines.append("        if ($code !== 0) {\n            throw SkyException::fromDetail($code, $detail);\n        }")
+    lines.append(FAIL)
     if len(outs) == 1 and outs[0].ctype in structs:
         struct = structs[outs[0].ctype]
         values = ", ".join(f"${camel(outs[0].name)}->{f}" for _, f in struct.fields)
@@ -354,10 +355,12 @@ PROPAGATE = """    /**
         [$nIn, $nOut] = $sizes;
         [$values, $stdDevs, $corr] = $arrays;
         if (count($values) !== $nIn || count($stdDevs) !== $nIn) {
-            throw new \\InvalidArgumentException("Expected $nIn values and $nIn standard deviations.");
+            $text = "Expected $nIn values and $nIn standard deviations.";
+            throw new \\InvalidArgumentException($text);
         }
         if ($corr !== null && count($corr) !== $nIn * $nIn) {
-            throw new \\InvalidArgumentException("Expected a correlation list of " . $nIn * $nIn . " numbers.");
+            $text = 'Expected a correlation list of ' . ($nIn * $nIn) . ' numbers.';
+            throw new \\InvalidArgumentException($text);
         }
         $ffi = Library::ffi();
         $detail = $ffi->new('rm_sky_error_detail');
@@ -368,7 +371,8 @@ PROPAGATE = """    /**
         $outStd = $ffi->new($ctype . '[' . OUT_SLOTS . ']');
         $outNote = $ffi->new('int32_t[' . OUT_SLOTS . ']');
         $outGrad = $gradient ? $ffi->new($ctype . '[' . (OUT_SLOTS * $nIn) . ']') : null;
-        $code = $ffi->$function(...$ints, ...[$v, $s, $c, $outValue, $outStd, $outNote, $outGrad, \\FFI::addr($detail)]);
+        $rest = [$v, $s, $c, $outValue, $outStd, $outNote, $outGrad, \\FFI::addr($detail)];
+        $code = $ffi->$function(...$ints, ...$rest);
         if ($code !== 0) {
             throw SkyException::fromDetail($code, $detail);
         }

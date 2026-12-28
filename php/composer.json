@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/sky",
+    "description": "Sun, Moon, rise and set times, Moon phases, eclipses and calendar dates: PHP over the ricemath-sky C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "classmap": ["src/"]
+    }
+}
