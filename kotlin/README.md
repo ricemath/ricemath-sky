@@ -108,7 +108,7 @@ fun main() {
 Output:
 
 ```text
-OUTPUT-PLACEHOLDER
+MeasuredResult[value=63.86 +/- 0.03345], warnings=[]
 ```
 
 For notes, corners and correlated inputs, see the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-sky/blob/main/docs/guide/numbers-with-an-uncertainty.md).
