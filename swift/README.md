@@ -2,7 +2,115 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-sky/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sky/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sky/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sky/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sky/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-sky/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-sky/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sky/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sky/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-sky/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-sky/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-sky/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sky/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sky/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-sky/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-sky/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-sky/blob/main/vb/README.md)
 
+This package lets a Swift 6 program on Linux call the ricemath-sky library. It computes the position of the Sun and the Moon, rise and set times, moon phases, eclipses, time scales and coordinate changes. It calls the C library of this project. The package has no other dependency.
+
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release. The package is not in a package index: use it from a folder, as the next section shows.
+
+## Install
+
+Build the C library with cargo. Run the commands from the root of the repository:
+
+```sh
+cargo build --release -p ricemath-sky-capi
+```
+
+This makes `target/release/libricemath_sky_capi.so`. Then add the `swift/` folder to your package as a path dependency:
+
+```swift
+// In the Package.swift of your program:
+dependencies: [
+    .package(path: "/path/to/ricemath-sky/swift"),
+],
+targets: [
+    .executableTarget(name: "MyProgram", dependencies: [
+        .product(name: "RiceMathSky", package: "swift"),
+    ]),
+]
+```
+
+Build and run your program with the path of the C library on the linker command line:
+
+```sh
+swift build -Xlinker -L -Xlinker /path/to/ricemath-sky/target/release \
+  -Xlinker -rpath -Xlinker /path/to/ricemath-sky/target/release
+```
+
+The `-rpath` option lets the program find the library when it runs. You can set `LD_LIBRARY_PATH` instead.
+
+## Example
+
+This complete program is `swift/Sources/RiceMathSkyExample/main.swift`:
+
+```swift
+import RiceMathSky
+
+do {
+    let jd = try julianDay(year: 2000, month: 1, day: 1.5)
+    let sun = try sunPosition(jdTt: jd)
+    print("Julian day: \(jd)")
+    print("Sun distance (au): \(sun.distance)")
+
+    let dt = try deltaT(year: Measured(value: 2024.0, stdDev: 0.5))
+    print("Delta T (s): \(dt.value) +/- \(dt.stdDev), note \(dt.note)")
+
+    _ = try julianDay(year: 2000, month: 13, day: 1.0)
+} catch let error as SkyError {
+    print("Error: \(error.kindName) in \(error.field)")
+}
+```
+
+Output:
+
+```text
+Julian day: 2451545.0
+Sun distance (au): 0.9833084339561644
+Delta T (s): 73.871344 +/- 0.295221, note 0
+Error: invalid_input in month
+```
+
+## Errors
+
+A call that fails throws `SkyError`. A call never returns a status number. A `SkyError` has these parts:
+
+- `kind`: a `SkyErrorKind` value, for example `.invalidInput`, `.noValue` or `.noConvergence`.
+- `kindName`: the name of the kind as text, for example `invalid_input`.
+- `field`: the name of the input that the library did not accept.
+- `reason`: a short text that tells why.
+- `code`: the number that the C library gives. Use it only to compare with the C page.
+- `expected`, `found` and `index`: extra numbers, or `nil` when the library gives none.
+
+```swift
+do {
+    _ = try julianDay(year: 2024, month: 13, day: 1.0)
+} catch let error as SkyError {
+    print(error.kind, error.field, error.reason)
+}
+```
+
+A call can run on any thread. The library keeps no state between calls. A closure that you give to a search call runs on the calling thread. When the closure throws, the search stops and the call throws the same error.
+
+## Uncertainty
+
+A plain call takes numbers and gives a number. A call with an uncertainty takes a `Measured` (a `value` and a `stdDev`, the standard deviation) and gives a `MeasuredOut`. A `MeasuredOut` has a `value`, a `stdDev` and a `note`.
+
+```swift
+let result = try deltaT(year: Measured(value: 2024.0, stdDev: 0.5))
+print(result.value, result.stdDev, noteText(note: result.note))
+```
+
+How to read the `note`:
+
+- `0`: no note. The `value` and the `stdDev` are good.
+- `1`: the input is near a limit of the method. The `stdDev` can be too small. `noteText(note:)` tells which input.
+- `2`: no value is available. The `value` and the `stdDev` are not numbers (NaN).
+
+A result with several parts (for example the result of `sunPosition`) holds one `MeasuredOut` for each part. A `Propagate` call takes arrays: the `value` and the `stdDev` of each input, and an optional `corr` array (the table of correlations, `n` by `n`, row by row). It returns the arrays `values`, `stdDevs` and `notes`. When you set `gradient: true`, it also returns the `gradient`: the entry `k * n + i` is the change of output `k` for a unit change of input `i`. A call with a wrong array length throws `SkyError`. For more about numbers with an uncertainty, see the [guide](https://github.com/ricemath/ricemath-sky/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Functions
+
+Each function name is the name of the C function, in lowerCamelCase, without the prefix. Angles are radians. A Julian day is a number of days; the name of the input tells the time scale (`jdTt` for TT, `jdUt1` for UT1). Delta T is in seconds. Distances of the Moon and of the observer are in km, distances of the Sun are in au, a height is in metres, pressure is in hPa and temperature is in degrees Celsius. Longitude is positive east. A result with several parts is a struct that you can send to another thread (`Sendable`). A part that says `has` is a flag: 1 when the event exists, 0 when it does not (the time is then NaN). A function that takes an array of constellation boundary rows takes `[ConstellationBoundary]`: you supply the table. A function that takes a function (`riseTransitSet`, `nextApsisSearch`, `planetTransitSearch`) takes a Swift closure.
+
+A call with `Float` values gives a `Float` result. The `Float` form of a plain function exists when the result is one number. The C library has no separate `Float` form of a plain call, so the `Float` form converts the numbers. The uncertain calls have a native `Float` form. This package has no `bulk` or `batch` calls, because the C library has none.
 
 <!-- functions: begin generated block (python3 -I tools/gen_swift.py) -->
 | Function | Inputs, with units | Result, with unit | Other forms |
@@ -227,6 +335,7 @@
 `func ut1FromTt(jdTt: Double, deltaT: Double) throws -> Double`
 
 **In plain words:** Changes a time on the smooth scale (TT) to the Earth-turning scale (UT1). You need it to go back from an astronomy time to a clock time.
+
 <!-- functions: end generated block -->
 
 ## Release notes

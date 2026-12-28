@@ -850,7 +850,7 @@ def page_text(model: Model) -> str:
     if not rest:
         message = f"gen_swift: {PAGE} has no marker comment"
         raise SystemExit(message)
-    return f"{head}{BEGIN}\n{page_block(model)}{END}{tail}"
+    return f"{head}{BEGIN}\n{page_block(model)}\n{END}{tail}"
 
 
 # ---------------------------------------------------------------- main
