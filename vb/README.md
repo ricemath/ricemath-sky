@@ -257,9 +257,9 @@ method.
 | `NextSolarEclipsePropagate` | Calls `rm_sky_next_solar_eclipse_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextSolarEclipse` with `Measured` arguments calls it. |
 | `NextSolarLongitudePropagate` | Calls `rm_sky_next_solar_longitude_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextSolarLongitude` with `Measured` arguments calls it. |
 | `NextApsisKeplerPropagate` | Calls `rm_sky_next_apsis_kepler_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextApsisKepler` with `Measured` arguments calls it. |
-| `ErrorKind` | Gives the kind of error for a diagnostic code. |
-| `ErrorKindName` | Gives the name of an error kind. |
-| `Version` | Gives the version text of the C library. |
+| `rm_sky_error_kind` | Gives the kind of error for a diagnostic code. |
+| `rm_sky_error_kind_name` | Gives the name of an error kind. |
+| `rm_sky_version` | Gives the version text of the C library. |
 
 ### `CalendarDate`
 

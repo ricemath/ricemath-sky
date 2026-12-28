@@ -332,6 +332,10 @@ step "user pages: plain words, Languages line, footer, no project text (standard
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "function tables: no row with a name and only empty cells (standard-library check)"
+python3 -I tools/check_table_cells.py --self-test
+python3 -I tools/check_table_cells.py
+
 step "user text: no plan row, no task name in user pages or citations (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
