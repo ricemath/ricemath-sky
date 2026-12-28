@@ -107,8 +107,7 @@ def parse_defines(text: str) -> list[tuple[str, int]]:
 
 def camel(name: str) -> str:
     """Map a C name to lower camel case."""
-    parts = name.split("_")
-    return parts[0] + "".join(p.title() for p in parts[1:])
+    return re.sub(r"_(\w)", lambda m: m.group(1).upper(), name)
 
 
 def pascal(name: str) -> str:
@@ -192,9 +191,7 @@ def constants_text() -> str:
 
 def result_class(struct: Struct) -> str:
     """Return the PHP readonly class of a struct."""
-    args = []
-    for ctype, field in struct.fields:
-        args.append(f"        public {php_type(ctype)} ${camel(field)},")
+    args = [f"        public {php_type(ctype)} ${camel(field)}," for ctype, field in struct.fields]
     body = "\n".join(args)
     name = class_name(struct.name)
     doc = f"/** Result of the C struct {struct.name}. */\n"
@@ -277,8 +274,7 @@ def status_method(func: Func, structs: dict[str, Struct]) -> str:
         lines.append(f"        ${camel(out.name)} = $ffi->new('{out.ctype}');")
         call.append(f"\\FFI::addr(${camel(out.name)})")
     call.append("\\FFI::addr($detail)")
-    lines.append(f"        $code = $ffi->{func.name}({', '.join(call)});")
-    lines.append(FAIL)
+    lines.extend((f"        $code = $ffi->{func.name}({', '.join(call)});", FAIL))
     if len(outs) == 1 and outs[0].ctype in structs:
         struct = structs[outs[0].ctype]
         values = ", ".join(f"${camel(outs[0].name)}->{f}" for _, f in struct.fields)
