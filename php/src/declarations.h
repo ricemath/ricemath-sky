@@ -92,8 +92,8 @@ int32_t rm_sky_moon_rise_set(double jd_ut1_start, double delta_t, double latitud
 int32_t rm_sky_twilight(double jd_ut1_start, double delta_t, double latitude, double longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_sun_times(int32_t year, int32_t month, int32_t day, double utc_offset_hours, double latitude_deg, double longitude_deg, rm_sky_sun_times_values *out, rm_sky_error_detail *detail);
 int32_t rm_sky_rise_transit_set(double jd_ut1_start, double delta_t, double latitude, double longitude, rm_sky_body_fn body, void *ctx, rm_sky_day_events *out, rm_sky_error_detail *detail);
-int32_t rm_sky_constellation_at(double right_ascension, double declination, double jd_tt, const rm_sky_ *boundaries, size_t count, rm_sky_ *out, rm_sky_error_detail *detail);
-int32_t rm_sky_constellation_at_b1875(double right_ascension, double declination, const rm_sky_ *boundaries, size_t count, rm_sky_ *out, rm_sky_error_detail *detail);
+int32_t rm_sky_constellation_at(double right_ascension, double declination, double jd_tt, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
+int32_t rm_sky_constellation_at_b1875(double right_ascension, double declination, const rm_sky_constellation_boundary *boundaries, size_t count, rm_sky_constellation *out, rm_sky_error_detail *detail);
 int32_t rm_sky_local_solar_eclipse(double jd_tt, double delta_t, double latitude, double longitude, double height_m, rm_sky_local_eclipse *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_apsis_kepler(double jd_tt, int32_t apsis, double epoch_jd_tt, double mean_anomaly, double mean_motion, double semi_major_axis, double eccentricity, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_apsis_search(double jd_tt, int32_t apsis, double step_days, rm_sky_distance_fn distance, void *ctx, rm_sky_apsis_event *out, rm_sky_error_detail *detail);

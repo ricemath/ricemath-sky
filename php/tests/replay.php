@@ -42,6 +42,12 @@ function same_bits(float $a, float $b): bool
     return (is_nan($a) && is_nan($b)) || pack('d', $a) === pack('d', $b);
 }
 
+/** Return a number as text, also when it is NaN. */
+function show(?float $value): string
+{
+    return $value === null ? 'none' : (is_nan($value) ? 'nan' : sprintf('%.17g', $value));
+}
+
 /** Return the numbers of a result: a number, a result object or a list. */
 function numbers(mixed $result): array
 {
@@ -77,7 +83,7 @@ foreach (is_file($file) ? file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LI
         $got = numbers($actual);
         check(count($got) === count($want), "field count in $row");
         foreach ($want as $i => $value) {
-            check(isset($got[$i]) && same_bits($got[$i], $value), "$row -> field $i " . ($got[$i] ?? 'none'));
+            check(isset($got[$i]) && same_bits($got[$i], $value), "$row -> field $i " . show($got[$i] ?? null));
         }
     } catch (SkyException $error) {
         check((int) $status !== 0 && $error->errorCode === (int) $status, "unexpected failure in $row: " . $error->getMessage());

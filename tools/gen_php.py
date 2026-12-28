@@ -62,8 +62,8 @@ def parse_param(text: str) -> Param:
         message = f"Unsupported C parameter: {text}"
         raise ValueError(message)
     head = match.group(1)
-    ctype = head.replace("*", " ").replace("const", " ").split()[0]
-    return Param(ctype, match.group(2), "*" in head, head.lstrip().startswith("const"))
+    ctype = next(w for w in head.replace("*", " ").split() if w != "const")
+    return Param(ctype, match.group(2), "*" in head, head.split()[0] == "const")
 
 
 def parse_functions(text: str) -> list[Func]:
