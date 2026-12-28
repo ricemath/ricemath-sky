@@ -14,6 +14,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_sky.h", "ricemath_sky_uncertain.h")
 BEGIN = "<!-- functions: begin (made by tools/gen_php.py) -->"
 END = "<!-- functions: end -->"
+ABSENT_BEGIN = "<!-- absent: begin (made by tools/gen_php.py) -->"
+ABSENT_END = "<!-- absent: end -->"
+SECTIONS_BEGIN = "<!-- sections: begin (made by tools/gen_php.py) -->"
+SECTIONS_END = "<!-- sections: end -->"
 NOTICE = "// DO NOT EDIT: made by tools/gen_php.py from the C headers."
 INT_TYPES = ("int32_t", "uint32_t")
 OUT_SLOTS = 64
@@ -474,11 +478,94 @@ def table_text() -> str:
     return "\n".join(rows)
 
 
+def norm(name: str) -> str:
+    """Return a name without case and without underscores."""
+    return name.replace("_", "").lower()
+
+
+def root_names() -> list[str]:
+    """Return the names that src/lib.rs re-exports at the crate root."""
+    text = (ROOT / "src/lib.rs").read_text()
+    names: list[str] = []
+    for block in re.findall(r"^pub use ([^;]*);", text, re.MULTILINE):
+        names += re.findall(r"(?<![A-Za-z_0-9])[a-z][a-z_0-9]*(?![A-Za-z_0-9:])", block)
+    return names
+
+
+def plain_words() -> dict[str, str]:
+    """Map the normalized function name to its In plain words text of functions.md."""
+    text = (ROOT / "docs/pages/functions.md").read_text()
+    parts = re.split(r"^#{2,4} +`?([A-Za-z_][A-Za-z_0-9]*)[^\n]*$", text, flags=re.MULTILINE)
+    found: dict[str, str] = {}
+    for name, body in zip(parts[1::2], parts[2::2], strict=False):
+        match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+        if match:
+            found.setdefault(norm(name), " ".join(match.group(1).split()))
+    return found
+
+
+def section_text(func: Func, plan: Plan, words: str) -> str:
+    """Return the page section of one function."""
+    ins = [(p.ctype, p.name) for p in inputs_of(func)]
+    outs = outputs_of(func)
+    if len(outs) == 1 and outs[0].ctype in plan.structs:
+        fields = plan.structs[outs[0].ctype].fields
+        result = f"a `{class_name(outs[0].ctype)}`: {describe(fields)}."
+    else:
+        result = f"{describe([(o.ctype, o.name) for o in outs])}."
+    sig = ", ".join(f"{php_type(c)} ${camel(n)}" for c, n in ins)
+    lines = [f"### `{php_name(func.name)}`", "", f"`Sky::{php_name(func.name)}({sig})`", ""]
+    lines += [f"**In plain words:** {words}", "", f"**Inputs:** {describe(ins)}.", ""]
+    lines += [f"**Result:** {result}", ""]
+    lines += ["**It fails when:** the C library refuses an input. The call throws `SkyException`.", ""]
+    lines += ["**Method:** The call runs the C function `" + func.name + "`.", ""]
+    return "\n".join(lines)
+
+
+def sections_text() -> str:
+    """Return the function sections and the line of the functions that are not here."""
+    plan = load_plan()
+    words = plain_words()
+    done = {}
+    for func in plan.funcs:
+        plain = skip_reason(func, plan.structs) is None and "_propagate" not in func.name
+        if plain and norm(func.name.removeprefix("rm_sky_")) in words:
+            done[norm(func.name.removeprefix("rm_sky_"))] = section_text(
+                func, plan, words[norm(func.name.removeprefix("rm_sky_"))]
+            )
+    absent = [n for n in root_names() if norm(n) not in done]
+    tail = "Not in this language: " + ", ".join(absent) + "\n" if absent else ""
+    return "\n".join(done.values()) + "\n" + tail
+
+
+def absent_text() -> str:
+    """Return the table of the C functions that have no PHP call."""
+    plan = load_plan()
+    rows = ["| C function | Why it has no PHP call |", "|---|---|"]
+    for func in plan.funcs:
+        reason = skip_reason(func, plan.structs)
+        if reason and not func.name.endswith("_u"):
+            rows.append(f"| `{func.name}` | {reason} |")
+    return "\n".join(rows)
+
+
+def replace_block(current: str, marks: tuple[str, str], text: str) -> str:
+    """Return the page with the text between two marker comments replaced."""
+    start = current.index(marks[0]) + len(marks[0])
+    stop = current.index(marks[1])
+    return current[:start] + "\n" + text + "\n" + current[stop:]
+
+
 def readme_text(current: str) -> str:
-    """Return the page with the table between the markers replaced."""
-    start = current.index(BEGIN) + len(BEGIN)
-    stop = current.index(END)
-    return current[:start] + "\n" + table_text() + "\n" + current[stop:]
+    """Return the page with the generated blocks replaced."""
+    blocks = (
+        ((BEGIN, END), table_text()),
+        ((ABSENT_BEGIN, ABSENT_END), absent_text()),
+        ((SECTIONS_BEGIN, SECTIONS_END), sections_text()),
+    )
+    for marks, text in blocks:
+        current = replace_block(current, marks, text)
+    return current
 
 
 def targets() -> dict[pathlib.Path, str]:
