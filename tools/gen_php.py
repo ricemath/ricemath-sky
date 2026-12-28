@@ -517,7 +517,8 @@ def section_text(func: Func, plan: Plan, words: str) -> str:
     lines = [f"### `{php_name(func.name)}`", "", f"`Sky::{php_name(func.name)}({sig})`", ""]
     lines += [f"**In plain words:** {words}", "", f"**Inputs:** {describe(ins)}.", ""]
     lines += [f"**Result:** {result}", ""]
-    lines += ["**It fails when:** the C library refuses an input. The call throws `SkyException`.", ""]
+    fails = "the C library refuses an input. The call throws `SkyException`."
+    lines += [f"**It fails when:** {fails}", ""]
     lines += ["**Method:** The call runs the C function `" + func.name + "`.", ""]
     return "\n".join(lines)
 
