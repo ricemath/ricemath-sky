@@ -67,10 +67,12 @@ func checkLengths(inputs: Int, value: Int, stdDev: Int, corr: Int?) throws {
         throw SkyError(invalidInput: "value", reason: "expected \(inputs) values, got \(value)")
     }
     if stdDev != inputs {
-        throw SkyError(invalidInput: "std_dev", reason: "expected \(inputs) values, got \(stdDev)")
+        throw SkyError(invalidInput: "std_dev",
+                       reason: "expected \(inputs) values, got \(stdDev)")
     }
     if let corr, corr != inputs * inputs {
-        throw SkyError(invalidInput: "corr", reason: "expected \(inputs * inputs) values, got \(corr)")
+        throw SkyError(invalidInput: "corr",
+                       reason: "expected \(inputs * inputs) values, got \(corr)")
     }
 }
 

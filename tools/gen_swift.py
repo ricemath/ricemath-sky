@@ -672,14 +672,13 @@ def replay_entry(func: Func, model: Model) -> str | None:
     row = swift_name(func.name)
     if len(outs) > 1:
         names = [f"Double(r.{camel(p.name)})" for p in outs]
-        value = "{ let r = try " + f"{row}({args}); return [" + ", ".join(names) + "] }()"
+        value = "let r = try " + f"{row}({args}); return [" + ", ".join(names) + "]"
     elif outs[0].ctype in SCALARS:
-        value = f"[Double(try {row}({args}))]"
+        value = f"return [Double(try {row}({args}))]"
     else:
         fields = [camel(n) for n, _, s in model.structs[outs[0].ctype] if not s]
-        value = "{ let r = try " + f"{row}({args}); return [" + ", ".join(
-            f"Double(r.{f})" for f in fields
-        ) + "] }()"
+        names = [f"Double(r.{f})" for f in fields]
+        value = "let r = try " + f"{row}({args}); return [" + ", ".join(names) + "]"
     name = func.name.removeprefix("rm_sky_")
     return f'    "{name}": {{ v in {value} }},'
 
