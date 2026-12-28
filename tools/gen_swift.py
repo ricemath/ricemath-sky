@@ -652,7 +652,7 @@ def uncertain_file(model: Model) -> str:
 def replay_entry(func: Func, model: Model) -> str | None:
     """Return one replay table entry, or None when the call has no scalar form."""
     outs = out_params(func, model)
-    if any(p.ptr or p.ctype not in SCALARS for p in in_params(func)) or len(outs) != 1:
+    if any(p.ptr or p.ctype not in SCALARS for p in in_params(func)) or not outs:
         return None
     if any(p.ptr and p.const for p in func.params) or any(p.name == "ctx" for p in func.params):
         return None
@@ -661,12 +661,14 @@ def replay_entry(func: Func, model: Model) -> str | None:
         else f"{camel(p.name)}: v[{i}]"
         for i, p in enumerate(in_params(func))
     )
-    out = outs[0]
     row = swift_name(func.name)
-    if out.ctype in SCALARS:
+    if len(outs) > 1:
+        names = [f"Double(r.{camel(p.name)})" for p in outs]
+        value = "{ let r = try " + f"{row}({args}); return [" + ", ".join(names) + "] }()"
+    elif outs[0].ctype in SCALARS:
         value = f"[Double(try {row}({args}))]"
     else:
-        fields = [camel(n) for n, _, s in model.structs[out.ctype] if not s]
+        fields = [camel(n) for n, _, s in model.structs[outs[0].ctype] if not s]
         value = "{ let r = try " + f"{row}({args}); return [" + ", ".join(
             f"Double(r.{f})" for f in fields
         ) + "] }()"
