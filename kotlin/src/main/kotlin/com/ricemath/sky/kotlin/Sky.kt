@@ -1112,6 +1112,19 @@ object Sky {
     @JvmStatic fun errorKind(code: Int): JSkyException.Kind = JSky.errorKind(code)
 
     /**
+     * Get the C error category name.
+     * @param code diagnostic code
+     * @return category name
+     */
+    @JvmStatic fun errorKindName(code: Int): String = JSky.errorKindName(code)
+
+    /**
+     * Get the native version.
+     * @return version string
+     */
+    @JvmStatic fun version(): String = JSky.version()
+
+    /**
      * Look up a direction using a flat boundary table.
      * @param rightAscension right ascension in radians
      * @param declination declination in radians

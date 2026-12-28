@@ -22,7 +22,8 @@ BEGIN = "<!-- kotlin-functions:begin -->"
 END = "<!-- kotlin-functions:end -->"
 
 METHOD = re.compile(
-    r"/\*\*((?:(?!\*/).)*?)\*/\s*public static (\S+) (\w+)\(([^)]*)\) \{", re.DOTALL
+    r"/\*\*((?:(?!\*/).)*?)\*/\s*(?:@[^\n]*\n\s*)*public static (\S+) (\w+)\(([^)]*)\) \{",
+    re.DOTALL,
 )
 TYPE_NAME = re.compile(r"public (?:record|interface) (\w+)")
 SUFFIXES = ("_propagate_f32", "_propagate", "_f32_u", "_u")
@@ -255,7 +256,7 @@ def input_text(method: Method, page_section: str) -> str:
     bullets = dict(re.findall(r"^- `(\w+)`: (.*)$", page_section, re.MULTILINE))
     cells = []
     for p in method.params:
-        unit = UNITS.get(p.name)
+        unit = UNITS.get(p.name) or ("days" if p.name.startswith("jd") else None)
         if unit is None and p.name in bullets:
             unit = first_sentence(bullets[p.name]).split(",")[0][:50]
         cells.append(f"`{p.name}` ({unit or kt_type(p.type)})")
@@ -312,11 +313,8 @@ def render_region(methods: list[Method], names: list[str], java_text: str) -> st
         "fields": record_fields(java_text),
     }
     bases = list(dict.fromkeys(family(n)[0] for n in names))
-    head = [
-        "| Function | Inputs, with units | Result, with unit | Standard deviation form |"
-        " `float` form |",
-        "|---|---|---|---|---|",
-    ]
+    titles = ("Function", "Inputs, with units", "Result, with unit", "Standard deviation form")
+    head = [f"| {' | '.join(titles)} | `float` form |", "|---|---|---|---|---|"]
     rows = [table_row(b, methods, context) for b in bases]
     plains = sections(FUNCTIONS_MD.read_text("utf-8"))
     out = [*head, *rows, ""]

@@ -22,7 +22,6 @@ rm_sky_equatorial_to_galactic_u	The Java package has no call with measured struc
 rm_sky_equatorial_to_horizontal_f32_u	The Java package has no float form; Kotlin has no call for it.
 rm_sky_equatorial_to_horizontal_propagate_f32	The Java package has no float form; Kotlin has no call for it.
 rm_sky_equatorial_to_horizontal_u	The Java package has no call with measured structs; use the Measured overload.
-rm_sky_error_kind_name	The Java package has no method for this function.
 rm_sky_galactic_to_equatorial_f32_u	The Java package has no float form; Kotlin has no call for it.
 rm_sky_galactic_to_equatorial_propagate_f32	The Java package has no float form; Kotlin has no call for it.
 rm_sky_galactic_to_equatorial_u	The Java package has no call with measured structs; use the Measured overload.
@@ -114,4 +113,3 @@ rm_sky_unix_from_jd_u	The Java package has no call with measured structs; use th
 rm_sky_ut1_from_tt_f32_u	The Java package has no float form; Kotlin has no call for it.
 rm_sky_ut1_from_tt_propagate_f32	The Java package has no float form; Kotlin has no call for it.
 rm_sky_ut1_from_tt_u	The Java package has no call with measured structs; use the Measured overload.
-rm_sky_version	The Java package has no method for this function.
