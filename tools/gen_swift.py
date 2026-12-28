@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import sys
 from dataclasses import dataclass, field
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -79,7 +80,6 @@ class Param:
 class Func:
     """One C function."""
 
-    ret: str
     name: str
     params: list[Param]
 
@@ -140,7 +140,7 @@ def parse_line(line: str, model: Model) -> None:
     if func:
         raw = func.group(3)
         params = [] if raw == "void" else [parse_param(p) for p in raw.split(",")]
-        model.funcs.append(Func(func.group(1).strip(), func.group(2), params))
+        model.funcs.append(Func(func.group(2), params))
         return
     ptr = re.match(r"^typedef int32_t \(\*(\w+)\)\(void \*ctx, double jd_tt, (\w+) \*out\);$", line)
     if ptr:
@@ -238,7 +238,8 @@ def emit_struct(name: str, rows: list[tuple[str, str, int]]) -> str:
 def types_file(model: Model) -> str:
     """Return Types.swift."""
     skip = {"rm_sky_error_detail"}
-    body = "\n".join(emit_struct(n, r) for n, r in model.structs.items() if n not in skip)
+    kept = ((n, r) for n, r in model.structs.items() if n not in skip)
+    body = "\n".join(starmap(emit_struct, kept))
     return f"{BANNER}import CRiceMathSky\n\n{body}"
 
 
@@ -505,13 +506,22 @@ def prelude(func: Func, model: Model) -> list[str]:
     lines = []
     fns = [p for p in func.params if p.ctype in model.fnptrs]
     if fns:
-        lines.append(f"    let box = CallbackBox([{', '.join(camel(p.name) for p in fns)}])")
-        lines.append("    let ctx = Unmanaged.passUnretained(box).toOpaque()")
+        names = ", ".join(camel(p.name) for p in fns)
+        lines.extend(
+            (
+                f"    let box = CallbackBox([{names}])",
+                "    let ctx = Unmanaged.passUnretained(box).toOpaque()",
+            )
+        )
     arr = array_param(func)
     if arr:
         name = camel(arr.name)
-        lines.append(f"    var rows = {name}.map {{ $0.c }}")
-        lines.append(f"    if rows.isEmpty {{ rows = [{arr.ctype}()] }}")
+        lines.extend(
+            (
+                f"    var rows = {name}.map {{ $0.c }}",
+                f"    if rows.isEmpty {{ rows = [{arr.ctype}()] }}",
+            )
+        )
     lines.append("    var detail = rm_sky_error_detail()")
     lines += [out_decl(p) for p in out_params(func, model)]
     return lines
