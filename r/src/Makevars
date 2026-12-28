@@ -1,2 +1,4 @@
+RICEMATH_SKY_INCLUDE_DIR ?= ../../capi/include
+RICEMATH_SKY_LIB_DIR ?= ../../target/release
 PKG_CPPFLAGS = -I$(RICEMATH_SKY_INCLUDE_DIR)
 PKG_LIBS = $(RICEMATH_SKY_LIB_DIR)/libricemath_sky_capi.a -ldl -lpthread -lm

@@ -819,6 +819,11 @@ cargo build --offline --locked $J --release -p ricemath-sky-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" RICEMATH_SKY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "R: the install section of r/README.md works with no variable set (clean library folder)"
+r_install_lib="$(mktemp -d)"
+env -u RICEMATH_SKY_LIB_DIR -u RICEMATH_SKY_INCLUDE_DIR R CMD INSTALL --no-docs -l "$r_install_lib" r \
+  || fail "R CMD INSTALL r (README install section) failed"
+rm -rf "$r_install_lib"
 step "R: package installs and testthat replays the fixture results (r/)"
 RICEMATH_SKY_RESULTS="$PWD/target/perl/fixture_results.tsv" bash r/tests/run.sh
 step "Perl: standalone CPAN tarball builds and tests outside the repository"
