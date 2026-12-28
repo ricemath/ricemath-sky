@@ -694,7 +694,7 @@ def replay_file(model: Model) -> str:
     body = "\n".join(rows)
     return (
         f"{BANNER}@testable import RiceMathSky\n\n"
-        "typealias ReplayCall = ([Double]) throws -> [Double]\n\n"
+        "typealias ReplayCall = @Sendable ([Double]) throws -> [Double]\n\n"
         f"let replayTable: [String: ReplayCall] = [\n{body}\n]\n"
     )
 
