@@ -433,9 +433,8 @@ def plain_decls(func: Func, model: Model) -> list[str]:
     """Return the Swift parameter declarations of a plain function."""
     decls = []
     for p in func.params:
-        if p.name in ("detail", "ctx", "count") or (p.ptr and not p.const and p.ctype != "x"):
-            if p.ctype not in model.fnptrs:
-                continue
+        if p.name in ("detail", "ctx") or p.ctype == "size_t" or (p.ptr and not p.const):
+            continue
         if p.ctype in model.fnptrs:
             decls.append(f"{camel(p.name)}: @escaping {swift_closure(p.ctype, model)}")
         elif p.ptr:
@@ -611,7 +610,8 @@ def propagate_function(func: Func, model: Model) -> str:
     args = f"{lead}value, stdDev, corr, &outValue, &outStdDev, &outNote"
     lines = [
         f"/// Call `{func.name}`.",
-        f"public func {swift_name(func.name)}Propagate({', '.join(decls)}) throws -> "
+        f"public func {swift_name(re.sub('_propagate', '', func.name))}Propagate"
+        f"({', '.join(decls)}) throws -> "
         f"Propagated{'Float' if single else ''} {{",
         f"    try checkLengths(inputs: {nin}, value: value.count, stdDev: stdDev.count,"
         " corr: corr?.count)",
@@ -631,7 +631,7 @@ def propagate_function(func: Func, model: Model) -> str:
         " notes: outNote, gradient: gradient ? outGrad : nil)",
         "}",
     ]
-    return "\n".join(lines).replace("_propagate_f32(", "_propagate_f32(") + "\n"
+    return "\n".join(lines) + "\n"
 
 
 def uncertain_file(model: Model) -> str:

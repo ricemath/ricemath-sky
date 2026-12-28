@@ -1,0 +1,6 @@
+module CRiceMathSky [system] {
+    header "../../../capi/include/ricemath_sky.h"
+    header "../../../capi/include/ricemath_sky_uncertain.h"
+    link "ricemath_sky_capi"
+    export *
+}
