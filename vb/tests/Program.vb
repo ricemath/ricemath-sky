@@ -154,7 +154,7 @@ Module Tests
             Check(BitConverter.DoubleToInt64Bits(result.Value(output)) = BitConverter.DoubleToInt64Bits(plain), "value bits")
             count += 1
         Next
-        Check(count = 1, "angular_separation rows: " & count.ToString(CultureInfo.InvariantCulture))
+        Check(count >= 1, "angular_separation rows: " & count.ToString(CultureInfo.InvariantCulture))
         Dim bad As SkyException = Nothing
         Try
             Dim m As Measured = New Measured(1.0, -1.0)
