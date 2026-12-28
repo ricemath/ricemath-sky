@@ -313,8 +313,8 @@ def render_region(methods: list[Method], names: list[str], java_text: str) -> st
     }
     bases = list(dict.fromkeys(family(n)[0] for n in names))
     head = [
-        "| Function | Inputs, with units | Result, with unit | Standard deviation form"
-        " | `float` form |",
+        "| Function | Inputs, with units | Result, with unit | Standard deviation form |"
+        " `float` form |",
         "|---|---|---|---|---|",
     ]
     rows = [table_row(b, methods, context) for b in bases]
@@ -323,8 +323,9 @@ def render_region(methods: list[Method], names: list[str], java_text: str) -> st
     for m in methods:
         text = plains.get(norm(m.name))
         words = plain_words(text) if text else None
-        if words and not is_measured(m) and m.params is not None:
-            out += [f"### `{m.name}`", "", f"`{kt_signature(m)}`", "", f"**In plain words:** {words}", ""]
+        if words and not is_measured(m):
+            out += [f"### `{m.name}`", "", f"`{kt_signature(m)}`", ""]
+            out += [f"**In plain words:** {words}", ""]
     return "\n".join(out)
 
 
@@ -359,7 +360,8 @@ def main(argv: list[str]) -> int:
         if current == text:
             continue
         if check:
-            sys.stderr.write(f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py\n")
+            name = path.relative_to(ROOT)
+            sys.stderr.write(f"gen_kotlin: {name} differs; run tools/gen_kotlin.py\n")
             bad = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
