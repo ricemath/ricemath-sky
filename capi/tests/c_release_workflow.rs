@@ -140,19 +140,23 @@ fn docs_explain_prebuilt_archives_and_checksum_verification() -> Result<(), std:
 }
 
 #[test]
-fn nuget_workflow_publishes_only_on_a_version_tag_with_pinned_actions() -> Result<(), std::io::Error>
-{
-    // Given nuget.yml, when read, then only a v* tag publishes, every action has a full commit id,
+fn nuget_workflow_uploads_the_artifact_and_never_publishes() -> Result<(), std::io::Error> {
+    // Given nuget.yml, when read, then it uploads nuget-package, has no publish step, every action has a full commit id,
     // and no `uses:` line names a workflow of another repository.
     let source = read(".github/workflows/nuget.yml")?;
     assert!(source.contains("    tags: ['v*']\n"));
     assert!(source.contains("  workflow_dispatch:\n"));
-    assert!(source.contains("    environment: nuget\n"));
-    assert!(source.contains(
-        "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n"
-    ));
-    assert_eq!(source.matches("dotnet nuget push").count(), 1);
-    assert_eq!(source.matches("--skip-duplicate").count(), 1);
+    assert!(source.contains("name: nuget-package\n"));
+    assert!(source.contains("bash csharp/pack.sh"));
+    for forbidden in [
+        "nuget push",
+        "secrets.",
+        "environment:",
+        "api-key",
+        "NUGET_API_KEY",
+    ] {
+        assert!(!source.contains(forbidden), "publish element: {forbidden}");
+    }
     for line in source.lines().filter(|line| {
         line.trim_start()
             .trim_start_matches("- ")
