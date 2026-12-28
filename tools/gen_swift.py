@@ -312,10 +312,12 @@ func checkLengths(inputs: Int, value: Int, stdDev: Int, corr: Int?) throws {
         throw SkyError(invalidInput: "value", reason: "expected \\(inputs) values, got \\(value)")
     }
     if stdDev != inputs {
-        throw SkyError(invalidInput: "std_dev", reason: "expected \\(inputs) values, got \\(stdDev)")
+        throw SkyError(invalidInput: "std_dev",
+                       reason: "expected \\(inputs) values, got \\(stdDev)")
     }
     if let corr, corr != inputs * inputs {
-        throw SkyError(invalidInput: "corr", reason: "expected \\(inputs * inputs) values, got \\(corr)")
+        throw SkyError(invalidInput: "corr",
+                       reason: "expected \\(inputs * inputs) values, got \\(corr)")
     }
 }
 
@@ -411,11 +413,10 @@ def in_params(func: Func) -> list[Param]:
 
 def out_params(func: Func, model: Model) -> list[Param]:
     """Return the output parameters of a plain function."""
-    found = [
+    return [
         p for p in func.params
         if p.ptr and not p.const and p.name not in ("detail", "ctx") and p.ctype not in model.fnptrs
     ]
-    return found
 
 
 def array_param(func: Func) -> Param | None:
@@ -555,7 +556,8 @@ def float_overload(func: Func, model: Model) -> str | None:
         f"{camel(p.name)}: {'Float' if p.ctype == 'double' else swift_type(p.ctype)}" for p in ins
     )
     args = ", ".join(
-        f"{camel(p.name)}: " + (f"Double({camel(p.name)})" if p.ctype == "double" else camel(p.name))
+        f"{camel(p.name)}: " + (f"Double({camel(p.name)})" if p.ctype == "double"
+                                else camel(p.name))
         for p in ins
     )
     name = swift_name(func.name)
@@ -602,6 +604,7 @@ def propagate_function(func: Func, model: Model) -> str:
     """Return the Swift wrapper of one propagate call."""
     single = func.name.endswith("_f32")
     num = "Float" if single else "Double"
+    suffix = "Float" if single else ""
     nin, nout, ints = counts(func, model)
     decls = [f"{camel(p.name)}: {swift_type(p.ctype)}" for p in ints]
     decls += [f"value: [{num}]", f"stdDev: [{num}]", f"corr: [{num}]? = nil"]
@@ -610,11 +613,14 @@ def propagate_function(func: Func, model: Model) -> str:
     args = f"{lead}value, stdDev, corr, &outValue, &outStdDev, &outNote"
     lines = [
         f"/// Call `{func.name}`.",
-        f"public func {swift_name(re.sub('_propagate', '', func.name))}Propagate"
-        f"({', '.join(decls)}) throws -> "
-        f"Propagated{'Float' if single else ''} {{",
-        f"    try checkLengths(inputs: {nin}, value: value.count, stdDev: stdDev.count,"
-        " corr: corr?.count)",
+        (
+            f"public func {swift_name(re.sub('_propagate', '', func.name))}Propagate"
+            f"({', '.join(decls)}) throws -> Propagated{suffix} {{"
+        ),
+        (
+            f"    try checkLengths(inputs: {nin}, value: value.count, stdDev: stdDev.count,"
+            " corr: corr?.count)"
+        ),
         f"    var outValue = [{num}](repeating: 0, count: {nout})",
         f"    var outStdDev = [{num}](repeating: 0, count: {nout})",
         f"    var outNote = [Int32](repeating: 0, count: {nout})",
@@ -627,8 +633,10 @@ def propagate_function(func: Func, model: Model) -> str:
         f"        code = {func.name}({args}, nil, &detail)",
         "    }",
         "    try checkStatus(code, detail)",
-        f"    return Propagated{'Float' if single else ''}(values: outValue, stdDevs: outStdDev,"
-        " notes: outNote, gradient: gradient ? outGrad : nil)",
+        (
+            f"    return Propagated{suffix}(values: outValue, stdDevs: outStdDev,"
+            " notes: outNote, gradient: gradient ? outGrad : nil)"
+        ),
         "}",
     ]
     return "\n".join(lines) + "\n"
@@ -704,9 +712,8 @@ def unit_of(name: str, fn_name: str) -> str:
         return "flag, 0 or 1"
     if name in ANGLES or name.endswith("_angle"):
         return "radians"
-    if name.startswith(("jd", "epoch")) or name in ("rise", "transit", "set"):
-        return "days"
-    if name.endswith("_jd_tt") or name == "greatest" or name.endswith(("_ingress", "_egress")):
+    days = name.startswith(("jd", "epoch")) or name in ("rise", "transit", "set", "greatest")
+    if days or name.endswith(("_jd_tt", "_ingress", "_egress")):
         return "days"
     if name.endswith("_km") or name in ("parallax_km", "distance"):
         return "au" if "sun" in fn_name else "km"
@@ -798,7 +805,8 @@ def plain_words() -> dict[str, str]:
         head = re.match(r"`?([A-Za-z_][A-Za-z_0-9]*)", parts[i + 1].strip())
         words = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", parts[i + 2], re.DOTALL)
         if head and words:
-            found.setdefault(head.group(1).replace("_", "").lower(), " ".join(words.group(1).split()))
+            key = head.group(1).replace("_", "").lower()
+            found.setdefault(key, " ".join(words.group(1).split()))
     return found
 
 
@@ -821,7 +829,8 @@ def page_sections(model: Model) -> list[str]:
             continue
         para = words.get(name.replace("_", "").lower(), "")
         sig = signature(func, model)
-        lines += [f"### `{swift_name(func.name)}`", "", f"`{sig}`", "", f"**In plain words:** {para}", ""]
+        lines += [f"### `{swift_name(func.name)}`", "", f"`{sig}`", ""]
+        lines += [f"**In plain words:** {para}", ""]
     if missing:
         lines.append("Not in this language: " + ", ".join(missing))
     return lines
