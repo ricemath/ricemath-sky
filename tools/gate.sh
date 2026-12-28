@@ -576,9 +576,9 @@ RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" dotnet target/csh
 step "C#: NuGet package with the C library, replayed from a local folder with no library variable"
 case "$(uname -m)" in aarch64|arm64) csharp_rid=linux-arm64 ;; *) csharp_rid=linux-x64 ;; esac
 rm -rf target/nuget-native target/nupkg
-mkdir -p "target/nuget-native/runtimes/$csharp_rid/native"
-cp target/release/libricemath_sky_capi.so "target/nuget-native/runtimes/$csharp_rid/native/"
-dotnet pack csharp/src/RiceMath.Sky.csproj -c Release -nologo -v q -o target/nupkg
+mkdir -p "target/nuget-native/$csharp_rid/native"
+cp target/release/libricemath_sky_capi.so "target/nuget-native/$csharp_rid/native/"
+dotnet pack csharp/src/RiceMath.Sky.csproj -c Release -nologo -v q -p:NativeDir="$PWD/target/nuget-native" -o target/nupkg
 python3 -I csharp/pack-check.py "$csharp_rid"
 bash csharp/package-tests/run.sh
 bash csharp/pack.sh
