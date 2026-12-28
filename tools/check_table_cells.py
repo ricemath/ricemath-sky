@@ -11,7 +11,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-def bad_rows(text):
+def bad_rows(text: str) -> list[tuple[int, str]]:
     """Return (line number, row) for each table row with a name and only empty cells after it."""
     found = []
     for number, line in enumerate(text.split("\n"), start=1):
@@ -28,7 +28,8 @@ def bad_rows(text):
     return found
 
 
-def default_files():
+def default_files() -> list[pathlib.Path]:
+    """Return README.md and every <folder>/README.md of the repository."""
     files = [ROOT / "README.md"]
     files += sorted(ROOT.glob("*/README.md"))
     return files
@@ -48,15 +49,19 @@ SELF_BAD = (
 )
 
 
-def self_test():
+def self_test() -> None:
+    """Run the good and bad table cases of this check."""
     assert bad_rows(SELF_GOOD) == [], "good table must pass"
     bad = bad_rows(SELF_BAD)
-    assert len(bad) == 1 and bad[0][0] == 4, "bad table must fail on line 4"
-    assert bad_rows("| Function | What it does |\n|---|---|\n| `X` |  |  |\n")[0][0] == 3
+    assert len(bad) == 1, "bad table must fail once"
+    assert bad[0][0] == 4, "bad table must fail on line 4"
+    extra = bad_rows("| Function | What it does |\n|---|---|\n| `X` |  |  |\n")
+    assert extra[0][0] == 3, "row with only empty cells must fail on line 3"
     print("check_table_cells self-test: OK")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test, or check the given pages (default: all README pages)."""
     if argv[1:] == ["--self-test"]:
         self_test()
         return 0
