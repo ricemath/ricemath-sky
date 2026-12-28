@@ -148,7 +148,13 @@ fn nuget_workflow_uploads_the_artifact_and_never_publishes() -> Result<(), std::
     assert!(source.contains("  workflow_dispatch:\n"));
     assert!(source.contains("name: nuget-package\n"));
     assert!(source.contains("bash csharp/pack.sh"));
-    for forbidden in ["nuget push", "secrets.", "environment:", "api-key", "NUGET_API_KEY"] {
+    for forbidden in [
+        "nuget push",
+        "secrets.",
+        "environment:",
+        "api-key",
+        "NUGET_API_KEY",
+    ] {
         assert!(!source.contains(forbidden), "publish element: {forbidden}");
     }
     for line in source.lines().filter(|line| {
