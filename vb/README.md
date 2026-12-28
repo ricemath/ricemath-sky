@@ -184,37 +184,37 @@ method.
 | `Twilight` | Tells you when the sky becomes light in the morning and dark in the evening. |
 | `SunTimes` | Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. |
 | `RiseTransitSet` | Finds when any body rises, crosses the meridian and sets in one day at one place. |
-| `ConstellationAt` |  |
-| `ConstellationAtB1875` |  |
-| `LocalSolarEclipse` |  |
-| `NextApsisKepler` |  |
-| `NextApsisSearch` |  |
-| `PlanetTransitSearch` |  |
+| `ConstellationAt` | Tells you which constellation a place on the sky is in, at a given time. |
+| `ConstellationAtB1875` | Tells you which constellation a place on the sky is in, using the star positions of the year 1875. |
+| `LocalSolarEclipse` | Gives the times and the size of a solar eclipse as seen from one place on Earth. |
+| `NextApsisKepler` | Tells you when a body on a simple orbit next reaches its closest or farthest point from the Sun. |
+| `NextApsisSearch` | Finds when a planet or other body next reaches its closest or farthest point from the Sun, by searching its distance. |
+| `PlanetTransitSearch` | Finds when a planet passes in front of the Sun, as seen from the Earth, in a given time window. |
 | `JulianDay` | Turns a calendar date into a Julian day number. |
-| `DayOfYear` |  |
-| `GregorianEaster` |  |
-| `DayOfWeek` |  |
-| `JdFromUnix` |  |
-| `MoonTopocentric` |  |
-| `EquationOfTime` |  |
-| `SunHourAngle` |  |
-| `SunHorizontal` |  |
-| `NextMoonApsis` |  |
-| `NextMoonNode` |  |
-| `NextLunarEclipse` |  |
-| `NextSolarEclipse` |  |
-| `NextSolarLongitude` |  |
-| `EquinoxSolstice` |  |
-| `LunarShadowRadii` |  |
-| `ParallacticAngle` |  |
-| `UnixFromJd` |  |
-| `MoonHorizontal` |  |
+| `DayOfYear` | Tells you the day number of a date within its year, from 1 to 366. |
+| `GregorianEaster` | Gives the date of Easter Sunday in a given year, by the Gregorian calendar rule. |
+| `DayOfWeek` | Tells you the day of the week for a Julian day number, with Sunday as 0 and Saturday as 6. |
+| `JdFromUnix` | Turns Unix seconds, counted from midnight on 1970-01-01, into a Julian day number. |
+| `MoonTopocentric` | Tells you where the Moon appears from a place on Earth, as right ascension and declination. |
+| `EquationOfTime` | Tells you the difference between apparent solar time and mean solar time at a given time. |
+| `SunHourAngle` | Tells you how far the Sun has moved west of the meridian at a given place and time. |
+| `SunHorizontal` | Tells you where the Sun is in your own sky at a given place and time: its compass direction and its height above the horizon. |
+| `NextMoonApsis` | Tells you when the Moon is next closest to or farthest from the Earth. |
+| `NextMoonNode` | Tells you when the Moon next crosses the plane of the Earth's orbit, going north or going south. |
+| `NextLunarEclipse` | Tells you when the next lunar eclipse happens after a given time, and how big it is. |
+| `NextSolarEclipse` | Tells you when the next solar eclipse happens after a given time, and how big it is. |
+| `NextSolarLongitude` | Tells you when the Sun next reaches a given position along the ecliptic, after a given time. |
+| `EquinoxSolstice` | Tells you when an equinox or a solstice happens in a given year. |
+| `LunarShadowRadii` | Tells you how wide the Earth's shadow is at the distance of the Moon. |
+| `ParallacticAngle` | Tells you the angle of a body's sky direction from the vertical, as seen from your place. |
+| `UnixFromJd` | Turns a Julian day number into Unix seconds, counted from midnight on 1970-01-01. |
+| `MoonHorizontal` | Tells you where the Moon is in your own sky at a given place and time: its compass direction and its height above the horizon. |
 | `RefractionFromTrue` | Tells you how much the air lifts a body at a given true height. |
-| `EquatorialToEcliptic` |  |
-| `HorizontalToEquatorial` |  |
-| `PrecessEquatorial` |  |
-| `EquatorialToGalactic` |  |
-| `GalacticToEquatorial` |  |
+| `EquatorialToEcliptic` | Changes a place on the sky from right ascension and declination to ecliptic coordinates. |
+| `HorizontalToEquatorial` | Changes a place on the sky from compass direction and height above the horizon to hour angle and declination. |
+| `PrecessEquatorial` | Moves a place on the sky from the star positions of one date to those of another date. |
+| `EquatorialToGalactic` | Changes a place on the sky from right ascension and declination to galactic coordinates. |
+| `GalacticToEquatorial` | Changes a place on the sky from galactic coordinates to right ascension and declination. |
 | `JulianDayPropagate` | Calls `rm_sky_julian_day_propagate` with spans of values and standard deviations and an optional correlation matrix. `JulianDay` with `Measured` arguments calls it. |
 | `SunPositionPropagate` | Calls `rm_sky_sun_position_propagate` with spans of values and standard deviations and an optional correlation matrix. `SunPosition` with `Measured` arguments calls it. |
 | `MoonIlluminationPropagate` | Calls `rm_sky_moon_illumination_propagate` with spans of values and standard deviations and an optional correlation matrix. `MoonIllumination` with `Measured` arguments calls it. |
@@ -257,9 +257,9 @@ method.
 | `NextSolarEclipsePropagate` | Calls `rm_sky_next_solar_eclipse_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextSolarEclipse` with `Measured` arguments calls it. |
 | `NextSolarLongitudePropagate` | Calls `rm_sky_next_solar_longitude_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextSolarLongitude` with `Measured` arguments calls it. |
 | `NextApsisKeplerPropagate` | Calls `rm_sky_next_apsis_kepler_propagate` with spans of values and standard deviations and an optional correlation matrix. `NextApsisKepler` with `Measured` arguments calls it. |
-| `ErrorKind` | Gives the kind of error for a diagnostic code. |
-| `ErrorKindName` | Gives the name of an error kind. |
-| `Version` | Gives the version text of the C library. |
+| `rm_sky_error_kind` | Gives the kind of error for a diagnostic code. |
+| `rm_sky_error_kind_name` | Gives the name of an error kind. |
+| `rm_sky_version` | Gives the version text of the C library. |
 
 ### `CalendarDate`
 
