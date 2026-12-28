@@ -69,7 +69,7 @@ final class BehaviourTests: XCTestCase {
     }
 
     func testRowArrayCall() throws {
-        let rows = [ConstellationBoundary(raLow: 0, raHigh: 7, decLow: -2, abbreviation: [65, 66, 67])]
+        let rows = [ConstellationBoundary(raLow: 0, raHigh: 6.0, decLow: -2, abbreviation: [65, 66, 67])]
         let found = try constellationAtB1875(rightAscension: 1.0, declination: 0.5, boundaries: rows)
         XCTAssertEqual(found.hasMatch, 1)
         XCTAssertEqual(found.abbreviation, [65, 66, 67])
