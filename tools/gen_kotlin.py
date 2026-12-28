@@ -8,7 +8,7 @@ With --check it writes nothing and fails when a file differs.
 import re
 import sys
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 JAVA_DIR = ROOT / "java/src/main/java/com/ricemath/sky"
@@ -209,8 +209,7 @@ def render_source(methods: list[Method], types: list[str]) -> str:
     for m in methods:
         args = ", ".join(kt_name(p.name) for p in m.params)
         out += kdoc(m)
-        out.append(f"    @JvmStatic {kt_signature(m)} = JSky.{m.name}({args})")
-        out.append("")
+        out.extend((f"    @JvmStatic {kt_signature(m)} = JSky.{m.name}({args})", ""))
     out.append("}")
     return "\n".join(out) + "\n"
 
@@ -245,8 +244,7 @@ def plain_words(section: str) -> str | None:
 def first_sentence(text: str) -> str:
     """Return the first sentence of a paragraph, without table-breaking characters."""
     one = " ".join(text.split())
-    cut = re.split(r"(?<=[a-z0-9`)])\. ", one, maxsplit=1)[0].rstrip(".")
-    return cut.replace("|", "/")
+    return re.split(r"(?<=[a-z0-9`)])\. ", one, maxsplit=1)[0].rstrip(".").replace("|", "/")
 
 
 def input_text(method: Method, page_section: str) -> str:
@@ -282,7 +280,7 @@ def record_fields(java_text: str) -> dict[str, list[str]]:
     return out
 
 
-def table_row(base: str, methods: list[Method], context: dict[str, object]) -> str:
+def table_row(base: str, methods: list[Method], context: dict[str, Any]) -> str:
     """Return the table line of one C function family."""
     java = camel(base)
     plain = [m for m in methods if m.name == java and not is_measured(m)]
@@ -307,7 +305,7 @@ def table_row(base: str, methods: list[Method], context: dict[str, object]) -> s
 
 def render_region(methods: list[Method], names: list[str], java_text: str) -> str:
     """Return the text between the two markers of the page."""
-    context: dict[str, object] = {
+    context: dict[str, Any] = {
         "names": names,
         "java_sections": sections(JAVA_PAGE.read_text("utf-8"), "###"),
         "fields": record_fields(java_text),
