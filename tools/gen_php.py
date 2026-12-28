@@ -424,13 +424,22 @@ def sky_text() -> str:
 
 
 UNIT_RULES = (
+    ("has_", "flag 0 or 1"), ("perigee", "flag 0 or 1"), ("ascending", "flag 0 or 1"),
     ("delta_t", "s"), ("seconds", "s"), ("utc_offset", "h"), ("height_m", "m"),
     ("pressure", "hPa"), ("temperature", "deg C"), ("_deg", "deg"), ("rho", "equatorial radii"),
-    ("jd", "days"), ("separation", "rad"), ("magnitude", "number"), ("fraction", "0 to 1"),
-    ("distance_km", "km"), ("distance", "km, au for the Sun"), ("radius", "km"),
-    ("year", "years"), ("day", "days"), ("month", "number"), ("kind", "code"),
-    ("has_", "flag 0 or 1"), ("quarter", "code"), ("apsis", "code"), ("perigee", "flag"),
-    ("ascending", "flag"), ("set", "flag"),
+    ("jd", "days"), ("rise", "days"), ("transit", "days"), ("set", "days"),
+    ("dawn", "days"), ("dusk", "days"), ("noon", "days"),
+    ("fraction", "0 to 1"), ("magnitude", "number"), ("ratio", "number"),
+    ("eccentricity", "number"), ("mean_motion", "orbit element"),
+    ("semi_major", "orbit element"), ("distance_km", "km"), ("distance", "km, au for the Sun"),
+    ("radius", "km"), ("radii", "km"), ("umbra", "km"), ("penumbra", "km"),
+    ("year", "whole years"), ("month", "number"), ("day", "days"),
+    ("kind", "code"), ("quarter", "code"), ("apsis", "code"), ("k", "code"),
+)
+OUT_UNITS = (
+    ("julian_day", "days"), ("tt_from", "days"), ("ut1_from", "days"), ("jd_from", "days"),
+    ("delta_t", "s"), ("unix_from", "s"), ("day_of", "number"), ("easter", "number"),
+    ("illuminated", "0 to 1"),
 )
 
 
@@ -442,9 +451,17 @@ def unit_of(name: str) -> str:
     return "rad"
 
 
-def describe(items: list[tuple[str, str]]) -> str:
+def out_unit(func: str, name: str) -> str:
+    """Return the unit of an output; a scalar called out takes the unit of the function."""
+    if name == "out":
+        return next((u for k, u in OUT_UNITS if k in func), "rad")
+    return unit_of(name)
+
+
+def describe(items: list[tuple[str, str]], func: str = "") -> str:
     """Return a list of names with units."""
-    return ", ".join(f"{n.replace('_', ' ')} ({unit_of(n)})" for _, n in items) or "none"
+    text = ", ".join(f"{n.replace('_', ' ')} ({out_unit(func, n)})" for _, n in items)
+    return text or "none"
 
 
 def table_row(func: Func, plan: Plan) -> str:
@@ -452,9 +469,9 @@ def table_row(func: Func, plan: Plan) -> str:
     ins = [(p.ctype, p.name) for p in inputs_of(func)]
     outs = outputs_of(func)
     if len(outs) == 1 and outs[0].ctype in plan.structs:
-        result = describe(plan.structs[outs[0].ctype].fields)
+        result = describe(plan.structs[outs[0].ctype].fields, func.name)
     elif outs:
-        result = describe([(o.ctype, o.name) for o in outs])
+        result = describe([(o.ctype, o.name) for o in outs], func.name)
     else:
         result = "a number or a text"
     sig = ", ".join(f"{php_type(c)} ${camel(n)}" for c, n in ins)
@@ -510,9 +527,9 @@ def section_text(func: Func, plan: Plan, words: str) -> str:
     outs = outputs_of(func)
     if len(outs) == 1 and outs[0].ctype in plan.structs:
         fields = plan.structs[outs[0].ctype].fields
-        result = f"a `{class_name(outs[0].ctype)}`: {describe(fields)}."
+        result = f"a `{class_name(outs[0].ctype)}`: {describe(fields, func.name)}."
     else:
-        result = f"{describe([(o.ctype, o.name) for o in outs])}."
+        result = f"{describe([(o.ctype, o.name) for o in outs], func.name)}."
     sig = ", ".join(f"{php_type(c)} ${camel(n)}" for c, n in ins)
     lines = [f"### `{php_name(func.name)}`", "", f"`Sky::{php_name(func.name)}({sig})`", ""]
     lines += [f"**In plain words:** {words}", "", f"**Inputs:** {describe(ins)}.", ""]

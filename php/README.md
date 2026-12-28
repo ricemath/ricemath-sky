@@ -137,10 +137,10 @@ share the line of the plain call. The package has no `bulk` or `batch` call, bec
 <!-- functions: begin (made by tools/gen_php.py) -->
 | Call | Inputs, with units | Result, with units |
 |---|---|---|
-| `Sky::calendarDate(float $jd)` | jd (days) | year (years), month (number), day (days) |
-| `Sky::deltaT(float $year)`<br>`Sky::deltaTPropagate` and `...F32` | year (years) | out (rad) |
-| `Sky::ttFromUt1(float $jdUt1, float $deltaT)`<br>`Sky::ttFromUt1Propagate` and `...F32` | jd ut1 (days), delta t (s) | out (rad) |
-| `Sky::ut1FromTt(float $jdTt, float $deltaT)`<br>`Sky::ut1FromTtPropagate` and `...F32` | jd tt (days), delta t (s) | out (rad) |
+| `Sky::calendarDate(float $jd)` | jd (days) | year (whole years), month (number), day (days) |
+| `Sky::deltaT(float $year)`<br>`Sky::deltaTPropagate` and `...F32` | year (whole years) | out (s) |
+| `Sky::ttFromUt1(float $jdUt1, float $deltaT)`<br>`Sky::ttFromUt1Propagate` and `...F32` | jd ut1 (days), delta t (s) | out (days) |
+| `Sky::ut1FromTt(float $jdTt, float $deltaT)`<br>`Sky::ut1FromTtPropagate` and `...F32` | jd tt (days), delta t (s) | out (days) |
 | `Sky::meanObliquity(float $jdTt)`<br>`Sky::meanObliquityPropagate` and `...F32` | jd tt (days) | out (rad) |
 | `Sky::nutation(float $jdTt)`<br>`Sky::nutationPropagate` and `...F32` | jd tt (days) | longitude (rad), obliquity (rad) |
 | `Sky::eclipticToEquatorial(float $longitude, float $latitude, float $obliquity)`<br>`Sky::eclipticToEquatorialPropagate` and `...F32` | longitude (rad), latitude (rad), obliquity (rad) | right ascension (rad), declination (rad) |
@@ -154,37 +154,37 @@ share the line of the plain call. The package has no `bulk` or `batch` call, bec
 | `Sky::topocentricEquatorial(float $rightAscension, float $declination, float $distanceKm, float $latitude, float $heightM, float $localSiderealTime)`<br>`Sky::topocentricEquatorialPropagate` and `...F32` | right ascension (rad), declination (rad), distance km (km), latitude (rad), height m (m), local sidereal time (rad) | right ascension (rad), declination (rad) |
 | `Sky::refractionFromApparent(float $altitude, float $pressureHpa, float $temperatureC)`<br>`Sky::refractionFromApparentPropagate` and `...F32` | altitude (rad), pressure hpa (hPa), temperature c (deg C) | out (rad) |
 | `Sky::phaseAngle(float $elongation, float $sunDistanceKm, float $moonDistanceKm)`<br>`Sky::phaseAnglePropagate` and `...F32` | elongation (rad), sun distance km (km), moon distance km (km) | out (rad) |
-| `Sky::illuminatedFraction(float $phaseAngle)`<br>`Sky::illuminatedFractionPropagate` and `...F32` | phase angle (rad) | out (rad) |
+| `Sky::illuminatedFraction(float $phaseAngle)`<br>`Sky::illuminatedFractionPropagate` and `...F32` | phase angle (rad) | out (0 to 1) |
 | `Sky::brightLimbAngle(float $sunRightAscension, float $sunDeclination, float $moonRightAscension, float $moonDeclination)`<br>`Sky::brightLimbAnglePropagate` and `...F32` | sun right ascension (rad), sun declination (rad), moon right ascension (rad), moon declination (rad) | out (rad) |
 | `Sky::moonIllumination(float $jdTt)`<br>`Sky::moonIlluminationPropagate` and `...F32` | jd tt (days) | elongation (rad), phase angle (rad), illuminated fraction (0 to 1) |
 | `Sky::nextMoonQuarter(float $jdTt)`<br>`Sky::nextMoonQuarterPropagate` and `...F32` | jd tt (days) | quarter (code), jd tt (days) |
-| `Sky::sunRiseSet(float $jdUt1Start, float $deltaT, float $latitude, float $longitude)` | jd ut1 start (days), delta t (s), latitude (rad), longitude (rad) | rise (rad), transit (rad), set (flag), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1) |
-| `Sky::moonRiseSet(float $jdUt1Start, float $deltaT, float $latitude, float $longitude)` | jd ut1 start (days), delta t (s), latitude (rad), longitude (rad) | rise (rad), transit (rad), set (flag), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1) |
-| `Sky::twilight(float $jdUt1Start, float $deltaT, float $latitude, float $longitude, int $kind)` | jd ut1 start (days), delta t (s), latitude (rad), longitude (rad), kind (code) | rise (rad), transit (rad), set (flag), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1) |
-| `Sky::sunTimes(int $year, int $month, int $day, float $utcOffsetHours, float $latitudeDeg, float $longitudeDeg)` | year (years), month (number), day (days), utc offset hours (h), latitude deg (deg), longitude deg (deg) | sunrise (rad), noon (rad), sunset (flag), civil dawn (rad), civil dusk (rad), nautical dawn (rad), nautical dusk (rad), astronomical dawn (rad), astronomical dusk (rad), has sunrise (flag 0 or 1), has noon (flag 0 or 1), has sunset (flag 0 or 1), has civil dawn (flag 0 or 1), has civil dusk (flag 0 or 1), has nautical dawn (flag 0 or 1), has nautical dusk (flag 0 or 1), has astronomical dawn (flag 0 or 1), has astronomical dusk (flag 0 or 1), day length (days), kind (code), delta t (s) |
-| `Sky::localSolarEclipse(float $jdTt, float $deltaT, float $latitude, float $longitude, float $heightM)` | jd tt (days), delta t (s), latitude (rad), longitude (rad), height m (m) | has eclipse (flag 0 or 1), has second contact (flag 0 or 1), has third contact (flag 0 or 1), kind (code), maximum jd tt (days), maximum sun altitude (rad), magnitude (number), moon sun ratio (rad), first contact jd tt (days), first contact sun altitude (rad), second contact jd tt (days), second contact sun altitude (rad), third contact jd tt (days), third contact sun altitude (rad), fourth contact jd tt (days), fourth contact sun altitude (rad) |
-| `Sky::nextApsisKepler(float $jdTt, int $apsis, float $epochJdTt, float $meanAnomaly, float $meanMotion, float $semiMajorAxis, float $eccentricity)`<br>`Sky::nextApsisKeplerPropagate` and `...F32` | jd tt (days), apsis (code), epoch jd tt (days), mean anomaly (rad), mean motion (rad), semi major axis (rad), eccentricity (rad) | jd tt (days), distance (km, au for the Sun) |
-| `Sky::julianDay(int $year, int $month, float $day)`<br>`Sky::julianDayPropagate` and `...F32` | year (years), month (number), day (days) | out (rad) |
-| `Sky::dayOfYear(int $year, int $month, int $day)` | year (years), month (number), day (days) | out (rad) |
-| `Sky::gregorianEaster(int $year)` | year (years) | month (number), day (days) |
-| `Sky::dayOfWeek(float $jd)` | jd (days) | out (rad) |
-| `Sky::jdFromUnix(float $seconds)`<br>`Sky::jdFromUnixPropagate` and `...F32` | seconds (s) | out (rad) |
+| `Sky::sunRiseSet(float $jdUt1Start, float $deltaT, float $latitude, float $longitude)` | jd ut1 start (days), delta t (s), latitude (rad), longitude (rad) | rise (days), transit (days), set (days), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1) |
+| `Sky::moonRiseSet(float $jdUt1Start, float $deltaT, float $latitude, float $longitude)` | jd ut1 start (days), delta t (s), latitude (rad), longitude (rad) | rise (days), transit (days), set (days), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1) |
+| `Sky::twilight(float $jdUt1Start, float $deltaT, float $latitude, float $longitude, int $kind)` | jd ut1 start (days), delta t (s), latitude (rad), longitude (rad), kind (code) | rise (days), transit (days), set (days), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1) |
+| `Sky::sunTimes(int $year, int $month, int $day, float $utcOffsetHours, float $latitudeDeg, float $longitudeDeg)` | year (whole years), month (number), day (days), utc offset hours (h), latitude deg (deg), longitude deg (deg) | sunrise (days), noon (days), sunset (days), civil dawn (days), civil dusk (days), nautical dawn (days), nautical dusk (days), astronomical dawn (days), astronomical dusk (days), has sunrise (flag 0 or 1), has noon (flag 0 or 1), has sunset (flag 0 or 1), has civil dawn (flag 0 or 1), has civil dusk (flag 0 or 1), has nautical dawn (flag 0 or 1), has nautical dusk (flag 0 or 1), has astronomical dawn (flag 0 or 1), has astronomical dusk (flag 0 or 1), day length (days), kind (code), delta t (s) |
+| `Sky::localSolarEclipse(float $jdTt, float $deltaT, float $latitude, float $longitude, float $heightM)` | jd tt (days), delta t (s), latitude (rad), longitude (rad), height m (m) | has eclipse (flag 0 or 1), has second contact (flag 0 or 1), has third contact (flag 0 or 1), kind (code), maximum jd tt (days), maximum sun altitude (rad), magnitude (number), moon sun ratio (number), first contact jd tt (days), first contact sun altitude (rad), second contact jd tt (days), second contact sun altitude (rad), third contact jd tt (days), third contact sun altitude (rad), fourth contact jd tt (days), fourth contact sun altitude (rad) |
+| `Sky::nextApsisKepler(float $jdTt, int $apsis, float $epochJdTt, float $meanAnomaly, float $meanMotion, float $semiMajorAxis, float $eccentricity)`<br>`Sky::nextApsisKeplerPropagate` and `...F32` | jd tt (days), apsis (code), epoch jd tt (days), mean anomaly (rad), mean motion (orbit element), semi major axis (orbit element), eccentricity (number) | jd tt (days), distance (km, au for the Sun) |
+| `Sky::julianDay(int $year, int $month, float $day)`<br>`Sky::julianDayPropagate` and `...F32` | year (whole years), month (number), day (days) | out (days) |
+| `Sky::dayOfYear(int $year, int $month, int $day)` | year (whole years), month (number), day (days) | out (number) |
+| `Sky::gregorianEaster(int $year)` | year (whole years) | month (number), day (days) |
+| `Sky::dayOfWeek(float $jd)` | jd (days) | out (number) |
+| `Sky::jdFromUnix(float $seconds)`<br>`Sky::jdFromUnixPropagate` and `...F32` | seconds (s) | out (days) |
 | `Sky::moonTopocentric(float $jdUt1, float $deltaT, float $latitude, float $longitude, float $heightM)`<br>`Sky::moonTopocentricPropagate` and `...F32` | jd ut1 (days), delta t (s), latitude (rad), longitude (rad), height m (m) | right ascension (rad), declination (rad) |
 | `Sky::equationOfTime(float $jdTt)`<br>`Sky::equationOfTimePropagate` and `...F32` | jd tt (days) | out (rad) |
 | `Sky::sunHourAngle(float $jdUt1, float $deltaT, float $longitude)`<br>`Sky::sunHourAnglePropagate` and `...F32` | jd ut1 (days), delta t (s), longitude (rad) | out (rad) |
 | `Sky::sunHorizontal(float $jdUt1, float $deltaT, float $latitude, float $longitude)`<br>`Sky::sunHorizontalPropagate` and `...F32` | jd ut1 (days), delta t (s), latitude (rad), longitude (rad) | azimuth (rad), altitude (rad) |
-| `Sky::nextMoonApsis(float $jdTt)`<br>`Sky::nextMoonApsisPropagate` and `...F32` | jd tt (days) | perigee (flag), jd tt (days), distance (km, au for the Sun) |
-| `Sky::nextMoonNode(float $jdTt)`<br>`Sky::nextMoonNodePropagate` and `...F32` | jd tt (days) | ascending (flag), jd tt (days) |
-| `Sky::nextLunarEclipse(float $jdTt)`<br>`Sky::nextLunarEclipsePropagate` and `...F32` | jd tt (days) | kind (code), jd tt (days), separation (rad), umbral magnitude (number), penumbral magnitude (number) |
+| `Sky::nextMoonApsis(float $jdTt)`<br>`Sky::nextMoonApsisPropagate` and `...F32` | jd tt (days) | perigee (flag 0 or 1), jd tt (days), distance (km, au for the Sun) |
+| `Sky::nextMoonNode(float $jdTt)`<br>`Sky::nextMoonNodePropagate` and `...F32` | jd tt (days) | ascending (flag 0 or 1), jd tt (days) |
+| `Sky::nextLunarEclipse(float $jdTt)`<br>`Sky::nextLunarEclipsePropagate` and `...F32` | jd tt (days) | kind (code), jd tt (days), separation (number), umbral magnitude (number), penumbral magnitude (number) |
 | `Sky::nextSolarEclipse(float $jdTt)`<br>`Sky::nextSolarEclipsePropagate` and `...F32` | jd tt (days) | kind (code), jd tt (days), axis distance (km, au for the Sun) |
 | `Sky::nextSolarLongitude(float $jdTt, float $longitude)`<br>`Sky::nextSolarLongitudePropagate` and `...F32` | jd tt (days), longitude (rad) | out (rad) |
-| `Sky::equinoxSolstice(int $year, int $k)` | year (years), k (rad) | out (rad) |
-| `Sky::lunarShadowRadii(float $jdTt)`<br>`Sky::lunarShadowRadiiPropagate` and `...F32` | jd tt (days) | umbra (rad), penumbra (rad) |
+| `Sky::equinoxSolstice(int $year, int $k)` | year (whole years), k (code) | out (rad) |
+| `Sky::lunarShadowRadii(float $jdTt)`<br>`Sky::lunarShadowRadiiPropagate` and `...F32` | jd tt (days) | umbra (km), penumbra (km) |
 | `Sky::errorKind(int $code)` | code (rad) | a number or a text |
 | `Sky::errorKindName(int $code)` | code (rad) | a number or a text |
 | `Sky::version()` | none | a number or a text |
 | `Sky::parallacticAngle(float $hourAngle, float $declination, float $latitude)`<br>`Sky::parallacticAnglePropagate` and `...F32` | hour angle (rad), declination (rad), latitude (rad) | out (rad) |
-| `Sky::unixFromJd(float $jd)`<br>`Sky::unixFromJdPropagate` and `...F32` | jd (days) | out (rad) |
+| `Sky::unixFromJd(float $jd)`<br>`Sky::unixFromJdPropagate` and `...F32` | jd (days) | out (s) |
 | `Sky::moonHorizontal(float $jdUt1, float $deltaT, float $latitude, float $longitude, float $heightM)`<br>`Sky::moonHorizontalPropagate` and `...F32` | jd ut1 (days), delta t (s), latitude (rad), longitude (rad), height m (m) | azimuth (rad), altitude (rad) |
 | `Sky::refractionFromTrue(float $altitude, float $pressureHpa, float $temperatureC)`<br>`Sky::refractionFromTruePropagate` and `...F32` | altitude (rad), pressure hpa (hPa), temperature c (deg C) | out (rad) |
 | `Sky::equatorialToEcliptic(float $rightAscension, float $declination, float $obliquity)`<br>`Sky::equatorialToEclipticPropagate` and `...F32` | right ascension (rad), declination (rad), obliquity (rad) | longitude (rad), latitude (rad) |
@@ -219,7 +219,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd (days).
 
-**Result:** a `CalendarDateValues`: year (years), month (number), day (days).
+**Result:** a `CalendarDateValues`: year (whole years), month (number), day (days).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -231,9 +231,9 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **In plain words:** Tells you how much the Earth's turning differs from a perfect clock in a given year. You need it for the time functions and for sunrise and moonrise.
 
-**Inputs:** year (years).
+**Inputs:** year (whole years).
 
-**Result:** out (rad).
+**Result:** out (s).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -247,7 +247,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd ut1 (days), delta t (s).
 
-**Result:** out (rad).
+**Result:** out (days).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -261,7 +261,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd tt (days), delta t (s).
 
-**Result:** out (rad).
+**Result:** out (days).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -457,7 +457,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** phase angle (rad).
 
-**Result:** out (rad).
+**Result:** out (0 to 1).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -513,7 +513,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd ut1 start (days), delta t (s), latitude (rad), longitude (rad).
 
-**Result:** a `DayEvents`: rise (rad), transit (rad), set (flag), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1).
+**Result:** a `DayEvents`: rise (days), transit (days), set (days), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -527,7 +527,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd ut1 start (days), delta t (s), latitude (rad), longitude (rad).
 
-**Result:** a `DayEvents`: rise (rad), transit (rad), set (flag), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1).
+**Result:** a `DayEvents`: rise (days), transit (days), set (days), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -541,7 +541,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd ut1 start (days), delta t (s), latitude (rad), longitude (rad), kind (code).
 
-**Result:** a `DayEvents`: rise (rad), transit (rad), set (flag), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1).
+**Result:** a `DayEvents`: rise (days), transit (days), set (days), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -553,9 +553,9 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **In plain words:** Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. In Rust it is `ricemath_sky::whole_task::sun_times`, not at the crate root. C, WebAssembly and Python have it too. C, WebAssembly and Python take plain numbers: a caller with measured inputs uses `sun_rise_set_u` and `twilight_u`.
 
-**Inputs:** year (years), month (number), day (days), utc offset hours (h), latitude deg (deg), longitude deg (deg).
+**Inputs:** year (whole years), month (number), day (days), utc offset hours (h), latitude deg (deg), longitude deg (deg).
 
-**Result:** a `SunTimesValues`: sunrise (rad), noon (rad), sunset (flag), civil dawn (rad), civil dusk (rad), nautical dawn (rad), nautical dusk (rad), astronomical dawn (rad), astronomical dusk (rad), has sunrise (flag 0 or 1), has noon (flag 0 or 1), has sunset (flag 0 or 1), has civil dawn (flag 0 or 1), has civil dusk (flag 0 or 1), has nautical dawn (flag 0 or 1), has nautical dusk (flag 0 or 1), has astronomical dawn (flag 0 or 1), has astronomical dusk (flag 0 or 1), day length (days), kind (code), delta t (s).
+**Result:** a `SunTimesValues`: sunrise (days), noon (days), sunset (days), civil dawn (days), civil dusk (days), nautical dawn (days), nautical dusk (days), astronomical dawn (days), astronomical dusk (days), has sunrise (flag 0 or 1), has noon (flag 0 or 1), has sunset (flag 0 or 1), has civil dawn (flag 0 or 1), has civil dusk (flag 0 or 1), has nautical dawn (flag 0 or 1), has nautical dusk (flag 0 or 1), has astronomical dawn (flag 0 or 1), has astronomical dusk (flag 0 or 1), day length (days), kind (code), delta t (s).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -567,9 +567,9 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.
 
-**Inputs:** year (years), month (number), day (days).
+**Inputs:** year (whole years), month (number), day (days).
 
-**Result:** out (rad).
+**Result:** out (days).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
