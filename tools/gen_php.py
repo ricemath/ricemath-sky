@@ -432,7 +432,7 @@ UNIT_RULES = (
     ("fraction", "0 to 1"), ("magnitude", "number"), ("ratio", "number"),
     ("eccentricity", "number"), ("mean_motion", "orbit element"),
     ("semi_major", "orbit element"), ("distance_km", "km"), ("distance", "km, au for the Sun"),
-    ("radius", "km"), ("radii", "km"), ("umbra", "km"), ("penumbra", "km"),
+    ("radius", "km"), ("radii", "km"), ("separation", "rad"),
     ("year", "whole years"), ("month", "number"), ("day", "days"),
     ("kind", "code"), ("quarter", "code"), ("apsis", "code"), ("k", "code"),
 )
@@ -460,7 +460,8 @@ def out_unit(func: str, name: str) -> str:
 
 def describe(items: list[tuple[str, str]], func: str = "") -> str:
     """Return a list of names with units."""
-    text = ", ".join(f"{n.replace('_', ' ')} ({out_unit(func, n)})" for _, n in items)
+    names = [("result" if n == "out" else n.replace("_", " "), out_unit(func, n)) for _, n in items]
+    text = ", ".join(f"{name} ({unit})" for name, unit in names)
     return text or "none"
 
 

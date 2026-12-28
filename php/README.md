@@ -138,24 +138,24 @@ share the line of the plain call. The package has no `bulk` or `batch` call, bec
 | Call | Inputs, with units | Result, with units |
 |---|---|---|
 | `Sky::calendarDate(float $jd)` | jd (days) | year (whole years), month (number), day (days) |
-| `Sky::deltaT(float $year)`<br>`Sky::deltaTPropagate` and `...F32` | year (whole years) | out (s) |
-| `Sky::ttFromUt1(float $jdUt1, float $deltaT)`<br>`Sky::ttFromUt1Propagate` and `...F32` | jd ut1 (days), delta t (s) | out (days) |
-| `Sky::ut1FromTt(float $jdTt, float $deltaT)`<br>`Sky::ut1FromTtPropagate` and `...F32` | jd tt (days), delta t (s) | out (days) |
-| `Sky::meanObliquity(float $jdTt)`<br>`Sky::meanObliquityPropagate` and `...F32` | jd tt (days) | out (rad) |
+| `Sky::deltaT(float $year)`<br>`Sky::deltaTPropagate` and `...F32` | year (whole years) | result (s) |
+| `Sky::ttFromUt1(float $jdUt1, float $deltaT)`<br>`Sky::ttFromUt1Propagate` and `...F32` | jd ut1 (days), delta t (s) | result (days) |
+| `Sky::ut1FromTt(float $jdTt, float $deltaT)`<br>`Sky::ut1FromTtPropagate` and `...F32` | jd tt (days), delta t (s) | result (days) |
+| `Sky::meanObliquity(float $jdTt)`<br>`Sky::meanObliquityPropagate` and `...F32` | jd tt (days) | result (rad) |
 | `Sky::nutation(float $jdTt)`<br>`Sky::nutationPropagate` and `...F32` | jd tt (days) | longitude (rad), obliquity (rad) |
 | `Sky::eclipticToEquatorial(float $longitude, float $latitude, float $obliquity)`<br>`Sky::eclipticToEquatorialPropagate` and `...F32` | longitude (rad), latitude (rad), obliquity (rad) | right ascension (rad), declination (rad) |
 | `Sky::equatorialToHorizontal(float $hourAngle, float $declination, float $latitude)`<br>`Sky::equatorialToHorizontalPropagate` and `...F32` | hour angle (rad), declination (rad), latitude (rad) | azimuth (rad), altitude (rad) |
-| `Sky::greenwichMeanSiderealTime(float $jdUt1)`<br>`Sky::greenwichMeanSiderealTimePropagate` and `...F32` | jd ut1 (days) | out (rad) |
-| `Sky::greenwichApparentSiderealTime(float $jdUt1, float $jdTt)`<br>`Sky::greenwichApparentSiderealTimePropagate` and `...F32` | jd ut1 (days), jd tt (days) | out (rad) |
-| `Sky::angularSeparation(float $ra1, float $dec1, float $ra2, float $dec2)`<br>`Sky::angularSeparationPropagate` and `...F32` | ra1 (rad), dec1 (rad), ra2 (rad), dec2 (rad) | out (rad) |
+| `Sky::greenwichMeanSiderealTime(float $jdUt1)`<br>`Sky::greenwichMeanSiderealTimePropagate` and `...F32` | jd ut1 (days) | result (rad) |
+| `Sky::greenwichApparentSiderealTime(float $jdUt1, float $jdTt)`<br>`Sky::greenwichApparentSiderealTimePropagate` and `...F32` | jd ut1 (days), jd tt (days) | result (rad) |
+| `Sky::angularSeparation(float $ra1, float $dec1, float $ra2, float $dec2)`<br>`Sky::angularSeparationPropagate` and `...F32` | ra1 (rad), dec1 (rad), ra2 (rad), dec2 (rad) | result (rad) |
 | `Sky::sunPosition(float $jdTt)`<br>`Sky::sunPositionPropagate` and `...F32` | jd tt (days) | true longitude (rad), apparent longitude (rad), distance (km, au for the Sun), right ascension (rad), declination (rad) |
 | `Sky::moonPosition(float $jdTt)`<br>`Sky::moonPositionPropagate` and `...F32` | jd tt (days) | longitude (rad), latitude (rad), distance (km, au for the Sun), parallax (rad), apparent longitude (rad), right ascension (rad), declination (rad) |
 | `Sky::geocentricObserver(float $latitude, float $heightM)`<br>`Sky::geocentricObserverPropagate` and `...F32` | latitude (rad), height m (m) | rho sin (equatorial radii), rho cos (equatorial radii) |
 | `Sky::topocentricEquatorial(float $rightAscension, float $declination, float $distanceKm, float $latitude, float $heightM, float $localSiderealTime)`<br>`Sky::topocentricEquatorialPropagate` and `...F32` | right ascension (rad), declination (rad), distance km (km), latitude (rad), height m (m), local sidereal time (rad) | right ascension (rad), declination (rad) |
-| `Sky::refractionFromApparent(float $altitude, float $pressureHpa, float $temperatureC)`<br>`Sky::refractionFromApparentPropagate` and `...F32` | altitude (rad), pressure hpa (hPa), temperature c (deg C) | out (rad) |
-| `Sky::phaseAngle(float $elongation, float $sunDistanceKm, float $moonDistanceKm)`<br>`Sky::phaseAnglePropagate` and `...F32` | elongation (rad), sun distance km (km), moon distance km (km) | out (rad) |
-| `Sky::illuminatedFraction(float $phaseAngle)`<br>`Sky::illuminatedFractionPropagate` and `...F32` | phase angle (rad) | out (0 to 1) |
-| `Sky::brightLimbAngle(float $sunRightAscension, float $sunDeclination, float $moonRightAscension, float $moonDeclination)`<br>`Sky::brightLimbAnglePropagate` and `...F32` | sun right ascension (rad), sun declination (rad), moon right ascension (rad), moon declination (rad) | out (rad) |
+| `Sky::refractionFromApparent(float $altitude, float $pressureHpa, float $temperatureC)`<br>`Sky::refractionFromApparentPropagate` and `...F32` | altitude (rad), pressure hpa (hPa), temperature c (deg C) | result (rad) |
+| `Sky::phaseAngle(float $elongation, float $sunDistanceKm, float $moonDistanceKm)`<br>`Sky::phaseAnglePropagate` and `...F32` | elongation (rad), sun distance km (km), moon distance km (km) | result (rad) |
+| `Sky::illuminatedFraction(float $phaseAngle)`<br>`Sky::illuminatedFractionPropagate` and `...F32` | phase angle (rad) | result (0 to 1) |
+| `Sky::brightLimbAngle(float $sunRightAscension, float $sunDeclination, float $moonRightAscension, float $moonDeclination)`<br>`Sky::brightLimbAnglePropagate` and `...F32` | sun right ascension (rad), sun declination (rad), moon right ascension (rad), moon declination (rad) | result (rad) |
 | `Sky::moonIllumination(float $jdTt)`<br>`Sky::moonIlluminationPropagate` and `...F32` | jd tt (days) | elongation (rad), phase angle (rad), illuminated fraction (0 to 1) |
 | `Sky::nextMoonQuarter(float $jdTt)`<br>`Sky::nextMoonQuarterPropagate` and `...F32` | jd tt (days) | quarter (code), jd tt (days) |
 | `Sky::sunRiseSet(float $jdUt1Start, float $deltaT, float $latitude, float $longitude)` | jd ut1 start (days), delta t (s), latitude (rad), longitude (rad) | rise (days), transit (days), set (days), has rise (flag 0 or 1), has transit (flag 0 or 1), has set (flag 0 or 1) |
@@ -164,29 +164,29 @@ share the line of the plain call. The package has no `bulk` or `batch` call, bec
 | `Sky::sunTimes(int $year, int $month, int $day, float $utcOffsetHours, float $latitudeDeg, float $longitudeDeg)` | year (whole years), month (number), day (days), utc offset hours (h), latitude deg (deg), longitude deg (deg) | sunrise (days), noon (days), sunset (days), civil dawn (days), civil dusk (days), nautical dawn (days), nautical dusk (days), astronomical dawn (days), astronomical dusk (days), has sunrise (flag 0 or 1), has noon (flag 0 or 1), has sunset (flag 0 or 1), has civil dawn (flag 0 or 1), has civil dusk (flag 0 or 1), has nautical dawn (flag 0 or 1), has nautical dusk (flag 0 or 1), has astronomical dawn (flag 0 or 1), has astronomical dusk (flag 0 or 1), day length (days), kind (code), delta t (s) |
 | `Sky::localSolarEclipse(float $jdTt, float $deltaT, float $latitude, float $longitude, float $heightM)` | jd tt (days), delta t (s), latitude (rad), longitude (rad), height m (m) | has eclipse (flag 0 or 1), has second contact (flag 0 or 1), has third contact (flag 0 or 1), kind (code), maximum jd tt (days), maximum sun altitude (rad), magnitude (number), moon sun ratio (number), first contact jd tt (days), first contact sun altitude (rad), second contact jd tt (days), second contact sun altitude (rad), third contact jd tt (days), third contact sun altitude (rad), fourth contact jd tt (days), fourth contact sun altitude (rad) |
 | `Sky::nextApsisKepler(float $jdTt, int $apsis, float $epochJdTt, float $meanAnomaly, float $meanMotion, float $semiMajorAxis, float $eccentricity)`<br>`Sky::nextApsisKeplerPropagate` and `...F32` | jd tt (days), apsis (code), epoch jd tt (days), mean anomaly (rad), mean motion (orbit element), semi major axis (orbit element), eccentricity (number) | jd tt (days), distance (km, au for the Sun) |
-| `Sky::julianDay(int $year, int $month, float $day)`<br>`Sky::julianDayPropagate` and `...F32` | year (whole years), month (number), day (days) | out (days) |
-| `Sky::dayOfYear(int $year, int $month, int $day)` | year (whole years), month (number), day (days) | out (number) |
+| `Sky::julianDay(int $year, int $month, float $day)`<br>`Sky::julianDayPropagate` and `...F32` | year (whole years), month (number), day (days) | result (days) |
+| `Sky::dayOfYear(int $year, int $month, int $day)` | year (whole years), month (number), day (days) | result (number) |
 | `Sky::gregorianEaster(int $year)` | year (whole years) | month (number), day (days) |
-| `Sky::dayOfWeek(float $jd)` | jd (days) | out (number) |
-| `Sky::jdFromUnix(float $seconds)`<br>`Sky::jdFromUnixPropagate` and `...F32` | seconds (s) | out (days) |
+| `Sky::dayOfWeek(float $jd)` | jd (days) | result (number) |
+| `Sky::jdFromUnix(float $seconds)`<br>`Sky::jdFromUnixPropagate` and `...F32` | seconds (s) | result (days) |
 | `Sky::moonTopocentric(float $jdUt1, float $deltaT, float $latitude, float $longitude, float $heightM)`<br>`Sky::moonTopocentricPropagate` and `...F32` | jd ut1 (days), delta t (s), latitude (rad), longitude (rad), height m (m) | right ascension (rad), declination (rad) |
-| `Sky::equationOfTime(float $jdTt)`<br>`Sky::equationOfTimePropagate` and `...F32` | jd tt (days) | out (rad) |
-| `Sky::sunHourAngle(float $jdUt1, float $deltaT, float $longitude)`<br>`Sky::sunHourAnglePropagate` and `...F32` | jd ut1 (days), delta t (s), longitude (rad) | out (rad) |
+| `Sky::equationOfTime(float $jdTt)`<br>`Sky::equationOfTimePropagate` and `...F32` | jd tt (days) | result (rad) |
+| `Sky::sunHourAngle(float $jdUt1, float $deltaT, float $longitude)`<br>`Sky::sunHourAnglePropagate` and `...F32` | jd ut1 (days), delta t (s), longitude (rad) | result (rad) |
 | `Sky::sunHorizontal(float $jdUt1, float $deltaT, float $latitude, float $longitude)`<br>`Sky::sunHorizontalPropagate` and `...F32` | jd ut1 (days), delta t (s), latitude (rad), longitude (rad) | azimuth (rad), altitude (rad) |
 | `Sky::nextMoonApsis(float $jdTt)`<br>`Sky::nextMoonApsisPropagate` and `...F32` | jd tt (days) | perigee (flag 0 or 1), jd tt (days), distance (km, au for the Sun) |
 | `Sky::nextMoonNode(float $jdTt)`<br>`Sky::nextMoonNodePropagate` and `...F32` | jd tt (days) | ascending (flag 0 or 1), jd tt (days) |
 | `Sky::nextLunarEclipse(float $jdTt)`<br>`Sky::nextLunarEclipsePropagate` and `...F32` | jd tt (days) | kind (code), jd tt (days), separation (number), umbral magnitude (number), penumbral magnitude (number) |
 | `Sky::nextSolarEclipse(float $jdTt)`<br>`Sky::nextSolarEclipsePropagate` and `...F32` | jd tt (days) | kind (code), jd tt (days), axis distance (km, au for the Sun) |
-| `Sky::nextSolarLongitude(float $jdTt, float $longitude)`<br>`Sky::nextSolarLongitudePropagate` and `...F32` | jd tt (days), longitude (rad) | out (rad) |
-| `Sky::equinoxSolstice(int $year, int $k)` | year (whole years), k (code) | out (rad) |
-| `Sky::lunarShadowRadii(float $jdTt)`<br>`Sky::lunarShadowRadiiPropagate` and `...F32` | jd tt (days) | umbra (km), penumbra (km) |
+| `Sky::nextSolarLongitude(float $jdTt, float $longitude)`<br>`Sky::nextSolarLongitudePropagate` and `...F32` | jd tt (days), longitude (rad) | result (rad) |
+| `Sky::equinoxSolstice(int $year, int $k)` | year (whole years), k (code) | result (rad) |
+| `Sky::lunarShadowRadii(float $jdTt)`<br>`Sky::lunarShadowRadiiPropagate` and `...F32` | jd tt (days) | umbra (rad), penumbra (rad) |
 | `Sky::errorKind(int $code)` | code (rad) | a number or a text |
 | `Sky::errorKindName(int $code)` | code (rad) | a number or a text |
 | `Sky::version()` | none | a number or a text |
-| `Sky::parallacticAngle(float $hourAngle, float $declination, float $latitude)`<br>`Sky::parallacticAnglePropagate` and `...F32` | hour angle (rad), declination (rad), latitude (rad) | out (rad) |
-| `Sky::unixFromJd(float $jd)`<br>`Sky::unixFromJdPropagate` and `...F32` | jd (days) | out (s) |
+| `Sky::parallacticAngle(float $hourAngle, float $declination, float $latitude)`<br>`Sky::parallacticAnglePropagate` and `...F32` | hour angle (rad), declination (rad), latitude (rad) | result (rad) |
+| `Sky::unixFromJd(float $jd)`<br>`Sky::unixFromJdPropagate` and `...F32` | jd (days) | result (s) |
 | `Sky::moonHorizontal(float $jdUt1, float $deltaT, float $latitude, float $longitude, float $heightM)`<br>`Sky::moonHorizontalPropagate` and `...F32` | jd ut1 (days), delta t (s), latitude (rad), longitude (rad), height m (m) | azimuth (rad), altitude (rad) |
-| `Sky::refractionFromTrue(float $altitude, float $pressureHpa, float $temperatureC)`<br>`Sky::refractionFromTruePropagate` and `...F32` | altitude (rad), pressure hpa (hPa), temperature c (deg C) | out (rad) |
+| `Sky::refractionFromTrue(float $altitude, float $pressureHpa, float $temperatureC)`<br>`Sky::refractionFromTruePropagate` and `...F32` | altitude (rad), pressure hpa (hPa), temperature c (deg C) | result (rad) |
 | `Sky::equatorialToEcliptic(float $rightAscension, float $declination, float $obliquity)`<br>`Sky::equatorialToEclipticPropagate` and `...F32` | right ascension (rad), declination (rad), obliquity (rad) | longitude (rad), latitude (rad) |
 | `Sky::horizontalToEquatorial(float $azimuth, float $altitude, float $latitude)`<br>`Sky::horizontalToEquatorialPropagate` and `...F32` | azimuth (rad), altitude (rad), latitude (rad) | hour angle (rad), declination (rad) |
 | `Sky::precessEquatorial(float $rightAscension, float $declination, float $jdTtFrom, float $jdTtTo)`<br>`Sky::precessEquatorialPropagate` and `...F32` | right ascension (rad), declination (rad), jd tt from (days), jd tt to (days) | right ascension (rad), declination (rad) |
@@ -233,7 +233,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** year (whole years).
 
-**Result:** out (s).
+**Result:** result (s).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -247,7 +247,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd ut1 (days), delta t (s).
 
-**Result:** out (days).
+**Result:** result (days).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -261,7 +261,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd tt (days), delta t (s).
 
-**Result:** out (days).
+**Result:** result (days).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -275,7 +275,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd tt (days).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -331,7 +331,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd ut1 (days).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -345,7 +345,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** jd ut1 (days), jd tt (days).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -359,7 +359,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** ra1 (rad), dec1 (rad), ra2 (rad), dec2 (rad).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -429,7 +429,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** altitude (rad), pressure hpa (hPa), temperature c (deg C).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -443,7 +443,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** elongation (rad), sun distance km (km), moon distance km (km).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -457,7 +457,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** phase angle (rad).
 
-**Result:** out (0 to 1).
+**Result:** result (0 to 1).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -471,7 +471,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** sun right ascension (rad), sun declination (rad), moon right ascension (rad), moon declination (rad).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -569,7 +569,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** year (whole years), month (number), day (days).
 
-**Result:** out (days).
+**Result:** result (days).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
@@ -583,7 +583,7 @@ The C calls with the end `_u` take a measured struct by value. Use the `Propagat
 
 **Inputs:** altitude (rad), pressure hpa (hPa), temperature c (deg C).
 
-**Result:** out (rad).
+**Result:** result (rad).
 
 **It fails when:** the C library refuses an input. The call throws `SkyException`.
 
