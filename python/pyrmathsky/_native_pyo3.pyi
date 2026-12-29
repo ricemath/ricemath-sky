@@ -3,69 +3,7 @@
 from collections.abc import Callable
 from typing import Any, TypeAlias
 
-__all__: list[str] = [
-    "InvalidInputError",
-    "NoConvergenceError",
-    "NoValueError",
-    "SkyError",
-    "_class_for_status",
-    "_raise_rust_error",
-    "angular_separation",
-    "bright_limb_angle",
-    "calendar_date",
-    "constellation_at",
-    "constellation_at_b1875",
-    "day_of_week",
-    "delta_t",
-    "ecliptic_to_equatorial",
-    "equation_of_time",
-    "equatorial_to_ecliptic",
-    "equatorial_to_galactic",
-    "equatorial_to_horizontal",
-    "equinox_solstice",
-    "galactic_to_equatorial",
-    "geocentric_observer",
-    "greenwich_apparent_sidereal_time",
-    "greenwich_mean_sidereal_time",
-    "horizontal_to_equatorial",
-    "illuminated_fraction",
-    "jd_from_unix",
-    "julian_day",
-    "local_solar_eclipse",
-    "lunar_shadow_radii",
-    "mean_obliquity",
-    "moon_horizontal",
-    "moon_illumination",
-    "moon_position",
-    "moon_rise_set",
-    "moon_topocentric",
-    "next_apsis_kepler",
-    "next_apsis_search",
-    "next_lunar_eclipse",
-    "next_moon_apsis",
-    "next_moon_node",
-    "next_moon_quarter",
-    "next_solar_eclipse",
-    "next_solar_longitude",
-    "nutation",
-    "parallactic_angle",
-    "phase_angle",
-    "planet_transit_search",
-    "precess_equatorial",
-    "refraction_from_apparent",
-    "refraction_from_true",
-    "rise_transit_set",
-    "sun_horizontal",
-    "sun_hour_angle",
-    "sun_position",
-    "sun_rise_set",
-    "sun_times",
-    "topocentric_equatorial",
-    "tt_from_ut1",
-    "twilight",
-    "unix_from_jd",
-    "ut1_from_tt",
-]
+__all__: list[str]
 
 class SkyError(Exception):
     code: int
@@ -294,42 +232,61 @@ def next_moon_quarter(jd_tt: float) -> tuple[int, float]: ...
 # Functions added for the C library functions that this layer lacked.
 def _class_for_status(code: int) -> type[SkyError]: ...
 def _raise_rust_error(kind: int) -> None: ...
+@_doc("Units: jd is in days. Range: finite supported dates. Example: day_of_week(2451545.0)")
 def day_of_week(jd: float) -> int: ...
+@_doc("Units: seconds. Range: finite values. Example: jd_from_unix(0.0)")
 def jd_from_unix(seconds: float) -> float: ...
+@_doc("Units: jd is in days. Range: finite values. Example: unix_from_jd(2440587.5)")
 def unix_from_jd(jd: float) -> float: ...
+@_doc("Units: radians and days. Range: finite supported dates. Example: equation_of_time(2451545.0)")
 def equation_of_time(jd_tt: float) -> float: ...
+@_doc("Units: radians, seconds and days. Range: finite supported values. Example: sun_hour_angle(2451545.0, 64.0, 0.0)")
 def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ...
+@_doc("Units: radians, seconds and days. Range: finite supported values. Example: sun_horizontal(2451545.0, 64.0, 0.5, 0.0)")
 def sun_horizontal(
     jd_ut1: float,
     delta_t: float,
     latitude: float,
     longitude: float,
 ) -> tuple[float, float]: ...
+@_doc("Units: radians. Range: finite angles. Example: parallactic_angle(1.0, 0.5, 0.7)")
 def parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float: ...
+@_doc("Units: radians. Range: finite angles. Example: equatorial_to_ecliptic(1.0, 0.5, 0.409)")
 def equatorial_to_ecliptic(
     right_ascension: float,
     declination: float,
     obliquity: float,
 ) -> tuple[float, float]: ...
+@_doc("Units: radians. Range: finite angles. Example: horizontal_to_equatorial(1.0, 0.5, 0.7)")
 def horizontal_to_equatorial(
     azimuth: float,
     altitude: float,
     latitude: float,
 ) -> tuple[float, float]: ...
+@_doc("Units: radians and days. Range: finite supported dates. Example: precess_equatorial(1.0, 0.5, 2451545.0, 2460000.5)")
 def precess_equatorial(
     right_ascension: float,
     declination: float,
     jd_tt_from: float,
     jd_tt_to: float,
 ) -> tuple[float, float]: ...
+@_doc("Units: radians. Range: finite angles. Example: equatorial_to_galactic(1.0, 0.5)")
 def equatorial_to_galactic(right_ascension: float, declination: float) -> tuple[float, float]: ...
+@_doc("Units: radians. Range: finite angles. Example: galactic_to_equatorial(1.0, 0.5)")
 def galactic_to_equatorial(longitude: float, latitude: float) -> tuple[float, float]: ...
+@_doc("Units: radians and days. Range: finite supported dates. Example: lunar_shadow_radii(2451545.0)")
 def lunar_shadow_radii(jd_tt: float) -> tuple[float, float]: ...
+@_doc("Units: days and kilometres. Range: finite supported dates. Example: next_moon_apsis(2451545.0)")
 def next_moon_apsis(jd_tt: float) -> tuple[bool, float, float]: ...
+@_doc("Units: days. Range: finite supported dates. Example: next_moon_node(2451545.0)")
 def next_moon_node(jd_tt: float) -> tuple[bool, float]: ...
+@_doc("Units: radians and days. Range: finite supported dates. Example: next_lunar_eclipse(2451545.0)")
 def next_lunar_eclipse(jd_tt: float) -> tuple[int, float, float, float, float]: ...
+@_doc("Units: radians and days. Range: finite supported dates. Example: next_solar_eclipse(2451545.0)")
 def next_solar_eclipse(jd_tt: float) -> tuple[int, float, float]: ...
+@_doc("Units: radians and days. Range: finite supported values. Example: next_solar_longitude(2451545.0, 0.0)")
 def next_solar_longitude(jd_tt: float, longitude: float) -> float: ...
+@_doc("Units: years and days. Range: integer year and season index 0 to 3. Example: equinox_solstice(2024, 0)")
 def equinox_solstice(year: int, k: int) -> float: ...
 
 # Source modules sun_events, moon_events and riseset.
