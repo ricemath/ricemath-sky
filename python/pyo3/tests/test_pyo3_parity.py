@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
 from types import ModuleType
 from typing import cast
 
@@ -126,13 +127,15 @@ def _stub_names(source: str) -> set[str]:
 
 
 def _missing_stub_names(native_names: set[str], stub_source: str) -> list[str]:
-    return sorted(name for name in native_names - _stub_names(stub_source) if not (name.startswith("__") and name.endswith("__")))
+    return sorted(
+        name
+        for name in native_names - _stub_names(stub_source)
+        if not (name.startswith("__") and name.endswith("__"))
+    )
 
 
 def test_stub_names_match_compiled_module() -> None:
     """Every non-dunder name exposed by the extension has a stub declaration."""
-    from pathlib import Path
-
     stub = Path(__file__).parents[2] / "pyrmathsky" / "_native_pyo3.pyi"
     missing = _missing_stub_names(set(dir(_native())), stub.read_text(encoding="utf-8"))
     _check(not missing, f"missing from _native_pyo3.pyi: {missing}")
@@ -140,7 +143,10 @@ def test_stub_names_match_compiled_module() -> None:
 
 def test_stub_name_check_reports_missing_function() -> None:
     """A removed stub declaration is reported by name."""
-    missing = _missing_stub_names({"present", "removed", "__name__"}, "def present() -> None: ...\n")
+    missing = _missing_stub_names(
+        {"present", "removed", "__name__"},
+        "def present() -> None: ...\n",
+    )
     _check(missing == ["removed"], f"reported names: {missing}")
 
 
