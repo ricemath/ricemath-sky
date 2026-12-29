@@ -141,8 +141,19 @@ def _missing_stub_names(native_names: set[str], stub_source: str) -> list[str]:
 def test_stub_names_match_compiled_module() -> None:
     """Every non-dunder name exposed by the extension has a stub declaration."""
     stub = Path(__file__).parents[2] / "pyrmathsky" / "_native_pyo3.pyi"
-    missing = _missing_stub_names(set(dir(_native())), stub.read_text(encoding="utf-8"))
+    native = _native()
+    source = stub.read_text(encoding="utf-8")
+    missing = _missing_stub_names(set(dir(native)), source)
     _check(not missing, f"missing from _native_pyo3.pyi: {missing}")
+    stub_tree = ast.parse(source)
+    stub_all = next(
+        node.value
+        for node in stub_tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
+    )
+    stub_exports = ast.literal_eval(stub_all)
+    _check(set(stub_exports) == set(native.__all__), "stub __all__ differs from compiled module")
 
 
 def test_stub_name_check_reports_missing_function() -> None:
