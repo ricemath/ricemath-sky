@@ -115,7 +115,9 @@ def _native() -> ModuleType:
 def _stub_names(source: str) -> set[str]:
     """Read names declared by a Python stub without importing typing dependencies."""
     names: set[str] = set()
-    for node in ast.parse(source).body:
+    pending = list(ast.parse(source).body)
+    while pending:
+        node = pending.pop()
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             names.add(node.name)
         elif isinstance(node, (ast.Assign, ast.AnnAssign)):
@@ -123,6 +125,8 @@ def _stub_names(source: str) -> set[str]:
             names.update(target.id for target in targets if isinstance(target, ast.Name))
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.If):
+            pending.extend(node.body)
     return names
 
 
