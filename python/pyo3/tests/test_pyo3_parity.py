@@ -2,6 +2,7 @@
 """Parity of the pyo3 module pyrmathsky._native_pyo3 with the ctypes layer pyrmathsky."""
 
 import array
+import ast
 import ctypes
 import dataclasses
 import importlib
@@ -108,6 +109,39 @@ def _check(ok: object, message: str) -> None:
 
 def _native() -> ModuleType:
     return importlib.import_module("pyrmathsky._native_pyo3")
+
+
+def _stub_names(source: str) -> set[str]:
+    """Read names declared by a Python stub without importing typing dependencies."""
+    names: set[str] = set()
+    for node in ast.parse(source).body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names.update(target.id for target in targets if isinstance(target, ast.Name))
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+    return names
+
+
+def _missing_stub_names(native_names: set[str], stub_source: str) -> list[str]:
+    return sorted(name for name in native_names - _stub_names(stub_source) if not (name.startswith("__") and name.endswith("__")))
+
+
+def test_stub_names_match_compiled_module() -> None:
+    """Every non-dunder name exposed by the extension has a stub declaration."""
+    from pathlib import Path
+
+    stub = Path(__file__).parents[2] / "pyrmathsky" / "_native_pyo3.pyi"
+    missing = _missing_stub_names(set(dir(_native())), stub.read_text(encoding="utf-8"))
+    _check(not missing, f"missing from _native_pyo3.pyi: {missing}")
+
+
+def test_stub_name_check_reports_missing_function() -> None:
+    """A removed stub declaration is reported by name."""
+    missing = _missing_stub_names({"present", "removed", "__name__"}, "def present() -> None: ...\n")
+    _check(missing == ["removed"], f"reported names: {missing}")
 
 
 def _sky() -> ModuleType:
