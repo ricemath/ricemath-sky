@@ -13,7 +13,6 @@ __all__ = [
     'angular_separation',
     'bright_limb_angle',
     'calendar_date',
-    'class_for_status',
     'constellation_at',
     'constellation_at_b1875',
     'day_of_week',
