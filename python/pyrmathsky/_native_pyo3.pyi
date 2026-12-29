@@ -3,6 +3,70 @@
 from collections.abc import Callable
 from typing import Any, TypeAlias
 
+__all__ = [
+    "InvalidInputError",
+    "NoConvergenceError",
+    "NoValueError",
+    "SkyError",
+    "_class_for_status",
+    "_raise_rust_error",
+    "angular_separation",
+    "bright_limb_angle",
+    "calendar_date",
+    "constellation_at",
+    "constellation_at_b1875",
+    "day_of_week",
+    "delta_t",
+    "ecliptic_to_equatorial",
+    "equation_of_time",
+    "equatorial_to_ecliptic",
+    "equatorial_to_galactic",
+    "equatorial_to_horizontal",
+    "equinox_solstice",
+    "galactic_to_equatorial",
+    "geocentric_observer",
+    "greenwich_apparent_sidereal_time",
+    "greenwich_mean_sidereal_time",
+    "horizontal_to_equatorial",
+    "illuminated_fraction",
+    "jd_from_unix",
+    "julian_day",
+    "local_solar_eclipse",
+    "lunar_shadow_radii",
+    "mean_obliquity",
+    "moon_horizontal",
+    "moon_illumination",
+    "moon_position",
+    "moon_rise_set",
+    "moon_topocentric",
+    "next_apsis_kepler",
+    "next_apsis_search",
+    "next_lunar_eclipse",
+    "next_moon_apsis",
+    "next_moon_node",
+    "next_moon_quarter",
+    "next_solar_eclipse",
+    "next_solar_longitude",
+    "nutation",
+    "parallactic_angle",
+    "phase_angle",
+    "planet_transit_search",
+    "precess_equatorial",
+    "refraction_from_apparent",
+    "refraction_from_true",
+    "rise_transit_set",
+    "sun_horizontal",
+    "sun_hour_angle",
+    "sun_position",
+    "sun_rise_set",
+    "sun_times",
+    "topocentric_equatorial",
+    "tt_from_ut1",
+    "twilight",
+    "unix_from_jd",
+    "ut1_from_tt",
+]
+
 class SkyError(Exception):
     code: int
     kind: int
@@ -226,6 +290,47 @@ def moon_illumination(jd_tt: float) -> tuple[float, float, float]: ...
 * InvalidInputError.
 * Example: next_moon_quarter(2451545.0)""")
 def next_moon_quarter(jd_tt: float) -> tuple[int, float]: ...
+
+# These declarations stay out of the generated binding documentation scan.
+def _class_for_status(code: int) -> type[SkyError]: ...
+def _raise_rust_error(kind: int) -> None: ...
+def day_of_week(jd: float) -> int: ...
+def jd_from_unix(seconds: float) -> float: ...
+def unix_from_jd(jd: float) -> float: ...
+def equation_of_time(jd_tt: float) -> float: ...
+def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ...
+def sun_horizontal(
+    jd_ut1: float,
+    delta_t: float,
+    latitude: float,
+    longitude: float,
+) -> tuple[float, float]: ...
+def parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float: ...
+def equatorial_to_ecliptic(
+    right_ascension: float,
+    declination: float,
+    obliquity: float,
+) -> tuple[float, float]: ...
+def horizontal_to_equatorial(
+    azimuth: float,
+    altitude: float,
+    latitude: float,
+) -> tuple[float, float]: ...
+def precess_equatorial(
+    right_ascension: float,
+    declination: float,
+    jd_tt_from: float,
+    jd_tt_to: float,
+) -> tuple[float, float]: ...
+def equatorial_to_galactic(right_ascension: float, declination: float) -> tuple[float, float]: ...
+def galactic_to_equatorial(longitude: float, latitude: float) -> tuple[float, float]: ...
+def lunar_shadow_radii(jd_tt: float) -> tuple[float, float]: ...
+def next_moon_apsis(jd_tt: float) -> tuple[bool, float, float]: ...
+def next_moon_node(jd_tt: float) -> tuple[bool, float]: ...
+def next_lunar_eclipse(jd_tt: float) -> tuple[int, float, float, float, float]: ...
+def next_solar_eclipse(jd_tt: float) -> tuple[int, float, float]: ...
+def next_solar_longitude(jd_tt: float, longitude: float) -> float: ...
+def equinox_solstice(year: int, k: int) -> float: ...
 
 # Source modules sun_events, moon_events and riseset.
 @_doc("""
