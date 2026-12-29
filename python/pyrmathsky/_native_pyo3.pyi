@@ -49,6 +49,7 @@ __all__ = [
     'next_solar_longitude',
     'nutation',
     'parallactic_angle',
+    'planet_transit_search',
     'phase_angle',
     'precess_equatorial',
     'refraction_from_apparent',
