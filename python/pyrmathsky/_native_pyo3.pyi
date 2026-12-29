@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Any, TypeAlias
 
-__all__: list[str]
+__all__: list[str] = ...
 
 class SkyError(Exception):
     code: int
