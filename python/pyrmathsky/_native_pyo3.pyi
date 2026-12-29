@@ -232,42 +232,99 @@ def next_moon_quarter(jd_tt: float) -> tuple[int, float]: ...
 # These declarations stay out of the generated binding documentation scan.
 def _class_for_status(code: int) -> type[SkyError]: ...
 def _raise_rust_error(kind: int) -> None: ...
+#* Units: jd is a Julian day in days; the result is 0 (Sunday) to 6 (Saturday).
+#* Errors: InvalidInputError for a non-finite jd or a jd outside the supported range.
+#* Example: day_of_week(2451545.0)
 def day_of_week(jd: float) -> int: ...
+#* Units: seconds since 1970-01-01T00:00:00 UTC; the result is a Julian day in days.
+#* Errors: InvalidInputError for a non-finite or out-of-range value.
+#* Example: jd_from_unix(0.0)
 def jd_from_unix(seconds: float) -> float: ...
+#* Units: jd is a Julian day in days; the result is seconds since 1970-01-01T00:00:00 UTC.
+#* Errors: InvalidInputError for a non-finite or out-of-range jd.
+#* Example: unix_from_jd(2440587.5)
 def unix_from_jd(jd: float) -> float: ...
+#* Units: jd_tt is a TT Julian day; the result is in radians.
+#* Errors: InvalidInputError for a non-finite or out-of-range jd_tt.
+#* Example: equation_of_time(2451545.0)
 def equation_of_time(jd_tt: float) -> float: ...
+#* Units: jd_ut1 in days, delta_t in seconds, longitude in radians (east positive); the result is in radians.
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: sun_hour_angle(2451545.0, 64.0, 0.1)
 def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ...
+#* Units: jd_ut1 in days, delta_t in seconds, latitude and longitude in radians; azimuth and altitude in radians.
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: sun_horizontal(2451545.0, 64.0, 0.7, 0.1)
 def sun_horizontal(
     jd_ut1: float,
     delta_t: float,
     latitude: float,
     longitude: float,
 ) -> tuple[float, float]: ...
+#* Units: all angles in radians; the result is in radians.
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: parallactic_angle(0.5, 0.3, 0.7)
 def parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float: ...
+#* Units: all angles in radians.
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: equatorial_to_ecliptic(1.0, 0.5, 0.409)
 def equatorial_to_ecliptic(
     right_ascension: float,
     declination: float,
     obliquity: float,
 ) -> tuple[float, float]: ...
+#* Units: all angles in radians.
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: horizontal_to_equatorial(1.0, 0.5, 0.7)
 def horizontal_to_equatorial(
     azimuth: float,
     altitude: float,
     latitude: float,
 ) -> tuple[float, float]: ...
+#* Units: angles in radians; jd_tt_from and jd_tt_to are TT Julian days.
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: precess_equatorial(1.0, 0.5, 2451545.0, 2469807.5)
 def precess_equatorial(
     right_ascension: float,
     declination: float,
     jd_tt_from: float,
     jd_tt_to: float,
 ) -> tuple[float, float]: ...
+#* Units: angles in radians (J2000.0 equatorial to IAU galactic).
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: equatorial_to_galactic(1.0, 0.5)
 def equatorial_to_galactic(right_ascension: float, declination: float) -> tuple[float, float]: ...
+#* Units: angles in radians (IAU galactic to J2000.0 equatorial).
+#* Errors: InvalidInputError for a non-finite or out-of-range argument.
+#* Example: galactic_to_equatorial(2.0, 0.3)
 def galactic_to_equatorial(longitude: float, latitude: float) -> tuple[float, float]: ...
+#* Units: jd_tt in days; umbra and penumbra radii in radians.
+#* Errors: InvalidInputError for a non-finite jd_tt.
+#* Example: lunar_shadow_radii(2451545.0)
 def lunar_shadow_radii(jd_tt: float) -> tuple[float, float]: ...
+#* Units: jd_tt in days; the result time is a TT Julian day and the distance is in km.
+#* Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
+#* Example: next_moon_apsis(2451545.0)
 def next_moon_apsis(jd_tt: float) -> tuple[bool, float, float]: ...
+#* Units: jd_tt in days; the result time is a TT Julian day.
+#* Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
+#* Example: next_moon_node(2451545.0)
 def next_moon_node(jd_tt: float) -> tuple[bool, float]: ...
+#* Units: jd_tt in days; separation in radians; kind 0 penumbral, 1 partial, 2 total.
+#* Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
+#* Example: next_lunar_eclipse(2451545.0)
 def next_lunar_eclipse(jd_tt: float) -> tuple[int, float, float, float, float]: ...
+#* Units: jd_tt in days; axis_distance in Earth radii; kind is the C kind code.
+#* Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
+#* Example: next_solar_eclipse(2451545.0)
 def next_solar_eclipse(jd_tt: float) -> tuple[int, float, float]: ...
+#* Units: jd_tt in days, longitude in radians; the result is a TT Julian day.
+#* Errors: InvalidInputError for a non-finite argument; NoConvergenceError when the search fails.
+#* Example: next_solar_longitude(2451545.0, 0.0)
 def next_solar_longitude(jd_tt: float, longitude: float) -> float: ...
+#* Units: the result is a TT Julian day; k is 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice.
+#* Errors: InvalidInputError for k above 3 or a year outside the supported range.
+#* Example: equinox_solstice(2024, 0)
 def equinox_solstice(year: int, k: int) -> float: ...
 
 # Source modules sun_events, moon_events and riseset.
