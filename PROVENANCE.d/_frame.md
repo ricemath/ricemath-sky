@@ -12,6 +12,7 @@ The [specifications](spec/) record each source below. The "Read" column says wha
 | Lieske et al. (1977) | IAU 1980 obliquity. | none |
 | Delporte (1930) | Method only of the constellation lookup: boundaries in the B1875.0 frame. No table taken. | none |
 | Roman (1987) | Method only of the constellation lookup: first-row rule on rows ordered by declination. No table taken. | none |
+<!-- parts -->
 
 Constellation fixtures (`tests/fixtures/constellations.tsv`, made by `tools/oracle/gen_constellations.py`): the boundary rows in the fixture and in the spec are made up. They are not the IAU boundary table, and no boundary table is in the repository. The generator uses mpmath only and does not use results of the crate.
 | Aoki et al. (1982) | IAU 1982 sidereal time. | none |
