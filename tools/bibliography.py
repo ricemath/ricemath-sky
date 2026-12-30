@@ -22,7 +22,8 @@ PLAIN_READ = {
     "via": "not read itself; taken from another work that was read",
     "none": "not read: no one has read this work yet",
 }
-START, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+# Made files: not in git; --check writes them and does not compare them.
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 REFS_HEAD = "/// # References"
 
 
@@ -244,6 +245,9 @@ class Repo:
         self.gap_faults(errors)
         self.spec_faults(errors)
         for path, text in self.outputs().items():
+            if path.relative_to(self.root).as_posix() in MADE:
+                path.write_text(text, encoding="utf-8")
+                continue
             have = path.read_text(encoding="utf-8") if path.exists() else None
             if have != text:
                 errors.append(
@@ -361,15 +365,6 @@ class Repo:
         done = sum(1 for n in self.src if self.complete(n))
         return len(self.src), done, len(self.src) - done
 
-    def readme_line(self) -> str:
-        """Return the README line with the true counts."""
-        total, done, gap = self.counts()
-        return (
-            f"Sources: {done} of {total} public functions have a complete source and method entry; "
-            f"{gap} are open gaps (see [the "
-            f"bibliography](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/bibliography.md))."
-        )
-
     def outputs(self) -> dict[pathlib.Path, str]:
         """Every file that --write makes, as path -> text."""
         r = self.root
@@ -389,24 +384,6 @@ class Repo:
         fpath = r / "docs/pages/functions.md"
         if fpath.exists():
             out[fpath] = self.functions_page(fpath.read_text(encoding="utf-8"))
-        readme = r / "README.md"
-        if readme.exists():
-            text = readme.read_text(encoding="utf-8")
-            block = f"{START}\n{self.readme_line()}\n{END}"
-            if START in text:
-                text = re.sub(
-                    re.escape(START) + r".*?" + re.escape(END),
-                    lambda _m: block,
-                    text,
-                    flags=re.DOTALL,
-                )
-            else:
-                anchor = "\nFor the list of sources, what was read"
-                if anchor not in text:
-                    msg = "bibliography: README.md has no 'For the list of sources' line"
-                    raise SystemExit(msg)
-                text = text.replace(anchor, "\n" + block + "\n" + anchor, 1)
-            out[readme] = text
         return out
 
     @staticmethod

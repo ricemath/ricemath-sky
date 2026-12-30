@@ -177,12 +177,24 @@ class BibliographyTests(unittest.TestCase):
         )
 
     def test_written_file_that_differs_fails(self) -> None:
-        """Test: written file that differs fails."""
+        """Test: a doc comment that differs from what --write gives fails."""
         sample = Sample()
         self.addCleanup(sample.close)
         sample.faults()
-        (sample.root / "docs/bibliography/works.bib").write_text("changed\n", encoding="utf-8")
-        assert any("works.bib: differs" in f for f in sample.faults(write=False))
+        path = sample.root / "src/m.rs"
+        text = path.read_text(encoding="utf-8").replace("# References", "# Changed")
+        path.write_text(text, encoding="utf-8")
+        assert any("m.rs: differs" in f for f in sample.faults(write=False))
+
+    def test_made_files_are_written_and_not_compared(self) -> None:
+        """Test: --check writes works.bib and does not compare it."""
+        sample = Sample()
+        self.addCleanup(sample.close)
+        sample.faults()
+        bibfile = sample.root / "docs/bibliography/works.bib"
+        bibfile.write_text("changed\n", encoding="utf-8")
+        assert not any("works.bib" in f for f in sample.faults(write=False))
+        assert bibfile.read_text(encoding="utf-8") != "changed\n"
 
     def test_spec_citation_may_not_claim_more_than_the_register(self) -> None:
         """Test: spec citation may not claim more than the register."""
