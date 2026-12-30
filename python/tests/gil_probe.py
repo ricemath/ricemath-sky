@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
+import importlib
 import json
 import sys
 
@@ -21,7 +22,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again."""
     before = gil_enabled()
-    import pyrmathsky  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathsky")
 
     print(json.dumps([before, gil_enabled()]))
 
