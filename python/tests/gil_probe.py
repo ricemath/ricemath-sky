@@ -24,7 +24,7 @@ def main() -> None:
     before = gil_enabled()
     importlib.import_module("pyrmathsky")
 
-    print(json.dumps([before, gil_enabled()]))
+    sys.stdout.write(json.dumps([before, gil_enabled()]) + "\n")
 
 
 if __name__ == "__main__":

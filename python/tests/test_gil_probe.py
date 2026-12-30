@@ -9,6 +9,7 @@ import sysconfig
 from pathlib import Path
 
 # isort: split
+import pytest
 from gil_probe import compare
 
 import pyrmathsky as sky
@@ -27,17 +28,21 @@ def test_import_keeps_gil_state() -> None:
         text=True,
         check=False,
     )
-    assert done.returncode == 0, done.stderr
+    if done.returncode != 0:
+        pytest.fail(done.stderr)
     before, after = json.loads(done.stdout)
-    assert compare(
-        before=before, after=after, free_threaded=bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-    )
+    free_threaded = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
+    if not compare(before=before, after=after, free_threaded=free_threaded):
+        pytest.fail(f"GIL state changed or on: {before} -> {after}")
 
 
 def test_compare_rejects_wrong_pairs() -> None:
     """A changed state, or a lock on a free-threaded Python, fails."""
-    assert compare(before=True, after=True, free_threaded=False)
-    assert compare(before=False, after=False, free_threaded=True)
-    assert not compare(before=False, after=True, free_threaded=False)
-    assert not compare(before=True, after=False, free_threaded=False)
-    assert not compare(before=True, after=True, free_threaded=True)
+    good = [(True, True, False), (False, False, True)]
+    bad = [(False, True, False), (True, False, False), (True, True, True)]
+    for before, after, free in good:
+        if not compare(before=before, after=after, free_threaded=free):
+            pytest.fail(f"good pair rejected: {before} {after} {free}")
+    for before, after, free in bad:
+        if compare(before=before, after=after, free_threaded=free):
+            pytest.fail(f"bad pair accepted: {before} {after} {free}")
