@@ -12,7 +12,12 @@ fn cleared_files_leave_the_lint_baselines() {
     let ruff_baseline = fs::read_to_string("tools/lint/ruff-baseline.toml").unwrap();
     assert!(!ruff_baseline.contains("tools/oracle/formulas.py"));
     assert!(!ruff_baseline.contains("tools/check_specs.py"));
-    let rust_baseline = fs::read_to_string("tools/lint/baseline.txt").unwrap();
+    let shown = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"])
+        .output()
+        .unwrap();
+    assert!(shown.status.success());
+    let rust_baseline = String::from_utf8(shown.stdout).unwrap();
     assert!(!rust_baseline.contains("formulas.py"));
     assert!(!rust_baseline.contains("check_specs.py"));
     assert!(!rust_baseline.contains("examples/validation_report.rs"));

@@ -3,12 +3,16 @@
 //! Given CHANGELOG.md, when it is read, then the 0.1.2 section, the dates of the other
 //! 0.1.2 packages, the single Unreleased heading and the kept entries are present.
 
-use std::fs;
-use std::path::Path;
+use std::process::Command;
 
 fn changelog() -> String {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(root.join("CHANGELOG.md")).expect("CHANGELOG.md is readable")
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs");
+    assert!(out.status.success(), "tools/parts.py --show CHANGELOG.md failed");
+    String::from_utf8(out.stdout).expect("utf-8")
 }
 
 fn section_of<'a>(text: &'a str, heading_prefix: &str) -> &'a str {
