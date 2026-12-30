@@ -56,6 +56,9 @@ require_tool dotnet
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
+step "basics: the checker finds its faults, then the repository is clean"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -427,6 +430,18 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-sky-capi
 mkdir -p target/capi
+step "C library: parts list and pkg-config file, example built with pkg-config flags"
+SBOM_TMP=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-sky-capi "$SBOM_TMP/capi.cdx.json"
+test -s "$SBOM_TMP/capi.cdx.json"
+PC_TMP=$(mktemp -d)
+mkdir -p "$PC_TMP/include" "$PC_TMP/lib"
+cp capi/include/*.h "$PC_TMP/include/"
+cp target/release/libricemath_sky_capi.so "$PC_TMP/lib/"
+python3 -I tools/c_pkg_config.py "$PC_TMP" ricemath_sky_capi
+PKG_CONFIG_PATH="$PC_TMP/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c \
+  $(PKG_CONFIG_PATH="$PC_TMP/lib/pkgconfig" pkg-config --cflags --libs ricemath_sky_capi) -o "$PC_TMP/example"
+LD_LIBRARY_PATH="$PC_TMP/lib" "$PC_TMP/example" > /dev/null
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/capi/smoke
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif_recheck.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/capi/sverif-recheck

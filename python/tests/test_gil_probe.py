@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
+"""Check that the import of the package does not turn the GIL on."""
+
+import json
+import os
+import subprocess
+import sys
+import sysconfig
+from pathlib import Path
+
+# isort: split
+import pyrmathsky as sky
+from gil_probe import compare
+
+PROBE = Path(__file__).with_name("gil_probe.py")
+
+
+def test_import_keeps_gil_state() -> None:
+    """Run the probe in a fresh process; show its stderr when it fails."""
+    package_folder = str(Path(sky.__file__).resolve().parents[1])
+    env = os.environ | {"PYTHONPATH": package_folder}
+    done = subprocess.run(
+        [sys.executable, str(PROBE)], env=env, capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 0, done.stderr
+    before, after = json.loads(done.stdout)
+    assert compare(before, after, bool(sysconfig.get_config_var("Py_GIL_DISABLED")))
+
+
+def test_compare_rejects_wrong_pairs() -> None:
+    """A changed state, or a lock on a free-threaded Python, fails."""
+    assert compare(True, True, False)
+    assert compare(False, False, True)
+    assert not compare(False, True, False)
+    assert not compare(True, False, False)
+    assert not compare(True, True, True)
