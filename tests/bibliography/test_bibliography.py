@@ -182,7 +182,8 @@ class BibliographyTests(unittest.TestCase):
         self.addCleanup(sample.close)
         sample.faults()
         path = sample.root / "src/m.rs"
-        path.write_text(path.read_text(encoding="utf-8").replace("# References", "# Changed"), encoding="utf-8")
+        text = path.read_text(encoding="utf-8").replace("# References", "# Changed")
+        path.write_text(text, encoding="utf-8")
         assert any("m.rs: differs" in f for f in sample.faults(write=False))
 
     def test_made_files_are_written_and_not_compared(self) -> None:
