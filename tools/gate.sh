@@ -331,9 +331,6 @@ python3 -I tools/check_action_pins.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
-step "user pages: plain words, Languages line, footer, no project text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "function tables: no row with a name and only empty cells (standard-library check)"
 python3 -I tools/check_table_cells.py --self-test
@@ -1028,4 +1025,8 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: plain words, Languages line, footer, no project text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 printf '\nGATE GREEN\n'

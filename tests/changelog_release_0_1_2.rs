@@ -11,7 +11,10 @@ fn changelog() -> String {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "tools/parts.py --show CHANGELOG.md failed");
+    assert!(
+        out.status.success(),
+        "tools/parts.py --show CHANGELOG.md failed"
+    );
     String::from_utf8(out.stdout).expect("utf-8")
 }
 
