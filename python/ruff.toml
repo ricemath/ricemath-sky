@@ -26,3 +26,5 @@ known-first-party = ["pyrmathsky"]
 "**/pyrmathsky/_extra.py" = ["E501", "PLC0206"]
 # Test modules run directly under pytest without a package.
 "**/tests/test_sun_times.py" = ["INP001"]
+# The GIL test runs this interpreter with a fixed probe script in a fresh process (S603).
+"**/tests/test_gil_probe.py" = ["S603"]

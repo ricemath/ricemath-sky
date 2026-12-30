@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
@@ -12,7 +11,7 @@ def gil_enabled() -> bool:
     return True if check is None else bool(check())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> bool:
+def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
     """Return True when the import kept the state of the GIL and a free-threaded Python has none."""
     if before != after:
         return False
