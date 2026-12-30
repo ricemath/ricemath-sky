@@ -4,6 +4,7 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+- Gate: a review (`SKYBUILD_REVIEW_BASE` set to the base commit) runs only the gate steps of the languages that the change touches, through `tools/gate_scope.py`; if a step of that shorter gate fails, the whole gate runs. The merge gate does not set the variable and runs every step. `tests/gate_scope_self_test.rs` runs the script's self-test.
 - Docs: the function table of `vb/README.md` gives a description for each of its 29 functions that had none (`ConstellationAt` to `GalacticToEquatorial`), and the three rows that named no package function (`ErrorKind`, `ErrorKindName`, `Version`) now name the C library functions `rm_sky_error_kind`, `rm_sky_error_kind_name` and `rm_sky_version`. The gate runs `tools/check_table_cells.py`, which fails a function-table row with a name and only empty cells.
 - Pages: new pages `kotlin/README.md`, `php/README.md`, `swift/README.md` and `vb/README.md` (the packages are in preparation, each page names the page to use now). The Languages line links to them, and `docs/pages/under-construction.md` has no section for these languages.
 - C: the shared library names itself (`libricemath_sky_capi.so` on Linux, `@rpath/libricemath_sky_capi.dylib` on macOS), so a program linked with it starts on another machine; it no longer looks for the build folder. `capi/tests/soname.rs` checks the Linux name.
