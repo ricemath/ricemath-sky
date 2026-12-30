@@ -1,7 +1,7 @@
 Package: ricemathsky
 Type: Package
 Title: Sun, Moon, Time and Sky Coordinates
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Rice Math", role = c("aut", "cre"), email = "noreply@ricemath.com")
 Description: Calls the C library of ricemath-sky for time scales, Sun and Moon positions,
     coordinate changes, phases and eclipses.
