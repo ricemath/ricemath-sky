@@ -226,3 +226,4 @@ fn constellation_functions_and_wrong_lengths() {
 // not here: error_kind_name: gives a text from an error kind; it takes no number
 // not here: new_u: a constructor with uncertainty; the sweep of its plain function covers the inputs
 // not here: note_text: gives a text; it takes no number
+// not here: version: gives a text; it takes no number
