@@ -9,6 +9,7 @@ with Ricemath_Sky.Math;
 package body Sun_Event_Tests is
    use AUnit.Assertions;
    package E is new Ricemath_Sky.Sun_Events (Real, Sky);
+   use type E.Day_Kind;
    package S is new Ricemath_Sky.Sun (Real, Sky);
    package Math is new Ricemath_Sky.Math (Real);
    package D is new Ricemath_Sky.Time (Real, Sky);
@@ -345,6 +346,7 @@ package body Sun_Event_Tests is
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Clock_Times'Unrestricted_Access, "clock times replay");
       Register_Routine (T, Dawn_Dusk'Unrestricted_Access, "dawn and dusk");
       Register_Routine (T, Solar_Search'Unrestricted_Access, "solar search");
       Register_Routine (T, Replay'Unrestricted_Access, "sun event replay");
