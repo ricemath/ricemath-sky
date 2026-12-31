@@ -32,6 +32,8 @@
 //! # Ok::<(), ricemath_sky::Error>(())
 //! ```
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
@@ -48,6 +50,7 @@
 
 mod error;
 mod math;
+mod number;
 
 pub mod constants;
 pub mod constellations;
@@ -68,6 +71,7 @@ pub mod whole_task;
 
 pub use error::Error;
 pub use frames::{Equatorial, Horizontal, Nutation};
+pub use number::{ExactNumber, Fraction};
 pub use time::CalendarDate;
 
 // Root-level functions and result types.

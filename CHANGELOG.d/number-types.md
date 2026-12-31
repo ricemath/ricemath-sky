@@ -1,0 +1,1 @@
+- Rust: exact input types now include 32-bit and 64-bit integers and ratios; integer inputs that `f64` cannot represent exactly are refused.
