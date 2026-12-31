@@ -435,6 +435,11 @@ pub(crate) const EVENT_IN: [Input; 4] = [
     crate::uncertain::input!("longitude", -TAU, TAU),
 ];
 
+#[rustfmt::skip]
+#[path = "generated/riseset.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::{BodyState, MAX_BRACKET, bisect, place, wrap_pi};

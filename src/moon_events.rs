@@ -127,3 +127,8 @@ events_pair!(
     MoonBody,
     |x: [f64; 4]| moon_rise_set(x[0], x[1], x[2], x[3])
 );
+
+#[rustfmt::skip]
+#[path = "generated/moon_events.rs"]
+mod forms;
+pub use forms::*;

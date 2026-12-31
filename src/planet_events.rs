@@ -805,3 +805,8 @@ pub fn next_apsis_kepler_propagate(
     let m = join(&x, &u, &APSIS_IN)?;
     run_apsis(apsis, &m, corr, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/planet_events.rs"]
+mod forms;
+pub use forms::*;

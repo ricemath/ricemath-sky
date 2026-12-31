@@ -1,0 +1,14 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mean_obliquity	yes	rounded	yes	rounded	yes		2_451_545.0	
+nutation	yes	rounded	yes	rounded	yes		2_451_545.0	
+ecliptic_to_equatorial	yes	rounded	yes	rounded	yes		0.0, 0.0, 0.409	
+equatorial_to_ecliptic	yes	rounded	yes	rounded	yes		0.0, 0.0, 0.409	
+equatorial_to_horizontal	yes	rounded	yes	rounded	yes		0.0, 0.0, 0.0	
+horizontal_to_equatorial	yes	rounded	yes	rounded	yes		?	
+parallactic_angle	yes	rounded	yes	rounded	yes		0.0, 0.2, 0.8	
+greenwich_mean_sidereal_time	yes	rounded	yes	rounded	yes		2_451_545.0	
+greenwich_apparent_sidereal_time	yes	rounded	yes	rounded	yes		2_460_000.5, 2_460_000.5008	
+angular_separation	yes	rounded	yes	rounded	yes		0.0, 0.0, 1e-10, 0.0	
+precess_equatorial	yes	rounded	yes	rounded	yes		1.0, 0.5, 2_451_545.0, 2_451_545.0	
+equatorial_to_galactic	yes	rounded	yes	rounded	yes		?	
+galactic_to_equatorial	yes	rounded	yes	rounded	yes		?	

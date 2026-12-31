@@ -175,3 +175,8 @@ pub fn constellation_at(
     let place = precess_equatorial(right_ascension, declination, jd_tt, JD_B1875)?;
     constellation_at_b1875(place.right_ascension, place.declination, boundaries)
 }
+
+#[rustfmt::skip]
+#[path = "generated/constellations.rs"]
+mod forms;
+pub use forms::*;

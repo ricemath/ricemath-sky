@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+julian_day	yes	rounded	yes	rounded	yes		2000, 1, 1.5	
+calendar_date	yes	rounded	-	rounded	yes		2_451_545.25	?
+delta_t	yes	rounded	yes	rounded	yes		2000.0	
+tt_from_ut1	yes	rounded	yes	rounded	yes		?	
+ut1_from_tt	yes	rounded	yes	rounded	yes		?	
+day_of_week	yes	rounded	-	rounded	yes		2_440_587.5	uncertain: the result is not a real number
+day_of_year	-	-	-	-	-			no real number
+gregorian_easter	-	-	-	-	-			no real number
+jd_from_unix	yes	rounded	yes	rounded	yes		0.0	
+unix_from_jd	yes	rounded	yes	rounded	yes		2_440_587.5	

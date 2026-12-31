@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+moon_position	yes	rounded	yes	rounded	yes		2_451_545.0	
+moon_topocentric	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	
+moon_horizontal	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	

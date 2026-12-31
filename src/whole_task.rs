@@ -458,3 +458,8 @@ pub fn sun_times_u(
         delta_t: plain.delta_t,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;
