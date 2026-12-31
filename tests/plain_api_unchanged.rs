@@ -464,3 +464,26 @@ fn print_plain_api() {
         println!("@{l}");
     }
 }
+
+/// Every `Cargo.toml` that names `libm` pins the exact version, so all ricemath libraries share one build.
+#[test]
+fn libm_version_is_exact() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for name in ["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml"] {
+        let text = fs::read_to_string(root.join(name)).unwrap_or_default();
+        for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+            assert!(line.contains("\"=0.2.16\""), "{name}: {line}");
+        }
+    }
+    let main = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    assert!(
+        main.contains("libm = \"=0.2.16\""),
+        "Cargo.toml lacks the pinned libm"
+    );
+}
+
+// not here: error_kind: the C header gives the kind of an error as a whole number; no number result to pin
+// not here: error_kind_name: gives a text
+// not here: new_u: a constructor of a type with uncertainty; the plain pins do not cover it
+// not here: note_text: gives a text
+// not here: sun_times: gives a struct with text and calendar fields; exact in tests/whole_task.rs

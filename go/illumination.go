@@ -39,6 +39,9 @@ func BrightLimbAngle(sunRightAscension, sunDeclination, moonRightAscension, moon
 		return 0, err
 	}
 	da := sunRightAscension - moonRightAscension
+	if err := checkFinite("moon_right_ascension", da); err != nil {
+		return 0, err
+	}
 	s0, c0 := math.Sin(sunDeclination), math.Cos(sunDeclination)
 	s, c := math.Sin(moonDeclination), math.Cos(moonDeclination)
 	sa, ca := math.Sin(da), math.Cos(da)

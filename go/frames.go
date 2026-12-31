@@ -127,6 +127,9 @@ func AngularSeparation(ra1, dec1, ra2, dec2 float64) (float64, error) {
 	if err := firstError(checkFinite("ra1", ra1), checkLatitude("dec1", dec1), checkFinite("ra2", ra2), checkLatitude("dec2", dec2)); err != nil {
 		return 0, err
 	}
+	if err := checkFinite("ra2", ra2-ra1); err != nil {
+		return 0, err
+	}
 	s1, c1, s2, c2, sa, ca := math.Sin(dec1), math.Cos(dec1), math.Sin(dec2), math.Cos(dec2), math.Sin(ra2-ra1), math.Cos(ra2-ra1)
 	return math.Atan2(math.Hypot(c2*sa, float64(c1*s2)-float64(s1*c2*ca)), float64(s1*s2)+float64(c1*c2*ca)), nil
 }
