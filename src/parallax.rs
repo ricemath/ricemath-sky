@@ -240,6 +240,12 @@ pub fn topocentric_equatorial(
     let observer = observer_position(latitude, height_m);
     let (sin_dec, cos_dec) = (libm::sin(declination), libm::cos(declination));
     let hour = local_sidereal_time - right_ascension;
+    if !hour.is_finite() {
+        return Err(invalid(
+            "local_sidereal_time",
+            "the hour angle is too large",
+        ));
+    }
     let (sin_h, cos_h) = (libm::sin(hour), libm::cos(hour));
     let scale = EARTH_EQUATORIAL_RADIUS_KM / distance_km;
     let x = cos_dec * cos_h - observer.rho_cos * scale;

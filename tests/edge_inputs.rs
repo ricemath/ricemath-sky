@@ -3,13 +3,25 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
+use ricemath_sky::constellations::{
+    ConstellationBoundary, constellation_at, constellation_at_b1875,
+};
+use ricemath_sky::frames::*;
+use ricemath_sky::illumination::*;
+use ricemath_sky::moon::*;
+use ricemath_sky::moon_events::moon_rise_set;
+use ricemath_sky::parallax::*;
+use ricemath_sky::phases::*;
 use ricemath_sky::planet_events::{
     Apsis, Orbit, SkyPosition, TransitQuery, next_apsis_kepler, next_apsis_search,
     planet_transit_search,
 };
+use ricemath_sky::refraction::*;
 use ricemath_sky::riseset::{BodyState, rise_transit_set};
-use ricemath_sky::sun_events::Twilight;
-use ricemath_sky::*;
+use ricemath_sky::sun::*;
+use ricemath_sky::sun_events::*;
+use ricemath_sky::time::*;
+use ricemath_sky::whole_task::sun_times;
 use std::panic::catch_unwind;
 
 const SPECIAL: [f64; 12] = [
@@ -88,9 +100,13 @@ fn time_functions() {
     for year in [0, -1, i32::MIN, i32::MAX, 2020] {
         for month in [0, 1, 12, 13, u32::MAX] {
             for day in [0, 1, 31, u32::MAX] {
-                run("julian_day", &[], || julian_day(year, month, f64::from(day)));
+                run("julian_day", &[], || {
+                    julian_day(year, month, f64::from(day))
+                });
                 run("day_of_year", &[], || day_of_year(year, month, day));
-                run("sun_times", &[], || sun_times(year, month, day, 0.0, 50.0, 8.0));
+                run("sun_times", &[], || {
+                    sun_times(year, month, day, 0.0, 50.0, 8.0)
+                });
             }
         }
         run("gregorian_easter", &[], || gregorian_easter(year));
@@ -192,7 +208,16 @@ fn constellation_functions_and_wrong_lengths() {
         constellation_at_b1875(a = 1.0, b = 0.2) => constellation_at_b1875(a, b, &[]);
         constellation_at(a = 1.0, b = 0.2, t = JD) => constellation_at(a, b, t, &[]);
     }
-    let bad = ConstellationBoundary { ra_low: f64::NAN, ra_high: f64::INFINITY, dec_low: f64::MAX, abbreviation: *b"Xyz" };
-    run("constellation_at_b1875", &[], || constellation_at_b1875(1.0, 0.2, &[bad]));
-    run("constellation_at", &[], || constellation_at(1.0, 0.2, JD, &[bad, bad]));
+    let bad = ConstellationBoundary {
+        ra_low: f64::NAN,
+        ra_high: f64::INFINITY,
+        dec_low: f64::MAX,
+        abbreviation: *b"Xyz",
+    };
+    run("constellation_at_b1875", &[], || {
+        constellation_at_b1875(1.0, 0.2, &[bad])
+    });
+    run("constellation_at", &[], || {
+        constellation_at(1.0, 0.2, JD, &[bad, bad])
+    });
 }
