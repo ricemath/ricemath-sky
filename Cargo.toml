@@ -25,7 +25,7 @@ include = [
     "!/tests/plain_api_unchanged.rs", "!/tests/refactory_ci_jdk.rs",
     "!/tests/uncertainty_coverage_js_excel_fortran.rs", "!/tests/version_gate.rs",
     "!/tests/changelog_release_0_1_2.rs",
-    "!/tests/tool_present/**",
+    "!/tests/tool_present/**", "!/tests/number_forms.rs",
 ]
 
 [lib]
