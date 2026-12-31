@@ -65,7 +65,9 @@ is( scalar(@differences), 0, 'every native row has equal status, result bits and
 is( scalar( @{$rows} ),  $end,                                 'R count equals END' );
 is( [ sort keys %seen ], [ sort( Replay::function_names() ) ], 'every function has a line' );
 is( scalar( Replay::function_names() ), 50, 'all 50 reference functions are covered' );
-{
+
+sub replay_sun_times {
+
     # Given generated clock-day rows, when sun_times runs, then all events match their tolerance.
     my $path = File::Spec->catfile( $FindBin::Bin, '..', '..', 'tests', 'data', 'whole_task.tsv' );
     open my $fh, '<', $path or croak "$path: $!";
