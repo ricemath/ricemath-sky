@@ -19,3 +19,4 @@ Excel: 32 tests passed. XLL: 1127 checks, 0 failures and 0 replay differences. G
 Final focused checks: parity, TypeScript types, metadata, manifest, add-in build and formatting are being rechecked. Full gate remains factory-only.
 Final lint found the added XLL date branch pushed an existing helper past its complexity limit; moved Sun times validation to its dedicated oracle replay. Base legacy gap names require prefix normalization for comparison.
 XLL lint required explicit numeric parsing and separate declarations; Ada compile required wrapping five long test lines. Both fixes preserve the checks. The legacy base gap file ends in a truncated row, so compare complete rows only.
+Final gap comparison passes for all complete legacy base rows: exactly 12 removals, no added gap in those rows. XLL final lint and harness rerun are in progress.
