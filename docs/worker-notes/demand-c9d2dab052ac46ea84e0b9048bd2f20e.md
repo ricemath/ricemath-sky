@@ -29,3 +29,5 @@ Ada verification remains active; all other focused checks have completed success
 Ada generic test suite rebuild is still active after the style fixes; other focused tests and lint are green.
 Ada generic test suite rebuild is still active after the style fixes; other focused tests and lint are green.
 Ada generic test suite rebuild is still active after the style fixes; other focused tests and lint are green.
+Rebuilt the last clean Ada object folder after wrapping the remaining two test lines; checking its AUnit result.
+COMPLETE: Ada passed 115 AUnit tests, Excel 32 Node tests, Fortran and COBOL scripts passed, XLL passed 1101 checks with no replay differences, and 11 parity/uncertainty coverage Rust tests passed. Type checks, generation checks, formatting, Ada coding rules, XLL clang-tidy/cppcheck and whitespace checks passed. Full tools/gate.sh is factory-only and was not run.
