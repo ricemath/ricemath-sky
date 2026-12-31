@@ -110,11 +110,16 @@ fn finding_exits_1_and_names_the_language() {
 fn missing_tool_fails() {
     let Some(f) = fixture("missing", 0, false) else { return };
     // With no false linter on the PATH and an empty PATH apart from the shell tools, the compiler is not found.
+    let only = f.dir.join("only");
+    fs::create_dir_all(&only).unwrap();
+    for tool in ["git", "mktemp", "sort", "cut", "grep", "rm", "dirname", "touch", "cat", "sed"] {
+        let _ = std::os::unix::fs::symlink(format!("/usr/bin/{tool}"), only.join(tool));
+    }
     let o = Command::new("/bin/sh")
         .arg(f.dir.join("tools/lint.sh"))
         .arg("capi")
         .current_dir(&f.dir)
-        .env("PATH", f.dir.join("nothing"))
+        .env("PATH", &only)
         .env("HOME", f.dir.join("home"))
         .output()
         .expect("sh runs");
