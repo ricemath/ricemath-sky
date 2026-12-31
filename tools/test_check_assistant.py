@@ -71,13 +71,13 @@ class ExampleConversionTests(unittest.TestCase):
 
     def test_reject_unknown_callback(self) -> None:
         """Unknown callback models fail instead of silently changing the example."""
+        caught_text = None
         try:
             checker.build(Callable[[float], float], {"model": "unknown"})
         except ValueError as error:
-            assert str(error).startswith("unknown example callback model")
-            return
-        message = "Unknown callback model was accepted"
-        raise AssertionError(message)
+            caught_text = str(error)
+        assert caught_text is not None
+        assert caught_text.startswith("unknown example callback model")
 
     def test_numeric_comparison(self) -> None:
         """Rounding tolerance accepts last digits but rejects meaningful changes."""

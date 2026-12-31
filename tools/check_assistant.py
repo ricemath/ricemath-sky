@@ -211,6 +211,15 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def json_text(data: Entry) -> str:
+    """Keep each metadata record on one line to limit generated file size."""
+    head = json.dumps({k: v for k, v in data.items() if k != "functions"}, ensure_ascii=False)
+    entries = ",\n".join(
+        "  " + json.dumps(entry, ensure_ascii=False) for entry in data["functions"]
+    )
+    return head[:-1] + ', "functions": [\n' + entries + "\n]}\n"
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -222,7 +231,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = json_text(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
