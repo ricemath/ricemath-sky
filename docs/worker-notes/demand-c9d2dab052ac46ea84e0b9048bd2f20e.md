@@ -21,3 +21,4 @@ Final lint found the added XLL date branch pushed an existing helper past its co
 XLL lint required explicit numeric parsing and separate declarations; Ada compile required wrapping five long test lines. Both fixes preserve the checks. The legacy base gap file ends in a truncated row, so compare complete rows only.
 Final gap comparison passes for all complete legacy base rows: exactly 12 removals, no added gap in those rows. XLL final lint and harness rerun are in progress.
 Corrected comparison for the truncated legacy base tail: all 12 targets absent and every complete base entry otherwise unchanged. The extra tail names are inherited from the merged migration. COBOL generation is checked by its passing run script, which selects the source output explicitly.
+Final state: all twelve gaps resolved, focused Excel/Fortran/COBOL/XLL and parity checks passed; final Ada rerun pending after style-only test fixes. Full gate is reserved for factory validation.
