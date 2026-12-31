@@ -187,6 +187,7 @@ def gap_files_test(root: Path) -> None:
     write_gaps(path, pairs, [])
     assert read_gaps(path) == pairs
     assert {p.name for p in path.iterdir()} == {"go.txt", "java.txt"}
+    assert all(p.read_text().startswith(GAP_HEADER) for p in path.iterdir())
     assert (path / "java.txt").read_text().splitlines()[1:] == ["alpha", "beta"]
     other = path / "java.txt"
     other.write_bytes(other.read_bytes() + b"# Keep this comment.\n")
@@ -203,6 +204,12 @@ def gap_files_test(root: Path) -> None:
     assert check(pairs, [], remaining) == ["go: alpha is absent"]
     write_gaps(path, remaining, [("java", "*", "not supported by this interface")])
     assert not list(path.iterdir())
+    assert check({("go", "alpha")}, [("go", "alpha", "later")], set()) == [
+        "go: alpha: this is no reason: later"
+    ]
+    assert check(set(), [("go", "alpha", "not supported")], set()) == [
+        "go: alpha: the exception is not necessary"
+    ]
 
 
 def invalid_gaps_test(root: Path) -> None:
