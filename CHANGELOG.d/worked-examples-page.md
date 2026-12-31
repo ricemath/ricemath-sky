@@ -1,0 +1,1 @@
+- Pages: new page `docs/pages/examples.md` ("Worked examples") with four daily sky tasks, each with Rust and Python code and its printed result. `tests/worked_examples.rs` runs the Rust blocks and compares the printed lines with the page.

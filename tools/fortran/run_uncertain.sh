@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the C library, then builds and runs the Fortran tests with fpm. A missing gfortran or fpm
-# fails the step (no SKIPPED).
+# fails the step (a missing tool is an error).
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"

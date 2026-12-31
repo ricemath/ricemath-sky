@@ -1,0 +1,1 @@
+- tools/gate.sh: a missing tool now stops the gate at its start with `MISSING TOOL: name` and exit code 1 (all missing tools are named at one time); no step prints SKIPPED for a missing tool.
