@@ -48,7 +48,20 @@ def test_worked_examples_print_the_documented_results(
         script.write_text(python_blocks[0], encoding="utf-8")
         try:
             runpy.run_path(str(script), run_name="__main__")
-        except Exception as error:
+        except (
+            ArithmeticError,
+            AssertionError,
+            AttributeError,
+            ImportError,
+            IndexError,
+            KeyError,
+            NameError,
+            OSError,
+            RuntimeError,
+            SystemExit,
+            TypeError,
+            ValueError,
+        ) as error:
             pytest.fail(f"{title}: Python block failed: {error}")
         actual = capsys.readouterr().out
         expected = result.group(1)
