@@ -1,11 +1,16 @@
 //! Exact input numbers for the `_ratio` forms, and the one rounding of the `_f32` and `_ratio` forms.
 //! The forms are in `src/generated/`. `tools/gen_number_forms.py` writes them.
+//!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
 
 use crate::Error;
 
 pub use num_core::Fraction;
 
 mod sealed {
+    /// Prevents downstream implementations of [`super::ExactNumber`].
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub trait Sealed {}
 }
 
@@ -19,6 +24,8 @@ mod sealed {
 /// assert_eq!(9_007_199_254_740_992_i64.to_f64(), Some(9_007_199_254_740_992.0));
 /// assert_eq!(9_007_199_254_740_993_i64.to_f64(), None); // f64 has no such number: refused, not rounded
 /// ```
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
 pub trait ExactNumber: sealed::Sealed + Copy {
     /// The exact value. `None` for a pair with the denominator 0.
     fn to_fraction(self) -> Option<Fraction>;
