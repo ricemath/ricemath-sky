@@ -343,6 +343,56 @@ package body Sun_Event_Tests is
          Year := Year + 101;
       end loop;
    end Solar_Search;
+   --  Given generated clock hours, when called, then all values and
+   --  absences match. Julian days require Long_Float precision here.
+   procedure Clock_Times (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab : constant Fixtures.Table := Fixtures.Read ("../tests/data/whole_task.tsv");
+      Count : Natural := 0;
+      G : E.Sun_Times_Results.Result;
+      Slot : Sky.Optional_Time;
+   begin
+      if not Wide then return; end if;
+      for R of Tab.Rows loop
+         declare
+            function N (Name : String) return Real is
+              (Real (Fixtures.Parse (Fixtures.Field (Tab, R, Name)).Data));
+            V : constant String := Fixtures.Field (Tab, R, "variant");
+         begin
+            G := E.Sun_Times
+              (Integer'Value (Fixtures.Field (Tab, R, "year")),
+               Integer'Value (Fixtures.Field (Tab, R, "month")),
+               Integer'Value (Fixtures.Field (Tab, R, "day")),
+               N ("offset"), N ("latitude_deg"), N ("longitude_deg"));
+            Assert (G.Ok, "sun_times success");
+            Slot := (if V = "sunrise" then G.Value.Sunrise
+                     elsif V = "noon" then G.Value.Noon
+                     elsif V = "sunset" then G.Value.Sunset
+                     elsif V = "civil_dawn" then G.Value.Civil_Dawn
+                     elsif V = "civil_dusk" then G.Value.Civil_Dusk
+                     elsif V = "nautical_dawn" then G.Value.Nautical_Dawn
+                     elsif V = "nautical_dusk" then G.Value.Nautical_Dusk
+                     elsif V = "astronomical_dawn" then G.Value.Astronomical_Dawn
+                     else G.Value.Astronomical_Dusk);
+            if Fixtures.Field (Tab, R, "o") = "-" then
+               Assert (not Slot.Present, "sun_times absent");
+            else
+               Assert (Slot.Present and then abs (Slot.Jd - N ("o")) <= N ("tol"),
+                       "sun_times hour " & V);
+            end if;
+            Count := Count + 1;
+         end;
+      end loop;
+      Assert (Count = 45, "all clock rows");
+      G := E.Sun_Times (2026, 12, 21, 1.0,
+                       Real (Long_Float'(69.65)), Real (Long_Float'(18.96)));
+      Assert (G.Ok and then G.Value.Kind = E.Polar_Night
+              and then abs G.Value.Day_Length < Real'Model_Epsilon, "polar night");
+      G := E.Sun_Times (2026, 2, 30, 0.0, 0.0, 0.0);
+      Assert (not G.Ok and then Ricemath_Sky.Image (G.Fault.Name) = "day", "bad date");
+      G := E.Sun_Times (2026, 6, 21, 0.0, 91.0, 0.0);
+      Assert (not G.Ok and then Ricemath_Sky.Image (G.Fault.Name) = "latitude_deg", "bad latitude");
+   end Clock_Times;
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
