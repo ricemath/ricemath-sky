@@ -28,11 +28,10 @@ fn target_triple_directory() -> Option<PathBuf> {
         return None;
     }
     let triple = profile.parent()?;
-    let prefix = format!("{}-", env::consts::ARCH);
     triple
         .file_name()?
         .to_str()?
-        .starts_with(&prefix)
+        .contains("-")
         .then(|| triple.to_path_buf())
 }
 
