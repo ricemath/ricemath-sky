@@ -247,8 +247,8 @@ my $detail = Math::RiceMath::Sky::FFI::record_class('Detail')->new(
     field          => q{},
     reason         => 'iteration'
 );
-my ( $class, %error_fields ) = do {
-    Math::RiceMath::Sky::_error_of($detail)   ## no critic (Subroutines::ProtectPrivateSubs) -- test
+my ( $class, %error_fields ) = do {    ## no critic (Subroutines::ProtectPrivateSubs) -- detail
+    Math::RiceMath::Sky::_error_of($detail);
 };
 my $numeric_error = $class->new(%error_fields);
 isa_ok( $numeric_error, ['Math::RiceMath::Sky::Error::NoConvergence'] );
@@ -259,9 +259,8 @@ is( [ map { $numeric_error->$_ } qw(expected found index expected_value found_va
 is( $numeric_error->position, undef, 'unpositioned error' );
 for my $kind ( 1 .. 6 ) {
     $detail->code($kind);
-    my ($error_class) = do {
-        Math::RiceMath::Sky::_error_of(
-            $detail)    ## no critic (Subroutines::ProtectPrivateSubs) -- test
+    my ($error_class) = do {    ## no critic (Subroutines::ProtectPrivateSubs) -- detail
+        Math::RiceMath::Sky::_error_of($detail);
     };
     is( $error_class,
         'Math::RiceMath::Sky::Error::'

@@ -100,6 +100,7 @@ is( scalar( Replay::function_names() ), 50, 'all 50 reference functions are cove
     isa_ok( $err, ['Math::RiceMath::Sky::Error::InvalidInput'] );
     is( $err->field, 'day', 'date validation' );
 }
+replay_sun_times();
 $seen{sun_times} = 1;
 is( [ sort keys %seen ],
     [ sort @Math::RiceMath::Sky::EXPORT_OK ],
