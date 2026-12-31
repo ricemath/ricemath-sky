@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-next_apsis_kepler	yes	rounded	yes	rounded	yes		?	
-next_apsis_search	yes	rounded	-	rounded	yes		2_451_545.0, Apsis::Perihelion, 5.0, |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) }	?
+next_apsis_kepler	yes	rounded	yes	rounded	yes		2_451_545.0, Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 }	
+next_apsis_search	yes	-	-	-	-		2_451_545.0, Apsis::Perihelion, 5.0, |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) }	generic over a closure: the generated code has no type for it
 planet_transit_search	-	-	-	-	-			no real number

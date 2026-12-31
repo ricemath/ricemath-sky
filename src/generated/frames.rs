@@ -350,6 +350,15 @@ mod tests {
     }
 
     #[test]
+    fn horizontal_to_equatorial_forms() {
+        let single = horizontal_to_equatorial_f32(number::rounded(0.0), number::rounded(0.5), number::rounded(0.8));
+        assert_eq!(single, super::super::horizontal_to_equatorial(f64::from(number::rounded(0.0)), f64::from(number::rounded(0.5)), f64::from(number::rounded(0.8))));
+        assert_eq!(horizontal_to_equatorial_ratio(0_i64, (1, 2), (4, 5)), super::super::horizontal_to_equatorial(0.0, 0.5, 0.8));
+        let big = horizontal_to_equatorial_ratio(9_007_199_254_740_993_i64, (1, 2), (4, 5));
+        assert_eq!(big.err(), Some(number::refused("azimuth")));
+    }
+
+    #[test]
     fn parallactic_angle_forms() {
         let single = parallactic_angle_f32(number::rounded(0.0), number::rounded(0.2), number::rounded(0.8));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::parallactic_angle(f64::from(number::rounded(0.0)), f64::from(number::rounded(0.2)), f64::from(number::rounded(0.8))).unwrap()).to_bits());
@@ -392,5 +401,23 @@ mod tests {
         assert_eq!(precess_equatorial_ratio(1_i64, (1, 2), 2_451_545_i64, 2_451_545_i64), super::super::precess_equatorial(1.0, 0.5, 2_451_545.0, 2_451_545.0));
         let big = precess_equatorial_ratio(9_007_199_254_740_993_i64, (1, 2), 2_451_545_i64, 2_451_545_i64);
         assert_eq!(big.err(), Some(number::refused("right_ascension")));
+    }
+
+    #[test]
+    fn equatorial_to_galactic_forms() {
+        let single = equatorial_to_galactic_f32(number::rounded(1.0), number::rounded(0.5));
+        assert_eq!(single, super::super::equatorial_to_galactic(f64::from(number::rounded(1.0)), f64::from(number::rounded(0.5))));
+        assert_eq!(equatorial_to_galactic_ratio(1_i64, (1, 2)), super::super::equatorial_to_galactic(1.0, 0.5));
+        let big = equatorial_to_galactic_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("right_ascension")));
+    }
+
+    #[test]
+    fn galactic_to_equatorial_forms() {
+        let single = galactic_to_equatorial_f32(number::rounded(1.0), number::rounded(0.5));
+        assert_eq!(single, super::super::galactic_to_equatorial(f64::from(number::rounded(1.0)), f64::from(number::rounded(0.5))));
+        assert_eq!(galactic_to_equatorial_ratio(1_i64, (1, 2)), super::super::galactic_to_equatorial(1.0, 0.5));
+        let big = galactic_to_equatorial_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("longitude")));
     }
 }

@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `time`.
 
 use super::{CalendarDate};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`julian_day`](super::julian_day) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 ///
@@ -65,15 +65,25 @@ pub fn tt_from_ut1_f32(jd_ut1: f32, delta_t: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`tt_from_ut1`](super::tt_from_ut1) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`tt_from_ut1`](super::tt_from_ut1) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn tt_from_ut1_ratio(
     jd_ut1: impl ExactNumber,
     delta_t: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::tt_from_ut1(number::real(jd_ut1, "jd_ut1")?, number::real(delta_t, "delta_t")?)
+) -> Result<Fraction, Error> {
+    let jd_ut1 = number::ratio(jd_ut1, "jd_ut1")?;
+    let delta_t = number::ratio(delta_t, "delta_t")?;
+    // The plain form checks the range of the inputs.
+    super::tt_from_ut1(number::nearest(jd_ut1), number::nearest(delta_t))?;
+    let value = || {
+        let t0 = number::whole(86_400_i64)?;
+        let t1 = delta_t.checked_div(t0)?;
+        let t2 = jd_ut1.checked_add(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`ut1_from_tt`](super::ut1_from_tt) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -85,12 +95,25 @@ pub fn ut1_from_tt_f32(jd_tt: f32, delta_t: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`ut1_from_tt`](super::ut1_from_tt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`ut1_from_tt`](super::ut1_from_tt) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn ut1_from_tt_ratio(jd_tt: impl ExactNumber, delta_t: impl ExactNumber) -> Result<f64, Error> {
-    super::ut1_from_tt(number::real(jd_tt, "jd_tt")?, number::real(delta_t, "delta_t")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn ut1_from_tt_ratio(
+    jd_tt: impl ExactNumber,
+    delta_t: impl ExactNumber,
+) -> Result<Fraction, Error> {
+    let jd_tt = number::ratio(jd_tt, "jd_tt")?;
+    let delta_t = number::ratio(delta_t, "delta_t")?;
+    // The plain form checks the range of the inputs.
+    super::ut1_from_tt(number::nearest(jd_tt), number::nearest(delta_t))?;
+    let value = || {
+        let t0 = number::whole(86_400_i64)?;
+        let t1 = delta_t.checked_div(t0)?;
+        let t2 = jd_tt.checked_sub(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`day_of_week`](super::day_of_week) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -173,6 +196,20 @@ mod tests {
         assert_eq!(delta_t_ratio(2_000_i64), super::super::delta_t(2_000.0));
         let big = delta_t_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("year")));
+    }
+
+    #[test]
+    fn tt_from_ut1_forms() {
+        let single = tt_from_ut1_f32(number::rounded(2_451_545.0), number::rounded(64.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::tt_from_ut1(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0))).unwrap()).to_bits());
+        number::agrees(tt_from_ut1_ratio(2_451_545_i64, 64_i64), super::super::tt_from_ut1(2_451_545.0, 64.0).unwrap());
+    }
+
+    #[test]
+    fn ut1_from_tt_forms() {
+        let single = ut1_from_tt_f32(number::rounded(2_451_545.0), number::rounded(64.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::ut1_from_tt(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0))).unwrap()).to_bits());
+        number::agrees(ut1_from_tt_ratio(2_451_545_i64, 64_i64), super::super::ut1_from_tt(2_451_545.0, 64.0).unwrap());
     }
 
     #[test]

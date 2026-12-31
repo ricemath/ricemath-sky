@@ -96,6 +96,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn sun_rise_set_forms() {
+        let single = sun_rise_set_f32(number::rounded(2_451_545.0), number::rounded(64.0), number::rounded(0.8), number::rounded(0.0));
+        assert_eq!(single, super::super::sun_rise_set(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0)), f64::from(number::rounded(0.8)), f64::from(number::rounded(0.0))));
+        assert_eq!(sun_rise_set_ratio(2_451_545_i64, 64_i64, (4, 5), 0_i64), super::super::sun_rise_set(2_451_545.0, 64.0, 0.8, 0.0));
+        let big = sun_rise_set_ratio(9_007_199_254_740_993_i64, 64_i64, (4, 5), 0_i64);
+        assert_eq!(big.err(), Some(number::refused("jd_ut1_start")));
+    }
+
+    #[test]
+    fn twilight_forms() {
+        let single = twilight_f32(number::rounded(2_451_545.0), number::rounded(64.0), number::rounded(0.8), number::rounded(0.0), Twilight::Civil);
+        assert_eq!(single, super::super::twilight(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0)), f64::from(number::rounded(0.8)), f64::from(number::rounded(0.0)), Twilight::Civil));
+        assert_eq!(twilight_ratio(2_451_545_i64, 64_i64, (4, 5), 0_i64, Twilight::Civil), super::super::twilight(2_451_545.0, 64.0, 0.8, 0.0, Twilight::Civil));
+        let big = twilight_ratio(9_007_199_254_740_993_i64, 64_i64, (4, 5), 0_i64, Twilight::Civil);
+        assert_eq!(big.err(), Some(number::refused("jd_ut1_start")));
+    }
+
+    #[test]
     fn next_solar_longitude_forms() {
         let single = next_solar_longitude_f32(number::rounded(2_451_545.0), number::rounded(0.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::next_solar_longitude(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(0.0))).unwrap()).to_bits());

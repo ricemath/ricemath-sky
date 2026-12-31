@@ -36,4 +36,12 @@ pub fn moon_rise_set_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn moon_rise_set_forms() {
+        let single = moon_rise_set_f32(number::rounded(2_451_545.0), number::rounded(64.0), number::rounded(0.8), number::rounded(0.0));
+        assert_eq!(single, super::super::moon_rise_set(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0)), f64::from(number::rounded(0.8)), f64::from(number::rounded(0.0))));
+        assert_eq!(moon_rise_set_ratio(2_451_545_i64, 64_i64, (4, 5), 0_i64), super::super::moon_rise_set(2_451_545.0, 64.0, 0.8, 0.0));
+        let big = moon_rise_set_ratio(9_007_199_254_740_993_i64, 64_i64, (4, 5), 0_i64);
+        assert_eq!(big.err(), Some(number::refused("jd_ut1_start")));
+    }
 }

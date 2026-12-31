@@ -173,6 +173,15 @@ mod tests {
     }
 
     #[test]
+    fn next_moon_quarter_forms() {
+        let single = next_moon_quarter_f32(number::rounded(2_451_545.0));
+        assert_eq!(single, super::super::next_moon_quarter(f64::from(number::rounded(2_451_545.0))));
+        assert_eq!(next_moon_quarter_ratio(2_451_545_i64), super::super::next_moon_quarter(2_451_545.0));
+        let big = next_moon_quarter_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("jd_tt")));
+    }
+
+    #[test]
     fn next_moon_apsis_forms() {
         let single = next_moon_apsis_f32(number::rounded(2_451_545.0));
         assert_eq!(single, super::super::next_moon_apsis(f64::from(number::rounded(2_451_545.0))));
@@ -214,6 +223,15 @@ mod tests {
         assert_eq!(single, super::super::next_solar_eclipse(f64::from(number::rounded(2_451_545.0))));
         assert_eq!(next_solar_eclipse_ratio(2_451_545_i64), super::super::next_solar_eclipse(2_451_545.0));
         let big = next_solar_eclipse_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("jd_tt")));
+    }
+
+    #[test]
+    fn local_solar_eclipse_forms() {
+        let single = local_solar_eclipse_f32(number::rounded(2_451_545.0), number::rounded(64.0), number::rounded(0.5), number::rounded(0.0), number::rounded(0.0));
+        assert_eq!(single, super::super::local_solar_eclipse(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0)), f64::from(number::rounded(0.5)), f64::from(number::rounded(0.0)), f64::from(number::rounded(0.0))));
+        assert_eq!(local_solar_eclipse_ratio(2_451_545_i64, 64_i64, (1, 2), 0_i64, 0_i64), super::super::local_solar_eclipse(2_451_545.0, 64.0, 0.5, 0.0, 0.0));
+        let big = local_solar_eclipse_ratio(9_007_199_254_740_993_i64, 64_i64, (1, 2), 0_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("jd_tt")));
     }
 }

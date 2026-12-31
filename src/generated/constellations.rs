@@ -60,4 +60,21 @@ pub fn constellation_at_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn constellation_at_b1875_forms() {
+        let single = constellation_at_b1875_f32(number::rounded(0.0), number::rounded(0.0), &[]);
+        assert_eq!(single, super::super::constellation_at_b1875(f64::from(number::rounded(0.0)), f64::from(number::rounded(0.0)), &[]));
+        assert_eq!(constellation_at_b1875_ratio(0_i64, 0_i64, &[]), super::super::constellation_at_b1875(0.0, 0.0, &[]));
+        let big = constellation_at_b1875_ratio(9_007_199_254_740_993_i64, 0_i64, &[]);
+        assert_eq!(big.err(), Some(number::refused("right_ascension")));
+    }
+
+    #[test]
+    fn constellation_at_forms() {
+        let single = constellation_at_f32(number::rounded(0.0), number::rounded(0.0), number::rounded(2_451_545.0), &[]);
+        assert_eq!(single, super::super::constellation_at(f64::from(number::rounded(0.0)), f64::from(number::rounded(0.0)), f64::from(number::rounded(2_451_545.0)), &[]));
+        assert_eq!(constellation_at_ratio(0_i64, 0_i64, 2_451_545_i64, &[]), super::super::constellation_at(0.0, 0.0, 2_451_545.0, &[]));
+        let big = constellation_at_ratio(9_007_199_254_740_993_i64, 0_i64, 2_451_545_i64, &[]);
+        assert_eq!(big.err(), Some(number::refused("right_ascension")));
+    }
 }

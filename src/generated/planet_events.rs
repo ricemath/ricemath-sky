@@ -26,44 +26,16 @@ pub fn next_apsis_kepler_ratio(
     super::next_apsis_kepler(number::real(jd_tt, "jd_tt")?, apsis, orbit)
 }
 
-/// [`next_apsis_search`](super::next_apsis_search) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-/// The numbers in the result stay `f64`.
-///
-/// # Errors
-/// As the plain form, and `NoResult` when the result is outside the range of `f32`.
-pub fn next_apsis_search_f32(
-    jd_tt: f32,
-    apsis: Apsis,
-    step_days: f32,
-    distance_au: F,
-) -> Result<ApsisEvent, Error> {
-    let value = super::next_apsis_search(f64::from(jd_tt), apsis, f64::from(step_days), distance_au)?;
-    Ok(value)
-}
-
-/// [`next_apsis_search`](super::next_apsis_search) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn next_apsis_search_ratio(
-    jd_tt: impl ExactNumber,
-    apsis: Apsis,
-    step_days: impl ExactNumber,
-    distance_au: F,
-) -> Result<ApsisEvent, Error> {
-    super::next_apsis_search(number::real(jd_tt, "jd_tt")?, apsis, number::real(step_days, "step_days")?, distance_au)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn next_apsis_search_forms() {
-        let single = next_apsis_search_f32(number::rounded(2_451_545.0), Apsis::Perihelion, number::rounded(5.0), |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) });
-        assert_eq!(single, super::super::next_apsis_search(f64::from(number::rounded(2_451_545.0)), Apsis::Perihelion, f64::from(number::rounded(5.0)), |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) }));
-        assert_eq!(next_apsis_search_ratio(2_451_545_i64, Apsis::Perihelion, 5_i64, |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) }), super::super::next_apsis_search(2_451_545.0, Apsis::Perihelion, 5.0, |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) }));
-        let big = next_apsis_search_ratio(9_007_199_254_740_993_i64, Apsis::Perihelion, 5_i64, |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) });
+    fn next_apsis_kepler_forms() {
+        let single = next_apsis_kepler_f32(number::rounded(2_451_545.0), Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 });
+        assert_eq!(single, super::super::next_apsis_kepler(f64::from(number::rounded(2_451_545.0)), Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 }));
+        assert_eq!(next_apsis_kepler_ratio(2_451_545_i64, Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 }), super::super::next_apsis_kepler(2_451_545.0, Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 }));
+        let big = next_apsis_kepler_ratio(9_007_199_254_740_993_i64, Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 });
         assert_eq!(big.err(), Some(number::refused("jd_tt")));
     }
 }
