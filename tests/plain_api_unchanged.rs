@@ -464,3 +464,17 @@ fn print_plain_api() {
         println!("@{l}");
     }
 }
+
+/// Every `Cargo.toml` that names `libm` pins the exact version, so all ricemath libraries share one build.
+#[test]
+fn libm_version_is_exact() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for name in ["Cargo.toml", "capi/Cargo.toml", "wasm/Cargo.toml"] {
+        let text = fs::read_to_string(root.join(name)).unwrap_or_default();
+        for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+            assert!(line.contains("\"=0.2.16\""), "{name}: {line}");
+        }
+    }
+    let main = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    assert!(main.contains("libm = \"=0.2.16\""), "Cargo.toml lacks the pinned libm");
+}
