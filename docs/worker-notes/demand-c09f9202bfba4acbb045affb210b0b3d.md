@@ -1,0 +1,3 @@
+Plan: run the number-forms check and join, add tests/number_forms.rs, add docs sections, run focused tests and lint steps only (no whole gate).
+Why: the task asks for one list of number forms kept complete by the check.
+Wrote tests/number_forms.rs; joined tsv; next gate step + docs.
