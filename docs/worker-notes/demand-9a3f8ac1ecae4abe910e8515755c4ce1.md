@@ -1,1 +1,0 @@
-- Removed noqa: replaced nm subprocess with pure-Python ELF dynsym reader; ruff and check_lints pass.
