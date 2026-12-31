@@ -10,8 +10,10 @@ use Math::RiceMath::Sky qw(sun_times);
 # Given generated clock-day rows, when sun_times runs, then all events match their tolerance.
 my $path = File::Spec->catfile( $FindBin::Bin, '..', '..', 'tests', 'data', 'whole_task.tsv' );
 open my $fh, '<', $path or croak "$path: $!";
+my @lines = <$fh>;
+close $fh;
 my $checked = 0;
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     next if $line !~ /^sun_times\t/msx;
     chomp $line;
     my ( undef, $field, @rest ) = split /\t/msx, $line;
@@ -27,7 +29,6 @@ while ( my $line = <$fh> ) {
     }
     $checked++;
 }
-close $fh;
 is( $checked, 45, 'all generated rows replayed' );
 
 # Given polar days and invalid input, when called, then length, kind and typed error agree.

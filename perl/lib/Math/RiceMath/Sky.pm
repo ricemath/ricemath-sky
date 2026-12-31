@@ -213,9 +213,9 @@ sub _make {
             : $shadow ? ( \$umbra, \$penumbra )
             : ( $scalar ? \$out : $out );
         my $code = $function->( @args, @cb, @outputs, $detail );
-        die $saved
-            if defined
-            $saved;    ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
+        if ( defined $saved ) {
+            die $saved;    ## no critic (ErrorHandling::RequireCarping) -- callback exception
+        }
         _throw_args($detail) if $code != 0;
         return { month => $month, day      => $day }      if $easter;
         return { umbra => $umbra, penumbra => $penumbra } if $shadow;
