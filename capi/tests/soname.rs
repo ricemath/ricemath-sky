@@ -32,17 +32,17 @@ fn target_triple_directory() -> Option<PathBuf> {
     triple
         .file_name()?
         .to_str()?
-        .contains("-")
+        .contains('-')
         .then(|| triple.to_path_buf())
 }
 
 fn candidate_libraries(target: &Path, triple_dir: Option<&Path>, manifest: &Path) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
     for profile in ["debug", "release"] {
+        candidates.push(target.join(profile).join(LIB_FILE));
         if let Some(triple) = triple_dir {
             candidates.push(triple.join(profile).join(LIB_FILE));
         }
-        candidates.push(target.join(profile).join(LIB_FILE));
     }
     if let Some(triple) = triple_dir {
         candidates.push(
@@ -88,7 +88,11 @@ fn built_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
         return Ok(Some(lib.clone()));
     }
     if can_run_soname_check() {
-        println!("skipping SONAME check: no shared library is available for this target");
+        use std::io::Write;
+        writeln!(
+            std::io::stderr().lock(),
+            "skipping SONAME check: no shared library is available for this target"
+        )?;
         return Ok(None);
     }
     match build {
