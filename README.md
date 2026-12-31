@@ -47,6 +47,7 @@ ricemath-sky = "0.1"
 - `no_std`: turn off the default `std` feature: `ricemath-sky = { version = "0.1", default-features = false }`.
 - Import: functions are at the crate root. Use `use ricemath_sky::{julian_day, sun_rise_set};`.
 - Go: run `go get ricemath.com/sky@latest`. The package page is https://pkg.go.dev/ricemath.com/sky.
+- Worked examples: [daily sky tasks in Rust and Python](https://github.com/ricemath/ricemath-sky/blob/main/docs/pages/examples.md).
 
 ## Quick start
 
