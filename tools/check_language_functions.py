@@ -9,6 +9,9 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
+import shutil
+import subprocess
+import tempfile
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -153,8 +156,102 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
     path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
 
 
+def gap_files_test(root: Path) -> None:
+    """Given shared gaps, when one language finishes, then only its file changes."""
+    path = root / GAPS
+    pairs = {("go", "alpha"), ("java", "alpha"), ("java", "beta")}
+    write_gaps(path, pairs, [])
+    assert read_gaps(path) == pairs
+    assert {p.name for p in path.iterdir()} == {"go.txt", "java.txt"}
+    assert (path / "java.txt").read_text().splitlines()[1:] == ["alpha", "beta"]
+    other = path / "java.txt"
+    other.write_bytes(other.read_bytes() + b"# Keep this comment.\n")
+    before, stamp = other.read_bytes(), other.stat().st_mtime_ns
+    remaining = pairs - {("go", "alpha")}
+    assert check(remaining, [], pairs) == ["go: alpha is there: run --write"]
+    write_gaps(path, remaining | {("go", "new"), ("java", "new")}, [])
+    assert not (path / "go.txt").exists()
+    assert other.read_bytes() == before
+    assert other.stat().st_mtime_ns == stamp
+    assert read_gaps(path) == remaining
+    write_gaps(path, pairs, [])
+    assert read_gaps(path) == remaining  # A removed file must not return.
+    assert check(pairs, [], remaining) == ["go: alpha is absent"]
+    write_gaps(path, remaining, [("java", "*", "not supported by this interface")])
+    assert not list(path.iterdir())
+
+
+def invalid_gaps_test(root: Path) -> None:
+    """Given invalid list paths, when read or written, then reject without changing files."""
+    path = root / GAPS
+    path.mkdir(parents=True)
+    for name in ("unknown.txt", "go.md", "java.txt.bak"):
+        bad = path / name
+        bad.write_text("alpha\n")
+        for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+            try:
+                action()
+            except ValueError as error:
+                assert name in str(error)
+            else:
+                raise AssertionError(name)
+        assert bad.read_text() == "alpha\n"
+        bad.unlink()
+    old = path.with_suffix(".txt")
+    old.write_text("alpha: go\n")
+    for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+        try:
+            action()
+        except ValueError as error:
+            assert "git rm tools/language_gaps.txt" in str(error)
+            assert "python3 -I tools/check_language_functions.py --write" in str(error)
+        else:
+            raise AssertionError("old gap list accepted")
+    assert old.read_text() == "alpha: go\n"
+
+
+def git_test(root: Path) -> None:
+    """Given separate language edits, when git merges them, then both removals survive."""
+    if shutil.which("git") is None:
+        print("language gaps merge test: skipped (git absent)")
+        return
+    root.mkdir()
+
+    def git(*args: str) -> str:
+        """Run git only in the temporary test repository."""
+        return subprocess.run(
+            ["/usr/bin/env", "git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+            cwd=root, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout.strip()
+
+    path = root / GAPS
+    pairs = {(x, n) for x in ("go", "java") for n in ("alpha", "beta")}
+    write_gaps(path, pairs, [])
+    git("init", "--quiet")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "Initial gaps")
+    base = git("rev-parse", "HEAD")
+    git("checkout", "--quiet", "-b", "first")
+    write_gaps(path, pairs - {("go", "alpha")}, [])
+    git("add", ".")
+    git("commit", "--quiet", "-m", "Complete Go function")
+    git("checkout", "--quiet", "-b", "second", base)
+    write_gaps(path, pairs - {("java", "alpha")}, [])
+    git("add", ".")
+    git("commit", "--quiet", "-m", "Complete Java function")
+    git("merge", "--quiet", "--no-edit", "first")
+    assert read_gaps(path) == pairs - {("go", "alpha"), ("java", "alpha")}
+    print("language gaps merge test: passed")
+
+
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        gap_files_test(root / "files")
+        invalid_gaps_test(root / "invalid")
+        git_test(root / "merge")
     out = []
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
