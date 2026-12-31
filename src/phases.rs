@@ -1912,6 +1912,11 @@ pub fn next_solar_eclipse_propagate(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/phases.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{Quarter, greatest_eclipse, greatest_solar, next_moon_quarter};

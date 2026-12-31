@@ -340,3 +340,8 @@ pair1!(
     moon_right_ascension = "1.3",
     moon_declination = "0.1"
 );
+
+#[rustfmt::skip]
+#[path = "generated/illumination.rs"]
+mod forms;
+pub use forms::*;

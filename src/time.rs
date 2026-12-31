@@ -871,6 +871,11 @@ pair1!(
     year = "2020.0"
 );
 
+#[rustfmt::skip]
+#[path = "generated/time.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{calendar_date, day_number, floor_to_i32, julian_day};

@@ -296,3 +296,8 @@ pair1!(
     pressure_hpa = "1010.0",
     temperature_c = "10.0"
 );
+
+#[rustfmt::skip]
+#[path = "generated/refraction.rs"]
+mod forms;
+pub use forms::*;

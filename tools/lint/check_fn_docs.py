@@ -97,8 +97,8 @@ def check(path: pathlib.Path) -> list[str]:
 def main() -> int:
     """Check the crate or the supplied files and return a failing status on missing docs."""
     paths = [pathlib.Path(arg) for arg in sys.argv[1:]] if len(sys.argv) > 1 else sorted(
-        (ROOT / "src").rglob("*.rs")
-    )
+        path for path in (ROOT / "src").rglob("*.rs") if path.parent.name != "generated"
+    )  # the tool of the number forms writes the files of src/generated/ from the plain functions
     faults = [fault for path in paths for fault in check(path)]
     for fault in faults:
         print(fault, file=sys.stderr)

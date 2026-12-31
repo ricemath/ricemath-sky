@@ -155,7 +155,12 @@ fn public_documentation_inventory() {
     // with source, locator and read status, and no locator is invented.
     let mut items = 0;
     for entry in std::fs::read_dir(format!("{}/src", env!("CARGO_MANIFEST_DIR"))).unwrap() {
-        let file = entry.unwrap().file_name().into_string().unwrap();
+        let entry = entry.unwrap();
+        // src/generated/ is written by the tool of the number forms from the plain functions.
+        if entry.file_type().unwrap().is_dir() {
+            continue;
+        }
+        let file = entry.file_name().into_string().unwrap();
         let text = root_file(&format!("src/{file}"));
         for (item, doc) in public_docs(&text) {
             assert!(
