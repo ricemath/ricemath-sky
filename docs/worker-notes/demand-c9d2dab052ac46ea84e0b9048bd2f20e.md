@@ -8,3 +8,4 @@ Added Excel and Fortran bindings, COBOL result layout and CALL documentation, an
 Ada Sun_Times composes the existing calendar, solar and twilight searches; inputs and polar day lengths follow the Rust model.
 Added generated-row replay to Ada, COBOL and Fortran tests; XLL Sun times and version exports are written. Next compile and correct focused failures.
 Generated gap lists now omit the twelve targets. Added package README entry points and user-page sections; focused builds are running.
+Excel replay passes all 45 generated rows and invalid inputs. Native test scripts launched; correcting compiler and lint failures next.

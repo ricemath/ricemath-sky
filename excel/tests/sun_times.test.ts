@@ -9,8 +9,15 @@ const wasmPath = process.env.RICEMATH_SKY_WASM;
 assert.ok(wasmPath);
 setEngine(await load(await readFile(wasmPath)));
 const fields = [
-  "sunrise", "noon", "sunset", "civil_dawn", "civil_dusk", "nautical_dawn",
-  "nautical_dusk", "astronomical_dawn", "astronomical_dusk",
+  "sunrise",
+  "noon",
+  "sunset",
+  "civil_dawn",
+  "civil_dusk",
+  "nautical_dawn",
+  "nautical_dusk",
+  "astronomical_dawn",
+  "astronomical_dusk",
 ];
 
 await test("Given generated sun times, when called, then every hour and absence replays", async () => {
@@ -19,7 +26,8 @@ await test("Given generated sun times, when called, then every hour and absence 
   for (const line of text.split("\n")) {
     const [fn, field = "", ...cells] = line.split("\t");
     if (fn !== "sun_times") continue;
-    const [year = 0, month = 0, day = 0, offset = 0, latitude = 0, longitude = 0] = cells.map(Number);
+    const [year = 0, month = 0, day = 0, offset = 0, latitude = 0, longitude = 0] =
+      cells.map(Number);
     const result = sun_times(year, month, day, offset, latitude, longitude)[0] ?? [];
     const index = fields.indexOf(field);
     assert.ok(index >= 0);
@@ -33,8 +41,24 @@ await test("Given generated sun times, when called, then every hour and absence 
 });
 
 await test("Given invalid dates or coordinates, when called, then SUN_TIMES gives NUM", () => {
-  for (const args of [[2026, 2, 30, 0, 0, 0], [2026, 6, 21, 15, 0, 0], [2026, 6, 21, 0, 91, 0], [2026, 6, 21, 0, 0, 181]]) {
-    assert.throws(() => sun_times(args[0] ?? 0, args[1] ?? 0, args[2] ?? 0, args[3] ?? 0, args[4] ?? 0, args[5] ?? 0), { message: /^#NUM!/ });
+  for (const args of [
+    [2026, 2, 30, 0, 0, 0],
+    [2026, 6, 21, 15, 0, 0],
+    [2026, 6, 21, 0, 91, 0],
+    [2026, 6, 21, 0, 0, 181],
+  ]) {
+    assert.throws(
+      () =>
+        sun_times(
+          args[0] ?? 0,
+          args[1] ?? 0,
+          args[2] ?? 0,
+          args[3] ?? 0,
+          args[4] ?? 0,
+          args[5] ?? 0,
+        ),
+      { message: /^#NUM!/ },
+    );
   }
   const night = sun_times(2026, 12, 21, 1, 69.65, 18.96)[0];
   assert.ok(night);

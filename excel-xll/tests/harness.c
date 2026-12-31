@@ -384,6 +384,44 @@ static void replay(HMODULE xll, const char *path) {
 }
 int docs_check(HMODULE xll, const char *const *ids, size_t id_count); /* docs.c, a separate translation unit */
 /* Given the exported version, when called, then counted UTF-16 equals the C text. */
+/* Given oracle clock hours, when the worksheet export runs, then all fields replay. */
+static void check_sun_times(HMODULE xll) {
+  FARPROC entry = GetProcAddress(xll, "xll_sun_times");
+  HPROTO_S6 = NULL;
+  check(entry != NULL, "sun times export", "");
+  if (entry == NULL) { return; }
+  memcpy((void *)&udf, (const void *)&entry, sizeof udf);
+  FILE *file = fopen("tests/data/whole_task.tsv", "r");
+  check(file != NULL, "sun times oracle opens", "");
+  if (file == NULL) { return; }
+  const char *const names[] = {"sunrise", "noon", "sunset", "civil_dawn", "civil_dusk",
+    "nautical_dawn", "nautical_dusk", "astronomical_dawn", "astronomical_dusk"};
+  char line[512];
+  size_t count = 0;
+  while (fgets(line, (int)sizeof line, file) != NULL) {
+    char name[32], expected[64];
+    double year, month, day, offset, latitude, longitude, tolerance;
+    if (sscanf(line, "sun_times\t%31s\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%63s\t%lf",
+               name, &year, &month, &day, &offset, &latitude, &longitude, expected, &tolerance) != 9) { continue; }
+    const XLOPER12 *result = udf(year, month, day, offset, latitude, longitude);
+    const int shape = result->xltype == xltypeMulti && result->val.array.columns == 21 &&
+      result->val.array.rows == 1 && result->val.array.lparray != NULL;
+    check(shape, "sun times row shape", name);
+    if (!shape) { continue; }
+    for (size_t i = 0; i < 9U; i++) {
+      if (strcmp(name, names[i]) != 0) { continue; }
+      const int absent = strcmp(expected, "-") == 0;
+      const XLOPER12 *cells = result->val.array.lparray;
+      check(cells[i + 9U].val.num == (absent ? 0.0 : 1.0), "sun times presence", name);
+      check(absent || fabs(cells[i].val.num - strtod(expected, NULL)) <= tolerance, "sun times hour", name);
+      count++;
+    }
+  }
+  check(ferror(file) == 0 && count == 45U, "all sun times oracle rows", "");
+  (void)fclose(file);
+  const XLOPER12 *bad = udf(2026.0, 2.0, 30.0, 0.0, 0.0, 0.0);
+  check(bad->xltype == xltypeErr && bad->val.err == xlerrNum, "sun times invalid date", "");
+}
 static void check_version(HMODULE xll) {
   FARPROC entry = GetProcAddress(xll, "xll_version");
   XLOPER12 *(*udf)(void) = NULL;
@@ -656,6 +694,7 @@ int main(int argc, char **argv) {
     check(open_function() == 1, "xlAutoOpen returns 1", "");
     check_registration();
     check_version(xll);
+    check_sun_times(xll);
     check_docs(xll);
     check_coverage();
     check_constellation_matrices(xll);

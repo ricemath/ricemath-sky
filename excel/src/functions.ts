@@ -709,15 +709,41 @@ export function constellation_at_b1875(
  * @param longitude_deg Longitude in degrees east, in [-180, 180].
  * @returns One row: nine local hours (zero when absent), nine presence flags, day length hours, kind (0 normal, 1 polar day, 2 polar night), delta T seconds. */
 export function sun_times(
-  year: number, month: number, day: number, utc_offset_hours: number,
-  latitude_deg: number, longitude_deg: number,
+  year: number,
+  month: number,
+  day: number,
+  utc_offset_hours: number,
+  latitude_deg: number,
+  longitude_deg: number,
 ): number[][] {
   return call(() => {
-    const value = engine().sunTimes({year, month, day, utcOffsetHours: utc_offset_hours,
-      latitudeDeg: latitude_deg, longitudeDeg: longitude_deg});
-    const hours = [value.sunrise, value.noon, value.sunset, value.civilDawn, value.civilDusk,
-      value.nauticalDawn, value.nauticalDusk, value.astronomicalDawn, value.astronomicalDusk];
-    return [[...hours.map(v => v ?? 0), ...hours.map(v => v === null ? 0 : 1),
-      value.dayLength, ["normal", "polarDay", "polarNight"].indexOf(value.kind), value.deltaT]];
+    const value = engine().sunTimes({
+      year,
+      month,
+      day,
+      utcOffsetHours: utc_offset_hours,
+      latitudeDeg: latitude_deg,
+      longitudeDeg: longitude_deg,
+    });
+    const hours = [
+      value.sunrise,
+      value.noon,
+      value.sunset,
+      value.civilDawn,
+      value.civilDusk,
+      value.nauticalDawn,
+      value.nauticalDusk,
+      value.astronomicalDawn,
+      value.astronomicalDusk,
+    ];
+    return [
+      [
+        ...hours.map((v) => v ?? 0),
+        ...hours.map((v) => (v === null ? 0 : 1)),
+        value.dayLength,
+        ["normal", "polarDay", "polarNight"].indexOf(value.kind),
+        value.deltaT,
+      ],
+    ];
   });
 }
