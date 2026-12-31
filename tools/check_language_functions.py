@@ -12,8 +12,8 @@ When the folder does not exist, --write creates it from the sources.
 import re
 import shutil
 import subprocess
-import tempfile
 import sys
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
@@ -213,24 +213,24 @@ def invalid_gaps_test(root: Path) -> None:
         bad = path / name
         bad.write_text("alpha\n")
         for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+            message = ""
             try:
                 action()
             except ValueError as error:
-                assert name in str(error)
-            else:
-                raise AssertionError(name)
+                message = str(error)
+            assert name in message
         assert bad.read_text() == "alpha\n"
         bad.unlink()
     old = path.with_suffix(".txt")
     old.write_text("alpha: go\n")
     for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+        message = ""
         try:
             action()
         except ValueError as error:
-            assert "git rm tools/language_gaps.txt" in str(error)
-            assert "python3 -I tools/check_language_functions.py --write" in str(error)
-        else:
-            raise AssertionError("old gap list accepted")
+            message = str(error)
+        assert "git rm tools/language_gaps.txt" in message
+        assert "python3 -I tools/check_language_functions.py --write" in message
     assert old.read_text() == "alpha: go\n"
 
 
@@ -239,32 +239,36 @@ def git_test(root: Path) -> None:
     if shutil.which("git") is None:
         print("language gaps merge test: skipped (git absent)")
         return
-    root.mkdir()
-
-    def git(*args: str) -> str:
-        """Run git only in the temporary test repository."""
-        return subprocess.run(
-            ["/usr/bin/env", "git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
-            cwd=root, capture_output=True, text=True, check=True, timeout=10,
-        ).stdout.strip()
-
-    path = root / GAPS
+    repo = root / "repo"
+    path = repo / GAPS
     pairs = {(x, n) for x in ("go", "java") for n in ("alpha", "beta")}
     write_gaps(path, pairs, [])
-    git("init", "--quiet")
-    git("add", ".")
-    git("commit", "--quiet", "-m", "Initial gaps")
-    base = git("rev-parse", "HEAD")
-    git("checkout", "--quiet", "-b", "first")
-    write_gaps(path, pairs - {("go", "alpha")}, [])
-    git("add", ".")
-    git("commit", "--quiet", "-m", "Complete Go function")
-    git("checkout", "--quiet", "-b", "second", base)
-    write_gaps(path, pairs - {("java", "alpha")}, [])
-    git("add", ".")
-    git("commit", "--quiet", "-m", "Complete Java function")
-    git("merge", "--quiet", "--no-edit", "first")
+    for label, language in (("first", "go"), ("second", "java")):
+        snapshot = root / label / GAPS
+        write_gaps(snapshot, pairs, [])
+        write_gaps(snapshot, pairs - {(language, "alpha")}, [])
+    subprocess.run(
+        ["/bin/sh", "-eu", "-c", """
+        git init --quiet
+        git config user.name Test
+        git config user.email test@example.invalid
+        git config commit.gpgsign false
+        git config core.hooksPath /dev/null
+        git add .
+        git commit --quiet -m 'Initial gaps'
+        base=$(git rev-parse HEAD)
+        git checkout --quiet -b first
+        cp ../first/tools/language_gaps/go.txt tools/language_gaps/go.txt
+        git add .
+        git commit --quiet -m 'Complete Go function'
+        git checkout --quiet -b second "$base"
+        cp ../second/tools/language_gaps/java.txt tools/language_gaps/java.txt
+        git add .
+        git commit --quiet -m 'Complete Java function'
+        git merge --quiet --no-edit first
+        """],
+        cwd=repo, capture_output=True, text=True, check=True, timeout=10,
+    )
     assert read_gaps(path) == pairs - {("go", "alpha"), ("java", "alpha")}
     print("language gaps merge test: passed")
 
