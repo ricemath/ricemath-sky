@@ -347,7 +347,8 @@ package body Sun_Event_Tests is
    --  absences match. Julian days require Long_Float precision here.
    procedure Clock_Times (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Tab : constant Fixtures.Table := Fixtures.Read ("../tests/data/whole_task.tsv");
+      Tab : constant Fixtures.Table :=
+        Fixtures.Read ("../tests/data/whole_task.tsv");
       Count : Natural := 0;
       G : E.Sun_Times_Results.Result;
       Slot : Sky.Optional_Time;
@@ -372,7 +373,8 @@ package body Sun_Event_Tests is
                      elsif V = "civil_dusk" then G.Value.Civil_Dusk
                      elsif V = "nautical_dawn" then G.Value.Nautical_Dawn
                      elsif V = "nautical_dusk" then G.Value.Nautical_Dusk
-                     elsif V = "astronomical_dawn" then G.Value.Astronomical_Dawn
+                     elsif V = "astronomical_dawn"
+                     then G.Value.Astronomical_Dawn
                      else G.Value.Astronomical_Dusk);
             if Fixtures.Field (Tab, R, "o") = "-" then
                Assert (not Slot.Present, "sun_times absent");
