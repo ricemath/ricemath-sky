@@ -2,3 +2,4 @@ Plan: read AGENTS.md, run gen_number_forms --write for my modules, fill example/
 filled lists, --check ok; now cargo build/test
 lib tests pass; next lib.rs exports, readers, fmt, clippy
 - 2026-12-31T20:49:43Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, CHANGELOG.d/gate-stops-when-a-tool-is-missing.md, CHANGELOG.d/rule_audit.md, CHANGELOG.d/worked-examples-page.md, README.md, docs/number-forms/constellations.tsv, docs/number-forms/frames.tsv, docs/number-forms/illumination.tsv, docs/number-forms/moon.tsv, docs/number-forms/moon_events.tsv, docs/number-forms/parallax.tsv, docs/number-forms/phases.tsv.
+fixed readers check_fn_docs, doc_examples, sverif; running full cargo test then clippy
