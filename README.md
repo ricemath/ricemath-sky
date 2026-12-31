@@ -94,6 +94,14 @@ invalid input month: must be in 1 ..= 12
 Tests run each example on this page: `readme_sunrise_block_1` and the other `readme_sunrise_block_N` tests in [`tests/doc_examples.rs`](https://github.com/ricemath/ricemath-sky/blob/main/tests/doc_examples.rs).
 A test compares each printed result below with the real output of its example.
 
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers, which carry an uncertainty. The form `name_ratio` takes integers and exact ratios.
+
+The ratio form is exact when the function is a formula of `+`, `-`, `*` and `/` only. Its inputs stay exact until the last step, which rounds once to `f64`. A function without such a formula gives the `f64` result of the plain function. A 64-bit integer that `f64` cannot hold, such as `9007199254740993`, is an error and gives no result.
+
+Example of the `f64` form: `julian_day(2024, 3, 20.0)` gives `Ok(2460389.5)`. Example of the `f32` form: `julian_day_f32(2024, 3, 20.0)` gives `Ok(2460389.5)`, as an `f32`. Example of the ratio form: `julian_day_ratio(2024, 3, (41, 2))` gives `Ok(2460390.0)`, for the day 41/2.
+
+The file `docs/number-forms.tsv` has the list of the forms of every function.
+
 ## Functions
 
 The crate re-exports 27 functions at the crate root.
@@ -140,14 +148,6 @@ This table is the index. Each name links to its section.
 - [`julian_day`](#julian_day): returns Gregorian date as Julian day (days); inputs Year, month, fractional day (days). Proleptic Gregorian, including year zero.
 - [`tt_from_ut1`](#tt_from_ut1): returns TT Julian day (days); inputs UT1 Julian day (days), delta T (s). Adds delta T / 86400.
 - [`ut1_from_tt`](#ut1_from_tt): returns UT1 Julian day (days); inputs TT Julian day (days), delta T (s). Subtracts delta T / 86400.
-
-**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers, which carry an uncertainty. The form `name_ratio` takes integers and exact ratios.
-
-The ratio form is exact when the function is a formula of `+`, `-`, `*` and `/` only. Its inputs stay exact until the last step, which rounds once to `f64`. A function without such a formula gives the `f64` result of the plain function. A 64-bit integer that `f64` cannot hold, such as `9007199254740993`, is an error and gives no result.
-
-Example of the `f64` form: `julian_day(2024, 3, 20.0)` gives `Ok(2460389.5)`. Example of the `f32` form: `julian_day_f32(2024, 3, 20.0)` gives `Ok(2460389.5)`, as an `f32`. Example of the ratio form: `julian_day_ratio(2024, 3, (41, 2))` gives `Ok(2460390.0)`, for the day 41/2.
-
-The file `docs/number-forms.tsv` has the list of the forms of every function.
 
 ### Time
 
