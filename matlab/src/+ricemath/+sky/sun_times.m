@@ -5,5 +5,5 @@ function varargout = sun_times(year, month, day, utc_offset_hours, latitude_deg,
     % degrees north (-90..90) and east (-180..180). Missing events have flag 0.
     % Example: out = ricemath.sky.sun_times(2026, 6, 21, 1, 51.5, -0.1);
     [varargout{1:nargout}] = ricemath_sky_call('sun_times', year, month, day, ...
-                                            utc_offset_hours, latitude_deg, longitude_deg);
+                                               utc_offset_hours, latitude_deg, longitude_deg);
 end

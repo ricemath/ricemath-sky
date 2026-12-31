@@ -16,7 +16,11 @@ func TestSunTimesReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() {
+		if err := f.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	r := csv.NewReader(f)
 	r.Comma = '\t'
 	r.Comment = '#'

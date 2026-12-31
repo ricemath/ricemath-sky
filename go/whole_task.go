@@ -69,6 +69,10 @@ func SunTimes(year int32, month, day uint32, utcOffsetHours, latitudeDeg, longit
 		return &v
 	}
 	out := SunTimesValues{Sunrise: hour(main.Rise), Noon: hour(main.Transit), Sunset: hour(main.Set), CivilDawn: hour(tw[0].Rise), CivilDusk: hour(tw[0].Set), NauticalDawn: hour(tw[1].Rise), NauticalDusk: hour(tw[1].Set), AstronomicalDawn: hour(tw[2].Rise), AstronomicalDusk: hour(tw[2].Set), DeltaT: dt}
+	return sunTimesDayPart(out, start, lat)
+}
+
+func sunTimesDayPart(out SunTimesValues, start, lat float64) (SunTimesValues, error) {
 	switch {
 	case out.Sunrise != nil && out.Sunset != nil:
 		if *out.Sunset > *out.Sunrise {
@@ -85,7 +89,7 @@ func SunTimes(year int32, month, day uint32, utcOffsetHours, latitudeDeg, longit
 		if out.Noon != nil {
 			noon = *out.Noon
 		}
-		sun, e := NewSunPosition(start + noon/24 + dt/86400)
+		sun, e := NewSunPosition(start + noon/24 + out.DeltaT/86400)
 		if e != nil {
 			return SunTimesValues{}, e
 		}
