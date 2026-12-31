@@ -15,3 +15,5 @@ COBOL and Fortran replays pass. Excel documentation checks exposed two follow-up
 Parity and uncertainty coverage Rust tests pass (11 tests). Fixed Excel registration and metadata count; XLL cross compilation passed with warnings as errors.
 Excel metadata required adding SUN_TIMES to the registration map; XLL link needs the Rust-reported native libraries. Applying both focused fixes.
 Ada lint has no findings; XLL C code compiles under the gate warning flags. Final metadata count fix is applied.
+Excel: 32 tests passed. XLL: 1127 checks, 0 failures and 0 replay differences. Gap lists remove exactly the 12 target entries and add none.
+Final focused checks: parity, TypeScript types, metadata, manifest, add-in build and formatting are being rechecked. Full gate remains factory-only.
