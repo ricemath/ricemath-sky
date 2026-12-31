@@ -25,3 +25,4 @@ Final state: all twelve gaps resolved, focused Excel/Fortran/COBOL/XLL and parit
 Final verification remains active: awaiting the quiet Ada AUnit build; other focused checks and diff whitespace checks are green.
 The final Ada AUnit rerun is still being monitored; no further source change is planned unless it reports a failure.
 Final gap checker and whitespace check pass; awaiting the Ada incremental compile and AUnit run.
+Ada verification remains active; all other focused checks have completed successfully.
