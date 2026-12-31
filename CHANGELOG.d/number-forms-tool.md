@@ -1,0 +1,1 @@
+- Tools: `tools/gen_number_forms.py` writes the `_f32` and `_ratio` forms of each public function from its list in `docs/number-forms/MODULE.tsv`; `--check` runs in the gate (`tools/gate.d/12-number-forms.sh`). No module has a list yet, so no form is generated.
