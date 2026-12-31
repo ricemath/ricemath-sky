@@ -22,7 +22,12 @@ fn script() -> Option<String> {
 }
 
 fn run(dir: &Path, args: &[&str], envs: &[(&str, &str)]) -> Output {
-    Command::new("git").args(args).current_dir(dir).envs(envs.iter().copied()).output().expect("git runs")
+    Command::new("git")
+        .args(args)
+        .current_dir(dir)
+        .envs(envs.iter().copied())
+        .output()
+        .expect("git runs")
 }
 
 struct Fixture {
@@ -46,16 +51,29 @@ fn fixture(name: &str, tool_status: i32, with_tool: bool) -> Option<Fixture> {
     if with_tool {
         for tool in ["cc", "c++", "gfortran"] {
             let path = bin.join(tool);
-            fs::write(&path, format!("#!/bin/sh\necho \"{tool} $*\" >> \"$0.log\"\nexit {tool_status}\n")).unwrap();
+            fs::write(
+                &path,
+                format!("#!/bin/sh\necho \"{tool} $*\" >> \"$0.log\"\nexit {tool_status}\n"),
+            )
+            .unwrap();
             fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
         }
     }
-    let envs = [("GIT_AUTHOR_NAME", "t"), ("GIT_AUTHOR_EMAIL", "t@t"), ("GIT_COMMITTER_NAME", "t"), ("GIT_COMMITTER_EMAIL", "t@t")];
+    let envs = [
+        ("GIT_AUTHOR_NAME", "t"),
+        ("GIT_AUTHOR_EMAIL", "t@t"),
+        ("GIT_COMMITTER_NAME", "t"),
+        ("GIT_COMMITTER_EMAIL", "t@t"),
+    ];
     run(&dir, &["init", "-q"], &envs);
     run(&dir, &["add", "-A"], &envs);
     run(&dir, &["commit", "-q", "-m", "first"], &envs);
     // No shared branch exists in a new repository: make the first commit the shared one.
-    run(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"], &envs);
+    run(
+        &dir,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+        &envs,
+    );
     Some(Fixture { dir, bin })
 }
 
@@ -72,12 +90,18 @@ fn lint(f: &Fixture, args: &[&str]) -> Output {
 }
 
 fn text(o: &Output) -> String {
-    format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr))
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    )
 }
 
 #[test]
 fn clean_branch_names_no_language() {
-    let Some(f) = fixture("clean", 0, true) else { return };
+    let Some(f) = fixture("clean", 0, true) else {
+        return;
+    };
     let o = lint(&f, &[]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(!text(&o).contains("lint:"), "{}", text(&o));
@@ -86,7 +110,9 @@ fn clean_branch_names_no_language() {
 
 #[test]
 fn new_file_lints_only_its_language() {
-    let Some(f) = fixture("newfile", 0, true) else { return };
+    let Some(f) = fixture("newfile", 0, true) else {
+        return;
+    };
     fs::write(f.dir.join("fortran/src/b.f90"), "module b\nend module b\n").unwrap();
     let o = lint(&f, &[]);
     let t = text(&o);
@@ -98,7 +124,9 @@ fn new_file_lints_only_its_language() {
 
 #[test]
 fn finding_exits_1_and_names_the_language() {
-    let Some(f) = fixture("finding", 1, true) else { return };
+    let Some(f) = fixture("finding", 1, true) else {
+        return;
+    };
     let o = lint(&f, &["capi"]);
     let t = text(&o);
     assert_eq!(o.status.code(), Some(1), "{t}");
@@ -108,11 +136,15 @@ fn finding_exits_1_and_names_the_language() {
 
 #[test]
 fn missing_tool_fails() {
-    let Some(f) = fixture("missing", 0, false) else { return };
+    let Some(f) = fixture("missing", 0, false) else {
+        return;
+    };
     // With no false linter on the PATH and an empty PATH apart from the shell tools, the compiler is not found.
     let only = f.dir.join("only");
     fs::create_dir_all(&only).unwrap();
-    for tool in ["git", "mktemp", "sort", "cut", "grep", "rm", "dirname", "touch", "cat", "sed"] {
+    for tool in [
+        "git", "mktemp", "sort", "cut", "grep", "rm", "dirname", "touch", "cat", "sed",
+    ] {
         let _ = std::os::unix::fs::symlink(format!("/usr/bin/{tool}"), only.join(tool));
     }
     let o = Command::new("/bin/sh")
