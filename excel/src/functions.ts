@@ -698,3 +698,26 @@ export function constellation_at_b1875(
 ): number[][] {
   return boundaryLookup("constellation_at_b1875", [right_ascension, declination], boundaries);
 }
+
+/** Return the Sun times of one local clock day.
+ * @customfunction SUN_TIMES
+ * @param year Gregorian year, integer in [-9999, 9999].
+ * @param month Month, integer in [1, 12].
+ * @param day Day of month, integer; the date must exist.
+ * @param utc_offset_hours UTC offset including summer time, in [-14, 14].
+ * @param latitude_deg Latitude in degrees north, in [-90, 90].
+ * @param longitude_deg Longitude in degrees east, in [-180, 180].
+ * @returns One row: nine local hours (zero when absent), nine presence flags, day length hours, kind (0 normal, 1 polar day, 2 polar night), delta T seconds. */
+export function sun_times(
+  year: number, month: number, day: number, utc_offset_hours: number,
+  latitude_deg: number, longitude_deg: number,
+): number[][] {
+  return call(() => {
+    const value = engine().sunTimes({year, month, day, utcOffsetHours: utc_offset_hours,
+      latitudeDeg: latitude_deg, longitudeDeg: longitude_deg});
+    const hours = [value.sunrise, value.noon, value.sunset, value.civilDawn, value.civilDusk,
+      value.nauticalDawn, value.nauticalDusk, value.astronomicalDawn, value.astronomicalDusk];
+    return [[...hours.map(v => v ?? 0), ...hours.map(v => v === null ? 0 : 1),
+      value.dayLength, ["normal", "polarDay", "polarNight"].indexOf(value.kind), value.deltaT]];
+  });
+}
