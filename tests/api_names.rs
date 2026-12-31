@@ -1,4 +1,4 @@
-//! The names of the plain public functions: each one is in the pins, in the edge test and in the validation report.
+//! Public API names are covered by contract tests and validation data or written omission reasons.
 //! A name that is not there needs a line `// not here: NAME: REASON` in the test, or a row in `docs/validation-gaps.tsv`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -103,9 +103,17 @@ fn rust_functions() -> BTreeSet<String> {
             let declaration = line.trim_start();
             let name = declaration.strip_prefix("pub fn ")
                 .or_else(|| declaration.strip_prefix("pub const fn "));
-            if let Some(name) = name {
+            if let Some(name) = name.filter(|name| !name.starts_with('$')) {
                 let name = name.split(['(', '<']).next().unwrap();
                 assert!(functions.insert(name.to_owned()), "duplicate function: {name}");
+            }
+        }
+        // These macros declare the two public names in their third and fourth arguments.
+        for template in ["pair1!(", "pair2!(", "events_pair!("] {
+            for call in source.split(template).skip(1) {
+                for name in call.split(',').skip(2).take(2).map(str::trim) {
+                    assert!(functions.insert(name.to_owned()), "duplicate function: {name}");
+                }
             }
         }
     }
@@ -145,9 +153,11 @@ fn validation_report_covers_public_rust_functions_or_explains_omissions() {
     let reported = report_names(&report);
     assert!(!reported.is_empty(), "validation report has no function entries");
     let reasons = gap_reasons(&gaps);
-    for name in rust_functions() {
-        assert!(reported.contains(&name) || reasons.contains_key(&name),
-            "{name}: absent from validation report without a written reason");
+    let functions = rust_functions();
+    let missing: Vec<_> = functions.iter()
+        .filter(|name| !reported.contains(*name) && !reasons.contains_key(*name)).collect();
+    assert!(missing.is_empty(), "absent from validation report without a written reason: {missing:?}");
+    for name in functions {
         assert!(!(reported.contains(&name) && reasons.contains_key(&name)),
             "{name}: reported function has a stale omission reason");
     }
