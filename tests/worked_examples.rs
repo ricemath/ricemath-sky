@@ -64,8 +64,10 @@ fn finish(number: usize) {
 #[test]
 fn worked_examples_blocks_match_tests() {
     let Some(page) = page_text() else { return };
-    let tests = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/worked_examples.rs"))
-        .expect("tests/worked_examples.rs is missing");
+    let tests = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/worked_examples.rs"),
+    )
+    .expect("tests/worked_examples.rs is missing");
     let blocks = rust_blocks(&page);
     assert_eq!(blocks.len(), 4, "the page has four examples");
     for (index, block) in blocks.iter().enumerate() {
