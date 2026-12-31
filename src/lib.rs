@@ -70,8 +70,8 @@ pub mod uncertain;
 pub mod whole_task;
 
 pub use error::Error;
-pub use number::{ExactNumber, Fraction};
 pub use frames::{Equatorial, Horizontal, Nutation};
+pub use number::{ExactNumber, Fraction};
 pub use time::CalendarDate;
 
 // Root-level functions and result types.
