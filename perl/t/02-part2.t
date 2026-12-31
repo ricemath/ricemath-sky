@@ -151,7 +151,7 @@ for my $case ( 0 .. 1 ) {
 my $false_exception = bless {}, 'FalseException';
 {
 
-    package FalseException;    ## no critic (Modules::ProhibitMultiplePackages) -- false exception regression
+    package FalseException;    ## no critic (Modules::ProhibitMultiplePackages) -- false error
     use overload bool => sub { return 0 }, fallback => 1;
 }
 my $callback_ok = eval {
@@ -247,7 +247,9 @@ my $detail = Math::RiceMath::Sky::FFI::record_class('Detail')->new(
     field          => q{},
     reason         => 'iteration'
 );
-my ( $class, %error_fields ) = Math::RiceMath::Sky::_error_of($detail);    ## no critic (Subroutines::ProtectPrivateSubs) -- exercise future C detail presence bits
+my ( $class, %error_fields ) = do {
+    Math::RiceMath::Sky::_error_of($detail)   ## no critic (Subroutines::ProtectPrivateSubs) -- test
+};
 my $numeric_error = $class->new(%error_fields);
 isa_ok( $numeric_error, ['Math::RiceMath::Sky::Error::NoConvergence'] );
 is( [ map { $numeric_error->$_ } qw(expected found index expected_value found_value) ],
@@ -257,7 +259,10 @@ is( [ map { $numeric_error->$_ } qw(expected found index expected_value found_va
 is( $numeric_error->position, undef, 'unpositioned error' );
 for my $kind ( 1 .. 6 ) {
     $detail->code($kind);
-    my ($error_class) = Math::RiceMath::Sky::_error_of($detail);    ## no critic (Subroutines::ProtectPrivateSubs) -- exercise future C detail presence bits
+    my ($error_class) = do {
+        Math::RiceMath::Sky::_error_of(
+            $detail)    ## no critic (Subroutines::ProtectPrivateSubs) -- test
+    };
     is( $error_class,
         'Math::RiceMath::Sky::Error::'
             . (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError))[ $kind - 1 ],
@@ -274,7 +279,7 @@ close $fh;
 for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
     like( $text, qr/^(?:=head2\s+\Q$name\E\s*$|[ ]{4}\Q$name\E\()/msx, "POD for $name" );
 }
-is( scalar @Math::RiceMath::Sky::EXPORT_OK, 51, 'the 21 functions of part 2, 29 of part 3 and sun_times' );
+is( scalar @Math::RiceMath::Sky::EXPORT_OK, 51, 'parts 2 and 3 plus sun_times' );
 
 done_testing;
 

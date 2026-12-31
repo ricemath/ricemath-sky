@@ -12,7 +12,7 @@ Example: you want to know when the Sun sets in Denver on a given day. You call `
 
 The library is a model, not a perfect copy of the sky. The Sun is correct to about 0.01 degree. The Moon is correct to about 10 arcseconds. That is good enough for planning, for display and for teaching.
 
-`Math::RiceMath::Sky` is the Perl module of the library. It has 50 functions: the 27 functions in the text above and 23 more.
+`Math::RiceMath::Sky` is the Perl module of the library. It has 51 functions: the 27 functions in the text above and 24 more.
 
 ## Install
 
@@ -1114,3 +1114,13 @@ It skips with a reason when make is absent; temporary packaging files are cleane
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Calendar-day Sun times
+
+| Function | Inputs | Result |
+| --- | --- | --- |
+| `sun_times` | `year, month, day, utc_offset_hours, latitude_deg, longitude_deg` | Nine local clock-hour event times with `has_` flags, `day_length` in hours, `kind` (0 normal, 1 polar day, 2 polar night), `delta_t` in seconds. |
+
+The UTC offset includes summer time (-14 to 14 hours); latitude and longitude
+are degrees north (-90 to 90) and east (-180 to 180). Missing events have flag
+0 and value NaN. Invalid dates or inputs throw `InvalidInput`.
