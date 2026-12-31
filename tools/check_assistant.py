@@ -14,6 +14,7 @@ import re
 import sys
 import typing
 from collections.abc import Callable
+from itertools import starmap
 from pathlib import Path
 from types import ModuleType
 
@@ -90,7 +91,7 @@ def build(kind: object, value: object) -> object:
         # Tuple fields can have different types (boundary rows include a label).
         args = typing.get_args(kind)
         if typing.get_origin(kind) is tuple:
-            return tuple(build(k, x) for k, x in zip(args, value, strict=True))
+            return tuple(starmap(build, zip(args, value, strict=True)))
         value = [build(args[0], x) for x in value]
     return value
 
@@ -102,7 +103,7 @@ def simple(value: object) -> object:
             field.name: simple(getattr(value, field.name)) for field in dataclasses.fields(value)
         }
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)

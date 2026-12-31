@@ -24,7 +24,10 @@ class ExampleConversionTests(unittest.TestCase):
     def test_record_round_trip(self) -> None:
         """Record fields survive construction and JSON conversion."""
         fields = {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0}
-        assert checker.simple(checker.build(Direction, fields)) == fields
+        record = checker.build(Direction, fields)
+        assert isinstance(record, Direction)
+        assert (record.right_ascension, record.declination, record.distance) == (1.0, 0.3, 2.0)
+        assert checker.simple(record) == fields
 
     def test_nested_records(self) -> None:
         """Lists and tuples retain structured record results."""
@@ -58,8 +61,11 @@ class ExampleConversionTests(unittest.TestCase):
             {"model": "cosine_distance", "mean": 1, "amplitude": 0.1, "epoch": 0, "period": 100},
         )
         assert callable(callback)
-        assert math.isclose(callback(0), 0.9)
-        assert math.isclose(callback(50), 1.1)
+        minimum, maximum = callback(0), callback(50)
+        assert isinstance(minimum, float)
+        assert isinstance(maximum, float)
+        assert math.isclose(minimum, 0.9)
+        assert math.isclose(maximum, 1.1)
 
     def test_position_callback(self) -> None:
         """A moving direction wraps its right ascension into one turn."""
@@ -86,11 +92,10 @@ class ExampleConversionTests(unittest.TestCase):
         def original(callback: Callable[[float], Direction]) -> Direction:
             return callback(0)
 
-        @wraps(original)
-        def wrapped(**arguments: object) -> object:
+        @wraps(original, assigned=("__name__", "__doc__"))
+        def wrapped(**arguments: Callable[[float], Direction]) -> Direction:
             return original(**arguments)
 
-        wrapped.__annotations__ = {}
         fields = {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0}
         entry = {"example": {"arguments": {"callback": {"model": "constant", "fields": fields}}}}
         assert checker.run(wrapped, entry) == fields
