@@ -1,0 +1,1 @@
+- Check every public Rust function, including uncertainty forms and constructors, against validation report entries or explicit omission reasons; reject empty and duplicate gap reasons.
