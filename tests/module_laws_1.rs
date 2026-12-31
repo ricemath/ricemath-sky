@@ -1,4 +1,4 @@
-//! Laws with a fixed seed for the modules constellations, moon_events, planet_events, refraction, riseset and sun_events.
+//! Laws with a fixed seed for the six modules: `constellations`, `moon_events`, `planet_events`, `refraction`, `riseset` and `sun_events`.
 #![cfg(test)]
 
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
@@ -334,7 +334,8 @@ fn sun_events_next_solar_longitude_hits_the_target_longitude() {
 #[test]
 fn sun_events_equinox_solstice_are_ordered_and_on_the_season_longitudes() {
     law(0x00C0_FFEE_000A, CASES, |r, case| {
-        let year = r.number(1000.0, 3000.0).floor() as i32;
+        let year = 1000 + i32::try_from(r.0 % 2000).unwrap();
+        r.number(0.0, 1.0);
         let mut previous = f64::NEG_INFINITY;
         for k in 0..4_u32 {
             let t = equinox_solstice(year, k).unwrap();
