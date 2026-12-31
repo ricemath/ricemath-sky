@@ -22,9 +22,13 @@ fn read(dir: &Path, name: &str) -> String {
 fn all_files(dir: &Path) -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(dir)
         .expect("read workflows")
-        .filter_map(|e| e.ok())
+        .filter_map(Result::ok)
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.ends_with(".yml"))
+        .filter(|n| {
+            Path::new(n)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        })
         .collect();
     names.sort();
     names
@@ -186,8 +190,7 @@ fn run_verify(script: &str, tag: &str) -> bool {
         .current_dir(&tmp)
         .env("GITHUB_REF_NAME", tag)
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
+        .is_ok_and(|s| s.success());
     let _ = fs::remove_dir_all(&tmp);
     ok
 }
