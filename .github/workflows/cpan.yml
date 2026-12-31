@@ -12,6 +12,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-sky-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test the distribution tarball
@@ -55,7 +60,9 @@ jobs:
           tag="${tag#v}"
           archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-Sky-*.tar.gz' -print -quit)
           test -n "$archive"
+          archive=$(basename "$archive")
           archive_version=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-Sky-//')
+          archive_version="${archive_version#v}"
           test "$tag" = "$archive_version"
       - name: Skip releases already on MetaCPAN
         shell: bash
@@ -63,6 +70,7 @@ jobs:
           version="$GITHUB_REF_NAME"
           version="${version#perl-}"
           version="${version#v}"
+          version="v$version"
           status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Sky-$version")
           if [ "$status" = 200 ]; then
             echo "Math::RiceMath::Sky $version is already on MetaCPAN"
@@ -72,6 +80,11 @@ jobs:
             echo "MetaCPAN returned HTTP $status" >&2
             exit 1
           fi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Upload to CPAN
         shell: bash
         env:
