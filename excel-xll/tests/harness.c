@@ -384,6 +384,29 @@ static void replay(HMODULE xll, const char *path) {
 }
 int docs_check(HMODULE xll, const char *const *ids, size_t id_count); /* docs.c, a separate translation unit */
 /* Given the exported version, when called, then counted UTF-16 equals the C text. */
+/* Parse one generated TSV row, rejecting partial numeric conversions. */
+static int clock_row(char *line, char **name, double *args, char **expected, double *tolerance) {
+  char *fields[10] = {NULL};
+  char *context = NULL;
+  size_t count = 0;
+  for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL;
+       part = strtok_s(NULL, "\t\r\n", &context)) {
+    if (count == 10U) { return 0; }
+    fields[count++] = part;
+  }
+  if (count != 10U || strcmp(fields[0], "sun_times") != 0) { return 0; }
+  for (size_t i = 0; i < 6U; i++) {
+    char *end = NULL;
+    args[i] = strtod(fields[i + 2U], &end);
+    if (end == fields[i + 2U] || *end != '\0') { return 0; }
+  }
+  char *end = NULL;
+  *tolerance = strtod(fields[9], &end);
+  if (end == fields[9] || *end != '\0') { return 0; }
+  *name = fields[1];
+  *expected = fields[8];
+  return 1;
+}
 /* Given oracle clock hours, when the worksheet export runs, then all fields replay. */
 static void check_sun_times(HMODULE xll) {
   FARPROC entry = GetProcAddress(xll, "xll_sun_times");
@@ -399,11 +422,12 @@ static void check_sun_times(HMODULE xll) {
   char line[512];
   size_t count = 0;
   while (fgets(line, (int)sizeof line, file) != NULL) {
-    char name[32], expected[64];
-    double year, month, day, offset, latitude, longitude, tolerance;
-    if (sscanf(line, "sun_times\t%31s\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%63s\t%lf",
-               name, &year, &month, &day, &offset, &latitude, &longitude, expected, &tolerance) != 9) { continue; }
-    const XLOPER12 *result = udf(year, month, day, offset, latitude, longitude);
+    char *name = NULL;
+    char *expected = NULL;
+    double args[6];
+    double tolerance;
+    if (!clock_row(line, &name, args, &expected, &tolerance)) { continue; }
+    const XLOPER12 *result = udf(args[0], args[1], args[2], args[3], args[4], args[5]);
     const int shape = result->xltype == xltypeMulti && result->val.array.columns == 21 &&
       result->val.array.rows == 1 && result->val.array.lparray != NULL;
     check(shape, "sun times row shape", name);

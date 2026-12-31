@@ -377,7 +377,8 @@ package body Sun_Event_Tests is
             if Fixtures.Field (Tab, R, "o") = "-" then
                Assert (not Slot.Present, "sun_times absent");
             else
-               Assert (Slot.Present and then abs (Slot.Jd - N ("o")) <= N ("tol"),
+               Assert (Slot.Present and then
+                       abs (Slot.Jd - N ("o")) <= N ("tol"),
                        "sun_times hour " & V);
             end if;
             Count := Count + 1;
@@ -387,16 +388,21 @@ package body Sun_Event_Tests is
       G := E.Sun_Times (2026, 12, 21, 1.0,
                        Real (Long_Float'(69.65)), Real (Long_Float'(18.96)));
       Assert (G.Ok and then G.Value.Kind = E.Polar_Night
-              and then abs G.Value.Day_Length < Real'Model_Epsilon, "polar night");
+              and then abs G.Value.Day_Length < Real'Model_Epsilon,
+              "polar night");
       G := E.Sun_Times (2026, 2, 30, 0.0, 0.0, 0.0);
-      Assert (not G.Ok and then Ricemath_Sky.Image (G.Fault.Name) = "day", "bad date");
+      Assert (not G.Ok and then
+              Ricemath_Sky.Image (G.Fault.Name) = "day", "bad date");
       G := E.Sun_Times (2026, 6, 21, 0.0, 91.0, 0.0);
-      Assert (not G.Ok and then Ricemath_Sky.Image (G.Fault.Name) = "latitude_deg", "bad latitude");
+      Assert (not G.Ok and then
+              Ricemath_Sky.Image (G.Fault.Name) = "latitude_deg",
+              "bad latitude");
    end Clock_Times;
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Clock_Times'Unrestricted_Access, "clock times replay");
+      Register_Routine
+        (T, Clock_Times'Unrestricted_Access, "clock times replay");
       Register_Routine (T, Dawn_Dusk'Unrestricted_Access, "dawn and dusk");
       Register_Routine (T, Solar_Search'Unrestricted_Access, "solar search");
       Register_Routine (T, Replay'Unrestricted_Access, "sun event replay");
