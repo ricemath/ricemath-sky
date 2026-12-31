@@ -2,6 +2,7 @@
 
 import math
 import unittest
+from collections import namedtuple
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import wraps
@@ -35,6 +36,14 @@ class ExampleConversionTests(unittest.TestCase):
             {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0},
             [None, True],
         ]
+
+    def test_named_tuple_result(self) -> None:
+        """Named tuple results retain field names and nested JSON values."""
+        record = namedtuple("Result", ["direction", "visible"])
+        assert checker.simple(record(Direction(1.0, 0.3, 2.0), True)) == {
+            "direction": {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0},
+            "visible": True,
+        }
 
     def test_boundary_rows(self) -> None:
         """Mixed-type tuple fields retain the boundary label."""
