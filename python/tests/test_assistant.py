@@ -14,9 +14,13 @@ class AssistantResourceTests(unittest.TestCase):
         """Given an installed package, its assistant resource equals the documented catalogue."""
         resource = files("pyrmathsky").joinpath("assistant.json").read_bytes()
         source = Path(__file__).resolve().parents[2] / "docs/assistant/functions.json"
-        assert resource == source.read_bytes()
+        if resource != source.read_bytes():
+            message = "installed assistant resource differs from documentation"
+            raise AssertionError(message)
         data = json.loads(resource)
-        assert data["library"] == "pyrmathsky"
+        if data["library"] != "pyrmathsky":
+            message = "assistant catalogue names a different library"
+            raise AssertionError(message)
 
 
 if __name__ == "__main__":
