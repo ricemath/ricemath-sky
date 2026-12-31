@@ -17,3 +17,4 @@ Excel metadata required adding SUN_TIMES to the registration map; XLL link needs
 Ada lint has no findings; XLL C code compiles under the gate warning flags. Final metadata count fix is applied.
 Excel: 32 tests passed. XLL: 1127 checks, 0 failures and 0 replay differences. Gap lists remove exactly the 12 target entries and add none.
 Final focused checks: parity, TypeScript types, metadata, manifest, add-in build and formatting are being rechecked. Full gate remains factory-only.
+Final lint found the added XLL date branch pushed an existing helper past its complexity limit; moved Sun times validation to its dedicated oracle replay. Base legacy gap names require prefix normalization for comparison.

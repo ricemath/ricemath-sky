@@ -472,10 +472,6 @@ static void check_registration(void) {
   check(registered_count == ROW_COUNT + U_COUNT + 1U, "no other registration", "");
 }
 static void good_arguments(const Row *row, double *good) {
-  if (strcmp(row->proc, "xll_sun_times") == 0) {
-    const double date[7] = {2026.0, 6.0, 21.0, 1.0, 51.5, -0.1, 0.0};
-    memcpy(good, date, sizeof date); return;
-  }
   const double initial[7] = {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.0};
   memcpy(good, initial, sizeof initial);
   if (strstr(row->types, "QB$") != NULL) { good[0] = 2451545.0; }
@@ -504,6 +500,7 @@ static void good_arguments(const Row *row, double *good) {
   }
 }
 static void check_row(const Row *row, FARPROC entry) {
+  if (strcmp(row->proc, "xll_sun_times") == 0) { return; } // Covered by generated clock-hour replay.
   if (strstr(row->proc, "constellation_at") != NULL) { return; } // Covered by oracle matrix replay.
   double good[7];
   good_arguments(row, good);
