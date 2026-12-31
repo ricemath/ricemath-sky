@@ -60,7 +60,7 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 
 def build(kind: object, value: object) -> object:
-    """Make an argument from fields, including this package’s callback inputs.
+    """Make an argument from fields, including this package's callback inputs.
 
     Callback objects describe a constant record, a cosine distance, or a linearly
     moving sky position. These are synthetic examples, not ephemerides.
@@ -68,14 +68,16 @@ def build(kind: object, value: object) -> object:
     if isinstance(value, dict) and (kind is Callable or typing.get_origin(kind) is Callable):
         model = value["model"]
         if model == "cosine_distance":
-            return lambda jd: value["mean"] - value["amplitude"] * math.cos(
-                math.tau * (jd - value["epoch"]) / value["period"]
+            return lambda jd: (
+                value["mean"]
+                - value["amplitude"] * math.cos(math.tau * (jd - value["epoch"]) / value["period"])
             )
         result_kind = typing.get_args(kind)[-1]
         if model == "linear_position":
             return lambda jd: result_kind(
                 (value["rate"] * (jd - value["epoch"])) % math.tau,
-                value["declination"], value["distance"],
+                value["declination"],
+                value["distance"],
             )
         if model == "constant":
             record = build(result_kind, value["fields"])
@@ -89,14 +91,16 @@ def build(kind: object, value: object) -> object:
         args = typing.get_args(kind)
         if typing.get_origin(kind) is tuple:
             return tuple(build(k, x) for k, x in zip(args, value, strict=True))
-        return [build(args[0], x) for x in value]
+        value = [build(args[0], x) for x in value]
     return value
 
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return {field.name: simple(getattr(value, field.name)) for field in dataclasses.fields(value)}
+        return {
+            field.name: simple(getattr(value, field.name)) for field in dataclasses.fields(value)
+        }
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -152,7 +156,9 @@ def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) 
         return [f"{name}: {'field ' + ', '.join(wrong) if wrong else 'the package lacks it'}"]
     out = []
     if not 0 < len(entry["summary"]) <= SUMMARY or entry["summary"].startswith("Compute"):
-        out.append(f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity")
+        out.append(
+            f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity"
+        )
     if len(entry["other_names"]) not in OTHER_NAMES:
         out.append(f"{name}: 2 to 8 other names")
     if entry["group"] not in groups:
@@ -173,7 +179,9 @@ def check(data: Entry, questions: list[list[str]], functions: dict[str, Function
     """Return all faults of the entries and of the questions."""
     entries = data["functions"]
     names = [e.get("function", "?") for e in entries]
-    out = [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    out = (
+        [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    )
     out += [f"{n}: no entry" for n in sorted(functions.keys() - set(names))]
     groups = {g["id"] for g in data["groups"]}
     out += [x for e in entries for x in check_entry(e, functions, groups)]
