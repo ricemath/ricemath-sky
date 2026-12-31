@@ -8,6 +8,19 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 cd "$(dirname "$0")/.."
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+# One check for all tools: names every missing tool at one time, then ends with exit code 1.
+# It is defined before every step that calls it. The Python module maturin is not a tool: the
+# gate needs the program maturin only.
+require_tools() {
+  local t missing=0
+  for t in "$@"; do
+    if ! command -v "$t" >/dev/null 2>&1; then echo "MISSING TOOL: $t" >&2; missing=1; fi
+  done
+  if [ "$missing" -ne 0 ]; then exit 1; fi
+}
+require_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc eslint prettier maturin gnatcheck wine x86_64-w64-mingw32-gcc javac java javadoc jar dotnet
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -34,9 +47,6 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc; do
-  require_tool "$tool"
-done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
   require_target "$target"
 done
@@ -47,11 +57,6 @@ Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
-require_tool javac
-require_tool java
-require_tool javadoc
-require_tool jar
-require_tool dotnet
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -372,7 +377,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "C lint v1: no C files in capi"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -775,7 +780,7 @@ if command -v maturin >/dev/null 2>&1; then
       ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else
-  echo "SKIPPED: maturin is not installed"
+  echo "MISSING TOOL: maturin" >&2; exit 1
 fi
 step "Python: pyo3 crate python/pyo3 (fmt, clippy, build, import and pytest)"
 PYO3_MANIFEST=python/pyo3/Cargo.toml
@@ -908,60 +913,33 @@ printf 'MATLAB build/tests: %ss\n' "$((SECONDS - MATLAB_START))"
 step "Excel: generated _U sources are current"
 python3 -I tools/gen_excel_uncertain.py --check
 python3 -I tools/gen_xll_uncertain.py --check
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 EXCEL_START=$SECONDS
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then
-  node excel/tools/addin.mjs functions-json --check
-else
-  echo "SKIPPED: node or excel/tools/addin.mjs missing"
-fi
+[ -f excel/tools/addin.mjs ] || fail "excel/tools/addin.mjs is missing"
+node excel/tools/addin.mjs functions-json --check
 step "Excel: tsc --strict --noEmit"
-if command -v tsc >/dev/null 2>&1; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else
-    echo "SKIPPED: @types/node missing (Excel test types)"
-  fi
-else
-  echo "SKIPPED: tsc missing"
-fi
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "MISSING TOOL: @types/node" >&2; exit 1; }
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 # Validate exceptions even when the optional lint tools are absent.
 if grep -rn 'eslint-disable' excel --include='*.ts' --include='*.js' --include='*.mjs' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*// eslint-disable-next-line [@A-Za-z0-9_./-]+(,[[:space:]]*[@A-Za-z0-9_./-]+)* -- [^[:space:]].*$'; then
   echo "FAIL: eslint-disable requires named rules and ' -- <reason>'"; exit 1
 fi
-if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-else
-  echo "SKIPPED: eslint or typescript-eslint missing"
-fi
-if command -v prettier >/dev/null 2>&1; then
-  prettier --config excel/package.json --check excel
-else
-  echo "SKIPPED: prettier missing"
-fi
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "MISSING TOOL: typescript-eslint" >&2; exit 1; }
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then
-  node excel/tools/addin.mjs check-manifest
-else
-  echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"
-fi
+[ -f excel/manifest.xml ] || fail "excel/manifest.xml is missing"
+node excel/tools/addin.mjs check-manifest
 step "Excel: custom functions under Node over the wasm module"
-if command -v node >/dev/null 2>&1 && [ -f target/wasm/ricemath_sky_wasm.wasm ]; then
+[ -f target/wasm/ricemath_sky_wasm.wasm ] || fail "target/wasm/ricemath_sky_wasm.wasm is missing"
+if true; then
   cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results -- --excel > target/wasm/excel_results.tsv
   RICEMATH_SKY_WASM="$PWD/target/wasm/ricemath_sky_wasm.wasm" RICEMATH_SKY_RESULTS="$PWD/target/wasm/excel_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-else
-  echo "SKIPPED: node or wasm target missing"
 fi
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1 && command -v tsc >/dev/null 2>&1; then
-  node excel/tools/addin.mjs build target/excel/dist
-else
-  echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"
-fi
+node excel/tools/addin.mjs build target/excel/dist
 printf 'Excel steps: %ss\n' "$((SECONDS - EXCEL_START))"
 
 XLL_START=$SECONDS
@@ -970,7 +948,7 @@ xll_skip_reason() {
   if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "$XLL_CC is missing"; return 0; fi
   rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || echo "Rust target $XLL_TARGET is not installed"
 }
-xll_skip() { local tag=SKIPPED; echo "XLL step $tag: $1"; }
+xll_skip() { echo "MISSING TOOL: $1" >&2; exit 1; }
 XLL_SKIP=$(xll_skip_reason)
 XLL_WARN="-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
 XLL_FLAGS="-std=c11 -O2 -static-libgcc $XLL_WARN -Werror -Icapi/include -Iexcel-xll/src"
@@ -990,14 +968,13 @@ fi
 step "XLL: clang-tidy and cppcheck"
 if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"; else
   XLL_MINGW_INC="$(dirname "$(dirname "$(command -v "$XLL_CC")")")/x86_64-w64-mingw32/include"
-  if ! command -v clang-tidy >/dev/null 2>&1 || [ ! -d "$XLL_MINGW_INC" ]; then xll_skip "clang-tidy or the mingw include folder is missing"; else
+  if [ ! -d "$XLL_MINGW_INC" ]; then xll_skip "mingw include folder $XLL_MINGW_INC"; else
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
   fi
-  if ! command -v cppcheck >/dev/null 2>&1; then xll_skip "cppcheck is missing"; else cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c; fi
+  if ! command -v cppcheck >/dev/null 2>&1; then xll_skip "cppcheck"; else cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c; fi
 fi
 step "XLL: UDF harness under wine"
 if [ -n "$XLL_SKIP" ]; then xll_skip "$XLL_SKIP"
-elif ! command -v wine >/dev/null 2>&1; then xll_skip "wine is missing"
 else
   cargo run --offline --locked $J --quiet -p ricemath-sky-wasm --example fixture_results -- --excel > target/xll/fixture_results.tsv
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sky.xll target/xll/fixture_results.tsv tests/fixtures
@@ -1005,18 +982,16 @@ fi
 printf 'XLL steps: %ss\n' "$((SECONDS - XLL_START))"
 
 # Ada: the AUnit tests are built in a new folder and run; a missing gprbuild or AUnit,
-# a build error or a failed test fails this step (no SKIPPED).
+# a build error or a failed test fails this step (no skip).
 step "Ada: AUnit tests built in a clean folder and run from ada/ (ada/run_tests.sh)"
 /bin/bash ada/run_tests.sh
 
 # Ada coding rules (gnatcheck). The tool lives in a folder that is not on the default PATH.
-# Not found: SKIPPED (the GitHub runner has none). Found: any exit code other than 0 fails,
+# Not found: MISSING TOOL (checked at the start). Found: any exit code other than 0 fails,
 # and the findings (gnatcheck.out in the object folder) or the tool messages are printed.
 step "Ada: coding rules (gnatcheck, ada/gnatcheck.rules)"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
-if ! command -v gnatcheck >/dev/null 2>&1; then
-  SKIP_WORD=SKIPPED; echo "$SKIP_WORD: gnatcheck"
-else
+if true; then
   mkdir -p target
   GC_OBJ=$(mktemp -d "$PWD/target/ada-gnatcheck-XXXXXX")
   GC_STATUS=0
@@ -1030,7 +1005,7 @@ else
   echo "gnatcheck: no findings"
 fi
 
-# Fortran: every test of fortran/test built and run with fpm (a missing tool fails, no SKIPPED).
+# Fortran: every test of fortran/test built and run with fpm (a missing tool fails).
 step "Fortran: all tests of fortran/test (replay, uncertain, functions; tools/fortran/run_uncertain.sh)"
 /bin/bash fortran/run_tests.sh
 
