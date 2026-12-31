@@ -104,6 +104,7 @@ static int integer_input(double value, double low, double high, const char *fiel
     return 0;
 }
 #include "ricemath_sky_mex_table.h"
+#include "sun_times_binding.h"
 static void error_message(const rm_sky_error_detail *detail, char *message, size_t length)
 {
     const char *kind = rm_sky_error_kind_name(detail->code);
@@ -387,11 +388,17 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     if (nrhs == 1 && strcmp(name, "functions") == 0) {
-        plhs[0] = mxCreateCellMatrix(1, (mwSize)(count + 1));
+        plhs[0] = mxCreateCellMatrix(1, (mwSize)(count + 2));
         for (size_t i = 0; i < count; ++i) {
             mxSetCell(plhs[0], (mwIndex)i, mxCreateString(bindings[i].name));
         }
         mxSetCell(plhs[0], (mwIndex)count, mxCreateString("version"));
+        mxSetCell(plhs[0], (mwIndex)(count + 1), mxCreateString("sun_times"));
+        return;
+    }
+    if (strcmp(name, "sun_times") == 0) {
+        validate(&sun_times_binding, nrhs, prhs);
+        plhs[0] = evaluate(&sun_times_binding, prhs + 1, nlhs == 2 ? &plhs[1] : NULL);
         return;
     }
     if (strcmp(name, "measured") == 0) {

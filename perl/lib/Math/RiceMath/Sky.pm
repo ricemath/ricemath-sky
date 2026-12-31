@@ -13,6 +13,8 @@ our $VERSION = 'v0.1.2';
 
 # Public function table: name, C symbol, argument names, result ('double' or a record layout).
 my @TABLE = (
+    [ sun_times => 'rm_sky_sun_times',
+      'year:sint32 month:sint32 day:sint32 utc_offset_hours latitude_deg longitude_deg', 'SunTimes' ],
     [ mean_obliquity => 'rm_sky_mean_obliquity', 'jd_tt', 'double' ],
     [ nutation       => 'rm_sky_nutation',       'jd_tt', 'Nutation' ],
     [   ecliptic_to_equatorial => 'rm_sky_ecliptic_to_equatorial',
@@ -462,6 +464,17 @@ Tells you where the Sun is on the sky at a given time. Call: C<sun_position( $jd
 
     my $s = sun_position(2460389.5);
     printf "%.6f au\n", $s->{distance};
+
+=head2 sun_times
+
+Returns local clock hours for sunrise, noon, sunset and civil, nautical and
+astronomical dawn and dusk. Call C<sun_times($year, $month, $day,
+$utc_offset_hours, $latitude_deg, $longitude_deg)>. The offset includes summer
+time and is in -14..14 hours. Latitude is in -90..90 degrees north and longitude
+in -180..180 degrees east. The result hash has nine event times, corresponding
+C<has_> flags, C<day_length> in hours, C<kind> (0 normal, 1 polar day, 2 polar
+night) and C<delta_t> in seconds. Absent events are NaN with flag 0. Invalid
+dates and non-finite or out-of-range inputs throw C<InvalidInput>.
 
 =head2 sun_rise_set
 
