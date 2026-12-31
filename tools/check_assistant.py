@@ -104,7 +104,7 @@ def simple(value: object) -> object:
         }
     asdict = getattr(value, "_asdict", None)
     if callable(asdict):
-        return {k: simple(v) for k, v in asdict().items()}
+        return {k: simple(v) for k, v in typing.cast("dict[str, object]", asdict()).items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)

@@ -2,10 +2,10 @@
 
 import math
 import unittest
-from collections import namedtuple
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import wraps
+from typing import NamedTuple
 
 import check_assistant as checker
 
@@ -39,8 +39,15 @@ class ExampleConversionTests(unittest.TestCase):
 
     def test_named_tuple_result(self) -> None:
         """Named tuple results retain field names and nested JSON values."""
-        record = namedtuple("Result", ["direction", "visible"])
-        assert checker.simple(record(Direction(1.0, 0.3, 2.0), True)) == {
+
+        class Result(NamedTuple):
+            direction: Direction
+            visible: bool
+
+        record = Result(Direction(1.0, 0.3, 2.0), visible=True)
+        assert record.direction == Direction(1.0, 0.3, 2.0)
+        assert record.visible
+        assert checker.simple(record) == {
             "direction": {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0},
             "visible": True,
         }
