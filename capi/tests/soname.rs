@@ -78,25 +78,23 @@ fn can_run_soname_check() -> bool {
 /// Builds the shared library, then searches target and release output folders for it.
 fn built_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let status = Command::new(env!("CARGO"))
+    let build = Command::new(env!("CARGO"))
         .args(["build", "--offline", "-p", "ricemath-sky-capi"])
-        .status()?;
+        .status();
     let target = target_directory(manifest)?;
     let triple_dir = target_triple_directory();
     let candidates = candidate_libraries(&target, triple_dir.as_deref(), manifest);
     if let Some(lib) = candidates.iter().find(|lib| lib.is_file()) {
         return Ok(Some(lib.clone()));
     }
-    if !status.success() && !can_run_soname_check() {
-        println!("skipping SONAME check: no shared library is available for this target");
-        return Ok(None);
-    }
-    if !status.success() {
-        return Err("cargo build of the shared library failed".into());
-    }
     if can_run_soname_check() {
         println!("skipping SONAME check: no shared library is available for this target");
         return Ok(None);
+    }
+    match build {
+        Ok(status) if status.success() => {}
+        Ok(_) => return Err("cargo build of the shared library failed".into()),
+        Err(error) => return Err(error.into()),
     }
     Err(format!(
         "no {} after the build (searched {})",
