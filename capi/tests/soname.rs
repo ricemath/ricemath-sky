@@ -23,10 +23,11 @@ fn target_directory(manifest: &Path) -> Result<PathBuf, Box<dyn Error>> {
 
 fn target_triple_directory() -> Option<PathBuf> {
     let executable = env::current_exe().ok()?;
-    let profile = executable.parent()?.parent()?;
-    if !matches!(profile.file_name()?.to_str()?, "debug" | "release") {
-        return None;
-    }
+    let profile = executable.ancestors().find(|path| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| matches!(name, "debug" | "release"))
+    })?;
     let triple = profile.parent()?;
     triple
         .file_name()?
