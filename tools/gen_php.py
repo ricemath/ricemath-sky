@@ -504,7 +504,11 @@ def root_names() -> list[str]:
     for block in re.findall(r"^pub use ([^;]*);", text, re.MULTILINE):
         names += re.findall(r"(?<![A-Za-z_0-9])[a-z][a-z_0-9]*(?![A-Za-z_0-9:])", block)
     # A form follows its plain function: leave out the names that src/generated/ declares.
-    skip = {n for p in (ROOT / "src/generated").glob("*.rs") for n in re.findall(r"^pub fn ([a-z_0-9]+)", p.read_text(encoding="utf-8"), re.MULTILINE)}
+    skip = {
+        n
+        for p in (ROOT / "src/generated").glob("*.rs")
+        for n in re.findall(r"^pub fn ([a-z_0-9]+)", p.read_text(encoding="utf-8"), re.MULTILINE)
+    }
     return [name for name in names if name not in skip]
 
 
