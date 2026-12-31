@@ -23,17 +23,17 @@ my %LAYOUT = (
         $DOUBLE => 'nautical_dusk',
         $DOUBLE => 'astronomical_dawn',
         $DOUBLE => 'astronomical_dusk',
-        sint32 => 'has_sunrise',
-        sint32 => 'has_noon',
-        sint32 => 'has_sunset',
-        sint32 => 'has_civil_dawn',
-        sint32 => 'has_civil_dusk',
-        sint32 => 'has_nautical_dawn',
-        sint32 => 'has_nautical_dusk',
-        sint32 => 'has_astronomical_dawn',
-        sint32 => 'has_astronomical_dusk',
+        sint32  => 'has_sunrise',
+        sint32  => 'has_noon',
+        sint32  => 'has_sunset',
+        sint32  => 'has_civil_dawn',
+        sint32  => 'has_civil_dusk',
+        sint32  => 'has_nautical_dawn',
+        sint32  => 'has_nautical_dusk',
+        sint32  => 'has_astronomical_dawn',
+        sint32  => 'has_astronomical_dusk',
         $DOUBLE => 'day_length',
-        sint32 => 'kind',
+        sint32  => 'kind',
         $DOUBLE => 'delta_t',
     ],
     Equatorial           => [ $DOUBLE => 'right_ascension', $DOUBLE => 'declination' ],
@@ -185,8 +185,9 @@ sub ffi {
         # Both package and layout come only from the fixed internal table.
         my $definition
             = "package $class; FFI::Platypus::Record::record_layout_1(\@{\$LAYOUT{'$name'}}); 1;";
-        my $ok = eval $definition;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- fixed internal record layout
-        die $@ if !$ok;               ## no critic (ErrorHandling::RequireCarping) -- preserve definition error
+        my $ok = eval $definition
+            ;   ## no critic (BuiltinFunctions::ProhibitStringyEval) -- fixed internal record layout
+        die $@ if !$ok;    ## no critic (ErrorHandling::RequireCarping) -- preserve definition error
         $ffi->type( 'record(' . record_class($name) . ')' => "rec_$name" );
     }
     $ffi->type( '(opaque,double,opaque)->int' => 'body_fn' );

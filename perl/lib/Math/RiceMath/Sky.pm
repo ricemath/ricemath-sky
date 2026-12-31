@@ -13,8 +13,10 @@ our $VERSION = 'v0.1.2';
 
 # Public function table: name, C symbol, argument names, result ('double' or a record layout).
 my @TABLE = (
-    [ sun_times => 'rm_sky_sun_times',
-      'year:sint32 month:sint32 day:sint32 utc_offset_hours latitude_deg longitude_deg', 'SunTimes' ],
+    [   sun_times => 'rm_sky_sun_times',
+        'year:sint32 month:sint32 day:sint32 utc_offset_hours latitude_deg longitude_deg',
+        'SunTimes'
+    ],
     [ mean_obliquity => 'rm_sky_mean_obliquity', 'jd_tt', 'double' ],
     [ nutation       => 'rm_sky_nutation',       'jd_tt', 'Nutation' ],
     [   ecliptic_to_equatorial => 'rm_sky_ecliptic_to_equatorial',
@@ -211,7 +213,9 @@ sub _make {
             : $shadow ? ( \$umbra, \$penumbra )
             : ( $scalar ? \$out : $out );
         my $code = $function->( @args, @cb, @outputs, $detail );
-        die $saved           if defined $saved;    ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
+        die $saved
+            if defined
+            $saved;    ## no critic (ErrorHandling::RequireCarping) -- preserve callback exception
         _throw_args($detail) if $code != 0;
         return { month => $month, day      => $day }      if $easter;
         return { umbra => $umbra, penumbra => $penumbra } if $shadow;
@@ -223,7 +227,7 @@ sub _make {
 sub _throw_args {
     my ($detail) = @_;
     my ( $class, %f ) = _error_of($detail);
-    die $class->new(%f);    ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
+    die $class->new(%f);  ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
 }
 
 # Constellation lookup. The rows are a Perl array of hash references, packed into the C row

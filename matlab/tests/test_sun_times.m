@@ -29,7 +29,7 @@ function test_sun_times()
     [out, err] = ricemath.sky.sun_times(2026, 2, 31, 0, 0, 0);
     assert(~isempty(err));
     assert(err.field, 'day');
-    assert(isnan(out.sunrise));
+    assert(all(isnan(out(:))));
     vector = ricemath.sky.sun_times(2026, [6 12], 21, 1, 69.65, 18.96);
     assert(vector.kind, [1 2]);
 end
