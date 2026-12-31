@@ -302,7 +302,6 @@ invalid-inputs.
         add 1 to failures
         display "FAIL good call after bad call"
     end-if.
-end program functions-test.
 
 sun-times.
     set address of sun-view to address of rm-sky-sun-times-values
@@ -370,3 +369,5 @@ sun-times.
     end-perform
     if sun-count not = 45 add 1 to failures end-if
     display "sun times replay: " sun-count " rows".
+
+end program functions-test.
