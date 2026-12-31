@@ -79,8 +79,15 @@ fn worked_examples_blocks_match_tests() {
             .map(|line| line.strip_prefix("    ").unwrap_or(line))
             .collect::<Vec<_>>()
             .join("\n");
-        let code = code.strip_suffix(&format!("finish({number});")).unwrap().trim_end();
-        assert_eq!(code, block.trim_end(), "example {number}: the page and the test differ");
+        let code = code
+            .strip_suffix(&format!("finish({number});"))
+            .unwrap()
+            .trim_end();
+        assert_eq!(
+            code,
+            block.trim_end(),
+            "example {number}: the page and the test differ"
+        );
     }
 }
 
