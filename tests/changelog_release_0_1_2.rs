@@ -3,6 +3,8 @@
 //! Given CHANGELOG.md, when it is read, then the 0.1.2 section, the dates of the other
 //! 0.1.2 packages, the single Unreleased heading and the kept entries are present.
 
+use std::fs;
+use std::path::Path;
 use std::process::Command;
 
 fn changelog() -> String {
@@ -106,17 +108,34 @@ fn other_unreleased_entries_are_kept() {
     ] {
         assert!(unreleased.contains(marker), "lost entry: {marker}");
     }
-    // 44 bullets: the 34 of the base, the licence-file entry of the release workflow,
-    // the C shared library name entry, the Apache licence text entry of perl/LICENSE,
-    // the entry for the pages of Kotlin, PHP, Swift and Visual Basic, the entry for
-    // the vb/README.md function descriptions and tools/check_table_cells.py, and the
-    // entry for the review gate scope (tools/gate_scope.py), and the entry for
-    // the repository basics check (tools/check_basics.py), the entry for the
-    // release workflows (CHANGELOG.d/release-workflows-run-to-their-end.md), and the
-    // two entries of the exact libm, edge and property tests
-    // (CHANGELOG.d/exact-libm-edge-property-and-pin-tests.md).
+    // Every frame entry and every task's entry must survive the join exactly once.
+    // Comparing their text also detects a lost entry replaced by an unrelated one.
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("CHANGELOG.d");
+    let frame = fs::read_to_string(folder.join("_frame.md")).expect("changelog frame");
+    let mut expected: Vec<String> = section_of(&frame, "## Unreleased")
+        .lines()
+        .filter(|line| line.starts_with("- "))
+        .map(str::to_owned)
+        .collect();
+    for entry in fs::read_dir(&folder).expect("changelog parts") {
+        let path = entry.expect("changelog part").path();
+        if path.is_file() && path.file_name().expect("part name") != "_frame.md" {
+            let part = fs::read_to_string(&path).expect("changelog part text");
+            expected.extend(
+                part.lines()
+                    .filter(|line| line.starts_with("- "))
+                    .map(str::to_owned),
+            );
+        }
+    }
+    let mut actual: Vec<&str> = unreleased
+        .lines()
+        .filter(|line| line.starts_with("- "))
+        .collect();
+    expected.sort();
+    actual.sort_unstable();
     assert_eq!(
-        unreleased.lines().filter(|l| l.starts_with("- ")).count(),
-        44
+        actual, expected,
+        "Unreleased entries differ from their sources"
     );
 }
