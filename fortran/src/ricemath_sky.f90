@@ -331,7 +331,7 @@ contains
     type(c_error_detail) :: detail
     integer(c_int32_t) :: code
     code = c_sun_times(year, month, day, utc_offset_hours, latitude_deg, longitude_deg, out, detail)
-    call finish(code, detail, err)
+    call fill_error(code, detail, err)
   end subroutine sky_sun_times
 
   function from_c_string(pointer) result(text)

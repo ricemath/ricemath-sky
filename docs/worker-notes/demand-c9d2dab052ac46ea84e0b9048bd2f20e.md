@@ -5,3 +5,4 @@ The full gate is reserved for factory validation by the task instructions.
 
 Initial Excel replay test written; it must fail until SUN_TIMES is exported. Next add bindings and callback reasons.
 Added Excel and Fortran bindings, COBOL result layout and CALL documentation, and six worksheet callback reasons. Next implement Ada and XLL.
+Ada Sun_Times composes the existing calendar, solar and twilight searches; inputs and polar day lengths follow the Rust model.
