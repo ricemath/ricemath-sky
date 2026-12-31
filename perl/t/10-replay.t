@@ -101,6 +101,7 @@ sub replay_sun_times {
     my $err = dies { Math::RiceMath::Sky::sun_times( 2026, 2, 31, 0, 0, 0 ) };
     isa_ok( $err, ['Math::RiceMath::Sky::Error::InvalidInput'] );
     is( $err->field, 'day', 'date validation' );
+    return;
 }
 replay_sun_times();
 $seen{sun_times} = 1;
