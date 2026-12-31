@@ -476,7 +476,10 @@ fn libm_version_is_exact() {
         }
     }
     let main = fs::read_to_string(root.join("Cargo.toml")).unwrap();
-    assert!(main.contains("libm = \"=0.2.16\""), "Cargo.toml lacks the pinned libm");
+    assert!(
+        main.contains("libm = \"=0.2.16\""),
+        "Cargo.toml lacks the pinned libm"
+    );
 }
 
 // not here: error_kind: the C header gives the kind of an error as a whole number; no number result to pin

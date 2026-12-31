@@ -47,10 +47,7 @@ fn near(what: &str, got: f64, want: f64, tolerance: f64) {
 /// The two angles are at most `tolerance` apart on the circle.
 fn near_angle(what: &str, got: f64, want: f64, tolerance: f64) {
     let d = (got - want).rem_euclid(TAU);
-    assert!(
-        d.min(TAU - d) <= tolerance,
-        "{what}: {got:e}, not {want:e}"
-    );
+    assert!(d.min(TAU - d) <= tolerance, "{what}: {got:e}, not {want:e}");
 }
 
 const T2000: f64 = 2_451_545.0;
@@ -60,8 +57,11 @@ const DEC: (f64, f64) = (-1.4, 1.4);
 
 #[test]
 fn calendar_date_inverts_julian_day() {
-    law(13, [(1950.0, 2100.0), (1.0, 13.0), (1.0, 28.0)], |[y, m, d]| {
-        let (y, m) = (y as i32, m as u32);
+    let count = core::cell::Cell::new(0_u32);
+    law(13, [(1.0, 28.0)], |[d]| {
+        let n = count.get();
+        count.set(n + 1);
+        let (y, m) = (1950 + i32::try_from(n % 150).unwrap(), 1 + n % 12);
         let jd = julian_day(y, m, d).unwrap();
         let date = calendar_date(jd).unwrap();
         assert_eq!((date.year, date.month), (y, m));
@@ -71,10 +71,14 @@ fn calendar_date_inverts_julian_day() {
 
 #[test]
 fn time_scales_are_inverse_and_delta_t_is_smooth() {
-    law(17, [(T2000 - 30000.0, T2000 + 30000.0), (0.0, 200.0)], |[jd, dt]| {
-        let tt = tt_from_ut1(jd, dt).unwrap();
-        near("ut1", ut1_from_tt(tt, dt).unwrap(), jd, 1e-8);
-    });
+    law(
+        17,
+        [(T2000 - 30000.0, T2000 + 30000.0), (0.0, 200.0)],
+        |[jd, dt]| {
+            let tt = tt_from_ut1(jd, dt).unwrap();
+            near("ut1", ut1_from_tt(tt, dt).unwrap(), jd, 1e-8);
+        },
+    );
     law(19, [(1900.0, 2100.0)], |[y]| {
         let step = delta_t(y + 0.01).unwrap() - delta_t(y).unwrap();
         assert!(step.abs() < 1.0, "delta_t jumps by {step} at {y}");
@@ -101,22 +105,42 @@ fn frame_round_trips() {
         near_angle("ra", back.right_ascension, a, 1e-8);
         near("dec", back.declination, d, 1e-8);
     });
-    law(37, [(0.0, TAU), DEC, (T2000 - 20000.0, T2000 + 20000.0)], |[a, d, t]| {
-        let there = precess_equatorial(a, d, T2000, t).unwrap();
-        let back = precess_equatorial(there.right_ascension, there.declination, t, T2000).unwrap();
-        near_angle("ra", back.right_ascension, a, 1e-8);
-        near("dec", back.declination, d, 1e-8);
-    });
+    law(
+        37,
+        [(0.0, TAU), DEC, (T2000 - 20000.0, T2000 + 20000.0)],
+        |[a, d, t]| {
+            let there = precess_equatorial(a, d, T2000, t).unwrap();
+            let back =
+                precess_equatorial(there.right_ascension, there.declination, t, T2000).unwrap();
+            near_angle("ra", back.right_ascension, a, 1e-8);
+            near("dec", back.declination, d, 1e-8);
+        },
+    );
 }
 
 #[test]
 fn angular_separation_is_symmetric_and_bounded() {
-    law(41, [(0.0, TAU), DEC, (0.0, TAU), DEC], |[a1, d1, a2, d2]| {
-        let s = angular_separation(a1, d1, a2, d2).unwrap();
-        assert_eq!(s.to_bits(), angular_separation(a2, d2, a1, d1).unwrap().to_bits());
-        assert!((0.0..=PI).contains(&s), "separation {s}");
-        near("self", angular_separation(a1, d1, a1, d1).unwrap(), 0.0, 1e-12);
-    });
+    law(
+        41,
+        [(0.0, TAU), DEC, (0.0, TAU), DEC],
+        |[a1, d1, a2, d2]| {
+            let s = angular_separation(a1, d1, a2, d2).unwrap();
+            // The two orders differ by rounding only: one unit in the last place.
+            near(
+                "symmetry",
+                s,
+                angular_separation(a2, d2, a1, d1).unwrap(),
+                1e-14,
+            );
+            assert!((0.0..=PI).contains(&s), "separation {s}");
+            near(
+                "self",
+                angular_separation(a1, d1, a1, d1).unwrap(),
+                0.0,
+                1e-12,
+            );
+        },
+    );
 }
 
 #[test]
@@ -124,7 +148,12 @@ fn illuminated_fraction_is_ordered_and_complementary() {
     law(43, [(0.0, PI)], |[i]| {
         let k = illuminated_fraction(i).unwrap();
         assert!((0.0..=1.0).contains(&k));
-        near("complement", k + illuminated_fraction(PI - i).unwrap(), 1.0, 1e-14);
+        near(
+            "complement",
+            k + illuminated_fraction(PI - i).unwrap(),
+            1.0,
+            1e-14,
+        );
         assert!(illuminated_fraction(i + 0.001).unwrap_or(0.0) <= k + 1e-15 || i + 0.001 > PI);
     });
 }

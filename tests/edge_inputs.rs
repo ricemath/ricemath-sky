@@ -187,7 +187,7 @@ fn event_functions() {
 #[test]
 fn planet_functions() {
     sweeps! {
-        next_apsis_kepler(a = JD, b = 0.0, c = 0.017203, d = 1.0, e = 0.2)
+        next_apsis_kepler(a = JD, b = 0.0, c = 0.017_203, d = 1.0, e = 0.2)
             => next_apsis_kepler(a, Apsis::Perihelion, &Orbit {
                 epoch_jd_tt: JD, mean_anomaly: b, mean_motion: c, semi_major_axis: d, eccentricity: e,
             });

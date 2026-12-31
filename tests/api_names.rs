@@ -32,7 +32,8 @@ fn words(text: &str) -> impl Iterator<Item = &str> {
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
 fn plain_functions() -> BTreeSet<String> {
     let header = read_folder("capi/include");
-    let register = read("docs/bibliography/functions.toml") + &read_folder("docs/bibliography/functions.d");
+    let register =
+        read("docs/bibliography/functions.toml") + &read_folder("docs/bibliography/functions.d");
     let exports = header
         .split(PREFIX)
         .skip(1)
@@ -46,9 +47,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))
