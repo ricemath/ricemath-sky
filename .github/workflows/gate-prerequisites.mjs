@@ -355,7 +355,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publishStep, /^        if: steps\.exists\.outputs\.found == 'false'$/m);
   assert.match(publishStep, /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/m, 'publish step token env');
   assert.match(publishJob, /https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
-  assert.equal((publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.equal((publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 3); // the crates.io and the semver steps, and the publish step
   for (const line of workflow.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
     assert.match(line, /@[0-9a-f]{40} # \S+$/);
   }

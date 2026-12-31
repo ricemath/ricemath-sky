@@ -23,9 +23,31 @@ test('Given repository workflows, when inspected, then actions are pinned and no
 });
 
 test('Given pinned templates, when adapted for sky, then the release and archive workflows retain the template jobs', () => {
-  for (const name of ['release-ci', 'c-release']) {
-    assert.equal(workflow(name), adapt(template(name)));
-  }
+  // The archive workflow adds a pkg-config file, a parts list and a build proof to the template.
+  const added = (text) => {
+    const attest = 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2';
+    const sbom = 'dist/ricemath-sky-capi.cdx.json';
+    const proof = (title, more) => `      - name: ${title}\n        if: ${'${{ !github.event.repository.private }}'}\n`
+      + `        uses: ${attest}\n        with:\n          subject-path: "dist/*.*"\n${more}`;
+    const edits = [
+      ['      - name: Compile and link the staged Unix libraries\n',
+        "      - name: Write the pkg-config file\n        if: runner.os != 'Windows'\n"
+        + '        run: python3 -I tools/c_pkg_config.py "$PACKAGE" "$LIB_CAPI_FILE"\n'
+        + '      - name: Compile and link the staged Unix libraries\n'],
+      ['      contents: write\n    steps:\n', '      contents: write\n      id-token: write\n      attestations: write\n    steps:\n'],
+      ['      - name: Attach the verified archives to the tag release\n',
+        `      - name: Parts list\n        run: python3 -I tools/make_sbom.py ricemath-sky-capi ${sbom}\n`
+        + proof('Build proof', '') + proof('Proof of the parts list', `          sbom-path: ${sbom}\n`)
+        + '      - name: Attach the verified archives to the tag release\n'],
+      [' --clobber', ` ${sbom} --clobber`],
+    ];
+    return edits.reduce((out, [from, to]) => {
+      assert.equal(out.split(from).length, 2, from);
+      return out.replace(from, () => to);
+    }, text);
+  };
+  assert.equal(workflow('release-ci'), adapt(template('release-ci')));
+  assert.equal(workflow('c-release'), added(adapt(template('c-release'))));
   for (const job of ['native', 'musl', 'emulated']) {
     assert.ok(workflow('release-ci').includes(`\n  ${job}:\n`));
   }
