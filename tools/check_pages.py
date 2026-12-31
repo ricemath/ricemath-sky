@@ -58,20 +58,13 @@ def norm(name: str) -> str:
     return name.replace("_", "").lower()
 
 
-def generated_names() -> set[str]:
-    """Return the names that src/generated/ declares: a form follows its plain function."""
-    found: set[str] = set()
-    for path in sorted((ROOT / "src/generated").glob("*.rs")):
-        found.update(re.findall(r"^pub fn ([a-z_0-9]+)", path.read_text(encoding="utf-8"), re.MULTILINE))
-    return found
-
-
 def root_functions(lib_text: str) -> list[str]:
     """Return the names of the functions that src/lib.rs re-exports at the crate root."""
     names: list[str] = []
     for block in re.findall(r"^pub use ([^;]*);", lib_text, re.MULTILINE):
         names += re.findall(r"(?<![A-Za-z_0-9])[a-z][a-z_0-9]*(?![A-Za-z_0-9:])", block)
-    skip = generated_names()
+    # A form follows its plain function: leave out the names that src/generated/ declares.
+    skip = {n for p in (ROOT / "src/generated").glob("*.rs") for n in re.findall(r"^pub fn ([a-z_0-9]+)", p.read_text(encoding="utf-8"), re.MULTILINE)}
     return [name for name in names if name not in skip]
 
 
