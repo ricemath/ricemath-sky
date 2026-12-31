@@ -5,3 +5,4 @@ I will run the affected gate checks; the full gate is reserved for the factory b
 The new temporary-tree regression test fails against the old single-file writer; implementing per-language reads and selective shrinking writes next.
 Migration comparison passed: exactly 1495 pairs preserved in 12 language files. Self-test (including a real temporary git merge) and normal parity check pass.
 Per-language migration, strict validation, selective writes, and temporary git merge pass; ruff passes without exceptions. mw-test treated the Python self-test path as a Rust filter and collected zero tests, so a focused Rust integration test will expose the existing self-test to that runner.
+The mw-test wrapper produced an invalid cargo command with unrelated Python paths. Running cargo's explicit language_parity target instead. Documentation checks, parts check, and ruff pass; export comparison needs the C library built first.
