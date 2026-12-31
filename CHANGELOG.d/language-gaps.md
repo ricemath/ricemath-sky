@@ -1,0 +1,2 @@
+- Split unfinished language functions into per-language files; preserve 1495 language/function pairs and change only lists that shrink.
+- Check unknown and legacy gap files and test that independent language completions merge without conflicts.
