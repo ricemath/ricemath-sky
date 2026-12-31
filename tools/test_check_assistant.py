@@ -4,6 +4,7 @@ import math
 import unittest
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import wraps
 
 import check_assistant as checker
 
@@ -78,6 +79,21 @@ class ExampleConversionTests(unittest.TestCase):
             caught_text = str(error)
         assert caught_text is not None
         assert caught_text.startswith("unknown example callback model")
+
+    def test_wrapped_callback_annotations(self) -> None:
+        """Wrapped backends retain the original callback argument conversion."""
+
+        def original(callback: Callable[[float], Direction]) -> Direction:
+            return callback(0)
+
+        @wraps(original)
+        def wrapped(**arguments: object) -> object:
+            return original(**arguments)
+
+        wrapped.__annotations__ = {}
+        fields = {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0}
+        entry = {"example": {"arguments": {"callback": {"model": "constant", "fields": fields}}}}
+        assert checker.run(wrapped, entry) == fields
 
     def test_numeric_comparison(self) -> None:
         """Rounding tolerance accepts last digits but rejects meaningful changes."""
