@@ -11,3 +11,6 @@ Generated gap lists now omit the twelve targets. Added package README entry poin
 Excel replay passes all 45 generated rows and invalid inputs. Native test scripts launched; correcting compiler and lint failures next.
 Fortran tests passed, including 45 Sun times rows. Corrected COBOL paragraph placement; Ada build still running.
 Focused native and Node tests are running; no Rust implementation, C header, fixture, or plan file changed.
+COBOL and Fortran replays pass. Excel documentation checks exposed two follow-up failures; checking their assertions before the final rerun.
+Parity and uncertainty coverage Rust tests pass (11 tests). Fixed Excel registration and metadata count; XLL cross compilation passed with warnings as errors.
+Excel metadata required adding SUN_TIMES to the registration map; XLL link needs the Rust-reported native libraries. Applying both focused fixes.
