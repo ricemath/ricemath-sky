@@ -2,7 +2,7 @@
 # Gate of the Visual Basic package: build the C library, build the example and the test program
 # with no package source and with warnings as errors, run both, and compare the page example.
 set -euo pipefail
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 
 cargo build --release --offline --locked -p ricemath-sky-capi
