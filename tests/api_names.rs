@@ -1,7 +1,7 @@
 //! The names of the plain public functions: each one is in the pins, in the edge test and in the validation report.
 //! A name that is not there needs a line `// not here: NAME: REASON` in the test, or a row in `docs/validation-gaps.tsv`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -88,4 +88,82 @@ fn a_function_that_is_absent_is_named() {
     };
     let rest: Vec<String> = all.iter().skip(1).cloned().collect();
     assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first));
+}
+
+/// Public functions defined in public Rust modules, including uncertainty forms and constructors.
+fn rust_functions() -> BTreeSet<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lib = fs::read_to_string(root.join("src/lib.rs")).unwrap();
+    let mut functions = BTreeSet::new();
+    for module in lib.lines().filter_map(|line| {
+        line.strip_prefix("pub mod ")?.strip_suffix(';')
+    }) {
+        let source = fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
+        for line in source.lines() {
+            let declaration = line.trim_start();
+            let name = declaration.strip_prefix("pub fn ")
+                .or_else(|| declaration.strip_prefix("pub const fn "));
+            if let Some(name) = name {
+                let name = name.split(['(', '<']).next().unwrap();
+                assert!(functions.insert(name.to_owned()), "duplicate function: {name}");
+            }
+        }
+    }
+    assert!(!functions.is_empty(), "public Rust function inventory is empty");
+    functions
+}
+
+/// Parse the actual report keys, rather than names mentioned elsewhere in its text.
+fn report_names(report: &str) -> BTreeSet<String> {
+    report.split("\"name\":\"").skip(1)
+        .map(|entry| entry.split('"').next().unwrap().to_owned())
+        .collect()
+}
+
+/// Every gap row has one function name and a written, nonempty reason.
+fn gap_reasons(text: &str) -> BTreeMap<String, String> {
+    let mut gaps = BTreeMap::new();
+    for line in text.lines().filter(|line| !line.starts_with('#') && !line.trim().is_empty()) {
+        let (name, reason) = line.split_once('\t').unwrap();
+        assert!(!name.trim().is_empty(), "gap name is empty");
+        assert!(!reason.trim().is_empty(), "{name}: gap reason is empty");
+        assert!(gaps.insert(name.to_owned(), reason.to_owned()).is_none(), "duplicate gap: {name}");
+    }
+    gaps
+}
+
+/// Given every public Rust function, when the report is checked, then each has data or a reason.
+#[test]
+fn validation_report_covers_public_rust_functions_or_explains_omissions() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs").is_dir() {
+        eprintln!("SKIP: validation-report coverage requires the repository docs folder");
+        return;
+    }
+    let report = fs::read_to_string(root.join("docs/validation-report.json")).unwrap();
+    let gaps = fs::read_to_string(root.join("docs/validation-gaps.tsv")).unwrap();
+    let reported = report_names(&report);
+    assert!(!reported.is_empty(), "validation report has no function entries");
+    let reasons = gap_reasons(&gaps);
+    for name in rust_functions() {
+        assert!(reported.contains(&name) || reasons.contains_key(&name),
+            "{name}: absent from validation report without a written reason");
+        assert!(!(reported.contains(&name) && reasons.contains_key(&name)),
+            "{name}: reported function has a stale omission reason");
+    }
+}
+
+/// Given a name in explanatory prose, when report keys are read, then it does not count as data.
+#[test]
+fn report_coverage_uses_function_keys() {
+    let names = report_names(r#"[{"name":"delta_t","note":"julian_day"}]"#);
+    assert!(names.contains("delta_t"));
+    assert!(!names.contains("julian_day"));
+}
+
+/// Given a gap without a reason, when parsed, then the coverage check rejects it.
+#[test]
+#[should_panic(expected = "gap reason is empty")]
+fn report_gap_requires_a_reason() {
+    gap_reasons("delta_t\t  ");
 }
