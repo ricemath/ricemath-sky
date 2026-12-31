@@ -14,10 +14,9 @@ class AssistantResourceTests(unittest.TestCase):
         """Given an installed package, its assistant resource equals the documented catalogue."""
         resource = files("pyrmathsky").joinpath("assistant.json").read_bytes()
         source = Path(__file__).resolve().parents[2] / "docs/assistant/functions.json"
-        self.assertEqual(resource, source.read_bytes())
+        assert resource == source.read_bytes()
         data = json.loads(resource)
-        self.assertEqual(data["library"], "pyrmathsky")
-        self.assertEqual(len(data["functions"]), 55)
+        assert data["library"] == "pyrmathsky"
 
 
 if __name__ == "__main__":

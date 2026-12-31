@@ -1,0 +1,86 @@
+"""Exercise repository-specific record and callback example conversions."""
+
+import math
+import unittest
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import check_assistant as checker
+
+
+@dataclass
+class Direction:
+    """Synthetic direction for callback conversion tests."""
+
+    right_ascension: float
+    declination: float
+    distance: float
+
+
+class ExampleConversionTests(unittest.TestCase):
+    """Check structured examples without importing the native package."""
+
+    def test_record_round_trip(self) -> None:
+        """Record fields survive construction and JSON conversion."""
+        fields = {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0}
+        assert checker.simple(checker.build(Direction, fields)) == fields
+
+    def test_nested_records(self) -> None:
+        """Lists and tuples retain structured record results."""
+        assert checker.simple([Direction(1.0, 0.3, 2.0), (None, True)]) == [
+            {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0},
+            [None, True],
+        ]
+
+    def test_boundary_rows(self) -> None:
+        """Mixed-type tuple fields retain the boundary label."""
+        assert checker.build(list[tuple[float, float, float, str]], [[0, 1, -1, "All"]]) == [
+            (0, 1, -1, "All"),
+        ]
+
+    def test_constant_callback(self) -> None:
+        """A constant callback constructs the annotated record, not a string."""
+        callback = checker.build(
+            Callable[[float], Direction],
+            {
+                "model": "constant",
+                "fields": {"right_ascension": 1.0, "declination": 0.3, "distance": 2.0},
+            },
+        )
+        assert callable(callback)
+        assert callback(0) == Direction(1.0, 0.3, 2.0)
+
+    def test_distance_callback(self) -> None:
+        """The synthetic orbit distance reaches the stated extrema."""
+        callback = checker.build(
+            Callable[[float], float],
+            {"model": "cosine_distance", "mean": 1, "amplitude": 0.1, "epoch": 0, "period": 100},
+        )
+        assert callable(callback)
+        assert math.isclose(callback(0), 0.9)
+        assert math.isclose(callback(50), 1.1)
+
+    def test_position_callback(self) -> None:
+        """A moving direction wraps its right ascension into one turn."""
+        callback = checker.build(
+            Callable[[float], Direction],
+            {"model": "linear_position", "epoch": 0, "rate": -1, "declination": 0, "distance": 1},
+        )
+        assert callable(callback)
+        assert callback(1) == Direction(math.tau - 1, 0, 1)
+
+    def test_reject_unknown_callback(self) -> None:
+        """Unknown callback models fail instead of silently changing the example."""
+        with self.assertRaisesRegex(ValueError, "unknown example callback model"):
+            checker.build(Callable[[float], float], {"model": "unknown"})
+
+    def test_numeric_comparison(self) -> None:
+        """Rounding tolerance accepts last digits but rejects meaningful changes."""
+        assert checker.same({"value": [1.0]}, {"value": [1.0 + 1e-13]})
+        assert not checker.same({"value": [1.0]}, {"value": [1.01]})
+        assert not checker.same([1.0], [1.0, 2.0])
+        assert not checker.same({"x": 1}, {"y": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()

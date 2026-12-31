@@ -1,3 +1,4 @@
+python3 tools/test_check_assistant.py
 step "assistant: public functions, executable examples, question search and package resource"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" python3 tools/check_assistant.py pyrmathsky --self-test
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" python3 tools/check_assistant.py pyrmathsky

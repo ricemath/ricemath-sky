@@ -1036,13 +1036,37 @@
    "forms": [],
    "example": {
     "arguments": {
-     "jd_tt": 2460400.5,
+     "jd_tt": 2460409.2631663075,
      "delta_t": 69.0,
      "latitude": 0.57,
      "longitude": -1.69,
      "height_m": 0.0
     },
-    "result": null
+    "result": {
+     "kind": 2,
+     "maximum": {
+      "jd_tt": 2460409.280693501,
+      "sun_altitude": 1.1297117235727627
+     },
+     "magnitude": 1.0206766967059504,
+     "moon_sun_ratio": 1.0567178070948908,
+     "first_contact": {
+      "jd_tt": 2460409.2255816907,
+      "sun_altitude": 1.059429370380958
+     },
+     "second_contact": {
+      "jd_tt": 2460409.2792122923,
+      "sun_altitude": 1.1307365699378673
+     },
+     "third_contact": {
+      "jd_tt": 2460409.282174239,
+      "sun_altitude": 1.1285208368734694
+     },
+     "fourth_contact": {
+      "jd_tt": 2460409.336291017,
+      "sun_altitude": 0.9909838802334188
+     }
+    }
    },
    "source": "definition"
   },
