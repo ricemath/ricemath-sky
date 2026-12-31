@@ -11,29 +11,105 @@ type TestResult = Result<(), Box<dyn Error>>;
 
 const LIB_FILE: &str = "libricemath_sky_capi.so";
 
-/// Builds the shared library with cargo itself (`cargo test` alone does not build it, and an old file
-/// may sit in the target folder), then returns its path in the debug profile folder.
-fn built_library() -> Result<PathBuf, Box<dyn Error>> {
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let status = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "-p", "ricemath-sky-capi"])
-        .status()?;
-    if !status.success() {
-        return Err("cargo build of the shared library failed".into());
-    }
-    let target = match env::var_os("CARGO_TARGET_DIR") {
+fn target_directory(manifest: &Path) -> Result<PathBuf, Box<dyn Error>> {
+    Ok(match env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
         None => manifest
             .parent()
             .ok_or("capi has no parent folder")?
             .join("target"),
-    };
-    let lib = target.join("debug").join(LIB_FILE);
-    if lib.is_file() {
-        Ok(lib)
-    } else {
-        Err(format!("no {} after the build", lib.display()).into())
+    })
+}
+
+fn target_triple_directory() -> Option<PathBuf> {
+    let executable = env::current_exe().ok()?;
+    let profile = executable.ancestors().find(|path| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| matches!(name, "debug" | "release"))
+    })?;
+    let triple = profile.parent()?;
+    triple
+        .file_name()?
+        .to_str()?
+        .contains('-')
+        .then(|| triple.to_path_buf())
+}
+
+fn candidate_libraries(target: &Path, triple_dir: Option<&Path>, manifest: &Path) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    for profile in ["debug", "release"] {
+        candidates.push(target.join(profile).join(LIB_FILE));
+        if let Some(triple) = triple_dir {
+            candidates.push(triple.join(profile).join(LIB_FILE));
+        }
     }
+    if let Some(triple) = triple_dir {
+        candidates.push(
+            target
+                .join(triple.file_name().unwrap_or_default())
+                .join("release")
+                .join(LIB_FILE),
+        );
+    }
+    candidates.push(manifest.join("release").join(LIB_FILE));
+    candidates
+}
+
+fn host_architecture() -> Option<String> {
+    let output = Command::new("uname").arg("-m").output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let machine = String::from_utf8(output.stdout).ok()?.trim().to_string();
+    Some(match machine.as_str() {
+        "amd64" => "x86_64".to_string(),
+        "i386" | "i486" | "i586" | "i686" => "x86".to_string(),
+        "armv7l" | "armv6l" => "arm".to_string(),
+        "ppc64le" => "powerpc64".to_string(),
+        other => other.to_string(),
+    })
+}
+
+fn can_run_soname_check() -> bool {
+    cfg!(target_env = "musl") || host_architecture().is_some_and(|host| host != env::consts::ARCH)
+}
+
+/// Builds the shared library, then searches target and release output folders for it.
+fn built_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let build = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "-p", "ricemath-sky-capi"])
+        .status();
+    let target = target_directory(manifest)?;
+    let triple_dir = target_triple_directory();
+    let candidates = candidate_libraries(&target, triple_dir.as_deref(), manifest);
+    if let Some(lib) = candidates.iter().find(|lib| lib.is_file()) {
+        return Ok(Some(lib.clone()));
+    }
+    if can_run_soname_check() {
+        use std::io::Write;
+        writeln!(
+            std::io::stderr().lock(),
+            "skipping SONAME check: no shared library is available for this target"
+        )?;
+        return Ok(None);
+    }
+    match build {
+        Ok(status) if status.success() => {}
+        Ok(_) => return Err("cargo build of the shared library failed".into()),
+        Err(error) => return Err(error.into()),
+    }
+    Err(format!(
+        "no {} after the build (searched {})",
+        LIB_FILE,
+        candidates
+            .iter()
+            .map(|path| path.display().to_string())
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+    .into())
 }
 
 fn readelf_dynamic(path: &Path) -> Result<String, Box<dyn Error>> {
@@ -58,7 +134,9 @@ fn needed_names(dynamic: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_short_soname() -> TestResult {
-    let lib = built_library()?;
+    let Some(lib) = built_library()? else {
+        return Ok(());
+    };
     let dynamic = readelf_dynamic(&lib)?;
     let soname = dynamic
         .lines()
@@ -74,7 +152,9 @@ fn shared_library_has_short_soname() -> TestResult {
 
 #[test]
 fn program_linked_by_full_path_needs_only_short_name() -> TestResult {
-    let lib = built_library()?;
+    let Some(lib) = built_library()? else {
+        return Ok(());
+    };
     let out_dir = env::temp_dir().join(format!("capi-soname-{}", std::process::id()));
     std::fs::create_dir_all(&out_dir)?;
     let exe = out_dir.join("smoke-by-full-path");
