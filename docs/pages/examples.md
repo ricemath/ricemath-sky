@@ -21,7 +21,7 @@ print(f"{jd:.1f}")
 Printed result:
 
 ```text
-TBD
+2460389.5
 ```
 
 This number is the count of days since the start of the Julian period. Use it as the time input of the other functions.
@@ -46,7 +46,7 @@ print(f"{math.degrees(sun.apparent_longitude):.2f}")
 Printed result:
 
 ```text
-TBD
+107.29
 ```
 
 This angle tells you where the Sun lies on the ecliptic. A value near 0 or 360 degrees means the Sun is near the March equinox.
@@ -71,7 +71,7 @@ print(f"{math.degrees(gap):.3f}")
 Printed result:
 
 ```text
-TBD
+10.000
 ```
 
 The printed angle is the gap you would measure on the sky. Use it to check that two objects fit in one field of view.
@@ -96,7 +96,7 @@ print(f"{math.degrees(lift) * 60.0:.2f}")
 Printed result:
 
 ```text
-TBD
+5.43
 ```
 
 The air lifts the star by this amount, so the star looks higher than it is. Add this lift when you compare a star with the horizon.
