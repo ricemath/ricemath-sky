@@ -14,3 +14,4 @@ Focused native and Node tests are running; no Rust implementation, C header, fix
 COBOL and Fortran replays pass. Excel documentation checks exposed two follow-up failures; checking their assertions before the final rerun.
 Parity and uncertainty coverage Rust tests pass (11 tests). Fixed Excel registration and metadata count; XLL cross compilation passed with warnings as errors.
 Excel metadata required adding SUN_TIMES to the registration map; XLL link needs the Rust-reported native libraries. Applying both focused fixes.
+Ada lint has no findings; XLL C code compiles under the gate warning flags. Final metadata count fix is applied.

@@ -10,7 +10,7 @@ The library answers everyday questions about the sky. When does the Sun rise at 
 
 Excel has two routes. Both give the same function names `SKY.<NAME>`. Load only one of them in a workbook.
 
-- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 53 functions that are below.
+- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 54 functions that are below.
 - **XLL add-in.** Choose it for 64-bit Excel for Windows (desktop). It needs no web server and is faster for large sheets. It is not signed. It has fewer functions than the Office add-in. See [the XLL page](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md) for its steps and its function table.
 
 Neither add-in is in a store or a package registry. You build it from a checkout of the repository. Do these steps by hand on your computer for the Office add-in. You need Node.js 22.6 or later and the Rust toolchain with the `wasm32-unknown-unknown` target:
@@ -53,6 +53,7 @@ Not in this language: rise_transit_set, next_apsis_search and planet_transit_sea
 
 | Function | Arguments | Result |
 |---|---|---|
+| [`SUN_TIMES`](#sun_times) | year, month, day, UTC offset hours, latitude degrees, longitude degrees | row: nine hours, nine flags, day length, kind, delta T |
 | [`MEAN_OBLIQUITY`](#mean_obliquity) | jd_tt (TT Julian day, within 365250 days of 2451545) | obliquity, radians |
 | [`NUTATION`](#nutation) | jd_tt | row: longitude, obliquity (radians) |
 | [`ECLIPTIC_TO_EQUATORIAL`](#ecliptic_to_equatorial) | longitude, latitude, obliquity (radians; latitude and obliquity in [-pi/2, pi/2]) | row: right_ascension, declination |
