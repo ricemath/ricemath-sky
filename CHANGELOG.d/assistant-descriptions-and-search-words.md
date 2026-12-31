@@ -1,0 +1,1 @@
+- Add assistant descriptions, executable examples and search questions for all plain Python functions; include the catalogue as a wheel resource and check it in the gate.
