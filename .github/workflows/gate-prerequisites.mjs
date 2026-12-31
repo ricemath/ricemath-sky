@@ -9,11 +9,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint node perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc eslint prettier maturin gnatcheck wine x86_64-w64-mingw32-gcc javac java javadoc jar dotnet'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function listed(kind) {
-  const match = gate.match(new RegExp(`for ${kind} in ([^;]+); do`));
+  const match = kind === 'tool'
+    ? gate.match(/^require_tools ([^\n]+)$/m)
+    : gate.match(new RegExp(`for ${kind} in ([^;]+); do`));
   assert.ok(match, `gate lists ${kind}s`);
   return match[1].trim().split(/\s+/);
 }
@@ -70,7 +72,7 @@ function expectFailure(options, message) {
     const result = runGate(bin, options);
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}${result.error ?? ''}`;
     assert.equal(result.status, 1, output);
-    assert.ok(output.includes(`gate: ERROR: ${message}`), output);
+    assert.ok(output.includes(message), output);
     assert.doesNotMatch(output, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   } finally {
     rmSync(bin, { recursive: true, force: true });
@@ -80,19 +82,7 @@ function expectFailure(options, message) {
 test('gate prerequisite names match the block', () => {
   assert.deepEqual(listed('tool'), tools);
   assert.deepEqual(listed('target'), targets);
-  const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.deepEqual(skipped, [
-    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
-    '  echo "SKIPPED: maturin is not installed"',
-    '  echo "SKIPPED: node or excel/tools/addin.mjs missing"',
-    '    echo "SKIPPED: @types/node missing (Excel test types)"',
-    '  echo "SKIPPED: tsc missing"',
-    '  echo "SKIPPED: eslint or typescript-eslint missing"',
-    '  echo "SKIPPED: prettier missing"',
-    '  echo "SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing"',
-    '  echo "SKIPPED: node or wasm target missing"',
-    '  echo "SKIPPED: node, tsc or excel/tools/addin.mjs missing"',
-  ]);
+  assert.deepEqual(gate.split('\n').filter((line) => line.includes('SKIPPED')), []);
   assert.doesNotMatch(gate, /\bhave(_go)?\s*\(\)/);
 });
 
@@ -105,31 +95,16 @@ function runExcel(cwd, bin, script) {
   });
 }
 
-test('Given missing optional Excel tools, when Excel steps run, then they skip and finish green', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'gate-excel-'));
+test('Given a PATH without one tool, when the gate starts, then it names every missing tool and exits 1', () => {
+  const bin = mkdtempSync(join(tmpdir(), 'gate-missing-'));
   try {
-    const bin = join(folder, 'bin');
-    mkdirSync(bin);
-    mkdirSync(join(folder, 'excel'));
-    symlinkSync('/usr/bin/grep', join(bin, 'grep'));
-    // The Ada step (ada/run_tests.sh) needs gprbuild and AUnit and is not run in this
-    // sandbox PATH; it is excluded here, and the final line is printed in its place.
-    const excel = gate.slice(gate.indexOf('JS_TOOLS='), gate.indexOf('# Ada: the AUnit'));
-    const result = runExcel(folder, bin, `${excel}\nprintf '\\nGATE GREEN\\n'`);
-    assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
-    assert.equal(result.stderr, '');
-    assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED:')), [
-      'SKIPPED: node or excel/tools/addin.mjs missing',
-      'SKIPPED: tsc missing',
-      'SKIPPED: eslint or typescript-eslint missing',
-      'SKIPPED: prettier missing',
-      'SKIPPED: node, excel/manifest.xml or excel/tools/addin.mjs missing',
-      'SKIPPED: node or wasm target missing',
-      'SKIPPED: node, tsc or excel/tools/addin.mjs missing',
-    ]);
-    assert.match(result.stdout, /\nGATE GREEN\n$/);
+    const result = runGate(bin, { missingTool: 'maturin' });
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    assert.equal(result.status, 1, output);
+    assert.ok(output.includes('MISSING TOOL: maturin'), output);
+    assert.ok(!output.includes('MISSING TOOL: cargo'), output);
   } finally {
-    rmSync(folder, { recursive: true, force: true });
+    rmSync(bin, { recursive: true, force: true });
   }
 });
 
@@ -140,7 +115,8 @@ test('Given an invalid Excel lint exception, when lint tools are absent, then th
     mkdirSync(bin);
     mkdirSync(join(folder, 'excel'));
     symlinkSync('/usr/bin/grep', join(bin, 'grep'));
-    const script = stepScript('Excel: eslint (typescript-eslint strict) and prettier --check');
+    const full = stepScript('Excel: eslint (typescript-eslint strict) and prettier --check');
+    const script = full.slice(0, full.indexOf('[ -d "$JS_TOOLS/node_modules/typescript-eslint"'));
     for (const comment of ['// eslint-disable-next-line', '// eslint-disable-next-line no-console']) {
       writeFileSync(join(folder, 'excel/invalid.ts'), `${comment}\n`);
       const result = runExcel(folder, bin, script);
@@ -158,7 +134,7 @@ test('Given an invalid Excel lint exception, when lint tools are absent, then th
 
 for (const tool of tools) {
   test(`Given a PATH without ${tool}, when tools/gate.sh runs, then it exits 1 before cargo`, () => {
-    expectFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
+    expectFailure({ missingTool: tool }, `MISSING TOOL: ${tool}`);
   });
 }
 
@@ -474,7 +450,7 @@ test('Given an unpinned uses line, when the pin step runs, then it fails', () =>
 });
 
 test('Given optional MATLAB tools, when dispatch is checked, then each uses an existing command lookup', () => {
-  const matlab = gate.slice(gate.indexOf('step "MATLAB: generated'), gate.indexOf('JS_TOOLS='));
+  const matlab = gate.slice(gate.indexOf('step "MATLAB: generated'), gate.indexOf('EXCEL_START='));
   assert.doesNotMatch(matlab, /\bhave\s/);
   for (const tool of ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave']) {
     assert.ok(matlab.includes(`command -v ${tool} >/dev/null 2>&1`), tool);
