@@ -86,6 +86,15 @@ test('gate prerequisite names match the block', () => {
   assert.doesNotMatch(gate, /\bhave(_go)?\s*\(\)/);
 });
 
+function runExcel(cwd, bin, script) {
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${script}`], {
+    cwd,
+    env: { HOME: bin, PATH: bin, RICEMATH_JS_TOOLS: bin },
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+}
+
 test('Given a PATH without one tool, when the gate starts, then it names every missing tool and exits 1', () => {
   const bin = mkdtempSync(join(tmpdir(), 'gate-missing-'));
   try {
@@ -106,7 +115,8 @@ test('Given an invalid Excel lint exception, when lint tools are absent, then th
     mkdirSync(bin);
     mkdirSync(join(folder, 'excel'));
     symlinkSync('/usr/bin/grep', join(bin, 'grep'));
-    const script = stepScript('Excel: eslint (typescript-eslint strict) and prettier --check');
+    const full = stepScript('Excel: eslint (typescript-eslint strict) and prettier --check');
+    const script = full.slice(0, full.indexOf('[ -d "$JS_TOOLS/node_modules/typescript-eslint"'));
     for (const comment of ['// eslint-disable-next-line', '// eslint-disable-next-line no-console']) {
       writeFileSync(join(folder, 'excel/invalid.ts'), `${comment}\n`);
       const result = runExcel(folder, bin, script);
@@ -440,7 +450,7 @@ test('Given an unpinned uses line, when the pin step runs, then it fails', () =>
 });
 
 test('Given optional MATLAB tools, when dispatch is checked, then each uses an existing command lookup', () => {
-  const matlab = gate.slice(gate.indexOf('step "MATLAB: generated'), gate.indexOf('JS_TOOLS='));
+  const matlab = gate.slice(gate.indexOf('step "MATLAB: generated'), gate.indexOf('EXCEL_START='));
   assert.doesNotMatch(matlab, /\bhave\s/);
   for (const tool of ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave']) {
     assert.ok(matlab.includes(`command -v ${tool} >/dev/null 2>&1`), tool);
