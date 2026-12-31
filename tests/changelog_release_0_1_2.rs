@@ -106,14 +106,15 @@ fn other_unreleased_entries_are_kept() {
     ] {
         assert!(unreleased.contains(marker), "lost entry: {marker}");
     }
-    // 41 bullets: the 34 of the base, the licence-file entry of the release workflow,
+    // 43 bullets: the 34 of the base, the licence-file entry of the release workflow,
     // the C shared library name entry, the Apache licence text entry of perl/LICENSE,
     // the entry for the pages of Kotlin, PHP, Swift and Visual Basic, the entry for
     // the vb/README.md function descriptions and tools/check_table_cells.py, and the
     // entry for the review gate scope (tools/gate_scope.py), and the entry for
-    // the repository basics check (tools/check_basics.py).
+    // the repository basics check (tools/check_basics.py), and the two entries of the
+    // exact libm, edge and property tests (CHANGELOG.d/exact-libm-edge-property-and-pin-tests.md).
     assert_eq!(
         unreleased.lines().filter(|l| l.starts_with("- ")).count(),
-        41
+        43
     );
 }
