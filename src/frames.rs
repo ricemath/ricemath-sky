@@ -15,7 +15,7 @@
 use core::f64::consts::PI;
 
 use crate::constants::{DAYS_PER_JULIAN_CENTURY, J2000, JD_SPAN};
-use crate::error::{Error, check_finite, check_jd, check_latitude};
+use crate::error::{Error, check_finite, check_jd, check_latitude, invalid};
 use crate::math::{deg_to_rad, wrap_tau};
 use crate::uncertain::{
     Correlation, Dual, Field, Input, Measured, Propagated, PropagatedField, Uncertain,
@@ -674,6 +674,12 @@ pub fn angular_separation(ra1: f64, dec1: f64, ra2: f64, dec2: f64) -> Result<f6
     check_finite("ra2", ra2)?;
     check_latitude("dec2", dec2)?;
     let da = ra2 - ra1;
+    if !da.is_finite() {
+        return Err(invalid(
+            "ra2",
+            "the difference of the right ascensions is too large",
+        ));
+    }
     let (s1, c1) = (libm::sin(dec1), libm::cos(dec1));
     let (s2, c2) = (libm::sin(dec2), libm::cos(dec2));
     let (sa, ca) = (libm::sin(da), libm::cos(da));

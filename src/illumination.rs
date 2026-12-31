@@ -220,6 +220,12 @@ pub fn bright_limb_angle(
     check_finite("moon_right_ascension", moon_right_ascension)?;
     check_latitude("moon_declination", moon_declination)?;
     let da = sun_right_ascension - moon_right_ascension;
+    if !da.is_finite() {
+        return Err(invalid(
+            "moon_right_ascension",
+            "the difference of the right ascensions is too large",
+        ));
+    }
     let (s0, c0) = (libm::sin(sun_declination), libm::cos(sun_declination));
     let (s, c) = (libm::sin(moon_declination), libm::cos(moon_declination));
     let (sa, ca) = (libm::sin(da), libm::cos(da));

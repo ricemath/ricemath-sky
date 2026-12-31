@@ -1,0 +1,36 @@
+# function	reason
+constellation_at	checked in the tests against the fixtures of tools/oracle/gen_constellations.py; the report generator has no rows for it
+constellation_at_b1875	checked in the tests against the fixtures of tools/oracle/gen_constellations.py; the report generator has no rows for it
+day_of_week	checked in the tests against the fixtures of tools/oracle/gen_calendar.py; the report generator has no rows for it
+day_of_year	checked in the tests against the fixtures of tools/oracle/gen_calendar.py; the report generator has no rows for it
+gregorian_easter	checked in the tests against the fixtures of tools/oracle/gen_calendar.py; the report generator has no rows for it
+jd_from_unix	checked in the tests against the fixtures of tools/oracle/gen_calendar.py; the report generator has no rows for it
+unix_from_jd	checked in the tests against the fixtures of tools/oracle/gen_calendar.py; the report generator has no rows for it
+equation_of_time	checked in the tests against the fixtures of tools/oracle/gen_sun_local.py; the report generator has no rows for it
+sun_horizontal	checked in the tests against the fixtures of tools/oracle/gen_sun_local.py; the report generator has no rows for it
+sun_hour_angle	checked in the tests against the fixtures of tools/oracle/gen_sun_local.py; the report generator has no rows for it
+equatorial_to_ecliptic	checked in the tests against the fixtures of tools/oracle/gen_frame_inverses.py; the report generator has no rows for it
+horizontal_to_equatorial	checked in the tests against the fixtures of tools/oracle/gen_frame_inverses.py; the report generator has no rows for it
+parallactic_angle	checked in the tests against the fixtures of tools/oracle/gen_frame_inverses.py; the report generator has no rows for it
+equatorial_to_galactic	checked in the tests against the fixtures of tools/oracle/gen_precession.py; the report generator has no rows for it
+galactic_to_equatorial	checked in the tests against the fixtures of tools/oracle/gen_precession.py; the report generator has no rows for it
+precess_equatorial	checked in the tests against the fixtures of tools/oracle/gen_precession.py; the report generator has no rows for it
+equinox_solstice	checked in the tests against the fixtures of tools/oracle/gen_seasons.py; the report generator has no rows for it
+next_solar_longitude	checked in the tests against the fixtures of tools/oracle/gen_seasons.py; the report generator has no rows for it
+local_solar_eclipse	checked in the tests against the fixtures of tools/oracle/gen_local_solar_eclipse.py; the report generator has no rows for it
+lunar_shadow_radii	checked in the tests against the fixtures of tools/oracle/gen_lunar_eclipse.py; the report generator has no rows for it
+next_lunar_eclipse	checked in the tests against the fixtures of tools/oracle/gen_lunar_eclipse.py; the report generator has no rows for it
+moon_horizontal	checked in the tests against the fixtures of tools/oracle/gen_moon_local.py; the report generator has no rows for it
+moon_topocentric	checked in the tests against the fixtures of tools/oracle/gen_moon_local.py; the report generator has no rows for it
+next_moon_apsis	checked in the tests against the fixtures of tools/oracle/gen_moon_apsides.py; the report generator has no rows for it
+next_moon_node	checked in the tests against the fixtures of tools/oracle/gen_moon_apsides.py; the report generator has no rows for it
+next_solar_eclipse	checked in the tests against the fixtures of tools/oracle/gen_solar_eclipse.py; the report generator has no rows for it
+sun_times	checked in the tests against the fixtures of tools/oracle/gen_whole_task.py; the report generator has no rows for it
+next_apsis_kepler	takes an orbit and a result with two fields; checked against the closed form in tests/planet_events.rs
+next_apsis_search	takes a closure; checked against the closed form in tests/planet_events.rs
+planet_transit_search	takes two closures; checked against a built transit in tests/planet_events.rs
+error_kind	gives a whole number from an error value
+error_kind_name	gives a text
+new_u	a constructor with uncertainty; it gives no plain result
+note_text	gives a text
+version	gives a text

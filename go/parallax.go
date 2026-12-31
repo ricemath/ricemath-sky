@@ -53,6 +53,9 @@ func TopocentricEquatorial(rightAscension, declination, distanceKm, latitude, he
 	observer := observerPosition(latitude, heightM)
 	sinDec, cosDec := math.Sin(declination), math.Cos(declination)
 	hour := localSiderealTime - rightAscension
+	if err := checkFinite("local_sidereal_time", hour); err != nil {
+		return Equatorial{}, err
+	}
 	sinH, cosH := math.Sin(hour), math.Cos(hour)
 	scale := EarthEquatorialRadiusKm / distanceKm
 	x := float64(cosDec*cosH) - float64(observer.RhoCos*scale)
