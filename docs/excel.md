@@ -1759,6 +1759,24 @@ The `_U` form of an event function (`NEXT_MOON_QUARTER_U`, `NEXT_MOON_APSIS_U`, 
 #N/A | #N/A | the output has a jump ; 0.3096 | 0.000888689484578 |
 ```
 
+### `SUN_TIMES`
+
+`SKY.SUN_TIMES(year, month, day, utc_offset_hours, latitude_deg, longitude_deg)`
+returns one row: sunrise, noon, sunset, civil dawn/dusk, nautical dawn/dusk,
+astronomical dawn/dusk (local clock hours), then nine presence flags in that
+order, day length in hours, day kind (0 normal, 1 polar day, 2 polar night),
+and delta T in seconds. An absent time is zero with flag 0; a present time
+has flag 1. The Gregorian date must exist. Year is an integer in [-9999,9999],
+month and day are integers; offset including summer time is in [-14,14],
+latitude in [-90,90] degrees north, longitude in [-180,180] degrees east.
+Invalid or nonfinite inputs give `#NUM!`.
+
+**Example:** `=SKY.SUN_TIMES(2026, 6, 21, 1, 51.5, -0.1)`
+
+```text
+SUN_TIMES_EXAMPLE
+```
+
 ## Errors
 
 The add-in turns a failure into an Excel error:
