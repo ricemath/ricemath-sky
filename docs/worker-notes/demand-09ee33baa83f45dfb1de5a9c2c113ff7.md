@@ -2,3 +2,5 @@ I will split the language gap list into one file per language to avoid shared-li
 I will preserve and compare the complete set of language/function pairs during migration.
 I will extend focused regression tests for strict validation, selective writes, and git merges.
 I will run the affected gate checks; the full gate is reserved for the factory by this packet.
+The new temporary-tree regression test fails against the old single-file writer; implementing per-language reads and selective shrinking writes next.
+Migration comparison passed: exactly 1495 pairs preserved in 12 language files. Self-test (including a real temporary git merge) and normal parity check pass.
