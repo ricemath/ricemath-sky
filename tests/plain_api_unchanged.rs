@@ -478,3 +478,9 @@ fn libm_version_is_exact() {
     let main = fs::read_to_string(root.join("Cargo.toml")).unwrap();
     assert!(main.contains("libm = \"=0.2.16\""), "Cargo.toml lacks the pinned libm");
 }
+
+// not here: error_kind: the C header gives the kind of an error as a whole number; no number result to pin
+// not here: error_kind_name: gives a text
+// not here: new_u: a constructor of a type with uncertainty; the plain pins do not cover it
+// not here: note_text: gives a text
+// not here: sun_times: gives a struct with text and calendar fields; exact in tests/whole_task.rs
