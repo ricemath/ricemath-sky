@@ -3,3 +3,4 @@ I will generate type dispatch under the existing public names and preserve the c
 I will add Python coverage and edge-case tests, then run the affected gate checks.
 The full project gate is reserved for the factory as required by this packet.
 - 2027-01-01T17:15:07Z launcher: no commit for 63 s; 156 s elapsed. Files changed so far: docs/worker-notes/demand-42b51a8fde1e4edc900a09a93aacab2d.md, python/tests/test_number_forms.py.
+The shared table and C exports exist; added initial failing exact and large-integer tests, metadata generator, and generic C dispatch. Building the C library for focused Python tests.

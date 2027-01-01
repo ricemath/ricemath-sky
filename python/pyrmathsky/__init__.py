@@ -307,3 +307,7 @@ equatorial_to_galactic = _public("equatorial_to_galactic")
 galactic_to_equatorial = _public("galactic_to_equatorial")
 lunar_shadow_radii = _public("lunar_shadow_radii")
 __version__ = _native.LIB.rm_sky_version().decode()
+
+from ._number_forms import _install
+
+_install(globals())
