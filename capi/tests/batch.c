@@ -96,5 +96,12 @@ int main(void) {
     check_unary(rm_sky_illuminated_fraction_batch, rm_sky_illuminated_fraction, 1.0, -1.0);
     check_binary(rm_sky_tt_from_ut1_batch, rm_sky_tt_from_ut1);
     check_binary(rm_sky_ut1_from_tt_batch, rm_sky_ut1_from_tt);
+    /* Check every null pointer before reporting a mismatched input length. */
+    double jd = 2451545.0, out = -7.0;
+    rm_sky_error_detail detail;
+    assert(rm_sky_tt_from_ut1_batch(&jd, 0, NULL, 1, &out, 1, &detail) == 772);
+    assert(out == -7.0 && detail.set == 0);
+    assert(rm_sky_tt_from_ut1_batch(&jd, 0, &jd, 1, NULL, 1, &detail) == 1284);
+    assert(detail.set == 0);
     return 0;
 }

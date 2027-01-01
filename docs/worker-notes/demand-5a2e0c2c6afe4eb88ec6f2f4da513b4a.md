@@ -3,3 +3,5 @@ I will preserve scalar bit behavior, caller-owned buffers, and no_std support.
 I will reproduce the reported Python lint issue and use focused checks rather than the full gate.
 
 Existing implementation passes focused ruff and refurb; the reported structured-report errors do not reproduce as code findings. I am checking the function budget and focused batch tests.
+
+Focused Rust batch tests pass (2 tests). mw-test supplied unrelated Python paths to cargo and failed; direct cargo succeeded. Shared C validation removes repeated length branches, with regression checks for null-before-length precedence.

@@ -9,22 +9,51 @@ fn validate(
     inputs: &[(*const f64, usize, &'static str)],
     out: *mut f64,
     out_len: usize,
-) -> Result<(), Fault> {
+    detail: *mut RmSkyErrorDetail,
+) -> Result<(), i32> {
     for (position, &(pointer, len, name)) in inputs.iter().enumerate() {
         if len > 0 && pointer.is_null() {
-            return Err(Fault {
-                code: RM_SKY_NULL_POINTER + 256 * (i32::try_from(2 * position).unwrap_or(0) + 1),
-                field: name,
-                reason: "the pointer is null",
-            });
+            return Err(finish(
+                Err(Fault {
+                    code: RM_SKY_NULL_POINTER
+                        + 256 * (i32::try_from(2 * position).unwrap_or(0) + 1),
+                    field: name,
+                    reason: "the pointer is null",
+                }),
+                detail,
+            ));
         }
     }
     if out_len > 0 && out.is_null() {
-        return Err(Fault {
-            code: RM_SKY_NULL_POINTER + 256 * (i32::try_from(2 * inputs.len()).unwrap_or(0) + 1),
-            field: "out",
-            reason: "the pointer is null",
-        });
+        return Err(finish(
+            Err(Fault {
+                code: RM_SKY_NULL_POINTER
+                    + 256 * (i32::try_from(2 * inputs.len()).unwrap_or(0) + 1),
+                field: "out",
+                reason: "the pointer is null",
+            }),
+            detail,
+        ));
+    }
+    for (position, &(_, len, name)) in inputs.iter().enumerate() {
+        if len != out_len {
+            let mut value = Fault {
+                code: RM_SKY_INVALID_INPUT
+                    + 256 * (i32::try_from(2 * position + 1).unwrap_or(0) + 1),
+                field: name,
+                reason: "input and output lengths differ",
+            }
+            .detail();
+            value.set = RM_SKY_DETAIL_EXPECTED | RM_SKY_DETAIL_FOUND;
+            value.expected = u64::try_from(out_len).unwrap_or(u64::MAX);
+            value.found = u64::try_from(len).unwrap_or(u64::MAX);
+            let code = value.code;
+            if !detail.is_null() {
+                // SAFETY: the boundary requires an aligned, separate writable detail.
+                unsafe { detail.write(value) };
+            }
+            return Err(code);
+        }
     }
     Ok(())
 }
@@ -101,19 +130,8 @@ pub unsafe extern "C" fn rm_sky_mean_obliquity_batch(
     out_len: usize,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    if let Err(fault) = validate(&[(jd_tt, jd_tt_len, "jd_tt")], out, out_len) {
-        return finish(Err(fault), detail);
-    }
-    if jd_tt_len != out_len {
-        return complete(
-            Err(BatchError::Length {
-                name: "jd_tt",
-                expected: out_len,
-                found: jd_tt_len,
-            }),
-            &["jd_tt"],
-            detail,
-        );
+    if let Err(code) = validate(&[(jd_tt, jd_tt_len, "jd_tt")], out, out_len, detail) {
+        return code;
     }
     // SAFETY: validated nonnull when nonempty; remaining requirements are the boundary contract.
     let jd_tt = unsafe { input(jd_tt, jd_tt_len) };
@@ -137,19 +155,8 @@ pub unsafe extern "C" fn rm_sky_greenwich_mean_sidereal_time_batch(
     out_len: usize,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    if let Err(fault) = validate(&[(jd_ut1, jd_ut1_len, "jd_ut1")], out, out_len) {
-        return finish(Err(fault), detail);
-    }
-    if jd_ut1_len != out_len {
-        return complete(
-            Err(BatchError::Length {
-                name: "jd_ut1",
-                expected: out_len,
-                found: jd_ut1_len,
-            }),
-            &["jd_ut1"],
-            detail,
-        );
+    if let Err(code) = validate(&[(jd_ut1, jd_ut1_len, "jd_ut1")], out, out_len, detail) {
+        return code;
     }
     // SAFETY: validated nonnull when nonempty; remaining requirements are the boundary contract.
     let jd_ut1 = unsafe { input(jd_ut1, jd_ut1_len) };
@@ -177,23 +184,13 @@ pub unsafe extern "C" fn rm_sky_illuminated_fraction_batch(
     out_len: usize,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    if let Err(fault) = validate(
+    if let Err(code) = validate(
         &[(phase_angle, phase_angle_len, "phase_angle")],
         out,
         out_len,
+        detail,
     ) {
-        return finish(Err(fault), detail);
-    }
-    if phase_angle_len != out_len {
-        return complete(
-            Err(BatchError::Length {
-                name: "phase_angle",
-                expected: out_len,
-                found: phase_angle_len,
-            }),
-            &["phase_angle"],
-            detail,
-        );
+        return code;
     }
     // SAFETY: validated nonnull when nonempty; remaining requirements are the boundary contract.
     let phase_angle = unsafe { input(phase_angle, phase_angle_len) };
@@ -223,37 +220,16 @@ pub unsafe extern "C" fn rm_sky_tt_from_ut1_batch(
     out_len: usize,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    if let Err(fault) = validate(
+    if let Err(code) = validate(
         &[
             (jd_ut1, jd_ut1_len, "jd_ut1"),
             (delta_t, delta_t_len, "delta_t"),
         ],
         out,
         out_len,
+        detail,
     ) {
-        return finish(Err(fault), detail);
-    }
-    if jd_ut1_len != out_len {
-        return complete(
-            Err(BatchError::Length {
-                name: "jd_ut1",
-                expected: out_len,
-                found: jd_ut1_len,
-            }),
-            &["jd_ut1", "delta_t"],
-            detail,
-        );
-    }
-    if delta_t_len != out_len {
-        return complete(
-            Err(BatchError::Length {
-                name: "delta_t",
-                expected: out_len,
-                found: delta_t_len,
-            }),
-            &["jd_ut1", "delta_t"],
-            detail,
-        );
+        return code;
     }
     // SAFETY: validated nonnull when nonempty; remaining requirements are the boundary contract.
     let jd_ut1 = unsafe { input(jd_ut1, jd_ut1_len) };
@@ -285,37 +261,16 @@ pub unsafe extern "C" fn rm_sky_ut1_from_tt_batch(
     out_len: usize,
     detail: *mut RmSkyErrorDetail,
 ) -> i32 {
-    if let Err(fault) = validate(
+    if let Err(code) = validate(
         &[
             (jd_tt, jd_tt_len, "jd_tt"),
             (delta_t, delta_t_len, "delta_t"),
         ],
         out,
         out_len,
+        detail,
     ) {
-        return finish(Err(fault), detail);
-    }
-    if jd_tt_len != out_len {
-        return complete(
-            Err(BatchError::Length {
-                name: "jd_tt",
-                expected: out_len,
-                found: jd_tt_len,
-            }),
-            &["jd_tt", "delta_t"],
-            detail,
-        );
-    }
-    if delta_t_len != out_len {
-        return complete(
-            Err(BatchError::Length {
-                name: "delta_t",
-                expected: out_len,
-                found: delta_t_len,
-            }),
-            &["jd_tt", "delta_t"],
-            detail,
-        );
+        return code;
     }
     // SAFETY: validated nonnull when nonempty; remaining requirements are the boundary contract.
     let jd_tt = unsafe { input(jd_tt, jd_tt_len) };
