@@ -136,6 +136,8 @@ def php_type(ctype: str) -> str:
 def skip_reason(func: Func, structs: dict[str, Struct]) -> str | None:
     """Return why a function has no wrapper, or None when it has one."""
     name = func.name
+    if name.endswith(("_f32", "_ratio", "_i64")) and "propagate" not in name:
+        return "the forms of this language come with its own task"
     if name.endswith("_u"):
         return "measured-struct call; use the propagate call of the same function"
     if any(p.ctype.endswith("_fn") for p in func.params):
@@ -420,21 +422,52 @@ def sky_text() -> str:
 
 
 UNIT_RULES = (
-    ("has_", "flag 0 or 1"), ("perigee", "flag 0 or 1"), ("ascending", "flag 0 or 1"),
-    ("delta_t", "s"), ("seconds", "s"), ("utc_offset", "h"), ("height_m", "m"),
-    ("pressure", "hPa"), ("temperature", "deg C"), ("_deg", "deg"), ("rho", "equatorial radii"),
-    ("jd", "days"), ("rise", "days"), ("transit", "days"), ("set", "days"),
-    ("dawn", "days"), ("dusk", "days"), ("noon", "days"),
-    ("fraction", "0 to 1"), ("magnitude", "number"), ("ratio", "number"),
-    ("eccentricity", "number"), ("mean_motion", "orbit element"),
-    ("semi_major", "orbit element"), ("distance_km", "km"), ("distance", "km, au for the Sun"),
-    ("radius", "km"), ("radii", "km"), ("separation", "rad"),
-    ("year", "whole years"), ("month", "number"), ("day", "days"),
-    ("kind", "code"), ("quarter", "code"), ("apsis", "code"), ("k", "code"),
+    ("has_", "flag 0 or 1"),
+    ("perigee", "flag 0 or 1"),
+    ("ascending", "flag 0 or 1"),
+    ("delta_t", "s"),
+    ("seconds", "s"),
+    ("utc_offset", "h"),
+    ("height_m", "m"),
+    ("pressure", "hPa"),
+    ("temperature", "deg C"),
+    ("_deg", "deg"),
+    ("rho", "equatorial radii"),
+    ("jd", "days"),
+    ("rise", "days"),
+    ("transit", "days"),
+    ("set", "days"),
+    ("dawn", "days"),
+    ("dusk", "days"),
+    ("noon", "days"),
+    ("fraction", "0 to 1"),
+    ("magnitude", "number"),
+    ("ratio", "number"),
+    ("eccentricity", "number"),
+    ("mean_motion", "orbit element"),
+    ("semi_major", "orbit element"),
+    ("distance_km", "km"),
+    ("distance", "km, au for the Sun"),
+    ("radius", "km"),
+    ("radii", "km"),
+    ("separation", "rad"),
+    ("year", "whole years"),
+    ("month", "number"),
+    ("day", "days"),
+    ("kind", "code"),
+    ("quarter", "code"),
+    ("apsis", "code"),
+    ("k", "code"),
 )
 OUT_UNITS = (
-    ("julian_day", "days"), ("tt_from", "days"), ("ut1_from", "days"), ("jd_from", "days"),
-    ("delta_t", "s"), ("unix_from", "s"), ("day_of", "number"), ("easter", "number"),
+    ("julian_day", "days"),
+    ("tt_from", "days"),
+    ("ut1_from", "days"),
+    ("jd_from", "days"),
+    ("delta_t", "s"),
+    ("unix_from", "s"),
+    ("day_of", "number"),
+    ("easter", "number"),
     ("illuminated", "0 to 1"),
 )
 
@@ -589,6 +622,21 @@ def readme_text(current: str) -> str:
     return current
 
 
+def absent_names_text() -> str:
+    """Keep existing omission reasons and add the deferred C number forms."""
+    text = (ROOT / "php/not-in-this-package.tsv").read_text()
+    listed = {line.split("\t", 1)[0] for line in text.splitlines()}
+    plan = load_plan()
+    for func in plan.funcs:
+        reason = skip_reason(func, plan.structs)
+        if (
+            reason == "the forms of this language come with its own task"
+            and func.name not in listed
+        ):
+            text = text.rstrip("\n") + f"\n{func.name}\t{reason}\n"
+    return text
+
+
 def targets() -> dict[pathlib.Path, str]:
     """Return each generated file with its text."""
     page = ROOT / "php/README.md"
@@ -597,6 +645,7 @@ def targets() -> dict[pathlib.Path, str]:
         ROOT / "php/src/Constants.php": constants_text(),
         ROOT / "php/src/Results.php": results_text(),
         ROOT / "php/src/Sky.php": sky_text(),
+        ROOT / "php/not-in-this-package.tsv": absent_names_text(),
     }
     if page.exists() and BEGIN in page.read_text():
         out[page] = readme_text(page.read_text())

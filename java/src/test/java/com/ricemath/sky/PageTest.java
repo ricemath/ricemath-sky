@@ -39,15 +39,48 @@ public final class PageTest {
             count++;
         }
         if (count != 2) throw new AssertionError("expected two page examples");
+        checkFunctionCoverage();
+        checkFunctions(page, Files.readString(Path.of("capi/include/ricemath_sky.h")));
+        System.out.println("page: both examples and all C functions passed");
+    }
+
+    private static void checkFunctions(String page, String headerText) {
         var header = Pattern.compile("(?:int32_t |const char \\*)rm_sky_(\\w+)\\(")
-            .matcher(Files.readString(Path.of("capi/include/ricemath_sky.h")));
+            .matcher(headerText);
         while (header.find()) {
-            String[] words = header.group(1).split("_");
+            String function = header.group(1);
+            // The forms of this language come with its own task.
+            String base = function.replaceFirst("_(f32|ratio|i64)$", "");
+            if (!base.equals(function) && headerText.contains("rm_sky_" + base + "(")) { continue; }
+            String[] words = function.split("_");
             StringBuilder name = new StringBuilder(words[0]);
             for (int i = 1; i < words.length; i++)
                 name.append(Character.toUpperCase(words[i].charAt(0))).append(words[i].substring(1));
             if (!page.contains("### `" + name + "`")) throw new AssertionError("missing page function " + name);
         }
-        System.out.println("page: both examples and all C functions passed");
+    }
+
+    private static void checkFunctionCoverage() {
+        String plain = "int32_t rm_sky_probe(double value);\n";
+        String forms = "";
+        for (String suffix : new String[] {"f32", "ratio", "i64"}) {
+            String form = "int32_t rm_sky_probe_" + suffix + "(void);\n";
+            forms += form;
+            // An ending alone must not hide an export with no plain function.
+            expectMissing("### `probe`", form);
+        }
+        checkFunctions("### `probe`", plain + forms);
+        // Deferred forms must not hide missing documentation for the plain API.
+        expectMissing("", plain + forms);
+        expectMissing("### `probe`", plain + "int32_t rm_sky_probe_other(void);\n");
+    }
+
+    private static void expectMissing(String page, String header) {
+        try {
+            checkFunctions(page, header);
+        } catch (AssertionError expected) {
+            return;
+        }
+        throw new AssertionError("missing page function was accepted");
     }
 }

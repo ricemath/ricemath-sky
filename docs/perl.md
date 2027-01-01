@@ -1124,3 +1124,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 The UTC offset includes summer time (-14 to 14 hours); latitude and longitude
 are degrees north (-90 to 90) and east (-180 to 180). Missing events have flag
 0 and value NaN. Invalid dates or inputs throw `InvalidInput`.
+
+`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate perl binding task.

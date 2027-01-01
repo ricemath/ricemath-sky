@@ -23,6 +23,14 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     }
 }
 
+mod number_forms;
+pub use number_forms::RmSkyShadowRadii;
+mod number_forms_generated;
+use number_forms::{
+    number_exact, number_integer, number_out, number_ratio, number_shadow, number_single,
+};
+pub use number_forms_generated::*;
+
 mod uncertain;
 pub use uncertain::*;
 mod uncertain_u;

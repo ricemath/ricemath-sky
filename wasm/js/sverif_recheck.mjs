@@ -48,7 +48,11 @@ for (const [name, { params }] of rust) {
   assert.deepEqual(inputs.map(p => fold(p.split(' ').at(-1))), wanted, `rm_sky_${name} arguments`);
 }
 
-assert.equal([...header.matchAll(/^(?:int32_t |const char \*)rm_sky_\w+\(.*\);$/gm)].length, 53 + byHand.length);
+// The forms of this language come with its own task; orphan forms still fail.
+const headerNames = [...header.matchAll(/^(?:int32_t |const char \*)rm_sky_(\w+)\(.*\);$/gm)].map(m => m[1]);
+const plainSet = new Set(headerNames);
+const plainHeaderNames = headerNames.filter(name => !['_f32', '_ratio', '_i64'].some(s => name.endsWith(s) && plainSet.has(name.slice(0, -s.length))));
+assert.equal(plainHeaderNames.length, 53 + byHand.length);
 
 const dts = read('wasm/js/sky.d.ts');
 const f64 = dts.split('export interface F64 {')[1].split('\n}')[0];

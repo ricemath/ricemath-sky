@@ -77,3 +77,58 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     );
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn binding_generators_accept_number_forms_but_reject_unknown_plain_types() {
+    // Given C number forms, when existing binding generators run, then their
+    // output stays current and an unrelated unsupported plain type still fails.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let script = r"
+import pathlib
+import runpy
+import sys
+from unittest.mock import patch
+
+sys.argv = ['generator', '--check']
+read_text = pathlib.Path.read_text
+header = read_text(pathlib.Path('capi/include/ricemath_sky.h'))
+assert '/* @generated number forms:' in header
+for generator in ['java/generate.py', 'csharp/generate.py']:
+    runpy.run_path(generator, run_name='__main__')
+    def unknown_type(path, *args, **kwargs):
+        if path.name == 'ricemath_sky.h':
+            return 'typedef struct rm_sky_probe { unsupported value; } rm_sky_probe;\n' + header
+        return read_text(path, *args, **kwargs)
+    with patch.object(pathlib.Path, 'read_text', unknown_type):
+        try:
+            runpy.run_path(generator, run_name='__main__')
+        except KeyError as error:
+            assert error.args == ('unsupported',), error
+        else:
+            raise AssertionError(generator + ' hid an unknown plain type')
+
+php = runpy.run_path('tools/gen_php.py')
+name = 'rm_sky_delta_t_ratio'
+def missing_omission(path, *args, **kwargs):
+    text = read_text(path, *args, **kwargs)
+    if path == php['ROOT'] / 'php/not-in-this-package.tsv':
+        return '\n'.join(line for line in text.splitlines() if not line.startswith(name + '\t')) + '\n'
+    return text
+with patch.object(pathlib.Path, 'read_text', missing_omission):
+    rebuilt = php['absent_names_text']()
+assert name + '\tthe forms of this language come with its own task\n' in rebuilt
+";
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

@@ -709,9 +709,8 @@ mod tests {
         assert_eq!(out.len(), 0);
         assert_eq!(text(&detail.field), "body");
     }
-    #[test]
-    fn names_and_metadata() {
-        let mut names: Vec<_> = include_str!("../../capi/include/ricemath_sky.h")
+    fn plain_c_names(header: &str) -> Vec<&str> {
+        let names: Vec<_> = header
             .lines()
             .filter_map(|l| {
                 l.strip_prefix("int32_t rm_sky_")
@@ -719,6 +718,47 @@ mod tests {
             })
             .filter(|name| *name != "error_kind")
             .collect();
+        names
+            .iter()
+            .copied()
+            .filter(|name| {
+                // The forms of this language come with its own task. Keep an
+                // orphan form visible so missing plain declarations still fail.
+                !["_f32", "_ratio", "_i64"].iter().any(|suffix| {
+                    name.strip_suffix(suffix)
+                        .is_some_and(|base| names.contains(&base))
+                })
+            })
+            .collect()
+    }
+    #[test]
+    fn c_name_coverage_only_excludes_forms_with_plain_functions() {
+        // Given C names, when number forms are omitted, then unrelated and
+        // orphan names remain available for the metadata comparison to reject.
+        let header = "int32_t rm_sky_example(double x);\n\
+                      int32_t rm_sky_example_f32(float x);\n\
+                      int32_t rm_sky_example_ratio(rm_ratio x);\n\
+                      int32_t rm_sky_example_i64(int64_t x);\n\
+                      int32_t rm_sky_orphan_f32(float x);\n\
+                      int32_t rm_sky_orphan_ratio(rm_ratio x);\n\
+                      int32_t rm_sky_orphan_i64(int64_t x);\n\
+                      int32_t rm_sky_unrelated(double x);\n\
+                      int32_t rm_sky_example_batch(double x);";
+        assert_eq!(
+            plain_c_names(header),
+            [
+                "example",
+                "orphan_f32",
+                "orphan_ratio",
+                "orphan_i64",
+                "unrelated",
+                "example_batch",
+            ]
+        );
+    }
+    #[test]
+    fn names_and_metadata() {
+        let mut names = plain_c_names(include_str!("../../capi/include/ricemath_sky.h"));
         names.sort_unstable();
         let mut expected = FUNCTION_NAMES.map(|n| n.to_str().unwrap_or(""));
         expected.sort_unstable();

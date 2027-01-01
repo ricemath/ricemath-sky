@@ -1011,6 +1011,204 @@ pub fn local_solar_eclipse(
     }))
 }
 
+/// One local eclipse contact with independent-input standard deviations.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LocalContactU {
+    /// TT Julian day, with standard deviation in days.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub jd_tt: Uncertain<f64>,
+    /// Geometric Sun altitude, with standard deviation in radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub sun_altitude: Uncertain<f64>,
+}
+
+/// Local eclipse circumstances with independent-input standard deviations.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LocalSolarEclipseU {
+    /// The unchanged eclipse class; it has no real-valued standard deviation.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub kind: LocalSolarEclipseKind,
+    /// Least separation of the disk centres.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub maximum: LocalContactU,
+    /// Fraction of the Sun diameter covered along the line of centres.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub magnitude: Uncertain<f64>,
+    /// Moon diameter divided by Sun diameter.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub moon_sun_ratio: Uncertain<f64>,
+    /// First exterior contact.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub first_contact: LocalContactU,
+    /// First interior contact, absent for a partial eclipse.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub second_contact: Option<LocalContactU>,
+    /// Last interior contact, absent for a partial eclipse.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub third_contact: Option<LocalContactU>,
+    /// Last exterior contact.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
+    pub fourth_contact: LocalContactU,
+}
+
+/// Real fields in contact order; absent inner contacts have constant zero placeholders.
+fn local_eclipse_fields(e: LocalSolarEclipse) -> [f64; 12] {
+    let second = e.second_contact.unwrap_or(LocalContact {
+        jd_tt: 0.0,
+        sun_altitude: 0.0,
+    });
+    let third = e.third_contact.unwrap_or(LocalContact {
+        jd_tt: 0.0,
+        sun_altitude: 0.0,
+    });
+    [
+        e.maximum.jd_tt,
+        e.maximum.sun_altitude,
+        e.magnitude,
+        e.moon_sun_ratio,
+        e.first_contact.jd_tt,
+        e.first_contact.sun_altitude,
+        second.jd_tt,
+        second.sun_altitude,
+        third.jd_tt,
+        third.sun_altitude,
+        e.fourth_contact.jd_tt,
+        e.fourth_contact.sun_altitude,
+    ]
+}
+
+/// Uncertain form of [`local_solar_eclipse`] for independent measured observer inputs.
+///
+/// Citation: source: none (no external source text was read); locator: missing; read: none.
+///
+/// # Usage
+///
+/// Units and domains match the plain call. Standard deviations use days, seconds, radians,
+/// radians and metres respectively. The central values keep the plain result bits.
+/// Kind and optional contacts must stay unchanged at the differentiation samples.
+/// `Ok(None)` means no eclipse at the central observer inputs.
+///
+/// Precision: first-order propagation with checked central differences. This estimates
+/// input uncertainty only, not the error of the truncated astronomy model. Near a change
+/// of eclipse class or a grazing contact a finite derivative may be unavailable.
+///
+/// # Errors
+///
+/// The plain call's errors, or `Unavailable` when a real field has no stable finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sky::phases::local_solar_eclipse_u;
+/// use ricemath_sky::uncertain::Measured;
+/// let e = local_solar_eclipse_u(
+///     Measured::exact(2_460_409.26), Measured::exact(69.0),
+///     Measured::exact(32.78_f64.to_radians()),
+///     Measured::exact((-96.80_f64).to_radians()), Measured::exact(150.0),
+/// ).unwrap().unwrap();
+/// assert!(e.magnitude.value > 1.0);
+/// assert_eq!(e.magnitude.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`local_solar_eclipse`], [`next_solar_eclipse_u`]
+///
+/// # References
+///
+/// Method: `docs/methods/phases.md#local_solar_eclipse_u`. Status: complete.
+///
+/// - This repository (derived).
+pub fn local_solar_eclipse_u(
+    jd_tt: Measured<f64>,
+    delta_t: Measured<f64>,
+    latitude: Measured<f64>,
+    longitude: Measured<f64>,
+    height_m: Measured<f64>,
+) -> Result<Option<LocalSolarEclipseU>, UncertainError> {
+    let (x, u) = split(&[jd_tt, delta_t, latitude, longitude, height_m]);
+    let [jd, dt, lat, lon, height] = x;
+    let Some(e) = local_solar_eclipse(jd, dt, lat, lon, height)? else {
+        return Ok(None);
+    };
+    let f = |v: &[f64; 5]| {
+        let [jd, dt, lat, lon, height] = *v;
+        let r = local_solar_eclipse(jd, dt, lat, lon, height).ok()??;
+        (r.kind == e.kind
+            && r.second_contact.is_some() == e.second_contact.is_some()
+            && r.third_contact.is_some() == e.third_contact.is_some())
+        .then(|| local_eclipse_fields(r))
+    };
+    let (s, warning) = crate::numeric_slope::std_devs(
+        f,
+        &["jd_tt", "delta_t", "latitude", "longitude", "height_m"],
+        &x,
+        &u,
+    )?;
+    let values = local_eclipse_fields(e);
+    let mut outputs = values.map(|value| Uncertain {
+        value,
+        std_dev: 0.0,
+        warning,
+    });
+    for (o, std_dev) in outputs.iter_mut().zip(s) {
+        o.std_dev = std_dev;
+    }
+    let [
+        mt,
+        ma,
+        magnitude,
+        moon_sun_ratio,
+        ft,
+        fa,
+        st,
+        sa,
+        tt,
+        ta,
+        lt,
+        la,
+    ] = outputs;
+    Ok(Some(LocalSolarEclipseU {
+        kind: e.kind,
+        maximum: LocalContactU {
+            jd_tt: mt,
+            sun_altitude: ma,
+        },
+        magnitude,
+        moon_sun_ratio,
+        first_contact: LocalContactU {
+            jd_tt: ft,
+            sun_altitude: fa,
+        },
+        second_contact: e.second_contact.map(|_| LocalContactU {
+            jd_tt: st,
+            sun_altitude: sa,
+        }),
+        third_contact: e.third_contact.map(|_| LocalContactU {
+            jd_tt: tt,
+            sun_altitude: ta,
+        }),
+        fourth_contact: LocalContactU {
+            jd_tt: lt,
+            sun_altitude: la,
+        },
+    }))
+}
+
 const PHASES_JD_IN: [Input; 1] = [input!("jd_tt", J2000 - JD_SPAN, J2000 + JD_SPAN)];
 
 /// The reciprocal of a value with derivatives.
