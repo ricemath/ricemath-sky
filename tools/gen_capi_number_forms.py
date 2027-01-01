@@ -3,6 +3,7 @@
 import csv
 import re
 import runpy
+import struct
 import subprocess
 import sys
 from fractions import Fraction
@@ -116,6 +117,7 @@ def render(header: str) -> tuple[str, str, str, str]:
             "// SAFETY: caller supplies writable output.",
             "unsafe { out.write(RmSkyShadowRadii { umbra, penumbra }" + ") }; } status }",
         ]
+    state.tests = [line.replace(".5008", ".500_8") for line in state.tests]
     body = "\n".join(state.code)
     imports = {
         "RmSkyErrorDetail",
@@ -270,8 +272,11 @@ def add_test(state: SimpleNamespace) -> None:
             plainargs.append(example)
             formargs.append(example)
         elif state.suffix == "f32":
-            plainargs.append(f"f64::from({example}_f32)")
-            formargs.append(f"{example}_f32")
+            bits = struct.unpack(">I", struct.pack(">f", float(value)))[0]
+            hexadecimal = f"{bits:08x}"
+            single = f"f32::from_bits(0x{hexadecimal[:4]}_{hexadecimal[4:]})"
+            plainargs.append(f"f64::from({single})")
+            formargs.append(single)
         elif state.suffix == "ratio":
             plainargs.append(example)
             formargs.append(f"RmRatio {{ num: {value.numerator}, den: " + f"{value.denominator} }}")

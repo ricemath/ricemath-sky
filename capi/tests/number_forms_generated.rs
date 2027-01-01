@@ -93,14 +93,18 @@ fn mean_obliquity_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_mean_obliquity(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_mean_obliquity_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_mean_obliquity_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -168,14 +172,19 @@ fn nutation_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_nutation(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
-    let b =
-        unsafe { rm_sky_nutation_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_nutation_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(a, b);
     if a == 0 {
         // SAFETY: the plain call succeeded.
@@ -242,9 +251,9 @@ fn ecliptic_to_equatorial_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_ecliptic_to_equatorial(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.409_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3ed1_6873)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -252,9 +261,9 @@ fn ecliptic_to_equatorial_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ecliptic_to_equatorial_f32(
-            0.0_f32,
-            0.0_f32,
-            0.409_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3ed1_6873),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -342,9 +351,9 @@ fn equatorial_to_ecliptic_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_equatorial_to_ecliptic(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.409_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3ed1_6873)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -352,9 +361,9 @@ fn equatorial_to_ecliptic_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_ecliptic_f32(
-            0.0_f32,
-            0.0_f32,
-            0.409_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3ed1_6873),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -438,9 +447,9 @@ fn equatorial_to_horizontal_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_equatorial_to_horizontal(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -448,9 +457,9 @@ fn equatorial_to_horizontal_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_horizontal_f32(
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -531,9 +540,9 @@ fn horizontal_to_equatorial_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_horizontal_to_equatorial(
-            f64::from(0.0_f32),
-            f64::from(0.5_f32),
-            f64::from(0.8_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x3f4c_cccd)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -541,9 +550,9 @@ fn horizontal_to_equatorial_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_horizontal_to_equatorial_f32(
-            0.0_f32,
-            0.5_f32,
-            0.8_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x3f4c_cccd),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -624,9 +633,9 @@ fn parallactic_angle_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_parallactic_angle(
-            f64::from(0.0_f32),
-            f64::from(0.2_f32),
-            f64::from(0.8_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3e4c_cccd)),
+            f64::from(f32::from_bits(0x3f4c_cccd)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -634,9 +643,9 @@ fn parallactic_angle_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_parallactic_angle_f32(
-            0.0_f32,
-            0.2_f32,
-            0.8_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3e4c_cccd),
+            f32::from_bits(0x3f4c_cccd),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -714,7 +723,7 @@ fn greenwich_mean_sidereal_time_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_greenwich_mean_sidereal_time(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -722,7 +731,7 @@ fn greenwich_mean_sidereal_time_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_mean_sidereal_time_f32(
-            2_451_545.0_f32,
+            f32::from_bits(0x4a15_a164),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -799,8 +808,8 @@ fn greenwich_apparent_sidereal_time_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_greenwich_apparent_sidereal_time(
-            f64::from(2_460_000.5_f32),
-            f64::from(2_460_000.5008_f32),
+            f64::from(f32::from_bits(0x4a16_2582)),
+            f64::from(f32::from_bits(0x4a16_2582)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -808,8 +817,8 @@ fn greenwich_apparent_sidereal_time_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_apparent_sidereal_time_f32(
-            2_460_000.5_f32,
-            2_460_000.5008_f32,
+            f32::from_bits(0x4a16_2582),
+            f32::from_bits(0x4a16_2582),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -832,7 +841,7 @@ fn greenwich_apparent_sidereal_time_ratio_example() {
     let a = unsafe {
         rm_sky_greenwich_apparent_sidereal_time(
             2_460_000.5,
-            2_460_000.5008,
+            2_460_000.500_8,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -901,10 +910,10 @@ fn angular_separation_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_angular_separation(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1e-10_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x2edb_e6ff)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -912,10 +921,10 @@ fn angular_separation_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_angular_separation_f32(
-            0.0_f32,
-            0.0_f32,
-            1e-10_f32,
-            0.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x2edb_e6ff),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1012,10 +1021,10 @@ fn precess_equatorial_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_precess_equatorial(
-            f64::from(1.0_f32),
-            f64::from(0.5_f32),
-            f64::from(2_451_545.0_f32),
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1023,10 +1032,10 @@ fn precess_equatorial_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_precess_equatorial_f32(
-            1.0_f32,
-            0.5_f32,
-            2_451_545.0_f32,
-            2_451_545.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4a15_a164),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1133,8 +1142,8 @@ fn equatorial_to_galactic_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_equatorial_to_galactic(
-            f64::from(1.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1142,8 +1151,8 @@ fn equatorial_to_galactic_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_galactic_f32(
-            1.0_f32,
-            0.5_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f00_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1217,8 +1226,8 @@ fn galactic_to_equatorial_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_galactic_to_equatorial(
-            f64::from(1.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1226,8 +1235,8 @@ fn galactic_to_equatorial_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_galactic_to_equatorial_f32(
-            1.0_f32,
-            0.5_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f00_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1305,9 +1314,9 @@ fn phase_angle_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_phase_angle(
-            f64::from(0.0_f32),
-            f64::from(150_000_000.0_f32),
-            f64::from(400_000.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x4d0f_0d18)),
+            f64::from(f32::from_bits(0x48c3_5000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1315,9 +1324,9 @@ fn phase_angle_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_phase_angle_f32(
-            0.0_f32,
-            150_000_000.0_f32,
-            400_000.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x4d0f_0d18),
+            f32::from_bits(0x48c3_5000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1413,14 +1422,18 @@ fn illuminated_fraction_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_illuminated_fraction(
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_illuminated_fraction_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_illuminated_fraction_f32(
+            f32::from_bits(0x0000_0000),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -1483,10 +1496,10 @@ fn bright_limb_angle_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_bright_limb_angle(
-            f64::from(1.0_f32),
-            f64::from(0.4_f32),
-            f64::from(1.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3ecc_cccd)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1494,10 +1507,10 @@ fn bright_limb_angle_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_bright_limb_angle_f32(
-            1.0_f32,
-            0.4_f32,
-            1.0_f32,
-            0.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3ecc_cccd),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1591,14 +1604,18 @@ fn moon_position_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_position(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_moon_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_moon_position_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -1690,11 +1707,11 @@ fn moon_topocentric_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_topocentric(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.5_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1702,11 +1719,11 @@ fn moon_topocentric_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_topocentric_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.5_f32,
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1814,11 +1831,11 @@ fn moon_horizontal_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_horizontal(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.5_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1826,11 +1843,11 @@ fn moon_horizontal_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_horizontal_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.5_f32,
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1934,10 +1951,10 @@ fn moon_rise_set_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_rise_set(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.8_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x3f4c_cccd)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1945,10 +1962,10 @@ fn moon_rise_set_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_rise_set_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.8_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2060,15 +2077,20 @@ fn geocentric_observer_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_geocentric_observer(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_geocentric_observer_f32(0.0_f32, 0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_geocentric_observer_f32(
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2137,12 +2159,12 @@ fn topocentric_equatorial_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_topocentric_equatorial(
-            f64::from(1.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1_000_000.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x4974_2400)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2150,12 +2172,12 @@ fn topocentric_equatorial_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_topocentric_equatorial_f32(
-            1.0_f32,
-            0.0_f32,
-            1_000_000.0_f32,
-            0.0_f32,
-            0.0_f32,
-            1.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x4974_2400),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f80_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2267,14 +2289,18 @@ fn moon_illumination_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_illumination(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_moon_illumination_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_moon_illumination_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2352,14 +2378,18 @@ fn next_moon_quarter_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_moon_quarter(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_moon_quarter_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_moon_quarter_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2430,14 +2460,18 @@ fn next_moon_apsis_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_moon_apsis(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_moon_apsis_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_moon_apsis_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2511,14 +2545,18 @@ fn next_moon_node_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_moon_node(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_moon_node_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_moon_node_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2589,14 +2627,18 @@ fn lunar_shadow_radii_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         shadow_plain(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_lunar_shadow_radii_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_lunar_shadow_radii_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2665,14 +2707,18 @@ fn next_lunar_eclipse_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_lunar_eclipse(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_lunar_eclipse_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_lunar_eclipse_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2762,14 +2808,18 @@ fn next_solar_eclipse_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_solar_eclipse(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_solar_eclipse_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_solar_eclipse_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2845,11 +2895,11 @@ fn local_solar_eclipse_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_local_solar_eclipse(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.5_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2857,11 +2907,11 @@ fn local_solar_eclipse_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_local_solar_eclipse_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.5_f32,
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3075,13 +3125,13 @@ fn next_apsis_kepler_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_apsis_kepler(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             0,
-            f64::from(2_451_545.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0628_f32),
-            f64::from(2.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3d80_9d49)),
+            f64::from(f32::from_bits(0x4000_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3089,13 +3139,13 @@ fn next_apsis_kepler_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_apsis_kepler_f32(
-            2_451_545.0_f32,
+            f32::from_bits(0x4a15_a164),
             0,
-            2_451_545.0_f32,
-            0.0_f32,
-            0.0628_f32,
-            2.0_f32,
-            0.5_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3d80_9d49),
+            f32::from_bits(0x4000_0000),
+            f32::from_bits(0x3f00_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3213,9 +3263,9 @@ fn refraction_from_apparent_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_refraction_from_apparent(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(10.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x4120_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3223,9 +3273,9 @@ fn refraction_from_apparent_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_apparent_f32(
-            0.0_f32,
-            0.0_f32,
-            10.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x4120_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3303,9 +3353,9 @@ fn refraction_from_true_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_refraction_from_true(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(10.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x4120_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3313,9 +3363,9 @@ fn refraction_from_true_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_true_f32(
-            0.0_f32,
-            0.0_f32,
-            10.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x4120_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3393,14 +3443,18 @@ fn sun_position_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_sun_position(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_sun_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_sun_position_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -3486,14 +3540,18 @@ fn equation_of_time_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_equation_of_time(
-            f64::from(2_451_545.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_equation_of_time_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_equation_of_time_f32(
+            f32::from_bits(0x4a15_a164),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -3561,9 +3619,9 @@ fn sun_hour_angle_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_sun_hour_angle(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3571,9 +3629,9 @@ fn sun_hour_angle_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_hour_angle_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3666,10 +3724,10 @@ fn sun_horizontal_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_sun_horizontal(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.5_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3677,10 +3735,10 @@ fn sun_horizontal_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_horizontal_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.5_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3780,10 +3838,10 @@ fn sun_rise_set_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_sun_rise_set(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.8_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x3f4c_cccd)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3791,10 +3849,10 @@ fn sun_rise_set_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_rise_set_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.8_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3906,10 +3964,10 @@ fn twilight_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_twilight(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
-            f64::from(0.8_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
+            f64::from(f32::from_bits(0x3f4c_cccd)),
+            f64::from(f32::from_bits(0x0000_0000)),
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -3918,10 +3976,10 @@ fn twilight_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_twilight_f32(
-            2_451_545.0_f32,
-            64.0_f32,
-            0.8_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x0000_0000),
             0,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -4038,8 +4096,8 @@ fn next_solar_longitude_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_solar_longitude(
-            f64::from(2_451_545.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4047,8 +4105,8 @@ fn next_solar_longitude_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_solar_longitude_f32(
-            2_451_545.0_f32,
-            0.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x0000_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4148,14 +4206,20 @@ fn julian_day_f32_example() {
         rm_sky_julian_day(
             2000,
             1,
-            f64::from(1.5_f32),
+            f64::from(f32::from_bits(0x3fc0_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_julian_day_f32(2000, 1, 1.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_julian_day_f32(
+            2000,
+            1,
+            f32::from_bits(0x3fc0_0000),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -4220,14 +4284,18 @@ fn calendar_date_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_calendar_date(
-            f64::from(2_451_545.25_f32),
+            f64::from(f32::from_bits(0x4a15_a165)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_calendar_date_f32(2_451_545.25_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_calendar_date_f32(
+            f32::from_bits(0x4a15_a165),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -4300,13 +4368,19 @@ fn delta_t_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_delta_t(
-            f64::from(2000.0_f32),
+            f64::from(f32::from_bits(0x44fa_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
-    let b = unsafe { rm_sky_delta_t_f32(2000.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_delta_t_f32(
+            f32::from_bits(0x44fa_0000),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(a, b);
     if a == 0 {
         // SAFETY: the plain call succeeded.
@@ -4366,8 +4440,8 @@ fn tt_from_ut1_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_tt_from_ut1(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4375,8 +4449,8 @@ fn tt_from_ut1_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_tt_from_ut1_f32(
-            2_451_545.0_f32,
-            64.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4455,8 +4529,8 @@ fn ut1_from_tt_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_ut1_from_tt(
-            f64::from(2_451_545.0_f32),
-            f64::from(64.0_f32),
+            f64::from(f32::from_bits(0x4a15_a164)),
+            f64::from(f32::from_bits(0x4280_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4464,8 +4538,8 @@ fn ut1_from_tt_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ut1_from_tt_f32(
-            2_451_545.0_f32,
-            64.0_f32,
+            f32::from_bits(0x4a15_a164),
+            f32::from_bits(0x4280_0000),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4544,14 +4618,18 @@ fn day_of_week_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_day_of_week(
-            f64::from(2_440_587.5_f32),
+            f64::from(f32::from_bits(0x4a14_f62e)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_day_of_week_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_day_of_week_f32(
+            f32::from_bits(0x4a14_f62e),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -4617,13 +4695,19 @@ fn jd_from_unix_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_jd_from_unix(
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
-    let b = unsafe { rm_sky_jd_from_unix_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_jd_from_unix_f32(
+            f32::from_bits(0x0000_0000),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(a, b);
     if a == 0 {
         // SAFETY: the plain call succeeded.
@@ -4683,14 +4767,18 @@ fn unix_from_jd_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_unix_from_jd(
-            f64::from(2_440_587.5_f32),
+            f64::from(f32::from_bits(0x4a14_f62e)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_unix_from_jd_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_unix_from_jd_f32(
+            f32::from_bits(0x4a14_f62e),
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -4759,9 +4847,9 @@ fn sun_times_f32_example() {
             2026,
             6,
             21,
-            f64::from(1.0_f32),
-            f64::from(51.5_f32),
-            f64::from(-0.1_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x424e_0000)),
+            f64::from(f32::from_bits(0xbdcc_cccd)),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4772,9 +4860,9 @@ fn sun_times_f32_example() {
             2026,
             6,
             21,
-            1.0_f32,
-            51.5_f32,
-            -0.1_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x424e_0000),
+            f32::from_bits(0xbdcc_cccd),
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
