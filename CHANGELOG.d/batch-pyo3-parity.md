@@ -1,0 +1,1 @@
+- Expose the five table batch calls in the compiled Python backend with matching buffer signatures and error details.

@@ -27,13 +27,16 @@ __all__ = [
     "geocentric_observer",
     "greenwich_apparent_sidereal_time",
     "greenwich_mean_sidereal_time",
+    "greenwich_mean_sidereal_time_batch",
     "horizontal_to_equatorial",
     "illuminated_fraction",
+    "illuminated_fraction_batch",
     "jd_from_unix",
     "julian_day",
     "local_solar_eclipse",
     "lunar_shadow_radii",
     "mean_obliquity",
+    "mean_obliquity_batch",
     "moon_horizontal",
     "moon_illumination",
     "moon_position",
@@ -62,9 +65,11 @@ __all__ = [
     "sun_times",
     "topocentric_equatorial",
     "tt_from_ut1",
+    "tt_from_ut1_batch",
     "twilight",
     "unix_from_jd",
     "ut1_from_tt",
+    "ut1_from_tt_batch",
 ]
 
 class SkyError(Exception):
@@ -489,3 +494,8 @@ def constellation_at_b1875(
     declination: float,
     boundaries: list[tuple[float, float, float, str | bytes]],
 ) -> str | None: ...
+def mean_obliquity_batch(jd_tt: object, out: object) -> None: ...
+def greenwich_mean_sidereal_time_batch(jd_ut1: object, out: object) -> None: ...
+def illuminated_fraction_batch(phase_angle: object, out: object) -> None: ...
+def tt_from_ut1_batch(jd_ut1: object, delta_t: object, out: object) -> None: ...
+def ut1_from_tt_batch(jd_tt: object, delta_t: object, out: object) -> None: ...

@@ -428,7 +428,8 @@ def test_batch_length_and_buffer_errors_match(name: str) -> None:
         )
         _check(
             isinstance(
-                _error(lambda f=backend, c=columns: f(*c, array.array("f", [0.0]))), TypeError,
+                _error(lambda f=backend, c=columns: f(*c, array.array("f", [0.0]))),
+                TypeError,
             ),
             "wrong output format",
         )
