@@ -1,0 +1,41 @@
+What day number represents noon on the first of January 2000?	julian_day
+How do I show a day number as a calendar date?	calendar_date
+How large is the clock difference between TT and UT1?	delta_t
+How do I turn a Unix timestamp into a day count?	jd_from_unix
+Which weekday falls on this date?	day_of_week
+What is the mean tilt of the Earth axis?	mean_obliquity
+How much does the Earth axis wobble?	nutation
+What is the angle between two sky directions?	angular_separation
+How do I turn ecliptic coordinates into right ascension and declination?	ecliptic_to_equatorial
+How do I turn right ascension into Milky Way coordinates?	equatorial_to_galactic
+How do I move star coordinates to another epoch?	precess_equatorial
+What does the mean star clock at Greenwich read?	greenwich_mean_sidereal_time
+What does the apparent star clock including wobble read?	greenwich_apparent_sidereal_time
+Where is the Sun relative to the Earth centre?	sun_position
+Where is the Moon relative to the Earth centre?	moon_position
+How high is the Sun above my horizon?	sun_horizontal
+Which compass direction should I face to see the Moon?	moon_horizontal
+How far is my position from the Earth centre on the ellipsoid?	geocentric_observer
+How much does air bend light at a known true altitude?	refraction_from_true
+How do I recover true height from an observed altitude?	refraction_from_apparent
+How do I correct right ascension for my viewpoint on Earth?	topocentric_equatorial
+When will the Sun rise and set at my house?	sun_rise_set
+When will the Moon rise and set at my house?	moon_rise_set
+When does it get dark enough for astronomical observing?	twilight
+How many daylight hours and what local dawn and dusk times are there for this date?	sun_times
+How much of the Moon is lit tonight?	moon_illumination
+When is the next full Moon date?	next_moon_quarter
+Which way does the bright edge of the Moon tilt?	bright_limb_angle
+When will the Moon next be closest to Earth?	next_moon_apsis
+When will the Moon cross the plane of the Earth orbit?	next_moon_node
+When is the next Moon eclipse and how large is it?	next_lunar_eclipse
+When is the next global Sun eclipse?	next_solar_eclipse
+What are the solar eclipse contacts at my house?	local_solar_eclipse
+How wide are the Earth umbra and penumbra at the Moon?	lunar_shadow_radii
+When does summer start in this year?	equinox_solstice
+When does the Sun reach a chosen ecliptic longitude?	next_solar_longitude
+When is perihelion for a Kepler orbit?	next_apsis_kepler
+How do I find the minimum of my orbital distance callback?	next_apsis_search
+When does a planet cross the Sun and what are its contact times?	planet_transit_search
+Which constellation contains this star at the current epoch using my boundary table?	constellation_at
+Which sky region contains this B1875 direction using my boundary rows?	constellation_at_b1875
