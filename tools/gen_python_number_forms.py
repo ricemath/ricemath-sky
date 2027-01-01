@@ -71,16 +71,18 @@ def render() -> str:
 def stub_text(text: str, forms: dict) -> str:
     """Widen scalar hints while retaining existing signatures and measured overloads."""
     if "from fractions import Fraction" not in text:
-        text = text.replace("from enum import IntEnum", "from enum import IntEnum\nfrom fractions import Fraction")
+        text = text.replace(
+            "from enum import IntEnum", "from enum import IntEnum\nfrom fractions import Fraction"
+        )
     if "class _Float32" not in text:
-        protocol = '''class _Float32(Protocol):
+        protocol = """class _Float32(Protocol):
     @property
     def dtype(self) -> object: ...
     def __float__(self) -> float: ...
 
 _Real = float | int | Fraction | _Float32
 
-'''
+"""
         text = text.replace("class Measured(Protocol):", protocol + "class Measured(Protocol):")
     lines = text.splitlines(keepends=True)
     names = {key.rsplit("_", 1)[0] for key in forms}
