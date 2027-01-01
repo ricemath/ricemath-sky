@@ -95,3 +95,10 @@ inventory is not a proof of numerical correctness or of every item in a D statem
 Focused commands and outcomes are recorded in the report's repair evidence section.
 The remaining work above is not repaired by documentation alone. The three R4
 packets remain useful continuation boundaries; none is declared complete here.
+
+Post-check generator repair: the three FURB109 findings in
+`tools/sverif/conjunction_points.py` are repaired by using tuples for fixed loop
+inputs. `refurb tools/sverif/conjunction_points.py` and
+`ruff check tools/sverif/conjunction_points.py` pass. Regenerating with
+`python3 -I tools/sverif/conjunction_points.py` updates only the source hash;
+all 77 reference rows and their bounds are unchanged.
