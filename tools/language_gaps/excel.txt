@@ -70,7 +70,6 @@ moon_topocentric_propagate
 moon_topocentric_propagate_f32
 next_apsis_kepler_propagate
 next_apsis_kepler_propagate_f32
-next_apsis_search
 next_lunar_eclipse_propagate
 next_lunar_eclipse_propagate_f32
 next_moon_apsis_propagate
@@ -93,7 +92,6 @@ parallactic_angle_propagate_f32
 phase_angle_f32_u
 phase_angle_propagate
 phase_angle_propagate_f32
-planet_transit_search
 precess_equatorial_f32_u
 precess_equatorial_propagate
 precess_equatorial_propagate_f32
@@ -103,7 +101,6 @@ refraction_from_apparent_propagate_f32
 refraction_from_true_f32_u
 refraction_from_true_propagate
 refraction_from_true_propagate_f32
-rise_transit_set
 sun_horizontal_f32_u
 sun_horizontal_propagate
 sun_horizontal_propagate_f32
@@ -113,7 +110,6 @@ sun_hour_angle_propagate_f32
 sun_position_f32_u
 sun_position_propagate
 sun_position_propagate_f32
-sun_times
 topocentric_equatorial_f32_u
 topocentric_equatorial_propagate
 topocentric_equatorial_propagate_f32

@@ -156,6 +156,28 @@ GnuCOBOL may warn that `BY VALUE` parameters are "unfinished". The programs here
 
 ## Functions
 
+### `sun_times`
+
+Returns sunrise, noon, sunset and three dawn/dusk pairs for a local clock date.
+The date is Gregorian; year, month and day are signed `BINARY-LONG` values.
+The UTC offset includes summer time and is in [-14, 14] hours. Latitude is in
+[-90, 90] degrees north and longitude in [-180, 180] degrees east.
+Invalid dates and out-of-range or nonfinite inputs return an invalid-input error.
+The result is `rm-sky-sun-times-values` from `rmsky-types.cpy`.
+Its nine times are local hours; each `sun-times-has-...` flag is 1 when present
+and 0 when absent (the corresponding numeric field is zero).
+`sun-times-day-length` is hours, `sun-times-kind` is 0 normal, 1 polar day or
+2 polar night, and `sun-times-delta-t` is seconds.
+
+```cobol
+CALL "rm_sky_sun_times" USING
+    BY VALUE year month day
+        utc-offset-hours latitude-deg longitude-deg
+    BY REFERENCE rm-sky-sun-times-values rm-sky-error-detail
+    RETURNING st
+```
+
+
 ### `julian_day`
 
 **In plain words:** Turns a calendar date into a Julian day number. You need it when you want to do math with dates. Use it first, before most other functions.

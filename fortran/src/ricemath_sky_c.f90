@@ -4,6 +4,7 @@ module ricemath_sky_c
   use, intrinsic :: iso_c_binding
   implicit none
   private
+  public :: sky_sun_times_values, c_sun_times
   public :: c_error_detail, c_error_kind, c_error_kind_name, c_version
   public :: c_calendar_date
   public :: c_delta_t
@@ -282,7 +283,40 @@ module ricemath_sky_c
     end function sky_distance_fn
   end interface
 
+  type, bind(C) :: sky_sun_times_values
+    real(c_double) :: sunrise
+    real(c_double) :: noon
+    real(c_double) :: sunset
+    real(c_double) :: civil_dawn
+    real(c_double) :: civil_dusk
+    real(c_double) :: nautical_dawn
+    real(c_double) :: nautical_dusk
+    real(c_double) :: astronomical_dawn
+    real(c_double) :: astronomical_dusk
+    integer(c_int32_t) :: has_sunrise
+    integer(c_int32_t) :: has_noon
+    integer(c_int32_t) :: has_sunset
+    integer(c_int32_t) :: has_civil_dawn
+    integer(c_int32_t) :: has_civil_dusk
+    integer(c_int32_t) :: has_nautical_dawn
+    integer(c_int32_t) :: has_nautical_dusk
+    integer(c_int32_t) :: has_astronomical_dawn
+    integer(c_int32_t) :: has_astronomical_dusk
+    real(c_double) :: day_length
+    integer(c_int32_t) :: kind
+    real(c_double) :: delta_t
+  end type sky_sun_times_values
+
   interface
+    function c_sun_times(year, month, day, utc_offset_hours, latitude_deg, longitude_deg, out, detail) &
+      bind(C, name="rm_sky_sun_times") result(code)
+      import :: c_int32_t, c_double, sky_sun_times_values, c_error_detail
+      integer(c_int32_t), value :: year, month, day
+      real(c_double), value :: utc_offset_hours, latitude_deg, longitude_deg
+      type(sky_sun_times_values), intent(out) :: out
+      type(c_error_detail), intent(out) :: detail
+      integer(c_int32_t) :: code
+    end function c_sun_times
     function c_calendar_date(jd, out, detail) &
       bind(C, name="rm_sky_calendar_date") result(code)
       import

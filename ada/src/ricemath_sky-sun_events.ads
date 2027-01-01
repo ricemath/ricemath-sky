@@ -47,4 +47,23 @@ package Ricemath_Sky.Sun_Events with SPARK_Mode => Off is  --  float math
    --  propagate, including a sampled TT day outside the solar model.
    function Equinox_Solstice (Year : Integer; K : Long_Long_Integer)
       return F.Real_Results.Result;
+   type Day_Kind is (Normal, Polar_Day, Polar_Night);
+   type Sun_Times_Values is record
+      Sunrise, Noon, Sunset : Sky.Optional_Time;
+      Civil_Dawn, Civil_Dusk : Sky.Optional_Time;
+      Nautical_Dawn, Nautical_Dusk : Sky.Optional_Time;
+      Astronomical_Dawn, Astronomical_Dusk : Sky.Optional_Time;
+      Day_Length, Delta_T : Real;
+      Kind : Day_Kind;
+   end record;
+   package Sun_Times_Results is new F.Results (Sun_Times_Values);
+   --  Gregorian date, UTC offset including summer time in [-14,14] hours,
+   --  latitude degrees north in [-90,90], longitude east in [-180,180].
+   --  Optional_Time.Jd holds local clock hours here, not a Julian day.
+   --  Errors: date, offset, latitude, longitude, then called model errors.
+   --  Day_Length is hours; Delta_T is seconds; absent events stay absent.
+   function Sun_Times
+     (Year, Month, Day : Integer;
+      Utc_Offset_Hours, Latitude_Deg, Longitude_Deg : Real)
+      return Sun_Times_Results.Result;
 end Ricemath_Sky.Sun_Events;
