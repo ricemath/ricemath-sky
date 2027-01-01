@@ -10,6 +10,12 @@ It needs no network or ephemeris file. The Sun model is accurate to about
 The package is `com.ricemath.sky`. It uses the Java Foreign Function and Memory
 API to call the C library. It needs Java 22 or newer and no third-party package.
 
+## Number types
+
+Java currently uses `double` for real inputs and results. The C functions ending
+in `_f32`, `_ratio` and `_i64` are not in this package: the forms of this language
+come with its own task. The plain functions remain available below.
+
 ## Install
 
 Until then, build it from the source. Run the commands from the root of the repository:

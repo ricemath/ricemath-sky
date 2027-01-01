@@ -116,6 +116,11 @@ and [function guides](guide/index.md) for domains and model limits.
 | `tt_from_ut1` | `rm_sky_tt_from_ut1` | float |
 | `ut1_from_tt` | `rm_sky_ut1_from_tt` | float |
 | `mean_obliquity` | `rm_sky_mean_obliquity` | float |
+| `mean_obliquity_batch` | `rm_sky_mean_obliquity_batch` | None |
+| `greenwich_mean_sidereal_time_batch` | `rm_sky_greenwich_mean_sidereal_time_batch` | None |
+| `illuminated_fraction_batch` | `rm_sky_illuminated_fraction_batch` | None |
+| `tt_from_ut1_batch` | `rm_sky_tt_from_ut1_batch` | None |
+| `ut1_from_tt_batch` | `rm_sky_ut1_from_tt_batch` | None |
 | `nutation` | `rm_sky_nutation` | Nutation |
 | `ecliptic_to_equatorial` | `rm_sky_ecliptic_to_equatorial` | Equatorial |
 | `equatorial_to_horizontal` | `rm_sky_equatorial_to_horizontal` | Horizontal |

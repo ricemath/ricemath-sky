@@ -58,10 +58,27 @@ UNIT_BY_NAME = {
     "magnitude": "number",
 }
 ANGLES = (
-    "right_ascension", "declination", "latitude", "longitude", "azimuth", "altitude",
-    "hour_angle", "obliquity", "elongation", "phase_angle", "ra", "dec", "parallax",
-    "standard_altitude", "local_sidereal_time", "separation", "sun_right_ascension",
-    "sun_declination", "moon_right_ascension", "moon_declination", "true_longitude",
+    "right_ascension",
+    "declination",
+    "latitude",
+    "longitude",
+    "azimuth",
+    "altitude",
+    "hour_angle",
+    "obliquity",
+    "elongation",
+    "phase_angle",
+    "ra",
+    "dec",
+    "parallax",
+    "standard_altitude",
+    "local_sidereal_time",
+    "separation",
+    "sun_right_ascension",
+    "sun_declination",
+    "moon_right_ascension",
+    "moon_declination",
+    "true_longitude",
     "apparent_longitude",
 )
 
@@ -155,6 +172,15 @@ def parse_headers() -> Model:
     for name in HEADERS:
         for line in (ROOT / name).read_text(encoding="utf-8").splitlines():
             parse_line(line, model)
+    omitted = [
+        f.name
+        for f in model.funcs
+        if f.name.endswith(("_f32", "_ratio", "_i64")) and "propagate" not in f.name
+    ]
+    model.funcs = [f for f in model.funcs if f.name not in omitted]
+    generated = (ROOT / HEADERS[0]).read_text().split("/* @generated number forms:")[-1]
+    number_types = set(re.findall(r"typedef struct (\w+)", generated))
+    model.structs = {n: fields for n, fields in model.structs.items() if n not in number_types}
     for name, rows in MANUAL.items():
         model.structs[name] = [(n, t, 0) for n, t in rows]
     return model
@@ -223,9 +249,7 @@ def emit_struct(name: str, rows: list[tuple[str, str, int]]) -> str:
     for fname, ctype, size in rows:
         kind = "[UInt8]" if size else swift_type(ctype)
         out.append(f"    public var {camel(fname)}: {kind}")
-    args = ", ".join(
-        f"{camel(n)}: {'[UInt8]' if s else swift_type(t)}" for n, t, s in rows
-    )
+    args = ", ".join(f"{camel(n)}: {'[UInt8]' if s else swift_type(t)}" for n, t, s in rows)
     out.append(f"    public init({args}) {{")
     out += [f"        self.{camel(n)} = {camel(n)}" for n, _, _ in rows]
     out.append("    }")
@@ -415,7 +439,8 @@ def in_params(func: Func) -> list[Param]:
 def out_params(func: Func, model: Model) -> list[Param]:
     """Return the output parameters of a plain function."""
     return [
-        p for p in func.params
+        p
+        for p in func.params
         if p.ptr and not p.const and p.name not in ("detail", "ctx") and p.ctype not in model.fnptrs
     ]
 
@@ -566,8 +591,8 @@ def float_overload(func: Func, model: Model) -> str | None:
         f"{camel(p.name)}: {'Float' if p.ctype == 'double' else swift_type(p.ctype)}" for p in ins
     )
     args = ", ".join(
-        f"{camel(p.name)}: " + (f"Double({camel(p.name)})" if p.ctype == "double"
-                                else camel(p.name))
+        f"{camel(p.name)}: "
+        + (f"Double({camel(p.name)})" if p.ctype == "double" else camel(p.name))
         for p in ins
     )
     name = swift_name(func.name)
@@ -675,7 +700,8 @@ def replay_entry(func: Func, model: Model) -> str | None:
     if any(p.ptr and p.const for p in func.params) or any(p.name == "ctx" for p in func.params):
         return None
     args = ", ".join(
-        f"{camel(p.name)}: {swift_type(p.ctype)}(v[{i}])" if p.ctype != "double"
+        f"{camel(p.name)}: {swift_type(p.ctype)}(v[{i}])"
+        if p.ctype != "double"
         else f"{camel(p.name)}: v[{i}]"
         for i, p in enumerate(in_params(func))
     )
@@ -748,7 +774,8 @@ def inputs_text(func: Func) -> str:
     """Return the input column of the function table."""
     items = [
         f"{camel(p.name)}: {swift_type(p.ctype)} ({unit_of(p.name, func.name)})"
-        if p.ctype in SCALARS else f"{camel(p.name)}: {swift_type(p.ctype)}"
+        if p.ctype in SCALARS
+        else f"{camel(p.name)}: {swift_type(p.ctype)}"
         for p in func.params
         if not p.ptr and p.ctype != "size_t"
     ]
@@ -875,7 +902,14 @@ def page_text(model: Model) -> str:
 def outputs() -> dict[str, str]:
     """Return the text of each generated file, by repository path."""
     model = parse_headers()
+    omitted = sorted(set(re.findall(r"\brm_sky_(\w+)\(", (ROOT / HEADERS[0]).read_text())))
+    gaps = "".join(
+        f"rm_sky_{n}\tthe forms of this language come with its own task\n"
+        for n in omitted
+        if n.endswith(("_f32", "_ratio", "_i64"))
+    )
     return {
+        "swift/not-in-this-package.tsv": gaps,
         f"{SRC}/Types.swift": types_file(model),
         f"{SRC}/Support.swift": support_file(model),
         f"{SRC}/Functions.swift": functions_file(model),

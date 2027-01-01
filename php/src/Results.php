@@ -294,6 +294,26 @@ final readonly class SolarEclipse
     }
 }
 
+/** Result of the C struct rm_ratio. */
+final readonly class RmRatio
+{
+    public function __construct(
+        public float $num,
+        public float $den,
+    ) {
+    }
+}
+
+/** Result of the C struct rm_sky_shadow_radii. */
+final readonly class ShadowRadii
+{
+    public function __construct(
+        public float $umbra,
+        public float $penumbra,
+    ) {
+    }
+}
+
 /** Result of the C struct rm_sky_nutation_measured. */
 final readonly class NutationMeasured
 {

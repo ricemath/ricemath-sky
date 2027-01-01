@@ -1,0 +1,3 @@
+- Generate C float, integer and ratio forms from the shared number-form index; check exact input conversion, preserve outputs on errors, and document language-specific omissions.
+- C library: generated number-form documentation links resolve through the crate root, including lunar shadow radii adapted from separate outputs.
+- Java page coverage defers C number forms only when the plain C function exists; regression checks keep missing plain and unrelated functions visible.

@@ -6,21 +6,6 @@ from enum import IntEnum
 from typing import Protocol, TypeVar, overload
 
 from . import _events
-from ._batch import (
-    greenwich_mean_sidereal_time_batch as greenwich_mean_sidereal_time_batch,
-)
-from ._batch import (
-    illuminated_fraction_batch as illuminated_fraction_batch,
-)
-from ._batch import (
-    mean_obliquity_batch as mean_obliquity_batch,
-)
-from ._batch import (
-    tt_from_ut1_batch as tt_from_ut1_batch,
-)
-from ._batch import (
-    ut1_from_tt_batch as ut1_from_tt_batch,
-)
 
 class Measured(Protocol):
     nominal: float
@@ -622,22 +607,38 @@ def day_of_week(jd: float) -> int: ...
 * Units: seconds since 1970-01-01T00:00:00 UTC; the result is a Julian day in days.
 * Errors: InvalidInputError for a non-finite or out-of-range value.
 * Example: jd_from_unix(0.0)""")
-def jd_from_unix(seconds: float) -> float: ...
+@overload
+def jd_from_unix(seconds: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def jd_from_unix(seconds: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd is a Julian day in days; the result is seconds since 1970-01-01T00:00:00 UTC.
 * Errors: InvalidInputError for a non-finite or out-of-range jd.
 * Example: unix_from_jd(2440587.5)""")
-def unix_from_jd(jd: float) -> float: ...
+@overload
+def unix_from_jd(jd: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def unix_from_jd(jd: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt is a TT Julian day; the result is in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range jd_tt.
 * Example: equation_of_time(2451545.0)""")
-def equation_of_time(jd_tt: float) -> float: ...
+@overload
+def equation_of_time(jd_tt: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def equation_of_time(jd_tt: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_ut1 in days, delta_t in seconds, longitude in radians (east positive); the result is in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: sun_hour_angle(2451545.0, 64.0, 0.1)""")
-def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ...
+@overload
+def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def sun_hour_angle(  # pyright: ignore[reportOverlappingOverload]
+    jd_ut1: float | Measured,
+    delta_t: float | Measured,
+    longitude: float | Measured,
+) -> Measured: ...
 @_doc("""
 * Units: jd_ut1 in days, delta_t in seconds, latitude and longitude in radians; azimuth and altitude in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
@@ -652,27 +653,42 @@ def sun_horizontal(
 * Units: jd_tt in days; the result time is a TT Julian day and the distance is in km.
 * Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
 * Example: next_moon_apsis(2451545.0)""")
-def next_moon_apsis(jd_tt: float) -> MoonApsis: ...
+@overload
+def next_moon_apsis(jd_tt: float) -> MoonApsis: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def next_moon_apsis(jd_tt: float | Measured) -> MoonApsis: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt in days; the result time is a TT Julian day.
 * Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
 * Example: next_moon_node(2451545.0)""")
-def next_moon_node(jd_tt: float) -> MoonNode: ...
+@overload
+def next_moon_node(jd_tt: float) -> MoonNode: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def next_moon_node(jd_tt: float | Measured) -> MoonNode: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt in days; separation in radians; kind 0 penumbral, 1 partial, 2 total.
 * Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
 * Example: next_lunar_eclipse(2451545.0)""")
-def next_lunar_eclipse(jd_tt: float) -> LunarEclipse: ...
+@overload
+def next_lunar_eclipse(jd_tt: float) -> LunarEclipse: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def next_lunar_eclipse(jd_tt: float | Measured) -> LunarEclipse: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt in days; axis_distance in Earth radii; kind is the C kind code.
 * Errors: InvalidInputError for a non-finite jd_tt; NoConvergenceError when the search fails.
 * Example: next_solar_eclipse(2451545.0)""")
-def next_solar_eclipse(jd_tt: float) -> SolarEclipse: ...
+@overload
+def next_solar_eclipse(jd_tt: float) -> SolarEclipse: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def next_solar_eclipse(jd_tt: float | Measured) -> SolarEclipse: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt in days, longitude in radians; the result is a TT Julian day.
 * Errors: InvalidInputError for a non-finite argument; NoConvergenceError when the search fails.
 * Example: next_solar_longitude(2451545.0, 0.0)""")
-def next_solar_longitude(jd_tt: float, longitude: float) -> float: ...
+@overload
+def next_solar_longitude(jd_tt: float, longitude: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def next_solar_longitude(jd_tt: float | Measured, longitude: float | Measured) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: the result is a TT Julian day; k is 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice.
 * Errors: InvalidInputError for k above 3 or a year outside the supported range.
@@ -682,7 +698,14 @@ def equinox_solstice(year: float, k: float) -> float: ...
 * Units: all angles in radians; the result is in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: parallactic_angle(0.5, 0.3, 0.7)""")
-def parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float: ...
+@overload
+def parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def parallactic_angle(  # pyright: ignore[reportOverlappingOverload]
+    hour_angle: float | Measured,
+    declination: float | Measured,
+    latitude: float | Measured,
+) -> Measured: ...
 @_doc("""
 * Units: all angles in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
@@ -715,14 +738,35 @@ def precess_equatorial(
 * Units: angles in radians (J2000.0 equatorial to IAU galactic).
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: equatorial_to_galactic(1.0, 0.5)""")
-def equatorial_to_galactic(right_ascension: float, declination: float) -> Galactic: ...
+@overload
+def equatorial_to_galactic(right_ascension: float, declination: float) -> Galactic: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def equatorial_to_galactic(
+    right_ascension: float | Measured,
+    declination: float | Measured,
+) -> Galactic: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: angles in radians (IAU galactic to J2000.0 equatorial).
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
 * Example: galactic_to_equatorial(2.0, 0.3)""")
-def galactic_to_equatorial(longitude: float, latitude: float) -> Equatorial: ...
+@overload
+def galactic_to_equatorial(longitude: float, latitude: float) -> Equatorial: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def galactic_to_equatorial(
+    longitude: float | Measured,
+    latitude: float | Measured,
+) -> Equatorial: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt in days; umbra and penumbra radii in radians.
 * Errors: InvalidInputError for a non-finite jd_tt.
 * Example: lunar_shadow_radii(2451545.0)""")
-def lunar_shadow_radii(jd_tt: float) -> ShadowRadii: ...
+@overload
+def lunar_shadow_radii(jd_tt: float) -> ShadowRadii: ...  # pyright: ignore[reportOverlappingOverload]
+@overload
+def lunar_shadow_radii(jd_tt: float | Measured) -> ShadowRadii: ...  # pyright: ignore[reportOverlappingOverload]
+
+def mean_obliquity_batch(jd_tt: object, out: object) -> None: ...
+def greenwich_mean_sidereal_time_batch(jd_ut1: object, out: object) -> None: ...
+def illuminated_fraction_batch(phase_angle: object, out: object) -> None: ...
+def tt_from_ut1_batch(jd_ut1: object, delta_t: object, out: object) -> None: ...
+def ut1_from_tt_batch(jd_tt: object, delta_t: object, out: object) -> None: ...
