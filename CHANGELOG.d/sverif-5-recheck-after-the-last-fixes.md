@@ -1,0 +1,1 @@
+- Recheck independent verification evidence after the numerical and audit repairs; retain grade B for incomplete coverage and source/access limits, close only supported clauses, and record focused checks with the full gate pending the factory.
