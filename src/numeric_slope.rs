@@ -3,6 +3,8 @@
 //! The rule is the first-order rule `s^2 = sum (df/dx_i s_i)^2` for independent inputs. A slope is accepted only
 //! if the slope from the left, the slope from the right and two step widths agree. At a corner, a step or an
 //! infinite slope there is no result: a wrong number never comes out.
+//!
+//! Citation: source: none (no external source text was read); locator: missing; read: none.
 
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 

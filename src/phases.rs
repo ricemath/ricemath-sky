@@ -1017,8 +1017,12 @@ pub fn local_solar_eclipse(
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LocalContactU {
     /// TT Julian day, with standard deviation in days.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub jd_tt: Uncertain<f64>,
     /// Geometric Sun altitude, with standard deviation in radians.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub sun_altitude: Uncertain<f64>,
 }
 
@@ -1028,20 +1032,36 @@ pub struct LocalContactU {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LocalSolarEclipseU {
     /// The unchanged eclipse class; it has no real-valued standard deviation.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub kind: LocalSolarEclipseKind,
     /// Least separation of the disk centres.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub maximum: LocalContactU,
     /// Fraction of the Sun diameter covered along the line of centres.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub magnitude: Uncertain<f64>,
     /// Moon diameter divided by Sun diameter.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub moon_sun_ratio: Uncertain<f64>,
     /// First exterior contact.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub first_contact: LocalContactU,
     /// First interior contact, absent for a partial eclipse.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub second_contact: Option<LocalContactU>,
     /// Last interior contact, absent for a partial eclipse.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub third_contact: Option<LocalContactU>,
     /// Last exterior contact.
+    ///
+    /// Citation: source: none (no external source text was read); locator: missing; read: none.
     pub fourth_contact: LocalContactU,
 }
 
