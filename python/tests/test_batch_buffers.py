@@ -10,6 +10,7 @@ import math
 import struct
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, TypeVar
+from unittest.mock import patch
 
 import pyrmathsky as sky
 
@@ -85,6 +86,28 @@ def test_buffers() -> None:
                 with raises(ValueError):
                     bulk(*changed, target)
                 check_bits(name, inputs, target)
+
+
+def test_public_backend_error() -> None:
+    """Raise the public backend's exception after writing every batch row."""
+
+    class PublicInvalidInputError(ValueError):
+        """Represent a compiled backend's public exception class."""
+
+    inputs = array.array("d", [math.nan, 2_451_545.0])
+    target = array.array("d", [SENTINEL, SENTINEL])
+    with raises(sky.InvalidInputError) as scalar_error:
+        sky.mean_obliquity(math.nan)
+    with (
+        patch.object(sky, "InvalidInputError", PublicInvalidInputError),
+        raises(PublicInvalidInputError) as caught,
+    ):
+        sky.mean_obliquity_batch(inputs, target)
+    for field in ("code", "kind", "kind_name", "position", "field", "reason"):
+        require(condition=getattr(caught[0], field) == getattr(scalar_error[0], field))
+    require(condition=getattr(caught[0], "index") == 0)
+    require(condition=math.isnan(target[0]))
+    require(condition=target[1] == sky.mean_obliquity(inputs[1]))
 
 
 def test_element_errors() -> None:
