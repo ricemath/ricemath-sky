@@ -5,7 +5,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### constellation_at_b1875
 
-**In plain words:** Tells you which constellation label in your boundary list matches a sky direction already expressed in the list's reference frame. Use it to label a star on a matching sky map. A partial list may give no match.
+**In plain words:** Tells you which constellation label in your boundary list matches a direction on a sky map drawn for that list. Use it to label a star without changing between sky maps. A partial list may give no match.
 
 ### constellation_at
 
