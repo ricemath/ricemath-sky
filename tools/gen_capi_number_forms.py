@@ -284,6 +284,12 @@ def add_test(state: SimpleNamespace) -> None:
             whole = value.numerator // value.denominator
             plainargs.append(f"{whole}.0")
             formargs.append(f"{whole}_i64")
+    if state.name == "local_solar_eclipse" and state.suffix == "f32":
+        values = formargs
+        formargs = [f"x{i}" for i in range(len(values))]
+        plainargs = [f"f64::from(x{i})" for i in range(len(values))]
+    else:
+        values = []
     state.tests += [
         "#[test]",
         f"fn {state.name}_{state.suffix}" + "_example() {",

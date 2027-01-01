@@ -2895,11 +2895,11 @@ fn local_solar_eclipse_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_local_solar_eclipse(
-            f64::from(f32::from_bits(0x4a15_a164)),
-            f64::from(f32::from_bits(0x4280_0000)),
-            f64::from(f32::from_bits(0x3f00_0000)),
-            f64::from(f32::from_bits(0x0000_0000)),
-            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(x0),
+            f64::from(x1),
+            f64::from(x2),
+            f64::from(x3),
+            f64::from(x4),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2907,11 +2907,11 @@ fn local_solar_eclipse_f32_example() {
     // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_local_solar_eclipse_f32(
-            f32::from_bits(0x4a15_a164),
-            f32::from_bits(0x4280_0000),
-            f32::from_bits(0x3f00_0000),
-            f32::from_bits(0x0000_0000),
-            f32::from_bits(0x0000_0000),
+            x0,
+            x1,
+            x2,
+            x3,
+            x4,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )

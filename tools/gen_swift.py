@@ -178,11 +178,9 @@ def parse_headers() -> Model:
         if f.name.endswith(("_f32", "_ratio", "_i64")) and "propagate" not in f.name
     ]
     model.funcs = [f for f in model.funcs if f.name not in omitted]
-    model.structs = {
-        n: fields
-        for n, fields in model.structs.items()
-        if not n.endswith("_f32") or n.startswith("rm_measured")
-    }
+    generated = (ROOT / HEADERS[0]).read_text().split("/* @generated number forms:")[-1]
+    number_types = set(re.findall(r"typedef struct (\w+)", generated))
+    model.structs = {n: fields for n, fields in model.structs.items() if n not in number_types}
     for name, rows in MANUAL.items():
         model.structs[name] = [(n, t, 0) for n, t in rows]
     return model
