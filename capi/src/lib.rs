@@ -23,6 +23,9 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     }
 }
 
+mod batch;
+pub use batch::*;
+
 mod uncertain;
 pub use uncertain::*;
 mod uncertain_u;
