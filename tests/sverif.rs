@@ -1299,7 +1299,11 @@ fn recheck_grade_matches_open_findings() {
         .filter(|line| line.starts_with("| F") && line.contains("| OPEN |"))
         .map(|line| line.split('|').nth(3).unwrap().trim())
         .collect();
-    assert!(grades.iter().all(|grade| matches!(*grade, "A" | "B" | "C" | "D" | "F")));
+    assert!(
+        grades
+            .iter()
+            .all(|grade| matches!(*grade, "A" | "B" | "C" | "D" | "F"))
+    );
     let grade = grades.iter().max().copied().unwrap_or("A");
     assert_eq!(
         report.lines().last().unwrap(),
@@ -1309,7 +1313,10 @@ fn recheck_grade_matches_open_findings() {
         ("F1", "conjunction_oracle_points"),
         ("F3", "public_documentation_inventory"),
     ] {
-        let row = findings.lines().find(|line| line.starts_with(&format!("| {finding} |"))).unwrap();
+        let row = findings
+            .lines()
+            .find(|line| line.starts_with(&format!("| {finding} |")))
+            .unwrap();
         assert!(row.contains("| CLOSED |") && row.contains(witness));
     }
 }

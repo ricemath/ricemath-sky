@@ -10,7 +10,7 @@ No implementation, fixture, oracle, plan or gate code is changed in this recheck
 
 | Statement ids | Result | Evidence and limits |
 |---|---|---|
-| D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19, D1.20 | yes | `tools/check_specs.py`: 20 specs, 50 functions, 50 implemented, all consistent; `fresh_oracle_points` compiles all specified calls. Public declarations and result fields in time/frames/sun/moon/phases modules match the adapters. |
+| D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19, D1.20 | yes | `tools/check_specs.py`: 23 specs, 54 functions, 77 implemented, all consistent; `fresh_oracle_points` compiles all specified calls. Public declarations and result fields in time/frames/sun/moon/phases modules match the adapters. |
 | D1.21, D1.22, D1.23 | yes | Public result-field accesses compile in fresh adapters; constants read in `src/constants.rs`; original replay tests compile result types/enums and VERSION. |
 | D1.24, D1.25, D1.26 | yes | Original f64 declarations and re-exports compile in fresh adapters; check_specs and number-form generator checks verify the present surface. Generated number forms are additional APIs, so the historical claim of no f32 signature is superseded. |
 | D1.27 | SKIPPED | F2 limit: PLAN defines a new implementation of stated series, not an upstream port. No pinned authorized upstream source/data inventory is available offline. No complete-port claim or forbidden-source comparison is made. |
@@ -23,7 +23,7 @@ No implementation, fixture, oracle, plan or gate code is changed in this recheck
 | D3.3, D3.6 | SKIPPED | F2: finite_boundary_matrix and remaining_model_properties pass for sampled calendars, poles and transforms. Independent vector checks of every singularity/field and adjacent input remain incomplete. |
 | D3.14 | SKIPPED | F2: invalid_arguments_preserve_precedence and callback_states_and_errors pass, including all three explicit callback error variants. Finite multi-invalid precedence/reasons for every argument remain incomplete; injected NoConvergence does not prove natural-search reachability. |
 | D3.16 | yes | The original D1 core signatures are f64. Generated f32 forms now exist; their generator consistency is checked separately. No claim that generated forms are absent remains. |
-| D4.3, D4.7, D4.8, D4.13, D4.14, D4.15, D4.16, D4.17 | SKIPPED | F2: remaining_model_properties, independent_geometry_properties, fresh_oracle_points and the module property tests supply sampled evidence. Split dispositions below close D4.5, D4.6, D4.9 and D4.11; the other clauses still lack every independent polar, physical-regime, search/composition and classification witness. |
+| D4.3, D4.7, D4.8, D4.13, D4.14, D4.15, D4.16, D4.17 | SKIPPED | F2: remaining_model_properties, independent_geometry_properties, fresh_oracle_points and the module property tests supply sampled evidence. The separate D4.5, D4.6, D4.9 and D4.11 row records their analytic witnesses; these clauses still lack every independent polar, physical-regime, search/composition and classification witness. |
 | D5.1, D5.2, D5.3 | SKIPPED | F2: C and wasm recheck programs now check declarations, argument order, shapes, common units and errors; the old missing-inventory claim is superseded. A passing structural inventory does not complete numerical/unit semantics or raw ABI lifetime/error reachability for every declaration. |
 | D5.4, D5.5, D5.6, D5.7 | SKIPPED | F2: Go/cgo declared-signature and fresh-oracle tests, and ctypes declaration/order/shape tests pass. The D5.7 crosswalk exists and is checked by wasm/ctypes. Full per-function semantic unit validation and task-ownership/deferred status are not established. |
 | D5.8, D5.9, D5.10 | SKIPPED | F2: the C recheck passes null detail/output, unchanged output, callback/context/error, enum and error-kind probes. Complete thread/context/precedence coverage for every declaration remains incomplete. |
@@ -34,7 +34,7 @@ No implementation, fixture, oracle, plan or gate code is changed in this recheck
 | D6.2 | yes | F3 CLOSED (recheck 3): every public item of `src/` has a `Citation:` line (source or explicit no-source statement); `public_documentation_inventory` passes without ignore. Sources were not read, so no locator is claimed. |
 | D6.5 | yes | PLAN explicitly says physical accuracy was not measured; src/lib.rs states short/truncated series; riseset module documents hourly-sampling/grazing limitation. |
 | D6.7 | yes | F3 CLOSED (recheck 3): PLAN release scope was reconciled; `release_inventory_matches_documentation` passes without ignore. |
-| D7.1 | yes | Oracle imports/math inspected; no crate/binding calls in fresh generation. `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST. Original fixtures and generators unchanged. |
+| D7.1 | yes | Oracle imports/math inspected; no crate/binding calls in fresh generation. `python3 -I tools/check_fixtures.py`: 5 files match MANIFEST in this recheck. Fixtures and generators are unchanged by this task. |
 | D7.2 | SKIPPED | F2: reference_provenance_inventory verifies recorded generator hashes and manifest resolution; conjunction_oracle_points verifies its source SHA256 and 80-digit metadata. Independent regeneration is checked in memory. Per-extension metadata/route-independence audit remains incomplete. |
 | D7.3 | SKIPPED | F2: pre-existing assertion-count/bound inventory passes, unchanged fresh bounds and C9 conjunction bound pass. A count/loosest-exponent audit does not semantically compare every assertion with its field-specific spec. |
 | D7.4 | SKIPPED | F2: route_assertion_audit rejects wrong O/X fixture fields and selected P fields/error kinds; conjunction_oracle_points rejects displaced phase outputs. Other inline P predicates lack complete mutation coverage. |
@@ -46,7 +46,6 @@ No implementation, fixture, oracle, plan or gate code is changed in this recheck
 | D4.4 | yes | Reuse `tests/frames.rs::separation_properties` for symmetry, meridian latitude difference and opposite directions. Fresh Cartesian pole/rotation sweeps were removed as overlapping coverage; D3.6 and D4.3 remain SKIPPED. |
 | D4.10 | yes | Reuse `tests/refraction.rs`: zero pressure/zenith, doubled-pressure scaling, decreasing altitude dependence and composition within 0.1 arcminute at 1010 hPa/10 C. |
 | D4.12 | yes | F2: `fixed_object_visibility_and_day_spacing` checks equatorial half-sidereal-day visibility and consecutive-day spacing against 360/360.98564736629 with a 1e-7-day bound, plus circumpolar above/below-horizon missing crossings. |
-
 | D4.5, D4.6, D4.9, D4.11 | yes | independent_geometry_properties checks meridian altitude, sidereal rate, obliquity trend, meridian parallactic angle, galactic pole, ellipsoid residual, far-body limit, horizon depression, distant-Sun phase, quadrature and limb symmetry. remaining_model_properties and illumination module tests cover fraction bounds, monotonicity and endpoints. Bounds and analytic reasons are beside the assertions. |
 
 ## Current findings (recheck 5)
@@ -335,3 +334,47 @@ mutation tests; Clippy passes again. The final ctypes rerun has 8 passing tests
 in 0.71 seconds. Python lint/format, basics, fixture integrity, bibliography and
 number forms pass. Go lint rerun with its cache inside the checkout reports
 `0 issues.` without the earlier cache-write warnings.
+
+## Recheck 5 evidence (2027-01-01)
+
+The assigned base is `d1f43dcf848ccc645d61316bbbb6131398594dc3`;
+the checkout began at `0dde4f2fab30f22b4a534979d3b2b19693f66dd9`.
+Only this report, followups.md, verification tests, the changelog part and the
+mandatory worker notes are changed. Earlier dated runs above are historical.
+
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0,
+  so the prescribed fallback interpreter was unnecessary.
+- Both `tools/sverif/fresh_points.py` and `tools/sverif/conjunction_points.py`
+  ran with `Path.write_text` intercepted in memory. Comparing every non-comment
+  line with the stored TSV gave exact equality, including all decimal reference
+  values and tolerances: 477 total lines and 81 total lines respectively.
+  Generation-date headers were deliberately excluded from equality; no generated
+  file was rewritten. This recomputation uses mpmath, never the library under test.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: all 26
+  pre-existing tests passed, 0 failures/ignores, 3.33 seconds. This confirms F1/F3
+  independently of the repair prose and exercises each boundary, property,
+  binding-documentation, provenance and route-mutation witness named in the
+  remaining SKIPPED cells. A passing partial witness does not close a full clause.
+- The new `recheck_grade_matches_open_findings` test first failed as intended:
+  the report had no current final SVERIF line. It computes the grade from the
+  current open-finding rows and checks the date/base and named F1/F3 closure
+  witnesses. Final post-edit results are recorded below.
+- Rebuilt release C and wasm libraries with locked offline Cargo, two jobs.
+  `cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif_recheck.c target/release/libricemath_sky_capi.a -ldl -lpthread -lm -o target/capi/sverif-recheck`
+  followed by `target/capi/sverif-recheck`: `all checks passed`.
+- `node wasm/js/sverif_recheck.mjs target/wasm32-unknown-unknown/release/ricemath_sky_wasm.wasm`:
+  49 numeric and 27 object operations passed in 36.5 ms.
+- `PYTHONPATH=python RICEMATH_SKY_LIB="$PWD/target/release/libricemath_sky_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_sverif_recheck.py`:
+  8 passed in 0.62 seconds, including isolated missing-library failure,
+  synthetic NoConvergence mapping and all 77 conjunction oracle rows.
+- `mw-test tests/sverif.rs` failed before executing tests: the wrapper selected
+  unrelated Python files and passed them as Cargo arguments. The direct focused
+  Cargo command above is the executable verification result; the wrapper result
+  is not reported as a test pass.
+
+The full gate is reserved for the factory and was not run. D7.7 remains SKIPPED
+pending its result; no current `GATE GREEN` is asserted. This is a validation
+limitation, not a newly reproduced numerical defect. Existing source/access limits
+and the unfinished F2 coverage retain grade B rather than an inferred A.
+
+SVERIF: B 2027-01-01 d1f43dcf848ccc645d61316bbbb6131398594dc3

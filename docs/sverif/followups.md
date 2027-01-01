@@ -12,14 +12,14 @@ This ledger supplements the three historical work packets above; it does not cha
 their plans or assign a grade. Evidence below is from this checkout. A passing
 inventory is not a proof of numerical correctness or of every item in a D statement.
 
-- F1 repaired: the original maximum-distance witness remains enabled. A further
+- F1 CLOSED (fresh recheck): the original maximum-distance witness remains enabled. A further
   D3.9 defect was reproduced and repaired here: near-equal distances at conjunction
   lost the denominator, and separately rounded scaled distances lost their difference.
   `tests/sverif.rs::phase_angle_near_equal_distances` and
   `go/sverif_recheck_test.go::TestSverifPhaseAngleNearEqualDistances` failed before
   the repair. Both now pass; `conjunction_oracle_points` checks 77 disjoint
   80-digit direct-triangle references at the unchanged 1e-14 rad bound.
-- F3 repaired on the base: `public_documentation_inventory` and
+- F3 CLOSED (fresh recheck): `public_documentation_inventory` and
   `release_inventory_matches_documentation` pass without ignore. No ignore remains
   in `tests/sverif.rs`. These tests establish explicit citation status and release
   inventory, not that an external source was read.
@@ -37,10 +37,10 @@ inventory is not a proof of numerical correctness or of every item in a D statem
 | `D3.12`, `D3.13` | `search_start_and_failure_matrix` and `search_sample_range_errors` pass. Exact-root/one-ulp neighbor coverage for all searches remains unfinished. No natural-search NoConvergence witness has been found; this is not a proof of unreachability. The callback witness proves error propagation only. Forcing an internal exhaustion branch would require a dedicated isolated harness; changing search limits to manufacture failure would change the model. |
 | `D3.14`, `D3.15` | `invalid_arguments_preserve_precedence`, `callback_states_and_errors` and C `sverif_recheck.c` pass. Remaining work: finite multi-invalid-input precedence/reason checks for every argument and signed integer/selector extremes on every binding. |
 | `D4.3` | `remaining_model_properties` and the existing inverse-frame/precession tests cover sampled round trips. Remaining work: independent polar unit-vector checks of all fields, including precession there/back and same-epoch identity. An angle near a pole must not be compared with an unconditioned longitude bound. |
-| `D4.5`, `D4.6` | Added `independent_geometry_properties`: fresh meridian grids, secular sidereal-rate checks, obliquity trend, nonsingular parallactic angles and the specified galactic pole. Bounds and their geometric/roundoff reasons are beside the assertions. |
+| `D4.5`, `D4.6` | CLOSED by fresh recheck: `independent_geometry_properties`: fresh meridian grids, secular sidereal-rate checks, obliquity trend, nonsingular parallactic angles and the specified galactic pole. Bounds and their geometric/roundoff reasons are beside the assertions. |
 | `D4.7`, `D4.8` | Existing Sun/Moon property tests and `fresh_oracle_points` pass. Remaining work: extend physical-property grids to model endpoints and independently justify the regime of the approximate physical intervals. Agreement with the same truncated series alone does not validate real ephemeris accuracy over the model span. |
-| `D4.9` | Added `independent_geometry_properties`: ellipsoid residual, far-body convergence and equatorial horizon depression use analytic geometry. Earth-radius/distance and rounding terms explain the bounds. These properties require no external ephemeris. |
-| `D4.11` | `independent_geometry_properties`, `remaining_model_properties` and the illumination tests cover boundedness, monotonicity, endpoints, quadrature, the distant-Sun limit and limb symmetry. The new direct-triangle oracle also rejects a deliberately displaced phase result. |
+| `D4.9` | CLOSED by fresh recheck: `independent_geometry_properties`: ellipsoid residual, far-body convergence and equatorial horizon depression use analytic geometry. Earth-radius/distance and rounding terms explain the bounds. These properties require no external ephemeris. |
+| `D4.11` | CLOSED by fresh recheck: `independent_geometry_properties`, `remaining_model_properties` and the illumination tests cover boundedness, monotonicity, endpoints, quadrature, the distant-Sun limit and limb symmetry. The new direct-triangle oracle also rejects a deliberately displaced phase result. |
 | `D4.13`, `D4.14`, `D4.15`, `D4.16`, `D4.17` | Existing event, phase, local-place, seasons, apsides and eclipse property tests remain the evidence, together with fresh route O field replay. Remaining work: fresh independent witnesses for complete sequences, local geometry, classification and interval clauses. The new geometry checks do not substitute for these witnesses. |
 | `D5.1` | C `sverif_recheck.c` passes its compiler-checked signatures, header argument order, unit convention and boundary probes. The earlier claim that this inventory had not merged is stale. Its 53-declaration inventory is not a complete audit of every later API addition. |
 | `D5.2`, `D5.3` | `node wasm/js/sverif_recheck.mjs target/wasm32-unknown-unknown/release/ricemath_sky_wasm.wasm` checks numeric/object declarations, order, shape, units, crosswalk and error mapping. Remaining work: raw ABI lifetime/error reachability beyond the inventory. |
@@ -54,13 +54,8 @@ inventory is not a proof of numerical correctness or of every item in a D statem
 | `D7.2` | `reference_provenance_inventory` passes source hashes, manifest resolution and recorded fresh-reference metadata. New conjunction references also embed and check their generator SHA256 and 80-digit precision. Remaining work: item-by-item extension fixture metadata audit; recorded hashes alone do not prove independent external astronomy accuracy. |
 | `D7.3` | Existing fixture bounds are unchanged; the new oracle uses C9's 1e-14 rad bound. The assertion-count inventory passes. Remaining work: semantic comparison of every existing assertion with its spec, including conditioned and residual-dependent bounds. Counts or smallest exponent alone cannot prove this. |
 | `D7.4` | `route_assertion_audit` rejects wrong O/X fixture fields and selected P fields/error kinds; the new conjunction test rejects a displaced phase value. Remaining work: route P mutation coverage for inline predicates outside the frame round trips. A generic numeric inequality is not a substitute for executing those actual predicates. |
+| `D7.7` | Full gate pending the factory. The session forbids a whole-gate command; historical green runs do not validate this head. |
 
 Focused commands and fresh outcomes are recorded in the report's recheck 5 section.
 The remaining work above is not repaired by documentation alone. The boundary/property, binding and audit continuation scopes remain open.
 
-Post-check generator repair: the three FURB109 findings in
-`tools/sverif/conjunction_points.py` are repaired by using tuples for fixed loop
-inputs. `refurb tools/sverif/conjunction_points.py` and
-`ruff check tools/sverif/conjunction_points.py` pass. Regenerating with
-`python3 -I tools/sverif/conjunction_points.py` updates only the source hash;
-all 77 reference rows and their bounds are unchanged.
