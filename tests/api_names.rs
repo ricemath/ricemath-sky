@@ -163,8 +163,8 @@ fn gap_reasons(text: &str) -> BTreeMap<String, String> {
 #[test]
 fn validation_report_covers_public_rust_functions_or_explains_omissions() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("docs").is_dir() {
-        eprintln!("SKIP: validation-report coverage requires the repository docs folder");
+    if !root.join("tools").is_dir() {
+        eprintln!("SKIP: validation-report coverage requires the repository tools folder");
         return;
     }
     let report = fs::read_to_string(root.join("docs/validation-report.json")).unwrap();

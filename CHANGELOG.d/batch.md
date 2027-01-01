@@ -3,3 +3,4 @@
 - Complete batch citation and unit documentation, reconcile the release inventory, and test the benchmark page decisions.
 - Test both binary input columns at the C and Python boundaries, first-error ordering, and unchanged Python outputs for every length mismatch.
 - Include the benchmark decision page in the crate archive so its batch documentation test also runs from the unpacked package.
+- Detect repository-only validation-report audits by the tools folder, since the crate now carries the benchmark page under docs/.
