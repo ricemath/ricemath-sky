@@ -4,3 +4,4 @@ I will add Python coverage and edge-case tests, then run the affected gate check
 The full project gate is reserved for the factory as required by this packet.
 - 2027-01-01T17:15:07Z launcher: no commit for 63 s; 156 s elapsed. Files changed so far: docs/worker-notes/demand-42b51a8fde1e4edc900a09a93aacab2d.md, python/tests/test_number_forms.py.
 The shared table and C exports exist; added initial failing exact and large-integer tests, metadata generator, and generic C dispatch. Building the C library for focused Python tests.
+Initial exact time and rounded large-integer tests pass with the C library; metadata generation does not load native code. Adding indexed example coverage, type hints, and documented omissions next.

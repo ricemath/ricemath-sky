@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Number type dispatch and generated coverage of the shared examples."""
 
 from fractions import Fraction
@@ -10,8 +11,10 @@ import pyrmathsky as sky
 def test_exact_time_form() -> None:
     """Integer and fraction arguments keep exact time arithmetic."""
     result = sky.tt_from_ut1(2451545, Fraction(64))
-    assert isinstance(result, Fraction)
-    assert result == Fraction(2451545) + Fraction(64, 86400)
+    if not isinstance(result, Fraction):
+        pytest.fail("exact result is not a Fraction")
+    if result != Fraction(2451545) + Fraction(64, 86400):
+        pytest.fail("exact time result differs")
 
 
 def test_rounded_large_integer_is_rejected() -> None:

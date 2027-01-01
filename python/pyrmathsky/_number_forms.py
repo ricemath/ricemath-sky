@@ -74,7 +74,7 @@ def _eclipse(out: ct.Structure) -> object:
             pair("second_contact") if out.has_second_contact else None,
             pair("third_contact") if out.has_third_contact else None,
             pair("fourth_contact"),
-        )
+        ),
     )
 
 
@@ -123,7 +123,8 @@ def _wrap(plain: Callable[..., object], name: str) -> Callable[..., object]:
             raise TypeError(message)
         if numbers and all(_float32(x) for x in numbers):
             return _native(
-                name + "_f32", [float(v) if i in real else v for i, v in enumerate(values)]
+                name + "_f32",
+                [float(v) if i in real else v for i, v in enumerate(values)],
             )
         if any(_float32(x) for x in numbers):
             message = "all real arguments must be numpy.float32 for the f32 form"
@@ -131,7 +132,8 @@ def _wrap(plain: Callable[..., object], name: str) -> Callable[..., object]:
         if numbers and any(isinstance(x, (int, Fraction)) for x in numbers):
             if all(isinstance(x, (int, Fraction)) for x in numbers):
                 return _native(
-                    name + "_ratio", [_ratio(v) if i in real else v for i, v in enumerate(values)]
+                    name + "_ratio",
+                    [_ratio(v) if i in real else v for i, v in enumerate(values)],
                 )
             if all(isinstance(x, (int, float, Fraction)) for x in numbers):
                 for i in real:
