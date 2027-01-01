@@ -1186,3 +1186,55 @@ fn conjunction_oracle_points() {
     }
     assert_eq!(count, 77);
 }
+
+/// Given geometric identities independent of the implementation, when fresh grids
+/// are evaluated, then D4.5, D4.6, D4.9 and D4.11 hold at stated roundoff bounds.
+#[test]
+fn independent_geometry_properties() {
+    use core::f64::consts::{FRAC_PI_2, PI, TAU};
+    // Frame C9 bounds, allowing two rounded operations in analytic identities.
+    let angle_bound = 2e-13;
+    for lat in [-1.17, -0.31, 0.29, 1.13] {
+        for dec in [-1.21, -0.43, 0.17, 1.07] {
+            let h = equatorial_to_horizontal(0.0, dec, lat).unwrap();
+            assert!((h.altitude - (FRAC_PI_2 - (lat - dec).abs())).abs() <= angle_bound);
+        }
+        // The unit ellipsoid equation, with a 16-epsilon arithmetic allowance.
+        let p = geocentric_observer(lat, 0.0).unwrap();
+        let b = 1.0 - constants::EARTH_FLATTENING;
+        let residual = p.rho_cos * p.rho_cos + (p.rho_sin / b).powi(2) - 1.0;
+        assert!(residual.abs() <= 16.0 * f64::EPSILON);
+        let far = topocentric_equatorial(0.71, 0.23, 1e20, lat, 0.0, 1.31).unwrap();
+        // Direction perturbation <= Earth radius / distance, plus frame roundoff.
+        let bound = constants::EARTH_EQUATORIAL_RADIUS_KM / 1e20 + angle_bound;
+        assert!(angular_separation(0.71, 0.23, far.right_ascension, far.declination).unwrap() <= bound);
+    }
+    for lat in [0.37, 0.91, 1.23] {
+        assert!(frames::parallactic_angle(0.0, -0.21, lat).unwrap().abs() <= angle_bound);
+    }
+    let pole = frames::equatorial_to_galactic(192.85948 * PI / 180.0, 27.12825 * PI / 180.0).unwrap();
+    assert!((pole.latitude - FRAC_PI_2).abs() <= angle_bound);
+    for jd in [J2000 - 12345.75, J2000 + 317.125, J2000 + 23147.25] {
+        let first = greenwich_mean_sidereal_time(jd).unwrap();
+        let next = greenwich_mean_sidereal_time(jd + 1.0).unwrap();
+        // PLAN's secular sidereal rate; 1e-8 rad includes the century polynomial
+        // change over this date grid, rather than demanding a constant exact rate.
+        let expected = (360.98564736629_f64).to_radians().rem_euclid(TAU);
+        assert!(common::diff(next - first, expected, "tau").abs() <= 1e-8);
+        assert!(mean_obliquity(jd + 36525.0).unwrap() < mean_obliquity(jd).unwrap());
+    }
+    for i in 1..40 {
+        let elong = PI * f64::from(i) / 40.0;
+        // With R/Delta=1e12 the triangle differs from pi-elong by at most
+        // asin(1e-12), with a roundoff allowance at the existing angular bound.
+        assert!((phase_angle(elong, 1e12, 1.0).unwrap() - (PI - elong)).abs() <= 1e-12 + angle_bound);
+        let value = illuminated_fraction(elong).unwrap();
+        assert!((0.0..=1.0).contains(&value));
+    }
+    assert!((illuminated_fraction(FRAC_PI_2).unwrap() - 0.5).abs() <= 2.0 * f64::EPSILON);
+    for ra in [0.17, 1.31, 3.79, 5.87] {
+        let east = bright_limb_angle(ra + 0.21, 0.13, ra, 0.0).unwrap();
+        let west = bright_limb_angle(ra - 0.21, -0.13, ra, 0.0).unwrap();
+        assert!(common::diff(west - east, PI, "tau").abs() <= angle_bound);
+    }
+}
