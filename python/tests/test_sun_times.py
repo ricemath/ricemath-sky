@@ -29,7 +29,7 @@ LONDON = {
     "latitude_deg": 51.5,
     "longitude_deg": -0.1,
 }
-TROMSO = {**LONDON, "month": 12, "latitude_deg": 69.65, "longitude_deg": 18.96}
+TROMSO = LONDON | {"month": 12, "latitude_deg": 69.65, "longitude_deg": 18.96}
 
 
 def test_london_example() -> None:
@@ -84,7 +84,7 @@ def test_record_is_frozen_and_positional_call_works() -> None:
 def test_invalid_input_names_the_argument(change: dict[str, float], field: str) -> None:
     """Given an invalid input, when called, then SkyError names the argument."""
     with pytest.raises(sky.InvalidInputError) as caught:
-        sky.sun_times(**{**LONDON, **change})
+        sky.sun_times(**LONDON | change)
     _ok(caught.value.field == field)
 
 
