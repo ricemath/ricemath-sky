@@ -162,7 +162,9 @@ def test_installed_compiled_backend_for_plain_calls() -> None:
     if os.environ.get("PYRMATHSKY_EXPECT_BACKEND") != "pyo3":
         pytest.skip("the wheel step checks the installed compiled module")
     native = sys.modules["pyrmathsky._native_pyo3"]
-    if sky.BACKEND != "pyo3" or not Path(native.__file__).is_relative_to(Path(sys.prefix)):
+    if sky.BACKEND != "pyo3" or not Path(native.__file__).resolve().is_relative_to(
+        Path(sys.prefix).resolve()
+    ):
         pytest.fail("the installed compiled module is not in use")
     actual = sky.tt_from_ut1(2451545.0, 64.0)
     expected = native.tt_from_ut1(2451545.0, 64.0)

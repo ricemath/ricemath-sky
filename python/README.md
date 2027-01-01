@@ -2198,16 +2198,16 @@ Use the same function name for each number type. Real arguments that are all Pyt
 
 ```python
 >>> import pyrmathsky as sky
->>> sky.tt_from_ut1(1.0, 86400.0)
-2.0
->>> sky.tt_from_ut1(1, 86400)
-Fraction(2, 1)
+>>> sky.tt_from_ut1(2451545.0, 86400.0)
+2451546.0
+>>> sky.tt_from_ut1(2451545, 86400)
+Fraction(2451546, 1)
 >>> from fractions import Fraction
->>> sky.tt_from_ut1(Fraction(1, 2), Fraction(86400))
-Fraction(3, 2)
+>>> sky.tt_from_ut1(Fraction(2451545), Fraction(43200))
+Fraction(4903091, 2)
 >>> import numpy as np
->>> sky.tt_from_ut1(np.float32(1), np.float32(86400))
-2.0
+>>> sky.tt_from_ut1(np.float32(2451545), np.float32(86400))
+2451546.0
 ```
 
 Integers and `fractions.Fraction` select the ratio form. The two time scale
