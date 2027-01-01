@@ -53,6 +53,7 @@ mod math;
 mod number;
 mod numeric_slope;
 
+pub mod batch;
 pub mod constants;
 pub mod constellations;
 pub mod frames;

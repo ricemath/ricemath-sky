@@ -708,6 +708,25 @@ fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String 
         let l = l.trim();
         ["//", "/*", "*"].iter().any(|p| l.starts_with(p)) || l.ends_with("*/")
     };
+    // Python stubs keep prose in @_doc decorators, shared by overloads.
+    if binding == "python" {
+        for start in (0..i).rev() {
+            let line = lines[start];
+            if let Some(other) = line.strip_prefix("def ") {
+                if identifier(other) != name {
+                    break;
+                }
+            }
+            if line.starts_with("@_doc(\"\"\"") {
+                let body = &lines[start + 1..i];
+                let end = body
+                    .iter()
+                    .position(|line| line.contains("\"\"\")"))
+                    .map_or(body.len(), |end| end + 1);
+                return body[..end].join("\n");
+            }
+        }
+    }
     let found: Vec<&str> = match binding {
         "excel-xll" => vec![lines[i]],
         "perl" => (lines.iter().copied())
@@ -1319,4 +1338,31 @@ fn recheck_grade_matches_open_findings() {
             .unwrap();
         assert!(row.contains("| CLOSED |") && row.contains(witness));
     }
+}
+
+#[test]
+fn python_stub_decorators_document_each_overload_without_leaking() {
+    let lines = [
+        "@_doc(\"\"\"",
+        "* Units: radians.",
+        "* Errors: invalid non-finite input.",
+        "* Example: angle(1.0)\"\"\")",
+        "@overload",
+        "def angle(value: float) -> float: ...",
+        "@overload",
+        "def angle(value: int) -> float: ...",
+        "def undocumented(value: float) -> float: ...",
+    ];
+    // Given decorator prose shared by overloads, both declarations retain every aspect.
+    for index in [5, 7] {
+        assert_eq!(
+            missing_aspects(&documentation("python", &lines, index, "angle")),
+            Vec::<&str>::new()
+        );
+    }
+    // Given a different declaration, the earlier function's prose cannot document it.
+    assert_eq!(
+        missing_aspects(&documentation("python", &lines, 8, "undocumented")),
+        vec!["units", "ranges", "examples"]
+    );
 }

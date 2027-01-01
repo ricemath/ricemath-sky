@@ -17,6 +17,7 @@ from collections.abc import Callable
 from types import ModuleType
 
 from . import (
+    _batch,
     _constellations,
     _eclipses,
     _events,
@@ -87,13 +88,16 @@ __all__ = [
     "geocentric_observer",
     "greenwich_apparent_sidereal_time",
     "greenwich_mean_sidereal_time",
+    "greenwich_mean_sidereal_time_batch",
     "horizontal_to_equatorial",
     "illuminated_fraction",
+    "illuminated_fraction_batch",
     "jd_from_unix",
     "julian_day",
     "local_solar_eclipse",
     "lunar_shadow_radii",
     "mean_obliquity",
+    "mean_obliquity_batch",
     "moon_horizontal",
     "moon_illumination",
     "moon_position",
@@ -122,15 +126,18 @@ __all__ = [
     "sun_times",
     "topocentric_equatorial",
     "tt_from_ut1",
+    "tt_from_ut1_batch",
     "twilight",
     "unix_from_jd",
     "ut1_from_tt",
+    "ut1_from_tt_batch",
 ]
 
 
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
     for module in (
+        _batch,
         _time_frames,
         _positions,
         _events,
@@ -309,4 +316,13 @@ galactic_to_equatorial = _public("galactic_to_equatorial")
 lunar_shadow_radii = _public("lunar_shadow_radii")
 __version__ = _native.LIB.rm_sky_version().decode()
 
+mean_obliquity_batch = _batch.mean_obliquity_batch
+
+greenwich_mean_sidereal_time_batch = _batch.greenwich_mean_sidereal_time_batch
+
+illuminated_fraction_batch = _batch.illuminated_fraction_batch
+
+tt_from_ut1_batch = _batch.tt_from_ut1_batch
+
+ut1_from_tt_batch = _batch.ut1_from_tt_batch
 _install(globals())

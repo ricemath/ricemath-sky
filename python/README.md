@@ -153,6 +153,11 @@ Each function has its own section below. Angles are in radians. Times are Julian
 | [`next_moon_node`](#next_moon_node) | Moon light and phases: next node of the Moon |
 | [`next_lunar_eclipse`](#next_lunar_eclipse) | Eclipses: next lunar eclipse |
 | [`next_solar_eclipse`](#next_solar_eclipse) | Eclipses: next solar eclipse |
+| [`mean_obliquity_batch`](#mean_obliquity_batch) | Table calls: Obliquity in radians for TT Julian days. |
+| [`greenwich_mean_sidereal_time_batch`](#greenwich_mean_sidereal_time_batch) | Table calls: Greenwich mean sidereal time in radians for UT1 Julian days. |
+| [`illuminated_fraction_batch`](#illuminated_fraction_batch) | Table calls: Illuminated fractions for phase angles in radians. |
+| [`tt_from_ut1_batch`](#tt_from_ut1_batch) | Table calls: TT Julian days from UT1 Julian days and delta T in seconds. |
+| [`ut1_from_tt_batch`](#ut1_from_tt_batch) | Table calls: UT1 Julian days from TT Julian days and delta T in seconds. |
 
 A function that finds an event gives `None` for an event that does not occur. The event functions sample each hour, so they can miss two crossings within one hour.
 Each function takes plain Python numbers and returns a number or a small result object with named fields.
@@ -2113,6 +2118,133 @@ print(e.kind, f"{e.jd_tt:.3f} {e.axis_distance:.4f}")
 ```
 
 - **Method:** It calls the C library function `rm_sky_next_solar_eclipse` and gives its result.
+
+### `mean_obliquity_batch`
+
+- **In plain words:** Obliquity in radians for TT Julian days. Fill a whole output column in one call.
+- **Call:** `mean_obliquity_batch(jd_tt, out) -> None`
+- **Inputs:** One one-dimensional native double buffer per input and a writable double output buffer. All lengths must match. Units and valid input ranges follow [`mean_obliquity`](#mean_obliquity). Empty and strided buffers are supported.
+- **Result:** `None`; each valid output has the same bits as the scalar call. The output buffer receives every result.
+- **Errors:** A wrong buffer type raises `TypeError`. A length mismatch raises `ValueError` and leaves output unchanged. An invalid element receives NaN; after all rows are written, the first scalar exception is raised with its zero-based `index`.
+- **Example:** Compare a table element with its scalar result.
+
+```python
+from array import array
+import pyrmathsky as sky
+
+column = array("d", [2451545.0])
+out = array("d", [0.0])
+sky.mean_obliquity_batch(column, out)
+print(out[0] == sky.mean_obliquity(column[0]))
+```
+
+```text
+True
+```
+
+- **Method:** Call the scalar function for each row, preserving its arithmetic and error checks. No SIMD kernel is used.
+
+### `greenwich_mean_sidereal_time_batch`
+
+- **In plain words:** Greenwich mean sidereal time in radians for UT1 Julian days. Fill a whole output column in one call.
+- **Call:** `greenwich_mean_sidereal_time_batch(jd_ut1, out) -> None`
+- **Inputs:** One one-dimensional native double buffer per input and a writable double output buffer. All lengths must match. Units and valid input ranges follow [`greenwich_mean_sidereal_time`](#greenwich_mean_sidereal_time). Empty and strided buffers are supported.
+- **Result:** `None`; each valid output has the same bits as the scalar call. The output buffer receives every result.
+- **Errors:** A wrong buffer type raises `TypeError`. A length mismatch raises `ValueError` and leaves output unchanged. An invalid element receives NaN; after all rows are written, the first scalar exception is raised with its zero-based `index`.
+- **Example:** Compare a table element with its scalar result.
+
+```python
+from array import array
+import pyrmathsky as sky
+
+column = array("d", [2451545.0])
+out = array("d", [0.0])
+sky.greenwich_mean_sidereal_time_batch(column, out)
+print(out[0] == sky.greenwich_mean_sidereal_time(column[0]))
+```
+
+```text
+True
+```
+
+- **Method:** Call the scalar function for each row, preserving its arithmetic and error checks. No SIMD kernel is used.
+
+### `illuminated_fraction_batch`
+
+- **In plain words:** Illuminated fractions for phase angles in radians. Fill a whole output column in one call.
+- **Call:** `illuminated_fraction_batch(phase_angle, out) -> None`
+- **Inputs:** One one-dimensional native double buffer per input and a writable double output buffer. All lengths must match. Units and valid input ranges follow [`illuminated_fraction`](#illuminated_fraction). Empty and strided buffers are supported.
+- **Result:** `None`; each valid output has the same bits as the scalar call. The output buffer receives every result.
+- **Errors:** A wrong buffer type raises `TypeError`. A length mismatch raises `ValueError` and leaves output unchanged. An invalid element receives NaN; after all rows are written, the first scalar exception is raised with its zero-based `index`.
+- **Example:** Compare a table element with its scalar result.
+
+```python
+from array import array
+import pyrmathsky as sky
+
+column = array("d", [1.0])
+out = array("d", [0.0])
+sky.illuminated_fraction_batch(column, out)
+print(out[0] == sky.illuminated_fraction(column[0]))
+```
+
+```text
+True
+```
+
+- **Method:** Call the scalar function for each row, preserving its arithmetic and error checks. No SIMD kernel is used.
+
+### `tt_from_ut1_batch`
+
+- **In plain words:** TT Julian days from UT1 Julian days and delta T in seconds. Fill a whole output column in one call.
+- **Call:** `tt_from_ut1_batch(jd_ut1, delta_t, out) -> None`
+- **Inputs:** One one-dimensional native double buffer per input and a writable double output buffer. All lengths must match. Units and valid input ranges follow [`tt_from_ut1`](#tt_from_ut1). Empty and strided buffers are supported.
+- **Result:** `None`; each valid output has the same bits as the scalar call. The output buffer receives every result.
+- **Errors:** A wrong buffer type raises `TypeError`. A length mismatch raises `ValueError` and leaves output unchanged. An invalid element receives NaN; after all rows are written, the first scalar exception is raised with its zero-based `index`.
+- **Example:** Compare a table element with its scalar result.
+
+```python
+from array import array
+import pyrmathsky as sky
+
+column = array("d", [2451545.0])
+delta_t = array("d", [64.0])
+out = array("d", [0.0])
+sky.tt_from_ut1_batch(column, delta_t, out)
+print(out[0] == sky.tt_from_ut1(column[0], delta_t[0]))
+```
+
+```text
+True
+```
+
+- **Method:** Call the scalar function for each row, preserving its arithmetic and error checks. No SIMD kernel is used.
+
+### `ut1_from_tt_batch`
+
+- **In plain words:** UT1 Julian days from TT Julian days and delta T in seconds. Fill a whole output column in one call.
+- **Call:** `ut1_from_tt_batch(jd_tt, delta_t, out) -> None`
+- **Inputs:** One one-dimensional native double buffer per input and a writable double output buffer. All lengths must match. Units and valid input ranges follow [`ut1_from_tt`](#ut1_from_tt). Empty and strided buffers are supported.
+- **Result:** `None`; each valid output has the same bits as the scalar call. The output buffer receives every result.
+- **Errors:** A wrong buffer type raises `TypeError`. A length mismatch raises `ValueError` and leaves output unchanged. An invalid element receives NaN; after all rows are written, the first scalar exception is raised with its zero-based `index`.
+- **Example:** Compare a table element with its scalar result.
+
+```python
+from array import array
+import pyrmathsky as sky
+
+column = array("d", [2451545.0])
+delta_t = array("d", [64.0])
+out = array("d", [0.0])
+sky.ut1_from_tt_batch(column, delta_t, out)
+print(out[0] == sky.ut1_from_tt(column[0], delta_t[0]))
+```
+
+```text
+True
+```
+
+- **Method:** Call the scalar function for each row, preserving its arithmetic and error checks. No SIMD kernel is used.
 
 ## Errors
 

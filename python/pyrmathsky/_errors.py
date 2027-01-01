@@ -9,6 +9,8 @@ from ._native import LIB
 class SkyError(Exception):
     """A C error with its argument position and diagnostic detail."""
 
+    index: int | None = None
+
     def __init__(self, code: int, detail: ct.Structure) -> None:
         """Copy diagnostics from the caller's detail."""
         self.code, self.kind = code, LIB.rm_sky_error_kind(code)

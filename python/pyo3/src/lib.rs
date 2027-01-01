@@ -891,8 +891,39 @@ fn constellation_at_b1875(
     }
 }
 
+/// Defines a buffer entry point through the shared Python batch adapter.
+/// Import at call time so module initialization does not recurse into the loader.
+macro_rules! batch {
+    ($name:ident, ($($arg:ident),+)) => {
+        #[doc = concat!("Write scalar-identical table rows with `", stringify!($name), "`.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+, out))]
+        fn $name(
+            py: Python<'_>,
+            $($arg: &Bound<'_, PyAny>,)+
+            out: &Bound<'_, PyAny>,
+        ) -> PyResult<()> {
+            py.import("pyrmathsky._batch")?
+                .getattr(stringify!($name))?
+                .call1(($($arg,)+ out))?;
+            Ok(())
+        }
+    };
+}
+
+batch!(mean_obliquity_batch, (jd_tt));
+batch!(greenwich_mean_sidereal_time_batch, (jd_ut1));
+batch!(illuminated_fraction_batch, (phase_angle));
+batch!(tt_from_ut1_batch, (jd_ut1, delta_t));
+batch!(ut1_from_tt_batch, (jd_tt, delta_t));
+
 /// Adds the public functions to `m`, grouped by source module.
 fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(mean_obliquity_batch, m)?)?;
+    m.add_function(wrap_pyfunction!(greenwich_mean_sidereal_time_batch, m)?)?;
+    m.add_function(wrap_pyfunction!(illuminated_fraction_batch, m)?)?;
+    m.add_function(wrap_pyfunction!(tt_from_ut1_batch, m)?)?;
+    m.add_function(wrap_pyfunction!(ut1_from_tt_batch, m)?)?;
     m.add_function(wrap_pyfunction!(calendar_date, m)?)?;
     m.add_function(wrap_pyfunction!(delta_t, m)?)?;
     m.add_function(wrap_pyfunction!(tt_from_ut1, m)?)?;

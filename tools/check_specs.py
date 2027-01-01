@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["time", "frames", "sun", "moon", "parallax", "refraction", "riseset", "illumination",
-           "sun_events", "moon_events", "phases", "constellations", "whole_task"]
+           "sun_events", "moon_events", "phases", "constellations", "whole_task", "batch"]
 KEYS = [
     "name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
     "formula", "range_note", "citations", "validation", "types",
@@ -90,7 +90,9 @@ def _fixture_faults(
         return errors
     fixture_functions.update(found)
     errors += [
-        f"{where}: {name} has no rows in {parts[0]}" for name in listed if name not in found
+        f"{where}: {name} has no rows in {parts[0]}"
+        for name in listed
+        if name.removesuffix("_batch") not in found
     ]
     return errors
 

@@ -1,0 +1,30 @@
+name: batch
+module: batch
+status: implemented
+row: BATCH-CALLS-AND-BENCHMARK-PAGE
+functions: [mean_obliquity_batch, greenwich_mean_sidereal_time_batch, illuminated_fraction_batch, tt_from_ut1_batch, ut1_from_tt_batch]
+signatures: |
+  pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchError>
+  pub fn greenwich_mean_sidereal_time_batch(jd_ut1: &[f64], out: &mut [f64]) -> Result<(), BatchError>
+  pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Result<(), BatchError>
+  pub fn tt_from_ut1_batch(jd_ut1: &[f64], delta_t: &[f64], out: &mut [f64]) -> Result<(), BatchError>
+  pub fn ut1_from_tt_batch(jd_tt: &[f64], delta_t: &[f64], out: &mut [f64]) -> Result<(), BatchError>
+summary: "Scalar table calls with caller-owned output, bit identity and indexed element errors"
+fixture: values.tsv all
+formula: "For each row j, out[j] = scalar(inputs[j]); scalar failures write canonical NaN"
+range_note: "Scalar domains apply to each row. Input lengths must match output; length errors write nothing. All rows are processed; the first scalar error and index are returned."
+citations:
+  - source: "Definitions in this repository; the scalar methods supply all formulas"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/batch.rs
+    note: "Scalar values are validated by their original O routes; batch tests compare their bits."
+  - route: X
+    test: tests/batch.rs
+    note: "The corresponding scalar X routes validate the formulas, unchanged by batching."
+  - route: P
+    test: tests/batch.rs
+    note: "Bitwise scalar equivalence at all required lengths; isolated invalid rows and length errors."
+types: "BatchError::Length { name, expected, found }; BatchError::Element { index, error: Error }"

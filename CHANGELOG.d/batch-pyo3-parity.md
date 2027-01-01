@@ -1,0 +1,2 @@
+- Expose the five table batch calls in the compiled Python backend with matching buffer signatures and error details.
+- Specify float input tuples in batch parity tests so array construction passes static type checks.
