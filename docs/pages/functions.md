@@ -97,6 +97,14 @@ The next drawing shows the two angles of the Moon. [moon_illumination](#moon_ill
 
 ![The Sun, the Earth and the Moon seen from above. Elongation is the angle at the Earth. Phase angle is the angle at the Moon.](../images/moon-phase-geometry.svg)
 
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers, which carry an uncertainty. The form `name_ratio` takes integers and exact ratios.
+
+The ratio form is exact when the function is a formula of `+`, `-`, `*` and `/` only. Its inputs stay exact until the last step, which rounds once to `f64`. A function without such a formula gives the `f64` result of the plain function. A 64-bit integer that `f64` cannot hold, such as `9007199254740993`, is an error and gives no result.
+
+Example of the `f64` form: `julian_day(2024, 3, 20.0)` gives `Ok(2460389.5)`. Example of the `f32` form: `julian_day_f32(2024, 3, 20.0)` gives `Ok(2460389.5)`, as an `f32`. Example of the ratio form: `julian_day_ratio(2024, 3, (41, 2))` gives `Ok(2460390.0)`, for the day 41/2.
+
+The file `docs/number-forms.tsv` has the list of the forms of every function.
+
 ## Time
 
 ### `julian_day`

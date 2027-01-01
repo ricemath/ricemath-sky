@@ -1,0 +1,1 @@
+- Docs: the README and the functions page say which number form each function has (`name`, `name_f32`, `name_u`, `name_ratio`), and `docs/number-forms.tsv` lists them all. The gate checks the list with `--check --complete`; a new public function with no line fails it.

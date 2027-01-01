@@ -1,0 +1,58 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+constellations	constellation_at_b1875	yes	rounded	-	rounded	yes		0.0, 0.0, &[]	uncertain: the result is a name, not a real number
+constellations	constellation_at	yes	rounded	-	rounded	yes		0.0, 0.0, 2_451_545.0, &[]	uncertain: the result is a name, not a real number
+frames	mean_obliquity	yes	rounded	yes	rounded	yes		2_451_545.0	
+frames	nutation	yes	rounded	yes	rounded	yes		2_451_545.0	
+frames	ecliptic_to_equatorial	yes	rounded	yes	rounded	yes		0.0, 0.0, 0.409	
+frames	equatorial_to_ecliptic	yes	rounded	yes	rounded	yes		0.0, 0.0, 0.409	
+frames	equatorial_to_horizontal	yes	rounded	yes	rounded	yes		0.0, 0.0, 0.0	
+frames	horizontal_to_equatorial	yes	rounded	yes	rounded	yes		0.0, 0.5, 0.8	
+frames	parallactic_angle	yes	rounded	yes	rounded	yes		0.0, 0.2, 0.8	
+frames	greenwich_mean_sidereal_time	yes	rounded	yes	rounded	yes		2_451_545.0	
+frames	greenwich_apparent_sidereal_time	yes	rounded	yes	rounded	yes		2_460_000.5, 2_460_000.5008	
+frames	angular_separation	yes	rounded	yes	rounded	yes		0.0, 0.0, 1e-10, 0.0	
+frames	precess_equatorial	yes	rounded	yes	rounded	yes		1.0, 0.5, 2_451_545.0, 2_451_545.0	
+frames	equatorial_to_galactic	yes	rounded	yes	rounded	yes		1.0, 0.5	
+frames	galactic_to_equatorial	yes	rounded	yes	rounded	yes		1.0, 0.5	
+illumination	phase_angle	yes	rounded	yes	rounded	yes		0.0, 150_000_000.0, 400_000.0	
+illumination	illuminated_fraction	yes	rounded	yes	rounded	yes		0.0	
+illumination	bright_limb_angle	yes	rounded	yes	rounded	yes		1.0, 0.4, 1.0, 0.0	
+moon	moon_position	yes	rounded	yes	rounded	yes		2_451_545.0	
+moon	moon_topocentric	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	
+moon	moon_horizontal	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	
+moon_events	moon_rise_set	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.8, 0.0	
+parallax	geocentric_observer	yes	rounded	yes	rounded	yes		0.0, 0.0	
+parallax	topocentric_equatorial	yes	rounded	yes	rounded	yes		1.0, 0.0, 1_000_000.0, 0.0, 0.0, 1.0	
+phases	moon_illumination	yes	rounded	yes	rounded	yes		2_451_545.0	
+phases	next_moon_quarter	yes	rounded	yes	rounded	yes		2_451_545.0	
+phases	next_moon_apsis	yes	rounded	yes	rounded	yes		2_451_545.0	
+phases	next_moon_node	yes	rounded	yes	rounded	yes		2_451_545.0	
+phases	lunar_shadow_radii	yes	rounded	yes	rounded	yes		2_451_545.0	
+phases	next_lunar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0	
+phases	next_solar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0	
+phases	local_solar_eclipse	yes	rounded	-	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	uncertain: to do
+planet_events	next_apsis_kepler	yes	rounded	yes	rounded	yes		2_451_545.0, Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 }	
+planet_events	next_apsis_search	yes	-	-	-	-		2_451_545.0, Apsis::Perihelion, 5.0, |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) }	generic over a closure: the generated code has no type for it
+planet_events	planet_transit_search	-	-	-	-	-			no real number
+refraction	refraction_from_apparent	yes	rounded	yes	rounded	yes		0.0, 0.0, 10.0	
+refraction	refraction_from_true	yes	rounded	yes	rounded	yes		0.0, 0.0, 10.0	
+riseset	rise_transit_set	yes	-	-	-	-		2_451_545.0, 0.0, 1.0, 0.0, |_| { Ok(BodyState { right_ascension: 0.0, declination: core::f64::consts::FRAC_PI_2, standard_altitude: 0.0, }) }	generic over a closure: the generated code has no type for it
+sun	sun_position	yes	rounded	yes	rounded	yes		2_451_545.0	
+sun	equation_of_time	yes	rounded	yes	rounded	yes		2_451_545.0	
+sun	sun_hour_angle	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.0	
+sun	sun_horizontal	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0	
+sun_events	sun_rise_set	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.8, 0.0	
+sun_events	twilight	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.8, 0.0, Twilight::Civil	
+sun_events	next_solar_longitude	yes	rounded	yes	rounded	yes		2451545.0, 0.0	
+sun_events	equinox_solstice	yes	rounded	-	-	-		2024, 0	no real parameter
+time	julian_day	yes	rounded	yes	rounded	yes		2000, 1, 1.5	
+time	calendar_date	yes	rounded	-	rounded	yes		2_451_545.25	uncertain: the result is a calendar date with whole numbers
+time	delta_t	yes	rounded	yes	rounded	yes		2000.0	
+time	tt_from_ut1	yes	rounded	yes	exact	yes	jd_ut1 + delta_t / 86400	2_451_545.0, 64.0	
+time	ut1_from_tt	yes	rounded	yes	exact	yes	jd_tt - delta_t / 86400	2_451_545.0, 64.0	
+time	day_of_week	yes	rounded	-	rounded	yes		2_440_587.5	uncertain: the result is not a real number
+time	day_of_year	-	-	-	-	-			no real number
+time	gregorian_easter	-	-	-	-	-			no real number
+time	jd_from_unix	yes	rounded	yes	rounded	yes		0.0	
+time	unix_from_jd	yes	rounded	yes	rounded	yes		2_440_587.5	
+whole_task	sun_times	yes	rounded	yes	rounded	yes		2026, 6, 21, 1.0, 51.5, -0.1	
