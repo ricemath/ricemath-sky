@@ -4,6 +4,7 @@
 import asyncio
 import csv
 import dataclasses
+import os
 import struct
 import sys
 from fractions import Fraction
@@ -143,3 +144,27 @@ def test_import_does_not_load_numpy() -> None:
             pytest.fail("import loaded numpy")
 
     asyncio.run(run())
+
+
+def test_plain_keywords_preserve_bits_and_backend() -> None:
+    """Float keywords preserve result bits, and ratio keywords select exact arithmetic."""
+    expected = _plain("tt_from_ut1")(2451545.0, 64.0)
+    actual = sky.tt_from_ut1(delta_t=64.0, jd_ut1=2451545.0)
+    if struct.pack("d", actual) != struct.pack("d", expected):
+        pytest.fail("plain keyword call changed bits")
+    exact = sky.tt_from_ut1(delta_t=Fraction(64), jd_ut1=2451545)
+    if exact != Fraction(2451545) + Fraction(64, 86400):
+        pytest.fail("ratio keyword call lost exactness")
+
+
+def test_installed_compiled_backend_for_plain_calls() -> None:
+    """The installed compiled backend supplies the same plain result bits."""
+    if os.environ.get("PYRMATHSKY_EXPECT_BACKEND") != "pyo3":
+        pytest.skip("the wheel step checks the installed compiled module")
+    native = sys.modules["pyrmathsky._native_pyo3"]
+    if sky.BACKEND != "pyo3" or not Path(native.__file__).is_relative_to(Path(sys.prefix)):
+        pytest.fail("the installed compiled module is not in use")
+    actual = sky.tt_from_ut1(2451545.0, 64.0)
+    expected = native.tt_from_ut1(2451545.0, 64.0)
+    if struct.pack("d", actual) != struct.pack("d", expected):
+        pytest.fail("plain package and compiled module bits differ")
