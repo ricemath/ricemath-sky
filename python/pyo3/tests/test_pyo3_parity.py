@@ -8,6 +8,7 @@ import dataclasses
 import importlib
 import inspect
 import math
+import struct
 import subprocess
 import sys
 import threading
@@ -194,7 +195,10 @@ def test_every_public_name_exists_in_both() -> None:
     native = _native()
     missing = [n for n in _public_functions() if not callable(getattr(native, n, None))]
     _check(not missing, f"missing in pyo3: {missing}")
-    _check(len(_public_functions()) == len(VALID) + 3, "VALID lists all but callback functions")
+    _check(
+        len(_public_functions()) == len(VALID) + len(BATCH_NAMES) + 3,
+        "VALID and BATCH_NAMES list all but callback functions",
+    )
     for name in ("SkyError", "InvalidInputError", "NoValueError", "NoConvergenceError"):
         _check(isinstance(getattr(native, name), type), name)
 
@@ -331,3 +335,74 @@ def test_stubs_match_the_compiled_module() -> None:
         timeout=50,
     )
     _check(result.returncode == 0, cast("str", result.stdout) + result.stderr)
+
+
+BATCH_NAMES = (
+    "mean_obliquity",
+    "greenwich_mean_sidereal_time",
+    "illuminated_fraction",
+    "tt_from_ut1",
+    "ut1_from_tt",
+)
+
+
+@pytest.mark.parametrize("name", BATCH_NAMES)
+@pytest.mark.parametrize("size", (0, 1, 63, 64, 65, 200))
+def test_batch_buffers_match_both_backends(name: str, size: int) -> None:
+    """Both entry points accept readonly inputs and write scalar-identical strided outputs."""
+    sky, native = _sky(), _native()
+    columns = [array.array("d", [value] * size) for value in VALID[name]]
+    for backend in (vars(sky)["_backend_function"]("ctypes", name + "_batch"),
+                    getattr(native, name + "_batch")):
+        backing = array.array("d", [-7.0] * (2 * size))
+        target = memoryview(backing)[::2]
+        keywords = dict(zip(inspect.signature(backend).parameters,
+                            [*(memoryview(c).toreadonly() for c in columns), target],
+                            strict=True))
+        _check(backend(**keywords) is None, "batch returns None")
+        expected = struct.pack("d", getattr(native, name)(*VALID[name]))
+        _check(all(struct.pack("d", x) == expected for x in target), "scalar bits")
+        _check(all(x == -7.0 for x in backing[1::2]), "strided gaps unchanged")
+
+
+@pytest.mark.parametrize("name", BATCH_NAMES)
+def test_batch_errors_match_both_backends(name: str) -> None:
+    """Both entry points fill every row and preserve scalar error fields and the first index."""
+    sky, native = _sky(), _native()
+    ctypes_batch = vars(sky)["_backend_function"]("ctypes", name + "_batch")
+    columns = [array.array("d", [value] * 3) for value in VALID[name]]
+    columns[0][1] = NAN
+    columns[0][2] = math.inf
+    outputs = [array.array("d", [-7.0] * 3) for _ in range(2)]
+    errors = [_error(lambda f=f, out=out: f(*columns, out))
+              for f, out in zip((ctypes_batch, getattr(native, name + "_batch")),
+                                outputs, strict=True)]
+    _check(type(errors[0]) is type(errors[1]), "same error class")
+    for field in (*FIELDS, "index"):
+        _check(getattr(errors[0], field) == getattr(errors[1], field), field)
+    _check(getattr(errors[1], "index") == 1, "first invalid index")
+    for out in outputs:
+        _check(struct.pack("d", out[0]) == struct.pack("d", getattr(native, name)(*VALID[name])),
+               "valid row bits")
+        _check(math.isnan(out[1]) and math.isnan(out[2]), "all failed rows written")
+
+
+@pytest.mark.parametrize("name", BATCH_NAMES)
+def test_batch_length_and_buffer_errors_match(name: str) -> None:
+    """Each length mismatch and invalid buffer fails before writing output in both backends."""
+    sky, native = _sky(), _native()
+    for backend in (vars(sky)["_backend_function"]("ctypes", name + "_batch"),
+                    getattr(native, name + "_batch")):
+        columns = [array.array("d", [value]) for value in VALID[name]]
+        out = array.array("d", [-7.0])
+        for position in range(len(columns)):
+            changed = columns.copy()
+            changed[position] = array.array("d")
+            _check(isinstance(_error(lambda: backend(*changed, out)), ValueError), "input length")
+            _check(out[0] == -7.0, "output unchanged")
+        _check(isinstance(_error(lambda: backend(*columns, array.array("d"))), ValueError),
+               "output length")
+        _check(isinstance(_error(lambda: backend(*columns, memoryview(out).toreadonly())),
+                          TypeError), "readonly output")
+        _check(isinstance(_error(lambda: backend(*columns, array.array("f", [0.0]))), TypeError),
+               "wrong output format")
