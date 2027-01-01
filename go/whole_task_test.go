@@ -12,7 +12,7 @@ import (
 
 // Given generated clock-day rows, when SunTimes runs, then events match each row's tolerance.
 func TestSunTimesReplay(t *testing.T) {
-	f, err := os.Open("../tests/data/whole_task.tsv")
+	f, err := os.Open(repoPath(t, "tests/data/whole_task.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}

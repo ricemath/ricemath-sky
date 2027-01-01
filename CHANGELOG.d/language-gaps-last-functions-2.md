@@ -1,3 +1,4 @@
 - Add calendar-day Sun times to Go, MATLAB/Octave, Perl and R, with generated-data replay and polar-day checks.
 - Document the Go SunTimes example and MATLAB sun_times finite input ranges so the declaration audit recognizes their coverage.
 - Regenerate the C# function page after adding Go, MATLAB/Octave, Perl and R Sun times documentation.
+- Use the shared repository fixture lookup for the Go SunTimes replay, so standalone module tests skip unavailable repository data while still checking edge cases.
