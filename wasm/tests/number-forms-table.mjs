@@ -41,6 +41,7 @@ export const EXAMPLES = [
   ["sun_rise_set", "sunRiseSet", ["2451545.0", "64.0", "0.8", "0.0"], [true, true, true, true], ["f32", "ratio"], false],
   ["twilight", "twilight", ["2451545.0", "64.0", "0.8", "0.0", "0"], [true, true, true, true, false], ["f32", "ratio"], false],
   ["next_solar_longitude", "nextSolarLongitude", ["2451545.0", "0.0"], [true, true], ["f32", "ratio"], false],
+  ["equinox_solstice", "equinoxSolstice", ["2024", "0"], [false, false], ["f32"], false],
   ["julian_day", "julianDay", ["2000", "1", "1.5"], [false, false, true], ["f32", "ratio"], false],
   ["calendar_date", "calendarDate", ["2451545.25"], [true], ["f32", "ratio"], false],
   ["delta_t", "deltaT", ["2000.0"], [true], ["f32", "ratio"], false],

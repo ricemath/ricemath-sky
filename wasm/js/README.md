@@ -1012,7 +1012,29 @@ Distances are in km, but the Sun distance is in au.
 Height is in metres.
 Pressure is in hPa.
 Temperature is in degrees C.
-The library has no single-precision form. Every number is a 64-bit float.
+
+Most functions have two more forms. The name of a form is the plain name and an ending.
+
+- `nameF32` takes numbers and rounds each one to single precision with `Math.fround`. The result is also single precision. A value above the range of `f32` is an error.
+- `nameRatio` takes a `bigint` or `{ num, den }` with `bigint` parts for each real parameter. You can mix both. An integer must be in the range of a 64-bit integer, and a whole number must be exact in a 64-bit float, so `2n ** 53n + 1n` is an error. A denominator of 0 is an error.
+  An exact result is `{ num, den }`. Each other result is a `number`. These forms also have this in `f64`: `name_f32` and `name_ratio`.
+
+```js
+const sky = await load();
+sky.meanObliquityF32(2451545);   // 0.40909281373023987
+sky.meanObliquityRatio(2451545n); // 0.40909280422232897
+sky.ttFromUt1Ratio(2451545n, { num: 64n, den: 1n }); // { num: 3309585751n, den: 1350n }
+sky.meanObliquityRatio(2n ** 53n + 1n); // throws SkyError: INVALID_INPUT
+```
+
+Only `ttFromUt1` and `ut1FromTt` have an exact result. The integer form of the C library is the `bigint` argument of `nameRatio`.
+
+These functions have no such form:
+
+- `constellation_at` and `constellation_at_b1875`: they take a list of boundary objects.
+- `next_apsis_search`, `planet_transit_search` and `rise_transit_set`: they take host functions.
+- `gregorian_easter` and `day_of_year`: they have no real number.
+- `equinox_solstice` has an `f32` form only, because it has no real parameter.
 
 Words to know:
 

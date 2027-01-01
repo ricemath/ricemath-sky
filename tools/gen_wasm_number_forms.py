@@ -246,7 +246,9 @@ def build() -> dict[str, str]:
             continue
         inputs = [p for p in params if not p[1].startswith("*")]
         flags = [f for f in ("f32", "ratio") if row[f] != "-"]
-        if not flags or not any(ty == "double" for ty, _ in inputs):
+        if not any(ty == "double" for ty, _ in inputs) and row["f32"] == "-":
+            continue
+        if not flags:
             continue
         exact = row["ratio"] == "exact"
         names = [arg for _, arg in inputs]

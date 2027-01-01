@@ -42,6 +42,7 @@ const NUMBER_FORMS = [
   ['sun_rise_set', 'sunRiseSet', [['jd_ut1_start', true], ['delta_t', true], ['latitude', true], ['longitude', true]], ['f32', 'ratio'], null],
   ['twilight', 'twilight', [['jd_ut1_start', true], ['delta_t', true], ['latitude', true], ['longitude', true], ['kind', false]], ['f32', 'ratio'], null],
   ['next_solar_longitude', 'nextSolarLongitude', [['jd_tt', true], ['longitude', true]], ['f32', 'ratio'], null],
+  ['equinox_solstice', 'equinoxSolstice', [['year', false], ['k', false]], ['f32'], null],
   ['julian_day', 'julianDay', [['year', false], ['month', false], ['day', true]], ['f32', 'ratio'], null],
   ['calendar_date', 'calendarDate', [['jd', true]], ['f32', 'ratio'], null],
   ['delta_t', 'deltaT', [['year', true]], ['f32', 'ratio'], null],

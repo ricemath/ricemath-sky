@@ -153,6 +153,7 @@ export interface F64NumberForms {
   twilight_ratio(jd_ut1_start: RatioInput, delta_t: RatioInput, latitude: RatioInput, longitude: RatioInput, kind: number): { rise: number; transit: number; set: number; has_rise: number; has_transit: number; has_set: number; };
   next_solar_longitude_f32(jd_tt: number, longitude: number): number;
   next_solar_longitude_ratio(jd_tt: RatioInput, longitude: RatioInput): number;
+  equinox_solstice_f32(year: number, k: number): number;
   julian_day_f32(year: number, month: number, day: number): number;
   julian_day_ratio(year: number, month: number, day: RatioInput): number;
   calendar_date_f32(jd: number): { year: number; month: number; day: number; };
