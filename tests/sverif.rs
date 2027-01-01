@@ -1145,3 +1145,17 @@ fn route_p_field_mutations() {
     assert_eq!(got, Err(sent));
     assert_ne!(got, Err(Error::NoValue { reason: "audit" }));
 }
+
+/// Given equal distances, when elongation approaches conjunction, then the isosceles
+/// triangle identity holds within the existing 1e-14 rad illumination bound.
+#[test]
+fn phase_angle_near_equal_distances() {
+    for distance in [1e-300, 384_127.0, f64::MAX] {
+        for elongation in [1e-10, 1e-8, 1e-6, 1e-4, 0.01] {
+            let expected = (core::f64::consts::PI - elongation) / 2.0;
+            let got = phase_angle(elongation, distance, distance).unwrap();
+            assert!((got - expected).abs() <= 1e-14,
+                "elongation={elongation} distance={distance} got={got} expected={expected}");
+        }
+    }
+}
