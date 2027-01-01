@@ -7,6 +7,7 @@ import inspect
 import sys
 from collections.abc import Callable
 from fractions import Fraction
+from typing import SupportsFloat, cast
 
 from . import _eclipses, _extra, _planets
 from ._errors import SkyError, check
@@ -40,7 +41,7 @@ def _float32(value: object) -> bool:
 
 def _checked_float(value: object) -> float:
     """Convert a plain mixed argument and refuse loss of integer bits."""
-    result = float(value)
+    result = float(cast(SupportsFloat, value))
     if isinstance(value, int) and result != value:
         message = "integer cannot be represented exactly as a float"
         raise ValueError(message)
@@ -81,14 +82,14 @@ def _eclipse(out: ct.Structure) -> object:
 def _result(out: object, ctype: str) -> object:
     """Preserve the plain binding's result classes, enums and optional fields."""
     if ctype == "rm_ratio":
-        return Fraction(out.num, out.den)
+        return Fraction(getattr(out, "num"), getattr(out, "den"))
     if not isinstance(out, ct.Structure):
-        return out.value
+        return getattr(out, "value")
     base = ctype.removeprefix("rm_sky_").removesuffix("_f32")
     if base == "local_eclipse":
         return _eclipse(out)
     converters = _RESULTS | {"shadow_radii": _extra.ShadowRadii, "apsis_event": _planets.ApsisEvent}
-    return converters[base](*(getattr(out, field) for field, _ in out._fields_))
+    return converters[base](*(getattr(out, field[0]) for field in out._fields_))
 
 
 def _native(key: str, values: list[object]) -> object:
@@ -105,7 +106,7 @@ def _native(key: str, values: list[object]) -> object:
     try:
         check(function(*values, ct.byref(result), ct.byref(detail)), detail)
     except SkyError as error:
-        package = sys.modules[__package__]
+        package = sys.modules[__package__ or "pyrmathsky"]
         kind = getattr(package, type(error).__name__)
         if kind is type(error):
             raise
@@ -158,5 +159,6 @@ def _install(namespace: dict[str, object]) -> None:
     """Install generated forms only for names already exported by the package."""
     names = {key.rsplit("_", 1)[0] for key in FORMS}
     for name in names:
-        if name in namespace:
-            namespace[name] = _wrap(namespace[name], name)
+        plain = namespace.get(name)
+        if callable(plain):
+            namespace[name] = _wrap(plain, name)

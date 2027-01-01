@@ -7,6 +7,7 @@ import dataclasses
 import os
 import struct
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 
@@ -36,7 +37,7 @@ def _fraction(value: float) -> Fraction:
     return Fraction(str(value))
 
 
-def _plain(name: str) -> object:
+def _plain(name: str) -> Callable[..., object]:
     """Get the selected backend before the number dispatcher."""
     return getattr(sky, name).__wrapped__
 
@@ -162,7 +163,10 @@ def test_installed_compiled_backend_for_plain_calls() -> None:
     if os.environ.get("PYRMATHSKY_EXPECT_BACKEND") != "pyo3":
         pytest.skip("the wheel step checks the installed compiled module")
     native = sys.modules["pyrmathsky._native_pyo3"]
-    if sky.BACKEND != "pyo3" or not Path(native.__file__).resolve().is_relative_to(
+    module_file = native.__file__
+    if module_file is None:
+        pytest.fail("the compiled module has no file")
+    if sky.BACKEND != "pyo3" or not Path(module_file).resolve().is_relative_to(
         Path(sys.prefix).resolve(),
     ):
         pytest.fail("the installed compiled module is not in use")
