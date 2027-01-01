@@ -1,4 +1,6 @@
 /** Angles are radians; Julian days carry their time scale in the name. */
+import type { F64NumberForms, SkyNumberForms } from './number-forms.d.ts';
+export type { Ratio, RatioInput, SunTimesRatioInput } from './number-forms.d.ts';
 export interface Equatorial { rightAscension: number; declination: number; }
 export interface Horizontal { azimuth: number; altitude: number; }
 export interface DayEvents { rise: number | null; transit: number | null; set: number | null; }
@@ -260,3 +262,6 @@ export interface F64 {
   lunar_shadow_radii(jd_tt: number): { umbra: number; penumbra: number; };
   lunar_shadow_radii(jd_tt: number | Measurement): MeasuredFields<{ umbra: number; penumbra: number; }>;
 }
+/** The f32 and ratio forms, in `number-forms.d.ts`. */
+export interface Sky extends SkyNumberForms {}
+export interface F64 extends F64NumberForms {}

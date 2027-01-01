@@ -14,58 +14,6 @@ finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-| wasm | angular_separation_f32 | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | bright_limb_angle_f32 | the forms of this language come with its own task |
-| wasm | calendar_date_f32 | the forms of this language come with its own task |
-| wasm | day_of_week_f32 | the forms of this language come with its own task |
-| wasm | delta_t_f32 | the forms of this language come with its own task |
-| wasm | ecliptic_to_equatorial_f32 | the forms of this language come with its own task |
-| wasm | equation_of_time_f32 | the forms of this language come with its own task |
-| wasm | equatorial_to_ecliptic_f32 | the forms of this language come with its own task |
-| wasm | equatorial_to_galactic_f32 | the forms of this language come with its own task |
-| wasm | equatorial_to_horizontal_f32 | the forms of this language come with its own task |
-| wasm | equinox_solstice_f32 | the forms of this language come with its own task |
-| wasm | galactic_to_equatorial_f32 | the forms of this language come with its own task |
-| wasm | geocentric_observer_f32 | the forms of this language come with its own task |
-| wasm | greenwich_apparent_sidereal_time_f32 | the forms of this language come with its own task |
-| wasm | greenwich_mean_sidereal_time_f32 | the forms of this language come with its own task |
-| wasm | horizontal_to_equatorial_f32 | the forms of this language come with its own task |
-| wasm | illuminated_fraction_f32 | the forms of this language come with its own task |
-| wasm | jd_from_unix_f32 | the forms of this language come with its own task |
-| wasm | julian_day_f32 | the forms of this language come with its own task |
-| wasm | local_solar_eclipse_f32 | the forms of this language come with its own task |
-| wasm | lunar_shadow_radii_f32 | the forms of this language come with its own task |
-| wasm | mean_obliquity_f32 | the forms of this language come with its own task |
-| wasm | moon_horizontal_f32 | the forms of this language come with its own task |
-| wasm | moon_illumination_f32 | the forms of this language come with its own task |
-| wasm | moon_position_f32 | the forms of this language come with its own task |
-| wasm | moon_rise_set_f32 | the forms of this language come with its own task |
-| wasm | moon_topocentric_f32 | the forms of this language come with its own task |
-| wasm | next_apsis_kepler_f32 | the forms of this language come with its own task |
-| wasm | next_lunar_eclipse_f32 | the forms of this language come with its own task |
-| wasm | next_moon_apsis_f32 | the forms of this language come with its own task |
-| wasm | next_moon_node_f32 | the forms of this language come with its own task |
-| wasm | next_moon_quarter_f32 | the forms of this language come with its own task |
-| wasm | next_solar_eclipse_f32 | the forms of this language come with its own task |
-| wasm | next_solar_longitude_f32 | the forms of this language come with its own task |
-| wasm | nutation_f32 | the forms of this language come with its own task |
-| wasm | parallactic_angle_f32 | the forms of this language come with its own task |
-| wasm | phase_angle_f32 | the forms of this language come with its own task |
-| wasm | precess_equatorial_f32 | the forms of this language come with its own task |
-| wasm | refraction_from_apparent_f32 | the forms of this language come with its own task |
-| wasm | refraction_from_true_f32 | the forms of this language come with its own task |
-| wasm | sun_horizontal_f32 | the forms of this language come with its own task |
-| wasm | sun_hour_angle_f32 | the forms of this language come with its own task |
-| wasm | sun_position_f32 | the forms of this language come with its own task |
-| wasm | sun_rise_set_f32 | the forms of this language come with its own task |
-| wasm | sun_times_f32 | the forms of this language come with its own task |
-| wasm | topocentric_equatorial_f32 | the forms of this language come with its own task |
-| wasm | tt_from_ut1_f32 | the forms of this language come with its own task |
-| wasm | twilight_f32 | the forms of this language come with its own task |
-| wasm | unix_from_jd_f32 | the forms of this language come with its own task |
-| wasm | ut1_from_tt_f32 | the forms of this language come with its own task |
 | go | angular_separation_f32 | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
@@ -644,3 +592,4 @@ finished functions.
 | excel-xll | next_apsis_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
 | excel-xll | planet_transit_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
 | excel-xll | rise_transit_set | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| wasm | *_i64 | JavaScript has one number type for whole numbers: the integer form is the bigint argument of the ratio form |
