@@ -316,7 +316,6 @@ galactic_to_equatorial = _public("galactic_to_equatorial")
 lunar_shadow_radii = _public("lunar_shadow_radii")
 __version__ = _native.LIB.rm_sky_version().decode()
 
-<<<<<<< HEAD
 mean_obliquity_batch = _batch.mean_obliquity_batch
 
 greenwich_mean_sidereal_time_batch = _batch.greenwich_mean_sidereal_time_batch
@@ -326,6 +325,4 @@ illuminated_fraction_batch = _batch.illuminated_fraction_batch
 tt_from_ut1_batch = _batch.tt_from_ut1_batch
 
 ut1_from_tt_batch = _batch.ut1_from_tt_batch
-=======
 _install(globals())
->>>>>>> 0af1f99234d1ff6d6d3c1a95763ed6559b769345

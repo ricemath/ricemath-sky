@@ -771,13 +771,29 @@ def galactic_to_equatorial(
 @overload
 def lunar_shadow_radii(jd_tt: _Real) -> ShadowRadii: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-<<<<<<< HEAD
-def lunar_shadow_radii(jd_tt: float | Measured) -> ShadowRadii: ...  # pyright: ignore[reportOverlappingOverload]
-def mean_obliquity_batch(jd_tt: object, out: object) -> None: ...
-def greenwich_mean_sidereal_time_batch(jd_ut1: object, out: object) -> None: ...
-def illuminated_fraction_batch(phase_angle: object, out: object) -> None: ...
-def tt_from_ut1_batch(jd_ut1: object, delta_t: object, out: object) -> None: ...
-def ut1_from_tt_batch(jd_tt: object, delta_t: object, out: object) -> None: ...
-=======
 def lunar_shadow_radii(jd_tt: _Real | Measured) -> ShadowRadii: ...  # pyright: ignore[reportOverlappingOverload]
->>>>>>> 0af1f99234d1ff6d6d3c1a95763ed6559b769345
+@_doc("""
+* Units: TT Julian days in native double buffers.
+* Errors: InvalidInputError for non-finite or out-of-range elements; mismatched lengths are invalid.
+* Example: mean_obliquity_batch(array('d', [2451545.0]), array('d', [0.0]))""")
+def mean_obliquity_batch(jd_tt: object, out: object) -> None: ...
+@_doc("""
+* Units: UT1 Julian days in native double buffers; output radians.
+* Errors: InvalidInputError for non-finite or out-of-range elements; mismatched lengths are invalid.
+* Example: greenwich_mean_sidereal_time_batch(array('d', [2451545.0]), array('d', [0.0]))""")
+def greenwich_mean_sidereal_time_batch(jd_ut1: object, out: object) -> None: ...
+@_doc("""
+* Units: phase angle radians in native double buffers; output fraction.
+* Errors: InvalidInputError for non-finite or out-of-range elements; mismatched lengths are invalid.
+* Example: illuminated_fraction_batch(array('d', [1.0]), array('d', [0.0]))""")
+def illuminated_fraction_batch(phase_angle: object, out: object) -> None: ...
+@_doc("""
+* Units: UT1 and TT Julian days; delta T seconds in native double buffers.
+* Errors: InvalidInputError for non-finite or out-of-range elements; mismatched lengths are invalid.
+* Example: tt_from_ut1_batch(array('d', [2451545.0]), array('d', [64.0]), array('d', [0.0]))""")
+def tt_from_ut1_batch(jd_ut1: object, delta_t: object, out: object) -> None: ...
+@_doc("""
+* Units: TT and UT1 Julian days; delta T seconds in native double buffers.
+* Errors: InvalidInputError for non-finite or out-of-range elements; mismatched lengths are invalid.
+* Example: ut1_from_tt_batch(array('d', [2451545.0]), array('d', [64.0]), array('d', [0.0]))""")
+def ut1_from_tt_batch(jd_tt: object, delta_t: object, out: object) -> None: ...

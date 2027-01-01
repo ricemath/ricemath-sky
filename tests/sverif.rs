@@ -708,6 +708,26 @@ fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String 
         let l = l.trim();
         ["//", "/*", "*"].iter().any(|p| l.starts_with(p)) || l.ends_with("*/")
     };
+    // Python stubs keep prose in @_doc decorators, shared by overloads.
+    if binding == "python" {
+        for start in (0..i).rev() {
+            let line = lines[start];
+            if let Some(other) = line.strip_prefix("def ") {
+                if identifier(other) != name {
+                    break;
+                }
+            }
+            if line.starts_with("@_doc(\"\"\"") {
+                return lines[start + 1..i]
+                    .iter()
+                    .take_while(|line| !line.contains("\"\"\")"))
+                    .copied()
+                    .chain(lines[start + 1..i].iter().copied().find(|line| line.contains("\"\"\")")))
+                    .collect::<Vec<_>>()
+                    .join("\n");
+            }
+        }
+    }
     let found: Vec<&str> = match binding {
         "excel-xll" => vec![lines[i]],
         "perl" => (lines.iter().copied())
