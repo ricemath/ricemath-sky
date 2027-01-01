@@ -1382,6 +1382,53 @@
       }
     },
     {
+      "id": "SUN_TIMES",
+      "name": "SUN_TIMES",
+      "description": "Return the Sun times of one local clock day.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Gregorian year, integer in [-9999, 9999].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "month",
+          "description": "Month, integer in [1, 12].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "day",
+          "description": "Day of month, integer; the date must exist.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "utc_offset_hours",
+          "description": "UTC offset including summer time, in [-14, 14].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_deg",
+          "description": "Latitude in degrees north, in [-90, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude_deg",
+          "description": "Longitude in degrees east, in [-180, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "JULIAN_DAY_U",
       "name": "JULIAN_DAY_U",
       "description": "Convert a proleptic Gregorian date to a Julian day. With a standard deviation for each input.",

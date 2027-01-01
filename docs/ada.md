@@ -737,3 +737,18 @@ The gate builds the AUnit tests in `ada/tests` in a new folder and runs them fro
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `Sun_Events.Sun_Times`
+
+`Sun_Times (Year, Month, Day, Utc_Offset_Hours, Latitude_Deg, Longitude_Deg)`
+returns `Sun_Times_Results.Result`, with the same `Ok`/`Fault` convention as
+other calls. The Gregorian date must exist. The year is in [-9999, 9999],
+the UTC offset including summer time is in [-14, 14] hours, latitude is
+in [-90, 90] degrees north and longitude in [-180, 180] degrees east.
+The result contains `Sunrise`, `Noon`, `Sunset`, `Civil_Dawn`, `Civil_Dusk`,
+`Nautical_Dawn`, `Nautical_Dusk`, `Astronomical_Dawn`, `Astronomical_Dusk`.
+Each is an `Optional_Time`: `Present` distinguishes an absent event;
+its `Jd` field holds local clock hours for this call.
+`Day_Length` is hours, `Delta_T` is seconds, and `Kind` is `Normal`,
+`Polar_Day` or `Polar_Night`. Use `Long_Float` for clock-hour accuracy:
+`Float` cannot resolve Julian-day event times to the reference tolerance.

@@ -6,6 +6,7 @@ module ricemath_sky
   use ricemath_sky_u
   implicit none
   private
+  public :: sky_sun_times, sky_sun_times_values
   public :: measured, sky_measured_result, sky_note_text
   public :: SKY_NOTE_NONE, SKY_NOTE_NEAR_LIMIT, SKY_NOTE_UNAVAILABLE
   public :: sky_error, sky_version, sky_error_kind_name, sky_body_fn, sky_position_fn, sky_distance_fn
@@ -321,6 +322,17 @@ module ricemath_sky
 ! END GENERATED MEASURED
 
 contains
+  !> Sun times in local clock hours; has_* flags distinguish absent events.
+  subroutine sky_sun_times(year, month, day, utc_offset_hours, latitude_deg, longitude_deg, out, err)
+    integer(c_int32_t), intent(in) :: year, month, day
+    real(c_double), intent(in) :: utc_offset_hours, latitude_deg, longitude_deg
+    type(sky_sun_times_values), intent(out) :: out
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: code
+    code = c_sun_times(year, month, day, utc_offset_hours, latitude_deg, longitude_deg, out, detail)
+    call fill_error(code, detail, err)
+  end subroutine sky_sun_times
 
   function from_c_string(pointer) result(text)
     type(c_ptr), intent(in) :: pointer

@@ -16,6 +16,7 @@ typedef XLOPER12 *XllResult;
 #define XLL_STR_MAX 255U
 #define XLL_ARGS 10
 static const char *const udf_rows[][5] = {
+  {"xll_version", "Q$", "SKY.VERSION", "", "C library version text."},
 #define X(c, id, shape, type, args, help) {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, args, help},
 #include "udf_list.h"
 #undef X
@@ -94,11 +95,21 @@ XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
   if (wanted) { info.val.str = title; info.xltype = xltypeStr; }
   return &info;
 }
+XLL_EXPORT XllResult xll_version(void);
+XllResult xll_version(void) {
+  static _Thread_local XLOPER12 result;
+  static _Thread_local XCHAR text[XLL_STR_MAX + 1U];
+  if (!set_text(&result, text, rm_sky_version())) {
+    set_kind(&result, xltypeErr);
+    result.val.err = xlerrValue;
+  }
+  return &result;
+}
 static _Thread_local XLOPER12 udf_result;
-static _Thread_local XLOPER12 udf_cells[16];
+static _Thread_local XLOPER12 udf_cells[21];
 /* Numeric fields at out: a number, a one-row array, or an error. */
 static XLOPER12 *finish(int32_t code, const double *out, size_t count) {
-  if (code != RM_SKY_OK || count < 1U || count > 16U) {
+  if (code != RM_SKY_OK || count < 1U || count > 21U) {
     const int32_t kind = code & 0xFF;
     set_kind(&udf_result, xltypeErr);
     udf_result.val.err = (kind == RM_SKY_INVALID_INPUT || kind == RM_SKY_NO_VALUE) ? xlerrNum : xlerrValue;
@@ -187,6 +198,7 @@ static int32_t lookup(double ra, double dec, double jd, int epoch,
 #define XLL_PROTO_S4(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e)
 #define XLL_PROTO_S5(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f)
 #define XLL_PROTO_S6(c) XLL_EXPORT XllResult xll_##c(double a, double b, double d, double e, double f, double g)
+#define XLL_PROTO_D6(c) XLL_PROTO_S6(c)
 #define XLL_PROTO_J3(c) XLL_PROTO_S3(c)
 #define XLL_PROTO_I1(c) XLL_PROTO_S1(c)
 #define XLL_PROTO_W1(c) XLL_PROTO_S1(c)
@@ -200,6 +212,10 @@ static int32_t lookup(double ra, double dec, double jd, int epoch,
 #define XLL_CALL_S4(c) rm_sky_##c(a, b, d, e, &value, NULL)
 #define XLL_CALL_S5(c) rm_sky_##c(a, b, d, e, f, &value, NULL)
 #define XLL_CALL_S6(c) rm_sky_##c(a, b, d, e, f, g, &value, NULL)
+#define XLL_CALL_D6(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
+  !checked_integer(b, INT32_MIN, INT32_MAX) ? 513 : \
+  !checked_integer(d, INT32_MIN, INT32_MAX) ? 769 : \
+  rm_sky_##c((int32_t)a, (int32_t)b, (int32_t)d, e, f, g, &value, NULL))
 #define XLL_CALL_J3(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
   !checked_integer(b, 0, UINT32_MAX) ? 513 : rm_sky_##c((int32_t)a, (uint32_t)b, d, &value, NULL))
 #define XLL_CALL_I1(c) (!checked_integer(a, INT32_MIN, INT32_MAX) ? 257 : \
@@ -215,6 +231,7 @@ static int32_t lookup(double ra, double dec, double jd, int epoch,
 /* apsis is the second argument of the A7 shape. */
 #define XLL_CALL_A7(c) (!checked_integer(b, INT32_MIN, INT32_MAX) ? 513 : \
   rm_sky_##c(a, (int32_t)b, d, e, f, g, h, &value, NULL))
+#define XLL_PACK_rm_sky_sun_times_values(v) (v).sunrise, (v).noon, (v).sunset, (v).civil_dawn, (v).civil_dusk, (v).nautical_dawn, (v).nautical_dusk, (v).astronomical_dawn, (v).astronomical_dusk, (double)(v).has_sunrise, (double)(v).has_noon, (double)(v).has_sunset, (double)(v).has_civil_dawn, (double)(v).has_civil_dusk, (double)(v).has_nautical_dawn, (double)(v).has_nautical_dusk, (double)(v).has_astronomical_dawn, (double)(v).has_astronomical_dusk, (v).day_length, (double)(v).kind, (v).delta_t
 #define XLL_PACK_double(v) (v)
 #define XLL_PACK_uint32_t(v) (double)(v)
 #define XLL_PACK_xll_month_day(v) (double)(v).month, (double)(v).day
