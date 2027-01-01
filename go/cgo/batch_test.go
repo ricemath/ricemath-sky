@@ -25,6 +25,13 @@ func TestBatch(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.name == "tt_from_ut1" || tc.name == "ut1_from_tt" {
+				_, err := tc.batch([]float64{2451545}, nil)
+				var batchErr *BatchError
+				if !errors.As(err, &batchErr) || batchErr.HasIndex {
+					t.Fatalf("length error: %v", err)
+				}
+			}
 			for _, n := range []int{0, 1, 64, 65} {
 				a, b := make([]float64, n), make([]float64, n)
 				for i := range a {
