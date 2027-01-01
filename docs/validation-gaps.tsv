@@ -125,8 +125,12 @@ unix_from_jd_propagate	returns propagated uncertainty and derivatives, which the
 unix_from_jd_u	returns uncertainty and warning fields, which the scalar fixture report does not represent; checked in tests/time.rs
 ut1_from_tt_propagate	returns propagated uncertainty and derivatives, which the scalar fixture report does not represent; checked in tests/time.rs
 ut1_from_tt_u	returns uncertainty and warning fields, which the scalar fixture report does not represent; checked in tests/time.rs
+<<<<<<< HEAD
 greenwich_mean_sidereal_time_batch	writes a caller-owned output slice and returns indexed errors, which the scalar fixture report does not represent; scalar bit identity, lengths, and element errors are checked in tests/batch.rs
 illuminated_fraction_batch	writes a caller-owned output slice and returns indexed errors, which the scalar fixture report does not represent; scalar bit identity, lengths, and element errors are checked in tests/batch.rs
 mean_obliquity_batch	writes a caller-owned output slice and returns indexed errors, which the scalar fixture report does not represent; scalar bit identity, lengths, and element errors are checked in tests/batch.rs
 tt_from_ut1_batch	writes a caller-owned output slice and returns indexed errors, which the scalar fixture report does not represent; scalar bit identity, lengths, and element errors are checked in tests/batch.rs
 ut1_from_tt_batch	writes a caller-owned output slice and returns indexed errors, which the scalar fixture report does not represent; scalar bit identity, lengths, and element errors are checked in tests/batch.rs
+=======
+local_solar_eclipse_u	Independent-input uncertainty is tested in tests/local_solar_eclipse.rs and numeric_slope unit tests; the scalar fixture report covers the plain local_solar_eclipse model.
+>>>>>>> 256bfa3af97df84f626c3ad8c0af3ad4da738a86
