@@ -1,30 +1,37 @@
 //! Tests that pin the distance scaling of `illumination::phase_angle`.
 //!
-//! The reference values come from exact mathematics. When `moon` is the rounded product
-//! `sun * cos(e)`, the unscaled denominator `moon - sun * cos(e)` is exactly zero, so the phase
-//! angle is `atan2(y, 0)` with `y > 0`, which is `pi / 2` exactly. A path that divides both
-//! distances by the larger one rounds the quotient `moon / sun` and the denominator is then
-//! not zero in general, so the result moves away from `pi / 2` by about `ulp / sin(e)`.
-use core::f64::consts::{FRAC_PI_2, PI};
+//! Near conjunction the unscaled denominator uses the half-angle identity.
+//! A distance made with a rounded cosine does not make the mathematical denominator
+//! exactly zero. Compare exact result bits with the stable unscaled arithmetic to
+//! pin the scaling thresholds; independent high-precision correctness is checked in
+//! `sverif::conjunction_oracle_points`.
+use core::f64::consts::PI;
 use ricemath_sky::illumination::phase_angle;
 
 const ELONGATIONS: [f64; 6] = [1.0e-4, 2.0e-4, 3.0e-4, 5.0e-4, 7.0e-4, 1.1e-3];
 
-/// Returns the phase angle for a Moon distance that makes the unscaled denominator zero.
+/// Returns the phase angle for a near-conjunction rounded-cosine distance.
 fn zero_denominator(e: f64, sun: f64) -> f64 {
     let moon = sun * libm::cos(e);
     phase_angle(e, sun, moon).unwrap()
 }
 
+/// Stable unscaled triangle arithmetic, without the production scaling branches.
+fn unscaled_reference(e: f64, sun: f64) -> f64 {
+    let moon = sun * libm::cos(e);
+    let half = libm::sin(e / 2.0);
+    libm::atan2(sun * libm::sin(e), (moon - sun) + sun * (2.0 * half * half))
+}
+
 #[test]
 fn ordinary_distances_keep_the_unscaled_arithmetic() {
-    // Given distances between 1e-100 and 1e100, when the denominator is exactly zero,
-    // then the phase angle is exactly pi / 2 (no scaling of the distances).
+    // Given ordinary distances, when conjunction needs stable subtraction,
+    // then the stable unscaled result is retained bit for bit.
     for e in ELONGATIONS {
         for sun in [3.0, 7.0, 11.0, 13.0, 149_597_870.7, 384_400.0, 1.0e50] {
             assert_eq!(
                 zero_denominator(e, sun).to_bits(),
-                FRAC_PI_2.to_bits(),
+                unscaled_reference(e, sun).to_bits(),
                 "e {e} sun {sun}"
             );
         }
@@ -33,12 +40,11 @@ fn ordinary_distances_keep_the_unscaled_arithmetic() {
 
 #[test]
 fn scale_exactly_at_the_upper_limit_is_not_scaled() {
-    // Given the larger distance exactly 1e100, when the denominator is exactly zero,
-    // then the phase angle is exactly pi / 2: the limit itself is not scaled.
+    // Given the larger distance exactly 1e100, then the stable result is unscaled.
     for e in ELONGATIONS {
         assert_eq!(
             zero_denominator(e, 1.0e100).to_bits(),
-            FRAC_PI_2.to_bits(),
+            unscaled_reference(e, 1.0e100).to_bits(),
             "e {e}"
         );
     }
@@ -46,12 +52,11 @@ fn scale_exactly_at_the_upper_limit_is_not_scaled() {
 
 #[test]
 fn scale_exactly_at_the_lower_limit_is_not_scaled() {
-    // Given the larger distance exactly 1e-100, when the denominator is exactly zero,
-    // then the phase angle is exactly pi / 2: the limit itself is not scaled.
+    // Given the larger distance exactly 1e-100, then the stable result is unscaled.
     for e in ELONGATIONS {
         assert_eq!(
             zero_denominator(e, 1.0e-100).to_bits(),
-            FRAC_PI_2.to_bits(),
+            unscaled_reference(e, 1.0e-100).to_bits(),
             "e {e}"
         );
     }
