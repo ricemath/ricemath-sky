@@ -53,7 +53,6 @@ const NUMBER_FORMS = [
   ['unix_from_jd', 'unixFromJd', [['jd', true]], ['f32', 'ratio'], null],
   ['sun_times', 'sunTimes', [['year', false], ['month', false], ['day', false], ['utcOffsetHours', true], ['latitudeDeg', true], ['longitudeDeg', true]], ['f32', 'ratio', 'object'], null],
 ];
-
 const INT64_MIN = -(2n ** 63n);
 const INT64_MAX = 2n ** 63n - 1n;
 const CODES = { INVALID_INPUT: 1, NO_VALUE: 2 };

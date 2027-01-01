@@ -10,6 +10,7 @@ import json
 import re
 import runpy
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,8 @@ SUN_TIMES_KEYS = [
     "latitudeDeg",
     "longitudeDeg",
 ]
-RUNTIME = (ROOT / "tools/wasm_number_forms/runtime.js.txt").read_text()
+TEMPLATES = ROOT / "tools/wasm_number_forms"
+RUNTIME = (TEMPLATES / "runtime.js.txt").read_text()
 
 
 def tokens(text: str) -> list[str]:
@@ -90,25 +92,55 @@ def d_ts_returns(text: str) -> dict[str, str]:
     return found
 
 
-def build() -> dict[str, str]:
-    """Return the text of each generated file."""
-    capi = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))
-    header = runpy.run_path(str(ROOT / "tools/gen_capi.py"))["generate"](
-        (ROOT / "capi/src/lib.rs").read_text(), forms=False
-    )
-    _, functions = capi["model"](header)
-    rows = list(
-        csv.DictReader(
-            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+def sample_of(name: str, row: dict[str, str]) -> list[str] | None:
+    """Return the numeric example arguments of a row, or None when they are not plain numbers."""
+    sample = [v.strip().replace("_", "") for v in row["example"].split(",")]
+    fixed = {
+        "twilight": [v.replace("Twilight::Civil", "0") for v in sample],
+        "next_apsis_kepler": [
+            "2451545.0",
+            "0",
+            "2451545.0",
+            "0.0",
+            "0.0628",
+            "2.0",
+            "0.5",
+        ],
+        "sun_times": ["2026", "6", "21", "1.0", "51.5", "-0.1"],
+    }
+    sample = fixed.get(name, sample)
+    numeric = all(re.fullmatch(r"-?[0-9.]+(e-?[0-9]+)?", v) for v in sample)
+    return sample if numeric else None
+
+
+def signatures(
+    spec: dict, style: Callable[[str], str], fn: str, result: str
+) -> list[str]:
+    """Return the declarations of the forms of one function in one naming style."""
+    lines = []
+    for suffix, flag in (
+        ("F32" if style is camel else "_f32", "f32"),
+        ("Ratio" if style is camel else "_ratio", "ratio"),
+    ):
+        if flag not in spec["flags"]:
+            continue
+        kind = "number" if flag == "f32" else "RatioInput"
+        if spec["name"] == "sun_times":
+            only = "SunTimesInput" if flag == "f32" else "SunTimesRatioInput"
+            lines.append(f"  {fn}{suffix}(input: {only}): {result};")
+            continue
+        typed = ", ".join(
+            f"{style(k)}: {kind if r else 'number'}"
+            for k, r in zip(spec["keys"], spec["real"], strict=True)
         )
-    )
-    dts = (ROOT / "wasm/js/sky.d.ts").read_text()
-    sky_at = re.search(r"export interface Sky\b[^{]*\{", dts).start()
-    f64_at = re.search(r"export interface F64\b[^{]*\{", dts).start()
-    sky_text = dts[sky_at:f64_at]
-    sky_returns = d_ts_returns(sky_text)
-    f64_returns = d_ts_returns(dts[f64_at:])
-    table, examples, sky_lines, f64_lines, used = [], [], [], [], set()
+        out = "Ratio" if flag == "ratio" and spec["exact"] else result
+        lines.append(f"  {fn}{suffix}({typed}): {out};")
+    return lines
+
+
+def specs(functions: dict, rows: list[dict[str, str]]) -> list[dict]:
+    """Return one spec for each function that has a form here."""
+    found = []
     for row in rows:
         name = row["function"]
         params = functions.get(name)
@@ -116,102 +148,70 @@ def build() -> dict[str, str]:
             continue
         inputs = [p for p in params if not p[1].startswith("*")]
         flags = [f for f in ("f32", "ratio") if row[f] != "-"]
-        if not any(ty == "double" for ty, _ in inputs) and row["f32"] == "-":
+        if not flags or (
+            not any(ty == "double" for ty, _ in inputs) and row["f32"] == "-"
+        ):
             continue
-        if not flags:
-            continue
-        exact = row["ratio"] == "exact"
         names = [arg for _, arg in inputs]
-        real = [ty == "double" for ty, _ in inputs]
         if name == "sun_times":
             flags.append("object")
-            keys = SUN_TIMES_KEYS
-        else:
-            keys = names
-        entry = [
-            name,
-            camel(name),
-            [[k, r] for k, r in zip(keys, real, strict=True)],
-            flags,
-        ]
-        js = (
-            "[" + ", ".join(json.dumps(part).replace('"', "'") for part in entry) + ", "
+        found.append(
+            {
+                "name": name,
+                "names": names,
+                "keys": SUN_TIMES_KEYS if name == "sun_times" else names,
+                "real": [ty == "double" for ty, _ in inputs],
+                "flags": flags,
+                "exact": row["ratio"] == "exact",
+                "formula": row["formula"],
+                "sample": sample_of(name, row),
+            }
         )
-        js += (
-            f"({', '.join(names)}) => {to_js(row['formula'])}" if exact else "null"
-        ) + "],"
-        table.append(js)
-        sample = [v.strip().replace("_", "") for v in row["example"].split(",")]
-        if name == "twilight":
-            sample = [v.replace("Twilight::Civil", "0") for v in sample]
-        if name == "next_apsis_kepler":
-            sample = ["2451545.0", "0", "2451545.0", "0.0", "0.0628", "2.0", "0.5"]
-        if name == "sun_times":
-            sample = ["2026", "6", "21", "1.0", "51.5", "-0.1"]
-        plain_exists = all(re.fullmatch(r"-?[0-9.]+(e-?[0-9]+)?", v) for v in sample)
-        examples.append(
-            "  "
-            + json.dumps(
-                [
-                    name,
-                    camel(name),
-                    sample if plain_exists else None,
-                    real,
-                    flags,
-                    exact,
-                ]
-            )
-            + ","
-        )
+    return found
+
+
+def js_row(spec: dict) -> str:
+    """Return the row of the form table in the JavaScript file."""
+    params = [[k, r] for k, r in zip(spec["keys"], spec["real"], strict=True)]
+    head = [spec["name"], camel(spec["name"]), params, spec["flags"]]
+    text = ", ".join(json.dumps(part).replace('"', "'") for part in head)
+    names = ", ".join(spec["names"])
+    exact = f"({names}) => {to_js(spec['formula'])}" if spec["exact"] else "null"
+    return f"[{text}, {exact}],"
+
+
+def build() -> dict[str, str]:
+    """Return the text of each generated file."""
+    capi = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))
+    header = runpy.run_path(str(ROOT / "tools/gen_capi.py"))["generate"](
+        (ROOT / "capi/src/lib.rs").read_text(), forms=False
+    )
+    _, functions = capi["model"](header)
+    tsv = (ROOT / "docs/number-forms.tsv").read_text().splitlines()
+    found = specs(functions, list(csv.DictReader(tsv, delimiter="\t")))
+    dts = (ROOT / "wasm/js/sky.d.ts").read_text()
+    sky_at = re.search(r"export interface Sky\b[^{]*\{", dts).start()
+    f64_at = re.search(r"export interface F64\b[^{]*\{", dts).start()
+    sky_returns = d_ts_returns(dts[sky_at:f64_at])
+    f64_returns = d_ts_returns(dts[f64_at:])
+    sky_lines, f64_lines, used = [], [], set()
+    for spec in found:
+        name = spec["name"]
         for lines, returns, fn, style in (
             (sky_lines, sky_returns, camel(name), camel),
             (f64_lines, f64_returns, name, str),
         ):
             result = returns.get(fn)
-            if result is None:
-                continue
-            used.update(re.findall(r"\b[A-Z]\w+", result))
-            arguments = [style(k) for k in keys]
-            for suffix, flag in (
-                ("F32" if style is camel else "_f32", "f32"),
-                ("Ratio" if style is camel else "_ratio", "ratio"),
-            ):
-                if flag not in flags:
-                    continue
-                kind = "number" if flag == "f32" else "RatioInput"
-                if name == "sun_times":
-                    lines.append(
-                        f"  {fn}{suffix}(input: "
-                        f"{'SunTimesInput' if flag == 'f32' else 'SunTimesRatioInput'}): {result};"
-                    )
-                    continue
-                typed = ", ".join(
-                    f"{a}: {kind if r else 'number'}"
-                    for a, r in zip(arguments, real, strict=True)
-                )
-                out = "Ratio" if flag == "ratio" and exact else result
-                lines.append(f"  {fn}{suffix}({typed}): {out};")
-    imports = sorted(
-        (used & set(re.findall(r"export (?:interface|type) (\w+)", dts)))
-        | {"SunTimesInput"}
+            if result is not None:
+                used.update(re.findall(r"\b[A-Z]\w+", result))
+                lines.extend(signatures(spec, style, fn, result))
+    known = set(re.findall(r"export (?:interface|type) (\w+)", dts))
+    imports = sorted((used & known) | {"SunTimesInput"})
+    head = (
+        (TEMPLATES / "head.d.ts.txt").read_text().replace("IMPORTS", ", ".join(imports))
     )
     d_ts = [
-        "// @generated by tools/gen_wasm_number_forms.py. Do not edit.",
-        f"import type {{ {', '.join(imports)} }} from './sky.d.ts';",
-        "",
-        "/** A whole number, or an exact fraction with whole number parts, in the range of a 64-bit integer. */",
-        "export type RatioInput = bigint | { num: bigint; den: bigint };",
-        "/** An exact result: the fraction is reduced and its denominator is positive. */",
-        "export interface Ratio { num: bigint; den: bigint; }",
-        "/** The inputs of `sunTimesRatio`: the real fields are ratios. */",
-        "export interface SunTimesRatioInput {",
-        "  year: number;",
-        "  month: number;",
-        "  day: number;",
-        "  utcOffsetHours: RatioInput;",
-        "  latitudeDeg: RatioInput;",
-        "  longitudeDeg: RatioInput;",
-        "}",
+        head,
         "/** The `F32` and `Ratio` forms of the members of `Sky`. */",
         "export interface SkyNumberForms {",
         *sky_lines,
@@ -222,24 +222,38 @@ def build() -> dict[str, str]:
         "}",
         "",
     ]
+    types = "@type {Array<[string, string, Array<[string, boolean]>, string[], ((...r: any[]) => any) | null]>}"
     js_text = (
         NOTICE_JS
         + "/** Rows: name, camelCase name, parameters [name, is real], forms, exact formula or null.\n"
-        + " * @type {Array<[string, string, Array<[string, boolean]>, string[], ((...r: any[]) => any) | null]>} */\n"
+        + f" * {types} */\n"
         + "const NUMBER_FORMS = [\n  "
-        + "\n  ".join(table)
+        + "\n  ".join(js_row(spec) for spec in found)
         + "\n];\n"
         + RUNTIME
     )
+    examples = [
+        "  "
+        + json.dumps(
+            [
+                s["name"],
+                camel(s["name"]),
+                s["sample"],
+                s["real"],
+                s["flags"],
+                s["exact"],
+            ]
+        )
+        + ","
+        for s in found
+    ]
     test_table = (
         NOTICE_JS
         + "// Each row: name, camelCase name, example arguments, real flags, forms, exact.\n"
         + "export const EXAMPLES = [\n"
         + "\n".join(examples)
         + "\n];\n"
-        + "export const NO_FORM = "
-        + repr(NO_FORM).replace("'", '"')
-        + ";\n"
+        + f"export const NO_FORM = {json.dumps(NO_FORM)};\n"
     )
     return {
         "wasm/js/number-forms.js": js_text,
