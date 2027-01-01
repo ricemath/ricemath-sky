@@ -7,6 +7,7 @@ import shutil
 import struct
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -81,7 +82,7 @@ def test_record_is_frozen_and_positional_call_works() -> None:
         ({"longitude_deg": math.inf}, "longitude_deg"),
     ],
 )
-def test_invalid_input_names_the_argument(change: dict[str, float], field: str) -> None:
+def test_invalid_input_names_the_argument(change: dict[str, Any], field: str) -> None:
     """Given an invalid input, when called, then SkyError names the argument."""
     with pytest.raises(sky.InvalidInputError) as caught:
         sky.sun_times(**LONDON | change)
