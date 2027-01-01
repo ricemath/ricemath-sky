@@ -31,7 +31,9 @@ def _call(name: str, inputs: tuple[object, ...], out: object) -> None:
     function = getattr(LIB, "rm_sky_" + name + "_batch")
     pointer = ct.POINTER(ct.c_double)
     function.argtypes = [item for _ in arrays for item in (pointer, ct.c_size_t)] + [
-        pointer, ct.c_size_t, ct.POINTER(rm_sky_error_detail),
+        pointer,
+        ct.c_size_t,
+        ct.POINTER(rm_sky_error_detail),
     ]
     function.restype = ct.c_int32
     arguments = [item for array in arrays for item in (array, len(array))]

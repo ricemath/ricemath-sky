@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 217] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 222] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation_propagate as *mut ()),
@@ -75,6 +75,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 217] = [
     ),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_apparent_sidereal_time_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_mean_sidereal_time as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_mean_sidereal_time_batch as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_mean_sidereal_time_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_mean_sidereal_time_propagate as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_greenwich_mean_sidereal_time_propagate_f32 as *mut ()),
@@ -86,6 +87,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 217] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_horizontal_to_equatorial_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_horizontal_to_equatorial_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_illuminated_fraction as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_illuminated_fraction_batch as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_illuminated_fraction_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_illuminated_fraction_propagate as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_illuminated_fraction_propagate_f32 as *mut ()),
@@ -107,6 +109,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 217] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_mean_obliquity as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_mean_obliquity_batch as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_mean_obliquity_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_mean_obliquity_propagate as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_mean_obliquity_propagate_f32 as *mut ()),
@@ -212,6 +215,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 217] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_topocentric_equatorial_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_topocentric_equatorial_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_tt_from_ut1 as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_tt_from_ut1_batch as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_tt_from_ut1_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_tt_from_ut1_propagate as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_tt_from_ut1_propagate_f32 as *mut ()),
@@ -223,6 +227,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 217] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_unix_from_jd_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_unix_from_jd_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_ut1_from_tt as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_ut1_from_tt_batch as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_ut1_from_tt_f32_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_ut1_from_tt_propagate as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_ut1_from_tt_propagate_f32 as *mut ()),

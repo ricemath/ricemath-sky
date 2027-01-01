@@ -6,6 +6,21 @@ from enum import IntEnum
 from typing import Protocol, TypeVar, overload
 
 from . import _events
+from ._batch import (
+    greenwich_mean_sidereal_time_batch as greenwich_mean_sidereal_time_batch,
+)
+from ._batch import (
+    illuminated_fraction_batch as illuminated_fraction_batch,
+)
+from ._batch import (
+    mean_obliquity_batch as mean_obliquity_batch,
+)
+from ._batch import (
+    tt_from_ut1_batch as tt_from_ut1_batch,
+)
+from ._batch import (
+    ut1_from_tt_batch as ut1_from_tt_batch,
+)
 
 class Measured(Protocol):
     nominal: float
@@ -710,11 +725,3 @@ def galactic_to_equatorial(longitude: float, latitude: float) -> Equatorial: ...
 * Errors: InvalidInputError for a non-finite jd_tt.
 * Example: lunar_shadow_radii(2451545.0)""")
 def lunar_shadow_radii(jd_tt: float) -> ShadowRadii: ...
-
-from ._batch import (
-    mean_obliquity_batch as mean_obliquity_batch,
-    greenwich_mean_sidereal_time_batch as greenwich_mean_sidereal_time_batch,
-    illuminated_fraction_batch as illuminated_fraction_batch,
-    tt_from_ut1_batch as tt_from_ut1_batch,
-    ut1_from_tt_batch as ut1_from_tt_batch,
-)

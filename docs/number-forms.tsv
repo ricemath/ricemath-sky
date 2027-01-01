@@ -1,4 +1,9 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	mean_obliquity_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+batch	greenwich_mean_sidereal_time_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+batch	illuminated_fraction_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+batch	tt_from_ut1_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+batch	ut1_from_tt_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
 constellations	constellation_at_b1875	yes	rounded	-	rounded	yes		0.0, 0.0, &[]	uncertain: the result is a name, not a real number
 constellations	constellation_at	yes	rounded	-	rounded	yes		0.0, 0.0, 2_451_545.0, &[]	uncertain: the result is a name, not a real number
 frames	mean_obliquity	yes	rounded	yes	rounded	yes		2_451_545.0	

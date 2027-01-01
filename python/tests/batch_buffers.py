@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Check every batch binding with native, readonly, and strided buffers."""
+
+import array
+import math
+import struct
+import unittest
+
+import pyrmathsky as sky
+
+
+class BatchBuffers(unittest.TestCase):
+    """Scalar bits and row errors survive the buffer boundary."""
+
+    def test_buffers(self) -> None:
+        """Check each selected function at each required length."""
+        for name in (
+            "mean_obliquity",
+            "greenwich_mean_sidereal_time",
+            "illuminated_fraction",
+            "tt_from_ut1",
+            "ut1_from_tt",
+        ):
+            scalar = getattr(sky, name)
+            bulk = getattr(sky, name + "_batch")
+            valid = 1.0 if name == "illuminated_fraction" else 2_451_545.0
+            binary = name in {"tt_from_ut1", "ut1_from_tt"}
+            for size in (0, 1, 63, 64, 65, 200):
+                source = array.array("d", (valid + i / 1000 for i in range(size)))
+                offset = array.array("d", [64.0] * size)
+                backing = array.array("d", [-7.0] * (2 * size))
+                target = memoryview(backing)[::2]
+                inputs = [memoryview(source).toreadonly()]
+                if binary:
+                    inputs.append(memoryview(offset))
+                bulk(*inputs, target)
+                for i, value in enumerate(target):
+                    args = (source[i], 64.0) if binary else (source[i],)
+                    self.assertEqual(struct.pack("d", value), struct.pack("d", scalar(*args)))
+                self.assertTrue(all(x == -7.0 for x in backing[1::2]))
+                with self.assertRaises(ValueError):
+                    bulk(*inputs, array.array("d", [42.0] * (size + 1)))
+                if not size:
+                    continue
+                for bad in (math.nan, math.inf, -1.0 if valid == 1.0 else 0.0):
+                    changed = offset if binary else source
+                    index = size // 2
+                    original = changed[index]
+                    changed[index] = 1_000_001.0 if binary and bad == 0.0 else bad
+                    with self.assertRaises(sky.InvalidInputError) as caught:
+                        bulk(*inputs, target)
+                    self.assertEqual(caught.exception.index, index)
+                    self.assertTrue(math.isnan(target[index]))
+                    changed[index] = original
+                    for i, value in enumerate(target):
+                        if i != index:
+                            args = (source[i], 64.0) if binary else (source[i],)
+                            self.assertEqual(
+                                struct.pack("d", value), struct.pack("d", scalar(*args))
+                            )
+                with self.assertRaises(TypeError):
+                    bulk(*inputs, target.toreadonly())
+                with self.assertRaises(TypeError):
+                    bulk(*inputs, array.array("f", [0.0] * size))
+            # Both input and output can be strided; bytes represent a readonly input buffer.
+            source = array.array("d", [valid, -99.0, valid + 0.001, -99.0])
+            result = array.array("d", [0.0, 0.0])
+            inputs = [memoryview(source)[::2]]
+            if binary:
+                inputs.append(memoryview(array.array("d", [64.0, 64.0]).tobytes()).cast("d"))
+            bulk(*inputs, result)
+            self.assertEqual(result[0], scalar(valid, 64.0) if binary else scalar(valid))
+
+
+if __name__ == "__main__":
+    unittest.main()

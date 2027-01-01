@@ -1,0 +1,34 @@
+["mean_obliquity_batch"]
+kind = "same-as"
+of = "mean_obliquity"
+method = "docs/methods/batch.md#mean_obliquity_batch"
+refs = []
+note = "Calls the scalar function independently for every row; no new formula."
+
+["greenwich_mean_sidereal_time_batch"]
+kind = "same-as"
+of = "greenwich_mean_sidereal_time"
+method = "docs/methods/batch.md#greenwich_mean_sidereal_time_batch"
+refs = []
+note = "Calls the scalar function independently for every row; no new formula."
+
+["illuminated_fraction_batch"]
+kind = "same-as"
+of = "illuminated_fraction"
+method = "docs/methods/batch.md#illuminated_fraction_batch"
+refs = []
+note = "Calls the scalar function independently for every row; no new formula."
+
+["tt_from_ut1_batch"]
+kind = "same-as"
+of = "tt_from_ut1"
+method = "docs/methods/batch.md#tt_from_ut1_batch"
+refs = []
+note = "Calls the scalar function independently for every row; no new formula."
+
+["ut1_from_tt_batch"]
+kind = "same-as"
+of = "ut1_from_tt"
+method = "docs/methods/batch.md#ut1_from_tt_batch"
+refs = []
+note = "Calls the scalar function independently for every row; no new formula."

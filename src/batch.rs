@@ -26,16 +26,29 @@ pub enum BatchError {
 }
 
 fn length(name: &'static str, found: usize, expected: usize) -> Result<(), BatchError> {
-    if found == expected { Ok(()) } else { Err(BatchError::Length { name, expected, found }) }
+    if found == expected {
+        Ok(())
+    } else {
+        Err(BatchError::Length {
+            name,
+            expected,
+            found,
+        })
+    }
 }
 
-fn write_rows(rows: impl Iterator<Item = Result<f64, Error>>, out: &mut [f64]) -> Result<(), BatchError> {
+fn write_rows(
+    rows: impl Iterator<Item = Result<f64, Error>>,
+    out: &mut [f64],
+) -> Result<(), BatchError> {
     let mut first = None;
     for (index, (result, target)) in rows.zip(out).enumerate() {
         *target = match result {
             Ok(value) => value,
             Err(error) => {
-                if first.is_none() { first = Some(BatchError::Element { index, error }); }
+                if first.is_none() {
+                    first = Some(BatchError::Element { index, error });
+                }
                 f64::NAN
             }
         };
@@ -58,6 +71,10 @@ fn write_rows(rows: impl Iterator<Item = Result<f64, Error>>, out: &mut [f64]) -
 /// ```
 /// # See also
 /// [`crate::mean_obliquity`] defines every row's arithmetic and input checks.
+///
+/// # References
+///
+/// Same as [`mean_obliquity`]: see its references. Status: gap: not complete.
 pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("jd_tt", jd_tt.len(), out.len())?;
     write_rows(jd_tt.iter().map(|&value| crate::mean_obliquity(value)), out)
@@ -78,9 +95,21 @@ pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchE
 /// ```
 /// # See also
 /// [`crate::greenwich_mean_sidereal_time`] defines every row's arithmetic and input checks.
-pub fn greenwich_mean_sidereal_time_batch(jd_ut1: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
+///
+/// # References
+///
+/// Same as [`greenwich_mean_sidereal_time`]: see its references. Status: gap: not complete.
+pub fn greenwich_mean_sidereal_time_batch(
+    jd_ut1: &[f64],
+    out: &mut [f64],
+) -> Result<(), BatchError> {
     length("jd_ut1", jd_ut1.len(), out.len())?;
-    write_rows(jd_ut1.iter().map(|&value| crate::greenwich_mean_sidereal_time(value)), out)
+    write_rows(
+        jd_ut1
+            .iter()
+            .map(|&value| crate::greenwich_mean_sidereal_time(value)),
+        out,
+    )
 }
 
 /// Evaluates [`crate::illuminated_fraction`] for each row, preserving scalar bits.
@@ -98,9 +127,18 @@ pub fn greenwich_mean_sidereal_time_batch(jd_ut1: &[f64], out: &mut [f64]) -> Re
 /// ```
 /// # See also
 /// [`crate::illuminated_fraction`] defines every row's arithmetic and input checks.
+///
+/// # References
+///
+/// Same as [`illuminated_fraction`]: see its references. Status: complete.
 pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("phase_angle", phase_angle.len(), out.len())?;
-    write_rows(phase_angle.iter().map(|&value| crate::illuminated_fraction(value)), out)
+    write_rows(
+        phase_angle
+            .iter()
+            .map(|&value| crate::illuminated_fraction(value)),
+        out,
+    )
 }
 
 /// Evaluates [`crate::tt_from_ut1`] for each row, preserving scalar bits.
@@ -118,10 +156,24 @@ pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Resul
 /// ```
 /// # See also
 /// [`crate::tt_from_ut1`] defines every row's arithmetic and input checks.
-pub fn tt_from_ut1_batch(jd_ut1: &[f64], delta_t: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
+///
+/// # References
+///
+/// Same as [`tt_from_ut1`]: see its references. Status: complete.
+pub fn tt_from_ut1_batch(
+    jd_ut1: &[f64],
+    delta_t: &[f64],
+    out: &mut [f64],
+) -> Result<(), BatchError> {
     length("jd_ut1", jd_ut1.len(), out.len())?;
     length("delta_t", delta_t.len(), out.len())?;
-    write_rows(jd_ut1.iter().zip(delta_t).map(|(&jd, &dt)| crate::tt_from_ut1(jd, dt)), out)
+    write_rows(
+        jd_ut1
+            .iter()
+            .zip(delta_t)
+            .map(|(&jd, &dt)| crate::tt_from_ut1(jd, dt)),
+        out,
+    )
 }
 
 /// Evaluates [`crate::ut1_from_tt`] for each row, preserving scalar bits.
@@ -139,9 +191,22 @@ pub fn tt_from_ut1_batch(jd_ut1: &[f64], delta_t: &[f64], out: &mut [f64]) -> Re
 /// ```
 /// # See also
 /// [`crate::ut1_from_tt`] defines every row's arithmetic and input checks.
-pub fn ut1_from_tt_batch(jd_tt: &[f64], delta_t: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
+///
+/// # References
+///
+/// Same as [`ut1_from_tt`]: see its references. Status: complete.
+pub fn ut1_from_tt_batch(
+    jd_tt: &[f64],
+    delta_t: &[f64],
+    out: &mut [f64],
+) -> Result<(), BatchError> {
     length("jd_tt", jd_tt.len(), out.len())?;
     length("delta_t", delta_t.len(), out.len())?;
-    write_rows(jd_tt.iter().zip(delta_t).map(|(&jd, &dt)| crate::ut1_from_tt(jd, dt)), out)
+    write_rows(
+        jd_tt
+            .iter()
+            .zip(delta_t)
+            .map(|(&jd, &dt)| crate::ut1_from_tt(jd, dt)),
+        out,
+    )
 }
-

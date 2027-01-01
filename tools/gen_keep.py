@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADERS = ("capi/include/ricemath_sky.h", "capi/include/ricemath_sky_uncertain.h")
+HEADERS = ("capi/include/ricemath_sky.h", "capi/include/ricemath_sky_uncertain.h", "capi/include/ricemath_sky_batch.h")
 TARGET = ROOT / "python/pyo3/src/keep.rs"
 MAX_WIDTH = 100
 DECLARATION = re.compile(r"[\w*]\s+\**(rm_sky_\w+)\s*\(")

@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mean_obliquity_batch	yes	-	-	-	-			?
-greenwich_mean_sidereal_time_batch	yes	-	-	-	-			?
-illuminated_fraction_batch	yes	-	-	-	-			?
-tt_from_ut1_batch	yes	-	-	-	-			?
-ut1_from_tt_batch	yes	-	-	-	-			?
+mean_obliquity_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+greenwich_mean_sidereal_time_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+illuminated_fraction_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+tt_from_ut1_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
+ut1_from_tt_batch	yes	-	-	-	-			batch: caller-owned f64 slices and indexed scalar errors; use the scalar number forms for other types
