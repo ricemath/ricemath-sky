@@ -141,17 +141,20 @@ static void binary_length_errors(binary bulk, const double *jd, const double *dt
     }
 }
 
-static void binary_bad_element(binary bulk, scalar2 scalar, const double *jd, double *dt, double *out, size_t n,
-                               double bad) {
+static void binary_bad_element(binary bulk, scalar2 scalar, double *jd, double *dt, double *out, size_t n,
+                               double bad, size_t which) {
     rm_sky_error_detail d;
     double expected = 0.0;
     size_t index = n / 2;
-    dt[index] = bad;
+    double *changed = (which == 0) ? jd : dt;
+    double saved = changed[index];
+    changed[index] = bad;
     int32_t code = bulk(jd, n, dt, n, out, n, &d);
-    assert(code == (scalar(jd[index], bad, &expected, NULL) % 256) + 768);
+    int32_t scalar_code = scalar(jd[index], dt[index], &expected, NULL);
+    assert(code == (scalar_code % 256) + ((which == 0) ? 256 : 768));
     assert(d.index == index && d.set == RM_SKY_DETAIL_INDEX);
     expect_same_binary(scalar, jd, dt, out, n, index);
-    dt[index] = 64.0;
+    changed[index] = saved;
 }
 
 static void binary_null_pointers(binary bulk, const double *jd, const double *dt, double *out, size_t n) {
@@ -176,7 +179,10 @@ static void binary_one_size(binary bulk, scalar2 scalar, size_t n) {
     }
     const double bad[] = {NAN, INFINITY, 1000001.0};
     for (size_t b = 0; b < 3; ++b) {
-        binary_bad_element(bulk, scalar, jd, dt, out, n, bad[b]);
+        binary_bad_element(bulk, scalar, jd, dt, out, n, bad[b], 1);
+    }
+    for (size_t b = 0; b < 2; ++b) {
+        binary_bad_element(bulk, scalar, jd, dt, out, n, bad[b], 0);
     }
     binary_null_pointers(bulk, jd, dt, out, n);
 }

@@ -75,8 +75,16 @@ def test_buffers() -> None:
             bulk(*(memoryview(column).toreadonly() for column in inputs), target)
             check_bits(name, inputs, target)
             require(condition=all(x == SENTINEL for x in backing[1::2]))
+            mismatched = array.array("d", [42.0] * (size + 1))
             with raises(ValueError):
-                bulk(*inputs, array.array("d", [42.0] * (size + 1)))
+                bulk(*inputs, mismatched)
+            require(condition=all(x == 42.0 for x in mismatched))
+            for position in range(len(inputs)):
+                changed = inputs.copy()
+                changed[position] = mismatched
+                with raises(ValueError):
+                    bulk(*changed, target)
+                check_bits(name, inputs, target)
 
 
 def test_element_errors() -> None:
@@ -101,6 +109,36 @@ def test_element_errors() -> None:
                 changed[index] = original
                 target[index] = getattr(sky, name)(*(column[index] for column in inputs))
                 check_bits(name, inputs, memoryview(target))
+
+
+def test_binary_first_input_and_first_error() -> None:
+    """Check timestamp errors and preserve the first error across both columns."""
+    for name in ("tt_from_ut1", "ut1_from_tt"):
+        bulk = getattr(sky, name + "_batch")
+        for size in (1, 63, 64, 65, 200):
+            inputs = inputs_for(name, size)
+            index = size // 2
+            for bad in (math.nan, math.inf):
+                original = inputs[0][index]
+                inputs[0][index] = bad
+                target = array.array("d", [SENTINEL] * size)
+                with raises(sky.InvalidInputError) as caught:
+                    bulk(*inputs, target)
+                require(condition=caught[0].index == index)
+                require(condition=math.isnan(target[index]))
+                inputs[0][index] = original
+                target[index] = getattr(sky, name)(*(column[index] for column in inputs))
+                check_bits(name, inputs, target)
+        inputs = inputs_for(name, 3)
+        inputs[0][0] = math.nan
+        inputs[1][2] = math.inf
+        target = array.array("d", [SENTINEL] * 3)
+        with raises(sky.InvalidInputError) as caught:
+            bulk(*inputs, target)
+        require(condition=caught[0].index == 0)
+        require(condition=math.isnan(target[0]) and math.isnan(target[2]))
+        expected = getattr(sky, name)(inputs[0][1], inputs[1][1])
+        require(condition=struct.pack("d", target[1]) == struct.pack("d", expected))
 
 
 def test_buffer_rejections() -> None:
@@ -138,5 +176,6 @@ def test_native_and_strided_inputs() -> None:
 if __name__ == "__main__":
     test_buffers()
     test_element_errors()
+    test_binary_first_input_and_first_error()
     test_buffer_rejections()
     test_native_and_strided_inputs()
