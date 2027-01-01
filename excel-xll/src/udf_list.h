@@ -8,6 +8,7 @@
 #define XLL_TYPES_S4 "QBBBB$"
 #define XLL_TYPES_S5 "QBBBBB$"
 #define XLL_TYPES_S6 "QBBBBBB$"
+#define XLL_TYPES_D6 "QBBBBBB$"
 #define XLL_TYPES_J3 "QBBB$"
 #define XLL_TYPES_T5 "QBBBBB$"
 #define XLL_TYPES_A7 "QBBBBBBB$"
@@ -73,4 +74,8 @@ X(next_moon_apsis, NEXT_MOON_APSIS, S1, rm_sky_moon_apsis, "jd_tt", "One row: pe
 X(next_moon_node, NEXT_MOON_NODE, S1, rm_sky_moon_node, "jd_tt", "One row: ascending flag (1 ascending, 0 descending), TT Julian day.")
 X(next_lunar_eclipse, NEXT_LUNAR_ECLIPSE, S1, rm_sky_lunar_eclipse, "jd_tt", "One row: kind (0 penumbral, 1 partial, 2 total), TT Julian day, separation, umbral magnitude, penumbral magnitude.")
 X(next_solar_eclipse, NEXT_SOLAR_ECLIPSE, S1, rm_sky_solar_eclipse, "jd_tt", "One row: kind (0 partial, 1 annular, 2 total), TT Julian day, axis distance.")
+#endif
+
+#ifdef X
+X(sun_times, SUN_TIMES, D6, rm_sky_sun_times_values, "year,month,day,utc_offset_hours,latitude_deg,longitude_deg", "One row: nine local hours, nine presence flags, day length hours, kind 0 normal/1 polar day/2 polar night, delta T seconds; date, offset hours, degrees north/east.")
 #endif
