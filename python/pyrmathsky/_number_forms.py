@@ -7,7 +7,7 @@ import inspect
 import sys
 from collections.abc import Callable
 from fractions import Fraction
-from typing import SupportsFloat, cast
+from typing import cast
 
 from . import _eclipses, _extra, _planets
 from ._errors import SkyError, check
@@ -50,7 +50,7 @@ def _float32(value: object) -> bool:
 
 def _checked_float(value: object) -> float:
     """Convert a plain mixed argument and refuse loss of integer bits."""
-    result = float(cast("SupportsFloat", value))
+    result = float(cast("int | float | Fraction", value))
     if isinstance(value, int) and result != value:
         message = "integer cannot be represented exactly as a float"
         raise ValueError(message)
