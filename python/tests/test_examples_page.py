@@ -1,4 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pytest"]
+# ///
 """Run the Python examples on the worked examples page."""
 
 import re
