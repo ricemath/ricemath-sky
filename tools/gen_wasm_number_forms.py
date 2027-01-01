@@ -190,8 +190,11 @@ def build() -> dict[str, str]:
     tsv = (ROOT / "docs/number-forms.tsv").read_text().splitlines()
     found = specs(functions, list(csv.DictReader(tsv, delimiter="\t")))
     dts = (ROOT / "wasm/js/sky.d.ts").read_text()
-    sky_at = re.search(r"export interface Sky\b[^{]*\{", dts).start()
-    f64_at = re.search(r"export interface F64\b[^{]*\{", dts).start()
+    sky_hit = re.search(r"export interface Sky\b[^{]*\{", dts)
+    f64_hit = re.search(r"export interface F64\b[^{]*\{", dts)
+    if sky_hit is None or f64_hit is None:
+        raise SystemExit("wasm/js/sky.d.ts has no Sky or F64 interface")
+    sky_at, f64_at = sky_hit.start(), f64_hit.start()
     sky_returns = d_ts_returns(dts[sky_at:f64_at])
     f64_returns = d_ts_returns(dts[f64_at:])
     sky_lines, f64_lines, used = [], [], set()
