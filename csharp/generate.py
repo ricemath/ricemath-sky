@@ -12,6 +12,9 @@ from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = (ROOT / "capi/include/ricemath_sky.h").read_text()
+# The forms of this language come with its own task. Their generated block
+# contains only number-form declarations and types; keep the plain header strict.
+HEADER = HEADER.split("/* @generated number forms:", 1)[0]
 KEYWORDS = {"event", "object", "string", "params", "base", "in", "out", "ref", "checked", "fixed"}
 SCALARS = {"double": "double", "int32_t": "int", "uint32_t": "uint", "uint64_t": "ulong"}
 NATIVE = {"double": "double", "int32_t": "int", "uint32_t": "uint", "uint64_t": "ulong"}
