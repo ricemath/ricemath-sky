@@ -74,7 +74,9 @@ fn write_rows(
 ///
 /// # References
 ///
-/// Same as [`mean_obliquity`]: see its references. Status: gap: same formula as `mean_obliquity`; scalar source has not been read.
+/// Method: `docs/methods/batch.md#mean_obliquity_batch`. Status: complete.
+///
+/// - This repository (definition).
 pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("jd_tt", jd_tt.len(), out.len())?;
     write_rows(jd_tt.iter().map(|&value| crate::mean_obliquity(value)), out)
@@ -98,7 +100,9 @@ pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchE
 ///
 /// # References
 ///
-/// Same as [`greenwich_mean_sidereal_time`]: see its references. Status: gap: same formula as `greenwich_mean_sidereal_time`; scalar source has not been read.
+/// Method: `docs/methods/batch.md#greenwich_mean_sidereal_time_batch`. Status: complete.
+///
+/// - This repository (definition).
 pub fn greenwich_mean_sidereal_time_batch(
     jd_ut1: &[f64],
     out: &mut [f64],
@@ -130,7 +134,9 @@ pub fn greenwich_mean_sidereal_time_batch(
 ///
 /// # References
 ///
-/// Same as [`illuminated_fraction`]: see its references. Status: complete.
+/// Method: `docs/methods/batch.md#illuminated_fraction_batch`. Status: complete.
+///
+/// - This repository (definition).
 pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("phase_angle", phase_angle.len(), out.len())?;
     write_rows(
@@ -159,7 +165,9 @@ pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Resul
 ///
 /// # References
 ///
-/// Same as [`tt_from_ut1`]: see its references. Status: complete.
+/// Method: `docs/methods/batch.md#tt_from_ut1_batch`. Status: complete.
+///
+/// - This repository (definition).
 pub fn tt_from_ut1_batch(
     jd_ut1: &[f64],
     delta_t: &[f64],
@@ -194,7 +202,9 @@ pub fn tt_from_ut1_batch(
 ///
 /// # References
 ///
-/// Same as [`ut1_from_tt`]: see its references. Status: complete.
+/// Method: `docs/methods/batch.md#ut1_from_tt_batch`. Status: complete.
+///
+/// - This repository (definition).
 pub fn ut1_from_tt_batch(
     jd_tt: &[f64],
     delta_t: &[f64],

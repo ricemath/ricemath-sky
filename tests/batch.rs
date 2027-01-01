@@ -119,28 +119,7 @@ fn binary_bits_lengths_and_errors() {
             if n == 0 {
                 continue;
             }
-            for bad in [f64::NAN, f64::INFINITY, 1_000_001.0] {
-                let mut changed = dt.clone();
-                let index = changed.len() / 2;
-                *changed.get_mut(index).unwrap() = bad;
-                assert_eq!(
-                    bulk(&jd, &changed, &mut output),
-                    Err(BatchError::Element {
-                        index,
-                        error: scalar(*jd.get(index).unwrap(), bad).unwrap_err()
-                    })
-                );
-                for (i, ((&x, &y), z)) in jd.iter().zip(&changed).zip(&output).enumerate() {
-                    assert_eq!(
-                        z.to_bits(),
-                        if i == index {
-                            f64::NAN.to_bits()
-                        } else {
-                            scalar(x, y).unwrap().to_bits()
-                        }
-                    );
-                }
-            }
+            binary_second_input_errors(bulk, scalar, &jd, &dt, &mut output);
             binary_first_input_errors(bulk, scalar, &jd, &dt, &mut output);
         }
         let mut output = [0.0; 3];
@@ -177,5 +156,36 @@ fn binary_first_input_errors(
                 error: scalar(bad, *dt.get(index).unwrap()).unwrap_err()
             })
         );
+    }
+}
+
+fn binary_second_input_errors(
+    bulk: Binary,
+    scalar: ScalarBinary,
+    jd: &[f64],
+    dt: &[f64],
+    output: &mut [f64],
+) {
+    for bad in [f64::NAN, f64::INFINITY, 1_000_001.0] {
+        let mut changed = dt.to_vec();
+        let index = changed.len() / 2;
+        *changed.get_mut(index).unwrap() = bad;
+        assert_eq!(
+            bulk(jd, &changed, output),
+            Err(BatchError::Element {
+                index,
+                error: scalar(*jd.get(index).unwrap(), bad).unwrap_err()
+            })
+        );
+        for (i, ((&x, &y), z)) in jd.iter().zip(&changed).zip(&output).enumerate() {
+            assert_eq!(
+                z.to_bits(),
+                if i == index {
+                    f64::NAN.to_bits()
+                } else {
+                    scalar(x, y).unwrap().to_bits()
+                }
+            );
+        }
     }
 }

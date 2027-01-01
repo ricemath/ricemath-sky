@@ -2,6 +2,7 @@
 """Evaluate native scalar table calls with caller-owned double buffers."""
 
 import ctypes as ct
+import sys
 
 from ._errors import SkyError, check
 from ._native import LIB, rm_sky_error_detail
@@ -10,13 +11,14 @@ from ._native import LIB, rm_sky_error_detail
 def _view(value: object, *, writable: bool = False) -> memoryview:
     """Require a one-dimensional buffer of native doubles."""
     view = memoryview(value)
-    if view.ndim != 1 or view.format not in {"d", "@d", "=d"}:
+    native = "<d" if sys.byteorder == "little" else ">d"
+    if view.ndim != 1 or view.format not in {"d", "@d", "=d", native}:
         msg = "batch buffers must be one-dimensional native doubles"
         raise TypeError(msg)
     if writable and view.readonly:
         msg = "batch output buffer must be writable"
         raise TypeError(msg)
-    return view
+    return view if view.format == "d" else view.cast("B").cast("d")
 
 
 def _call(name: str, inputs: tuple[object, ...], out: object) -> None:

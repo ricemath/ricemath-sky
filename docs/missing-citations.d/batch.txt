@@ -1,2 +1,0 @@
-mean_obliquity_batch	same formula as mean_obliquity; scalar source has not been read
-greenwich_mean_sidereal_time_batch	same formula as greenwich_mean_sidereal_time; scalar source has not been read

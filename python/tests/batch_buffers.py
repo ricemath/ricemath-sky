@@ -2,6 +2,7 @@
 """Check every batch binding with native, readonly, and strided buffers."""
 
 import array
+import ctypes as ct
 import math
 import struct
 import unittest
@@ -75,6 +76,10 @@ class BatchBuffers(unittest.TestCase):
                     bulk(*inputs, target.toreadonly())
                 with raises(TypeError):
                     bulk(*inputs, array.array("f", [0.0] * size))
+            native = (ct.c_double * 1)(valid)
+            result = (ct.c_double * 1)()
+            bulk(native, array.array("d", [64.0]), result) if binary else bulk(native, result)
+            assert result[0] == (scalar(valid, 64.0) if binary else scalar(valid))
             # Both input and output can be strided; bytes represent a readonly input buffer.
             source = array.array("d", [valid, -99.0, valid + 0.001, -99.0])
             result = array.array("d", [0.0, 0.0])
