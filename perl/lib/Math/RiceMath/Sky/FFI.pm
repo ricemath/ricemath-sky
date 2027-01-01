@@ -185,8 +185,9 @@ sub ffi {
         # Both package and layout come only from the fixed internal table.
         my $definition
             = "package $class; FFI::Platypus::Record::record_layout_1(\@{\$LAYOUT{'$name'}}); 1;";
-        my $ok = eval $definition;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- fixed layout
-        die $@ if !$ok;               ## no critic (ErrorHandling::RequireCarping) -- keep error
+        my $ok
+            = eval $definition; ## no critic (BuiltinFunctions::ProhibitStringyEval) -- fixed layout
+        die $@ if !$ok;         ## no critic (ErrorHandling::RequireCarping) -- keep error
         $ffi->type( 'record(' . record_class($name) . ')' => "rec_$name" );
     }
     $ffi->type( '(opaque,double,opaque)->int' => 'body_fn' );
