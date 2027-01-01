@@ -2160,7 +2160,7 @@ The [Python guide](https://github.com/ricemath/ricemath-sky/blob/main/docs/pytho
 The calculations use 64-bit floating-point numbers.
 A float argument accepts a `float`, an `int` or another real number, for example `fractions.Fraction`.
 The `year` and `month` arguments of `julian_day` need an `int`.
-The functions return `float`, `int`, a small result object or `None`.
+The functions return `float`, `int`, an exact `Fraction`, a small result object or `None`.
 An event that does not occur is `None`.
 
 ### Words to know
