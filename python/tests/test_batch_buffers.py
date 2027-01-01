@@ -1,21 +1,33 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check every batch binding with native, readonly, and strided buffers."""
 
+from __future__ import annotations
+
 import array
 import ctypes as ct
 import math
 import struct
-import unittest
-from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import TYPE_CHECKING, TypeVar
 
 import pyrmathsky as sky
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
+
 SENTINEL = -7.0
+NAMES = (
+    "mean_obliquity",
+    "greenwich_mean_sidereal_time",
+    "illuminated_fraction",
+    "tt_from_ut1",
+    "ut1_from_tt",
+)
+ErrorT = TypeVar("ErrorT", bound=Exception)
 
 
 @contextmanager
-def raises(kind: type[Exception]) -> Iterator[list[Exception]]:
+def raises(kind: type[ErrorT]) -> Iterator[list[ErrorT]]:
     """Capture the expected boundary exception without a test dependency."""
     caught = []
     try:
@@ -34,72 +46,96 @@ def require(*, condition: bool) -> None:
         raise AssertionError(msg)
 
 
-class BatchBuffers(unittest.TestCase):
-    """Scalar bits and row errors survive the buffer boundary."""
+def inputs_for(name: str, size: int) -> list[array.array[float]]:
+    """Build valid scalar columns for a selected batch function."""
+    valid = 1.0 if name == "illuminated_fraction" else 2_451_545.0
+    inputs = [array.array("d", (valid + i / 1000 for i in range(size)))]
+    if name in {"tt_from_ut1", "ut1_from_tt"}:
+        inputs.append(array.array("d", [64.0] * size))
+    return inputs
 
-    def test_buffers(self) -> None:
-        """Check each selected function at each required length."""
-        for name in (
-            "mean_obliquity",
-            "greenwich_mean_sidereal_time",
-            "illuminated_fraction",
-            "tt_from_ut1",
-            "ut1_from_tt",
-        ):
-            scalar = getattr(sky, name)
-            bulk = getattr(sky, name + "_batch")
-            valid = 1.0 if name == "illuminated_fraction" else 2_451_545.0
-            binary = name in {"tt_from_ut1", "ut1_from_tt"}
-            for size in (0, 1, 63, 64, 65, 200):
-                source = array.array("d", (valid + i / 1000 for i in range(size)))
-                offset = array.array("d", [64.0] * size)
-                backing = array.array("d", [SENTINEL] * (2 * size))
-                target = memoryview(backing)[::2]
-                inputs = [memoryview(source).toreadonly()]
-                if binary:
-                    inputs.append(memoryview(offset))
-                bulk(*inputs, target)
-                for i, value in enumerate(target):
-                    args = (source[i], 64.0) if binary else (source[i],)
-                    expected_bits = struct.pack("d", scalar(*args))
-                    require(condition=struct.pack("d", value) == expected_bits)
-                require(condition=all(x == SENTINEL for x in backing[1::2]))
-                with raises(ValueError):
-                    bulk(*inputs, array.array("d", [42.0] * (size + 1)))
-                if not size:
-                    continue
-                for bad in (math.nan, math.inf, -1.0 if valid == 1.0 else 0.0):
-                    changed = offset if binary else source
-                    index = size // 2
-                    original = changed[index]
-                    changed[index] = 1_000_001.0 if binary and bad == 0.0 else bad
-                    with raises(sky.InvalidInputError) as caught:
-                        bulk(*inputs, target)
-                    require(condition=caught[0].index == index)
-                    require(condition=math.isnan(target[index]))
-                    changed[index] = original
-                    for i, value in enumerate(target):
-                        if i != index:
-                            args = (source[i], 64.0) if binary else (source[i],)
-                            expected_bits = struct.pack("d", scalar(*args))
-                            require(condition=struct.pack("d", value) == expected_bits)
-                with raises(TypeError):
-                    bulk(*inputs, target.toreadonly())
-                with raises(TypeError):
-                    bulk(*inputs, array.array("f", [0.0] * size))
-            native = (ct.c_double * 1)(valid)
-            result = (ct.c_double * 1)()
-            bulk(native, array.array("d", [64.0]), result) if binary else bulk(native, result)
-            require(condition=result[0] == (scalar(valid, 64.0) if binary else scalar(valid)))
-            # Both input and output can be strided; bytes represent a readonly input buffer.
-            source = array.array("d", [valid, -99.0, valid + 0.001, -99.0])
-            result = array.array("d", [0.0, 0.0])
-            inputs = [memoryview(source)[::2]]
-            if binary:
-                inputs.append(memoryview(array.array("d", [64.0, 64.0]).tobytes()).cast("d"))
-            bulk(*inputs, result)
-            require(condition=result[0] == (scalar(valid, 64.0) if binary else scalar(valid)))
+
+def check_bits(name: str, inputs: list[array.array[float]], target: Iterable[float]) -> None:
+    """Compare each successful row with its scalar result, bit for bit."""
+    scalar = getattr(sky, name)
+    for values, result in zip(zip(*inputs, strict=True), target, strict=True):
+        expected = scalar(*values)
+        require(condition=struct.pack("d", result) == struct.pack("d", expected))
+
+
+def test_buffers() -> None:
+    """Check each selected function at each required length with strided outputs."""
+    for name in NAMES:
+        bulk = getattr(sky, name + "_batch")
+        for size in (0, 1, 63, 64, 65, 200):
+            inputs = inputs_for(name, size)
+            backing = array.array("d", [SENTINEL] * (2 * size))
+            target = memoryview(backing)[::2]
+            bulk(*(memoryview(column).toreadonly() for column in inputs), target)
+            check_bits(name, inputs, target)
+            require(condition=all(x == SENTINEL for x in backing[1::2]))
+            with raises(ValueError):
+                bulk(*inputs, array.array("d", [42.0] * (size + 1)))
+
+
+def test_element_errors() -> None:
+    """Keep other rows scalar-identical and report the one failed row's index."""
+    for name in NAMES:
+        bulk = getattr(sky, name + "_batch")
+        for size in (1, 63, 64, 65, 200):
+            inputs = inputs_for(name, size)
+            index = size // 2
+            changed = inputs[-1]
+            invalid = -1.0 if name == "illuminated_fraction" else 0.0
+            if name in {"tt_from_ut1", "ut1_from_tt"}:
+                invalid = 1_000_001.0
+            for bad in (math.nan, math.inf, invalid):
+                original = changed[index]
+                changed[index] = bad
+                target = array.array("d", [SENTINEL] * size)
+                with raises(sky.InvalidInputError) as caught:
+                    bulk(*inputs, target)
+                require(condition=caught[0].index == index)
+                require(condition=math.isnan(target[index]))
+                changed[index] = original
+                target[index] = getattr(sky, name)(*(column[index] for column in inputs))
+                check_bits(name, inputs, memoryview(target))
+
+
+def test_buffer_rejections() -> None:
+    """Reject readonly outputs and buffers that do not contain native doubles."""
+    for name in NAMES:
+        bulk = getattr(sky, name + "_batch")
+        for size in (1, 63, 64, 65, 200):
+            inputs = inputs_for(name, size)
+            with raises(TypeError):
+                bulk(*inputs, memoryview(array.array("d", [0.0] * size)).toreadonly())
+            with raises(TypeError):
+                bulk(*inputs, array.array("f", [0.0] * size))
+
+
+def test_native_and_strided_inputs() -> None:
+    """Accept ctypes arrays, strided inputs, and readonly double buffers."""
+    for name in NAMES:
+        scalar = getattr(sky, name)
+        bulk = getattr(sky, name + "_batch")
+        inputs = inputs_for(name, 1)
+        native = [(ct.c_double * 1)(column[0]) for column in inputs]
+        result = (ct.c_double * 1)()
+        bulk(*native, result)
+        require(condition=result[0] == scalar(*(column[0] for column in inputs)))
+        columns = inputs_for(name, 2)
+        strided = array.array("d", [columns[0][0], SENTINEL, columns[0][1], SENTINEL])
+        views: list[memoryview[int] | memoryview[float]] = [memoryview(strided)[::2]]
+        if name in {"tt_from_ut1", "ut1_from_tt"}:
+            views.append(memoryview(columns[1].tobytes()).cast("d"))
+        target = array.array("d", [0.0, 0.0])
+        bulk(*views, target)
+        check_bits(name, columns, memoryview(target))
 
 
 if __name__ == "__main__":
-    unittest.main()
+    test_buffers()
+    test_element_errors()
+    test_buffer_rejections()
+    test_native_and_strided_inputs()

@@ -36,6 +36,7 @@ class SkyError(Exception):
     kind: int
     kind_name: str
     position: int
+    index: int | None
     field: str
     reason: str
 

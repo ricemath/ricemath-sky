@@ -1,16 +1,19 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Evaluate native scalar table calls with caller-owned double buffers."""
 
+from __future__ import annotations
+
 import ctypes as ct
 import sys
+from typing import cast
 
 from ._errors import SkyError, check
-from ._native import LIB, rm_sky_error_detail
+from ._native import LIB, TYPES
 
 
-def _view(value: object, *, writable: bool = False) -> memoryview:
+def _view(value: object, *, writable: bool = False) -> memoryview[float]:
     """Require a one-dimensional buffer of native doubles."""
-    view = memoryview(value)
+    view = memoryview(cast("memoryview[float]", value))
     native = "<d" if sys.byteorder == "little" else ">d"
     if view.ndim != 1 or view.format not in {"d", "@d", "=d", native}:
         msg = "batch buffers must be one-dimensional native doubles"
@@ -18,7 +21,8 @@ def _view(value: object, *, writable: bool = False) -> memoryview:
     if writable and view.readonly:
         msg = "batch output buffer must be writable"
         raise TypeError(msg)
-    return view if view.format == "d" else view.cast("B").cast("d")
+    normalized = view if view.format == "d" else view.cast("B").cast("d")
+    return cast("memoryview[float]", normalized)
 
 
 def _call(name: str, inputs: tuple[object, ...], out: object) -> None:
@@ -35,11 +39,11 @@ def _call(name: str, inputs: tuple[object, ...], out: object) -> None:
     function.argtypes = [item for _ in arrays for item in (pointer, ct.c_size_t)] + [
         pointer,
         ct.c_size_t,
-        ct.POINTER(rm_sky_error_detail),
+        ct.POINTER(TYPES["error_detail"]),
     ]
     function.restype = ct.c_int32
     arguments = [item for array in arrays for item in (array, len(array))]
-    detail = rm_sky_error_detail()
+    detail = TYPES["error_detail"]()
     code = function(*arguments, result, len(target), ct.byref(detail))
     for index, value in enumerate(result):
         target[index] = value
