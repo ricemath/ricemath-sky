@@ -1,3 +1,4 @@
 - Add five allocation-free scalar table calls, C and Python buffer bindings, and per-function SIMD candidate decisions.
 - Document why the scalar validation report omits batch results and where scalar bit identity and indexed errors are tested.
 - Complete batch citation and unit documentation, reconcile the release inventory, and test the benchmark page decisions.
+- Test both binary input columns at the C and Python boundaries, first-error ordering, and unchanged Python outputs for every length mismatch.
