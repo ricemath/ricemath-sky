@@ -1,0 +1,1 @@
+- Refresh the generated PHP Sun-times documentation to include the Go, Perl, MATLAB and R bindings.

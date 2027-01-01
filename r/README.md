@@ -507,3 +507,19 @@ The source folder is [r/](https://github.com/ricemath/ricemath-sky/tree/main/r).
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Calendar-day Sun times
+
+`sun_times(year, month, day, utc_offset_hours, latitude_deg, longitude_deg)`
+returns sunrise, solar noon, sunset and civil, nautical and astronomical dawn
+and dusk for one local calendar day. The UTC offset includes summer time and
+must be in [-14, 14] hours. Latitude is in [-90, 90] degrees north; longitude
+is in [-180, 180] degrees east. The date must exist and be within the model
+range (years 1000 to 3000). UTC approximates UT1; the horizon is flat with
+normal refraction.
+
+Event fields are local clock hours from 0 to 24. Each has a matching `has_`
+flag; an absent event has flag 0 and value NaN. `day_length` is in hours,
+`delta_t` in seconds, and `kind` is 0 for a normal day, 1 for polar day or 2
+for polar night. Invalid dates and non-finite or out-of-range inputs report
+an input error. Other model errors propagate.

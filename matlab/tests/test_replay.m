@@ -61,6 +61,9 @@ function finish_replay(batches, differences, seen, count, errors_only)
     end
     if ~errors_only
         bound = ricemath_sky_mex('functions');
+        % Calendar-day records use generated clock-hour rows with their own tolerances.
+        test_sun_times();
+        seen{end + 1} = 'sun_times';
         % local_solar_eclipse has no native R line; test_local_eclipse checks it.
         % The constellation functions take row tables; test_constellations replays their fixture.
         elsewhere = {'version', 'local_solar_eclipse', 'constellation_at', ...

@@ -38,7 +38,8 @@ function test_part1()
     [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     names = strsplit(strtrim(listed), '\n');
-    assert(sort(ricemath_sky_mex('functions')), sort(names));
+    assert(sort(ricemath_sky_mex('functions')), sort([names {'sun_times'}]));
+    assert(exist('matlab/src/+ricemath/+sky/sun_times.m', 'file'), 2);
     for index = 1:numel(names)
         assert(exist(fullfile('matlab/generated/+ricemath/+sky', [names{index} '.m']), 'file'), 2);
     end

@@ -30,6 +30,8 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'src'), fullfile(package, 'doc', 'gateway'));
     copyfile(fullfile(root, 'matlab', 'src', '*.m'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), inst);
+    copyfile(fullfile(root, 'matlab', 'src', '+ricemath', '+sky', '*.m'), ...
+             fullfile(inst, '+ricemath', '+sky'));
     copyfile(mex_file, inst);
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
@@ -50,7 +52,7 @@ function write_index(root, package)
     cd(root);
     [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status == 0, listed);
-    names = strsplit(strtrim(listed), '\n');
+    names = [strsplit(strtrim(listed), '\n') {'sun_times'}];
     file = fopen(fullfile(package, 'INDEX'), 'w');
     assert(file >= 0, 'Cannot write package INDEX');
     cleanup_file = onCleanup(@() fclose(file));
