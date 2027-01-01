@@ -10,7 +10,7 @@ export const EXAMPLES = [
   ["parallactic_angle", "parallacticAngle", ["0.0", "0.2", "0.8"], [true, true, true], ["f32", "ratio"], false],
   ["greenwich_mean_sidereal_time", "greenwichMeanSiderealTime", ["2451545.0"], [true], ["f32", "ratio"], false],
   ["greenwich_apparent_sidereal_time", "greenwichApparentSiderealTime", ["2460000.5", "2460000.5008"], [true, true], ["f32", "ratio"], false],
-  ["angular_separation", "angularSeparation", null, [true, true, true, true], ["f32", "ratio"], false],
+  ["angular_separation", "angularSeparation", ["0.0", "0.0", "1e-10", "0.0"], [true, true, true, true], ["f32", "ratio"], false],
   ["precess_equatorial", "precessEquatorial", ["1.0", "0.5", "2451545.0", "2451545.0"], [true, true, true, true], ["f32", "ratio"], false],
   ["equatorial_to_galactic", "equatorialToGalactic", ["1.0", "0.5"], [true, true], ["f32", "ratio"], false],
   ["galactic_to_equatorial", "galacticToEquatorial", ["1.0", "0.5"], [true, true], ["f32", "ratio"], false],

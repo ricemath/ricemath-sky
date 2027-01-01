@@ -268,7 +268,7 @@ def build() -> dict[str, str]:
             sample = ["2451545.0", "0", "2451545.0", "0.0", "0.0628", "2.0", "0.5"]
         if name == "sun_times":
             sample = ["2026", "6", "21", "1.0", "51.5", "-0.1"]
-        plain_exists = all(re.fullmatch(r"-?[0-9.e]+", v) for v in sample)
+        plain_exists = all(re.fullmatch(r"-?[0-9.]+(e-?[0-9]+)?", v) for v in sample)
         examples.append(
             f"  [{name!r}, {camel(name)!r}, {sample if plain_exists else None!r}, "
             f"{real!r}, {flags!r}, {exact!r}],".replace("True", "true").replace("False", "false")
