@@ -170,12 +170,20 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "1.0\n#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "1usize + 2isize + 3i128 + 4u64 + 0x1f64 + 0o17 + 0b101",
+        "'0'; b'1'; '\\n'; '\\u{30}'; '\\x30'",
+        'r###"0.1 " 0.2"### + br#"0.3"# + c"0.4"',
+        '"escaped \\" 0.1"; 0.5',
+        "/* #[cfg(test)] */ 1.0 / 3.0",
+        "#[cfg(test)]\n// cited-begin:",
     ]
     failing = [
         "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
         "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:",
-        "0.1; // exact-ok:", "// cited-begin:",
+        "0.1; // exact-ok:", "// cited-begin:", "// exact-ok-begin:",
         "// cited-begin: x\n0.2\n// cited-end\n0.1", "0.1; // note: cited: x",
+        "// exact-ok-begin: table\n0.3\n// exact-ok-end\n0.1",
+        '"#[cfg(test)]";\n0.1', "/* #[cfg(test)] */\n0.1",
     ]
     for source in passing:
         if errors := check_text(source, "self.rs"):
