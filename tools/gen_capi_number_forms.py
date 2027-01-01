@@ -81,6 +81,7 @@ def render(header: str) -> tuple[str, str, str, str]:
         "typedef struct rm_sky_shadow_radii { double umbra; double penumbra; } rm_sky_shadow_radii;"
     )
     state.gaps = []
+    state.comparisons = []
     state.made_structs = set()
     for state.row in rows:
         add_row(state, state.row)
@@ -118,6 +119,7 @@ def render(header: str) -> tuple[str, str, str, str]:
             "unsafe { out.write(RmSkyShadowRadii { umbra, penumbra }" + ") }; } status }",
         ]
     state.tests = [line.replace(".5008", ".500_8") for line in state.tests]
+    state.tests += state.comparisons
     body = "\n".join(state.code)
     imports = {
         "RmSkyErrorDetail",
@@ -406,6 +408,7 @@ def add_row(state: SimpleNamespace, source_row: dict[str, str]) -> None:
 
 def test_comparison(state: SimpleNamespace) -> None:
     """Compare scalar and struct results, including absent-event NaNs."""
+    start = len(state.tests)
     if state.exact:
         state.tests += [
             "            let actual = (formed.num, formed.den).to_f6" + "4().unwrap();",
@@ -430,6 +433,15 @@ def test_comparison(state: SimpleNamespace) -> None:
         ]
     else:
         state.tests += ["            assert_eq!(formed, plain);"]
+
+    if state.name == "local_solar_eclipse" and state.suffix == "f32":
+        assertions = state.tests[start:]
+        state.tests[start:] = ["compare_local_eclipse(formed, plain);"]
+        state.comparisons += [
+            "fn compare_local_eclipse(formed: RmSkyLocalEclipseF32, plain: RmSkyLocalEclipse) {",
+            *assertions,
+            "}",
+        ]
 
 
 def main() -> int:

@@ -2927,58 +2927,7 @@ fn local_solar_eclipse_f32_example() {
         let plain = unsafe { plain.assume_init() };
         // SAFETY: the form call succeeded.
         let formed = unsafe { formed.assume_init() };
-        assert_eq!(formed.has_eclipse, plain.has_eclipse);
-        assert_eq!(formed.has_second_contact, plain.has_second_contact);
-        assert_eq!(formed.has_third_contact, plain.has_third_contact);
-        assert_eq!(formed.kind, plain.kind);
-        agrees(f64::from(formed.maximum_jd_tt), plain.maximum_jd_tt, 1e-6);
-        agrees(
-            f64::from(formed.maximum_sun_altitude),
-            plain.maximum_sun_altitude,
-            1e-6,
-        );
-        agrees(f64::from(formed.magnitude), plain.magnitude, 1e-6);
-        agrees(f64::from(formed.moon_sun_ratio), plain.moon_sun_ratio, 1e-6);
-        agrees(
-            f64::from(formed.first_contact_jd_tt),
-            plain.first_contact_jd_tt,
-            1e-6,
-        );
-        agrees(
-            f64::from(formed.first_contact_sun_altitude),
-            plain.first_contact_sun_altitude,
-            1e-6,
-        );
-        agrees(
-            f64::from(formed.second_contact_jd_tt),
-            plain.second_contact_jd_tt,
-            1e-6,
-        );
-        agrees(
-            f64::from(formed.second_contact_sun_altitude),
-            plain.second_contact_sun_altitude,
-            1e-6,
-        );
-        agrees(
-            f64::from(formed.third_contact_jd_tt),
-            plain.third_contact_jd_tt,
-            1e-6,
-        );
-        agrees(
-            f64::from(formed.third_contact_sun_altitude),
-            plain.third_contact_sun_altitude,
-            1e-6,
-        );
-        agrees(
-            f64::from(formed.fourth_contact_jd_tt),
-            plain.fourth_contact_jd_tt,
-            1e-6,
-        );
-        agrees(
-            f64::from(formed.fourth_contact_sun_altitude),
-            plain.fourth_contact_sun_altitude,
-            1e-6,
-        );
+        compare_local_eclipse(formed, plain);
     }
 }
 
@@ -5049,4 +4998,58 @@ unsafe fn shadow_plain(
         unsafe { out.write(RmSkyShadowRadii { umbra, penumbra }) };
     }
     status
+}
+fn compare_local_eclipse(formed: RmSkyLocalEclipseF32, plain: RmSkyLocalEclipse) {
+    assert_eq!(formed.has_eclipse, plain.has_eclipse);
+    assert_eq!(formed.has_second_contact, plain.has_second_contact);
+    assert_eq!(formed.has_third_contact, plain.has_third_contact);
+    assert_eq!(formed.kind, plain.kind);
+    agrees(f64::from(formed.maximum_jd_tt), plain.maximum_jd_tt, 1e-6);
+    agrees(
+        f64::from(formed.maximum_sun_altitude),
+        plain.maximum_sun_altitude,
+        1e-6,
+    );
+    agrees(f64::from(formed.magnitude), plain.magnitude, 1e-6);
+    agrees(f64::from(formed.moon_sun_ratio), plain.moon_sun_ratio, 1e-6);
+    agrees(
+        f64::from(formed.first_contact_jd_tt),
+        plain.first_contact_jd_tt,
+        1e-6,
+    );
+    agrees(
+        f64::from(formed.first_contact_sun_altitude),
+        plain.first_contact_sun_altitude,
+        1e-6,
+    );
+    agrees(
+        f64::from(formed.second_contact_jd_tt),
+        plain.second_contact_jd_tt,
+        1e-6,
+    );
+    agrees(
+        f64::from(formed.second_contact_sun_altitude),
+        plain.second_contact_sun_altitude,
+        1e-6,
+    );
+    agrees(
+        f64::from(formed.third_contact_jd_tt),
+        plain.third_contact_jd_tt,
+        1e-6,
+    );
+    agrees(
+        f64::from(formed.third_contact_sun_altitude),
+        plain.third_contact_sun_altitude,
+        1e-6,
+    );
+    agrees(
+        f64::from(formed.fourth_contact_jd_tt),
+        plain.fourth_contact_jd_tt,
+        1e-6,
+    );
+    agrees(
+        f64::from(formed.fourth_contact_sun_altitude),
+        plain.fourth_contact_sun_altitude,
+        1e-6,
+    );
 }
