@@ -20,16 +20,16 @@ def main() -> None:
         "# bound: spec/illumination.yaml and PLAN C9, 1e-14 rad; route O",
         "elongation\tsun_distance_km\tmoon_distance_km\tphase_angle\ttol",
     ]
-    for distance in [1e-300, 384127.0, float.fromhex("0x1.fffffffffffffp+1023")]:
-        for moon in [
+    for distance in (1e-300, 384127.0, float.fromhex("0x1.fffffffffffffp+1023")):
+        for moon in (
             math.nextafter(distance, 0),
             distance,
             math.nextafter(distance, math.inf),
             distance * 0.75,
-        ]:
+        ):
             if not math.isfinite(moon):
                 continue
-            for angle in [1e-12, 1e-10, 1e-8, 1e-6, 1e-4, 0.01, math.pi]:
+            for angle in (1e-12, 1e-10, 1e-8, 1e-6, 1e-4, 0.01, math.pi):
                 psi, sun, delta = map(mp.mpf, [angle, distance, moon])
                 # Direct high-precision triangle formula; no half-angle rearrangement.
                 expected = mp.atan2(sun * mp.sin(psi), delta - sun * mp.cos(psi))
