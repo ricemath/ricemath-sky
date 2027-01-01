@@ -14,3 +14,9 @@ finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | next_apsis_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel | planet_transit_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel | rise_transit_set | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel-xll | next_apsis_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel-xll | planet_transit_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel-xll | rise_transit_set | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |

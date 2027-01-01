@@ -78,14 +78,17 @@ See [C input rules](c-api.md#names-types-and-units) and the
 and a cell cannot hold a function. The 17 other functions of the C library that this XLL lacked (day of week and year, Easter, Unix time, equinox and solstice, equation of time, Sun hour angle, Sun and Moon horizontal and topocentric positions, lunar shadow radii, next solar longitude, Moon apsis and node, lunar and solar eclipse) are in the table below. Their `_U` forms are not written yet.
 
 A result with several fields is one row in the order shown. Use a dynamic array
-(spill) formula or `INDEX` to select a field. All cells, including flags and enum
-codes, are numeric. An absent event has NaN for its time and a presence flag of 0;
+(spill) formula or `INDEX` to select a field. All fields in result rows, including flags and enum
+codes, are numeric. `SKY.VERSION()` returns text. `SUN_TIMES` uses zero for an absent time and a presence flag of 0.
+Other absent events have NaN for their time and a presence flag of 0;
 a present event has flag 1. Check flags before using event times. Polar day and
 night are successful results. Hourly sampling can miss two crossings within an hour.
 The callback-based `rise_transit_set` is not exposed as a worksheet function.
 
 | Excel name | Arguments (units, range) | Result | C function |
 |---|---|---|---|
+| `SKY.SUN_TIMES` | integer year, month, day; UTC offset hours [-14,14]; latitude degrees north [-90,90]; longitude degrees east [-180,180] | row: nine local hours, nine presence flags, day length hours, kind 0 normal/1 polar day/2 polar night, delta T seconds | `rm_sky_sun_times` |
+| `SKY.VERSION` | none | linked library version text | `rm_sky_version` |
 | `SKY.CONSTELLATION_AT` | right_ascension, declination (radians), jd_tt, boundaries (four-column numeric matrix) | row: has_match, packed_label | `rm_sky_constellation_at` |
 | `SKY.CONSTELLATION_AT_B1875` | right_ascension, declination (B1875 radians), boundaries (four-column numeric matrix) | row: has_match, packed_label | `rm_sky_constellation_at_b1875` |
 | `SKY.MEAN_OBLIQUITY` | jd_tt (TT Julian day, within 365250 days of 2451545) | obliquity, radians | `rm_sky_mean_obliquity` |
