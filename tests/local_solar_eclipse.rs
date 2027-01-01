@@ -173,7 +173,7 @@ fn uncertain_local_eclipse_matches_fixed_seed_monte_carlo() {
         .unwrap()
         .unwrap();
     assert_eq!(u.magnitude.value.to_bits(), center.magnitude.to_bits());
-    let mut seed = 20261231_u64;
+    let mut seed = 20_261_231_u64;
     let mut xx = 0.0;
     let mut yy = 0.0;
     // Antithetic pairs remove the mean and quadratic response. Normalise by the

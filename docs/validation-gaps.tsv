@@ -125,3 +125,4 @@ unix_from_jd_propagate	returns propagated uncertainty and derivatives, which the
 unix_from_jd_u	returns uncertainty and warning fields, which the scalar fixture report does not represent; checked in tests/time.rs
 ut1_from_tt_propagate	returns propagated uncertainty and derivatives, which the scalar fixture report does not represent; checked in tests/time.rs
 ut1_from_tt_u	returns uncertainty and warning fields, which the scalar fixture report does not represent; checked in tests/time.rs
+local_solar_eclipse_u	Independent-input uncertainty is tested in tests/local_solar_eclipse.rs and numeric_slope unit tests; the scalar fixture report covers the plain local_solar_eclipse model.
