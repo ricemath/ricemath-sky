@@ -622,7 +622,6 @@ def readme_text(current: str) -> str:
     return current
 
 
-
 def absent_names_text() -> str:
     """Keep existing omission reasons and add the deferred C number forms."""
     text = (ROOT / "php/not-in-this-package.tsv").read_text()
@@ -630,7 +629,10 @@ def absent_names_text() -> str:
     plan = load_plan()
     for func in plan.funcs:
         reason = skip_reason(func, plan.structs)
-        if reason == "the forms of this language come with its own task" and func.name not in listed:
+        if (
+            reason == "the forms of this language come with its own task"
+            and func.name not in listed
+        ):
             text = text.rstrip("\n") + f"\n{func.name}\t{reason}\n"
     return text
 
