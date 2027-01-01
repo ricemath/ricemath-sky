@@ -1281,3 +1281,35 @@ fn open_findings_have_dispositions() {
         assert!(ledger.contains(finding), "missing {finding}");
     }
 }
+
+/// Given the current findings, when the final grade is read, then the worst open
+/// grade and the assigned base identify the recheck without claiming a gate pass.
+#[test]
+fn recheck_grade_matches_open_findings() {
+    let report = root_file("docs/sverif/report.md");
+    let findings = report
+        .split("## Current findings (recheck 5)")
+        .nth(1)
+        .unwrap()
+        .split("## Historical evidence")
+        .next()
+        .unwrap();
+    let grades: Vec<&str> = findings
+        .lines()
+        .filter(|line| line.starts_with("| F") && line.contains("| OPEN |"))
+        .map(|line| line.split('|').nth(3).unwrap().trim())
+        .collect();
+    assert!(grades.iter().all(|grade| matches!(*grade, "A" | "B" | "C" | "D" | "F")));
+    let grade = grades.iter().max().copied().unwrap_or("A");
+    assert_eq!(
+        report.lines().last().unwrap(),
+        format!("SVERIF: {grade} 2027-01-01 d1f43dcf848ccc645d61316bbbb6131398594dc3")
+    );
+    for (finding, witness) in [
+        ("F1", "conjunction_oracle_points"),
+        ("F3", "public_documentation_inventory"),
+    ] {
+        let row = findings.lines().find(|line| line.starts_with(&format!("| {finding} |"))).unwrap();
+        assert!(row.contains("| CLOSED |") && row.contains(witness));
+    }
+}
