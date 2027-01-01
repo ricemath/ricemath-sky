@@ -52,20 +52,25 @@ func TestBatch(t *testing.T) {
 					} else if err != nil {
 						t.Fatal(err)
 					}
-					for i := range out {
-						if invalid && i == bad {
-							if !math.IsNaN(out[i]) {
-								t.Fatal("invalid result")
-							}
-							continue
-						}
-						want, e := tc.scalar(a[i], b[i])
-						if e != nil || math.Float64bits(out[i]) != math.Float64bits(want) {
-							t.Fatalf("bits at %d", i)
-						}
-					}
+					checkBatchOutputs(t, out, a, b, tc.scalar, invalid, bad)
 				}
 			}
 		})
+	}
+}
+
+func checkBatchOutputs(t *testing.T, out, a, b []float64, scalar func(float64, float64) (float64, error), invalid bool, bad int) {
+	t.Helper()
+	for i := range out {
+		if invalid && i == bad {
+			if !math.IsNaN(out[i]) {
+				t.Fatal("invalid result")
+			}
+			continue
+		}
+		want, e := scalar(a[i], b[i])
+		if e != nil || math.Float64bits(out[i]) != math.Float64bits(want) {
+			t.Fatalf("bits at %d", i)
+		}
 	}
 }

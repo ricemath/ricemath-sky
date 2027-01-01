@@ -123,7 +123,7 @@ Empty inputs return an empty array.
 
 ## Errors
 
-A failed call throws `SkyException`. No method returns a status number. The exception has
+A failed scalar call throws `SkyException`. No method returns a status number. The exception has
 `Kind` (the enum `SkyErrorKind`), `Field` (the input that failed), `Reason`, `Code`, `Set`,
 `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. `Set` tells which of the last
 five fields hold a value: 1 for `Expected`, 2 for `Found`, 4 for `Index`, 8 for
