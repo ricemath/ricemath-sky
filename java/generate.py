@@ -6,6 +6,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = (ROOT / "capi/include/ricemath_sky.h").read_text()
+# The forms of this language come with its own task. Their generated block
+# contains only number-form declarations and types; keep the plain header strict.
+HEADER = HEADER.split("/* @generated number forms:", 1)[0]
 
 
 def camel(name: str) -> str:

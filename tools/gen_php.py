@@ -622,6 +622,19 @@ def readme_text(current: str) -> str:
     return current
 
 
+
+def absent_names_text() -> str:
+    """Keep existing omission reasons and add the deferred C number forms."""
+    text = (ROOT / "php/not-in-this-package.tsv").read_text()
+    listed = {line.split("\t", 1)[0] for line in text.splitlines()}
+    plan = load_plan()
+    for func in plan.funcs:
+        reason = skip_reason(func, plan.structs)
+        if reason == "the forms of this language come with its own task" and func.name not in listed:
+            text = text.rstrip("\n") + f"\n{func.name}\t{reason}\n"
+    return text
+
+
 def targets() -> dict[pathlib.Path, str]:
     """Return each generated file with its text."""
     page = ROOT / "php/README.md"
@@ -630,6 +643,7 @@ def targets() -> dict[pathlib.Path, str]:
         ROOT / "php/src/Constants.php": constants_text(),
         ROOT / "php/src/Results.php": results_text(),
         ROOT / "php/src/Sky.php": sky_text(),
+        ROOT / "php/not-in-this-package.tsv": absent_names_text(),
     }
     if page.exists() and BEGIN in page.read_text():
         out[page] = readme_text(page.read_text())
