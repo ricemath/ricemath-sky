@@ -90,20 +90,23 @@ fn mean_obliquity_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_mean_obliquity(
+    let a = unsafe {
+        rm_sky_mean_obliquity(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b =
-            rm_sky_mean_obliquity_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_mean_obliquity_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -112,22 +115,25 @@ fn mean_obliquity_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_mean_obliquity(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_mean_obliquity_ratio(
+    let a =
+        unsafe { rm_sky_mean_obliquity(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_mean_obliquity_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -136,15 +142,17 @@ fn mean_obliquity_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_mean_obliquity(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_mean_obliquity_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+    let a = unsafe { rm_sky_mean_obliquity(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_mean_obliquity_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -153,20 +161,23 @@ fn nutation_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyNutationValuesF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_nutation(
+    let a = unsafe {
+        rm_sky_nutation(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_nutation_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
-            agrees(f64::from(formed.obliquity), plain.obliquity, 1e-6);
-        }
+        )
+    };
+    let b =
+        unsafe { rm_sky_nutation_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+        agrees(f64::from(formed.obliquity), plain.obliquity, 1e-6);
     }
 }
 
@@ -175,23 +186,25 @@ fn nutation_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_nutation(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_nutation_ratio(
+    let a = unsafe { rm_sky_nutation(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_nutation_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.obliquity, plain.obliquity, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.obliquity, plain.obliquity, 0.0);
     }
 }
 
@@ -200,16 +213,16 @@ fn nutation_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_nutation(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_nutation_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.obliquity, plain.obliquity, 0.0);
-        }
+    let a = unsafe { rm_sky_nutation(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe { rm_sky_nutation_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.obliquity, plain.obliquity, 0.0);
     }
 }
 
@@ -218,32 +231,36 @@ fn ecliptic_to_equatorial_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorialF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_ecliptic_to_equatorial(
+    let a = unsafe {
+        rm_sky_ecliptic_to_equatorial(
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             f64::from(0.409_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_ecliptic_to_equatorial_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_ecliptic_to_equatorial_f32(
             0.0_f32,
             0.0_f32,
             0.409_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(
+            f64::from(formed.right_ascension),
+            plain.right_ascension,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(
-                f64::from(formed.right_ascension),
-                plain.right_ascension,
-                1e-6,
-            );
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -252,15 +269,11 @@ fn ecliptic_to_equatorial_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_ecliptic_to_equatorial(
-            0.0,
-            0.0,
-            0.409,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_ecliptic_to_equatorial_ratio(
+    let a = unsafe {
+        rm_sky_ecliptic_to_equatorial(0.0, 0.0, 0.409, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_ecliptic_to_equatorial_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
@@ -269,14 +282,16 @@ fn ecliptic_to_equatorial_ratio_example() {
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -285,23 +300,26 @@ fn ecliptic_to_equatorial_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a =
-            rm_sky_ecliptic_to_equatorial(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_ecliptic_to_equatorial_i64(
+    let a = unsafe {
+        rm_sky_ecliptic_to_equatorial(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_ecliptic_to_equatorial_i64(
             0_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -310,28 +328,32 @@ fn equatorial_to_ecliptic_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEcliptic>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEclipticF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_ecliptic(
+    let a = unsafe {
+        rm_sky_equatorial_to_ecliptic(
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             f64::from(0.409_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_equatorial_to_ecliptic_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_ecliptic_f32(
             0.0_f32,
             0.0_f32,
             0.409_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
-            agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+        agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
     }
 }
 
@@ -340,15 +362,11 @@ fn equatorial_to_ecliptic_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEcliptic>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEcliptic>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_ecliptic(
-            0.0,
-            0.0,
-            0.409,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_equatorial_to_ecliptic_ratio(
+    let a = unsafe {
+        rm_sky_equatorial_to_ecliptic(0.0, 0.0, 0.409, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_ecliptic_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
@@ -357,14 +375,16 @@ fn equatorial_to_ecliptic_ratio_example() {
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.latitude, plain.latitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.latitude, plain.latitude, 0.0);
     }
 }
 
@@ -373,23 +393,26 @@ fn equatorial_to_ecliptic_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEcliptic>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEcliptic>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a =
-            rm_sky_equatorial_to_ecliptic(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_equatorial_to_ecliptic_i64(
+    let a = unsafe {
+        rm_sky_equatorial_to_ecliptic(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_ecliptic_i64(
             0_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.latitude, plain.latitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.latitude, plain.latitude, 0.0);
     }
 }
 
@@ -398,28 +421,32 @@ fn equatorial_to_horizontal_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontalF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_horizontal(
+    let a = unsafe {
+        rm_sky_equatorial_to_horizontal(
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_equatorial_to_horizontal_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_horizontal_f32(
             0.0_f32,
             0.0_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
-            agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
+        agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
     }
 }
 
@@ -428,28 +455,26 @@ fn equatorial_to_horizontal_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_horizontal(
-            0.0,
-            0.0,
-            0.0,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_equatorial_to_horizontal_ratio(
+    let a = unsafe {
+        rm_sky_equatorial_to_horizontal(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_horizontal_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.azimuth, plain.azimuth, 0.0);
-            agrees(formed.altitude, plain.altitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.azimuth, plain.azimuth, 0.0);
+        agrees(formed.altitude, plain.altitude, 0.0);
     }
 }
 
@@ -458,28 +483,26 @@ fn equatorial_to_horizontal_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_horizontal(
-            0.0,
-            0.0,
-            0.0,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_equatorial_to_horizontal_i64(
+    let a = unsafe {
+        rm_sky_equatorial_to_horizontal(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_horizontal_i64(
             0_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.azimuth, plain.azimuth, 0.0);
-            agrees(formed.altitude, plain.altitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.azimuth, plain.azimuth, 0.0);
+        agrees(formed.altitude, plain.altitude, 0.0);
     }
 }
 
@@ -488,28 +511,32 @@ fn horizontal_to_equatorial_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHourAngleDeclination>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHourAngleDeclinationF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_horizontal_to_equatorial(
+    let a = unsafe {
+        rm_sky_horizontal_to_equatorial(
             f64::from(0.0_f32),
             f64::from(0.5_f32),
             f64::from(0.8_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_horizontal_to_equatorial_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_horizontal_to_equatorial_f32(
             0.0_f32,
             0.5_f32,
             0.8_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.hour_angle), plain.hour_angle, 1e-6);
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.hour_angle), plain.hour_angle, 1e-6);
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -518,28 +545,26 @@ fn horizontal_to_equatorial_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHourAngleDeclination>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHourAngleDeclination>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_horizontal_to_equatorial(
-            0.0,
-            0.5,
-            0.8,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_horizontal_to_equatorial_ratio(
+    let a = unsafe {
+        rm_sky_horizontal_to_equatorial(0.0, 0.5, 0.8, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_horizontal_to_equatorial_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 4, den: 5 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.hour_angle, plain.hour_angle, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.hour_angle, plain.hour_angle, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -548,28 +573,26 @@ fn horizontal_to_equatorial_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHourAngleDeclination>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHourAngleDeclination>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_horizontal_to_equatorial(
-            0.0,
-            0.0,
-            0.0,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_horizontal_to_equatorial_i64(
+    let a = unsafe {
+        rm_sky_horizontal_to_equatorial(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_horizontal_to_equatorial_i64(
             0_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.hour_angle, plain.hour_angle, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.hour_angle, plain.hour_angle, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -578,27 +601,31 @@ fn parallactic_angle_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_parallactic_angle(
+    let a = unsafe {
+        rm_sky_parallactic_angle(
             f64::from(0.0_f32),
             f64::from(0.2_f32),
             f64::from(0.8_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_parallactic_angle_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_parallactic_angle_f32(
             0.0_f32,
             0.2_f32,
             0.8_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -607,21 +634,25 @@ fn parallactic_angle_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_parallactic_angle(0.0, 0.2, 0.8, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_parallactic_angle_ratio(
+    let a = unsafe {
+        rm_sky_parallactic_angle(0.0, 0.2, 0.8, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_parallactic_angle_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 5 },
             RmRatio { num: 4, den: 5 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -630,21 +661,25 @@ fn parallactic_angle_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_parallactic_angle(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_parallactic_angle_i64(
+    let a = unsafe {
+        rm_sky_parallactic_angle(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_parallactic_angle_i64(
             0_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -653,23 +688,27 @@ fn greenwich_mean_sidereal_time_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_greenwich_mean_sidereal_time(
+    let a = unsafe {
+        rm_sky_greenwich_mean_sidereal_time(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_greenwich_mean_sidereal_time_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_greenwich_mean_sidereal_time_f32(
             2_451_545.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -678,26 +717,26 @@ fn greenwich_mean_sidereal_time_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_greenwich_mean_sidereal_time(
-            2_451_545.0,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_greenwich_mean_sidereal_time_ratio(
+    let a = unsafe {
+        rm_sky_greenwich_mean_sidereal_time(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_greenwich_mean_sidereal_time_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -706,23 +745,23 @@ fn greenwich_mean_sidereal_time_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_greenwich_mean_sidereal_time(
-            2451545.0,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_greenwich_mean_sidereal_time_i64(
+    let a = unsafe {
+        rm_sky_greenwich_mean_sidereal_time(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_greenwich_mean_sidereal_time_i64(
             2451545_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -731,25 +770,29 @@ fn greenwich_apparent_sidereal_time_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_greenwich_apparent_sidereal_time(
+    let a = unsafe {
+        rm_sky_greenwich_apparent_sidereal_time(
             f64::from(2_460_000.5_f32),
             f64::from(2_460_000.5008_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_greenwich_apparent_sidereal_time_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_greenwich_apparent_sidereal_time_f32(
             2_460_000.5_f32,
             2_460_000.5008_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -758,14 +801,16 @@ fn greenwich_apparent_sidereal_time_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_greenwich_apparent_sidereal_time(
+    let a = unsafe {
+        rm_sky_greenwich_apparent_sidereal_time(
             2_460_000.5,
             2_460_000.5008,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_greenwich_apparent_sidereal_time_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_greenwich_apparent_sidereal_time_ratio(
             RmRatio {
                 num: 4920001,
                 den: 2,
@@ -776,13 +821,15 @@ fn greenwich_apparent_sidereal_time_ratio_example() {
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -791,25 +838,29 @@ fn greenwich_apparent_sidereal_time_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_greenwich_apparent_sidereal_time(
+    let a = unsafe {
+        rm_sky_greenwich_apparent_sidereal_time(
             2460000.0,
             2460000.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_greenwich_apparent_sidereal_time_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_greenwich_apparent_sidereal_time_i64(
             2460000_i64,
             2460000_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -818,29 +869,33 @@ fn angular_separation_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_angular_separation(
+    let a = unsafe {
+        rm_sky_angular_separation(
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             f64::from(1e-10_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_angular_separation_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_angular_separation_f32(
             0.0_f32,
             0.0_f32,
             1e-10_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -849,16 +904,18 @@ fn angular_separation_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_angular_separation(
+    let a = unsafe {
+        rm_sky_angular_separation(
             0.0,
             0.0,
             1e-10,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_angular_separation_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_angular_separation_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
@@ -868,13 +925,15 @@ fn angular_separation_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -883,29 +942,33 @@ fn angular_separation_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_angular_separation(
+    let a = unsafe {
+        rm_sky_angular_separation(
             0.0,
             0.0,
             0.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_angular_separation_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_angular_separation_i64(
             0_i64,
             0_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -914,34 +977,38 @@ fn precess_equatorial_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorialF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_precess_equatorial(
+    let a = unsafe {
+        rm_sky_precess_equatorial(
             f64::from(1.0_f32),
             f64::from(0.5_f32),
             f64::from(2_451_545.0_f32),
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_precess_equatorial_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_precess_equatorial_f32(
             1.0_f32,
             0.5_f32,
             2_451_545.0_f32,
             2_451_545.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(
+            f64::from(formed.right_ascension),
+            plain.right_ascension,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(
-                f64::from(formed.right_ascension),
-                plain.right_ascension,
-                1e-6,
-            );
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -950,16 +1017,18 @@ fn precess_equatorial_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_precess_equatorial(
+    let a = unsafe {
+        rm_sky_precess_equatorial(
             1.0,
             0.5,
             2_451_545.0,
             2_451_545.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_precess_equatorial_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_precess_equatorial_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 2 },
             RmRatio {
@@ -972,14 +1041,16 @@ fn precess_equatorial_ratio_example() {
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -988,30 +1059,34 @@ fn precess_equatorial_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_precess_equatorial(
+    let a = unsafe {
+        rm_sky_precess_equatorial(
             1.0,
             0.0,
             2451545.0,
             2451545.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_precess_equatorial_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_precess_equatorial_i64(
             1_i64,
             0_i64,
             2451545_i64,
             2451545_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1020,26 +1095,30 @@ fn equatorial_to_galactic_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyGalactic>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyGalacticF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_galactic(
+    let a = unsafe {
+        rm_sky_equatorial_to_galactic(
             f64::from(1.0_f32),
             f64::from(0.5_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_equatorial_to_galactic_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_galactic_f32(
             1.0_f32,
             0.5_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
-            agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+        agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
     }
 }
 
@@ -1048,21 +1127,25 @@ fn equatorial_to_galactic_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyGalactic>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyGalactic>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_galactic(1.0, 0.5, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_equatorial_to_galactic_ratio(
+    let a = unsafe {
+        rm_sky_equatorial_to_galactic(1.0, 0.5, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_galactic_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 2 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.latitude, plain.latitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.latitude, plain.latitude, 0.0);
     }
 }
 
@@ -1071,21 +1154,20 @@ fn equatorial_to_galactic_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyGalactic>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyGalactic>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equatorial_to_galactic(1.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_equatorial_to_galactic_i64(
-            1_i64,
-            0_i64,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.latitude, plain.latitude, 0.0);
-        }
+    let a = unsafe {
+        rm_sky_equatorial_to_galactic(1.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_equatorial_to_galactic_i64(1_i64, 0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.latitude, plain.latitude, 0.0);
     }
 }
 
@@ -1094,30 +1176,34 @@ fn galactic_to_equatorial_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorialF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_galactic_to_equatorial(
+    let a = unsafe {
+        rm_sky_galactic_to_equatorial(
             f64::from(1.0_f32),
             f64::from(0.5_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_galactic_to_equatorial_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_galactic_to_equatorial_f32(
             1.0_f32,
             0.5_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(
+            f64::from(formed.right_ascension),
+            plain.right_ascension,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(
-                f64::from(formed.right_ascension),
-                plain.right_ascension,
-                1e-6,
-            );
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -1126,21 +1212,25 @@ fn galactic_to_equatorial_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_galactic_to_equatorial(1.0, 0.5, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_galactic_to_equatorial_ratio(
+    let a = unsafe {
+        rm_sky_galactic_to_equatorial(1.0, 0.5, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_galactic_to_equatorial_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 2 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1149,21 +1239,20 @@ fn galactic_to_equatorial_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_galactic_to_equatorial(1.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_galactic_to_equatorial_i64(
-            1_i64,
-            0_i64,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+    let a = unsafe {
+        rm_sky_galactic_to_equatorial(1.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_galactic_to_equatorial_i64(1_i64, 0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1172,27 +1261,31 @@ fn phase_angle_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_phase_angle(
+    let a = unsafe {
+        rm_sky_phase_angle(
             f64::from(0.0_f32),
             f64::from(150_000_000.0_f32),
             f64::from(400_000.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_phase_angle_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_phase_angle_f32(
             0.0_f32,
             150_000_000.0_f32,
             400_000.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -1201,15 +1294,17 @@ fn phase_angle_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_phase_angle(
+    let a = unsafe {
+        rm_sky_phase_angle(
             0.0,
             150_000_000.0,
             400_000.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_phase_angle_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_phase_angle_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio {
                 num: 150000000,
@@ -1221,13 +1316,15 @@ fn phase_angle_ratio_example() {
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -1236,27 +1333,31 @@ fn phase_angle_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_phase_angle(
+    let a = unsafe {
+        rm_sky_phase_angle(
             0.0,
             150000000.0,
             400000.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_phase_angle_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_phase_angle_i64(
             0_i64,
             150000000_i64,
             400000_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -1265,20 +1366,23 @@ fn illuminated_fraction_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_illuminated_fraction(
+    let a = unsafe {
+        rm_sky_illuminated_fraction(
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b =
-            rm_sky_illuminated_fraction_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_illuminated_fraction_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -1287,19 +1391,21 @@ fn illuminated_fraction_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_illuminated_fraction(0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_illuminated_fraction_ratio(
+    let a = unsafe { rm_sky_illuminated_fraction(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_illuminated_fraction_ratio(
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -1308,15 +1414,17 @@ fn illuminated_fraction_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_illuminated_fraction(0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_illuminated_fraction_i64(0_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+    let a = unsafe { rm_sky_illuminated_fraction(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_illuminated_fraction_i64(0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -1325,29 +1433,33 @@ fn bright_limb_angle_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_bright_limb_angle(
+    let a = unsafe {
+        rm_sky_bright_limb_angle(
             f64::from(1.0_f32),
             f64::from(0.4_f32),
             f64::from(1.0_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_bright_limb_angle_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_bright_limb_angle_f32(
             1.0_f32,
             0.4_f32,
             1.0_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -1356,29 +1468,33 @@ fn bright_limb_angle_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_bright_limb_angle(
+    let a = unsafe {
+        rm_sky_bright_limb_angle(
             1.0,
             0.4,
             1.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_bright_limb_angle_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_bright_limb_angle_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 2, den: 5 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -1387,29 +1503,33 @@ fn bright_limb_angle_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_bright_limb_angle(
+    let a = unsafe {
+        rm_sky_bright_limb_angle(
             1.0,
             0.0,
             1.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_bright_limb_angle_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_bright_limb_angle_i64(
             1_i64,
             0_i64,
             1_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -1418,34 +1538,37 @@ fn moon_position_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonPositionValuesF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_position(
+    let a = unsafe {
+        rm_sky_moon_position(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+        agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
+        agrees(f64::from(formed.distance), plain.distance, 1e-6);
+        agrees(f64::from(formed.parallax), plain.parallax, 1e-6);
+        agrees(
+            f64::from(formed.apparent_longitude),
+            plain.apparent_longitude,
+            1e-6,
         );
-        let b =
-            rm_sky_moon_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
-            agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
-            agrees(f64::from(formed.distance), plain.distance, 1e-6);
-            agrees(f64::from(formed.parallax), plain.parallax, 1e-6);
-            agrees(
-                f64::from(formed.apparent_longitude),
-                plain.apparent_longitude,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.right_ascension),
-                plain.right_ascension,
-                1e-6,
-            );
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        agrees(
+            f64::from(formed.right_ascension),
+            plain.right_ascension,
+            1e-6,
+        );
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -1454,28 +1577,30 @@ fn moon_position_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_moon_position_ratio(
+    let a = unsafe { rm_sky_moon_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_moon_position_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.latitude, plain.latitude, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-            agrees(formed.parallax, plain.parallax, 0.0);
-            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.latitude, plain.latitude, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
+        agrees(formed.parallax, plain.parallax, 0.0);
+        agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1484,21 +1609,23 @@ fn moon_position_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_position(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_moon_position_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.longitude, plain.longitude, 0.0);
-            agrees(formed.latitude, plain.latitude, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-            agrees(formed.parallax, plain.parallax, 0.0);
-            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+    let a = unsafe { rm_sky_moon_position(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_moon_position_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.longitude, plain.longitude, 0.0);
+        agrees(formed.latitude, plain.latitude, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
+        agrees(formed.parallax, plain.parallax, 0.0);
+        agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1507,8 +1634,8 @@ fn moon_topocentric_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorialF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_topocentric(
+    let a = unsafe {
+        rm_sky_moon_topocentric(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.5_f32),
@@ -1516,8 +1643,10 @@ fn moon_topocentric_f32_example() {
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_topocentric_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_topocentric_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.5_f32,
@@ -1525,18 +1654,20 @@ fn moon_topocentric_f32_example() {
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(
+            f64::from(formed.right_ascension),
+            plain.right_ascension,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(
-                f64::from(formed.right_ascension),
-                plain.right_ascension,
-                1e-6,
-            );
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -1545,8 +1676,8 @@ fn moon_topocentric_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_topocentric(
+    let a = unsafe {
+        rm_sky_moon_topocentric(
             2_451_545.0,
             64.0,
             0.5,
@@ -1554,8 +1685,10 @@ fn moon_topocentric_ratio_example() {
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_topocentric_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_topocentric_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -1566,14 +1699,16 @@ fn moon_topocentric_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1582,8 +1717,8 @@ fn moon_topocentric_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_topocentric(
+    let a = unsafe {
+        rm_sky_moon_topocentric(
             2451545.0,
             64.0,
             0.0,
@@ -1591,8 +1726,10 @@ fn moon_topocentric_i64_example() {
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_topocentric_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_topocentric_i64(
             2451545_i64,
             64_i64,
             0_i64,
@@ -1600,14 +1737,16 @@ fn moon_topocentric_i64_example() {
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1616,8 +1755,8 @@ fn moon_horizontal_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontalF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_horizontal(
+    let a = unsafe {
+        rm_sky_moon_horizontal(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.5_f32),
@@ -1625,8 +1764,10 @@ fn moon_horizontal_f32_example() {
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_horizontal_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_horizontal_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.5_f32,
@@ -1634,14 +1775,16 @@ fn moon_horizontal_f32_example() {
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
-            agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
+        agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
     }
 }
 
@@ -1650,8 +1793,8 @@ fn moon_horizontal_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_horizontal(
+    let a = unsafe {
+        rm_sky_moon_horizontal(
             2_451_545.0,
             64.0,
             0.5,
@@ -1659,8 +1802,10 @@ fn moon_horizontal_ratio_example() {
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_horizontal_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_horizontal_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -1671,14 +1816,16 @@ fn moon_horizontal_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.azimuth, plain.azimuth, 0.0);
-            agrees(formed.altitude, plain.altitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.azimuth, plain.azimuth, 0.0);
+        agrees(formed.altitude, plain.altitude, 0.0);
     }
 }
 
@@ -1687,8 +1834,8 @@ fn moon_horizontal_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_horizontal(
+    let a = unsafe {
+        rm_sky_moon_horizontal(
             2451545.0,
             64.0,
             0.0,
@@ -1696,8 +1843,10 @@ fn moon_horizontal_i64_example() {
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_horizontal_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_horizontal_i64(
             2451545_i64,
             64_i64,
             0_i64,
@@ -1705,14 +1854,16 @@ fn moon_horizontal_i64_example() {
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.azimuth, plain.azimuth, 0.0);
-            agrees(formed.altitude, plain.altitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.azimuth, plain.azimuth, 0.0);
+        agrees(formed.altitude, plain.altitude, 0.0);
     }
 }
 
@@ -1721,34 +1872,38 @@ fn moon_rise_set_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEventsF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_rise_set(
+    let a = unsafe {
+        rm_sky_moon_rise_set(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.8_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_rise_set_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_rise_set_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.8_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.rise), plain.rise, 1e-6);
-            agrees(f64::from(formed.transit), plain.transit, 1e-6);
-            agrees(f64::from(formed.set), plain.set, 1e-6);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.rise), plain.rise, 1e-6);
+        agrees(f64::from(formed.transit), plain.transit, 1e-6);
+        agrees(f64::from(formed.set), plain.set, 1e-6);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -1757,16 +1912,18 @@ fn moon_rise_set_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_rise_set(
+    let a = unsafe {
+        rm_sky_moon_rise_set(
             2_451_545.0,
             64.0,
             0.8,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_rise_set_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_rise_set_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -1776,18 +1933,20 @@ fn moon_rise_set_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rise, plain.rise, 0.0);
-            agrees(formed.transit, plain.transit, 0.0);
-            agrees(formed.set, plain.set, 0.0);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rise, plain.rise, 0.0);
+        agrees(formed.transit, plain.transit, 0.0);
+        agrees(formed.set, plain.set, 0.0);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -1796,34 +1955,38 @@ fn moon_rise_set_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_rise_set(
+    let a = unsafe {
+        rm_sky_moon_rise_set(
             2451545.0,
             64.0,
             0.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_moon_rise_set_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_rise_set_i64(
             2451545_i64,
             64_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rise, plain.rise, 0.0);
-            agrees(formed.transit, plain.transit, 0.0);
-            agrees(formed.set, plain.set, 0.0);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rise, plain.rise, 0.0);
+        agrees(formed.transit, plain.transit, 0.0);
+        agrees(formed.set, plain.set, 0.0);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -1832,26 +1995,25 @@ fn geocentric_observer_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyObserverPosition>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyObserverPositionF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_geocentric_observer(
+    let a = unsafe {
+        rm_sky_geocentric_observer(
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_geocentric_observer_f32(
-            0.0_f32,
-            0.0_f32,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.rho_sin), plain.rho_sin, 1e-6);
-            agrees(f64::from(formed.rho_cos), plain.rho_cos, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_geocentric_observer_f32(0.0_f32, 0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.rho_sin), plain.rho_sin, 1e-6);
+        agrees(f64::from(formed.rho_cos), plain.rho_cos, 1e-6);
     }
 }
 
@@ -1860,21 +2022,24 @@ fn geocentric_observer_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyObserverPosition>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyObserverPosition>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_geocentric_observer(0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_geocentric_observer_ratio(
+    let a =
+        unsafe { rm_sky_geocentric_observer(0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_geocentric_observer_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rho_sin, plain.rho_sin, 0.0);
-            agrees(formed.rho_cos, plain.rho_cos, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rho_sin, plain.rho_sin, 0.0);
+        agrees(formed.rho_cos, plain.rho_cos, 0.0);
     }
 }
 
@@ -1883,21 +2048,19 @@ fn geocentric_observer_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyObserverPosition>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyObserverPosition>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_geocentric_observer(0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_geocentric_observer_i64(
-            0_i64,
-            0_i64,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rho_sin, plain.rho_sin, 0.0);
-            agrees(formed.rho_cos, plain.rho_cos, 0.0);
-        }
+    let a =
+        unsafe { rm_sky_geocentric_observer(0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_geocentric_observer_i64(0_i64, 0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rho_sin, plain.rho_sin, 0.0);
+        agrees(formed.rho_cos, plain.rho_cos, 0.0);
     }
 }
 
@@ -1906,8 +2069,8 @@ fn topocentric_equatorial_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorialF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_topocentric_equatorial(
+    let a = unsafe {
+        rm_sky_topocentric_equatorial(
             f64::from(1.0_f32),
             f64::from(0.0_f32),
             f64::from(1_000_000.0_f32),
@@ -1916,8 +2079,10 @@ fn topocentric_equatorial_f32_example() {
             f64::from(1.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_topocentric_equatorial_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_topocentric_equatorial_f32(
             1.0_f32,
             0.0_f32,
             1_000_000.0_f32,
@@ -1926,18 +2091,20 @@ fn topocentric_equatorial_f32_example() {
             1.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(
+            f64::from(formed.right_ascension),
+            plain.right_ascension,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(
-                f64::from(formed.right_ascension),
-                plain.right_ascension,
-                1e-6,
-            );
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -1946,8 +2113,8 @@ fn topocentric_equatorial_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_topocentric_equatorial(
+    let a = unsafe {
+        rm_sky_topocentric_equatorial(
             1.0,
             0.0,
             1_000_000.0,
@@ -1956,8 +2123,10 @@ fn topocentric_equatorial_ratio_example() {
             1.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_topocentric_equatorial_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_topocentric_equatorial_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
@@ -1969,14 +2138,16 @@ fn topocentric_equatorial_ratio_example() {
             RmRatio { num: 1, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -1985,8 +2156,8 @@ fn topocentric_equatorial_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyEquatorial>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_topocentric_equatorial(
+    let a = unsafe {
+        rm_sky_topocentric_equatorial(
             1.0,
             0.0,
             1000000.0,
@@ -1995,8 +2166,10 @@ fn topocentric_equatorial_i64_example() {
             1.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_topocentric_equatorial_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_topocentric_equatorial_i64(
             1_i64,
             0_i64,
             1000000_i64,
@@ -2005,14 +2178,16 @@ fn topocentric_equatorial_i64_example() {
             1_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -2021,29 +2196,29 @@ fn moon_illumination_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonIlluminationValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonIlluminationValuesF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_illumination(
+    let a = unsafe {
+        rm_sky_moon_illumination(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    let b = unsafe {
+        rm_sky_moon_illumination_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.elongation), plain.elongation, 1e-6);
+        agrees(f64::from(formed.phase_angle), plain.phase_angle, 1e-6);
+        agrees(
+            f64::from(formed.illuminated_fraction),
+            plain.illuminated_fraction,
+            1e-6,
         );
-        let b = rm_sky_moon_illumination_f32(
-            2_451_545.0_f32,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.elongation), plain.elongation, 1e-6);
-            agrees(f64::from(formed.phase_angle), plain.phase_angle, 1e-6);
-            agrees(
-                f64::from(formed.illuminated_fraction),
-                plain.illuminated_fraction,
-                1e-6,
-            );
-        }
     }
 }
 
@@ -2052,24 +2227,27 @@ fn moon_illumination_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonIlluminationValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonIlluminationValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_illumination(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_moon_illumination_ratio(
+    let a =
+        unsafe { rm_sky_moon_illumination(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_moon_illumination_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.elongation, plain.elongation, 0.0);
-            agrees(formed.phase_angle, plain.phase_angle, 0.0);
-            agrees(formed.illuminated_fraction, plain.illuminated_fraction, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.elongation, plain.elongation, 0.0);
+        agrees(formed.phase_angle, plain.phase_angle, 0.0);
+        agrees(formed.illuminated_fraction, plain.illuminated_fraction, 0.0);
     }
 }
 
@@ -2078,18 +2256,20 @@ fn moon_illumination_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonIlluminationValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonIlluminationValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_moon_illumination(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_sky_moon_illumination_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.elongation, plain.elongation, 0.0);
-            agrees(formed.phase_angle, plain.phase_angle, 0.0);
-            agrees(formed.illuminated_fraction, plain.illuminated_fraction, 0.0);
-        }
+    let a =
+        unsafe { rm_sky_moon_illumination(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_moon_illumination_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.elongation, plain.elongation, 0.0);
+        agrees(formed.phase_angle, plain.phase_angle, 0.0);
+        agrees(formed.illuminated_fraction, plain.illuminated_fraction, 0.0);
     }
 }
 
@@ -2098,24 +2278,24 @@ fn next_moon_quarter_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonQuarter>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonQuarterF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_quarter(
+    let a = unsafe {
+        rm_sky_next_moon_quarter(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_next_moon_quarter_f32(
-            2_451_545.0_f32,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.quarter, plain.quarter);
-            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_moon_quarter_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.quarter, plain.quarter);
+        agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
     }
 }
 
@@ -2124,23 +2304,26 @@ fn next_moon_quarter_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonQuarter>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonQuarter>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_quarter(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_moon_quarter_ratio(
+    let a =
+        unsafe { rm_sky_next_moon_quarter(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_moon_quarter_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.quarter, plain.quarter);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.quarter, plain.quarter);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
     }
 }
 
@@ -2149,17 +2332,19 @@ fn next_moon_quarter_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonQuarter>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonQuarter>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_quarter(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_sky_next_moon_quarter_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.quarter, plain.quarter);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-        }
+    let a =
+        unsafe { rm_sky_next_moon_quarter(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_moon_quarter_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.quarter, plain.quarter);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
     }
 }
 
@@ -2168,22 +2353,25 @@ fn next_moon_apsis_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonApsis>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonApsisF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_apsis(
+    let a = unsafe {
+        rm_sky_next_moon_apsis(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b =
-            rm_sky_next_moon_apsis_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.perigee, plain.perigee);
-            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
-            agrees(f64::from(formed.distance), plain.distance, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_moon_apsis_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.perigee, plain.perigee);
+        agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+        agrees(f64::from(formed.distance), plain.distance, 1e-6);
     }
 }
 
@@ -2192,24 +2380,27 @@ fn next_moon_apsis_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonApsis>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonApsis>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_apsis(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_moon_apsis_ratio(
+    let a =
+        unsafe { rm_sky_next_moon_apsis(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_moon_apsis_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.perigee, plain.perigee);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.perigee, plain.perigee);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
     }
 }
 
@@ -2218,17 +2409,19 @@ fn next_moon_apsis_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonApsis>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonApsis>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_apsis(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_moon_apsis_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.perigee, plain.perigee);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-        }
+    let a = unsafe { rm_sky_next_moon_apsis(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_moon_apsis_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.perigee, plain.perigee);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
     }
 }
 
@@ -2237,21 +2430,24 @@ fn next_moon_node_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonNodeF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_node(
+    let a = unsafe {
+        rm_sky_next_moon_node(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b =
-            rm_sky_next_moon_node_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.ascending, plain.ascending);
-            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_moon_node_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.ascending, plain.ascending);
+        agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
     }
 }
 
@@ -2260,23 +2456,26 @@ fn next_moon_node_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_node(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_moon_node_ratio(
+    let a =
+        unsafe { rm_sky_next_moon_node(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_moon_node_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.ascending, plain.ascending);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.ascending, plain.ascending);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
     }
 }
 
@@ -2285,16 +2484,18 @@ fn next_moon_node_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_moon_node(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_moon_node_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.ascending, plain.ascending);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-        }
+    let a = unsafe { rm_sky_next_moon_node(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_moon_node_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.ascending, plain.ascending);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
     }
 }
 
@@ -2303,35 +2504,35 @@ fn next_lunar_eclipse_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLunarEclipseF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_lunar_eclipse(
+    let a = unsafe {
+        rm_sky_next_lunar_eclipse(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_lunar_eclipse_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.kind, plain.kind);
+        agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+        agrees(f64::from(formed.separation), plain.separation, 1e-6);
+        agrees(
+            f64::from(formed.umbral_magnitude),
+            plain.umbral_magnitude,
+            1e-6,
         );
-        let b = rm_sky_next_lunar_eclipse_f32(
-            2_451_545.0_f32,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
+        agrees(
+            f64::from(formed.penumbral_magnitude),
+            plain.penumbral_magnitude,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.kind, plain.kind);
-            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
-            agrees(f64::from(formed.separation), plain.separation, 1e-6);
-            agrees(
-                f64::from(formed.umbral_magnitude),
-                plain.umbral_magnitude,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.penumbral_magnitude),
-                plain.penumbral_magnitude,
-                1e-6,
-            );
-        }
     }
 }
 
@@ -2340,26 +2541,30 @@ fn next_lunar_eclipse_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_lunar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_lunar_eclipse_ratio(
+    let a = unsafe {
+        rm_sky_next_lunar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_next_lunar_eclipse_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.separation, plain.separation, 0.0);
-            agrees(formed.umbral_magnitude, plain.umbral_magnitude, 0.0);
-            agrees(formed.penumbral_magnitude, plain.penumbral_magnitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.separation, plain.separation, 0.0);
+        agrees(formed.umbral_magnitude, plain.umbral_magnitude, 0.0);
+        agrees(formed.penumbral_magnitude, plain.penumbral_magnitude, 0.0);
     }
 }
 
@@ -2368,20 +2573,22 @@ fn next_lunar_eclipse_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_lunar_eclipse(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_sky_next_lunar_eclipse_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.separation, plain.separation, 0.0);
-            agrees(formed.umbral_magnitude, plain.umbral_magnitude, 0.0);
-            agrees(formed.penumbral_magnitude, plain.penumbral_magnitude, 0.0);
-        }
+    let a =
+        unsafe { rm_sky_next_lunar_eclipse(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_lunar_eclipse_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.separation, plain.separation, 0.0);
+        agrees(formed.umbral_magnitude, plain.umbral_magnitude, 0.0);
+        agrees(formed.penumbral_magnitude, plain.penumbral_magnitude, 0.0);
     }
 }
 
@@ -2390,25 +2597,25 @@ fn next_solar_eclipse_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySolarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySolarEclipseF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_solar_eclipse(
+    let a = unsafe {
+        rm_sky_next_solar_eclipse(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_next_solar_eclipse_f32(
-            2_451_545.0_f32,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.kind, plain.kind);
-            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
-            agrees(f64::from(formed.axis_distance), plain.axis_distance, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_solar_eclipse_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.kind, plain.kind);
+        agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+        agrees(f64::from(formed.axis_distance), plain.axis_distance, 1e-6);
     }
 }
 
@@ -2417,24 +2624,28 @@ fn next_solar_eclipse_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySolarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySolarEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_solar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_solar_eclipse_ratio(
+    let a = unsafe {
+        rm_sky_next_solar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_next_solar_eclipse_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.axis_distance, plain.axis_distance, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.axis_distance, plain.axis_distance, 0.0);
     }
 }
 
@@ -2443,18 +2654,20 @@ fn next_solar_eclipse_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySolarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySolarEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_solar_eclipse(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_sky_next_solar_eclipse_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.axis_distance, plain.axis_distance, 0.0);
-        }
+    let a =
+        unsafe { rm_sky_next_solar_eclipse(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_next_solar_eclipse_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.axis_distance, plain.axis_distance, 0.0);
     }
 }
 
@@ -2463,8 +2676,8 @@ fn local_solar_eclipse_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLocalEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLocalEclipseF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_local_solar_eclipse(
+    let a = unsafe {
+        rm_sky_local_solar_eclipse(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.5_f32),
@@ -2472,8 +2685,10 @@ fn local_solar_eclipse_f32_example() {
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_local_solar_eclipse_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_local_solar_eclipse_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.5_f32,
@@ -2481,64 +2696,66 @@ fn local_solar_eclipse_f32_example() {
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.has_eclipse, plain.has_eclipse);
+        assert_eq!(formed.has_second_contact, plain.has_second_contact);
+        assert_eq!(formed.has_third_contact, plain.has_third_contact);
+        assert_eq!(formed.kind, plain.kind);
+        agrees(f64::from(formed.maximum_jd_tt), plain.maximum_jd_tt, 1e-6);
+        agrees(
+            f64::from(formed.maximum_sun_altitude),
+            plain.maximum_sun_altitude,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.has_eclipse, plain.has_eclipse);
-            assert_eq!(formed.has_second_contact, plain.has_second_contact);
-            assert_eq!(formed.has_third_contact, plain.has_third_contact);
-            assert_eq!(formed.kind, plain.kind);
-            agrees(f64::from(formed.maximum_jd_tt), plain.maximum_jd_tt, 1e-6);
-            agrees(
-                f64::from(formed.maximum_sun_altitude),
-                plain.maximum_sun_altitude,
-                1e-6,
-            );
-            agrees(f64::from(formed.magnitude), plain.magnitude, 1e-6);
-            agrees(f64::from(formed.moon_sun_ratio), plain.moon_sun_ratio, 1e-6);
-            agrees(
-                f64::from(formed.first_contact_jd_tt),
-                plain.first_contact_jd_tt,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.first_contact_sun_altitude),
-                plain.first_contact_sun_altitude,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.second_contact_jd_tt),
-                plain.second_contact_jd_tt,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.second_contact_sun_altitude),
-                plain.second_contact_sun_altitude,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.third_contact_jd_tt),
-                plain.third_contact_jd_tt,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.third_contact_sun_altitude),
-                plain.third_contact_sun_altitude,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.fourth_contact_jd_tt),
-                plain.fourth_contact_jd_tt,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.fourth_contact_sun_altitude),
-                plain.fourth_contact_sun_altitude,
-                1e-6,
-            );
-        }
+        agrees(f64::from(formed.magnitude), plain.magnitude, 1e-6);
+        agrees(f64::from(formed.moon_sun_ratio), plain.moon_sun_ratio, 1e-6);
+        agrees(
+            f64::from(formed.first_contact_jd_tt),
+            plain.first_contact_jd_tt,
+            1e-6,
+        );
+        agrees(
+            f64::from(formed.first_contact_sun_altitude),
+            plain.first_contact_sun_altitude,
+            1e-6,
+        );
+        agrees(
+            f64::from(formed.second_contact_jd_tt),
+            plain.second_contact_jd_tt,
+            1e-6,
+        );
+        agrees(
+            f64::from(formed.second_contact_sun_altitude),
+            plain.second_contact_sun_altitude,
+            1e-6,
+        );
+        agrees(
+            f64::from(formed.third_contact_jd_tt),
+            plain.third_contact_jd_tt,
+            1e-6,
+        );
+        agrees(
+            f64::from(formed.third_contact_sun_altitude),
+            plain.third_contact_sun_altitude,
+            1e-6,
+        );
+        agrees(
+            f64::from(formed.fourth_contact_jd_tt),
+            plain.fourth_contact_jd_tt,
+            1e-6,
+        );
+        agrees(
+            f64::from(formed.fourth_contact_sun_altitude),
+            plain.fourth_contact_sun_altitude,
+            1e-6,
+        );
     }
 }
 
@@ -2547,8 +2764,8 @@ fn local_solar_eclipse_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLocalEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLocalEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_local_solar_eclipse(
+    let a = unsafe {
+        rm_sky_local_solar_eclipse(
             2_451_545.0,
             64.0,
             0.5,
@@ -2556,8 +2773,10 @@ fn local_solar_eclipse_ratio_example() {
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_local_solar_eclipse_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_local_solar_eclipse_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -2568,44 +2787,46 @@ fn local_solar_eclipse_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.has_eclipse, plain.has_eclipse);
+        assert_eq!(formed.has_second_contact, plain.has_second_contact);
+        assert_eq!(formed.has_third_contact, plain.has_third_contact);
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.maximum_jd_tt, plain.maximum_jd_tt, 0.0);
+        agrees(formed.maximum_sun_altitude, plain.maximum_sun_altitude, 0.0);
+        agrees(formed.magnitude, plain.magnitude, 0.0);
+        agrees(formed.moon_sun_ratio, plain.moon_sun_ratio, 0.0);
+        agrees(formed.first_contact_jd_tt, plain.first_contact_jd_tt, 0.0);
+        agrees(
+            formed.first_contact_sun_altitude,
+            plain.first_contact_sun_altitude,
+            0.0,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.has_eclipse, plain.has_eclipse);
-            assert_eq!(formed.has_second_contact, plain.has_second_contact);
-            assert_eq!(formed.has_third_contact, plain.has_third_contact);
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.maximum_jd_tt, plain.maximum_jd_tt, 0.0);
-            agrees(formed.maximum_sun_altitude, plain.maximum_sun_altitude, 0.0);
-            agrees(formed.magnitude, plain.magnitude, 0.0);
-            agrees(formed.moon_sun_ratio, plain.moon_sun_ratio, 0.0);
-            agrees(formed.first_contact_jd_tt, plain.first_contact_jd_tt, 0.0);
-            agrees(
-                formed.first_contact_sun_altitude,
-                plain.first_contact_sun_altitude,
-                0.0,
-            );
-            agrees(formed.second_contact_jd_tt, plain.second_contact_jd_tt, 0.0);
-            agrees(
-                formed.second_contact_sun_altitude,
-                plain.second_contact_sun_altitude,
-                0.0,
-            );
-            agrees(formed.third_contact_jd_tt, plain.third_contact_jd_tt, 0.0);
-            agrees(
-                formed.third_contact_sun_altitude,
-                plain.third_contact_sun_altitude,
-                0.0,
-            );
-            agrees(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt, 0.0);
-            agrees(
-                formed.fourth_contact_sun_altitude,
-                plain.fourth_contact_sun_altitude,
-                0.0,
-            );
-        }
+        agrees(formed.second_contact_jd_tt, plain.second_contact_jd_tt, 0.0);
+        agrees(
+            formed.second_contact_sun_altitude,
+            plain.second_contact_sun_altitude,
+            0.0,
+        );
+        agrees(formed.third_contact_jd_tt, plain.third_contact_jd_tt, 0.0);
+        agrees(
+            formed.third_contact_sun_altitude,
+            plain.third_contact_sun_altitude,
+            0.0,
+        );
+        agrees(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt, 0.0);
+        agrees(
+            formed.fourth_contact_sun_altitude,
+            plain.fourth_contact_sun_altitude,
+            0.0,
+        );
     }
 }
 
@@ -2614,8 +2835,8 @@ fn local_solar_eclipse_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLocalEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLocalEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_local_solar_eclipse(
+    let a = unsafe {
+        rm_sky_local_solar_eclipse(
             2451545.0,
             64.0,
             0.0,
@@ -2623,8 +2844,10 @@ fn local_solar_eclipse_i64_example() {
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_local_solar_eclipse_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_local_solar_eclipse_i64(
             2451545_i64,
             64_i64,
             0_i64,
@@ -2632,44 +2855,46 @@ fn local_solar_eclipse_i64_example() {
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.has_eclipse, plain.has_eclipse);
+        assert_eq!(formed.has_second_contact, plain.has_second_contact);
+        assert_eq!(formed.has_third_contact, plain.has_third_contact);
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.maximum_jd_tt, plain.maximum_jd_tt, 0.0);
+        agrees(formed.maximum_sun_altitude, plain.maximum_sun_altitude, 0.0);
+        agrees(formed.magnitude, plain.magnitude, 0.0);
+        agrees(formed.moon_sun_ratio, plain.moon_sun_ratio, 0.0);
+        agrees(formed.first_contact_jd_tt, plain.first_contact_jd_tt, 0.0);
+        agrees(
+            formed.first_contact_sun_altitude,
+            plain.first_contact_sun_altitude,
+            0.0,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.has_eclipse, plain.has_eclipse);
-            assert_eq!(formed.has_second_contact, plain.has_second_contact);
-            assert_eq!(formed.has_third_contact, plain.has_third_contact);
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.maximum_jd_tt, plain.maximum_jd_tt, 0.0);
-            agrees(formed.maximum_sun_altitude, plain.maximum_sun_altitude, 0.0);
-            agrees(formed.magnitude, plain.magnitude, 0.0);
-            agrees(formed.moon_sun_ratio, plain.moon_sun_ratio, 0.0);
-            agrees(formed.first_contact_jd_tt, plain.first_contact_jd_tt, 0.0);
-            agrees(
-                formed.first_contact_sun_altitude,
-                plain.first_contact_sun_altitude,
-                0.0,
-            );
-            agrees(formed.second_contact_jd_tt, plain.second_contact_jd_tt, 0.0);
-            agrees(
-                formed.second_contact_sun_altitude,
-                plain.second_contact_sun_altitude,
-                0.0,
-            );
-            agrees(formed.third_contact_jd_tt, plain.third_contact_jd_tt, 0.0);
-            agrees(
-                formed.third_contact_sun_altitude,
-                plain.third_contact_sun_altitude,
-                0.0,
-            );
-            agrees(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt, 0.0);
-            agrees(
-                formed.fourth_contact_sun_altitude,
-                plain.fourth_contact_sun_altitude,
-                0.0,
-            );
-        }
+        agrees(formed.second_contact_jd_tt, plain.second_contact_jd_tt, 0.0);
+        agrees(
+            formed.second_contact_sun_altitude,
+            plain.second_contact_sun_altitude,
+            0.0,
+        );
+        agrees(formed.third_contact_jd_tt, plain.third_contact_jd_tt, 0.0);
+        agrees(
+            formed.third_contact_sun_altitude,
+            plain.third_contact_sun_altitude,
+            0.0,
+        );
+        agrees(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt, 0.0);
+        agrees(
+            formed.fourth_contact_sun_altitude,
+            plain.fourth_contact_sun_altitude,
+            0.0,
+        );
     }
 }
 
@@ -2678,8 +2903,8 @@ fn next_apsis_kepler_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyApsisEventF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_apsis_kepler(
+    let a = unsafe {
+        rm_sky_next_apsis_kepler(
             f64::from(2_451_545.0_f32),
             0,
             f64::from(2_451_545.0_f32),
@@ -2689,8 +2914,10 @@ fn next_apsis_kepler_f32_example() {
             f64::from(0.5_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_next_apsis_kepler_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_apsis_kepler_f32(
             2_451_545.0_f32,
             0,
             2_451_545.0_f32,
@@ -2700,14 +2927,16 @@ fn next_apsis_kepler_f32_example() {
             0.5_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
-            agrees(f64::from(formed.distance), plain.distance, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+        agrees(f64::from(formed.distance), plain.distance, 1e-6);
     }
 }
 
@@ -2716,8 +2945,8 @@ fn next_apsis_kepler_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_apsis_kepler(
+    let a = unsafe {
+        rm_sky_next_apsis_kepler(
             2_451_545.0,
             0,
             2_451_545.0,
@@ -2727,8 +2956,10 @@ fn next_apsis_kepler_ratio_example() {
             0.5,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_next_apsis_kepler_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_apsis_kepler_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -2747,14 +2978,16 @@ fn next_apsis_kepler_ratio_example() {
             RmRatio { num: 1, den: 2 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
     }
 }
 
@@ -2763,8 +2996,8 @@ fn next_apsis_kepler_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_apsis_kepler(
+    let a = unsafe {
+        rm_sky_next_apsis_kepler(
             2451545.0,
             0,
             2451545.0,
@@ -2774,8 +3007,10 @@ fn next_apsis_kepler_i64_example() {
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_next_apsis_kepler_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_apsis_kepler_i64(
             2451545_i64,
             0,
             2451545_i64,
@@ -2785,14 +3020,16 @@ fn next_apsis_kepler_i64_example() {
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.jd_tt, plain.jd_tt, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.jd_tt, plain.jd_tt, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
     }
 }
 
@@ -2801,27 +3038,31 @@ fn refraction_from_apparent_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_refraction_from_apparent(
+    let a = unsafe {
+        rm_sky_refraction_from_apparent(
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             f64::from(10.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_refraction_from_apparent_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_refraction_from_apparent_f32(
             0.0_f32,
             0.0_f32,
             10.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -2830,27 +3071,25 @@ fn refraction_from_apparent_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_refraction_from_apparent(
-            0.0,
-            0.0,
-            10.0,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_refraction_from_apparent_ratio(
+    let a = unsafe {
+        rm_sky_refraction_from_apparent(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_refraction_from_apparent_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 10, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -2859,27 +3098,25 @@ fn refraction_from_apparent_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_refraction_from_apparent(
-            0.0,
-            0.0,
-            10.0,
-            plain.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        let b = rm_sky_refraction_from_apparent_i64(
+    let a = unsafe {
+        rm_sky_refraction_from_apparent(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_refraction_from_apparent_i64(
             0_i64,
             0_i64,
             10_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -2888,27 +3125,31 @@ fn refraction_from_true_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_refraction_from_true(
+    let a = unsafe {
+        rm_sky_refraction_from_true(
             f64::from(0.0_f32),
             f64::from(0.0_f32),
             f64::from(10.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_refraction_from_true_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_refraction_from_true_f32(
             0.0_f32,
             0.0_f32,
             10.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -2917,22 +3158,25 @@ fn refraction_from_true_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a =
-            rm_sky_refraction_from_true(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_refraction_from_true_ratio(
+    let a = unsafe {
+        rm_sky_refraction_from_true(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_refraction_from_true_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 10, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -2941,22 +3185,25 @@ fn refraction_from_true_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a =
-            rm_sky_refraction_from_true(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_refraction_from_true_i64(
+    let a = unsafe {
+        rm_sky_refraction_from_true(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_refraction_from_true_i64(
             0_i64,
             0_i64,
             10_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -2965,32 +3212,35 @@ fn sun_position_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySunPositionValuesF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_position(
+    let a = unsafe {
+        rm_sky_sun_position(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.true_longitude), plain.true_longitude, 1e-6);
+        agrees(
+            f64::from(formed.apparent_longitude),
+            plain.apparent_longitude,
+            1e-6,
         );
-        let b =
-            rm_sky_sun_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.true_longitude), plain.true_longitude, 1e-6);
-            agrees(
-                f64::from(formed.apparent_longitude),
-                plain.apparent_longitude,
-                1e-6,
-            );
-            agrees(f64::from(formed.distance), plain.distance, 1e-6);
-            agrees(
-                f64::from(formed.right_ascension),
-                plain.right_ascension,
-                1e-6,
-            );
-            agrees(f64::from(formed.declination), plain.declination, 1e-6);
-        }
+        agrees(f64::from(formed.distance), plain.distance, 1e-6);
+        agrees(
+            f64::from(formed.right_ascension),
+            plain.right_ascension,
+            1e-6,
+        );
+        agrees(f64::from(formed.declination), plain.declination, 1e-6);
     }
 }
 
@@ -2999,26 +3249,28 @@ fn sun_position_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_sun_position_ratio(
+    let a = unsafe { rm_sky_sun_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_sun_position_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.true_longitude, plain.true_longitude, 0.0);
-            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.true_longitude, plain.true_longitude, 0.0);
+        agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -3027,19 +3279,20 @@ fn sun_position_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_position(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_sun_position_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.true_longitude, plain.true_longitude, 0.0);
-            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
-            agrees(formed.distance, plain.distance, 0.0);
-            agrees(formed.right_ascension, plain.right_ascension, 0.0);
-            agrees(formed.declination, plain.declination, 0.0);
-        }
+    let a = unsafe { rm_sky_sun_position(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b =
+        unsafe { rm_sky_sun_position_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.true_longitude, plain.true_longitude, 0.0);
+        agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+        agrees(formed.distance, plain.distance, 0.0);
+        agrees(formed.right_ascension, plain.right_ascension, 0.0);
+        agrees(formed.declination, plain.declination, 0.0);
     }
 }
 
@@ -3048,23 +3301,23 @@ fn equation_of_time_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equation_of_time(
+    let a = unsafe {
+        rm_sky_equation_of_time(
             f64::from(2_451_545.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_equation_of_time_f32(
-            2_451_545.0_f32,
-            formed.as_mut_ptr(),
-            core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_equation_of_time_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3073,22 +3326,25 @@ fn equation_of_time_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equation_of_time(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_equation_of_time_ratio(
+    let a =
+        unsafe { rm_sky_equation_of_time(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_equation_of_time_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3097,16 +3353,18 @@ fn equation_of_time_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equation_of_time(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b =
-            rm_sky_equation_of_time_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+    let a =
+        unsafe { rm_sky_equation_of_time(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_equation_of_time_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3115,27 +3373,31 @@ fn sun_hour_angle_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_hour_angle(
+    let a = unsafe {
+        rm_sky_sun_hour_angle(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_hour_angle_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_hour_angle_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3144,15 +3406,17 @@ fn sun_hour_angle_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_hour_angle(
+    let a = unsafe {
+        rm_sky_sun_hour_angle(
             2_451_545.0,
             64.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_hour_angle_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_hour_angle_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -3161,13 +3425,15 @@ fn sun_hour_angle_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3176,27 +3442,31 @@ fn sun_hour_angle_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_hour_angle(
+    let a = unsafe {
+        rm_sky_sun_hour_angle(
             2451545.0,
             64.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_hour_angle_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_hour_angle_i64(
             2451545_i64,
             64_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3205,30 +3475,34 @@ fn sun_horizontal_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontalF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_horizontal(
+    let a = unsafe {
+        rm_sky_sun_horizontal(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.5_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_horizontal_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_horizontal_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.5_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
-            agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
+        agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
     }
 }
 
@@ -3237,16 +3511,18 @@ fn sun_horizontal_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_horizontal(
+    let a = unsafe {
+        rm_sky_sun_horizontal(
             2_451_545.0,
             64.0,
             0.5,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_horizontal_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_horizontal_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -3256,14 +3532,16 @@ fn sun_horizontal_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.azimuth, plain.azimuth, 0.0);
-            agrees(formed.altitude, plain.altitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.azimuth, plain.azimuth, 0.0);
+        agrees(formed.altitude, plain.altitude, 0.0);
     }
 }
 
@@ -3272,30 +3550,34 @@ fn sun_horizontal_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyHorizontal>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_horizontal(
+    let a = unsafe {
+        rm_sky_sun_horizontal(
             2451545.0,
             64.0,
             0.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_horizontal_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_horizontal_i64(
             2451545_i64,
             64_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.azimuth, plain.azimuth, 0.0);
-            agrees(formed.altitude, plain.altitude, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.azimuth, plain.azimuth, 0.0);
+        agrees(formed.altitude, plain.altitude, 0.0);
     }
 }
 
@@ -3304,34 +3586,38 @@ fn sun_rise_set_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEventsF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_rise_set(
+    let a = unsafe {
+        rm_sky_sun_rise_set(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.8_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_rise_set_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_rise_set_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.8_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.rise), plain.rise, 1e-6);
-            agrees(f64::from(formed.transit), plain.transit, 1e-6);
-            agrees(f64::from(formed.set), plain.set, 1e-6);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.rise), plain.rise, 1e-6);
+        agrees(f64::from(formed.transit), plain.transit, 1e-6);
+        agrees(f64::from(formed.set), plain.set, 1e-6);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -3340,16 +3626,18 @@ fn sun_rise_set_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_rise_set(
+    let a = unsafe {
+        rm_sky_sun_rise_set(
             2_451_545.0,
             64.0,
             0.8,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_rise_set_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_rise_set_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -3359,18 +3647,20 @@ fn sun_rise_set_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rise, plain.rise, 0.0);
-            agrees(formed.transit, plain.transit, 0.0);
-            agrees(formed.set, plain.set, 0.0);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rise, plain.rise, 0.0);
+        agrees(formed.transit, plain.transit, 0.0);
+        agrees(formed.set, plain.set, 0.0);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -3379,34 +3669,38 @@ fn sun_rise_set_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_rise_set(
+    let a = unsafe {
+        rm_sky_sun_rise_set(
             2451545.0,
             64.0,
             0.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_rise_set_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_rise_set_i64(
             2451545_i64,
             64_i64,
             0_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rise, plain.rise, 0.0);
-            agrees(formed.transit, plain.transit, 0.0);
-            agrees(formed.set, plain.set, 0.0);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rise, plain.rise, 0.0);
+        agrees(formed.transit, plain.transit, 0.0);
+        agrees(formed.set, plain.set, 0.0);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -3415,8 +3709,8 @@ fn twilight_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEventsF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_twilight(
+    let a = unsafe {
+        rm_sky_twilight(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             f64::from(0.8_f32),
@@ -3424,8 +3718,10 @@ fn twilight_f32_example() {
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_twilight_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_twilight_f32(
             2_451_545.0_f32,
             64.0_f32,
             0.8_f32,
@@ -3433,18 +3729,20 @@ fn twilight_f32_example() {
             0,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.rise), plain.rise, 1e-6);
-            agrees(f64::from(formed.transit), plain.transit, 1e-6);
-            agrees(f64::from(formed.set), plain.set, 1e-6);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.rise), plain.rise, 1e-6);
+        agrees(f64::from(formed.transit), plain.transit, 1e-6);
+        agrees(f64::from(formed.set), plain.set, 1e-6);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -3453,8 +3751,8 @@ fn twilight_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_twilight(
+    let a = unsafe {
+        rm_sky_twilight(
             2_451_545.0,
             64.0,
             0.8,
@@ -3462,8 +3760,10 @@ fn twilight_ratio_example() {
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_twilight_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_twilight_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -3474,18 +3774,20 @@ fn twilight_ratio_example() {
             0,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rise, plain.rise, 0.0);
-            agrees(formed.transit, plain.transit, 0.0);
-            agrees(formed.set, plain.set, 0.0);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rise, plain.rise, 0.0);
+        agrees(formed.transit, plain.transit, 0.0);
+        agrees(formed.set, plain.set, 0.0);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -3494,8 +3796,8 @@ fn twilight_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_twilight(
+    let a = unsafe {
+        rm_sky_twilight(
             2451545.0,
             64.0,
             0.0,
@@ -3503,8 +3805,10 @@ fn twilight_i64_example() {
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_twilight_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_twilight_i64(
             2451545_i64,
             64_i64,
             0_i64,
@@ -3512,18 +3816,20 @@ fn twilight_i64_example() {
             0,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.rise, plain.rise, 0.0);
-            agrees(formed.transit, plain.transit, 0.0);
-            agrees(formed.set, plain.set, 0.0);
-            assert_eq!(formed.has_rise, plain.has_rise);
-            assert_eq!(formed.has_transit, plain.has_transit);
-            assert_eq!(formed.has_set, plain.has_set);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.rise, plain.rise, 0.0);
+        agrees(formed.transit, plain.transit, 0.0);
+        agrees(formed.set, plain.set, 0.0);
+        assert_eq!(formed.has_rise, plain.has_rise);
+        assert_eq!(formed.has_transit, plain.has_transit);
+        assert_eq!(formed.has_set, plain.has_set);
     }
 }
 
@@ -3532,25 +3838,29 @@ fn next_solar_longitude_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_next_solar_longitude(
+    let a = unsafe {
+        rm_sky_next_solar_longitude(
             f64::from(2451545.0_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_next_solar_longitude_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_next_solar_longitude_f32(
             2451545.0_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3559,10 +3869,11 @@ fn next_solar_longitude_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a =
-            rm_sky_next_solar_longitude(2451545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_solar_longitude_ratio(
+    let a = unsafe {
+        rm_sky_next_solar_longitude(2451545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_next_solar_longitude_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -3570,13 +3881,15 @@ fn next_solar_longitude_ratio_example() {
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3585,21 +3898,24 @@ fn next_solar_longitude_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a =
-            rm_sky_next_solar_longitude(2451545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_next_solar_longitude_i64(
+    let a = unsafe {
+        rm_sky_next_solar_longitude(2451545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    let b = unsafe {
+        rm_sky_next_solar_longitude_i64(
             2451545_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3608,15 +3924,16 @@ fn equinox_solstice_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_equinox_solstice(2024, 0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_equinox_solstice_f32(2024, 0, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+    let a = unsafe { rm_sky_equinox_solstice(2024, 0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b =
+        unsafe { rm_sky_equinox_solstice_f32(2024, 0, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3625,21 +3942,25 @@ fn julian_day_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_julian_day(
+    let a = unsafe {
+        rm_sky_julian_day(
             2000,
             1,
             f64::from(1.5_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_julian_day_f32(2000, 1, 1.5_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_julian_day_f32(2000, 1, 1.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3648,21 +3969,23 @@ fn julian_day_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_julian_day(2000, 1, 1.5, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_julian_day_ratio(
+    let a = unsafe { rm_sky_julian_day(2000, 1, 1.5, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_julian_day_ratio(
             2000,
             1,
             RmRatio { num: 3, den: 2 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3671,15 +3994,17 @@ fn julian_day_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_julian_day(2000, 1, 1.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_julian_day_i64(2000, 1, 1_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+    let a = unsafe { rm_sky_julian_day(2000, 1, 1.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_julian_day_i64(2000, 1, 1_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3688,22 +4013,25 @@ fn calendar_date_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyCalendarDateValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyCalendarDateValuesF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_calendar_date(
+    let a = unsafe {
+        rm_sky_calendar_date(
             f64::from(2_451_545.25_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b =
-            rm_sky_calendar_date_f32(2_451_545.25_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.year, plain.year);
-            assert_eq!(formed.month, plain.month);
-            agrees(f64::from(formed.day), plain.day, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_calendar_date_f32(2_451_545.25_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.year, plain.year);
+        assert_eq!(formed.month, plain.month);
+        agrees(f64::from(formed.day), plain.day, 1e-6);
     }
 }
 
@@ -3712,24 +4040,27 @@ fn calendar_date_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyCalendarDateValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyCalendarDateValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_calendar_date(2_451_545.25, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_calendar_date_ratio(
+    let a =
+        unsafe { rm_sky_calendar_date(2_451_545.25, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_calendar_date_ratio(
             RmRatio {
                 num: 9806181,
                 den: 4,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.year, plain.year);
-            assert_eq!(formed.month, plain.month);
-            agrees(formed.day, plain.day, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.year, plain.year);
+        assert_eq!(formed.month, plain.month);
+        agrees(formed.day, plain.day, 0.0);
     }
 }
 
@@ -3738,17 +4069,19 @@ fn calendar_date_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyCalendarDateValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyCalendarDateValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_calendar_date(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_calendar_date_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed.year, plain.year);
-            assert_eq!(formed.month, plain.month);
-            agrees(formed.day, plain.day, 0.0);
-        }
+    let a = unsafe { rm_sky_calendar_date(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_calendar_date_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed.year, plain.year);
+        assert_eq!(formed.month, plain.month);
+        agrees(formed.day, plain.day, 0.0);
     }
 }
 
@@ -3757,19 +4090,21 @@ fn delta_t_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_delta_t(
+    let a = unsafe {
+        rm_sky_delta_t(
             f64::from(2000.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_delta_t_f32(2000.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    let b = unsafe { rm_sky_delta_t_f32(2000.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3778,19 +4113,21 @@ fn delta_t_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_delta_t(2000.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_delta_t_ratio(
+    let a = unsafe { rm_sky_delta_t(2000.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_delta_t_ratio(
             RmRatio { num: 2000, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3799,15 +4136,15 @@ fn delta_t_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_delta_t(2000.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_delta_t_i64(2000_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+    let a = unsafe { rm_sky_delta_t(2000.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe { rm_sky_delta_t_i64(2000_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -3816,25 +4153,29 @@ fn tt_from_ut1_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_tt_from_ut1(
+    let a = unsafe {
+        rm_sky_tt_from_ut1(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_tt_from_ut1_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_tt_from_ut1_f32(
             2_451_545.0_f32,
             64.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3843,9 +4184,10 @@ fn tt_from_ut1_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_tt_from_ut1(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_tt_from_ut1_ratio(
+    let a =
+        unsafe { rm_sky_tt_from_ut1(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_tt_from_ut1_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -3853,14 +4195,16 @@ fn tt_from_ut1_ratio_example() {
             RmRatio { num: 64, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            let actual = (formed.num, formed.den).to_f64().unwrap();
-            assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        let actual = (formed.num, formed.den).to_f64().unwrap();
+        assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
     }
 }
 
@@ -3869,21 +4213,24 @@ fn tt_from_ut1_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_tt_from_ut1(2451545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_tt_from_ut1_i64(
+    let a =
+        unsafe { rm_sky_tt_from_ut1(2451545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_tt_from_ut1_i64(
             2451545_i64,
             64_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            let actual = (formed.num, formed.den).to_f64().unwrap();
-            assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        let actual = (formed.num, formed.den).to_f64().unwrap();
+        assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
     }
 }
 
@@ -3892,25 +4239,29 @@ fn ut1_from_tt_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_ut1_from_tt(
+    let a = unsafe {
+        rm_sky_ut1_from_tt(
             f64::from(2_451_545.0_f32),
             f64::from(64.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_ut1_from_tt_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_ut1_from_tt_f32(
             2_451_545.0_f32,
             64.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -3919,9 +4270,10 @@ fn ut1_from_tt_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_ut1_from_tt(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_ut1_from_tt_ratio(
+    let a =
+        unsafe { rm_sky_ut1_from_tt(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_ut1_from_tt_ratio(
             RmRatio {
                 num: 2451545,
                 den: 1,
@@ -3929,14 +4281,16 @@ fn ut1_from_tt_ratio_example() {
             RmRatio { num: 64, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            let actual = (formed.num, formed.den).to_f64().unwrap();
-            assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        let actual = (formed.num, formed.den).to_f64().unwrap();
+        assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
     }
 }
 
@@ -3945,21 +4299,24 @@ fn ut1_from_tt_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_ut1_from_tt(2451545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_ut1_from_tt_i64(
+    let a =
+        unsafe { rm_sky_ut1_from_tt(2451545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_ut1_from_tt_i64(
             2451545_i64,
             64_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            let actual = (formed.num, formed.den).to_f64().unwrap();
-            assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        let actual = (formed.num, formed.den).to_f64().unwrap();
+        assert!((actual - plain).abs() <= plain.abs().max(1.0) * 1e-12);
     }
 }
 
@@ -3968,19 +4325,23 @@ fn day_of_week_f32_example() {
     let mut plain = core::mem::MaybeUninit::<u32>::uninit();
     let mut formed = core::mem::MaybeUninit::<u32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_day_of_week(
+    let a = unsafe {
+        rm_sky_day_of_week(
             f64::from(2_440_587.5_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_day_of_week_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed, plain);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_day_of_week_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed, plain);
     }
 }
 
@@ -3989,22 +4350,24 @@ fn day_of_week_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<u32>::uninit();
     let mut formed = core::mem::MaybeUninit::<u32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_day_of_week(2_440_587.5, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_day_of_week_ratio(
+    let a = unsafe { rm_sky_day_of_week(2_440_587.5, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_day_of_week_ratio(
             RmRatio {
                 num: 4881175,
                 den: 2,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed, plain);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed, plain);
     }
 }
 
@@ -4013,15 +4376,16 @@ fn day_of_week_i64_example() {
     let mut plain = core::mem::MaybeUninit::<u32>::uninit();
     let mut formed = core::mem::MaybeUninit::<u32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_day_of_week(2440587.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_day_of_week_i64(2440587_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            assert_eq!(formed, plain);
-        }
+    let a = unsafe { rm_sky_day_of_week(2440587.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b =
+        unsafe { rm_sky_day_of_week_i64(2440587_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        assert_eq!(formed, plain);
     }
 }
 
@@ -4030,19 +4394,21 @@ fn jd_from_unix_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_jd_from_unix(
+    let a = unsafe {
+        rm_sky_jd_from_unix(
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_jd_from_unix_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    let b = unsafe { rm_sky_jd_from_unix_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -4051,19 +4417,21 @@ fn jd_from_unix_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_jd_from_unix(0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_jd_from_unix_ratio(
+    let a = unsafe { rm_sky_jd_from_unix(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_jd_from_unix_ratio(
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -4072,15 +4440,15 @@ fn jd_from_unix_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_jd_from_unix(0.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_jd_from_unix_i64(0_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+    let a = unsafe { rm_sky_jd_from_unix(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe { rm_sky_jd_from_unix_i64(0_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -4089,20 +4457,23 @@ fn unix_from_jd_f32_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_unix_from_jd(
+    let a = unsafe {
+        rm_sky_unix_from_jd(
             f64::from(2_440_587.5_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b =
-            rm_sky_unix_from_jd_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed), plain, 1e-6);
-        }
+        )
+    };
+    let b = unsafe {
+        rm_sky_unix_from_jd_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed), plain, 1e-6);
     }
 }
 
@@ -4111,22 +4482,24 @@ fn unix_from_jd_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_unix_from_jd(2_440_587.5, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_unix_from_jd_ratio(
+    let a = unsafe { rm_sky_unix_from_jd(2_440_587.5, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_unix_from_jd_ratio(
             RmRatio {
                 num: 4881175,
                 den: 2,
             },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -4135,15 +4508,16 @@ fn unix_from_jd_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_unix_from_jd(2440587.0, plain.as_mut_ptr(), core::ptr::null_mut());
-        let b = rm_sky_unix_from_jd_i64(2440587_i64, formed.as_mut_ptr(), core::ptr::null_mut());
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed, plain, 0.0);
-        }
+    let a = unsafe { rm_sky_unix_from_jd(2440587.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b =
+        unsafe { rm_sky_unix_from_jd_i64(2440587_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed, plain, 0.0);
     }
 }
 
@@ -4152,8 +4526,8 @@ fn sun_times_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySunTimesValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySunTimesValuesF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_times(
+    let a = unsafe {
+        rm_sky_sun_times(
             2026,
             6,
             21,
@@ -4162,8 +4536,10 @@ fn sun_times_f32_example() {
             f64::from(-0.1_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_times_f32(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_times_f32(
             2026,
             6,
             21,
@@ -4172,41 +4548,43 @@ fn sun_times_f32_example() {
             -0.1_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.sunrise), plain.sunrise, 1e-6);
+        agrees(f64::from(formed.noon), plain.noon, 1e-6);
+        agrees(f64::from(formed.sunset), plain.sunset, 1e-6);
+        agrees(f64::from(formed.civil_dawn), plain.civil_dawn, 1e-6);
+        agrees(f64::from(formed.civil_dusk), plain.civil_dusk, 1e-6);
+        agrees(f64::from(formed.nautical_dawn), plain.nautical_dawn, 1e-6);
+        agrees(f64::from(formed.nautical_dusk), plain.nautical_dusk, 1e-6);
+        agrees(
+            f64::from(formed.astronomical_dawn),
+            plain.astronomical_dawn,
+            1e-6,
         );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(f64::from(formed.sunrise), plain.sunrise, 1e-6);
-            agrees(f64::from(formed.noon), plain.noon, 1e-6);
-            agrees(f64::from(formed.sunset), plain.sunset, 1e-6);
-            agrees(f64::from(formed.civil_dawn), plain.civil_dawn, 1e-6);
-            agrees(f64::from(formed.civil_dusk), plain.civil_dusk, 1e-6);
-            agrees(f64::from(formed.nautical_dawn), plain.nautical_dawn, 1e-6);
-            agrees(f64::from(formed.nautical_dusk), plain.nautical_dusk, 1e-6);
-            agrees(
-                f64::from(formed.astronomical_dawn),
-                plain.astronomical_dawn,
-                1e-6,
-            );
-            agrees(
-                f64::from(formed.astronomical_dusk),
-                plain.astronomical_dusk,
-                1e-6,
-            );
-            assert_eq!(formed.has_sunrise, plain.has_sunrise);
-            assert_eq!(formed.has_noon, plain.has_noon);
-            assert_eq!(formed.has_sunset, plain.has_sunset);
-            assert_eq!(formed.has_civil_dawn, plain.has_civil_dawn);
-            assert_eq!(formed.has_civil_dusk, plain.has_civil_dusk);
-            assert_eq!(formed.has_nautical_dawn, plain.has_nautical_dawn);
-            assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
-            assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
-            assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
-            agrees(f64::from(formed.day_length), plain.day_length, 1e-6);
-            assert_eq!(formed.kind, plain.kind);
-            agrees(f64::from(formed.delta_t), plain.delta_t, 1e-6);
-        }
+        agrees(
+            f64::from(formed.astronomical_dusk),
+            plain.astronomical_dusk,
+            1e-6,
+        );
+        assert_eq!(formed.has_sunrise, plain.has_sunrise);
+        assert_eq!(formed.has_noon, plain.has_noon);
+        assert_eq!(formed.has_sunset, plain.has_sunset);
+        assert_eq!(formed.has_civil_dawn, plain.has_civil_dawn);
+        assert_eq!(formed.has_civil_dusk, plain.has_civil_dusk);
+        assert_eq!(formed.has_nautical_dawn, plain.has_nautical_dawn);
+        assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
+        assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
+        assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
+        agrees(f64::from(formed.day_length), plain.day_length, 1e-6);
+        assert_eq!(formed.kind, plain.kind);
+        agrees(f64::from(formed.delta_t), plain.delta_t, 1e-6);
     }
 }
 
@@ -4215,8 +4593,8 @@ fn sun_times_ratio_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySunTimesValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySunTimesValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_times(
+    let a = unsafe {
+        rm_sky_sun_times(
             2026,
             6,
             21,
@@ -4225,8 +4603,10 @@ fn sun_times_ratio_example() {
             -0.1,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_times_ratio(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_times_ratio(
             2026,
             6,
             21,
@@ -4235,33 +4615,35 @@ fn sun_times_ratio_example() {
             RmRatio { num: -1, den: 10 },
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.sunrise, plain.sunrise, 0.0);
-            agrees(formed.noon, plain.noon, 0.0);
-            agrees(formed.sunset, plain.sunset, 0.0);
-            agrees(formed.civil_dawn, plain.civil_dawn, 0.0);
-            agrees(formed.civil_dusk, plain.civil_dusk, 0.0);
-            agrees(formed.nautical_dawn, plain.nautical_dawn, 0.0);
-            agrees(formed.nautical_dusk, plain.nautical_dusk, 0.0);
-            agrees(formed.astronomical_dawn, plain.astronomical_dawn, 0.0);
-            agrees(formed.astronomical_dusk, plain.astronomical_dusk, 0.0);
-            assert_eq!(formed.has_sunrise, plain.has_sunrise);
-            assert_eq!(formed.has_noon, plain.has_noon);
-            assert_eq!(formed.has_sunset, plain.has_sunset);
-            assert_eq!(formed.has_civil_dawn, plain.has_civil_dawn);
-            assert_eq!(formed.has_civil_dusk, plain.has_civil_dusk);
-            assert_eq!(formed.has_nautical_dawn, plain.has_nautical_dawn);
-            assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
-            assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
-            assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
-            agrees(formed.day_length, plain.day_length, 0.0);
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.delta_t, plain.delta_t, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.sunrise, plain.sunrise, 0.0);
+        agrees(formed.noon, plain.noon, 0.0);
+        agrees(formed.sunset, plain.sunset, 0.0);
+        agrees(formed.civil_dawn, plain.civil_dawn, 0.0);
+        agrees(formed.civil_dusk, plain.civil_dusk, 0.0);
+        agrees(formed.nautical_dawn, plain.nautical_dawn, 0.0);
+        agrees(formed.nautical_dusk, plain.nautical_dusk, 0.0);
+        agrees(formed.astronomical_dawn, plain.astronomical_dawn, 0.0);
+        agrees(formed.astronomical_dusk, plain.astronomical_dusk, 0.0);
+        assert_eq!(formed.has_sunrise, plain.has_sunrise);
+        assert_eq!(formed.has_noon, plain.has_noon);
+        assert_eq!(formed.has_sunset, plain.has_sunset);
+        assert_eq!(formed.has_civil_dawn, plain.has_civil_dawn);
+        assert_eq!(formed.has_civil_dusk, plain.has_civil_dusk);
+        assert_eq!(formed.has_nautical_dawn, plain.has_nautical_dawn);
+        assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
+        assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
+        assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
+        agrees(formed.day_length, plain.day_length, 0.0);
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.delta_t, plain.delta_t, 0.0);
     }
 }
 
@@ -4270,8 +4652,8 @@ fn sun_times_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySunTimesValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySunTimesValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    unsafe {
-        let a = rm_sky_sun_times(
+    let a = unsafe {
+        rm_sky_sun_times(
             2026,
             6,
             21,
@@ -4280,8 +4662,10 @@ fn sun_times_i64_example() {
             -1.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        let b = rm_sky_sun_times_i64(
+        )
+    };
+    let b = unsafe {
+        rm_sky_sun_times_i64(
             2026,
             6,
             21,
@@ -4290,33 +4674,35 @@ fn sun_times_i64_example() {
             -1_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
-        );
-        assert_eq!(a, b);
-        if a == 0 {
-            let plain = plain.assume_init();
-            let formed = formed.assume_init();
-            agrees(formed.sunrise, plain.sunrise, 0.0);
-            agrees(formed.noon, plain.noon, 0.0);
-            agrees(formed.sunset, plain.sunset, 0.0);
-            agrees(formed.civil_dawn, plain.civil_dawn, 0.0);
-            agrees(formed.civil_dusk, plain.civil_dusk, 0.0);
-            agrees(formed.nautical_dawn, plain.nautical_dawn, 0.0);
-            agrees(formed.nautical_dusk, plain.nautical_dusk, 0.0);
-            agrees(formed.astronomical_dawn, plain.astronomical_dawn, 0.0);
-            agrees(formed.astronomical_dusk, plain.astronomical_dusk, 0.0);
-            assert_eq!(formed.has_sunrise, plain.has_sunrise);
-            assert_eq!(formed.has_noon, plain.has_noon);
-            assert_eq!(formed.has_sunset, plain.has_sunset);
-            assert_eq!(formed.has_civil_dawn, plain.has_civil_dawn);
-            assert_eq!(formed.has_civil_dusk, plain.has_civil_dusk);
-            assert_eq!(formed.has_nautical_dawn, plain.has_nautical_dawn);
-            assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
-            assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
-            assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
-            agrees(formed.day_length, plain.day_length, 0.0);
-            assert_eq!(formed.kind, plain.kind);
-            agrees(formed.delta_t, plain.delta_t, 0.0);
-        }
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.sunrise, plain.sunrise, 0.0);
+        agrees(formed.noon, plain.noon, 0.0);
+        agrees(formed.sunset, plain.sunset, 0.0);
+        agrees(formed.civil_dawn, plain.civil_dawn, 0.0);
+        agrees(formed.civil_dusk, plain.civil_dusk, 0.0);
+        agrees(formed.nautical_dawn, plain.nautical_dawn, 0.0);
+        agrees(formed.nautical_dusk, plain.nautical_dusk, 0.0);
+        agrees(formed.astronomical_dawn, plain.astronomical_dawn, 0.0);
+        agrees(formed.astronomical_dusk, plain.astronomical_dusk, 0.0);
+        assert_eq!(formed.has_sunrise, plain.has_sunrise);
+        assert_eq!(formed.has_noon, plain.has_noon);
+        assert_eq!(formed.has_sunset, plain.has_sunset);
+        assert_eq!(formed.has_civil_dawn, plain.has_civil_dawn);
+        assert_eq!(formed.has_civil_dusk, plain.has_civil_dusk);
+        assert_eq!(formed.has_nautical_dawn, plain.has_nautical_dawn);
+        assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
+        assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
+        assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
+        agrees(formed.day_length, plain.day_length, 0.0);
+        assert_eq!(formed.kind, plain.kind);
+        agrees(formed.delta_t, plain.delta_t, 0.0);
     }
 }
 
