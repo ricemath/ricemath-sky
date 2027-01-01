@@ -33,7 +33,7 @@ pub struct RmRatio {
     /// Denominator.
     pub den: i64,
 }
-/// The `f32` form of [`rm_sky_mean_obliquity`].
+/// The `f32` form of [`crate::rm_sky_mean_obliquity`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -72,7 +72,7 @@ pub unsafe extern "C" fn rm_sky_mean_obliquity_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_mean_obliquity`].
+/// The `ratio` form of [`crate::rm_sky_mean_obliquity`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -110,7 +110,7 @@ pub unsafe extern "C" fn rm_sky_mean_obliquity_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_mean_obliquity`].
+/// The `i64` form of [`crate::rm_sky_mean_obliquity`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -157,7 +157,7 @@ pub struct RmSkyNutationValuesF32 {
     /// Value in the units of the plain result.
     pub obliquity: f32,
 }
-/// The `f32` form of [`rm_sky_nutation`].
+/// The `f32` form of [`crate::rm_sky_nutation`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -199,7 +199,7 @@ pub unsafe extern "C" fn rm_sky_nutation_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_nutation`].
+/// The `ratio` form of [`crate::rm_sky_nutation`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -237,7 +237,7 @@ pub unsafe extern "C" fn rm_sky_nutation_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_nutation`].
+/// The `i64` form of [`crate::rm_sky_nutation`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -284,7 +284,7 @@ pub struct RmSkyEquatorialF32 {
     /// Value in the units of the plain result.
     pub declination: f32,
 }
-/// The `f32` form of [`rm_sky_ecliptic_to_equatorial`].
+/// The `f32` form of [`crate::rm_sky_ecliptic_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -338,7 +338,7 @@ pub unsafe extern "C" fn rm_sky_ecliptic_to_equatorial_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_ecliptic_to_equatorial`].
+/// The `ratio` form of [`crate::rm_sky_ecliptic_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -388,7 +388,7 @@ pub unsafe extern "C" fn rm_sky_ecliptic_to_equatorial_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_ecliptic_to_equatorial`].
+/// The `i64` form of [`crate::rm_sky_ecliptic_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -447,7 +447,7 @@ pub struct RmSkyEclipticF32 {
     /// Value in the units of the plain result.
     pub latitude: f32,
 }
-/// The `f32` form of [`rm_sky_equatorial_to_ecliptic`].
+/// The `f32` form of [`crate::rm_sky_equatorial_to_ecliptic`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -501,7 +501,7 @@ pub unsafe extern "C" fn rm_sky_equatorial_to_ecliptic_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_equatorial_to_ecliptic`].
+/// The `ratio` form of [`crate::rm_sky_equatorial_to_ecliptic`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -551,7 +551,7 @@ pub unsafe extern "C" fn rm_sky_equatorial_to_ecliptic_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_equatorial_to_ecliptic`].
+/// The `i64` form of [`crate::rm_sky_equatorial_to_ecliptic`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -610,7 +610,7 @@ pub struct RmSkyHorizontalF32 {
     /// Value in the units of the plain result.
     pub altitude: f32,
 }
-/// The `f32` form of [`rm_sky_equatorial_to_horizontal`].
+/// The `f32` form of [`crate::rm_sky_equatorial_to_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -664,7 +664,7 @@ pub unsafe extern "C" fn rm_sky_equatorial_to_horizontal_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_equatorial_to_horizontal`].
+/// The `ratio` form of [`crate::rm_sky_equatorial_to_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -714,7 +714,7 @@ pub unsafe extern "C" fn rm_sky_equatorial_to_horizontal_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_equatorial_to_horizontal`].
+/// The `i64` form of [`crate::rm_sky_equatorial_to_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -773,7 +773,7 @@ pub struct RmSkyHourAngleDeclinationF32 {
     /// Value in the units of the plain result.
     pub declination: f32,
 }
-/// The `f32` form of [`rm_sky_horizontal_to_equatorial`].
+/// The `f32` form of [`crate::rm_sky_horizontal_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -821,7 +821,7 @@ pub unsafe extern "C" fn rm_sky_horizontal_to_equatorial_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_horizontal_to_equatorial`].
+/// The `ratio` form of [`crate::rm_sky_horizontal_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -865,7 +865,7 @@ pub unsafe extern "C" fn rm_sky_horizontal_to_equatorial_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_horizontal_to_equatorial`].
+/// The `i64` form of [`crate::rm_sky_horizontal_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -909,7 +909,7 @@ pub unsafe extern "C" fn rm_sky_horizontal_to_equatorial_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_parallactic_angle`].
+/// The `f32` form of [`crate::rm_sky_parallactic_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -960,7 +960,7 @@ pub unsafe extern "C" fn rm_sky_parallactic_angle_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_parallactic_angle`].
+/// The `ratio` form of [`crate::rm_sky_parallactic_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1010,7 +1010,7 @@ pub unsafe extern "C" fn rm_sky_parallactic_angle_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_parallactic_angle`].
+/// The `i64` form of [`crate::rm_sky_parallactic_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1060,7 +1060,7 @@ pub unsafe extern "C" fn rm_sky_parallactic_angle_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_greenwich_mean_sidereal_time`].
+/// The `f32` form of [`crate::rm_sky_greenwich_mean_sidereal_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1100,7 +1100,7 @@ pub unsafe extern "C" fn rm_sky_greenwich_mean_sidereal_time_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_greenwich_mean_sidereal_time`].
+/// The `ratio` form of [`crate::rm_sky_greenwich_mean_sidereal_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1139,7 +1139,7 @@ pub unsafe extern "C" fn rm_sky_greenwich_mean_sidereal_time_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_greenwich_mean_sidereal_time`].
+/// The `i64` form of [`crate::rm_sky_greenwich_mean_sidereal_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1178,7 +1178,7 @@ pub unsafe extern "C" fn rm_sky_greenwich_mean_sidereal_time_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_greenwich_apparent_sidereal_time`].
+/// The `f32` form of [`crate::rm_sky_greenwich_apparent_sidereal_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1221,7 +1221,7 @@ pub unsafe extern "C" fn rm_sky_greenwich_apparent_sidereal_time_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_greenwich_apparent_sidereal_time`].
+/// The `ratio` form of [`crate::rm_sky_greenwich_apparent_sidereal_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1263,7 +1263,7 @@ pub unsafe extern "C" fn rm_sky_greenwich_apparent_sidereal_time_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_greenwich_apparent_sidereal_time`].
+/// The `i64` form of [`crate::rm_sky_greenwich_apparent_sidereal_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1305,7 +1305,7 @@ pub unsafe extern "C" fn rm_sky_greenwich_apparent_sidereal_time_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_angular_separation`].
+/// The `f32` form of [`crate::rm_sky_angular_separation`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1351,7 +1351,7 @@ pub unsafe extern "C" fn rm_sky_angular_separation_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_angular_separation`].
+/// The `ratio` form of [`crate::rm_sky_angular_separation`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1396,7 +1396,7 @@ pub unsafe extern "C" fn rm_sky_angular_separation_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_angular_separation`].
+/// The `i64` form of [`crate::rm_sky_angular_separation`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1441,7 +1441,7 @@ pub unsafe extern "C" fn rm_sky_angular_separation_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_precess_equatorial`].
+/// The `f32` form of [`crate::rm_sky_precess_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1498,7 +1498,7 @@ pub unsafe extern "C" fn rm_sky_precess_equatorial_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_precess_equatorial`].
+/// The `ratio` form of [`crate::rm_sky_precess_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1551,7 +1551,7 @@ pub unsafe extern "C" fn rm_sky_precess_equatorial_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_precess_equatorial`].
+/// The `i64` form of [`crate::rm_sky_precess_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1613,7 +1613,7 @@ pub struct RmSkyGalacticF32 {
     /// Value in the units of the plain result.
     pub latitude: f32,
 }
-/// The `f32` form of [`rm_sky_equatorial_to_galactic`].
+/// The `f32` form of [`crate::rm_sky_equatorial_to_galactic`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1659,7 +1659,7 @@ pub unsafe extern "C" fn rm_sky_equatorial_to_galactic_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_equatorial_to_galactic`].
+/// The `ratio` form of [`crate::rm_sky_equatorial_to_galactic`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1701,7 +1701,7 @@ pub unsafe extern "C" fn rm_sky_equatorial_to_galactic_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_equatorial_to_galactic`].
+/// The `i64` form of [`crate::rm_sky_equatorial_to_galactic`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1743,7 +1743,7 @@ pub unsafe extern "C" fn rm_sky_equatorial_to_galactic_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_galactic_to_equatorial`].
+/// The `f32` form of [`crate::rm_sky_galactic_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1789,7 +1789,7 @@ pub unsafe extern "C" fn rm_sky_galactic_to_equatorial_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_galactic_to_equatorial`].
+/// The `ratio` form of [`crate::rm_sky_galactic_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1831,7 +1831,7 @@ pub unsafe extern "C" fn rm_sky_galactic_to_equatorial_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_galactic_to_equatorial`].
+/// The `i64` form of [`crate::rm_sky_galactic_to_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1873,7 +1873,7 @@ pub unsafe extern "C" fn rm_sky_galactic_to_equatorial_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_phase_angle`].
+/// The `f32` form of [`crate::rm_sky_phase_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1924,7 +1924,7 @@ pub unsafe extern "C" fn rm_sky_phase_angle_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_phase_angle`].
+/// The `ratio` form of [`crate::rm_sky_phase_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -1974,7 +1974,7 @@ pub unsafe extern "C" fn rm_sky_phase_angle_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_phase_angle`].
+/// The `i64` form of [`crate::rm_sky_phase_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2024,7 +2024,7 @@ pub unsafe extern "C" fn rm_sky_phase_angle_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_illuminated_fraction`].
+/// The `f32` form of [`crate::rm_sky_illuminated_fraction`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2064,7 +2064,7 @@ pub unsafe extern "C" fn rm_sky_illuminated_fraction_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_illuminated_fraction`].
+/// The `ratio` form of [`crate::rm_sky_illuminated_fraction`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2103,7 +2103,7 @@ pub unsafe extern "C" fn rm_sky_illuminated_fraction_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_illuminated_fraction`].
+/// The `i64` form of [`crate::rm_sky_illuminated_fraction`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2142,7 +2142,7 @@ pub unsafe extern "C" fn rm_sky_illuminated_fraction_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_bright_limb_angle`].
+/// The `f32` form of [`crate::rm_sky_bright_limb_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2196,7 +2196,7 @@ pub unsafe extern "C" fn rm_sky_bright_limb_angle_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_bright_limb_angle`].
+/// The `ratio` form of [`crate::rm_sky_bright_limb_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2249,7 +2249,7 @@ pub unsafe extern "C" fn rm_sky_bright_limb_angle_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_bright_limb_angle`].
+/// The `i64` form of [`crate::rm_sky_bright_limb_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2321,7 +2321,7 @@ pub struct RmSkyMoonPositionValuesF32 {
     /// Value in the units of the plain result.
     pub declination: f32,
 }
-/// The `f32` form of [`rm_sky_moon_position`].
+/// The `f32` form of [`crate::rm_sky_moon_position`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2368,7 +2368,7 @@ pub unsafe extern "C" fn rm_sky_moon_position_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_moon_position`].
+/// The `ratio` form of [`crate::rm_sky_moon_position`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2406,7 +2406,7 @@ pub unsafe extern "C" fn rm_sky_moon_position_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_moon_position`].
+/// The `i64` form of [`crate::rm_sky_moon_position`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2444,7 +2444,7 @@ pub unsafe extern "C" fn rm_sky_moon_position_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_moon_topocentric`].
+/// The `f32` form of [`crate::rm_sky_moon_topocentric`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2504,7 +2504,7 @@ pub unsafe extern "C" fn rm_sky_moon_topocentric_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_moon_topocentric`].
+/// The `ratio` form of [`crate::rm_sky_moon_topocentric`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2560,7 +2560,7 @@ pub unsafe extern "C" fn rm_sky_moon_topocentric_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_moon_topocentric`].
+/// The `i64` form of [`crate::rm_sky_moon_topocentric`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2616,7 +2616,7 @@ pub unsafe extern "C" fn rm_sky_moon_topocentric_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_moon_horizontal`].
+/// The `f32` form of [`crate::rm_sky_moon_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2676,7 +2676,7 @@ pub unsafe extern "C" fn rm_sky_moon_horizontal_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_moon_horizontal`].
+/// The `ratio` form of [`crate::rm_sky_moon_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2732,7 +2732,7 @@ pub unsafe extern "C" fn rm_sky_moon_horizontal_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_moon_horizontal`].
+/// The `i64` form of [`crate::rm_sky_moon_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2805,7 +2805,7 @@ pub struct RmSkyDayEventsF32 {
     /// Value in the units of the plain result.
     pub has_set: i32,
 }
-/// The `f32` form of [`rm_sky_moon_rise_set`].
+/// The `f32` form of [`crate::rm_sky_moon_rise_set`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2866,7 +2866,7 @@ pub unsafe extern "C" fn rm_sky_moon_rise_set_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_moon_rise_set`].
+/// The `ratio` form of [`crate::rm_sky_moon_rise_set`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2919,7 +2919,7 @@ pub unsafe extern "C" fn rm_sky_moon_rise_set_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_moon_rise_set`].
+/// The `i64` form of [`crate::rm_sky_moon_rise_set`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -2981,7 +2981,7 @@ pub struct RmSkyObserverPositionF32 {
     /// Value in the units of the plain result.
     pub rho_cos: f32,
 }
-/// The `f32` form of [`rm_sky_geocentric_observer`].
+/// The `f32` form of [`crate::rm_sky_geocentric_observer`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3026,7 +3026,7 @@ pub unsafe extern "C" fn rm_sky_geocentric_observer_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_geocentric_observer`].
+/// The `ratio` form of [`crate::rm_sky_geocentric_observer`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3067,7 +3067,7 @@ pub unsafe extern "C" fn rm_sky_geocentric_observer_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_geocentric_observer`].
+/// The `i64` form of [`crate::rm_sky_geocentric_observer`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3108,7 +3108,7 @@ pub unsafe extern "C" fn rm_sky_geocentric_observer_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_topocentric_equatorial`].
+/// The `f32` form of [`crate::rm_sky_topocentric_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3171,7 +3171,7 @@ pub unsafe extern "C" fn rm_sky_topocentric_equatorial_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_topocentric_equatorial`].
+/// The `ratio` form of [`crate::rm_sky_topocentric_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3230,7 +3230,7 @@ pub unsafe extern "C" fn rm_sky_topocentric_equatorial_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_topocentric_equatorial`].
+/// The `i64` form of [`crate::rm_sky_topocentric_equatorial`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3300,7 +3300,7 @@ pub struct RmSkyMoonIlluminationValuesF32 {
     /// Value in the units of the plain result.
     pub illuminated_fraction: f32,
 }
-/// The `f32` form of [`rm_sky_moon_illumination`].
+/// The `f32` form of [`crate::rm_sky_moon_illumination`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3343,7 +3343,7 @@ pub unsafe extern "C" fn rm_sky_moon_illumination_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_moon_illumination`].
+/// The `ratio` form of [`crate::rm_sky_moon_illumination`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3381,7 +3381,7 @@ pub unsafe extern "C" fn rm_sky_moon_illumination_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_moon_illumination`].
+/// The `i64` form of [`crate::rm_sky_moon_illumination`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3428,7 +3428,7 @@ pub struct RmSkyMoonQuarterF32 {
     /// Value in the units of the plain result.
     pub jd_tt: f32,
 }
-/// The `f32` form of [`rm_sky_next_moon_quarter`].
+/// The `f32` form of [`crate::rm_sky_next_moon_quarter`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3470,7 +3470,7 @@ pub unsafe extern "C" fn rm_sky_next_moon_quarter_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_next_moon_quarter`].
+/// The `ratio` form of [`crate::rm_sky_next_moon_quarter`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3508,7 +3508,7 @@ pub unsafe extern "C" fn rm_sky_next_moon_quarter_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_next_moon_quarter`].
+/// The `i64` form of [`crate::rm_sky_next_moon_quarter`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3557,7 +3557,7 @@ pub struct RmSkyMoonApsisF32 {
     /// Value in the units of the plain result.
     pub distance: f32,
 }
-/// The `f32` form of [`rm_sky_next_moon_apsis`].
+/// The `f32` form of [`crate::rm_sky_next_moon_apsis`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3600,7 +3600,7 @@ pub unsafe extern "C" fn rm_sky_next_moon_apsis_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_next_moon_apsis`].
+/// The `ratio` form of [`crate::rm_sky_next_moon_apsis`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3638,7 +3638,7 @@ pub unsafe extern "C" fn rm_sky_next_moon_apsis_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_next_moon_apsis`].
+/// The `i64` form of [`crate::rm_sky_next_moon_apsis`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3685,7 +3685,7 @@ pub struct RmSkyMoonNodeF32 {
     /// Value in the units of the plain result.
     pub jd_tt: f32,
 }
-/// The `f32` form of [`rm_sky_next_moon_node`].
+/// The `f32` form of [`crate::rm_sky_next_moon_node`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3727,7 +3727,7 @@ pub unsafe extern "C" fn rm_sky_next_moon_node_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_next_moon_node`].
+/// The `ratio` form of [`crate::rm_sky_next_moon_node`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3765,7 +3765,7 @@ pub unsafe extern "C" fn rm_sky_next_moon_node_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_next_moon_node`].
+/// The `i64` form of [`crate::rm_sky_next_moon_node`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3812,7 +3812,7 @@ pub struct RmSkyShadowRadiiF32 {
     /// Value in the units of the plain result.
     pub penumbra: f32,
 }
-/// The `f32` form of [`rm_sky_lunar_shadow_radii`].
+/// The `f32` form of [`crate::rm_sky_lunar_shadow_radii`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3854,7 +3854,7 @@ pub unsafe extern "C" fn rm_sky_lunar_shadow_radii_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_lunar_shadow_radii`].
+/// The `ratio` form of [`crate::rm_sky_lunar_shadow_radii`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3892,7 +3892,7 @@ pub unsafe extern "C" fn rm_sky_lunar_shadow_radii_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_lunar_shadow_radii`].
+/// The `i64` form of [`crate::rm_sky_lunar_shadow_radii`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3945,7 +3945,7 @@ pub struct RmSkyLunarEclipseF32 {
     /// Value in the units of the plain result.
     pub penumbral_magnitude: f32,
 }
-/// The `f32` form of [`rm_sky_next_lunar_eclipse`].
+/// The `f32` form of [`crate::rm_sky_next_lunar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -3990,7 +3990,7 @@ pub unsafe extern "C" fn rm_sky_next_lunar_eclipse_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_next_lunar_eclipse`].
+/// The `ratio` form of [`crate::rm_sky_next_lunar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4028,7 +4028,7 @@ pub unsafe extern "C" fn rm_sky_next_lunar_eclipse_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_next_lunar_eclipse`].
+/// The `i64` form of [`crate::rm_sky_next_lunar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4077,7 +4077,7 @@ pub struct RmSkySolarEclipseF32 {
     /// Value in the units of the plain result.
     pub axis_distance: f32,
 }
-/// The `f32` form of [`rm_sky_next_solar_eclipse`].
+/// The `f32` form of [`crate::rm_sky_next_solar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4120,7 +4120,7 @@ pub unsafe extern "C" fn rm_sky_next_solar_eclipse_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_next_solar_eclipse`].
+/// The `ratio` form of [`crate::rm_sky_next_solar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4158,7 +4158,7 @@ pub unsafe extern "C" fn rm_sky_next_solar_eclipse_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_next_solar_eclipse`].
+/// The `i64` form of [`crate::rm_sky_next_solar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4233,7 +4233,7 @@ pub struct RmSkyLocalEclipseF32 {
     /// Value in the units of the plain result.
     pub fourth_contact_sun_altitude: f32,
 }
-/// The `f32` form of [`rm_sky_local_solar_eclipse`].
+/// The `f32` form of [`crate::rm_sky_local_solar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4307,7 +4307,7 @@ pub unsafe extern "C" fn rm_sky_local_solar_eclipse_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_local_solar_eclipse`].
+/// The `ratio` form of [`crate::rm_sky_local_solar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4363,7 +4363,7 @@ pub unsafe extern "C" fn rm_sky_local_solar_eclipse_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_local_solar_eclipse`].
+/// The `i64` form of [`crate::rm_sky_local_solar_eclipse`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4428,7 +4428,7 @@ pub struct RmSkyApsisEventF32 {
     /// Value in the units of the plain result.
     pub distance: f32,
 }
-/// The `f32` form of [`rm_sky_next_apsis_kepler`].
+/// The `f32` form of [`crate::rm_sky_next_apsis_kepler`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4493,7 +4493,7 @@ pub unsafe extern "C" fn rm_sky_next_apsis_kepler_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_next_apsis_kepler`].
+/// The `ratio` form of [`crate::rm_sky_next_apsis_kepler`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4554,7 +4554,7 @@ pub unsafe extern "C" fn rm_sky_next_apsis_kepler_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_next_apsis_kepler`].
+/// The `i64` form of [`crate::rm_sky_next_apsis_kepler`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4615,7 +4615,7 @@ pub unsafe extern "C" fn rm_sky_next_apsis_kepler_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_refraction_from_apparent`].
+/// The `f32` form of [`crate::rm_sky_refraction_from_apparent`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4666,7 +4666,7 @@ pub unsafe extern "C" fn rm_sky_refraction_from_apparent_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_refraction_from_apparent`].
+/// The `ratio` form of [`crate::rm_sky_refraction_from_apparent`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4716,7 +4716,7 @@ pub unsafe extern "C" fn rm_sky_refraction_from_apparent_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_refraction_from_apparent`].
+/// The `i64` form of [`crate::rm_sky_refraction_from_apparent`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4766,7 +4766,7 @@ pub unsafe extern "C" fn rm_sky_refraction_from_apparent_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_refraction_from_true`].
+/// The `f32` form of [`crate::rm_sky_refraction_from_true`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4817,7 +4817,7 @@ pub unsafe extern "C" fn rm_sky_refraction_from_true_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_refraction_from_true`].
+/// The `ratio` form of [`crate::rm_sky_refraction_from_true`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4867,7 +4867,7 @@ pub unsafe extern "C" fn rm_sky_refraction_from_true_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_refraction_from_true`].
+/// The `i64` form of [`crate::rm_sky_refraction_from_true`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4932,7 +4932,7 @@ pub struct RmSkySunPositionValuesF32 {
     /// Value in the units of the plain result.
     pub declination: f32,
 }
-/// The `f32` form of [`rm_sky_sun_position`].
+/// The `f32` form of [`crate::rm_sky_sun_position`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -4977,7 +4977,7 @@ pub unsafe extern "C" fn rm_sky_sun_position_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_sun_position`].
+/// The `ratio` form of [`crate::rm_sky_sun_position`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5015,7 +5015,7 @@ pub unsafe extern "C" fn rm_sky_sun_position_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_sun_position`].
+/// The `i64` form of [`crate::rm_sky_sun_position`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5053,7 +5053,7 @@ pub unsafe extern "C" fn rm_sky_sun_position_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_equation_of_time`].
+/// The `f32` form of [`crate::rm_sky_equation_of_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5092,7 +5092,7 @@ pub unsafe extern "C" fn rm_sky_equation_of_time_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_equation_of_time`].
+/// The `ratio` form of [`crate::rm_sky_equation_of_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5130,7 +5130,7 @@ pub unsafe extern "C" fn rm_sky_equation_of_time_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_equation_of_time`].
+/// The `i64` form of [`crate::rm_sky_equation_of_time`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5168,7 +5168,7 @@ pub unsafe extern "C" fn rm_sky_equation_of_time_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_sun_hour_angle`].
+/// The `f32` form of [`crate::rm_sky_sun_hour_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5213,7 +5213,7 @@ pub unsafe extern "C" fn rm_sky_sun_hour_angle_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_sun_hour_angle`].
+/// The `ratio` form of [`crate::rm_sky_sun_hour_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5257,7 +5257,7 @@ pub unsafe extern "C" fn rm_sky_sun_hour_angle_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_sun_hour_angle`].
+/// The `i64` form of [`crate::rm_sky_sun_hour_angle`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5301,7 +5301,7 @@ pub unsafe extern "C" fn rm_sky_sun_hour_angle_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_sun_horizontal`].
+/// The `f32` form of [`crate::rm_sky_sun_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5358,7 +5358,7 @@ pub unsafe extern "C" fn rm_sky_sun_horizontal_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_sun_horizontal`].
+/// The `ratio` form of [`crate::rm_sky_sun_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5411,7 +5411,7 @@ pub unsafe extern "C" fn rm_sky_sun_horizontal_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_sun_horizontal`].
+/// The `i64` form of [`crate::rm_sky_sun_horizontal`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5464,7 +5464,7 @@ pub unsafe extern "C" fn rm_sky_sun_horizontal_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_sun_rise_set`].
+/// The `f32` form of [`crate::rm_sky_sun_rise_set`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5525,7 +5525,7 @@ pub unsafe extern "C" fn rm_sky_sun_rise_set_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_sun_rise_set`].
+/// The `ratio` form of [`crate::rm_sky_sun_rise_set`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5578,7 +5578,7 @@ pub unsafe extern "C" fn rm_sky_sun_rise_set_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_sun_rise_set`].
+/// The `i64` form of [`crate::rm_sky_sun_rise_set`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5631,7 +5631,7 @@ pub unsafe extern "C" fn rm_sky_sun_rise_set_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_twilight`].
+/// The `f32` form of [`crate::rm_sky_twilight`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5694,7 +5694,7 @@ pub unsafe extern "C" fn rm_sky_twilight_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_twilight`].
+/// The `ratio` form of [`crate::rm_sky_twilight`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5749,7 +5749,7 @@ pub unsafe extern "C" fn rm_sky_twilight_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_twilight`].
+/// The `i64` form of [`crate::rm_sky_twilight`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5804,7 +5804,7 @@ pub unsafe extern "C" fn rm_sky_twilight_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_next_solar_longitude`].
+/// The `f32` form of [`crate::rm_sky_next_solar_longitude`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5846,7 +5846,7 @@ pub unsafe extern "C" fn rm_sky_next_solar_longitude_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_next_solar_longitude`].
+/// The `ratio` form of [`crate::rm_sky_next_solar_longitude`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5887,7 +5887,7 @@ pub unsafe extern "C" fn rm_sky_next_solar_longitude_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_next_solar_longitude`].
+/// The `i64` form of [`crate::rm_sky_next_solar_longitude`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5928,7 +5928,7 @@ pub unsafe extern "C" fn rm_sky_next_solar_longitude_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_equinox_solstice`].
+/// The `f32` form of [`crate::rm_sky_equinox_solstice`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -5967,7 +5967,7 @@ pub unsafe extern "C" fn rm_sky_equinox_solstice_f32(
     }
 }
 
-/// The `f32` form of [`rm_sky_julian_day`].
+/// The `f32` form of [`crate::rm_sky_julian_day`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6008,7 +6008,7 @@ pub unsafe extern "C" fn rm_sky_julian_day_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_julian_day`].
+/// The `ratio` form of [`crate::rm_sky_julian_day`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6048,7 +6048,7 @@ pub unsafe extern "C" fn rm_sky_julian_day_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_julian_day`].
+/// The `i64` form of [`crate::rm_sky_julian_day`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6099,7 +6099,7 @@ pub struct RmSkyCalendarDateValuesF32 {
     /// Value in the units of the plain result.
     pub day: f32,
 }
-/// The `f32` form of [`rm_sky_calendar_date`].
+/// The `f32` form of [`crate::rm_sky_calendar_date`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6142,7 +6142,7 @@ pub unsafe extern "C" fn rm_sky_calendar_date_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_calendar_date`].
+/// The `ratio` form of [`crate::rm_sky_calendar_date`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6180,7 +6180,7 @@ pub unsafe extern "C" fn rm_sky_calendar_date_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_calendar_date`].
+/// The `i64` form of [`crate::rm_sky_calendar_date`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6218,7 +6218,7 @@ pub unsafe extern "C" fn rm_sky_calendar_date_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_delta_t`].
+/// The `f32` form of [`crate::rm_sky_delta_t`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6257,7 +6257,7 @@ pub unsafe extern "C" fn rm_sky_delta_t_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_delta_t`].
+/// The `ratio` form of [`crate::rm_sky_delta_t`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6295,7 +6295,7 @@ pub unsafe extern "C" fn rm_sky_delta_t_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_delta_t`].
+/// The `i64` form of [`crate::rm_sky_delta_t`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6333,7 +6333,7 @@ pub unsafe extern "C" fn rm_sky_delta_t_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_tt_from_ut1`].
+/// The `f32` form of [`crate::rm_sky_tt_from_ut1`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6374,7 +6374,7 @@ pub unsafe extern "C" fn rm_sky_tt_from_ut1_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_tt_from_ut1`].
+/// The `ratio` form of [`crate::rm_sky_tt_from_ut1`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6410,7 +6410,7 @@ pub unsafe extern "C" fn rm_sky_tt_from_ut1_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_tt_from_ut1`].
+/// The `i64` form of [`crate::rm_sky_tt_from_ut1`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6443,7 +6443,7 @@ pub unsafe extern "C" fn rm_sky_tt_from_ut1_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_ut1_from_tt`].
+/// The `f32` form of [`crate::rm_sky_ut1_from_tt`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6484,7 +6484,7 @@ pub unsafe extern "C" fn rm_sky_ut1_from_tt_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_ut1_from_tt`].
+/// The `ratio` form of [`crate::rm_sky_ut1_from_tt`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6520,7 +6520,7 @@ pub unsafe extern "C" fn rm_sky_ut1_from_tt_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_ut1_from_tt`].
+/// The `i64` form of [`crate::rm_sky_ut1_from_tt`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6553,7 +6553,7 @@ pub unsafe extern "C" fn rm_sky_ut1_from_tt_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_day_of_week`].
+/// The `f32` form of [`crate::rm_sky_day_of_week`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6591,7 +6591,7 @@ pub unsafe extern "C" fn rm_sky_day_of_week_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_day_of_week`].
+/// The `ratio` form of [`crate::rm_sky_day_of_week`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6629,7 +6629,7 @@ pub unsafe extern "C" fn rm_sky_day_of_week_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_day_of_week`].
+/// The `i64` form of [`crate::rm_sky_day_of_week`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6667,7 +6667,7 @@ pub unsafe extern "C" fn rm_sky_day_of_week_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_jd_from_unix`].
+/// The `f32` form of [`crate::rm_sky_jd_from_unix`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6706,7 +6706,7 @@ pub unsafe extern "C" fn rm_sky_jd_from_unix_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_jd_from_unix`].
+/// The `ratio` form of [`crate::rm_sky_jd_from_unix`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6744,7 +6744,7 @@ pub unsafe extern "C" fn rm_sky_jd_from_unix_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_jd_from_unix`].
+/// The `i64` form of [`crate::rm_sky_jd_from_unix`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6782,7 +6782,7 @@ pub unsafe extern "C" fn rm_sky_jd_from_unix_i64(
     }
 }
 
-/// The `f32` form of [`rm_sky_unix_from_jd`].
+/// The `f32` form of [`crate::rm_sky_unix_from_jd`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6821,7 +6821,7 @@ pub unsafe extern "C" fn rm_sky_unix_from_jd_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_unix_from_jd`].
+/// The `ratio` form of [`crate::rm_sky_unix_from_jd`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6859,7 +6859,7 @@ pub unsafe extern "C" fn rm_sky_unix_from_jd_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_unix_from_jd`].
+/// The `i64` form of [`crate::rm_sky_unix_from_jd`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -6944,7 +6944,7 @@ pub struct RmSkySunTimesValuesF32 {
     /// Value in the units of the plain result.
     pub delta_t: f32,
 }
-/// The `f32` form of [`rm_sky_sun_times`].
+/// The `f32` form of [`crate::rm_sky_sun_times`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -7023,7 +7023,7 @@ pub unsafe extern "C" fn rm_sky_sun_times_f32(
     }
 }
 
-/// The `ratio` form of [`rm_sky_sun_times`].
+/// The `ratio` form of [`crate::rm_sky_sun_times`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.
@@ -7079,7 +7079,7 @@ pub unsafe extern "C" fn rm_sky_sun_times_ratio(
     }
 }
 
-/// The `i64` form of [`rm_sky_sun_times`].
+/// The `i64` form of [`crate::rm_sky_sun_times`].
 ///
 /// # Safety
 /// Pointers follow the contract of the plain function.

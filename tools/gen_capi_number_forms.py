@@ -330,7 +330,7 @@ def add_form(state: SimpleNamespace) -> None:
         + (f", {state.result}" + " *out, rm_sky_error_detail *detail);")
     )
     state.code += [
-        f"/// The `{state.suffix}` form of [`rm_sky_" + f"{state.name}`].",
+        f"/// The `{state.suffix}` form of [`crate::rm_sky_" + f"{state.name}`].",
         "///",
         "/// # Safety",
         "/// Pointers follow the contract of the plain function.",
