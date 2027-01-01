@@ -307,3 +307,9 @@ Work remains in the F2 continuation boundaries of the follow-up ledger. In
 particular, this change does not claim exhaustive per-argument extremes,
 item-by-item semantic documentation validation or every route P mutation. The
 full gate is pending the factory; no gate pass is claimed in this session.
+
+The final no_std rerun passes all 26 verification, 8 illumination and 5 scaling
+mutation tests; Clippy passes again. The final ctypes rerun has 8 passing tests
+in 0.71 seconds. Python lint/format, basics, fixture integrity, bibliography and
+number forms pass. Go lint rerun with its cache inside the checkout reports
+`0 issues.` without the earlier cache-write warnings.
