@@ -2,6 +2,7 @@
 
 import pathlib
 import re
+import runpy
 import sys
 from itertools import chain
 
@@ -113,7 +114,7 @@ def reject(message: str) -> None:
     raise ValueError(message)
 
 
-def generate(source: str) -> str:
+def generate(source: str, *, forms: bool = True) -> str:
     """Read boundary items in source order, hoisting types before declarations."""
     source = source.split("#[cfg(test)]", 1)[0]
     template = re.search(r'pub unsafe extern "C" fn \$name\((.*?)\) -> i32', source)
@@ -152,7 +153,12 @@ def generate(source: str) -> str:
             number = source.count("\n", 0, match.start()) + 1
             msg = f"capi/src/lib.rs:{number}: {error}: {match.group().splitlines()[0]}"
             raise ValueError(msg) from error
-    return "\n".join([PREAMBLE, *chain.from_iterable(sections.values()),
+    extra = ""
+    if forms:
+        render = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))["render"]
+        base = generate(source, forms=False)
+        extra = render(base)[1]
+    return "\n".join([PREAMBLE, *chain.from_iterable(sections.values()), extra,
                       "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
