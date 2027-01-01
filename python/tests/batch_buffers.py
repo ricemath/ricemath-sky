@@ -2,11 +2,26 @@
 """Check every batch binding with native, readonly, and strided buffers."""
 
 import array
+from collections.abc import Iterator
+from contextlib import contextmanager
 import math
 import struct
 import unittest
 
 import pyrmathsky as sky
+
+
+@contextmanager
+def raises(kind: type[Exception]) -> Iterator[list[Exception]]:
+    """Capture the expected boundary exception without a test dependency."""
+    caught = []
+    try:
+        yield caught
+    except kind as error:
+        caught.append(error)
+    else:
+        msg = "expected a boundary exception"
+        raise AssertionError(msg)
 
 
 class BatchBuffers(unittest.TestCase):
@@ -36,9 +51,9 @@ class BatchBuffers(unittest.TestCase):
                 bulk(*inputs, target)
                 for i, value in enumerate(target):
                     args = (source[i], 64.0) if binary else (source[i],)
-                    self.assertEqual(struct.pack("d", value), struct.pack("d", scalar(*args)))
-                self.assertTrue(all(x == -7.0 for x in backing[1::2]))
-                with self.assertRaises(ValueError):
+                    assert struct.pack("d", value) == struct.pack("d", scalar(*args))
+                assert all(x == -7.0 for x in backing[1::2])
+                with raises(ValueError):
                     bulk(*inputs, array.array("d", [42.0] * (size + 1)))
                 if not size:
                     continue
@@ -47,10 +62,10 @@ class BatchBuffers(unittest.TestCase):
                     index = size // 2
                     original = changed[index]
                     changed[index] = 1_000_001.0 if binary and bad == 0.0 else bad
-                    with self.assertRaises(sky.InvalidInputError) as caught:
+                    with raises(sky.InvalidInputError) as caught:
                         bulk(*inputs, target)
-                    self.assertEqual(caught.exception.index, index)
-                    self.assertTrue(math.isnan(target[index]))
+                    assert caught[0].index == index
+                    assert math.isnan(target[index])
                     changed[index] = original
                     for i, value in enumerate(target):
                         if i != index:
@@ -58,9 +73,9 @@ class BatchBuffers(unittest.TestCase):
                             self.assertEqual(
                                 struct.pack("d", value), struct.pack("d", scalar(*args))
                             )
-                with self.assertRaises(TypeError):
+                with raises(TypeError):
                     bulk(*inputs, target.toreadonly())
-                with self.assertRaises(TypeError):
+                with raises(TypeError):
                     bulk(*inputs, array.array("f", [0.0] * size))
             # Both input and output can be strided; bytes represent a readonly input buffer.
             source = array.array("d", [valid, -99.0, valid + 0.001, -99.0])
@@ -69,7 +84,7 @@ class BatchBuffers(unittest.TestCase):
             if binary:
                 inputs.append(memoryview(array.array("d", [64.0, 64.0]).tobytes()).cast("d"))
             bulk(*inputs, result)
-            self.assertEqual(result[0], scalar(valid, 64.0) if binary else scalar(valid))
+            assert result[0] == (scalar(valid, 64.0) if binary else scalar(valid))
 
 
 if __name__ == "__main__":
