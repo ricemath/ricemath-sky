@@ -1154,8 +1154,10 @@ fn phase_angle_near_equal_distances() {
         for elongation in [1e-10, 1e-8, 1e-6, 1e-4, 0.01] {
             let expected = (core::f64::consts::PI - elongation) / 2.0;
             let got = phase_angle(elongation, distance, distance).unwrap();
-            assert!((got - expected).abs() <= 1e-14,
-                "elongation={elongation} distance={distance} got={got} expected={expected}");
+            assert!(
+                (got - expected).abs() <= 1e-14,
+                "elongation={elongation} distance={distance} got={got} expected={expected}"
+            );
         }
     }
 }
@@ -1175,7 +1177,10 @@ fn conjunction_oracle_points() {
     for line in data.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let row: Vec<f64> = line.split('\t').map(common::num).collect();
         let got = phase_angle(row[0], row[1], row[2]).unwrap();
-        assert!(common::within((got - row[3]).abs(), row[4]), "{line}: {got}");
+        assert!(
+            common::within((got - row[3]).abs(), row[4]),
+            "{line}: {got}"
+        );
         assert!(!common::within((got + 1e-3 - row[3]).abs(), row[4]));
         for old in &existing.rows {
             if old[existing.col("function")] == "phase_angle" {
@@ -1207,19 +1212,22 @@ fn independent_geometry_properties() {
         let far = topocentric_equatorial(0.71, 0.23, 1e20, lat, 0.0, 1.31).unwrap();
         // Direction perturbation <= Earth radius / distance, plus frame roundoff.
         let bound = constants::EARTH_EQUATORIAL_RADIUS_KM / 1e20 + angle_bound;
-        assert!(angular_separation(0.71, 0.23, far.right_ascension, far.declination).unwrap() <= bound);
+        assert!(
+            angular_separation(0.71, 0.23, far.right_ascension, far.declination).unwrap() <= bound
+        );
     }
     for lat in [0.37, 0.91, 1.23] {
         assert!(frames::parallactic_angle(0.0, -0.21, lat).unwrap().abs() <= angle_bound);
     }
-    let pole = frames::equatorial_to_galactic(192.85948 * PI / 180.0, 27.12825 * PI / 180.0).unwrap();
+    let pole =
+        frames::equatorial_to_galactic(192.85948 * PI / 180.0, 27.12825 * PI / 180.0).unwrap();
     assert!((pole.latitude - FRAC_PI_2).abs() <= angle_bound);
     for jd in [J2000 - 12345.75, J2000 + 317.125, J2000 + 23147.25] {
         let first = greenwich_mean_sidereal_time(jd).unwrap();
         let next = greenwich_mean_sidereal_time(jd + 1.0).unwrap();
         // PLAN's secular sidereal rate; 1e-8 rad includes the century polynomial
         // change over this date grid, rather than demanding a constant exact rate.
-        let expected = (360.98564736629_f64).to_radians().rem_euclid(TAU);
+        let expected = (360.985_647_366_29_f64).to_radians().rem_euclid(TAU);
         assert!(common::diff(next - first, expected, "tau").abs() <= 1e-8);
         assert!(mean_obliquity(jd + 36525.0).unwrap() < mean_obliquity(jd).unwrap());
     }
@@ -1227,7 +1235,9 @@ fn independent_geometry_properties() {
         let elong = PI * f64::from(i) / 40.0;
         // With R/Delta=1e12 the triangle differs from pi-elong by at most
         // asin(1e-12), with a roundoff allowance at the existing angular bound.
-        assert!((phase_angle(elong, 1e12, 1.0).unwrap() - (PI - elong)).abs() <= 1e-12 + angle_bound);
+        assert!(
+            (phase_angle(elong, 1e12, 1.0).unwrap() - (PI - elong)).abs() <= 1e-12 + angle_bound
+        );
         let value = illuminated_fraction(elong).unwrap();
         assert!((0.0..=1.0).contains(&value));
     }

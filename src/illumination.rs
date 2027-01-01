@@ -102,7 +102,11 @@ pub fn phase_angle(
     // Ordinary distances need no rescaling.
     let difference = moon_distance_km - sun_distance_km;
     let (sun, moon, gap) = if scale > 1.0e100 || scale < 1.0e-100 {
-        (sun_distance_km / scale, moon_distance_km / scale, difference / scale)
+        (
+            sun_distance_km / scale,
+            moon_distance_km / scale,
+            difference / scale,
+        )
     } else {
         (sun_distance_km, moon_distance_km, difference)
     };
