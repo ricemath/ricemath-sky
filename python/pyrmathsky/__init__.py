@@ -17,6 +17,7 @@ from collections.abc import Callable
 from types import ModuleType
 
 from . import (
+    _batch,
     _constellations,
     _eclipses,
     _events,
@@ -32,6 +33,11 @@ from ._native import LibraryNotFoundError
 from ._uncertain import NearLimitWarning
 
 __all__ = [
+    "ut1_from_tt_batch",
+    "tt_from_ut1_batch",
+    "illuminated_fraction_batch",
+    "greenwich_mean_sidereal_time_batch",
+    "mean_obliquity_batch",
     "Apsis",
     "ApsisEvent",
     "BodyState",
@@ -130,6 +136,7 @@ __all__ = [
 def _ctypes_public(name: str) -> object:
     """Return the public object that a ctypes binding module made at import time."""
     for module in (
+        _batch,
         _time_frames,
         _positions,
         _events,
@@ -307,3 +314,13 @@ equatorial_to_galactic = _public("equatorial_to_galactic")
 galactic_to_equatorial = _public("galactic_to_equatorial")
 lunar_shadow_radii = _public("lunar_shadow_radii")
 __version__ = _native.LIB.rm_sky_version().decode()
+
+mean_obliquity_batch = _batch.mean_obliquity_batch
+
+greenwich_mean_sidereal_time_batch = _batch.greenwich_mean_sidereal_time_batch
+
+illuminated_fraction_batch = _batch.illuminated_fraction_batch
+
+tt_from_ut1_batch = _batch.tt_from_ut1_batch
+
+ut1_from_tt_batch = _batch.ut1_from_tt_batch

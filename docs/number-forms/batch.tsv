@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mean_obliquity_batch	yes	-	-	-	-			?
+greenwich_mean_sidereal_time_batch	yes	-	-	-	-			?
+illuminated_fraction_batch	yes	-	-	-	-			?
+tt_from_ut1_batch	yes	-	-	-	-			?
+ut1_from_tt_batch	yes	-	-	-	-			?
