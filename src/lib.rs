@@ -52,6 +52,7 @@ mod error;
 mod math;
 mod number;
 
+pub mod batch;
 pub mod constants;
 pub mod constellations;
 pub mod frames;

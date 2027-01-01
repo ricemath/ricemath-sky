@@ -1,0 +1,1 @@
+- Add five allocation-free scalar table calls, C and Python buffer bindings, and per-function SIMD candidate decisions.
