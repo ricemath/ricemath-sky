@@ -5,24 +5,24 @@ use ricemath_sky::ExactNumber;
 use ricemath_sky_capi::{
     RmRatio, RmSkyApsisEvent, RmSkyApsisEventF32, RmSkyCalendarDateValues,
     RmSkyCalendarDateValuesF32, RmSkyDayEvents, RmSkyDayEventsF32, RmSkyEcliptic, RmSkyEclipticF32,
-    RmSkyEquatorial, RmSkyEquatorialF32, RmSkyGalactic, RmSkyGalacticF32, RmSkyHorizontal,
-    RmSkyHorizontalF32, RmSkyHourAngleDeclination, RmSkyHourAngleDeclinationF32, RmSkyLocalEclipse,
-    RmSkyLocalEclipseF32, RmSkyLunarEclipse, RmSkyLunarEclipseF32, RmSkyMoonApsis,
-    RmSkyMoonApsisF32, RmSkyMoonIlluminationValues, RmSkyMoonIlluminationValuesF32, RmSkyMoonNode,
-    RmSkyMoonNodeF32, RmSkyMoonPositionValues, RmSkyMoonPositionValuesF32, RmSkyMoonQuarter,
-    RmSkyMoonQuarterF32, RmSkyNutationValues, RmSkyNutationValuesF32, RmSkyObserverPosition,
-    RmSkyObserverPositionF32, RmSkySolarEclipse, RmSkySolarEclipseF32, RmSkySunPositionValues,
-    RmSkySunPositionValuesF32, RmSkySunTimesValues, RmSkySunTimesValuesF32,
-    rm_sky_angular_separation, rm_sky_angular_separation_f32, rm_sky_angular_separation_i64,
-    rm_sky_angular_separation_ratio, rm_sky_bright_limb_angle, rm_sky_bright_limb_angle_f32,
-    rm_sky_bright_limb_angle_i64, rm_sky_bright_limb_angle_ratio, rm_sky_calendar_date,
-    rm_sky_calendar_date_f32, rm_sky_calendar_date_i64, rm_sky_calendar_date_ratio,
-    rm_sky_day_of_week, rm_sky_day_of_week_f32, rm_sky_day_of_week_i64, rm_sky_day_of_week_ratio,
-    rm_sky_delta_t, rm_sky_delta_t_f32, rm_sky_delta_t_i64, rm_sky_delta_t_ratio,
-    rm_sky_ecliptic_to_equatorial, rm_sky_ecliptic_to_equatorial_f32,
-    rm_sky_ecliptic_to_equatorial_i64, rm_sky_ecliptic_to_equatorial_ratio,
-    rm_sky_equation_of_time, rm_sky_equation_of_time_f32, rm_sky_equation_of_time_i64,
-    rm_sky_equation_of_time_ratio, rm_sky_equatorial_to_ecliptic,
+    RmSkyEquatorial, RmSkyEquatorialF32, RmSkyErrorDetail, RmSkyGalactic, RmSkyGalacticF32,
+    RmSkyHorizontal, RmSkyHorizontalF32, RmSkyHourAngleDeclination, RmSkyHourAngleDeclinationF32,
+    RmSkyLocalEclipse, RmSkyLocalEclipseF32, RmSkyLunarEclipse, RmSkyLunarEclipseF32,
+    RmSkyMoonApsis, RmSkyMoonApsisF32, RmSkyMoonIlluminationValues, RmSkyMoonIlluminationValuesF32,
+    RmSkyMoonNode, RmSkyMoonNodeF32, RmSkyMoonPositionValues, RmSkyMoonPositionValuesF32,
+    RmSkyMoonQuarter, RmSkyMoonQuarterF32, RmSkyNutationValues, RmSkyNutationValuesF32,
+    RmSkyObserverPosition, RmSkyObserverPositionF32, RmSkyShadowRadii, RmSkyShadowRadiiF32,
+    RmSkySolarEclipse, RmSkySolarEclipseF32, RmSkySunPositionValues, RmSkySunPositionValuesF32,
+    RmSkySunTimesValues, RmSkySunTimesValuesF32, rm_sky_angular_separation,
+    rm_sky_angular_separation_f32, rm_sky_angular_separation_i64, rm_sky_angular_separation_ratio,
+    rm_sky_bright_limb_angle, rm_sky_bright_limb_angle_f32, rm_sky_bright_limb_angle_i64,
+    rm_sky_bright_limb_angle_ratio, rm_sky_calendar_date, rm_sky_calendar_date_f32,
+    rm_sky_calendar_date_i64, rm_sky_calendar_date_ratio, rm_sky_day_of_week,
+    rm_sky_day_of_week_f32, rm_sky_day_of_week_i64, rm_sky_day_of_week_ratio, rm_sky_delta_t,
+    rm_sky_delta_t_f32, rm_sky_delta_t_i64, rm_sky_delta_t_ratio, rm_sky_ecliptic_to_equatorial,
+    rm_sky_ecliptic_to_equatorial_f32, rm_sky_ecliptic_to_equatorial_i64,
+    rm_sky_ecliptic_to_equatorial_ratio, rm_sky_equation_of_time, rm_sky_equation_of_time_f32,
+    rm_sky_equation_of_time_i64, rm_sky_equation_of_time_ratio, rm_sky_equatorial_to_ecliptic,
     rm_sky_equatorial_to_ecliptic_f32, rm_sky_equatorial_to_ecliptic_i64,
     rm_sky_equatorial_to_ecliptic_ratio, rm_sky_equatorial_to_galactic,
     rm_sky_equatorial_to_galactic_f32, rm_sky_equatorial_to_galactic_i64,
@@ -44,27 +44,29 @@ use ricemath_sky_capi::{
     rm_sky_jd_from_unix_i64, rm_sky_jd_from_unix_ratio, rm_sky_julian_day, rm_sky_julian_day_f32,
     rm_sky_julian_day_i64, rm_sky_julian_day_ratio, rm_sky_local_solar_eclipse,
     rm_sky_local_solar_eclipse_f32, rm_sky_local_solar_eclipse_i64,
-    rm_sky_local_solar_eclipse_ratio, rm_sky_mean_obliquity, rm_sky_mean_obliquity_f32,
-    rm_sky_mean_obliquity_i64, rm_sky_mean_obliquity_ratio, rm_sky_moon_horizontal,
-    rm_sky_moon_horizontal_f32, rm_sky_moon_horizontal_i64, rm_sky_moon_horizontal_ratio,
-    rm_sky_moon_illumination, rm_sky_moon_illumination_f32, rm_sky_moon_illumination_i64,
-    rm_sky_moon_illumination_ratio, rm_sky_moon_position, rm_sky_moon_position_f32,
-    rm_sky_moon_position_i64, rm_sky_moon_position_ratio, rm_sky_moon_rise_set,
-    rm_sky_moon_rise_set_f32, rm_sky_moon_rise_set_i64, rm_sky_moon_rise_set_ratio,
-    rm_sky_moon_topocentric, rm_sky_moon_topocentric_f32, rm_sky_moon_topocentric_i64,
-    rm_sky_moon_topocentric_ratio, rm_sky_next_apsis_kepler, rm_sky_next_apsis_kepler_f32,
-    rm_sky_next_apsis_kepler_i64, rm_sky_next_apsis_kepler_ratio, rm_sky_next_lunar_eclipse,
-    rm_sky_next_lunar_eclipse_f32, rm_sky_next_lunar_eclipse_i64, rm_sky_next_lunar_eclipse_ratio,
-    rm_sky_next_moon_apsis, rm_sky_next_moon_apsis_f32, rm_sky_next_moon_apsis_i64,
-    rm_sky_next_moon_apsis_ratio, rm_sky_next_moon_node, rm_sky_next_moon_node_f32,
-    rm_sky_next_moon_node_i64, rm_sky_next_moon_node_ratio, rm_sky_next_moon_quarter,
-    rm_sky_next_moon_quarter_f32, rm_sky_next_moon_quarter_i64, rm_sky_next_moon_quarter_ratio,
-    rm_sky_next_solar_eclipse, rm_sky_next_solar_eclipse_f32, rm_sky_next_solar_eclipse_i64,
-    rm_sky_next_solar_eclipse_ratio, rm_sky_next_solar_longitude, rm_sky_next_solar_longitude_f32,
-    rm_sky_next_solar_longitude_i64, rm_sky_next_solar_longitude_ratio, rm_sky_nutation,
-    rm_sky_nutation_f32, rm_sky_nutation_i64, rm_sky_nutation_ratio, rm_sky_parallactic_angle,
-    rm_sky_parallactic_angle_f32, rm_sky_parallactic_angle_i64, rm_sky_parallactic_angle_ratio,
-    rm_sky_phase_angle, rm_sky_phase_angle_f32, rm_sky_phase_angle_i64, rm_sky_phase_angle_ratio,
+    rm_sky_local_solar_eclipse_ratio, rm_sky_lunar_shadow_radii, rm_sky_lunar_shadow_radii_f32,
+    rm_sky_lunar_shadow_radii_i64, rm_sky_lunar_shadow_radii_ratio, rm_sky_mean_obliquity,
+    rm_sky_mean_obliquity_f32, rm_sky_mean_obliquity_i64, rm_sky_mean_obliquity_ratio,
+    rm_sky_moon_horizontal, rm_sky_moon_horizontal_f32, rm_sky_moon_horizontal_i64,
+    rm_sky_moon_horizontal_ratio, rm_sky_moon_illumination, rm_sky_moon_illumination_f32,
+    rm_sky_moon_illumination_i64, rm_sky_moon_illumination_ratio, rm_sky_moon_position,
+    rm_sky_moon_position_f32, rm_sky_moon_position_i64, rm_sky_moon_position_ratio,
+    rm_sky_moon_rise_set, rm_sky_moon_rise_set_f32, rm_sky_moon_rise_set_i64,
+    rm_sky_moon_rise_set_ratio, rm_sky_moon_topocentric, rm_sky_moon_topocentric_f32,
+    rm_sky_moon_topocentric_i64, rm_sky_moon_topocentric_ratio, rm_sky_next_apsis_kepler,
+    rm_sky_next_apsis_kepler_f32, rm_sky_next_apsis_kepler_i64, rm_sky_next_apsis_kepler_ratio,
+    rm_sky_next_lunar_eclipse, rm_sky_next_lunar_eclipse_f32, rm_sky_next_lunar_eclipse_i64,
+    rm_sky_next_lunar_eclipse_ratio, rm_sky_next_moon_apsis, rm_sky_next_moon_apsis_f32,
+    rm_sky_next_moon_apsis_i64, rm_sky_next_moon_apsis_ratio, rm_sky_next_moon_node,
+    rm_sky_next_moon_node_f32, rm_sky_next_moon_node_i64, rm_sky_next_moon_node_ratio,
+    rm_sky_next_moon_quarter, rm_sky_next_moon_quarter_f32, rm_sky_next_moon_quarter_i64,
+    rm_sky_next_moon_quarter_ratio, rm_sky_next_solar_eclipse, rm_sky_next_solar_eclipse_f32,
+    rm_sky_next_solar_eclipse_i64, rm_sky_next_solar_eclipse_ratio, rm_sky_next_solar_longitude,
+    rm_sky_next_solar_longitude_f32, rm_sky_next_solar_longitude_i64,
+    rm_sky_next_solar_longitude_ratio, rm_sky_nutation, rm_sky_nutation_f32, rm_sky_nutation_i64,
+    rm_sky_nutation_ratio, rm_sky_parallactic_angle, rm_sky_parallactic_angle_f32,
+    rm_sky_parallactic_angle_i64, rm_sky_parallactic_angle_ratio, rm_sky_phase_angle,
+    rm_sky_phase_angle_f32, rm_sky_phase_angle_i64, rm_sky_phase_angle_ratio,
     rm_sky_precess_equatorial, rm_sky_precess_equatorial_f32, rm_sky_precess_equatorial_i64,
     rm_sky_precess_equatorial_ratio, rm_sky_refraction_from_apparent,
     rm_sky_refraction_from_apparent_f32, rm_sky_refraction_from_apparent_i64,
@@ -2500,6 +2502,79 @@ fn next_moon_node_i64_example() {
 }
 
 #[test]
+fn lunar_shadow_radii_f32_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyShadowRadiiF32>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    let a = unsafe {
+        shadow_plain(
+            f64::from(2_451_545.0_f32),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    let b = unsafe {
+        rm_sky_lunar_shadow_radii_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(f64::from(formed.umbra), plain.umbra, 1e-6);
+        agrees(f64::from(formed.penumbra), plain.penumbra, 1e-6);
+    }
+}
+
+#[test]
+fn lunar_shadow_radii_ratio_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    let a = unsafe { shadow_plain(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_lunar_shadow_radii_ratio(
+            RmRatio {
+                num: 2451545,
+                den: 1,
+            },
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.umbra, plain.umbra, 0.0);
+        agrees(formed.penumbra, plain.penumbra, 0.0);
+    }
+}
+
+#[test]
+fn lunar_shadow_radii_i64_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    let a = unsafe { shadow_plain(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let b = unsafe {
+        rm_sky_lunar_shadow_radii_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
+    assert_eq!(a, b);
+    if a == 0 {
+        // SAFETY: the plain call succeeded.
+        let plain = unsafe { plain.assume_init() };
+        // SAFETY: the form call succeeded.
+        let formed = unsafe { formed.assume_init() };
+        agrees(formed.umbra, plain.umbra, 0.0);
+        agrees(formed.penumbra, plain.penumbra, 0.0);
+    }
+}
+
+#[test]
 fn next_lunar_eclipse_f32_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLunarEclipseF32>::uninit();
@@ -4708,4 +4783,21 @@ fn sun_times_i64_example() {
 
 fn agrees(a: f64, b: f64, tolerance: f64) {
     assert!((a.is_nan() && b.is_nan()) || (a - b).abs() <= b.abs().max(1.0) * tolerance);
+}
+unsafe fn shadow_plain(
+    jd: f64,
+    out: *mut RmSkyShadowRadii,
+    detail: *mut ricemath_sky_capi::RmSkyErrorDetail,
+) -> i32 {
+    let mut umbra = 0.0;
+    let mut penumbra = 0.0;
+    // SAFETY: separate writable outputs.
+    let status = unsafe {
+        ricemath_sky_capi::rm_sky_lunar_shadow_radii(jd, &raw mut umbra, &raw mut penumbra, detail)
+    };
+    if status == 0 {
+        // SAFETY: caller supplies writable output.
+        unsafe { out.write(RmSkyShadowRadii { umbra, penumbra }) };
+    }
+    status
 }

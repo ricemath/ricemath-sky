@@ -5,12 +5,12 @@ use super::{
     RmSkyErrorDetail, RmSkyGalactic, RmSkyHorizontal, RmSkyHourAngleDeclination, RmSkyLocalEclipse,
     RmSkyLunarEclipse, RmSkyMoonApsis, RmSkyMoonIlluminationValues, RmSkyMoonNode,
     RmSkyMoonPositionValues, RmSkyMoonQuarter, RmSkyNutationValues, RmSkyObserverPosition,
-    RmSkySolarEclipse, RmSkySunPositionValues, RmSkySunTimesValues, fault_of, finish, number_exact,
-    number_integer, number_out, number_ratio, number_single, rm_sky_angular_separation,
-    rm_sky_bright_limb_angle, rm_sky_calendar_date, rm_sky_day_of_week, rm_sky_delta_t,
-    rm_sky_ecliptic_to_equatorial, rm_sky_equation_of_time, rm_sky_equatorial_to_ecliptic,
-    rm_sky_equatorial_to_galactic, rm_sky_equatorial_to_horizontal, rm_sky_equinox_solstice,
-    rm_sky_galactic_to_equatorial, rm_sky_geocentric_observer,
+    RmSkyShadowRadii, RmSkySolarEclipse, RmSkySunPositionValues, RmSkySunTimesValues, fault_of,
+    finish, number_exact, number_integer, number_out, number_ratio, number_shadow, number_single,
+    rm_sky_angular_separation, rm_sky_bright_limb_angle, rm_sky_calendar_date, rm_sky_day_of_week,
+    rm_sky_delta_t, rm_sky_ecliptic_to_equatorial, rm_sky_equation_of_time,
+    rm_sky_equatorial_to_ecliptic, rm_sky_equatorial_to_galactic, rm_sky_equatorial_to_horizontal,
+    rm_sky_equinox_solstice, rm_sky_galactic_to_equatorial, rm_sky_geocentric_observer,
     rm_sky_greenwich_apparent_sidereal_time, rm_sky_greenwich_mean_sidereal_time,
     rm_sky_horizontal_to_equatorial, rm_sky_illuminated_fraction, rm_sky_jd_from_unix,
     rm_sky_julian_day, rm_sky_local_solar_eclipse, rm_sky_mean_obliquity, rm_sky_moon_horizontal,
@@ -3781,6 +3781,133 @@ pub unsafe extern "C" fn rm_sky_next_moon_node_i64(
         let mut value = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
         // SAFETY: the temporary output is writable; detail is written below.
         let status = unsafe { rm_sky_next_moon_node(jd_tt, value.as_mut_ptr(), detail) };
+        if status != 0 {
+            return Ok(status);
+        }
+        // SAFETY: success initialized the temporary.
+        let value = unsafe { value.assume_init() };
+        // SAFETY: all output checks and conversions succeeded.
+        unsafe { out.write(value) };
+        Ok(0)
+    })();
+    match result {
+        Ok(status) => {
+            if status == 0 {
+                finish(Ok(()), detail)
+            } else {
+                status
+            }
+        }
+        // SAFETY: detail follows the caller-owned boundary contract.
+        Err(fault) => finish(Err(fault), detail),
+    }
+}
+
+/// Single precision result fields.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSkyShadowRadiiF32 {
+    /// Value in the units of the plain result.
+    pub umbra: f32,
+    /// Value in the units of the plain result.
+    pub penumbra: f32,
+}
+/// The `f32` form of [`rm_sky_lunar_shadow_radii`].
+///
+/// # Safety
+/// Pointers follow the contract of the plain function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_lunar_shadow_radii_f32(
+    jd_tt: f32,
+    out: *mut RmSkyShadowRadiiF32,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    let result = (|| {
+        number_out(out, 1)?;
+        let jd_tt = f64::from(jd_tt);
+        let mut value = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+        // SAFETY: the temporary output is writable; detail is written below.
+        let status = unsafe { number_shadow(jd_tt, value.as_mut_ptr(), detail) };
+        if status != 0 {
+            return Ok(status);
+        }
+        // SAFETY: success initialized the temporary.
+        let value = unsafe { value.assume_init() };
+        let value = RmSkyShadowRadiiF32 {
+            umbra: number_single(value.umbra)?,
+            penumbra: number_single(value.penumbra)?,
+        };
+        // SAFETY: all output checks and conversions succeeded.
+        unsafe { out.write(value) };
+        Ok(0)
+    })();
+    match result {
+        Ok(status) => {
+            if status == 0 {
+                finish(Ok(()), detail)
+            } else {
+                status
+            }
+        }
+        // SAFETY: detail follows the caller-owned boundary contract.
+        Err(fault) => finish(Err(fault), detail),
+    }
+}
+
+/// The `ratio` form of [`rm_sky_lunar_shadow_radii`].
+///
+/// # Safety
+/// Pointers follow the contract of the plain function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_lunar_shadow_radii_ratio(
+    jd_tt: RmRatio,
+    out: *mut RmSkyShadowRadii,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    let result = (|| {
+        number_out(out, 1)?;
+        let jd_tt = number_ratio(jd_tt, "jd_tt", 0)?;
+        let mut value = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+        // SAFETY: the temporary output is writable; detail is written below.
+        let status = unsafe { number_shadow(jd_tt, value.as_mut_ptr(), detail) };
+        if status != 0 {
+            return Ok(status);
+        }
+        // SAFETY: success initialized the temporary.
+        let value = unsafe { value.assume_init() };
+        // SAFETY: all output checks and conversions succeeded.
+        unsafe { out.write(value) };
+        Ok(0)
+    })();
+    match result {
+        Ok(status) => {
+            if status == 0 {
+                finish(Ok(()), detail)
+            } else {
+                status
+            }
+        }
+        // SAFETY: detail follows the caller-owned boundary contract.
+        Err(fault) => finish(Err(fault), detail),
+    }
+}
+
+/// The `i64` form of [`rm_sky_lunar_shadow_radii`].
+///
+/// # Safety
+/// Pointers follow the contract of the plain function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_sky_lunar_shadow_radii_i64(
+    jd_tt: i64,
+    out: *mut RmSkyShadowRadii,
+    detail: *mut RmSkyErrorDetail,
+) -> i32 {
+    let result = (|| {
+        number_out(out, 1)?;
+        let jd_tt = number_integer(jd_tt, "jd_tt", 0)?;
+        let mut value = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
+        // SAFETY: the temporary output is writable; detail is written below.
+        let status = unsafe { number_shadow(jd_tt, value.as_mut_ptr(), detail) };
         if status != 0 {
             return Ok(status);
         }

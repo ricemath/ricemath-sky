@@ -3,7 +3,6 @@
 
 - `constellation_at_b1875`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `constellation_at`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
-- `lunar_shadow_radii`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `next_apsis_search`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `planet_transit_search`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `rise_transit_set`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.

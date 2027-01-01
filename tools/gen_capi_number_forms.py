@@ -46,6 +46,9 @@ def render(header: str) -> tuple[str, str, str, str]:
     """Return Rust exports, C declarations, example tests and the omissions page."""
     state = SimpleNamespace()
     state.structs, state.functions = model(header)
+    state.structs['rm_sky_shadow_radii'] = [('double', 'umbra'), ('double', 'penumbra')]
+    state.functions['lunar_shadow_radii'] = [('double', 'jd_tt'),
+        ('rm_sky_shadow_radii', '*out'), ('rm_sky_error_detail', '*detail')]
     rows = list(
         csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
     )
@@ -71,6 +74,7 @@ def render(header: str) -> tuple[str, str, str, str]:
         "use ricemath_sky_capi::*;",
         "",
     ]
+    state.declarations.append('typedef struct rm_sky_shadow_radii { double umbra; double penumbra; } rm_sky_shadow_radii;')
     state.gaps = []
     state.made_structs = set()
     for state.row in rows:
@@ -81,6 +85,18 @@ def render(header: str) -> tuple[str, str, str, str]:
         "    assert!((a.is_nan() && b.is_nan()) || (a - b).abs() <= b.abs().max(1.0) * tolerance);",
         "}",
     ]
+    if 'lunar_shadow_radii' in state.functions:
+        state.code = [line.replace('rm_sky_lunar_shadow_radii(', 'number_shadow(')
+                      for line in state.code]
+        state.tests = [line.replace('rm_sky_lunar_shadow_radii(', 'shadow_plain(')
+                       for line in state.tests]
+        state.tests += ["unsafe fn shadow_plain(jd: f64, out: *mut RmSkyShadowRadii, detail: *mut ricemath_sky_capi::RmSkyErrorDetail) -> i32 {",
+            "let mut umbra = 0.0; let mut penumbra = 0.0;",
+            "// SAFETY: separate writable outputs.",
+            "let status = unsafe { ricemath_sky_capi::rm_sky_lunar_shadow_radii(jd, &raw mut umbra, &raw mut penumbra, detail) };",
+            "if status == 0 {",
+            "// SAFETY: caller supplies writable output.",
+            "unsafe { out.write(RmSkyShadowRadii { umbra, penumbra }) }; } status }"]
     body = "\n".join(state.code)
     imports = {
         "RmSkyErrorDetail",
@@ -90,12 +106,13 @@ def render(header: str) -> tuple[str, str, str, str]:
         "number_single",
         "number_ratio",
         "number_integer",
-        "number_exact",
+        "number_exact", "number_shadow",
     }
     imports.update(re.findall("\\bRmSky\\w+", body))
     imports.update(re.findall("\\brm_sky_\\w+\\(", body))
     imports = {state.name.rstrip("(") for state.name in imports}
     imports -= set(re.findall('pub (?:unsafe extern "C" fn|struct) (\\w+)', body))
+    imports.add("number_shadow")
     state.code[1] = "use super::{" + ", ".join(sorted(imports)) + "};"
     testbody = "\n".join(state.tests)
     testnames = set(re.findall("\\brm_sky_\\w+\\(", testbody))

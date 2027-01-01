@@ -160,6 +160,7 @@ int32_t rm_sky_equatorial_to_galactic(double right_ascension, double declination
 int32_t rm_sky_galactic_to_equatorial(double longitude, double latitude, rm_sky_equatorial *out, rm_sky_error_detail *detail);
 /* @generated number forms: tools/gen_capi_number_forms.py */
 typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
+typedef struct rm_sky_shadow_radii { double umbra; double penumbra; } rm_sky_shadow_radii;
 int32_t rm_sky_mean_obliquity_f32(float jd_tt, float *out, rm_sky_error_detail *detail);
 int32_t rm_sky_mean_obliquity_ratio(rm_ratio jd_tt, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_mean_obliquity_i64(int64_t jd_tt, double *out, rm_sky_error_detail *detail);
@@ -251,6 +252,10 @@ typedef struct rm_sky_moon_node_f32 { int32_t ascending; float jd_tt; } rm_sky_m
 int32_t rm_sky_next_moon_node_f32(float jd_tt, rm_sky_moon_node_f32 *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_moon_node_ratio(rm_ratio jd_tt, rm_sky_moon_node *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_moon_node_i64(int64_t jd_tt, rm_sky_moon_node *out, rm_sky_error_detail *detail);
+typedef struct rm_sky_shadow_radii_f32 { float umbra; float penumbra; } rm_sky_shadow_radii_f32;
+int32_t rm_sky_lunar_shadow_radii_f32(float jd_tt, rm_sky_shadow_radii_f32 *out, rm_sky_error_detail *detail);
+int32_t rm_sky_lunar_shadow_radii_ratio(rm_ratio jd_tt, rm_sky_shadow_radii *out, rm_sky_error_detail *detail);
+int32_t rm_sky_lunar_shadow_radii_i64(int64_t jd_tt, rm_sky_shadow_radii *out, rm_sky_error_detail *detail);
 typedef struct rm_sky_lunar_eclipse_f32 { int32_t kind; float jd_tt; float separation; float umbral_magnitude; float penumbral_magnitude; } rm_sky_lunar_eclipse_f32;
 int32_t rm_sky_next_lunar_eclipse_f32(float jd_tt, rm_sky_lunar_eclipse_f32 *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_lunar_eclipse_ratio(rm_ratio jd_tt, rm_sky_lunar_eclipse *out, rm_sky_error_detail *detail);
