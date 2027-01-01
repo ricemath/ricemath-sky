@@ -1164,6 +1164,10 @@ println!("{} +/- {}", measured.value, measured.std_dev);
 
 The value is the plain result, bit for bit. The plain call does not change. See the [guide](https://github.com/ricemath/ricemath-sky/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, corners and correlated inputs.
 
+`phases::local_solar_eclipse_u` takes independent measured TT day, delta T (seconds),
+latitude and longitude (radians), and height (metres). It returns contact times (TT days),
+Sun altitudes (radians), magnitude and Moon/Sun diameter ratio with standard deviations.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-sky/blob/main/CHANGELOG.md) has all releases for all languages.
@@ -1198,7 +1202,3 @@ Found a fault, or need help? Open a ticket on the [issues page](https://github.c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-`phases::local_solar_eclipse_u` takes independent measured TT day, delta T (seconds),
-latitude and longitude (radians), and height (metres). It returns contact times (TT days),
-Sun altitudes (radians), magnitude and Moon/Sun diameter ratio with standard deviations.
