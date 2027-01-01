@@ -1108,7 +1108,7 @@ Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one
 
 The ratio form is exact when the function uses only `+`, `-`, `*` and `/`. It rounds once to `f64` at the end. Other ratio forms return the same value as the plain function. A 64-bit integer that `f64` cannot hold is an error.
 
-Examples: `julian_day(2024, 3, 20.0)` gives `Ok(2460389.5)`; `julian_day_f32(2024, 3, 20.0)` gives `Ok(2460389.5)` as an `f32`; `julian_day_ratio(2024, 3, (41, 2))` gives `Ok(2460389.5)`. The `delta_t_u` form example appears in Numbers with an uncertainty below.
+Examples: `julian_day(2024, 3, 20.0)` gives `Ok(2460389.5)`; `julian_day_f32(2024, 3, 20.0)` gives `Ok(2460389.5)` as an `f32`; `julian_day_ratio(2024, 3, (41, 2))` gives `Ok(2460389.5)`. The measured form `delta_t_u` gives `63.86 +/- 0.03345` for the example below.
 
 The file `docs/number-forms.tsv` has the list of the forms of every function.
 

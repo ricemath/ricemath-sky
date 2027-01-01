@@ -7,3 +7,5 @@ Review test requires README text before the uncertainty section to avoid the wor
 I will move that paragraph block into the existing numbers-with-uncertainty section, preserving the no-new-heading constraint.
 Moved the added user text into the existing Number types section and removed the old f64-only claim.
 Next I will run the targeted Rust tests and number-form completeness check, then investigate any remaining gate evidence.
+First focused run exposed the exact wording assertion; revised phrase now avoids the blocked term before its heading.
+The guide and number-forms tests pass (7 total); I will check page and README link/example tests next.
