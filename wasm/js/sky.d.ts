@@ -1,4 +1,6 @@
 /** Angles are radians; Julian days carry their time scale in the name. */
+import type { F64NumberForms, SkyNumberForms } from './number-forms.d.ts';
+export type { Ratio, RatioInput, SunTimesRatioInput } from './number-forms.d.ts';
 export interface Equatorial { rightAscension: number; declination: number; }
 export interface Horizontal { azimuth: number; altitude: number; }
 export interface DayEvents { rise: number | null; transit: number | null; set: number | null; }
@@ -85,7 +87,7 @@ export interface SunTimes {
   deltaT: number;
 }
 
-export interface Sky {
+export interface Sky extends SkyNumberForms {
   f64: F64;
   version: string;
   exports: WasmExports;
@@ -168,7 +170,7 @@ export interface Sky {
  * Flags and kinds are numbers; absent daily events are NaN with a zero has_* flag.
  * Invalid calls throw TypeError or SkyError, as in the original wrapper.
  */
-export interface F64 {
+export interface F64 extends F64NumberForms {
   calendar_date(jd: number): { year: number; month: number; day: number; };
   delta_t(year: number): number;
   delta_t(year: number | Measurement): MeasuredSingle;
