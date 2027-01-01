@@ -633,11 +633,11 @@ def equation_of_time(jd_tt: float | Measured) -> Measured: ...  # pyright: ignor
 @overload
 def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def sun_hour_angle(
+def sun_hour_angle(  # pyright: ignore[reportOverlappingOverload]
     jd_ut1: float | Measured,
     delta_t: float | Measured,
     longitude: float | Measured,
-) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+) -> Measured: ...
 @_doc("""
 * Units: jd_ut1 in days, delta_t in seconds, latitude and longitude in radians; azimuth and altitude in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
@@ -700,11 +700,11 @@ def equinox_solstice(year: float, k: float) -> float: ...
 @overload
 def parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def parallactic_angle(
+def parallactic_angle(  # pyright: ignore[reportOverlappingOverload]
     hour_angle: float | Measured,
     declination: float | Measured,
     latitude: float | Measured,
-) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
+) -> Measured: ...
 @_doc("""
 * Units: all angles in radians.
 * Errors: InvalidInputError for a non-finite or out-of-range argument.
