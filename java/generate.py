@@ -398,6 +398,44 @@ for name in ("constellation_at", "constellation_at_b1875"):
         "    }",
         "",
     ]
+# Batch declarations live in their own C header and keep all completed rows.
+lines += [
+    "    /** Completed rows and the first native error, or null on success.",
+    "     * @param values all outputs, including NaN for invalid elements",
+    "     * @param error first error with its index presence flag",
+    "     */",
+    "    public record BatchResult(double[] values, SkyException error) {}",
+    "",
+]
+batch_header = (ROOT / "capi/include/ricemath_sky_batch.h").read_text()
+for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", batch_header):
+    inputs = re.findall(r"const double \*(\w+)", params)
+    sig = ", ".join("double[] " + camel(n) for n in inputs)
+    layouts, callargs, setup = [], [], []
+    for n in inputs:
+        jn = camel(n)
+        setup += [f"            var {jn}Data = arena.allocate(Native.D, Math.max(1, {jn}.length));",
+                  f"            MemorySegment.copy({jn}, 0, {jn}Data, Native.D, 0, {jn}.length);"]
+        layouts += ["ValueLayout.ADDRESS", "Native.SIZE_T"]
+        callargs += [jn + "Data", f"Native.count({jn}.length)"]
+    count = camel(inputs[0]) + ".length"
+    layouts += ["ValueLayout.ADDRESS", "Native.SIZE_T", "ValueLayout.ADDRESS"]
+    callargs += ["out", f"Native.count({count})", "detail"]
+    lines += [
+        f"    /** Call {{@code rm_sky_{name}}} once for the input arrays.",
+        *[f"     * @param {camel(n)} input array in scalar units" for n in inputs],
+        "     * @return all outputs and the first error; empty arrays are accepted",
+        "     */",
+        f"    public static BatchResult {camel(name)}({sig}) {{",
+        "        try (var arena = Arena.ofConfined()) {", *setup,
+        f"            var out = arena.allocate(Native.D, Math.max(1, {count}));",
+        "            var detail = arena.allocate(208, 8);",
+        f'            int code = (int) Native.invoke("{name}", Native.I,',
+        f"                new MemoryLayout[] {{{', '.join(layouts)}}}, {', '.join(callargs)});",
+        f"            return new BatchResult(out.asSlice(0, 8L * {count}).toArray(Native.D),",
+        "                code == 0 ? null : new SkyException(code, detail));",
+        "        }", "    }", "",
+    ]
 lines += ["}"]
 text = re.sub(r"(?<=[^\s*]) (?=@(?:param|return|throws)\b)", "\n     * ", "\n".join(lines)) + "\n"
 path = ROOT / "java/src/main/java/com/ricemath/sky/Sky.java"

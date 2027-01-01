@@ -90,6 +90,17 @@ Module Example
 End Module
 ```
 
+## Batch calls
+
+`Sky.MeanObliquityBatch`, `Sky.GreenwichMeanSiderealTimeBatch`,
+`Sky.IlluminatedFractionBatch`, `Sky.TtFromUt1Batch` and `Sky.Ut1FromTtBatch`
+take `ReadOnlySpan<double>` inputs, including arrays, and invoke the C batch
+function once. The time conversions take two spans of equal length.
+`BatchResult.Values` holds the entire output array, with NaN for invalid rows;
+`Error` is null on success. Otherwise `Error` carries the native error and its
+first invalid `Index` when bit 4 of `Set` is present. Length errors have no index.
+Empty inputs return an empty array.
+
 ## Errors
 
 A failed call throws `SkyException`. No method returns a status number. The exception has

@@ -349,6 +349,9 @@ public readonly record struct Easter(uint Month, uint Day);
 /// <summary>Several scalar outputs of lunar_shadow_radii.</summary>
 public readonly record struct ShadowRadii(double Umbra, double Penumbra);
 
+/// <summary>All batch outputs and the first error, or null on success.</summary>
+public readonly record struct BatchResult(double[] Values, SkyException? Error);
+
 /// <summary>Astronomy functions over the C library ricemath_sky_capi.</summary>
 public static unsafe partial class Sky
 {
@@ -2489,6 +2492,123 @@ public static unsafe partial class Sky
         return Finish(["jd_tt", "epoch_jd_tt", "mean_anomaly", "mean_motion", "semi_major_axis", "eccentricity"], ["jd_tt", "distance"], outValue, outStd, outNote, outGrad);
     }
 
+    /// <summary>Call rm_sky_mean_obliquity_batch once; preserve all outputs and the first error.</summary>
+    public static BatchResult MeanObliquityBatch(ReadOnlySpan<double> jdTt)
+    {
+        var values = new double[jdTt.Length];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pjdTt = jdTt)
+        fixed (double* po = values)
+        {
+            code = Native.rm_sky_mean_obliquity_batch(pjdTt, (nuint)jdTt.Length, po, (nuint)values.Length, &d);
+        }
+
+        try
+        {
+            Native.Check(code, d);
+            return new BatchResult(values, null);
+        }
+        catch (SkyException error)
+        {
+            return new BatchResult(values, error);
+        }
+    }
+
+    /// <summary>Call rm_sky_greenwich_mean_sidereal_time_batch once; preserve all outputs and the first error.</summary>
+    public static BatchResult GreenwichMeanSiderealTimeBatch(ReadOnlySpan<double> jdUt1)
+    {
+        var values = new double[jdUt1.Length];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pjdUt1 = jdUt1)
+        fixed (double* po = values)
+        {
+            code = Native.rm_sky_greenwich_mean_sidereal_time_batch(pjdUt1, (nuint)jdUt1.Length, po, (nuint)values.Length, &d);
+        }
+
+        try
+        {
+            Native.Check(code, d);
+            return new BatchResult(values, null);
+        }
+        catch (SkyException error)
+        {
+            return new BatchResult(values, error);
+        }
+    }
+
+    /// <summary>Call rm_sky_illuminated_fraction_batch once; preserve all outputs and the first error.</summary>
+    public static BatchResult IlluminatedFractionBatch(ReadOnlySpan<double> phaseAngle)
+    {
+        var values = new double[phaseAngle.Length];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pphaseAngle = phaseAngle)
+        fixed (double* po = values)
+        {
+            code = Native.rm_sky_illuminated_fraction_batch(pphaseAngle, (nuint)phaseAngle.Length, po, (nuint)values.Length, &d);
+        }
+
+        try
+        {
+            Native.Check(code, d);
+            return new BatchResult(values, null);
+        }
+        catch (SkyException error)
+        {
+            return new BatchResult(values, error);
+        }
+    }
+
+    /// <summary>Call rm_sky_tt_from_ut1_batch once; preserve all outputs and the first error.</summary>
+    public static BatchResult TtFromUt1Batch(ReadOnlySpan<double> jdUt1, ReadOnlySpan<double> deltaT)
+    {
+        var values = new double[jdUt1.Length];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pjdUt1 = jdUt1)
+        fixed (double* pdeltaT = deltaT)
+        fixed (double* po = values)
+        {
+            code = Native.rm_sky_tt_from_ut1_batch(pjdUt1, (nuint)jdUt1.Length, pdeltaT, (nuint)deltaT.Length, po, (nuint)values.Length, &d);
+        }
+
+        try
+        {
+            Native.Check(code, d);
+            return new BatchResult(values, null);
+        }
+        catch (SkyException error)
+        {
+            return new BatchResult(values, error);
+        }
+    }
+
+    /// <summary>Call rm_sky_ut1_from_tt_batch once; preserve all outputs and the first error.</summary>
+    public static BatchResult Ut1FromTtBatch(ReadOnlySpan<double> jdTt, ReadOnlySpan<double> deltaT)
+    {
+        var values = new double[jdTt.Length];
+        N_error_detail d = default;
+        int code;
+        fixed (double* pjdTt = jdTt)
+        fixed (double* pdeltaT = deltaT)
+        fixed (double* po = values)
+        {
+            code = Native.rm_sky_ut1_from_tt_batch(pjdTt, (nuint)jdTt.Length, pdeltaT, (nuint)deltaT.Length, po, (nuint)values.Length, &d);
+        }
+
+        try
+        {
+            Native.Check(code, d);
+            return new BatchResult(values, null);
+        }
+        catch (SkyException error)
+        {
+            return new BatchResult(values, error);
+        }
+    }
+
     /// <summary>Gives the version text of the C library.</summary>
     public static string Version() => Marshal.PtrToStringUTF8((nint)Native.rm_sky_version())!;
 
@@ -2911,6 +3031,26 @@ internal static unsafe partial class Native
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int rm_sky_next_apsis_kepler_propagate(int apsis, double* value, double* std_dev, double* corr, double* out_value, double* out_std_dev, int* out_note, double* out_grad, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_mean_obliquity_batch(double* jd_tt, nuint jd_tt_len, double* output, nuint out_len, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_greenwich_mean_sidereal_time_batch(double* jd_ut1, nuint jd_ut1_len, double* output, nuint out_len, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_illuminated_fraction_batch(double* phase_angle, nuint phase_angle_len, double* output, nuint out_len, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_tt_from_ut1_batch(double* jd_ut1, nuint jd_ut1_len, double* delta_t, nuint delta_t_len, double* output, nuint out_len, N_error_detail* detail);
+
+    [LibraryImport(LibraryName)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_sky_ut1_from_tt_batch(double* jd_tt, nuint jd_tt_len, double* delta_t, nuint delta_t_len, double* output, nuint out_len, N_error_detail* detail);
 
 }
 

@@ -91,6 +91,16 @@ Delta T: 74.167962250 s
 JD TT: 2460482.500858426
 ```
 
+## Batch calls
+
+`Sky.meanObliquityBatch`, `Sky.greenwichMeanSiderealTimeBatch`,
+`Sky.illuminatedFractionBatch`, `Sky.ttFromUt1Batch` and `Sky.ut1FromTtBatch`
+take `double[]` inputs and call the C batch function once. The two time conversions
+take two arrays of equal length. `BatchResult.values()` contains all outputs,
+including NaN at invalid rows; `error()` is null on success. Otherwise the returned
+`SkyException` preserves the native field, reason, and first invalid `index()`
+when bit 4 of `set()` is present. Length errors have no index. Empty arrays work.
+
 ## Errors
 
 All failed C calls throw `SkyException`, an unchecked exception. No method
