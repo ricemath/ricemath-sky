@@ -7,3 +7,5 @@ C library builds and clippy passes. Added Python buffer regression script, bibli
 - 2027-01-01T03:06:33Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: CHANGELOG.d/batch.md, capi/include/ricemath_sky_batch.h, capi/src/batch.rs, capi/src/lib.rs, docs/benchmarks.md, docs/bibliography/functions.d/batch.toml, docs/methods/batch.md, docs/number-forms.tsv, docs/number-forms/batch.tsv, docs/worker-notes/demand-5a2e0c2c6afe4eb88ec6f2f4da513b4a.md, python/pyo3/src/keep.rs, python/pyrmathsky/__init__.py.
 Python buffer checks pass. Added C ABI regression tests and scoped gate step; documenting other language scalar interfaces explicitly for coverage.
 Coverage check requires batch APIs in 12 additional language interfaces. Restored coverage rules unchanged; preparing an owner scope choice after focused checks.
+Focused scalar regression tests: 27 passed. C and Python buffer checks pass; no_std checks pass. Normal language coverage still requires owner scope decision.
+Bibliography and number-form regression tests pass. Fixed two Python line-length faults found by spec-checker regression tests; rerunning those checks.

@@ -90,7 +90,9 @@ def _fixture_faults(
         return errors
     fixture_functions.update(found)
     errors += [
-        f"{where}: {name} has no rows in {parts[0]}" for name in listed if name.removesuffix("_batch") not in found
+        f"{where}: {name} has no rows in {parts[0]}"
+        for name in listed
+        if name.removesuffix("_batch") not in found
     ]
     return errors
 

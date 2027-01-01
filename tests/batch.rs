@@ -39,7 +39,7 @@ fn unary_bits_lengths_and_errors() {
             let input: Vec<_> = (0..n).map(|i| valid + f64::from(i) / 1000.0).collect();
             let mut output = vec![-7.0; input.len()];
             assert_eq!(bulk(&input, &mut output), Ok(()));
-            for (&x, y) in input.iter().zip(&output) {
+            for (&x, y) in input.iter().zip(output.iter()) {
                 assert_eq!(y.to_bits(), scalar(x).unwrap().to_bits());
             }
             let mut wrong = vec![42.0; input.len() + 1];
@@ -62,7 +62,7 @@ fn unary_bits_lengths_and_errors() {
                         error: scalar(bad).unwrap_err()
                     })
                 );
-                for (i, (&x, y)) in changed.iter().zip(&output).enumerate() {
+                for (i, (&x, y)) in changed.iter().zip(output.iter()).enumerate() {
                     assert_eq!(
                         y.to_bits(),
                         if i == index {
@@ -98,7 +98,7 @@ fn binary_bits_lengths_and_errors() {
             let dt: Vec<_> = (0..n).map(|i| 64.0 + f64::from(i)).collect();
             let mut output = vec![0.0; jd.len()];
             assert_eq!(bulk(&jd, &dt, &mut output), Ok(()));
-            for ((&x, &y), z) in jd.iter().zip(&dt).zip(&output) {
+            for ((&x, &y), z) in jd.iter().zip(&dt).zip(output.iter()) {
                 assert_eq!(z.to_bits(), scalar(x, y).unwrap().to_bits());
             }
             let long = vec![42.0; jd.len() + 1];
@@ -177,7 +177,7 @@ fn binary_second_input_errors(
                 error: scalar(*jd.get(index).unwrap(), bad).unwrap_err()
             })
         );
-        for (i, ((&x, &y), z)) in jd.iter().zip(&changed).zip(&output).enumerate() {
+        for (i, ((&x, &y), z)) in jd.iter().zip(&changed).zip(output.iter()).enumerate() {
             assert_eq!(
                 z.to_bits(),
                 if i == index {
