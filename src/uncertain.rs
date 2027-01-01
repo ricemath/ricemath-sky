@@ -3,7 +3,8 @@
 //! A [`Measured`] number is a value with a standard deviation. A `_u` function takes one
 //! [`Measured`] for each real input of its plain function and gives an [`Uncertain`] result:
 //! the value has the same bits as the plain result, and the standard deviation follows from the
-//! exact partial derivatives (first order, identity correlation). A `_propagate` function takes
+//! analytic partial derivatives or checked numerical slopes (first order, identity correlation).
+//! A `_propagate` function takes
 //! arrays and an optional correlation matrix, and gives the gradient too.
 //!
 //! The plain functions do not change and do not use this module.

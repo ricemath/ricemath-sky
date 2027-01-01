@@ -1,0 +1,1 @@
+- Add `local_solar_eclipse_u` with checked first-order uncertainties for contact times, altitudes, magnitude and disk ratio; document callback-search exclusions.

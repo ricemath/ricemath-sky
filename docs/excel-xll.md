@@ -298,3 +298,5 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and
 `mshtml` so the test does not request their installers. The full gate must exit 0
 with last line `GATE GREEN`.
+
+`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate excel-xll binding task.

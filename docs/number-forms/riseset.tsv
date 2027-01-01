@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-rise_transit_set	yes	-	-	-	-		2_451_545.0, 0.0, 1.0, 0.0, |_| { Ok(BodyState { right_ascension: 0.0, declination: core::f64::consts::FRAC_PI_2, standard_altitude: 0.0, }) }	generic over a closure: the generated code has no type for it
+rise_transit_set	yes	-	-	-	-		2_451_545.0, 0.0, 1.0, 0.0, |_| { Ok(BodyState { right_ascension: 0.0, declination: core::f64::consts::FRAC_PI_2, standard_altitude: 0.0, }) }	uncertain: input is a caller function, use Monte Carlo of the caller; generic over a closure: the generated code has no type for it

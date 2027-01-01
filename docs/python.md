@@ -299,3 +299,5 @@ Results of two calls that share one input keep their correlation, so their diffe
 
 
 Scalar functions with a C `_propagate` export accept duck-typed measured objects (attributes `nominal` and `std_dev`, caller arithmetic) in any real argument, mixed with plain numbers. The plain call runs first; only when it rejects an argument as not a number are `nominal` and `std_dev` read. Each available output is `value + sum(g[i] * (x[i] - x[i].nominal))`, so correlations survive later arithmetic. When a measured object has a `covariance(other)` method, the input correlation matrix goes to C. A multi-field result has `None` in unavailable fields and an `unavailable` mapping of field names to reasons. This path uses the ctypes backend. `python3 -I tools/gen_python_uncertain_stubs.py` adds the uncertain overloads to the stub.
+
+`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate python binding task.
