@@ -43,7 +43,11 @@ fn indexed_forms_have_declarations_examples_or_documented_reasons() {
     let header = read("capi/include/ricemath_sky.h");
     let examples = read("capi/tests/number_forms_generated.rs");
     let gaps = read("docs/c-number-form-gaps.md");
-    assert!(read("docs/c-api.md").contains("(c-number-form-gaps.md)"));
+    for page in [read("docs/c-api.md"), read("capi/README.md")] {
+        assert_eq!(page.matches("\n## Number types\n").count(), 1);
+        assert!(!page.contains("no single-precision (`float`) function"));
+        assert!(page.contains("c-number-form-gaps.md)"));
+    }
     assert!(read("capi/README.md").contains("(../docs/c-number-form-gaps.md)"));
     let missing = missing_forms(&index, &header, &examples, &gaps);
     assert!(missing.is_empty(), "{}", missing.join("\n"));
