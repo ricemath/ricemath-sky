@@ -634,7 +634,7 @@ def equation_of_time(jd_tt: float | Measured) -> Measured: ...  # pyright: ignor
 def sun_hour_angle(jd_ut1: float, delta_t: float, longitude: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sun_hour_angle(
-    jd_ut1: float | Measured, delta_t: float | Measured, longitude: float | Measured
+    jd_ut1: float | Measured, delta_t: float | Measured, longitude: float | Measured,
 ) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_ut1 in days, delta_t in seconds, latitude and longitude in radians; azimuth and altitude in radians.
@@ -699,7 +699,7 @@ def equinox_solstice(year: float, k: float) -> float: ...
 def parallactic_angle(hour_angle: float, declination: float, latitude: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def parallactic_angle(
-    hour_angle: float | Measured, declination: float | Measured, latitude: float | Measured
+    hour_angle: float | Measured, declination: float | Measured, latitude: float | Measured,
 ) -> Measured: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: all angles in radians.
@@ -737,7 +737,7 @@ def precess_equatorial(
 def equatorial_to_galactic(right_ascension: float, declination: float) -> Galactic: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def equatorial_to_galactic(
-    right_ascension: float | Measured, declination: float | Measured
+    right_ascension: float | Measured, declination: float | Measured,
 ) -> Galactic: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: angles in radians (IAU galactic to J2000.0 equatorial).
@@ -747,7 +747,7 @@ def equatorial_to_galactic(
 def galactic_to_equatorial(longitude: float, latitude: float) -> Equatorial: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def galactic_to_equatorial(
-    longitude: float | Measured, latitude: float | Measured
+    longitude: float | Measured, latitude: float | Measured,
 ) -> Equatorial: ...  # pyright: ignore[reportOverlappingOverload]
 @_doc("""
 * Units: jd_tt in days; umbra and penumbra radii in radians.
