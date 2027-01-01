@@ -75,10 +75,10 @@ def test_buffers() -> None:
             bulk(*(memoryview(column).toreadonly() for column in inputs), target)
             check_bits(name, inputs, target)
             require(condition=all(x == SENTINEL for x in backing[1::2]))
-            mismatched = array.array("d", [42.0] * (size + 1))
+            mismatched = array.array("d", [SENTINEL] * (size + 1))
             with raises(ValueError):
                 bulk(*inputs, mismatched)
-            require(condition=all(x == 42.0 for x in mismatched))
+            require(condition=all(x == SENTINEL for x in mismatched))
             for position in range(len(inputs)):
                 changed = inputs.copy()
                 changed[position] = mismatched
