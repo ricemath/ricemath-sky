@@ -232,8 +232,8 @@ ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list that a test or the build reads.
-EXTRA = ()
-REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+EXTRA = ("docs/benchmarks.md",)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "docs/benchmarks.md")
 LIMIT = 5000000
 
 

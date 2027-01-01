@@ -12,7 +12,7 @@ repository = "https://github.com/ricemath/ricemath-sky"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
+    "/CITATION.cff", "/Cargo.toml", "/docs/benchmarks.md",
     "!/vendor/**",
     "!/tests/check_fn_docs.rs", "!/tests/doc_examples.rs", "!/tests/lint_standard.rs",
     "!/tests/notice_copies_repo.rs", "!/tests/release_wheel_licences.rs",

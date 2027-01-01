@@ -2,3 +2,4 @@
 - Document why the scalar validation report omits batch results and where scalar bit identity and indexed errors are tested.
 - Complete batch citation and unit documentation, reconcile the release inventory, and test the benchmark page decisions.
 - Test both binary input columns at the C and Python boundaries, first-error ordering, and unchanged Python outputs for every length mismatch.
+- Include the benchmark decision page in the crate archive so its batch documentation test also runs from the unpacked package.
