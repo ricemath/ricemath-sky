@@ -3,7 +3,6 @@
 import csv
 import re
 import runpy
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -78,8 +77,7 @@ def render(header: str) -> tuple[str, str, str, str]:
         "",
     ]
     state.declarations.append(
-        "typedef struct rm_sky_shadow_radii { double umbra; doub"
-         "le penumbra; } rm_sky_shadow_radii;"
+        "typedef struct rm_sky_shadow_radii { double umbra; double penumbra; } rm_sky_shadow_radii;"
     )
     state.gaps = []
     state.made_structs = set()
@@ -88,8 +86,10 @@ def render(header: str) -> tuple[str, str, str, str]:
     state.tests.insert(2, "use ricemath_sky::ExactNumber;")
     state.tests += [
         "fn agrees(a: f64, b: f64, tolerance: f64) {",
-        ("    assert!((a.is_nan() && b.is_nan()) || (a - b).abs()"
-         " <= b.abs().max(1.0) * tolerance);"),
+        (
+            "    assert!((a.is_nan() && b.is_nan()) || (a - b).abs()"
+            " <= b.abs().max(1.0) * tolerance);"
+        ),
         "}",
     ]
     if "lunar_shadow_radii" in state.functions:
@@ -100,14 +100,18 @@ def render(header: str) -> tuple[str, str, str, str]:
             line.replace("rm_sky_lunar_shadow_radii(", "shadow_plain(") for line in state.tests
         ]
         state.tests += [
-            ("unsafe fn shadow_plain(jd: f64, out: *mut RmSkyShadowRa"
-             "dii, detail: *mut ricemath_sky_capi::RmSkyErrorDetail) "
-             "-> i32 {"),
+            (
+                "unsafe fn shadow_plain(jd: f64, out: *mut RmSkyShadowRa"
+                "dii, detail: *mut ricemath_sky_capi::RmSkyErrorDetail) "
+                "-> i32 {"
+            ),
             "let mut umbra = 0.0; let mut penumbra = 0.0;",
             "// SAFETY: separate writable outputs.",
-            ("let status = unsafe { ricemath_sky_capi::rm_sky_lunar_s"
-             "hadow_radii(jd, &raw mut umbra, &raw mut penumbra, deta"
-             "il) };"),
+            (
+                "let status = unsafe { ricemath_sky_capi::rm_sky_lunar_s"
+                "hadow_radii(jd, &raw mut umbra, &raw mut penumbra, deta"
+                "il) };"
+            ),
             "if status == 0 {",
             "// SAFETY: caller supplies writable output.",
             "unsafe { out.write(RmSkyShadowRadii { umbra, penumbra }" + ") }; } status }",
@@ -140,6 +144,10 @@ def render(header: str) -> tuple[str, str, str, str]:
             "use ricemath_sky_capi::*;",
             "use ricemath_sky_capi::{" + ", ".join(sorted(testnames)) + "};",
         )
+        for line in state.tests
+    ]
+    state.tests = [
+        re.sub(r"(?<![A-Za-z0-9_])([0-9]{5,})(?![0-9])", lambda m: format(int(m[1]), "_"), line)
         for line in state.tests
     ]
     return (
@@ -209,9 +217,11 @@ def calculation(state: SimpleNamespace) -> None:
             )
         )
         state.code += [
-            ("        let value = ricemath_sky::"
-             f"{state.row['module']}::{state.name}"
-             f"_ratio({callargs})"),
+            (
+                "        let value = ricemath_sky::"
+                f"{state.row['module']}::{state.name}"
+                f"_ratio({callargs})"
+            ),
             "            .map_err(|e| fault_of(&e, &["
             + ", ".join((f'"{arg}"' for _, arg in state.inputs))
             + "]))?;",
@@ -219,12 +229,16 @@ def calculation(state: SimpleNamespace) -> None:
         ]
     else:
         state.code += [
-            ("        let mut value = core::mem::MaybeUninit::<"
-             f"{rust_type(state.out)}>::uninit();"),
+            (
+                "        let mut value = core::mem::MaybeUninit::<"
+                f"{rust_type(state.out)}>::uninit();"
+            ),
             "        // SAFETY: the temporary output is writable; de" + "tail is written below.",
-            ("        let status = unsafe { rm_sky_"
-             f"{state.name}({names}"
-             ", value.as_mut_ptr(), detail) };"),
+            (
+                "        let status = unsafe { rm_sky_"
+                f"{state.name}({names}"
+                ", value.as_mut_ptr(), detail) };"
+            ),
             "        if status != 0 { return Ok(status); }",
             "        // SAFETY: success initialized the temporary.",
             "        let value = unsafe { value.assume_init() };",
@@ -269,13 +283,11 @@ def add_test(state: SimpleNamespace) -> None:
         "#[test]",
         f"fn {state.name}_{state.suffix}" + "_example() {",
         "    let mut plain = core::mem::MaybeUninit::<" + f"{rust_type(state.out)}>::uninit();",
-        ("    let mut formed = core::mem::MaybeUninit::<"
-         f"{rust_type(state.result)}>::uninit();"),
+        (f"    let mut formed = core::mem::MaybeUninit::<{rust_type(state.result)}>::uninit();"),
         "    // SAFETY: both outputs are writable and detail is null.",
         "        let a = unsafe { rm_sky_"
-         f"{state.name}("
-        + ", ".join(plainargs)
-        + ", plain.as_mut_ptr(), core::ptr::null_mut()) };",
+        f"{state.name}(" + ", ".join(plainargs) + ", plain.as_mut_ptr(), core::ptr::null_mut()) };",
+        "        // SAFETY: the form output is writable and detail is null.",
         f"        let b = unsafe {{ {state.full}("
         + ", ".join(formargs)
         + ", formed.as_mut_ptr(), core::ptr::null_mut()) };",
@@ -350,7 +362,8 @@ def add_row(state: SimpleNamespace, source_row: dict[str, str]) -> None:
     ):
         state.gaps.append(
             f"- `{state.name}"
-             f"`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding."
+            "`: its pointer, callback or array input has no scalar number form; "
+            "use the plain binding."
         )
         return
     if state.name == "twilight":
@@ -360,7 +373,8 @@ def add_row(state: SimpleNamespace, source_row: dict[str, str]) -> None:
     if any(token in state.row["example"] for token in ("&", "::", "{")):
         state.gaps.append(
             f"- `{state.name}"
-             f"`: the C binding flattens a structure or changes an enum; the shared example uses a different input contract. Use the plain binding."
+            "`: the C binding changes the structured example contract. "
+            "Use the plain binding."
         )
         return
     state.out = state.params[-2][0]
@@ -390,16 +404,17 @@ def test_comparison(state: SimpleNamespace) -> None:
             if ty == "double":
                 left = f"f64::from(formed.{field})" if state.suffix == "f32" else f"formed.{field}"
                 state.tests += [
-                    (f"            agrees({left}, plain."
-                     f"{field}, {('1e-6' if state.suffix == 'f32' else '0.0')});")
+                    (
+                        f"            agrees({left}, plain."
+                        f"{field}, {('1e-6' if state.suffix == 'f32' else '0.0')});"
+                    )
                 ]
             else:
                 state.tests += [f"            assert_eq!(formed.{field}" + f", plain.{field});"]
     elif state.out == "double":
         left = "f64::from(formed)" if state.suffix == "f32" else "formed"
         state.tests += [
-            (f"            agrees({left}, plain, "
-             f"{('1e-6' if state.suffix == 'f32' else '0.0')});")
+            (f"            agrees({left}, plain, {('1e-6' if state.suffix == 'f32' else '0.0')});")
         ]
     else:
         state.tests += ["            assert_eq!(formed, plain);"]
@@ -413,17 +428,17 @@ def main() -> int:
     outputs = {
         "capi/src/number_forms_generated.rs": code,
         "capi/tests/number_forms_generated.rs": tests,
-        "docs/c-number-form-gaps.md": "<!-- @generated by tools/gen_capi_number_forms.py -->\n# C number form omissions\n\n"
-        + gaps
-        + "\n",
+        "docs/c-number-form-gaps.md": "<!-- @generated by tools/gen_capi_number_forms.py -->\n"
+        "# C number form omissions\n\n" + gaps + "\n",
     }
     failed = False
     for name, content in outputs.items():
         text = content
         if name.endswith(".rs"):
-            text = subprocess.run(  # noqa: S603 -- only the trusted rustfmt executable receives generated Rust
+            text = subprocess.run(
                 [
-                    shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                    "/usr/bin/env",
+                    "rustfmt",
                     "--edition",
                     "2024",
                     "--emit",

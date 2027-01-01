@@ -98,6 +98,7 @@ fn mean_obliquity_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_mean_obliquity_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -118,10 +119,11 @@ fn mean_obliquity_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_mean_obliquity(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_mean_obliquity_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -143,9 +145,11 @@ fn mean_obliquity_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_mean_obliquity(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a =
+        unsafe { rm_sky_mean_obliquity(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_mean_obliquity_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_mean_obliquity_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -169,6 +173,7 @@ fn nutation_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b =
         unsafe { rm_sky_nutation_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(a, b);
@@ -188,10 +193,11 @@ fn nutation_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_nutation(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_nutation_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -214,8 +220,10 @@ fn nutation_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyNutationValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_nutation(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
-    let b = unsafe { rm_sky_nutation_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe { rm_sky_nutation(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
+    let b =
+        unsafe { rm_sky_nutation_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(a, b);
     if a == 0 {
         // SAFETY: the plain call succeeded.
@@ -241,6 +249,7 @@ fn ecliptic_to_equatorial_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ecliptic_to_equatorial_f32(
             0.0_f32,
@@ -273,6 +282,7 @@ fn ecliptic_to_equatorial_ratio_example() {
     let a = unsafe {
         rm_sky_ecliptic_to_equatorial(0.0, 0.0, 0.409, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ecliptic_to_equatorial_ratio(
             RmRatio { num: 0, den: 1 },
@@ -304,6 +314,7 @@ fn ecliptic_to_equatorial_i64_example() {
     let a = unsafe {
         rm_sky_ecliptic_to_equatorial(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ecliptic_to_equatorial_i64(
             0_i64,
@@ -338,6 +349,7 @@ fn equatorial_to_ecliptic_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_ecliptic_f32(
             0.0_f32,
@@ -366,6 +378,7 @@ fn equatorial_to_ecliptic_ratio_example() {
     let a = unsafe {
         rm_sky_equatorial_to_ecliptic(0.0, 0.0, 0.409, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_ecliptic_ratio(
             RmRatio { num: 0, den: 1 },
@@ -397,6 +410,7 @@ fn equatorial_to_ecliptic_i64_example() {
     let a = unsafe {
         rm_sky_equatorial_to_ecliptic(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_ecliptic_i64(
             0_i64,
@@ -431,6 +445,7 @@ fn equatorial_to_horizontal_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_horizontal_f32(
             0.0_f32,
@@ -459,6 +474,7 @@ fn equatorial_to_horizontal_ratio_example() {
     let a = unsafe {
         rm_sky_equatorial_to_horizontal(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_horizontal_ratio(
             RmRatio { num: 0, den: 1 },
@@ -487,6 +503,7 @@ fn equatorial_to_horizontal_i64_example() {
     let a = unsafe {
         rm_sky_equatorial_to_horizontal(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_horizontal_i64(
             0_i64,
@@ -521,6 +538,7 @@ fn horizontal_to_equatorial_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_horizontal_to_equatorial_f32(
             0.0_f32,
@@ -549,6 +567,7 @@ fn horizontal_to_equatorial_ratio_example() {
     let a = unsafe {
         rm_sky_horizontal_to_equatorial(0.0, 0.5, 0.8, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_horizontal_to_equatorial_ratio(
             RmRatio { num: 0, den: 1 },
@@ -577,6 +596,7 @@ fn horizontal_to_equatorial_i64_example() {
     let a = unsafe {
         rm_sky_horizontal_to_equatorial(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_horizontal_to_equatorial_i64(
             0_i64,
@@ -611,6 +631,7 @@ fn parallactic_angle_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_parallactic_angle_f32(
             0.0_f32,
@@ -638,6 +659,7 @@ fn parallactic_angle_ratio_example() {
     let a = unsafe {
         rm_sky_parallactic_angle(0.0, 0.2, 0.8, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_parallactic_angle_ratio(
             RmRatio { num: 0, den: 1 },
@@ -665,6 +687,7 @@ fn parallactic_angle_i64_example() {
     let a = unsafe {
         rm_sky_parallactic_angle(0.0, 0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_parallactic_angle_i64(
             0_i64,
@@ -696,6 +719,7 @@ fn greenwich_mean_sidereal_time_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_mean_sidereal_time_f32(
             2_451_545.0_f32,
@@ -721,10 +745,11 @@ fn greenwich_mean_sidereal_time_ratio_example() {
     let a = unsafe {
         rm_sky_greenwich_mean_sidereal_time(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_mean_sidereal_time_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -747,11 +772,12 @@ fn greenwich_mean_sidereal_time_i64_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
-        rm_sky_greenwich_mean_sidereal_time(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_greenwich_mean_sidereal_time(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_mean_sidereal_time_i64(
-            2451545_i64,
+            2_451_545_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -779,6 +805,7 @@ fn greenwich_apparent_sidereal_time_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_apparent_sidereal_time_f32(
             2_460_000.5_f32,
@@ -810,14 +837,15 @@ fn greenwich_apparent_sidereal_time_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_apparent_sidereal_time_ratio(
             RmRatio {
-                num: 4920001,
+                num: 4_920_001,
                 den: 2,
             },
             RmRatio {
-                num: 1537500313,
+                num: 1_537_500_313,
                 den: 625,
             },
             formed.as_mut_ptr(),
@@ -841,16 +869,17 @@ fn greenwich_apparent_sidereal_time_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_greenwich_apparent_sidereal_time(
-            2460000.0,
-            2460000.0,
+            2_460_000.0,
+            2_460_000.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_greenwich_apparent_sidereal_time_i64(
-            2460000_i64,
-            2460000_i64,
+            2_460_000_i64,
+            2_460_000_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -880,6 +909,7 @@ fn angular_separation_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_angular_separation_f32(
             0.0_f32,
@@ -915,13 +945,14 @@ fn angular_separation_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_angular_separation_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
                 num: 1,
-                den: 10000000000,
+                den: 10_000_000_000,
             },
             RmRatio { num: 0, den: 1 },
             formed.as_mut_ptr(),
@@ -953,6 +984,7 @@ fn angular_separation_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_angular_separation_i64(
             0_i64,
@@ -988,6 +1020,7 @@ fn precess_equatorial_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_precess_equatorial_f32(
             1.0_f32,
@@ -1028,16 +1061,17 @@ fn precess_equatorial_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_precess_equatorial_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 2 },
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -1064,18 +1098,19 @@ fn precess_equatorial_i64_example() {
         rm_sky_precess_equatorial(
             1.0,
             0.0,
-            2451545.0,
-            2451545.0,
+            2_451_545.0,
+            2_451_545.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_precess_equatorial_i64(
             1_i64,
             0_i64,
-            2451545_i64,
-            2451545_i64,
+            2_451_545_i64,
+            2_451_545_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1104,6 +1139,7 @@ fn equatorial_to_galactic_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_galactic_f32(
             1.0_f32,
@@ -1131,6 +1167,7 @@ fn equatorial_to_galactic_ratio_example() {
     let a = unsafe {
         rm_sky_equatorial_to_galactic(1.0, 0.5, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_galactic_ratio(
             RmRatio { num: 1, den: 1 },
@@ -1158,6 +1195,7 @@ fn equatorial_to_galactic_i64_example() {
     let a = unsafe {
         rm_sky_equatorial_to_galactic(1.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equatorial_to_galactic_i64(1_i64, 0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -1185,6 +1223,7 @@ fn galactic_to_equatorial_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_galactic_to_equatorial_f32(
             1.0_f32,
@@ -1216,6 +1255,7 @@ fn galactic_to_equatorial_ratio_example() {
     let a = unsafe {
         rm_sky_galactic_to_equatorial(1.0, 0.5, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_galactic_to_equatorial_ratio(
             RmRatio { num: 1, den: 1 },
@@ -1243,6 +1283,7 @@ fn galactic_to_equatorial_i64_example() {
     let a = unsafe {
         rm_sky_galactic_to_equatorial(1.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_galactic_to_equatorial_i64(1_i64, 0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -1271,6 +1312,7 @@ fn phase_angle_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_phase_angle_f32(
             0.0_f32,
@@ -1304,15 +1346,16 @@ fn phase_angle_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_phase_angle_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio {
-                num: 150000000,
+                num: 150_000_000,
                 den: 1,
             },
             RmRatio {
-                num: 400000,
+                num: 400_000,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -1337,17 +1380,18 @@ fn phase_angle_i64_example() {
     let a = unsafe {
         rm_sky_phase_angle(
             0.0,
-            150000000.0,
-            400000.0,
+            150_000_000.0,
+            400_000.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_phase_angle_i64(
             0_i64,
-            150000000_i64,
-            400000_i64,
+            150_000_000_i64,
+            400_000_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1374,6 +1418,7 @@ fn illuminated_fraction_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_illuminated_fraction_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -1393,6 +1438,7 @@ fn illuminated_fraction_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_illuminated_fraction(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_illuminated_fraction_ratio(
             RmRatio { num: 0, den: 1 },
@@ -1416,6 +1462,7 @@ fn illuminated_fraction_i64_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_illuminated_fraction(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_illuminated_fraction_i64(0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -1444,6 +1491,7 @@ fn bright_limb_angle_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_bright_limb_angle_f32(
             1.0_f32,
@@ -1479,6 +1527,7 @@ fn bright_limb_angle_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_bright_limb_angle_ratio(
             RmRatio { num: 1, den: 1 },
@@ -1514,6 +1563,7 @@ fn bright_limb_angle_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_bright_limb_angle_i64(
             1_i64,
@@ -1546,6 +1596,7 @@ fn moon_position_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -1579,10 +1630,11 @@ fn moon_position_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_moon_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_position_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -1610,9 +1662,10 @@ fn moon_position_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_moon_position(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe { rm_sky_moon_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_moon_position_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_moon_position_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -1646,6 +1699,7 @@ fn moon_topocentric_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_topocentric_f32(
             2_451_545.0_f32,
@@ -1688,10 +1742,11 @@ fn moon_topocentric_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_topocentric_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -1720,7 +1775,7 @@ fn moon_topocentric_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_topocentric(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             0.0,
@@ -1729,9 +1784,10 @@ fn moon_topocentric_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_topocentric_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             0_i64,
@@ -1767,6 +1823,7 @@ fn moon_horizontal_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_horizontal_f32(
             2_451_545.0_f32,
@@ -1805,10 +1862,11 @@ fn moon_horizontal_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_horizontal_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -1837,7 +1895,7 @@ fn moon_horizontal_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_horizontal(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             0.0,
@@ -1846,9 +1904,10 @@ fn moon_horizontal_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_horizontal_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             0_i64,
@@ -1883,6 +1942,7 @@ fn moon_rise_set_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_rise_set_f32(
             2_451_545.0_f32,
@@ -1923,10 +1983,11 @@ fn moon_rise_set_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_rise_set_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -1958,7 +2019,7 @@ fn moon_rise_set_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_moon_rise_set(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             0.0,
@@ -1966,9 +2027,10 @@ fn moon_rise_set_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_rise_set_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             0_i64,
@@ -2004,6 +2066,7 @@ fn geocentric_observer_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_geocentric_observer_f32(0.0_f32, 0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2025,6 +2088,7 @@ fn geocentric_observer_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_geocentric_observer(0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_geocentric_observer_ratio(
             RmRatio { num: 0, den: 1 },
@@ -2051,6 +2115,7 @@ fn geocentric_observer_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_geocentric_observer(0.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_geocentric_observer_i64(0_i64, 0_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2082,6 +2147,7 @@ fn topocentric_equatorial_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_topocentric_equatorial_f32(
             1.0_f32,
@@ -2126,12 +2192,13 @@ fn topocentric_equatorial_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_topocentric_equatorial_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
-                num: 1000000,
+                num: 1_000_000,
                 den: 1,
             },
             RmRatio { num: 0, den: 1 },
@@ -2161,7 +2228,7 @@ fn topocentric_equatorial_i64_example() {
         rm_sky_topocentric_equatorial(
             1.0,
             0.0,
-            1000000.0,
+            1_000_000.0,
             0.0,
             0.0,
             1.0,
@@ -2169,11 +2236,12 @@ fn topocentric_equatorial_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_topocentric_equatorial_i64(
             1_i64,
             0_i64,
-            1000000_i64,
+            1_000_000_i64,
             0_i64,
             0_i64,
             1_i64,
@@ -2204,6 +2272,7 @@ fn moon_illumination_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_illumination_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2230,10 +2299,11 @@ fn moon_illumination_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_moon_illumination(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_moon_illumination_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -2258,9 +2328,10 @@ fn moon_illumination_i64_example() {
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonIlluminationValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a =
-        unsafe { rm_sky_moon_illumination(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+        unsafe { rm_sky_moon_illumination(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_moon_illumination_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_moon_illumination_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2286,6 +2357,7 @@ fn next_moon_quarter_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_moon_quarter_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2307,10 +2379,11 @@ fn next_moon_quarter_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_next_moon_quarter(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_moon_quarter_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -2334,9 +2407,10 @@ fn next_moon_quarter_i64_example() {
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonQuarter>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a =
-        unsafe { rm_sky_next_moon_quarter(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+        unsafe { rm_sky_next_moon_quarter(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_moon_quarter_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_moon_quarter_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2361,6 +2435,7 @@ fn next_moon_apsis_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_moon_apsis_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2383,10 +2458,11 @@ fn next_moon_apsis_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_next_moon_apsis(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_moon_apsis_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -2410,9 +2486,11 @@ fn next_moon_apsis_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonApsis>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonApsis>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_next_moon_apsis(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a =
+        unsafe { rm_sky_next_moon_apsis(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_moon_apsis_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_moon_apsis_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2438,6 +2516,7 @@ fn next_moon_node_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_moon_node_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2459,10 +2538,11 @@ fn next_moon_node_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_next_moon_node(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_moon_node_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -2485,9 +2565,11 @@ fn next_moon_node_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyMoonNode>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_next_moon_node(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a =
+        unsafe { rm_sky_next_moon_node(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_moon_node_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_moon_node_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2512,6 +2594,7 @@ fn lunar_shadow_radii_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_lunar_shadow_radii_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2532,10 +2615,11 @@ fn lunar_shadow_radii_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { shadow_plain(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_lunar_shadow_radii_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -2558,9 +2642,10 @@ fn lunar_shadow_radii_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyShadowRadii>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { shadow_plain(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe { shadow_plain(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_lunar_shadow_radii_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_lunar_shadow_radii_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2585,6 +2670,7 @@ fn next_lunar_eclipse_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_lunar_eclipse_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2618,10 +2704,11 @@ fn next_lunar_eclipse_ratio_example() {
     let a = unsafe {
         rm_sky_next_lunar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_lunar_eclipse_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -2647,10 +2734,12 @@ fn next_lunar_eclipse_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLunarEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a =
-        unsafe { rm_sky_next_lunar_eclipse(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe {
+        rm_sky_next_lunar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_lunar_eclipse_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_lunar_eclipse_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2678,6 +2767,7 @@ fn next_solar_eclipse_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_solar_eclipse_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -2701,10 +2791,11 @@ fn next_solar_eclipse_ratio_example() {
     let a = unsafe {
         rm_sky_next_solar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_solar_eclipse_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -2728,10 +2819,12 @@ fn next_solar_eclipse_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySolarEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySolarEclipse>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a =
-        unsafe { rm_sky_next_solar_eclipse(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe {
+        rm_sky_next_solar_eclipse(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_next_solar_eclipse_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_solar_eclipse_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -2761,6 +2854,7 @@ fn local_solar_eclipse_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_local_solar_eclipse_f32(
             2_451_545.0_f32,
@@ -2849,10 +2943,11 @@ fn local_solar_eclipse_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_local_solar_eclipse_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -2911,7 +3006,7 @@ fn local_solar_eclipse_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_local_solar_eclipse(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             0.0,
@@ -2920,9 +3015,10 @@ fn local_solar_eclipse_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_local_solar_eclipse_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             0_i64,
@@ -2990,6 +3086,7 @@ fn next_apsis_kepler_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_apsis_kepler_f32(
             2_451_545.0_f32,
@@ -3032,15 +3129,16 @@ fn next_apsis_kepler_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_apsis_kepler_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             0,
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 0, den: 1 },
@@ -3072,9 +3170,9 @@ fn next_apsis_kepler_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_apsis_kepler(
-            2451545.0,
+            2_451_545.0,
             0,
-            2451545.0,
+            2_451_545.0,
             0.0,
             0.0,
             2.0,
@@ -3083,11 +3181,12 @@ fn next_apsis_kepler_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_apsis_kepler_i64(
-            2451545_i64,
+            2_451_545_i64,
             0,
-            2451545_i64,
+            2_451_545_i64,
             0_i64,
             0_i64,
             2_i64,
@@ -3121,6 +3220,7 @@ fn refraction_from_apparent_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_apparent_f32(
             0.0_f32,
@@ -3148,6 +3248,7 @@ fn refraction_from_apparent_ratio_example() {
     let a = unsafe {
         rm_sky_refraction_from_apparent(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_apparent_ratio(
             RmRatio { num: 0, den: 1 },
@@ -3175,6 +3276,7 @@ fn refraction_from_apparent_i64_example() {
     let a = unsafe {
         rm_sky_refraction_from_apparent(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_apparent_i64(
             0_i64,
@@ -3208,6 +3310,7 @@ fn refraction_from_true_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_true_f32(
             0.0_f32,
@@ -3235,6 +3338,7 @@ fn refraction_from_true_ratio_example() {
     let a = unsafe {
         rm_sky_refraction_from_true(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_true_ratio(
             RmRatio { num: 0, den: 1 },
@@ -3262,6 +3366,7 @@ fn refraction_from_true_i64_example() {
     let a = unsafe {
         rm_sky_refraction_from_true(0.0, 0.0, 10.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_refraction_from_true_i64(
             0_i64,
@@ -3293,6 +3398,7 @@ fn sun_position_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_position_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -3324,10 +3430,11 @@ fn sun_position_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_sun_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_position_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -3353,9 +3460,11 @@ fn sun_position_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkySunPositionValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_sun_position(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
-    let b =
-        unsafe { rm_sky_sun_position_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe { rm_sky_sun_position(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
+    let b = unsafe {
+        rm_sky_sun_position_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
     assert_eq!(a, b);
     if a == 0 {
         // SAFETY: the plain call succeeded.
@@ -3382,6 +3491,7 @@ fn equation_of_time_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equation_of_time_f32(2_451_545.0_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -3402,10 +3512,11 @@ fn equation_of_time_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_equation_of_time(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_equation_of_time_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             formed.as_mut_ptr(),
@@ -3428,9 +3539,10 @@ fn equation_of_time_i64_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a =
-        unsafe { rm_sky_equation_of_time(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+        unsafe { rm_sky_equation_of_time(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_equation_of_time_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_equation_of_time_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -3456,6 +3568,7 @@ fn sun_hour_angle_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_hour_angle_f32(
             2_451_545.0_f32,
@@ -3489,10 +3602,11 @@ fn sun_hour_angle_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_hour_angle_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -3518,16 +3632,17 @@ fn sun_hour_angle_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_sun_hour_angle(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_hour_angle_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             formed.as_mut_ptr(),
@@ -3559,6 +3674,7 @@ fn sun_horizontal_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_horizontal_f32(
             2_451_545.0_f32,
@@ -3595,10 +3711,11 @@ fn sun_horizontal_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_horizontal_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -3626,7 +3743,7 @@ fn sun_horizontal_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_sun_horizontal(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             0.0,
@@ -3634,9 +3751,10 @@ fn sun_horizontal_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_horizontal_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             0_i64,
@@ -3670,6 +3788,7 @@ fn sun_rise_set_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_rise_set_f32(
             2_451_545.0_f32,
@@ -3710,10 +3829,11 @@ fn sun_rise_set_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_rise_set_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -3745,7 +3865,7 @@ fn sun_rise_set_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_sun_rise_set(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             0.0,
@@ -3753,9 +3873,10 @@ fn sun_rise_set_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_rise_set_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             0_i64,
@@ -3794,6 +3915,7 @@ fn twilight_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_twilight_f32(
             2_451_545.0_f32,
@@ -3836,10 +3958,11 @@ fn twilight_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_twilight_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -3872,7 +3995,7 @@ fn twilight_i64_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_twilight(
-            2451545.0,
+            2_451_545.0,
             64.0,
             0.0,
             0.0,
@@ -3881,9 +4004,10 @@ fn twilight_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_twilight_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             0_i64,
             0_i64,
@@ -3914,15 +4038,16 @@ fn next_solar_longitude_f32_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
         rm_sky_next_solar_longitude(
-            f64::from(2451545.0_f32),
+            f64::from(2_451_545.0_f32),
             f64::from(0.0_f32),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_solar_longitude_f32(
-            2451545.0_f32,
+            2_451_545.0_f32,
             0.0_f32,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -3944,12 +4069,13 @@ fn next_solar_longitude_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
-        rm_sky_next_solar_longitude(2451545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_solar_longitude(2_451_545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_solar_longitude_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 0, den: 1 },
@@ -3973,11 +4099,12 @@ fn next_solar_longitude_i64_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe {
-        rm_sky_next_solar_longitude(2451545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_next_solar_longitude(2_451_545.0, 0.0, plain.as_mut_ptr(), core::ptr::null_mut())
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_next_solar_longitude_i64(
-            2451545_i64,
+            2_451_545_i64,
             0_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -3999,6 +4126,7 @@ fn equinox_solstice_f32_example() {
     let mut formed = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_equinox_solstice(2024, 0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b =
         unsafe { rm_sky_equinox_solstice_f32(2024, 0, formed.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(a, b);
@@ -4025,6 +4153,7 @@ fn julian_day_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_julian_day_f32(2000, 1, 1.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -4044,6 +4173,7 @@ fn julian_day_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_julian_day(2000, 1, 1.5, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_julian_day_ratio(
             2000,
@@ -4069,6 +4199,7 @@ fn julian_day_i64_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_julian_day(2000, 1, 1.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_julian_day_i64(2000, 1, 1_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -4094,6 +4225,7 @@ fn calendar_date_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_calendar_date_f32(2_451_545.25_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -4116,10 +4248,11 @@ fn calendar_date_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_calendar_date(2_451_545.25, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_calendar_date_ratio(
             RmRatio {
-                num: 9806181,
+                num: 9_806_181,
                 den: 4,
             },
             formed.as_mut_ptr(),
@@ -4143,9 +4276,10 @@ fn calendar_date_i64_example() {
     let mut plain = core::mem::MaybeUninit::<RmSkyCalendarDateValues>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyCalendarDateValues>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_calendar_date(2451545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe { rm_sky_calendar_date(2_451_545.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
-        rm_sky_calendar_date_i64(2451545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+        rm_sky_calendar_date_i64(2_451_545_i64, formed.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(a, b);
     if a == 0 {
@@ -4171,6 +4305,7 @@ fn delta_t_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe { rm_sky_delta_t_f32(2000.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(a, b);
     if a == 0 {
@@ -4188,6 +4323,7 @@ fn delta_t_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_delta_t(2000.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_delta_t_ratio(
             RmRatio { num: 2000, den: 1 },
@@ -4211,6 +4347,7 @@ fn delta_t_i64_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_delta_t(2000.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe { rm_sky_delta_t_i64(2000_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(a, b);
     if a == 0 {
@@ -4235,6 +4372,7 @@ fn tt_from_ut1_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_tt_from_ut1_f32(
             2_451_545.0_f32,
@@ -4260,10 +4398,11 @@ fn tt_from_ut1_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_tt_from_ut1(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_tt_from_ut1_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -4288,10 +4427,11 @@ fn tt_from_ut1_i64_example() {
     let mut formed = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a =
-        unsafe { rm_sky_tt_from_ut1(2451545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+        unsafe { rm_sky_tt_from_ut1(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_tt_from_ut1_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -4321,6 +4461,7 @@ fn ut1_from_tt_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ut1_from_tt_f32(
             2_451_545.0_f32,
@@ -4346,10 +4487,11 @@ fn ut1_from_tt_ratio_example() {
     // SAFETY: both outputs are writable and detail is null.
     let a =
         unsafe { rm_sky_ut1_from_tt(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ut1_from_tt_ratio(
             RmRatio {
-                num: 2451545,
+                num: 2_451_545,
                 den: 1,
             },
             RmRatio { num: 64, den: 1 },
@@ -4374,10 +4516,11 @@ fn ut1_from_tt_i64_example() {
     let mut formed = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a =
-        unsafe { rm_sky_ut1_from_tt(2451545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+        unsafe { rm_sky_ut1_from_tt(2_451_545.0, 64.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_ut1_from_tt_i64(
-            2451545_i64,
+            2_451_545_i64,
             64_i64,
             formed.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -4406,6 +4549,7 @@ fn day_of_week_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_day_of_week_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -4425,10 +4569,11 @@ fn day_of_week_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<u32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_day_of_week(2_440_587.5, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_day_of_week_ratio(
             RmRatio {
-                num: 4881175,
+                num: 4_881_175,
                 den: 2,
             },
             formed.as_mut_ptr(),
@@ -4450,9 +4595,11 @@ fn day_of_week_i64_example() {
     let mut plain = core::mem::MaybeUninit::<u32>::uninit();
     let mut formed = core::mem::MaybeUninit::<u32>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_day_of_week(2440587.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
-    let b =
-        unsafe { rm_sky_day_of_week_i64(2440587_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe { rm_sky_day_of_week(2_440_587.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
+    let b = unsafe {
+        rm_sky_day_of_week_i64(2_440_587_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
     assert_eq!(a, b);
     if a == 0 {
         // SAFETY: the plain call succeeded.
@@ -4475,6 +4622,7 @@ fn jd_from_unix_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe { rm_sky_jd_from_unix_f32(0.0_f32, formed.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(a, b);
     if a == 0 {
@@ -4492,6 +4640,7 @@ fn jd_from_unix_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_jd_from_unix(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_jd_from_unix_ratio(
             RmRatio { num: 0, den: 1 },
@@ -4515,6 +4664,7 @@ fn jd_from_unix_i64_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_jd_from_unix(0.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe { rm_sky_jd_from_unix_i64(0_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(a, b);
     if a == 0 {
@@ -4538,6 +4688,7 @@ fn unix_from_jd_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_unix_from_jd_f32(2_440_587.5_f32, formed.as_mut_ptr(), core::ptr::null_mut())
     };
@@ -4557,10 +4708,11 @@ fn unix_from_jd_ratio_example() {
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
     let a = unsafe { rm_sky_unix_from_jd(2_440_587.5, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_unix_from_jd_ratio(
             RmRatio {
-                num: 4881175,
+                num: 4_881_175,
                 den: 2,
             },
             formed.as_mut_ptr(),
@@ -4582,9 +4734,11 @@ fn unix_from_jd_i64_example() {
     let mut plain = core::mem::MaybeUninit::<f64>::uninit();
     let mut formed = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: both outputs are writable and detail is null.
-    let a = unsafe { rm_sky_unix_from_jd(2440587.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
-    let b =
-        unsafe { rm_sky_unix_from_jd_i64(2440587_i64, formed.as_mut_ptr(), core::ptr::null_mut()) };
+    let a = unsafe { rm_sky_unix_from_jd(2_440_587.0, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: the form output is writable and detail is null.
+    let b = unsafe {
+        rm_sky_unix_from_jd_i64(2_440_587_i64, formed.as_mut_ptr(), core::ptr::null_mut())
+    };
     assert_eq!(a, b);
     if a == 0 {
         // SAFETY: the plain call succeeded.
@@ -4612,6 +4766,7 @@ fn sun_times_f32_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_times_f32(
             2026,
@@ -4679,6 +4834,7 @@ fn sun_times_ratio_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_times_ratio(
             2026,
@@ -4738,6 +4894,7 @@ fn sun_times_i64_example() {
             core::ptr::null_mut(),
         )
     };
+    // SAFETY: the form output is writable and detail is null.
     let b = unsafe {
         rm_sky_sun_times_i64(
             2026,
