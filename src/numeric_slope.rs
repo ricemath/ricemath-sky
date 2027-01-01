@@ -167,4 +167,58 @@ mod tests {
             None
         );
     }
+
+    #[test]
+    fn independent_slopes_combine_in_quadrature_and_exact_inputs_are_not_varied() {
+        // Given independent errors, when a linear vector map runs, then its analytic
+        // variances agree, and an exact input never leaves its central value.
+        let f = |x: &[f64; 3]| {
+            let [a, b, exact] = *x;
+            (exact == 7.0).then_some([2.0 * a + 3.0 * b, a - b])
+        };
+        let (s, w) =
+            super::std_devs(f, &["a", "b", "exact"], &[1.0, 2.0, 7.0], &[0.1, 0.2, 0.0]).unwrap();
+        let [a, b] = s;
+        assert!((a / libm::sqrt(0.4) - 1.0).abs() < 1e-8);
+        assert!((b / libm::sqrt(0.05) - 1.0).abs() < 1e-8);
+        assert!(w.is_none());
+    }
+
+    #[test]
+    fn domain_edge_warns_and_unstable_and_overflowing_outputs_fail() {
+        // Given a domain edge, when differentiated from one side, then it warns.
+        let f = |x: &[f64; 1]| {
+            let [x] = *x;
+            (x >= 0.0).then_some([x])
+        };
+        let ([s], w) = super::std_devs(f, &["x"], &[0.0], &[0.1]).unwrap();
+        assert!((s - 0.1).abs() < 1e-8);
+        assert_eq!(w.unwrap().input, "x");
+        // Given a corner, when differentiated, then no misleading uncertainty is returned.
+        assert!(
+            super::std_devs(
+                |x: &[f64; 1]| {
+                    let [x] = *x;
+                    Some([x.abs()])
+                },
+                &["x"],
+                &[0.0],
+                &[0.1]
+            )
+            .is_err()
+        );
+        // Given a finite slope whose uncertainty overflows, then propagation fails.
+        assert!(
+            super::std_devs(
+                |x: &[f64; 1]| {
+                    let [x] = *x;
+                    Some([2.0 * x])
+                },
+                &["x"],
+                &[0.0],
+                &[f64::MAX]
+            )
+            .is_err()
+        );
+    }
 }

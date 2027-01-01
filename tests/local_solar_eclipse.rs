@@ -232,3 +232,33 @@ fn uncertain_local_eclipse_retains_errors_and_no_eclipse() {
     assert_eq!(p.is_none(), r.is_none());
     assert!(r.is_none());
 }
+
+/// Given every generated local-eclipse case, when exact inputs run, then kind and contact
+/// presence agree; this covers partial, annular, total and absent eclipses.
+#[test]
+fn uncertain_local_eclipse_keeps_reference_case_shapes() {
+    use ricemath_sky::phases::local_solar_eclipse_u;
+    use ricemath_sky::uncertain::Measured;
+    for line in DATA
+        .lines()
+        .filter(|l| l.starts_with("local_solar_eclipse\tkind\t"))
+    {
+        let c: Vec<&str> = line.split('\t').collect();
+        let x = [
+            number(c[2]),
+            number(c[3]),
+            number(c[4]),
+            number(c[5]),
+            number(c[6]),
+        ];
+        let p = local_solar_eclipse(x[0], x[1], x[2], x[3], x[4]).unwrap();
+        let [a, b, c, d, e] = x.map(Measured::exact);
+        let u = local_solar_eclipse_u(a, b, c, d, e).unwrap();
+        assert_eq!(p.is_some(), u.is_some());
+        if let (Some(p), Some(u)) = (p, u) {
+            assert_eq!(p.kind, u.kind);
+            assert_eq!(p.second_contact.is_some(), u.second_contact.is_some());
+            assert_eq!(p.third_contact.is_some(), u.third_contact.is_some());
+        }
+    }
+}
