@@ -400,9 +400,21 @@ Additional fresh outcomes:
 - Isolated import probes find no astronomy, astronomy_engine, astropy, skyfield or
   ephem package. This supports the offline upstream-comparison limit, not a claim
   that no independent astronomy implementation exists elsewhere.
-- `python3 -I tools/check_basics.py` fails on the existing README link to
-  `docs/pages/bibliography.md`. README.md, that page and the checker are unchanged
-  from the assigned base. This check is recorded as a failure, not waived or
-  repaired in the verification row; the factory gate must resolve its disposition.
+- Initial `python3 -I tools/check_basics.py` failed on the README link to
+  `docs/pages/bibliography.md` while the generated bibliography prerequisite was
+  absent. A subsequent run passed (`basics: ok`). The gate explicitly materializes
+  bibliography output before basics; the focused prerequisite sequence is repeated
+  below. README.md and checker code are unchanged from the assigned base.
+
+- Final no_std verification: 27 passed, 0 failures/ignores, 3.92 seconds.
+  `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`
+  passes. `rustfmt --edition 2024 --check tests/sverif.rs` passes.
+
+- Gate prerequisites rerun directly: `python3 -I tools/bibliography.py --write`,
+  `python3 -I tools/check_basics.py --self-test`,
+  `python3 -I tools/check_basics.py` and `python3 -I tools/parts.py --check`
+  pass (`files written`, `the self-test is good`, `basics: ok`, `parts: ok`).
+  Generated output is not hand-edited. This resolves the initial basics failure
+  without changing source code and does not substitute for the full gate.
 
 SVERIF: B 2027-01-01 d1f43dcf848ccc645d61316bbbb6131398594dc3
