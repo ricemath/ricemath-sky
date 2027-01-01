@@ -227,7 +227,7 @@ sub _make {
 sub _throw_args {
     my ($detail) = @_;
     my ( $class, %f ) = _error_of($detail);
-    die $class->new(%f);  ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
+    die $class->new(%f);    ## no critic (ErrorHandling::RequireCarping) -- throw structured exception
 }
 
 # Constellation lookup. The rows are a Perl array of hash references, packed into the C row
