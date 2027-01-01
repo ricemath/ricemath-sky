@@ -156,6 +156,16 @@ fn binary_first_input_errors(
                 error: scalar(bad, *dt.get(index).unwrap()).unwrap_err()
             })
         );
+        for (i, ((&x, &y), z)) in changed.iter().zip(dt).zip(output.iter()).enumerate() {
+            assert_eq!(
+                z.to_bits(),
+                if i == index {
+                    f64::NAN.to_bits()
+                } else {
+                    scalar(x, y).unwrap().to_bits()
+                }
+            );
+        }
     }
 }
 
@@ -188,4 +198,30 @@ fn binary_second_input_errors(
             );
         }
     }
+}
+
+#[test]
+fn benchmark_page_explains_each_batch_choice_and_simd_decision() {
+    // Given the benchmark page, when each chosen function is inspected, then
+    // its selection reason, SIMD decision, and arithmetic reason are present.
+    let page = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/benchmarks.md"))
+        .unwrap();
+    let expected = [
+        ("mean_obliquity", "Yes", "polynomial"),
+        ("greenwich_mean_sidereal_time", "No", "remainder"),
+        ("illuminated_fraction", "No", "cosine"),
+        ("tt_from_ut1", "Yes", "addition"),
+        ("ut1_from_tt", "Yes", "subtraction"),
+    ];
+    for (name, decision, reason) in expected {
+        let prefix = format!("| `{name}` |");
+        let rows: Vec<_> = page.lines().filter(|line| line.starts_with(&prefix)).collect();
+        assert_eq!(rows.len(), 1, "one decision for {name}");
+        let cells: Vec<_> = rows.first().unwrap().split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 6);
+        assert!(!cells.get(2).unwrap().is_empty(), "selection reason for {name}");
+        assert_eq!(*cells.get(3).unwrap(), decision);
+        assert!(cells.get(4).unwrap().contains(reason), "SIMD reason for {name}");
+    }
+    assert!(page.contains("no speed measurement was made"));
 }

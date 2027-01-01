@@ -1,26 +1,35 @@
 //! Allocation-free table calls with scalar arithmetic and caller-owned output.
 //! Length errors leave output untouched. Element errors write canonical NaN,
 //! continue through the table, and return the first scalar error and its index.
+//! Citation: source: this repository (API definition); locator: missing; read: none.
 
 use crate::Error;
 
 /// Failure of a table call.
+/// Citation: source: this repository (API definition); locator: missing; read: none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum BatchError {
     /// An input slice does not match the output length.
+    /// Citation: source: this repository (API definition); locator: missing; read: none.
     Length {
         /// Scalar argument name.
+        /// Citation: source: this repository (API definition); locator: missing; read: none.
         name: &'static str,
         /// Output length.
+        /// Citation: source: this repository (API definition); locator: missing; read: none.
         expected: usize,
         /// Input length.
+        /// Citation: source: this repository (API definition); locator: missing; read: none.
         found: usize,
     },
     /// The first failing scalar call; all rows have been written.
+    /// Citation: source: this repository (API definition); locator: missing; read: none.
     Element {
         /// Zero-based row index.
+        /// Citation: source: this repository (API definition); locator: missing; read: none.
         index: usize,
         /// Error returned by the scalar function.
+        /// Citation: source: this repository (API definition); locator: missing; read: none.
         error: Error,
     },
 }
@@ -60,7 +69,8 @@ fn write_rows(
 ///
 /// # Usage
 /// Supply equally sized input slices and a caller-owned output slice.
-/// Units and valid ranges are those of [`crate::mean_obliquity`].
+/// Input is a TT Julian day; output is an angle in radians.
+/// Valid ranges are those of [`crate::mean_obliquity`].
 /// # Errors
 /// Length errors leave output untouched. Invalid rows get NaN; the first
 /// scalar error and its index are returned after all rows are processed.
@@ -77,6 +87,7 @@ fn write_rows(
 /// Method: `docs/methods/batch.md#mean_obliquity_batch`. Status: complete.
 ///
 /// - This repository (definition).
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("jd_tt", jd_tt.len(), out.len())?;
     write_rows(jd_tt.iter().map(|&value| crate::mean_obliquity(value)), out)
@@ -86,7 +97,8 @@ pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchE
 ///
 /// # Usage
 /// Supply equally sized input slices and a caller-owned output slice.
-/// Units and valid ranges are those of [`crate::greenwich_mean_sidereal_time`].
+/// Input is a UT1 Julian day; output is an angle in radians.
+/// Valid ranges are those of [`crate::greenwich_mean_sidereal_time`].
 /// # Errors
 /// Length errors leave output untouched. Invalid rows get NaN; the first
 /// scalar error and its index are returned after all rows are processed.
@@ -103,6 +115,7 @@ pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchE
 /// Method: `docs/methods/batch.md#greenwich_mean_sidereal_time_batch`. Status: complete.
 ///
 /// - This repository (definition).
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn greenwich_mean_sidereal_time_batch(
     jd_ut1: &[f64],
     out: &mut [f64],
@@ -120,7 +133,8 @@ pub fn greenwich_mean_sidereal_time_batch(
 ///
 /// # Usage
 /// Supply equally sized input slices and a caller-owned output slice.
-/// Units and valid ranges are those of [`crate::illuminated_fraction`].
+/// Input is a phase angle in radians; output is a dimensionless fraction.
+/// Valid ranges are those of [`crate::illuminated_fraction`].
 /// # Errors
 /// Length errors leave output untouched. Invalid rows get NaN; the first
 /// scalar error and its index are returned after all rows are processed.
@@ -137,6 +151,7 @@ pub fn greenwich_mean_sidereal_time_batch(
 /// Method: `docs/methods/batch.md#illuminated_fraction_batch`. Status: complete.
 ///
 /// - This repository (definition).
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("phase_angle", phase_angle.len(), out.len())?;
     write_rows(
@@ -151,7 +166,8 @@ pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Resul
 ///
 /// # Usage
 /// Supply equally sized input slices and a caller-owned output slice.
-/// Units and valid ranges are those of [`crate::tt_from_ut1`].
+/// Inputs are UT1 Julian days and delta T in seconds; outputs are TT Julian days.
+/// Valid ranges are those of [`crate::tt_from_ut1`].
 /// # Errors
 /// Length errors leave output untouched. Invalid rows get NaN; the first
 /// scalar error and its index are returned after all rows are processed.
@@ -168,6 +184,7 @@ pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Resul
 /// Method: `docs/methods/batch.md#tt_from_ut1_batch`. Status: complete.
 ///
 /// - This repository (definition).
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn tt_from_ut1_batch(
     jd_ut1: &[f64],
     delta_t: &[f64],
@@ -188,7 +205,8 @@ pub fn tt_from_ut1_batch(
 ///
 /// # Usage
 /// Supply equally sized input slices and a caller-owned output slice.
-/// Units and valid ranges are those of [`crate::ut1_from_tt`].
+/// Inputs are TT Julian days and delta T in seconds; outputs are UT1 Julian days.
+/// Valid ranges are those of [`crate::ut1_from_tt`].
 /// # Errors
 /// Length errors leave output untouched. Invalid rows get NaN; the first
 /// scalar error and its index are returned after all rows are processed.
@@ -205,6 +223,7 @@ pub fn tt_from_ut1_batch(
 /// Method: `docs/methods/batch.md#ut1_from_tt_batch`. Status: complete.
 ///
 /// - This repository (definition).
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn ut1_from_tt_batch(
     jd_tt: &[f64],
     delta_t: &[f64],
