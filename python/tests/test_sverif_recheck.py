@@ -34,7 +34,7 @@ _INTEGER_ARGS = {
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
 _FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 55, 53, 3
 _ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
-# Buffers return None and fill arrays; their scalar-bit and error checks are in test_batch_buffers.py.
+# Buffer results use the scalar-bit and error checks in test_batch_buffers.py.
 _BATCH_FUNCTIONS = (
     "greenwich_mean_sidereal_time_batch",
     "illuminated_fraction_batch",
@@ -267,7 +267,9 @@ def test_batch_signatures_match_rust_and_public_stub() -> None:
     """Given table calls, their slice parameters match the exported buffer signatures."""
     source = (_ROOT / "src/batch.rs").read_text()
     functions = re.findall(
-        r"^pub fn (\w+)\((.*?)\) -> Result<\(\), BatchError>", source, re.MULTILINE | re.DOTALL
+        r"^pub fn (\w+)\((.*?)\) -> Result<\(\), BatchError>",
+        source,
+        re.MULTILINE | re.DOTALL,
     )
     _expect({name for name, _ in functions} == set(_BATCH_FUNCTIONS), "batch inventory")
     tree = ast.parse((_ROOT / "python/pyrmathsky/__init__.pyi").read_text())
