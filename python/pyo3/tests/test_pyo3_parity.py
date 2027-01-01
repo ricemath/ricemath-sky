@@ -352,7 +352,7 @@ BATCH_NAMES = (
 def test_batch_buffers_match_both_backends(name: str, size: int) -> None:
     """Both entry points accept readonly inputs and write scalar-identical strided outputs."""
     sky, native = _sky(), _native()
-    columns = [array.array("d", [value] * size) for value in VALID[name]]
+    columns = [array.array("d", [value] * size) for value in cast("tuple[float, ...]", VALID[name])]
     for backend in (
         vars(sky)["_backend_function"]("ctypes", name + "_batch"),
         getattr(native, name + "_batch"),
@@ -377,7 +377,7 @@ def test_batch_errors_match_both_backends(name: str) -> None:
     """Both entry points fill every row and preserve scalar error fields and the first index."""
     sky, native = _sky(), _native()
     ctypes_batch = vars(sky)["_backend_function"]("ctypes", name + "_batch")
-    columns = [array.array("d", [value] * 3) for value in VALID[name]]
+    columns = [array.array("d", [value] * 3) for value in cast("tuple[float, ...]", VALID[name])]
     columns[0][1] = NAN
     columns[0][2] = math.inf
     outputs = [array.array("d", [SENTINEL] * 3) for _ in range(2)]
@@ -405,7 +405,7 @@ def test_batch_length_and_buffer_errors_match(name: str) -> None:
         vars(sky)["_backend_function"]("ctypes", name + "_batch"),
         getattr(native, name + "_batch"),
     ):
-        columns = [array.array("d", [value]) for value in VALID[name]]
+        columns = [array.array("d", [value]) for value in cast("tuple[float, ...]", VALID[name])]
         out = array.array("d", [SENTINEL])
         for position in range(len(columns)):
             changed = columns.copy()
