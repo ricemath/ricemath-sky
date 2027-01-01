@@ -371,6 +371,19 @@ static void validate_table(const struct binding *binding, const mxArray *prhs[])
         mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Expected an N x 4 full real table");
     }
 }
+static const struct binding *find_binding(const char *name)
+{
+    if (strcmp(name, "sun_times") == 0) {
+        return &sun_times_binding;
+    }
+    const size_t count = sizeof(bindings) / sizeof(bindings[0]);
+    for (size_t i = 0; i < count; ++i) {
+        if (strcmp(name, bindings[i].name) == 0) {
+            return &bindings[i];
+        }
+    }
+    return NULL;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
@@ -396,24 +409,18 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         mxSetCell(plhs[0], (mwIndex)(count + 1), mxCreateString("sun_times"));
         return;
     }
-    if (strcmp(name, "sun_times") == 0) {
-        validate(&sun_times_binding, nrhs, prhs);
-        plhs[0] = evaluate(&sun_times_binding, prhs + 1, nlhs == 2 ? &plhs[1] : NULL);
-        return;
-    }
     if (strcmp(name, "measured") == 0) {
         measured_entry(nlhs, plhs, nrhs, prhs);
         return;
     }
-    for (size_t i = 0; i < count; ++i) {
-        if (strcmp(name, bindings[i].name) == 0) {
-            validate(&bindings[i], nrhs, prhs);
-            if (bindings[i].rows) {
-                validate_table(&bindings[i], prhs);
-            }
-            plhs[0] = evaluate(&bindings[i], prhs + 1, nlhs == 2 ? &plhs[1] : NULL);
-            return;
+    const struct binding *binding = find_binding(name);
+    if (binding != NULL) {
+        validate(binding, nrhs, prhs);
+        if (binding->rows) {
+            validate_table(binding, prhs);
         }
+        plhs[0] = evaluate(binding, prhs + 1, nlhs == 2 ? &plhs[1] : NULL);
+        return;
     }
     mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Unknown function: %s", name);
 }
