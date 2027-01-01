@@ -193,7 +193,8 @@ def build() -> dict[str, str]:
     sky_hit = re.search(r"export interface Sky\b[^{]*\{", dts)
     f64_hit = re.search(r"export interface F64\b[^{]*\{", dts)
     if sky_hit is None or f64_hit is None:
-        raise SystemExit("wasm/js/sky.d.ts has no Sky or F64 interface")
+        message = "wasm/js/sky.d.ts has no Sky or F64 interface"
+        raise SystemExit(message)
     sky_at, f64_at = sky_hit.start(), f64_hit.start()
     sky_returns = d_ts_returns(dts[sky_at:f64_at])
     f64_returns = d_ts_returns(dts[f64_at:])
@@ -225,10 +226,14 @@ def build() -> dict[str, str]:
         "}",
         "",
     ]
-    types = "@type {Array<[string, string, Array<[string, boolean]>, string[], ((...r: any[]) => any) | null]>}"
+    types = (
+        "@type {Array<[string, string, Array<[string, boolean]>, string[], "
+        "((...r: any[]) => any) | null]>}"
+    )
     js_text = (
         NOTICE_JS
-        + "/** Rows: name, camelCase name, parameters [name, is real], forms, exact formula or null.\n"
+        + "/** Rows: name, camelCase name, parameters [name, is real], forms, "
+        + "exact formula or null.\n"
         + f" * {types} */\n"
         + "const NUMBER_FORMS = [\n  "
         + "\n  ".join(js_row(spec) for spec in found)
