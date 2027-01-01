@@ -592,3 +592,4 @@ finished functions.
 | excel-xll | next_apsis_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
 | excel-xll | planet_transit_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
 | excel-xll | rise_transit_set | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| wasm | *_i64 | JavaScript has one number type for whole numbers: the integer form is the bigint argument of the ratio form |
