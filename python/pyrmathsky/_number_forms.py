@@ -116,8 +116,7 @@ def _native(key: str, values: list[object]) -> object:
     try:
         check(function(*values, ct.byref(result), ct.byref(detail)), detail)
     except SkyError as error:
-        assert __package__ is not None
-        package = sys.modules[__package__]
+        package = sys.modules[cast("str", __package__)]
         kind = getattr(package, type(error).__name__)
         if kind is type(error):
             raise
