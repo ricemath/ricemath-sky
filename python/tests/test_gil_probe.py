@@ -10,7 +10,7 @@ from pathlib import Path
 
 # isort: split
 import pytest
-from gil_probe import compare
+from .gil_probe import compare
 
 import pyrmathsky as sky
 

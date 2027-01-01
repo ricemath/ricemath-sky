@@ -1,2 +1,2 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Python package tests."""
+"""Tests for the Python package."""
