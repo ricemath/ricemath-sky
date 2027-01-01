@@ -11,3 +11,4 @@ Focused scalar regression tests: 27 passed. C and Python buffer checks pass; no_
 Bibliography and number-form regression tests pass. Fixed two Python line-length faults found by spec-checker regression tests; rerunning those checks.
 New test now uses the repository test filename convention so existing test lint rules apply; no lint exception added.
 The gate also uses isolated Python lint. Replaced assertions with explicit failures and made the test directory a package; existing lint policy remains unchanged.
+Final: five Rust/C/Python batch calls and SIMD decision page are written. Core tests (27), no_std batch tests (2), bibliography/number-form tests (4), spec/lint regressions (5), C sanitizer check, Python buffers, and workspace clippy pass. Full gate was not run as instructed. Normal language coverage reports 60 absent batch bindings across 12 languages; no coverage or lint exception was retained. Owner choice recorded in NEEDS_OWNER.json.

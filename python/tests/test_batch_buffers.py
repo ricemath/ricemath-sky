@@ -61,7 +61,8 @@ class BatchBuffers(unittest.TestCase):
                 bulk(*inputs, target)
                 for i, value in enumerate(target):
                     args = (source[i], 64.0) if binary else (source[i],)
-                    require(condition=struct.pack("d", value) == struct.pack("d", scalar(*args)))
+                    expected_bits = struct.pack("d", scalar(*args))
+                    require(condition=struct.pack("d", value) == expected_bits)
                 require(condition=all(x == SENTINEL for x in backing[1::2]))
                 with raises(ValueError):
                     bulk(*inputs, array.array("d", [42.0] * (size + 1)))
@@ -80,9 +81,8 @@ class BatchBuffers(unittest.TestCase):
                     for i, value in enumerate(target):
                         if i != index:
                             args = (source[i], 64.0) if binary else (source[i],)
-                            require(
-                                condition=struct.pack("d", value) == struct.pack("d", scalar(*args))
-                            )
+                            expected_bits = struct.pack("d", scalar(*args))
+                            require(condition=struct.pack("d", value) == expected_bits)
                 with raises(TypeError):
                     bulk(*inputs, target.toreadonly())
                 with raises(TypeError):
