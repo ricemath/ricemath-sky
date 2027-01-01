@@ -82,12 +82,13 @@ fn write_rows(
 /// # See also
 /// [`crate::mean_obliquity`] defines every row's arithmetic and input checks.
 ///
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
+///
 /// # References
 ///
 /// Method: `docs/methods/batch.md#mean_obliquity_batch`. Status: complete.
 ///
 /// - This repository (definition).
-/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("jd_tt", jd_tt.len(), out.len())?;
     write_rows(jd_tt.iter().map(|&value| crate::mean_obliquity(value)), out)
@@ -110,12 +111,13 @@ pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchE
 /// # See also
 /// [`crate::greenwich_mean_sidereal_time`] defines every row's arithmetic and input checks.
 ///
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
+///
 /// # References
 ///
 /// Method: `docs/methods/batch.md#greenwich_mean_sidereal_time_batch`. Status: complete.
 ///
 /// - This repository (definition).
-/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn greenwich_mean_sidereal_time_batch(
     jd_ut1: &[f64],
     out: &mut [f64],
@@ -146,12 +148,13 @@ pub fn greenwich_mean_sidereal_time_batch(
 /// # See also
 /// [`crate::illuminated_fraction`] defines every row's arithmetic and input checks.
 ///
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
+///
 /// # References
 ///
 /// Method: `docs/methods/batch.md#illuminated_fraction_batch`. Status: complete.
 ///
 /// - This repository (definition).
-/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("phase_angle", phase_angle.len(), out.len())?;
     write_rows(
@@ -179,12 +182,13 @@ pub fn illuminated_fraction_batch(phase_angle: &[f64], out: &mut [f64]) -> Resul
 /// # See also
 /// [`crate::tt_from_ut1`] defines every row's arithmetic and input checks.
 ///
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
+///
 /// # References
 ///
 /// Method: `docs/methods/batch.md#tt_from_ut1_batch`. Status: complete.
 ///
 /// - This repository (definition).
-/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn tt_from_ut1_batch(
     jd_ut1: &[f64],
     delta_t: &[f64],
@@ -218,12 +222,13 @@ pub fn tt_from_ut1_batch(
 /// # See also
 /// [`crate::ut1_from_tt`] defines every row's arithmetic and input checks.
 ///
+/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
+///
 /// # References
 ///
 /// Method: `docs/methods/batch.md#ut1_from_tt_batch`. Status: complete.
 ///
 /// - This repository (definition).
-/// Citation: source: this repository (scalar delegation); locator: missing; read: none.
 pub fn ut1_from_tt_batch(
     jd_tt: &[f64],
     delta_t: &[f64],
