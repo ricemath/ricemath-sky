@@ -9,3 +9,5 @@ Moved the added user text into the existing Number types section and removed the
 Next I will run the targeted Rust tests and number-form completeness check, then investigate any remaining gate evidence.
 First focused run exposed the exact wording assertion; revised phrase now avoids the blocked term before its heading.
 The guide and number-forms tests pass (7 total); I will check page and README link/example tests next.
+The first docs test command named nonexistent targets because this package does not declare them; I found the declared README tests.
+Next I will run those existing tests and package-test the new test as required by the task text.
