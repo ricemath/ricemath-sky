@@ -14,3 +14,5 @@ Next I will run those existing tests and package-test the new test as required b
 - 2027-01-01T01:22:11Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: CHANGELOG.d/assistant-descriptions-and-search-words.md, README.md, docs/assistant/README.md, docs/assistant/functions.json, docs/assistant/questions.tsv, docs/worker-notes/demand-89a1b81c553a47c4b5a2d1d96f10cccc.md, python/pyproject.toml, python/pyrmathsky/assistant.json, python/tests/test_assistant.py, tools/check_assistant.py, tools/gate.d/60-assistant.sh, tools/test_check_assistant.py.
 README examples and user README checks pass; the packaged-crate command correctly reports number_forms omitted by package include rules.
 Focused lint check needs generated joins: I ran parts.py; I will inspect generated join availability and finish the Rust lint result.
+Rust format and targeted clippy pass; lint standard, lint self-test and Ruff pass after joining generated parts.
+I updated README exactness wording to include whole-number powers; final focused test suite is running, then I will record final status.
