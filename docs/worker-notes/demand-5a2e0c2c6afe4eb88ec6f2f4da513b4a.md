@@ -9,3 +9,4 @@ Python buffer checks pass. Added C ABI regression tests and scoped gate step; do
 Coverage check requires batch APIs in 12 additional language interfaces. Restored coverage rules unchanged; preparing an owner scope choice after focused checks.
 Focused scalar regression tests: 27 passed. C and Python buffer checks pass; no_std checks pass. Normal language coverage still requires owner scope decision.
 Bibliography and number-form regression tests pass. Fixed two Python line-length faults found by spec-checker regression tests; rerunning those checks.
+New test now uses the repository test filename convention so existing test lint rules apply; no lint exception added.
