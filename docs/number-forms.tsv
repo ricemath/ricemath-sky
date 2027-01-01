@@ -30,7 +30,7 @@ phases	next_moon_node	yes	rounded	yes	rounded	yes		2_451_545.0
 phases	lunar_shadow_radii	yes	rounded	yes	rounded	yes		2_451_545.0	
 phases	next_lunar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0	
 phases	next_solar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0	
-phases	local_solar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	
+phases	local_solar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	Input uncertainty only; model truncation error is not included.
 planet_events	next_apsis_kepler	yes	rounded	yes	rounded	yes		2_451_545.0, Apsis::Aphelion, &Orbit { epoch_jd_tt: 2_451_545.0, mean_anomaly: 0.0, mean_motion: 0.0628, semi_major_axis: 2.0, eccentricity: 0.5 }	
 planet_events	next_apsis_search	yes	-	-	-	-		2_451_545.0, Apsis::Perihelion, 5.0, |t| { Ok(1.0 + 0.001 * (t - 2_451_575.0) * (t - 2_451_575.0)) }	uncertain: input is a caller function, use Monte Carlo of the caller; generic over a closure: the generated code has no type for it
 planet_events	planet_transit_search	-	-	-	-	-			no real number
