@@ -222,3 +222,94 @@ Recheck 3 (2026-12-15, base 96e40c149347a5cad14a3d7e674ee125c1e3cdae, after SKY-
 - Follow-ups: docs/sverif/followups.md lists three R4 rows.
 
 SVERIF: B 2026-12-15 96e40c149347a5cad14a3d7e674ee125c1e3cdae
+
+## Repair evidence (2026-12-31)
+
+This section supplements the historical rechecks above; it assigns no grade.
+`docs/sverif/followups.md` now gives an explicit disposition for every historically
+SKIPPED identifier, including the remaining work. Historical claims that the
+binding inventory, loader test or NoConvergence mapping tests had not merged are
+superseded by the passing checks below. Historical no-f32 statements describe the
+original core surface; generated number forms are now present and remain subject
+to their generator checks.
+
+A new numerical defect was reproduced: with equal distances and elongation 1e-10,
+the old phase angle returned pi/2 instead of (pi-1e-10)/2, an error about 5e-11 rad.
+Both Rust and pure Go regression tests failed before repair. The independent
+80-digit oracle then exposed another error for adjacent distances at scale 1e-300:
+the intermediate repair returned 1.5709073490964032 instead of 1.570962107714047
+for elongation 1e-12. This came from subtracting separately rounded scaled inputs.
+
+Rust and pure Go now form the distance difference before scaling, and use
+`gap + 2 R sin(psi/2)^2` for comparable distances near conjunction. The formula is
+derived from the existing triangle model in `docs/methods/illumination.md`.
+The direct triangle formula at 80 digits supplies 77 fresh reference points in
+`tests/sverif/generated/conjunction.tsv`; no reference value was typed by hand.
+Its generator records date, mpmath version, precision and SHA256 of its own source.
+`conjunction_oracle_points` verifies the source hash, disjointness from the original
+phase-angle fixtures, the existing C9 1e-14 rad bound, and rejection of displaced
+outputs. This measures numerical agreement with the model, not physical accuracy.
+
+`independent_geometry_properties` adds analytic witnesses for meridian altitude,
+sidereal rate, obliquity trend, meridian parallactic angle, galactic pole,
+ellipsoid residual, far-body convergence, horizon depression, distant-Sun phase,
+quadrature and limb symmetry. Each tolerance has its reason beside its assertion:
+frame roundoff, Earth-radius/distance, the distance-ratio phase perturbation, or
+the secular sidereal polynomial. No original fixture or tolerance changed.
+
+Focused verification on the repaired checkout:
+
+- `cargo test --offline --locked -j 2 --test sverif --test illumination --test phases --test uncertain --no-default-features`:
+  57 passed, zero failures/ignores, including 25 verification tests (2.76 seconds
+  for that suite). The later disposition test and horizon-depression assertion
+  are checked in the final focused run.
+- `cargo clippy --offline --locked -j 2 --lib --test sverif -- -D warnings`: passed
+  after adding the required numeric separators; no lint exception added.
+- C `sverif_recheck.c`, compiled with `-std=c99 -Wall -Wextra -Werror -pedantic`
+  against the rebuilt release static library: `all checks passed`.
+- `PYTHONPATH=python RICEMATH_SKY_LIB=target/release/libricemath_sky_capi.so python3 -m pytest -q -p no:cacheprovider python/tests/test_sverif_recheck.py`:
+  7 passed in 0.61 seconds (the actual invocation uses an absolute library path).
+- `CGO_ENABLED=1 go test -tags ricemath_capi -run TestSverif -count=1 ./...`:
+  pure Go and cgo passed, including declared signatures, absent/error outcomes and
+  NoConvergence mapping. The rebuilt library is rechecked in the final run.
+
+No `#[ignore]` remains in `tests/sverif.rs`; none was added. The full gate is
+reserved for the factory by the session instructions and was not run here. Its
+result is not inferred from the focused checks. F2's exhaustive coverage and
+semantic audit gaps remain explicitly open in the follow-up ledger; passing the
+new tests alone does not close those gaps.
+
+Final focused checks:
+
+- Verification suite: 26 passed, zero failures/ignores, 4.13 seconds. This includes
+  `open_findings_have_dispositions`, which failed before the ledger was added.
+- The new 77-point oracle replay also passes through pure Go
+  (`TestSverifConjunctionOraclePureGo`), ctypes/C
+  (`test_conjunction_oracle_through_ctypes`), wasm Sky and wasm F64.
+  The wasm declaration/geometry recheck completes in 48.9 ms.
+- The dependent Rust checks pass: 75 library unit tests, 8 illumination tests,
+  7 phase tests, 7 `mutants_1_phases` tests, 5 `mutants_3_phases` tests,
+  5 `mutants_5_phases_illumination` tests, 4 `mutants_7_phases_sun_events` tests,
+  3 `mutants_8_phases_sun_events` tests, 4 uncertain-phase tests,
+  2 uncertain-reference tests and 2 number-form tests.
+- Three older scaling mutation witnesses asserted pi/2 exactly when the Moon
+  distance was made with a rounded cosine. That rounded product does not make the
+  mathematical triangle denominator zero. They now pin the stable unscaled
+  half-angle arithmetic, retaining exact-bit comparisons, the original grids and
+  the exact 1e-100/1e100 scaling-threshold checks. Independent oracle agreement is
+  checked separately. No tolerance was widened.
+- Full pure Go/cgo tests and `go vet` pass. `golangci-lint` reports zero issues;
+  its cache writes outside the checkout were unavailable, without affecting its
+  result. Source/spec/fixture/bibliography/number-form checks, Rust formatting,
+  Clippy, Python tool lint/format and basics checks pass.
+
+Work remains in the F2 continuation boundaries of the follow-up ledger. In
+particular, this change does not claim exhaustive per-argument extremes,
+item-by-item semantic documentation validation or every route P mutation. The
+full gate is pending the factory; no gate pass is claimed in this session.
+
+The final no_std rerun passes all 26 verification, 8 illumination and 5 scaling
+mutation tests; Clippy passes again. The final ctypes rerun has 8 passing tests
+in 0.71 seconds. Python lint/format, basics, fixture integrity, bibliography and
+number forms pass. Go lint rerun with its cache inside the checkout reports
+`0 issues.` without the earlier cache-write warnings.

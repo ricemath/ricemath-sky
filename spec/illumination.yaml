@@ -10,7 +10,7 @@ signatures: |
   pub fn bright_limb_angle(sun_right_ascension: f64, sun_declination: f64, moon_right_ascension: f64, moon_declination: f64) -> Result<f64, Error>
 summary: "the phase angle of the Moon from its elongation and the two distances, the illuminated fraction of a phase angle, and the position angle of the bright limb"
 fixture: values.tsv phase_angle
-formula: "i = atan2(R sin psi, Delta - R cos psi); k = cos(i / 2)^2; chi = atan2(cos d0 sin(a0 - a), sin d0 cos d - cos d0 sin d cos(a0 - a))"
+formula: "phase-angle denominator near conjunction: (Delta-R) + 2 R sin(psi/2)^2; common distance scaling for extreme magnitudes; i = atan2(R sin psi, Delta - R cos psi); k = cos(i / 2)^2; chi = atan2(cos d0 sin(a0 - a), sin d0 cos d - cos d0 sin d cos(a0 - a))"
 range_note: "elongation and phase_angle in [0, pi]; distances finite and > 0; right ascensions finite; declinations in [-pi/2, pi/2] (else InvalidInput with the name)"
 citations:
   - work: meeus
