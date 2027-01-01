@@ -160,6 +160,8 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
         returns = ast.unparse(stub.returns) if stub.returns else ""
         result, optional = re.subn(r"^Option<(\w+)>$", r"\1", result)
         wanted = {"f64": "float", "u32": "int"}.get(result, result) + " | None" * optional
+        if name in ("tt_from_ut1", "ut1_from_tt"):
+            wanted = "float | Fraction"  # the same name also returns exact time ratios
         _expect(returns == wanted, f"{name} returns {returns}")
         if result not in ("f64", "u32"):
             fields = [f.name for f in dataclasses.fields(getattr(sky, result))]

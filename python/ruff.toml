@@ -29,3 +29,6 @@ known-first-party = ["pyrmathsky"]
 # The GIL test runs this interpreter with a fixed probe script in a fresh process (S603).
 "**/tests/test_gil_probe.py" = ["INP001", "S603"]
 "**/tests/gil_probe.py" = ["INP001"]
+
+# Number form tests are direct pytest modules, without a package initializer.
+"**/tests/test_number_forms.py" = ["INP001"]
