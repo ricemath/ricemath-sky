@@ -21,8 +21,12 @@ def main() -> None:
         "elongation\tsun_distance_km\tmoon_distance_km\tphase_angle\ttol",
     ]
     for distance in [1e-300, 384127.0, float.fromhex("0x1.fffffffffffffp+1023")]:
-        for moon in [math.nextafter(distance, 0), distance,
-                     math.nextafter(distance, math.inf), distance * 0.75]:
+        for moon in [
+            math.nextafter(distance, 0),
+            distance,
+            math.nextafter(distance, math.inf),
+            distance * 0.75,
+        ]:
             if not math.isfinite(moon):
                 continue
             for angle in [1e-12, 1e-10, 1e-8, 1e-6, 1e-4, 0.01, math.pi]:

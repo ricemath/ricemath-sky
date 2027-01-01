@@ -1,4 +1,4 @@
-# generator: tools/sverif/conjunction_points.py sha256 a9c4b986ec9881631e78f35b10f7e8edeabb6399e7a37531e9cd32a7e210f9c1
+# generator: tools/sverif/conjunction_points.py sha256 a9dffc2a8d60f7ee12f09bac55b23b6202fbdb564aaf3277cb1adb69b3f63a34
 # date 2027-01-01 mpmath 1.3.0; precision: 80 digits
 # bound: spec/illumination.yaml and PLAN C9, 1e-14 rad; route O
 elongation	sun_distance_km	moon_distance_km	phase_angle	tol
