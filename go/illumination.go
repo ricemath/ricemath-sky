@@ -17,15 +17,17 @@ func PhaseAngle(elongation, sunDistanceKm, moonDistanceKm float64) (float64, err
 		return 0, err
 	}
 	s, c := math.Sin(elongation), math.Cos(elongation)
+	gap := moonDistanceKm - sunDistanceKm
 	scale := math.Max(sunDistanceKm, moonDistanceKm)
 	if scale > 1e100 || scale < 1e-100 {
 		sunDistanceKm /= scale
 		moonDistanceKm /= scale
+		gap /= scale
 	}
 	denominator := moonDistanceKm - float64(sunDistanceKm*c)
-	if c > 0.5 && math.Abs(moonDistanceKm-sunDistanceKm) < 0.5*sunDistanceKm {
+	if c > 0.5 && math.Abs(gap) < 0.5*sunDistanceKm {
 		half := math.Sin(elongation / 2)
-		denominator = (moonDistanceKm - sunDistanceKm) + float64(sunDistanceKm*(2*half*half))
+		denominator = gap + float64(sunDistanceKm*(2*half*half))
 	}
 	return math.Atan2(sunDistanceKm*s, denominator), nil
 }

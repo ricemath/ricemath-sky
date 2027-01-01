@@ -100,16 +100,17 @@ pub fn phase_angle(
         moon_distance_km
     };
     // Ordinary distances need no rescaling.
-    let (sun, moon) = if scale > 1.0e100 || scale < 1.0e-100 {
-        (sun_distance_km / scale, moon_distance_km / scale)
+    let difference = moon_distance_km - sun_distance_km;
+    let (sun, moon, gap) = if scale > 1.0e100 || scale < 1.0e-100 {
+        (sun_distance_km / scale, moon_distance_km / scale, difference / scale)
     } else {
-        (sun_distance_km, moon_distance_km)
+        (sun_distance_km, moon_distance_km, difference)
     };
     // Near conjunction with comparable distances, 1 - cos(psi) loses its small
     // value. Use 2 sin(psi/2)^2 and subtract the distances before adding it.
-    let denominator = if c > 0.5 && libm::fabs(moon - sun) < 0.5 * sun {
+    let denominator = if c > 0.5 && libm::fabs(gap) < 0.5 * sun {
         let half = libm::sin(elongation / 2.0);
-        (moon - sun) + sun * (2.0 * half * half)
+        gap + sun * (2.0 * half * half)
     } else {
         moon - sun * c
     };
