@@ -10,3 +10,4 @@ Coverage check requires batch APIs in 12 additional language interfaces. Restore
 Focused scalar regression tests: 27 passed. C and Python buffer checks pass; no_std checks pass. Normal language coverage still requires owner scope decision.
 Bibliography and number-form regression tests pass. Fixed two Python line-length faults found by spec-checker regression tests; rerunning those checks.
 New test now uses the repository test filename convention so existing test lint rules apply; no lint exception added.
+The gate also uses isolated Python lint. Replaced assertions with explicit failures and made the test directory a package; existing lint policy remains unchanged.

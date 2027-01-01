@@ -39,4 +39,3 @@ length. The function calls the scalar method for each row in order, without
 changing its arithmetic. Invalid rows receive canonical NaN. The first scalar
 error and its index are returned after every row is written. A length error
 leaves the output untouched. Units, domain, and formula are the scalar method.
-

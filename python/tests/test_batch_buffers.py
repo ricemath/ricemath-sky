@@ -11,6 +11,8 @@ from contextlib import contextmanager
 
 import pyrmathsky as sky
 
+SENTINEL = -7.0
+
 
 @contextmanager
 def raises(kind: type[Exception]) -> Iterator[list[Exception]]:
@@ -22,6 +24,13 @@ def raises(kind: type[Exception]) -> Iterator[list[Exception]]:
         caught.append(error)
     else:
         msg = "expected a boundary exception"
+        raise AssertionError(msg)
+
+
+def require(*, condition: bool) -> None:
+    """Fail the buffer check when an observable condition is false."""
+    if not condition:
+        msg = "batch buffer result differs from the scalar contract"
         raise AssertionError(msg)
 
 
@@ -44,7 +53,7 @@ class BatchBuffers(unittest.TestCase):
             for size in (0, 1, 63, 64, 65, 200):
                 source = array.array("d", (valid + i / 1000 for i in range(size)))
                 offset = array.array("d", [64.0] * size)
-                backing = array.array("d", [-7.0] * (2 * size))
+                backing = array.array("d", [SENTINEL] * (2 * size))
                 target = memoryview(backing)[::2]
                 inputs = [memoryview(source).toreadonly()]
                 if binary:
@@ -52,8 +61,8 @@ class BatchBuffers(unittest.TestCase):
                 bulk(*inputs, target)
                 for i, value in enumerate(target):
                     args = (source[i], 64.0) if binary else (source[i],)
-                    assert struct.pack("d", value) == struct.pack("d", scalar(*args))
-                assert all(x == -7.0 for x in backing[1::2])
+                    require(condition=struct.pack("d", value) == struct.pack("d", scalar(*args)))
+                require(condition=all(x == SENTINEL for x in backing[1::2]))
                 with raises(ValueError):
                     bulk(*inputs, array.array("d", [42.0] * (size + 1)))
                 if not size:
@@ -65,13 +74,15 @@ class BatchBuffers(unittest.TestCase):
                     changed[index] = 1_000_001.0 if binary and bad == 0.0 else bad
                     with raises(sky.InvalidInputError) as caught:
                         bulk(*inputs, target)
-                    assert caught[0].index == index
-                    assert math.isnan(target[index])
+                    require(condition=caught[0].index == index)
+                    require(condition=math.isnan(target[index]))
                     changed[index] = original
                     for i, value in enumerate(target):
                         if i != index:
                             args = (source[i], 64.0) if binary else (source[i],)
-                            assert struct.pack("d", value) == struct.pack("d", scalar(*args))
+                            require(
+                                condition=struct.pack("d", value) == struct.pack("d", scalar(*args))
+                            )
                 with raises(TypeError):
                     bulk(*inputs, target.toreadonly())
                 with raises(TypeError):
@@ -79,7 +90,7 @@ class BatchBuffers(unittest.TestCase):
             native = (ct.c_double * 1)(valid)
             result = (ct.c_double * 1)()
             bulk(native, array.array("d", [64.0]), result) if binary else bulk(native, result)
-            assert result[0] == (scalar(valid, 64.0) if binary else scalar(valid))
+            require(condition=result[0] == (scalar(valid, 64.0) if binary else scalar(valid)))
             # Both input and output can be strided; bytes represent a readonly input buffer.
             source = array.array("d", [valid, -99.0, valid + 0.001, -99.0])
             result = array.array("d", [0.0, 0.0])
@@ -87,7 +98,7 @@ class BatchBuffers(unittest.TestCase):
             if binary:
                 inputs.append(memoryview(array.array("d", [64.0, 64.0]).tobytes()).cast("d"))
             bulk(*inputs, result)
-            assert result[0] == (scalar(valid, 64.0) if binary else scalar(valid))
+            require(condition=result[0] == (scalar(valid, 64.0) if binary else scalar(valid)))
 
 
 if __name__ == "__main__":
