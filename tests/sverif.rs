@@ -722,8 +722,8 @@ fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String 
                 let end = body
                     .iter()
                     .position(|line| line.contains("\"\"\")"))
-                    .unwrap_or(body.len().saturating_sub(1));
-                return body[..=end].join("\n");
+                    .map_or(body.len(), |end| end + 1);
+                return body[..end].join("\n");
             }
         }
     }
@@ -1355,7 +1355,10 @@ fn python_stub_decorators_document_each_overload_without_leaking() {
     ];
     // Given decorator prose shared by overloads, both declarations retain every aspect.
     for index in [5, 7] {
-        assert!(missing_aspects(&documentation("python", &lines, index, "angle")).is_empty());
+        assert_eq!(
+            missing_aspects(&documentation("python", &lines, index, "angle")),
+            Vec::<&str>::new()
+        );
     }
     // Given a different declaration, the earlier function's prose cannot document it.
     assert_eq!(
