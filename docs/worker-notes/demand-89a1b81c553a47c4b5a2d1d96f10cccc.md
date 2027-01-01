@@ -1,3 +1,7 @@
 I will inspect the retained review failure and current number-form changes.
 I will trace the README wording check to its expected user text.
 I will fix only files inside packet scope and run focused checks, not the full gate.
+CodeGraph has no indexed nodes, so its query cannot locate this test; I used the named review path.
+The retained finding is README wording rejected by guide_uncertainty; next I will inspect its exact text contract.
+Review test requires README text before the uncertainty section to avoid the word “uncertain”; number types currently precede it.
+I will move that paragraph block into the existing numbers-with-uncertainty section, preserving the no-new-heading constraint.
