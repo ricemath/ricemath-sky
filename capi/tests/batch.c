@@ -30,15 +30,20 @@ static void fill_unary(double *in, double *out, double valid) {
     }
 }
 
+static void expect_element(int32_t code, double expected, double actual, int skipped) {
+    if (skipped) {
+        assert(isnan(actual));
+        return;
+    }
+    assert(code == 0);
+    assert(bits_of(expected) == bits_of(actual));
+}
+
 static void expect_same_unary(scalar1 scalar, const double *in, const double *out, size_t n, size_t skip) {
     double expected = 0.0;
     for (size_t i = 0; i < n; ++i) {
-        if (i == skip) {
-            assert(isnan(out[i]));
-        } else {
-            assert(scalar(in[i], &expected, NULL) == 0);
-            assert(bits_of(expected) == bits_of(out[i]));
-        }
+        int32_t code = (i == skip) ? 0 : scalar(in[i], &expected, NULL);
+        expect_element(code, expected, out[i], i == skip);
     }
 }
 
@@ -122,12 +127,8 @@ static void expect_same_binary(scalar2 scalar, const double *jd, const double *d
                                size_t skip) {
     double expected = 0.0;
     for (size_t i = 0; i < n; ++i) {
-        if (i == skip) {
-            assert(isnan(out[i]));
-        } else {
-            assert(scalar(jd[i], dt[i], &expected, NULL) == 0);
-            assert(bits_of(expected) == bits_of(out[i]));
-        }
+        int32_t code = (i == skip) ? 0 : scalar(jd[i], dt[i], &expected, NULL);
+        expect_element(code, expected, out[i], i == skip);
     }
 }
 
