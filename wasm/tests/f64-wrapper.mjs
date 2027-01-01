@@ -66,7 +66,13 @@ export async function checkF64(sky) {
   const start = performance.now();
   // Given an initialized wrapper, inspection exposes exactly the approved surface.
   assert.equal(contract.length, 49);
-  assert.deepEqual(Object.keys(sky.f64).sort(), contract.map(([name]) => name).sort());
+  // The f32 and ratio forms are listed by pattern: each one is the plain name and an ending.
+  // tests/number-forms.mjs calls each of them.
+  const plainNames = Object.keys(sky.f64).filter(name => !/_(f32|ratio)$/.test(name));
+  assert.deepEqual(plainNames.sort(), contract.map(([name]) => name).sort());
+  for (const name of Object.keys(sky.f64)) {
+    assert.ok(plainNames.includes(name.replace(/_(f32|ratio)$/, '')), `${name} has no plain function`);
+  }
   for (const [name, args, keys, legacy] of contract) {
     assert.equal(typeof sky.f64[name], 'function', name);
     const raw = Array.from(sky.call(name, args));
@@ -120,7 +126,7 @@ export async function checkF64(sky) {
     'declare const sky: Sky;',
     'type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;',
     'type Check<T extends true> = T;',
-    `type Surface = Check<Equal<keyof Sky['f64'], ${contract.map(([name]) => JSON.stringify(name)).join(' | ')}>>;`,
+    `type Surface = Check<Equal<Exclude<keyof Sky['f64'], \`${string}_f32\` | \`${string}_ratio\`>, ${contract.map(([name]) => JSON.stringify(name)).join(' | ')}>>;`,
   ];
   for (const [name, args, keys, legacy] of contract) {
     const result = keys ? `{ ${keys.map(key => `${key}: number`).join('; ')} }` : 'number';
