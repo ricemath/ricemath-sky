@@ -10,7 +10,7 @@ The library answers everyday questions about the sky. When does the Sun rise at 
 
 Excel has two routes. Both give the same function names `SKY.<NAME>`. Load only one of them in a workbook.
 
-- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 53 functions that are below.
+- **Office add-in (Office.js).** Choose it for Excel on the web, on Mac or on Windows. It runs a WebAssembly module in a web page that you host. It needs a web server with HTTPS. It has all 54 functions that are below.
 - **XLL add-in.** Choose it for 64-bit Excel for Windows (desktop). It needs no web server and is faster for large sheets. It is not signed. It has fewer functions than the Office add-in. See [the XLL page](https://github.com/ricemath/ricemath-sky/blob/main/docs/excel-xll.md) for its steps and its function table.
 
 Neither add-in is in a store or a package registry. You build it from a checkout of the repository. Do these steps by hand on your computer for the Office add-in. You need Node.js 22.6 or later and the Rust toolchain with the `wasm32-unknown-unknown` target:
@@ -53,6 +53,7 @@ Not in this language: rise_transit_set, next_apsis_search and planet_transit_sea
 
 | Function | Arguments | Result |
 |---|---|---|
+| [`SUN_TIMES`](#sun_times) | year, month, day, UTC offset hours, latitude degrees, longitude degrees | row: nine hours, nine flags, day length, kind, delta T |
 | [`MEAN_OBLIQUITY`](#mean_obliquity) | jd_tt (TT Julian day, within 365250 days of 2451545) | obliquity, radians |
 | [`NUTATION`](#nutation) | jd_tt | row: longitude, obliquity (radians) |
 | [`ECLIPTIC_TO_EQUATORIAL`](#ecliptic_to_equatorial) | longitude, latitude, obliquity (radians; latitude and obliquity in [-pi/2, pi/2]) | row: right_ascension, declination |
@@ -1757,6 +1758,24 @@ The `_U` form of an event function (`NEXT_MOON_QUARTER_U`, `NEXT_MOON_APSIS_U`, 
 
 ```text
 #N/A | #N/A | the output has a jump ; 0.3096 | 0.000888689484578 |
+```
+
+### `SUN_TIMES`
+
+`SKY.SUN_TIMES(year, month, day, utc_offset_hours, latitude_deg, longitude_deg)`
+returns one row: sunrise, noon, sunset, civil dawn/dusk, nautical dawn/dusk,
+astronomical dawn/dusk (local clock hours), then nine presence flags in that
+order, day length in hours, day kind (0 normal, 1 polar day, 2 polar night),
+and delta T in seconds. An absent time is zero with flag 0; a present time
+has flag 1. The Gregorian date must exist. Year is an integer in [-9999,9999],
+month and day are integers; offset including summer time is in [-14,14],
+latitude in [-90,90] degrees north, longitude in [-180,180] degrees east.
+Invalid or nonfinite inputs give `#NUM!`.
+
+**Example:** `=SKY.SUN_TIMES(2026, 6, 21, 1, 51.5, -0.1)`
+
+```text
+4.71702705324 | 13.0372068174 | 21.3572949953 | 3.92106325552 | 22.1532249078 | 2.67748029158 | 23.3966880217 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 16.6402679421 | 0 | 75.3566238281
 ```
 
 ## Errors

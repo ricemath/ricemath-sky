@@ -129,6 +129,7 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HCALL_S5(c) rm_sky_##c(args[0], args[1], args[2], args[3], args[4], &value, NULL)
 #define HCALL_S6(c) rm_sky_##c(args[0], args[1], args[2], args[3], args[4], args[5], &value, NULL)
 #define HCALL_A7(c) rm_sky_##c(args[0], (int32_t)args[1], args[2], args[3], args[4], args[5], args[6], &value, NULL)
+#define HCALL_D6(c) rm_sky_##c((int32_t)args[0], (int32_t)args[1], (int32_t)args[2], args[3], args[4], args[5], &value, NULL)
 #define HCALL_J3(c) rm_sky_##c((int32_t)args[0], (uint32_t)args[1], args[2], &value, NULL)
 #define HCALL_I1(c) rm_sky_##c((int32_t)args[0], &value.month, &value.day, NULL)
 #define HCALL_W1(c) rm_sky_##c(args[0], &value.umbra, &value.penumbra, NULL)
@@ -141,6 +142,7 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HPROTO_S4 XLOPER12 *(*udf)(double, double, double, double)
 #define HPROTO_S5 XLOPER12 *(*udf)(double, double, double, double, double)
 #define HPROTO_S6 XLOPER12 *(*udf)(double, double, double, double, double, double)
+#define HPROTO_D6 HPROTO_S6
 #define HPROTO_J3 HPROTO_S3
 #define HPROTO_I1 HPROTO_S1
 #define HPROTO_W1 HPROTO_S1
@@ -154,6 +156,7 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HINVOKE_S4 udf(args[0], args[1], args[2], args[3])
 #define HINVOKE_S5 udf(args[0], args[1], args[2], args[3], args[4])
 #define HINVOKE_S6 udf(args[0], args[1], args[2], args[3], args[4], args[5])
+#define HINVOKE_D6 HINVOKE_S6
 #define HINVOKE_J3 HINVOKE_S3
 #define HINVOKE_I1 HINVOKE_S1
 #define HINVOKE_W1 HINVOKE_S1
@@ -162,6 +165,7 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HINVOKE_A7 udf(args[0], args[1], args[2], args[3], args[4], args[5], args[6])
 #define HINVOKE_T5 udf(args[0], args[1], args[2], args[3], args[4])
 #define HINVOKE_S3 udf(args[0], args[1], args[2])
+#define HCOUNT_rm_sky_sun_times_values 21U
 #define HCOUNT_double 1U
 #define HCOUNT_uint32_t 1U
 #define HCOUNT_xll_month_day 2U
@@ -185,6 +189,7 @@ static XLOPER12 *constellation_invoke(FARPROC entry, const double *args, int epo
 #define HCOUNT_rm_sky_sun_position_values 5U
 #define HCOUNT_rm_sky_moon_position_values 7U
 #define HCOUNT_rm_sky_moon_illumination_values 3U
+#define HOUT_rm_sky_sun_times_values(v) out[0] = (v).sunrise; out[1] = (v).noon; out[2] = (v).sunset; out[3] = (v).civil_dawn; out[4] = (v).civil_dusk; out[5] = (v).nautical_dawn; out[6] = (v).nautical_dusk; out[7] = (v).astronomical_dawn; out[8] = (v).astronomical_dusk; out[9] = (double)(v).has_sunrise; out[10] = (double)(v).has_noon; out[11] = (double)(v).has_sunset; out[12] = (double)(v).has_civil_dawn; out[13] = (double)(v).has_civil_dusk; out[14] = (double)(v).has_nautical_dawn; out[15] = (double)(v).has_nautical_dusk; out[16] = (double)(v).has_astronomical_dawn; out[17] = (double)(v).has_astronomical_dusk; out[18] = (v).day_length; out[19] = (double)(v).kind; out[20] = (v).delta_t
 #define HOUT_double(v) memcpy(out, &(v), sizeof(v))
 #define HOUT_uint32_t(v) out[0] = (double)(v)
 #define HOUT_xll_month_day(v) out[0] = (double)(v).month; out[1] = (double)(v).day
@@ -378,6 +383,85 @@ static void replay(HMODULE xll, const char *path) {
   (void)printf("replay: %u lines, %u equal, %u unregistered, %u differences\n", total, matched, skipped, differences);
 }
 int docs_check(HMODULE xll, const char *const *ids, size_t id_count); /* docs.c, a separate translation unit */
+/* Given the exported version, when called, then counted UTF-16 equals the C text. */
+/* Parse one generated TSV row, rejecting partial numeric conversions. */
+static int clock_row(char *line, char **name, double *args, char **expected, double *tolerance) {
+  char *fields[10] = {NULL};
+  char *context = NULL;
+  size_t count = 0;
+  for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL;
+       part = strtok_s(NULL, "\t\r\n", &context)) {
+    if (count == 10U) { return 0; }
+    fields[count++] = part;
+  }
+  if (count != 10U || strcmp(fields[0], "sun_times") != 0) { return 0; }
+  for (size_t i = 0; i < 6U; i++) {
+    char *end = NULL;
+    args[i] = strtod(fields[i + 2U], &end);
+    if (end == fields[i + 2U] || *end != '\0') { return 0; }
+  }
+  char *end = NULL;
+  *tolerance = strtod(fields[9], &end);
+  if (end == fields[9] || *end != '\0') { return 0; }
+  *name = fields[1];
+  *expected = fields[8];
+  return 1;
+}
+/* Given oracle clock hours, when the worksheet export runs, then all fields replay. */
+static void check_sun_times(HMODULE xll) {
+  FARPROC entry = GetProcAddress(xll, "xll_sun_times");
+  HPROTO_S6 = NULL;
+  check(entry != NULL, "sun times export", "");
+  if (entry == NULL) { return; }
+  memcpy((void *)&udf, (const void *)&entry, sizeof udf);
+  FILE *file = fopen("tests/data/whole_task.tsv", "r");
+  check(file != NULL, "sun times oracle opens", "");
+  if (file == NULL) { return; }
+  const char *const names[] = {"sunrise", "noon", "sunset", "civil_dawn", "civil_dusk",
+    "nautical_dawn", "nautical_dusk", "astronomical_dawn", "astronomical_dusk"};
+  char line[512];
+  size_t count = 0;
+  while (fgets(line, (int)sizeof line, file) != NULL) {
+    char *name = NULL;
+    char *expected = NULL;
+    double args[6];
+    double tolerance;
+    if (!clock_row(line, &name, args, &expected, &tolerance)) { continue; }
+    const XLOPER12 *result = udf(args[0], args[1], args[2], args[3], args[4], args[5]);
+    const int shape = result->xltype == xltypeMulti && result->val.array.columns == 21 &&
+      result->val.array.rows == 1 && result->val.array.lparray != NULL;
+    check(shape, "sun times row shape", name);
+    if (!shape) { continue; }
+    for (size_t i = 0; i < 9U; i++) {
+      if (strcmp(name, names[i]) != 0) { continue; }
+      const int absent = strcmp(expected, "-") == 0;
+      const XLOPER12 *cells = result->val.array.lparray;
+      check(cells[i + 9U].val.num == (absent ? 0.0 : 1.0), "sun times presence", name);
+      check(absent || fabs(cells[i].val.num - strtod(expected, NULL)) <= tolerance, "sun times hour", name);
+      count++;
+    }
+  }
+  check(ferror(file) == 0 && count == 45U, "all sun times oracle rows", "");
+  (void)fclose(file);
+  const XLOPER12 *bad = udf(2026.0, 2.0, 30.0, 0.0, 0.0, 0.0);
+  check(bad->xltype == xltypeErr && bad->val.err == xlerrNum, "sun times invalid date", "");
+}
+static void check_version(HMODULE xll) {
+  FARPROC entry = GetProcAddress(xll, "xll_version");
+  XLOPER12 *(*udf)(void) = NULL;
+  check(entry != NULL, "version export", "");
+  if (entry == NULL) { return; }
+  memcpy((void *)&udf, (const void *)&entry, sizeof udf);
+  char text[TEXT_MAX];
+  copy_text(text, udf());
+  check(strcmp(text, rm_sky_version()) == 0, "version matches C", "");
+  size_t seen = 0;
+  for (size_t i = 0; i < registered_count; i++) {
+    seen += strcmp(registered[i].text[0], "xll_version") == 0 &&
+      strcmp(registered[i].text[1], "Q$") == 0 && strcmp(registered[i].text[2], "SKY.VERSION") == 0;
+  }
+  check(seen == 1U, "version registered once", "");
+}
 static void check_docs(HMODULE xll) {
   const char *ids[MAX_CALLS] = {NULL};
   for (size_t i = 0; i < registered_count; i++) { ids[i] = registered[i].text[2]; }
@@ -409,7 +493,7 @@ static void check_registration(void) {
     }
     check(seen == 1, "registered once", u_rows[i].proc);
   }
-  check(registered_count == ROW_COUNT + U_COUNT, "no other registration", "");
+  check(registered_count == ROW_COUNT + U_COUNT + 1U, "no other registration", "");
 }
 static void good_arguments(const Row *row, double *good) {
   const double initial[7] = {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.0};
@@ -440,13 +524,14 @@ static void good_arguments(const Row *row, double *good) {
   }
 }
 static void check_row(const Row *row, FARPROC entry) {
+  if (strcmp(row->proc, "xll_sun_times") == 0) { return; } // Covered by generated clock-hour replay.
   if (strstr(row->proc, "constellation_at") != NULL) { return; } // Covered by oracle matrix replay.
   double good[7];
   good_arguments(row, good);
   double bad[7]; memcpy(bad, good, sizeof bad);
   bad[0] = (strcmp(row->proc, "xll_julian_day") == 0 || strcmp(row->proc, "xll_day_of_year") == 0 ||
             strcmp(row->proc, "xll_gregorian_easter") == 0 || strcmp(row->proc, "xll_equinox_solstice") == 0) ? 10000.0 : (double)NAN;
-  double reference[16] = {0};
+  double reference[21] = {0};
   const XLOPER12 *result = row->invoke(entry, good);
   check(row->reference(good, reference) == 0, "C function code 0", row->proc);
   check(result->xltype == ((row->nout == 1U) ? xltypeNum : xltypeMulti), "result shape", row->proc);
@@ -454,7 +539,7 @@ static void check_row(const Row *row, FARPROC entry) {
   const int multi = row->nout > 1U && result->xltype == xltypeMulti && result->val.array.rows == 1 &&
                     result->val.array.columns == (int32_t)row->nout && result->val.array.lparray != NULL;
   check(scalar || multi, "one scalar or one row of numeric cells", row->proc);
-  for (size_t i = 0; i < row->nout && i < 16U && (scalar || multi); i++) {
+  for (size_t i = 0; i < row->nout && i < 21U && (scalar || multi); i++) {
     const double got = (row->nout == 1U) ? result->val.num : result->val.array.lparray[i].val.num;
     uint64_t got_bits = 0;
     uint64_t want_bits = 0;
@@ -629,6 +714,8 @@ int main(int argc, char **argv) {
     memcpy((void *)&open_function, (const void *)&open_entry, sizeof open_function);
     check(open_function() == 1, "xlAutoOpen returns 1", "");
     check_registration();
+    check_version(xll);
+    check_sun_times(xll);
     check_docs(xll);
     check_coverage();
     check_constellation_matrices(xll);

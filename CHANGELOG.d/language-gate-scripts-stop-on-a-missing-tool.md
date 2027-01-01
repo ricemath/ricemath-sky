@@ -1,0 +1,1 @@
+- tools/gate.sh and the language gate scripts (kotlin, php, swift, vb): a missing tool now stops the script with `MISSING TOOL: name` and exit code 1; no line of these scripts prints SKIPPED. A new step, tools/gate.d/64-language-gate-tools.sh, checks this with a PATH that has only bash, dirname and readlink.

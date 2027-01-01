@@ -132,3 +132,28 @@
            05  local-eclipse-third-altitude usage comp-2.
            05  local-eclipse-fourth-jd-tt usage comp-2.
            05  local-eclipse-fourth-altitude usage comp-2.
+
+01 rm-sky-sun-times-values.
+   05 sun-times-sunrise usage comp-2.
+   05 sun-times-noon usage comp-2.
+   05 sun-times-sunset usage comp-2.
+   05 sun-times-civil-dawn usage comp-2.
+   05 sun-times-civil-dusk usage comp-2.
+   05 sun-times-nautical-dawn usage comp-2.
+   05 sun-times-nautical-dusk usage comp-2.
+   05 sun-times-astronomical-dawn usage comp-2.
+   05 sun-times-astronomical-dusk usage comp-2.
+   05 sun-times-has-sunrise usage binary-long signed.
+   05 sun-times-has-noon usage binary-long signed.
+   05 sun-times-has-sunset usage binary-long signed.
+   05 sun-times-has-civil-dawn usage binary-long signed.
+   05 sun-times-has-civil-dusk usage binary-long signed.
+   05 sun-times-has-nautical-dawn usage binary-long signed.
+   05 sun-times-has-nautical-dusk usage binary-long signed.
+   05 sun-times-has-astronomical-dawn usage binary-long signed.
+   05 sun-times-has-astronomical-dusk usage binary-long signed.
+   05 filler pic x(4).
+   05 sun-times-day-length usage comp-2.
+   05 sun-times-kind usage binary-long signed.
+   05 filler pic x(4).
+   05 sun-times-delta-t usage comp-2.

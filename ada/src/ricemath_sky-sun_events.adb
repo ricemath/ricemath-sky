@@ -164,4 +164,75 @@ package body Ricemath_Sky.Sun_Events with SPARK_Mode => Off is  --  float math
          [Sky.J2000 - Sky.Jd_Span, -Big], [Sky.J2000 + Sky.Jd_Span, Big],
          [F.U.Name_Of ("jd_tt"), F.U.Name_Of ("longitude")], Corr);
    end Next_Solar_Longitude;
+   function Sun_Times
+     (Year, Month, Day : Integer;
+      Utc_Offset_Hours, Latitude_Deg, Longitude_Deg : Real)
+      return Sun_Times_Results.Result
+   is
+      Jd : constant D.Real_Results.Result :=
+        D.Julian_Day (Year, Month, Real (Day));
+      Dt : D.Real_Results.Result;
+      Main, Civil, Nautical, Astro : Rs.Events_Results.Result;
+      Start, Lat, Lon, Mid : Real;
+      V : Sun_Times_Values;
+      Pos : S.Position_Results.Result;
+      --  Reject NaN and infinities as well as finite out-of-range values.
+      function In_Range (X, Limit : Real) return Boolean is
+        (X >= -Limit and then X <= Limit);
+      function Hour (Event : Sky.Optional_Time) return Sky.Optional_Time is
+        (if Event.Present then (True, (Event.Jd - Start) * 24.0)
+         else (Present => False));
+   begin
+      if not Jd.Ok then return (False, Jd.Fault); end if;
+      if not In_Range (Utc_Offset_Hours, 14.0) then
+         return (False, Invalid ("utc_offset_hours", "outside range"));
+      end if;
+      if not In_Range (Latitude_Deg, 90.0) then
+         return (False, Invalid ("latitude_deg", "outside range"));
+      end if;
+      if not In_Range (Longitude_Deg, 180.0) then
+         return (False, Invalid ("longitude_deg", "outside range"));
+      end if;
+      Dt := D.Delta_T (Real (Year) + (Real (Month) - 0.5) / 12.0);
+      if not Dt.Ok then return (False, Dt.Fault); end if;
+      Start := Jd.Value - Utc_Offset_Hours / 24.0;
+      Lat := Latitude_Deg * Real (Radians);
+      Lon := Longitude_Deg * Real (Radians);
+      Main := Sun_Rise_Set (Start, Dt.Value, Lat, Lon);
+      if not Main.Ok then return (False, Main.Fault); end if;
+      Civil := Twilight (Start, Dt.Value, Lat, Lon, Sky.Civil);
+      if not Civil.Ok then return (False, Civil.Fault); end if;
+      Nautical := Twilight (Start, Dt.Value, Lat, Lon, Sky.Nautical);
+      if not Nautical.Ok then return (False, Nautical.Fault); end if;
+      Astro := Twilight (Start, Dt.Value, Lat, Lon, Sky.Astronomical);
+      if not Astro.Ok then return (False, Astro.Fault); end if;
+      V := (Hour (Main.Value.Rise), Hour (Main.Value.Transit),
+            Hour (Main.Value.The_Set), Hour (Civil.Value.Rise),
+            Hour (Civil.Value.The_Set), Hour (Nautical.Value.Rise),
+            Hour (Nautical.Value.The_Set), Hour (Astro.Value.Rise),
+            Hour (Astro.Value.The_Set), 0.0, Dt.Value, Normal);
+      if V.Sunrise.Present and then V.Sunset.Present then
+         V.Day_Length := V.Sunset.Jd - V.Sunrise.Jd;
+         if V.Sunset.Jd <= V.Sunrise.Jd then
+            V.Day_Length := V.Day_Length + 24.0;
+         end if;
+      elsif V.Sunrise.Present then
+         V.Day_Length := 24.0 - V.Sunrise.Jd;
+      elsif V.Sunset.Present then
+         V.Day_Length := V.Sunset.Jd;
+      else
+         Mid := (if V.Noon.Present then V.Noon.Jd else 12.0);
+         Pos := S.Sun_Position (Start + Mid / 24.0 + Dt.Value / 86_400.0);
+         if not Pos.Ok then return (False, Pos.Fault); end if;
+         if Pi / 2.0 - abs (Lat - Pos.Value.Declination)
+           > Sky.Sun_Rise_Set_Altitude
+         then
+            V.Kind := Polar_Day;
+            V.Day_Length := 24.0;
+         else
+            V.Kind := Polar_Night;
+         end if;
+      end if;
+      return (True, V);
+   end Sun_Times;
 end Ricemath_Sky.Sun_Events;

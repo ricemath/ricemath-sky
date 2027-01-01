@@ -1,0 +1,1 @@
+- Add Sun times to Ada, COBOL, Excel, XLL and Fortran, and version text to XLL; document worksheet callback limits.
