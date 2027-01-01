@@ -41,6 +41,10 @@ function test_pkg(folder, mex_file)
     assert(strncmp(which('ricemath_sky_mex'), folder, numel(folder)));
     assert(strncmp(which('ricemath.sky.julian_day'), folder, numel(folder)));
     assert(ricemath.sky.julian_day(2000, 1, 1.5), 2451545);
+    assert(strncmp(which('ricemath.sky.sun_times'), folder, numel(folder)));
+    sun = ricemath.sky.sun_times(2026, 6, 21, 1, 51.5, -0.1);
+    assert(sun.kind, 0);
+    assert(sun.has_sunrise, 1);
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     assert(ricemath.sky.version(), version{1});

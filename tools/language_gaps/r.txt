@@ -138,7 +138,6 @@ sun_position_f32_u
 sun_position_propagate
 sun_position_propagate_f32
 sun_position_u
-sun_times
 topocentric_equatorial_f32_u
 topocentric_equatorial_propagate
 topocentric_equatorial_propagate_f32

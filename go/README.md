@@ -1172,3 +1172,19 @@ For maintainers. The text below shows how the package is made and checked.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `SunTimes`
+
+`sky.SunTimes(year int32, month, day uint32, utcOffsetHours, latitudeDeg,
+longitudeDeg float64) (SunTimesValues, error)` returns sunrise, solar noon,
+sunset and three kinds of dawn and dusk for one local calendar day.
+The UTC offset includes summer time and is in [-14, 14] hours. Latitude and
+longitude are degrees north and east, in [-90, 90] and [-180, 180]. The date
+must exist and the solar model must support it (years 1000 to 3000).
+
+The nine event fields are pointers to local clock hours from 0 to 24, or nil
+when absent. `DayLength` is in hours; `DeltaT` is in seconds. `Kind` is
+`Normal`, `PolarDay` or `PolarNight`. Calendar errors precede offset, latitude
+and longitude errors; model errors propagate. UTC approximates UT1, with a
+flat horizon and normal refraction. Call, for example,
+`times, err := sky.SunTimes(2026, 6, 21, 1, 51.5, -0.1)`.

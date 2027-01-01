@@ -3,6 +3,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include <string.h>
+#include <math.h>
 #include "ricemath_sky.h"
 
 typedef int32_t (*adapter)(const double *a, double *o, int *n, rm_sky_error_detail *d);
@@ -138,10 +139,43 @@ static int32_t f_next_apsis_kepler(const double *a, double *o, int *n, rm_sky_er
   if (c == 0) { o[0] = v.jd_tt; o[1] = v.distance; *n = 2; } return c;
 }
 
+static int32_t f_sun_times(const double *a, double *o, int *n, rm_sky_error_detail *d) {
+  rm_sky_sun_times_values v;
+  for (int i = 0; i < 3; ++i) {
+    if (!isfinite(a[i]) || a[i] < INT32_MIN || a[i] > INT32_MAX || trunc(a[i]) != a[i])
+      Rf_error("sun_times date arguments must be finite 32-bit integers");
+  }
+  int32_t c = rm_sky_sun_times((int32_t)a[0], (int32_t)a[1], (int32_t)a[2], a[3], a[4], a[5], &v, d);
+  if (c == 0) {
+    o[0] = v.sunrise;
+    o[1] = v.noon;
+    o[2] = v.sunset;
+    o[3] = v.civil_dawn;
+    o[4] = v.civil_dusk;
+    o[5] = v.nautical_dawn;
+    o[6] = v.nautical_dusk;
+    o[7] = v.astronomical_dawn;
+    o[8] = v.astronomical_dusk;
+    o[9] = v.has_sunrise;
+    o[10] = v.has_noon;
+    o[11] = v.has_sunset;
+    o[12] = v.has_civil_dawn;
+    o[13] = v.has_civil_dusk;
+    o[14] = v.has_nautical_dawn;
+    o[15] = v.has_nautical_dusk;
+    o[16] = v.has_astronomical_dawn;
+    o[17] = v.has_astronomical_dusk;
+    o[18] = v.day_length;
+    o[19] = v.kind;
+    o[20] = v.delta_t;
+    *n = 21;
+  } return c;
+}
+
 typedef struct { const char *name; adapter fn; int nargs; } entry;
 #define E(N, K) { #N, f_##N, K }
 static const entry TABLE[] = {
-  E(calendar_date, 1), E(delta_t, 1), E(tt_from_ut1, 2), E(ut1_from_tt, 2), E(mean_obliquity, 1),
+  E(sun_times, 6), E(calendar_date, 1), E(delta_t, 1), E(tt_from_ut1, 2), E(ut1_from_tt, 2), E(mean_obliquity, 1),
   E(nutation, 1), E(ecliptic_to_equatorial, 3), E(equatorial_to_horizontal, 3),
   E(greenwich_mean_sidereal_time, 1), E(greenwich_apparent_sidereal_time, 2),
   E(angular_separation, 4), E(sun_position, 1), E(moon_position, 1), E(geocentric_observer, 2),
@@ -160,7 +194,7 @@ static const entry TABLE[] = {
 
 /* .Call(C_rm_call, name, args): list(status, values, field, reason). */
 SEXP rm_call(SEXP name, SEXP args) {
-  const char *nm; size_t i; int n = 0; double o[16]; rm_sky_error_detail d; int32_t c;
+  const char *nm; size_t i; int n = 0; double o[24]; rm_sky_error_detail d; int32_t c;
   SEXP out, nms, vals;
   if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(args) != REALSXP) Rf_error("bad call");
   nm = CHAR(STRING_ELT(name, 0));

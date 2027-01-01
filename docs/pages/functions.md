@@ -569,7 +569,7 @@ The file `docs/number-forms.tsv` has the list of the forms of every function.
 
 ### `sun_times`
 
-**In plain words:** Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. In Rust it is `ricemath_sky::whole_task::sun_times`, not at the crate root. C, WebAssembly and Python have it too. C, WebAssembly and Python take plain numbers: a caller with measured inputs uses `sun_rise_set_u` and `twilight_u`.
+**In plain words:** Gives sunrise, solar noon, sunset, the three kinds of dawn and dusk, and the length of the day for one date and place, in one record. In Rust it is `ricemath_sky::whole_task::sun_times`, not at the crate root. C, WebAssembly, Python, Go (`sky.SunTimes`), Perl (`sun_times`), R (`sun_times`) and MATLAB/Octave (`ricemath.sky.sun_times`) have it too. C, WebAssembly and Python take plain numbers: a caller with measured inputs uses `sun_rise_set_u` and `twilight_u`.
 
 **Inputs:**
 - `year`, `month`, `day`: a real calendar date.
