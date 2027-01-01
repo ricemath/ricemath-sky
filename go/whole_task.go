@@ -31,6 +31,7 @@ type SunTimesValues struct {
 // degrees north and east, in [-90,90] and [-180,180]. UTC approximates UT1.
 // Calendar errors precede offset, latitude and longitude errors. Model errors
 // propagate. Missing events are nil. The flat horizon uses normal refraction.
+// Example: times, err := SunTimes(2026, 6, 21, 1, 51.5, -0.1).
 func SunTimes(year int32, month, day uint32, utcOffsetHours, latitudeDeg, longitudeDeg float64) (SunTimesValues, error) {
 	jd, err := JulianDay(year, month, float64(day))
 	if err != nil {
