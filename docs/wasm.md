@@ -275,3 +275,5 @@ twilight_set none
 next_moon_quarter 2 2460483.548077075
 error 513 1 invalid_input 1 month
 ```
+
+`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate wasm binding task.

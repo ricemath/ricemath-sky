@@ -1525,3 +1525,5 @@ These notes are for maintainers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+`local_solar_eclipse_u`: not exported, the C form comes with its own task.
