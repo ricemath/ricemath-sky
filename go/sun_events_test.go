@@ -198,6 +198,32 @@ func TestTwilightString(t *testing.T) {
 	}
 }
 
+// addPendingForms reads the user-page table of Rust-only uncertainty forms and adds each name to pending.
+func addPendingForms(t *testing.T, ports map[string]any, goNames, names map[string]bool, pendingGo map[string]struct{}) {
+	t.Helper()
+	// Rust-only uncertainty forms may be excluded by the dedicated user-page table.
+	page := string(must(fs.ReadFile(repoDir(t, "docs"), "go.md")))
+	_, table, found := strings.Cut(page, "## Forms with uncertainty that are not in this language yet")
+	if found {
+		for _, line := range strings.Split(table, "\n") {
+			cells := strings.Split(line, "|")
+			if len(cells) != 4 {
+				continue
+			}
+			name := strings.Trim(strings.TrimSpace(cells[1]), "`")
+			if name == "name" || strings.HasPrefix(name, "---") {
+				continue
+			}
+			base := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+			_, hasPlain := ports[base]
+			hasForm := goNames[strings.ToLower(strings.ReplaceAll(name, "_", ""))]
+			checkPort(t, base != name && hasPlain && !hasForm && names[name], name)
+			checkPort(t, strings.TrimSpace(cells[2]) != "", name)
+			pendingGo[name] = struct{}{}
+		}
+	}
+}
+
 // Given all public Rust model modules, when their function names are extracted, then their set equals the 51 Go port entries.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -242,27 +268,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			goNames[strings.ToLower(match[1])] = true
 		}
 	}
-	// Rust-only uncertainty forms may be excluded by the dedicated user-page table.
-	page := string(must(fs.ReadFile(repoDir(t, "docs"), "go.md")))
-	_, table, found := strings.Cut(page, "## Forms with uncertainty that are not in this language yet")
-	if found {
-		for _, line := range strings.Split(table, "\n") {
-			cells := strings.Split(line, "|")
-			if len(cells) != 4 {
-				continue
-			}
-			name := strings.Trim(strings.TrimSpace(cells[1]), "`")
-			if name == "name" || strings.HasPrefix(name, "---") {
-				continue
-			}
-			base := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
-			_, hasPlain := ports[base]
-			hasForm := goNames[strings.ToLower(strings.ReplaceAll(name, "_", ""))]
-			checkPort(t, base != name && hasPlain && !hasForm && names[name], name)
-			checkPort(t, strings.TrimSpace(cells[2]) != "", name)
-			pendingGo[name] = struct{}{}
-		}
-	}
+	addPendingForms(t, ports, goNames, names, pendingGo)
 	checkPort(t, len(names) == 51+len(pendingGo) && len(ports) == 51, len(names), len(ports))
 	for name := range names {
 		port, ok := ports[name]
