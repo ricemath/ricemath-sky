@@ -105,7 +105,15 @@ pub fn phase_angle(
     } else {
         (sun_distance_km, moon_distance_km)
     };
-    Ok(libm::atan2(sun * s, moon - sun * c))
+    // Near conjunction with comparable distances, 1 - cos(psi) loses its small
+    // value. Use 2 sin(psi/2)^2 and subtract the distances before adding it.
+    let denominator = if c > 0.5 && libm::fabs(moon - sun) < 0.5 * sun {
+        let half = libm::sin(elongation / 2.0);
+        (moon - sun) + sun * (2.0 * half * half)
+    } else {
+        moon - sun * c
+    };
+    Ok(libm::atan2(sun * s, denominator))
 }
 
 /// Gives how much of the Moon's face is lit, from 0 (dark) to 1 (fully lit), from the phase angle.

@@ -302,3 +302,16 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 		t.Errorf("took %v", time.Since(start))
 	}
 }
+
+// Given equal distances, the isosceles triangle identity must hold near conjunction.
+func TestSverifPhaseAngleNearEqualDistances(t *testing.T) {
+	for _, distance := range []float64{1e-300, 384127, math.MaxFloat64} {
+		for _, elongation := range []float64{1e-10, 1e-8, 1e-6, 1e-4, 0.01} {
+			got, err := PhaseAngle(elongation, distance, distance)
+			want := (math.Pi - elongation) / 2
+			if err != nil || math.Abs(got-want) > 1e-14 {
+				t.Fatalf("elongation=%g distance=%g got=%g want=%g err=%v", elongation, distance, got, want, err)
+			}
+		}
+	}
+}
