@@ -718,13 +718,12 @@ fn documentation(binding: &str, lines: &[&str], i: usize, name: &str) -> String 
                 }
             }
             if line.starts_with("@_doc(\"\"\"") {
-                return lines[start + 1..i]
+                let body = &lines[start + 1..i];
+                let end = body
                     .iter()
-                    .take_while(|line| !line.contains("\"\"\")"))
-                    .copied()
-                    .chain(lines[start + 1..i].iter().copied().find(|line| line.contains("\"\"\")")))
-                    .collect::<Vec<_>>()
-                    .join("\n");
+                    .position(|line| line.contains("\"\"\")"))
+                    .unwrap_or(body.len().saturating_sub(1));
+                return body[..=end].join("\n");
             }
         }
     }
@@ -1339,4 +1338,28 @@ fn recheck_grade_matches_open_findings() {
             .unwrap();
         assert!(row.contains("| CLOSED |") && row.contains(witness));
     }
+}
+
+#[test]
+fn python_stub_decorators_document_each_overload_without_leaking() {
+    let lines = [
+        "@_doc(\"\"\"",
+        "* Units: radians.",
+        "* Errors: invalid non-finite input.",
+        "* Example: angle(1.0)\"\"\")",
+        "@overload",
+        "def angle(value: float) -> float: ...",
+        "@overload",
+        "def angle(value: int) -> float: ...",
+        "def undocumented(value: float) -> float: ...",
+    ];
+    // Given decorator prose shared by overloads, both declarations retain every aspect.
+    for index in [5, 7] {
+        assert!(missing_aspects(&documentation("python", &lines, index, "angle")).is_empty());
+    }
+    // Given a different declaration, the earlier function's prose cannot document it.
+    assert_eq!(
+        missing_aspects(&documentation("python", &lines, 8, "undocumented")),
+        vec!["units", "ranges", "examples"]
+    );
 }
