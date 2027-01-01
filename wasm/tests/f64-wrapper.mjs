@@ -126,7 +126,7 @@ export async function checkF64(sky) {
     'declare const sky: Sky;',
     'type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;',
     'type Check<T extends true> = T;',
-    `type Surface = Check<Equal<Exclude<keyof Sky['f64'], \`${string}_f32\` | \`${string}_ratio\`>, ${contract.map(([name]) => JSON.stringify(name)).join(' | ')}>>;`,
+    `type Surface = Check<Equal<Exclude<keyof Sky['f64'], \`\${string}_f32\` | \`\${string}_ratio\`>, ${contract.map(([name]) => JSON.stringify(name)).join(' | ')}>>;`,
   ];
   for (const [name, args, keys, legacy] of contract) {
     const result = keys ? `{ ${keys.map(key => `${key}: number`).join('; ')} }` : 'number';

@@ -23,150 +23,15 @@ NO_FORM = {
     "rise_transit_set": "it takes a host function",
     "gregorian_easter": "its result has no real number",
 }
-SUN_TIMES_KEYS = ["year", "month", "day", "utcOffsetHours", "latitudeDeg", "longitudeDeg"]
-RUNTIME = r"""
-const INT64_MIN = -(2n ** 63n);
-const INT64_MAX = 2n ** 63n - 1n;
-const CODES = { INVALID_INPUT: 1, NO_VALUE: 2 };
-
-/** @param {new (...a: any[]) => Error} SkyError @param {'INVALID_INPUT' | 'NO_VALUE'} kind
- * @param {number} position @param {string} field @param {string} reason */
-function fail(SkyError, kind, position, field, reason) {
-  return new SkyError(CODES[kind] + (position >= 0 ? 256 * (position + 1) : 0), kind, field, reason);
-}
-
-/** @param {bigint} a @param {bigint} b */
-function gcd(a, b) {
-  a = a < 0n ? -a : a;
-  b = b < 0n ? -b : b;
-  while (b !== 0n) [a, b] = [b, a % b];
-  return a;
-}
-
-/** @param {bigint} num @param {bigint} den */
-function reduce(num, den) {
-  if (den < 0n) { num = -num; den = -den; }
-  const g = gcd(num, den) || 1n;
-  return { num: num / g, den: den / g };
-}
-
-/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
-const add = (a, b) => reduce(a.num * b.den + b.num * a.den, a.den * b.den);
-/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
-const sub = (a, b) => reduce(a.num * b.den - b.num * a.den, a.den * b.den);
-/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
-const mul = (a, b) => reduce(a.num * b.num, a.den * b.den);
-/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
-const div = (a, b) => reduce(a.num * b.den, a.den * b.num);
-/** @param {bigint} n */
-const whole = n => ({ num: n, den: 1n });
-
-/** A real parameter of a ratio form: a bigint or { num, den } with bigint parts, in the range of int64.
- * @param {any} value @param {number} position @param {string} field @param {any} SkyError */
-function toRatio(value, position, field, SkyError) {
-  let num, den;
-  if (typeof value === 'bigint') {
-    [num, den] = [value, 1n];
-  } else if (value !== null && typeof value === 'object' && typeof value.num === 'bigint' && typeof value.den === 'bigint') {
-    ({ num, den } = value);
-  } else {
-    throw new TypeError(`${field} must be a bigint or { num, den } with bigint parts`);
-  }
-  if (num < INT64_MIN || num > INT64_MAX || den < INT64_MIN || den > INT64_MAX) {
-    throw fail(SkyError, 'INVALID_INPUT', position, field, 'the integer is outside the range of a 64-bit integer');
-  }
-  if (den === 0n) throw fail(SkyError, 'INVALID_INPUT', position, field, 'the denominator is zero');
-  return reduce(num, den);
-}
-
-/** Rounds a ratio to a double. A whole number must be exact in a double.
- * @param {{ num: bigint, den: bigint }} r @param {number} position @param {string} field @param {any} SkyError */
-function toDouble(r, position, field, SkyError) {
-  if (r.den === 1n) {
-    const n = Number(r.num);
-    if (BigInt(n) !== r.num) throw fail(SkyError, 'INVALID_INPUT', position, field, 'the integer cannot be represented by a double');
-    return n;
-  }
-  return Number(r.num) / Number(r.den);
-}
-
-/** @param {number} value @param {number} position @param {string} field @param {any} SkyError */
-function single(value, position, field, SkyError) {
-  if (typeof value !== 'number') throw new TypeError(`${field} must be a number`);
-  const result = Math.fround(value);
-  if (Number.isFinite(value) && !Number.isFinite(result)) {
-    throw fail(SkyError, 'NO_VALUE', position, field, 'the value is outside the range of a single precision number');
-  }
-  return result;
-}
-
-/** @param {any} value @param {any} SkyError @returns {any} */
-function singleResult(value, SkyError) {
-  if (typeof value === 'number') return single(value, -1, 'out', SkyError);
-  if (Array.isArray(value)) return value.map(v => singleResult(v, SkyError));
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, singleResult(v, SkyError)]));
-  }
-  return value;
-}
-
-/** @param {any} value @param {number} position @param {string} field */
-function whole32(value, position, field) {
-  const n = typeof value === 'bigint' ? Number(value) : value;
-  if (typeof n !== 'number' || (typeof value === 'bigint' && BigInt(n) !== value)) throw new TypeError(`${field} must be a number`);
-  return n;
-}
-
-/** @param {{ num: bigint, den: bigint }} r @param {any} SkyError */
-function exactResult(r, SkyError) {
-  if (r.num < INT64_MIN || r.num > INT64_MAX || r.den > INT64_MAX) {
-    throw fail(SkyError, 'NO_VALUE', -1, 'out', 'the result is outside the range of the requested number form');
-  }
-  return r;
-}
-
-/**
- * Adds the f32 and ratio forms to the plain functions.
- * @param {Record<string, any>} sky @param {Record<string, any>} f64 @param {any} SkyError
- */
-export function attachNumberForms(sky, f64, SkyError) {
-  for (const [snake, camel, params, flags, exact] of NUMBER_FORMS) {
-    for (const [target, f32Name, ratioName] of [[f64, `${snake}_f32`, `${snake}_ratio`], [sky, `${camel}F32`, `${camel}Ratio`]]) {
-      const plain = target[f32Name === `${snake}_f32` ? snake : camel];
-      if (typeof plain !== 'function') continue;
-      const object = flags.includes('object');
-      /** @param {any[]} args */
-      const positional = args => {
-        const list = object ? params.map(([name]) => args[0]?.[name]) : args;
-        if (!object && list.length !== params.length) throw new TypeError(`expected ${params.length} arguments`);
-        if (object && (args.length !== 1 || args[0] === null || typeof args[0] !== 'object')) throw new TypeError('expected one object');
-        return list;
-      };
-      /** @param {any[]} values */
-      const call = values => (object ? plain(Object.fromEntries(params.map(([name], i) => [name, values[i]]))) : plain(...values));
-      if (flags.includes('f32')) {
-        target[f32Name] = (/** @type {any[]} */ ...args) => {
-          const values = positional(args).map((v, i) => (params[i][1] ? single(v, i, params[i][0], SkyError) : v));
-          return singleResult(call(values), SkyError);
-        };
-      }
-      if (flags.includes('ratio')) {
-        target[ratioName] = (/** @type {any[]} */ ...args) => {
-          const given = positional(args);
-          if (exact) {
-            const rs = given.map((v, i) => toRatio(v, i, params[i][0], SkyError));
-            return exactResult(exact(...rs), SkyError);
-          }
-          const values = given.map((v, i) => (params[i][1]
-            ? toDouble(toRatio(v, i, params[i][0], SkyError), i, params[i][0], SkyError)
-            : whole32(v, i, params[i][0])));
-          return call(values);
-        };
-      }
-    }
-  }
-}
-"""
+SUN_TIMES_KEYS = [
+    "year",
+    "month",
+    "day",
+    "utcOffsetHours",
+    "latitudeDeg",
+    "longitudeDeg",
+]
+RUNTIME = (ROOT / "tools/wasm_number_forms/runtime.js.txt").read_text()
 
 
 def tokens(text: str) -> list[str]:
@@ -218,7 +83,9 @@ def camel(name: str) -> str:
 def d_ts_returns(text: str) -> dict[str, str]:
     """Return the first (plain) return type of each method in an interface text."""
     found: dict[str, str] = {}
-    for name, result in re.findall(r"^  (\w+)\([^)]*\): (.+?);\s*$", text, re.MULTILINE):
+    for name, result in re.findall(
+        r"^  (\w+)\([^)]*\): (.+?);\s*$", text, re.MULTILINE
+    ):
         found.setdefault(name, result)
     return found
 
@@ -231,7 +98,9 @@ def build() -> dict[str, str]:
     )
     _, functions = capi["model"](header)
     rows = list(
-        csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+        csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+        )
     )
     dts = (ROOT / "wasm/js/sky.d.ts").read_text()
     sky_at = re.search(r"export interface Sky\b[^{]*\{", dts).start()
@@ -259,9 +128,18 @@ def build() -> dict[str, str]:
             keys = SUN_TIMES_KEYS
         else:
             keys = names
-        entry = [name, camel(name), [[k, r] for k, r in zip(keys, real, strict=True)], flags]
-        js = "[" + ", ".join(json.dumps(part).replace('"', "'") for part in entry) + ", "
-        js += (f"({', '.join(names)}) => {to_js(row['formula'])}" if exact else "null") + "],"
+        entry = [
+            name,
+            camel(name),
+            [[k, r] for k, r in zip(keys, real, strict=True)],
+            flags,
+        ]
+        js = (
+            "[" + ", ".join(json.dumps(part).replace('"', "'") for part in entry) + ", "
+        )
+        js += (
+            f"({', '.join(names)}) => {to_js(row['formula'])}" if exact else "null"
+        ) + "],"
         table.append(js)
         sample = [v.strip().replace("_", "") for v in row["example"].split(",")]
         if name == "twilight":
@@ -273,7 +151,16 @@ def build() -> dict[str, str]:
         plain_exists = all(re.fullmatch(r"-?[0-9.]+(e-?[0-9]+)?", v) for v in sample)
         examples.append(
             "  "
-            + json.dumps([name, camel(name), sample if plain_exists else None, real, flags, exact])
+            + json.dumps(
+                [
+                    name,
+                    camel(name),
+                    sample if plain_exists else None,
+                    real,
+                    flags,
+                    exact,
+                ]
+            )
             + ","
         )
         for lines, returns, fn, style in (
@@ -285,7 +172,10 @@ def build() -> dict[str, str]:
                 continue
             used.update(re.findall(r"\b[A-Z]\w+", result))
             arguments = [style(k) for k in keys]
-            for suffix, flag in (("F32" if style is camel else "_f32", "f32"), ("Ratio" if style is camel else "_ratio", "ratio")):
+            for suffix, flag in (
+                ("F32" if style is camel else "_f32", "f32"),
+                ("Ratio" if style is camel else "_ratio", "ratio"),
+            ):
                 if flag not in flags:
                     continue
                 kind = "number" if flag == "f32" else "RatioInput"
@@ -296,11 +186,15 @@ def build() -> dict[str, str]:
                     )
                     continue
                 typed = ", ".join(
-                    f"{a}: {kind if r else 'number'}" for a, r in zip(arguments, real, strict=True)
+                    f"{a}: {kind if r else 'number'}"
+                    for a, r in zip(arguments, real, strict=True)
                 )
                 out = "Ratio" if flag == "ratio" and exact else result
                 lines.append(f"  {fn}{suffix}({typed}): {out};")
-    imports = sorted((used & set(re.findall(r"export (?:interface|type) (\w+)", dts))) | {"SunTimesInput"})
+    imports = sorted(
+        (used & set(re.findall(r"export (?:interface|type) (\w+)", dts)))
+        | {"SunTimesInput"}
+    )
     d_ts = [
         "// @generated by tools/gen_wasm_number_forms.py. Do not edit.",
         f"import type {{ {', '.join(imports)} }} from './sky.d.ts';",

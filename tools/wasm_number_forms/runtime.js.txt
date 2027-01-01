@@ -1,0 +1,141 @@
+const INT64_MIN = -(2n ** 63n);
+const INT64_MAX = 2n ** 63n - 1n;
+const CODES = { INVALID_INPUT: 1, NO_VALUE: 2 };
+
+/** @param {new (...a: any[]) => Error} SkyError @param {'INVALID_INPUT' | 'NO_VALUE'} kind
+ * @param {number} position @param {string} field @param {string} reason */
+function fail(SkyError, kind, position, field, reason) {
+  return new SkyError(CODES[kind] + (position >= 0 ? 256 * (position + 1) : 0), kind, field, reason);
+}
+
+/** @param {bigint} a @param {bigint} b */
+function gcd(a, b) {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b !== 0n) [a, b] = [b, a % b];
+  return a;
+}
+
+/** @param {bigint} num @param {bigint} den */
+function reduce(num, den) {
+  if (den < 0n) { num = -num; den = -den; }
+  const g = gcd(num, den) || 1n;
+  return { num: num / g, den: den / g };
+}
+
+/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
+const add = (a, b) => reduce(a.num * b.den + b.num * a.den, a.den * b.den);
+/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
+const sub = (a, b) => reduce(a.num * b.den - b.num * a.den, a.den * b.den);
+/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
+const mul = (a, b) => reduce(a.num * b.num, a.den * b.den);
+/** @param {{ num: bigint, den: bigint }} a @param {{ num: bigint, den: bigint }} b */
+const div = (a, b) => reduce(a.num * b.den, a.den * b.num);
+/** @param {bigint} n */
+const whole = n => ({ num: n, den: 1n });
+
+/** A real parameter of a ratio form: a bigint or { num, den } with bigint parts, in the range of int64.
+ * @param {any} value @param {number} position @param {string} field @param {any} SkyError */
+function toRatio(value, position, field, SkyError) {
+  let num, den;
+  if (typeof value === 'bigint') {
+    [num, den] = [value, 1n];
+  } else if (value !== null && typeof value === 'object' && typeof value.num === 'bigint' && typeof value.den === 'bigint') {
+    ({ num, den } = value);
+  } else {
+    throw new TypeError(`${field} must be a bigint or { num, den } with bigint parts`);
+  }
+  if (num < INT64_MIN || num > INT64_MAX || den < INT64_MIN || den > INT64_MAX) {
+    throw fail(SkyError, 'INVALID_INPUT', position, field, 'the integer is outside the range of a 64-bit integer');
+  }
+  if (den === 0n) throw fail(SkyError, 'INVALID_INPUT', position, field, 'the denominator is zero');
+  return reduce(num, den);
+}
+
+/** Rounds a ratio to a double. A whole number must be exact in a double.
+ * @param {{ num: bigint, den: bigint }} r @param {number} position @param {string} field @param {any} SkyError */
+function toDouble(r, position, field, SkyError) {
+  if (r.den === 1n) {
+    const n = Number(r.num);
+    if (BigInt(n) !== r.num) throw fail(SkyError, 'INVALID_INPUT', position, field, 'the integer cannot be represented by a double');
+    return n;
+  }
+  return Number(r.num) / Number(r.den);
+}
+
+/** @param {number} value @param {number} position @param {string} field @param {any} SkyError */
+function single(value, position, field, SkyError) {
+  if (typeof value !== 'number') throw new TypeError(`${field} must be a number`);
+  const result = Math.fround(value);
+  if (Number.isFinite(value) && !Number.isFinite(result)) {
+    throw fail(SkyError, 'NO_VALUE', position, field, 'the value is outside the range of a single precision number');
+  }
+  return result;
+}
+
+/** @param {any} value @param {any} SkyError @returns {any} */
+function singleResult(value, SkyError) {
+  if (typeof value === 'number') return single(value, -1, 'out', SkyError);
+  if (Array.isArray(value)) return value.map(v => singleResult(v, SkyError));
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, singleResult(v, SkyError)]));
+  }
+  return value;
+}
+
+/** @param {any} value @param {number} position @param {string} field */
+function whole32(value, position, field) {
+  const n = typeof value === 'bigint' ? Number(value) : value;
+  if (typeof n !== 'number' || (typeof value === 'bigint' && BigInt(n) !== value)) throw new TypeError(`${field} must be a number`);
+  return n;
+}
+
+/** @param {{ num: bigint, den: bigint }} r @param {any} SkyError */
+function exactResult(r, SkyError) {
+  if (r.num < INT64_MIN || r.num > INT64_MAX || r.den > INT64_MAX) {
+    throw fail(SkyError, 'NO_VALUE', -1, 'out', 'the result is outside the range of the requested number form');
+  }
+  return r;
+}
+
+/**
+ * Adds the f32 and ratio forms to the plain functions.
+ * @param {Record<string, any>} sky @param {Record<string, any>} f64 @param {any} SkyError
+ */
+export function attachNumberForms(sky, f64, SkyError) {
+  for (const [snake, camel, params, flags, exact] of NUMBER_FORMS) {
+    for (const [target, f32Name, ratioName] of [[f64, `${snake}_f32`, `${snake}_ratio`], [sky, `${camel}F32`, `${camel}Ratio`]]) {
+      const plain = target[f32Name === `${snake}_f32` ? snake : camel];
+      if (typeof plain !== 'function') continue;
+      const object = flags.includes('object');
+      /** @param {any[]} args */
+      const positional = args => {
+        const list = object ? params.map(([name]) => args[0]?.[name]) : args;
+        if (!object && list.length !== params.length) throw new TypeError(`expected ${params.length} arguments`);
+        if (object && (args.length !== 1 || args[0] === null || typeof args[0] !== 'object')) throw new TypeError('expected one object');
+        return list;
+      };
+      /** @param {any[]} values */
+      const call = values => (object ? plain(Object.fromEntries(params.map(([name], i) => [name, values[i]]))) : plain(...values));
+      if (flags.includes('f32')) {
+        target[f32Name] = (/** @type {any[]} */ ...args) => {
+          const values = positional(args).map((v, i) => (params[i][1] ? single(v, i, params[i][0], SkyError) : v));
+          return singleResult(call(values), SkyError);
+        };
+      }
+      if (flags.includes('ratio')) {
+        target[ratioName] = (/** @type {any[]} */ ...args) => {
+          const given = positional(args);
+          if (exact) {
+            const rs = given.map((v, i) => toRatio(v, i, params[i][0], SkyError));
+            return exactResult(exact(...rs), SkyError);
+          }
+          const values = given.map((v, i) => (params[i][1]
+            ? toDouble(toRatio(v, i, params[i][0], SkyError), i, params[i][0], SkyError)
+            : whole32(v, i, params[i][0])));
+          return call(values);
+        };
+      }
+    }
+  }
+}
