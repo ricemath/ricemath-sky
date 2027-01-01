@@ -215,13 +215,22 @@ fn benchmark_page_explains_each_batch_choice_and_simd_decision() {
     ];
     for (name, decision, reason) in expected {
         let prefix = format!("| `{name}` |");
-        let rows: Vec<_> = page.lines().filter(|line| line.starts_with(&prefix)).collect();
+        let rows: Vec<_> = page
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
         assert_eq!(rows.len(), 1, "one decision for {name}");
         let cells: Vec<_> = rows.first().unwrap().split('|').map(str::trim).collect();
         assert_eq!(cells.len(), 6);
-        assert!(!cells.get(2).unwrap().is_empty(), "selection reason for {name}");
+        assert!(
+            !cells.get(2).unwrap().is_empty(),
+            "selection reason for {name}"
+        );
         assert_eq!(*cells.get(3).unwrap(), decision);
-        assert!(cells.get(4).unwrap().contains(reason), "SIMD reason for {name}");
+        assert!(
+            cells.get(4).unwrap().contains(reason),
+            "SIMD reason for {name}"
+        );
     }
     assert!(page.contains("no speed measurement was made"));
 }
