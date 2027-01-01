@@ -34,8 +34,13 @@ pub(super) fn number_ratio(
     let fraction = Fraction::new(value.num.into(), value.den.into())
         .ok_or_else(|| invalid(field, position))?;
     if fraction.denom() == 1 {
-        let integer = i64::try_from(fraction.numer()).map_err(|_| invalid(field, position))?;
-        number_integer(integer, field, position)
+        let magnitude = fraction.numer().unsigned_abs();
+        let bits = 128 - magnitude.leading_zeros();
+        if bits > 53 + magnitude.trailing_zeros() {
+            Err(invalid(field, position))
+        } else {
+            fraction.to_f64().ok_or_else(|| invalid(field, position))
+        }
     } else {
         (value.num, value.den)
             .to_f64()

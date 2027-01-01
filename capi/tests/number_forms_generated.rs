@@ -2890,6 +2890,11 @@ fn next_solar_eclipse_i64_example() {
 
 #[test]
 fn local_solar_eclipse_f32_example() {
+    let x0 = f32::from_bits(0x4a15_a164);
+    let x1 = f32::from_bits(0x4280_0000);
+    let x2 = f32::from_bits(0x3f00_0000);
+    let x3 = f32::from_bits(0x0000_0000);
+    let x4 = f32::from_bits(0x0000_0000);
     let mut plain = core::mem::MaybeUninit::<RmSkyLocalEclipse>::uninit();
     let mut formed = core::mem::MaybeUninit::<RmSkyLocalEclipseF32>::uninit();
     // SAFETY: both outputs are writable and detail is null.

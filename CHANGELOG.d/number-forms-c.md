@@ -1,0 +1,1 @@
+- Generate C float, integer and ratio forms from the shared number-form index; check exact input conversion, preserve outputs on errors, and document language-specific omissions.

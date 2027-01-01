@@ -293,6 +293,7 @@ def add_test(state: SimpleNamespace) -> None:
     state.tests += [
         "#[test]",
         f"fn {state.name}_{state.suffix}" + "_example() {",
+        *[f"let x{i} = {value};" for i, value in enumerate(values)],
         "    let mut plain = core::mem::MaybeUninit::<" + f"{rust_type(state.out)}>::uninit();",
         (f"    let mut formed = core::mem::MaybeUninit::<{rust_type(state.result)}>::uninit();"),
         "    // SAFETY: both outputs are writable and detail is null.",
