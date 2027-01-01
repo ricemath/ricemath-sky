@@ -38,14 +38,14 @@ def render(header: str) -> tuple[str, str, str, str]:
     structs, functions = model(header)
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(),
                                delimiter="\t"))
-    code = [NOTICE, "use super::*;", "use ricemath_sky::ExactNumber;", ""]
+    code = [NOTICE, "use super::*;", ""]
     declarations = ["/* @generated number forms: tools/gen_capi_number_forms.py */",
                     "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"]
     code += ['/// A signed exact ratio; a zero denominator is invalid.', '#[repr(C)]',
              '#[derive(Clone, Copy, Debug, PartialEq)]',
              'pub struct RmRatio {', '    /// Numerator.', '    pub num: i64,',
              '    /// Denominator.', '    pub den: i64,', '}']
-    tests = [NOTICE, "use ricemath_sky_capi::*;", ""]
+    tests = [NOTICE, "//! Generated example calls for every C number form.", "use ricemath_sky_capi::*;", ""]
     gaps = []
     made_structs = set()
     for row in rows:
@@ -60,6 +60,10 @@ def render(header: str) -> tuple[str, str, str, str]:
                 or not any(ty == "double" for ty, _ in params[:-2])):
             gaps.append(f"- `{name}`: its pointer, callback, array or multiple-output contract "
                         "has no scalar number form; use the plain binding.")
+            continue
+        if any(token in row['example'] for token in ('&', '::', '{')):
+            gaps.append(f"- `{name}`: the C binding flattens a structure or changes an enum; "
+                        "the shared example uses a different input contract. Use the plain binding.")
             continue
         out = params[-2][0]
         inputs = params[:-2]
@@ -129,9 +133,9 @@ def render(header: str) -> tuple[str, str, str, str]:
                         code += ['        let value = number_single(value)?;']
             code += ['        // SAFETY: all output checks and conversions succeeded.',
                      '        unsafe { out.write(value) };', '        Ok(0)', '    })();',
-                     '    match result {', '        Ok(status) => status,',
+                     '    match result {', '        Ok(status) => { if status == 0 { finish(Ok(()), detail) } else { status } },',
                      '        // SAFETY: detail follows the caller-owned boundary contract.',
-                     '        Err(fault) => unsafe { finish(Err(fault), detail) },', '    }', '}', '']
+                     '        Err(fault) => finish(Err(fault), detail),', '    }', '}', '']
             examples = [v.strip() for v in row['example'].split(',')]
             if len(examples) != len(inputs):
                 msg = f'{name}: C example needs explicit argument mapping'
