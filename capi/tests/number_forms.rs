@@ -1,5 +1,5 @@
 //! Number-form boundary failures preserve caller outputs.
-use ricemath_sky_capi::*;
+use ricemath_sky_capi::{RmRatio, rm_sky_delta_t_i64, rm_sky_delta_t_ratio};
 
 #[test]
 fn rounded_integer_and_invalid_denominator_are_refused() {

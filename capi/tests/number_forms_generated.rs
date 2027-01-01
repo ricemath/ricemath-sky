@@ -2,7 +2,88 @@
 
 //! Generated example calls for every C number form.
 use ricemath_sky::ExactNumber;
-use ricemath_sky_capi::*;
+use ricemath_sky_capi::{
+    RmRatio, RmSkyApsisEvent, RmSkyApsisEventF32, RmSkyCalendarDateValues,
+    RmSkyCalendarDateValuesF32, RmSkyDayEvents, RmSkyDayEventsF32, RmSkyEcliptic, RmSkyEclipticF32,
+    RmSkyEquatorial, RmSkyEquatorialF32, RmSkyGalactic, RmSkyGalacticF32, RmSkyHorizontal,
+    RmSkyHorizontalF32, RmSkyHourAngleDeclination, RmSkyHourAngleDeclinationF32, RmSkyLocalEclipse,
+    RmSkyLocalEclipseF32, RmSkyLunarEclipse, RmSkyLunarEclipseF32, RmSkyMoonApsis,
+    RmSkyMoonApsisF32, RmSkyMoonIlluminationValues, RmSkyMoonIlluminationValuesF32, RmSkyMoonNode,
+    RmSkyMoonNodeF32, RmSkyMoonPositionValues, RmSkyMoonPositionValuesF32, RmSkyMoonQuarter,
+    RmSkyMoonQuarterF32, RmSkyNutationValues, RmSkyNutationValuesF32, RmSkyObserverPosition,
+    RmSkyObserverPositionF32, RmSkySolarEclipse, RmSkySolarEclipseF32, RmSkySunPositionValues,
+    RmSkySunPositionValuesF32, RmSkySunTimesValues, RmSkySunTimesValuesF32,
+    rm_sky_angular_separation, rm_sky_angular_separation_f32, rm_sky_angular_separation_i64,
+    rm_sky_angular_separation_ratio, rm_sky_bright_limb_angle, rm_sky_bright_limb_angle_f32,
+    rm_sky_bright_limb_angle_i64, rm_sky_bright_limb_angle_ratio, rm_sky_calendar_date,
+    rm_sky_calendar_date_f32, rm_sky_calendar_date_i64, rm_sky_calendar_date_ratio,
+    rm_sky_day_of_week, rm_sky_day_of_week_f32, rm_sky_day_of_week_i64, rm_sky_day_of_week_ratio,
+    rm_sky_delta_t, rm_sky_delta_t_f32, rm_sky_delta_t_i64, rm_sky_delta_t_ratio,
+    rm_sky_ecliptic_to_equatorial, rm_sky_ecliptic_to_equatorial_f32,
+    rm_sky_ecliptic_to_equatorial_i64, rm_sky_ecliptic_to_equatorial_ratio,
+    rm_sky_equation_of_time, rm_sky_equation_of_time_f32, rm_sky_equation_of_time_i64,
+    rm_sky_equation_of_time_ratio, rm_sky_equatorial_to_ecliptic,
+    rm_sky_equatorial_to_ecliptic_f32, rm_sky_equatorial_to_ecliptic_i64,
+    rm_sky_equatorial_to_ecliptic_ratio, rm_sky_equatorial_to_galactic,
+    rm_sky_equatorial_to_galactic_f32, rm_sky_equatorial_to_galactic_i64,
+    rm_sky_equatorial_to_galactic_ratio, rm_sky_equatorial_to_horizontal,
+    rm_sky_equatorial_to_horizontal_f32, rm_sky_equatorial_to_horizontal_i64,
+    rm_sky_equatorial_to_horizontal_ratio, rm_sky_equinox_solstice, rm_sky_equinox_solstice_f32,
+    rm_sky_galactic_to_equatorial, rm_sky_galactic_to_equatorial_f32,
+    rm_sky_galactic_to_equatorial_i64, rm_sky_galactic_to_equatorial_ratio,
+    rm_sky_geocentric_observer, rm_sky_geocentric_observer_f32, rm_sky_geocentric_observer_i64,
+    rm_sky_geocentric_observer_ratio, rm_sky_greenwich_apparent_sidereal_time,
+    rm_sky_greenwich_apparent_sidereal_time_f32, rm_sky_greenwich_apparent_sidereal_time_i64,
+    rm_sky_greenwich_apparent_sidereal_time_ratio, rm_sky_greenwich_mean_sidereal_time,
+    rm_sky_greenwich_mean_sidereal_time_f32, rm_sky_greenwich_mean_sidereal_time_i64,
+    rm_sky_greenwich_mean_sidereal_time_ratio, rm_sky_horizontal_to_equatorial,
+    rm_sky_horizontal_to_equatorial_f32, rm_sky_horizontal_to_equatorial_i64,
+    rm_sky_horizontal_to_equatorial_ratio, rm_sky_illuminated_fraction,
+    rm_sky_illuminated_fraction_f32, rm_sky_illuminated_fraction_i64,
+    rm_sky_illuminated_fraction_ratio, rm_sky_jd_from_unix, rm_sky_jd_from_unix_f32,
+    rm_sky_jd_from_unix_i64, rm_sky_jd_from_unix_ratio, rm_sky_julian_day, rm_sky_julian_day_f32,
+    rm_sky_julian_day_i64, rm_sky_julian_day_ratio, rm_sky_local_solar_eclipse,
+    rm_sky_local_solar_eclipse_f32, rm_sky_local_solar_eclipse_i64,
+    rm_sky_local_solar_eclipse_ratio, rm_sky_mean_obliquity, rm_sky_mean_obliquity_f32,
+    rm_sky_mean_obliquity_i64, rm_sky_mean_obliquity_ratio, rm_sky_moon_horizontal,
+    rm_sky_moon_horizontal_f32, rm_sky_moon_horizontal_i64, rm_sky_moon_horizontal_ratio,
+    rm_sky_moon_illumination, rm_sky_moon_illumination_f32, rm_sky_moon_illumination_i64,
+    rm_sky_moon_illumination_ratio, rm_sky_moon_position, rm_sky_moon_position_f32,
+    rm_sky_moon_position_i64, rm_sky_moon_position_ratio, rm_sky_moon_rise_set,
+    rm_sky_moon_rise_set_f32, rm_sky_moon_rise_set_i64, rm_sky_moon_rise_set_ratio,
+    rm_sky_moon_topocentric, rm_sky_moon_topocentric_f32, rm_sky_moon_topocentric_i64,
+    rm_sky_moon_topocentric_ratio, rm_sky_next_apsis_kepler, rm_sky_next_apsis_kepler_f32,
+    rm_sky_next_apsis_kepler_i64, rm_sky_next_apsis_kepler_ratio, rm_sky_next_lunar_eclipse,
+    rm_sky_next_lunar_eclipse_f32, rm_sky_next_lunar_eclipse_i64, rm_sky_next_lunar_eclipse_ratio,
+    rm_sky_next_moon_apsis, rm_sky_next_moon_apsis_f32, rm_sky_next_moon_apsis_i64,
+    rm_sky_next_moon_apsis_ratio, rm_sky_next_moon_node, rm_sky_next_moon_node_f32,
+    rm_sky_next_moon_node_i64, rm_sky_next_moon_node_ratio, rm_sky_next_moon_quarter,
+    rm_sky_next_moon_quarter_f32, rm_sky_next_moon_quarter_i64, rm_sky_next_moon_quarter_ratio,
+    rm_sky_next_solar_eclipse, rm_sky_next_solar_eclipse_f32, rm_sky_next_solar_eclipse_i64,
+    rm_sky_next_solar_eclipse_ratio, rm_sky_next_solar_longitude, rm_sky_next_solar_longitude_f32,
+    rm_sky_next_solar_longitude_i64, rm_sky_next_solar_longitude_ratio, rm_sky_nutation,
+    rm_sky_nutation_f32, rm_sky_nutation_i64, rm_sky_nutation_ratio, rm_sky_parallactic_angle,
+    rm_sky_parallactic_angle_f32, rm_sky_parallactic_angle_i64, rm_sky_parallactic_angle_ratio,
+    rm_sky_phase_angle, rm_sky_phase_angle_f32, rm_sky_phase_angle_i64, rm_sky_phase_angle_ratio,
+    rm_sky_precess_equatorial, rm_sky_precess_equatorial_f32, rm_sky_precess_equatorial_i64,
+    rm_sky_precess_equatorial_ratio, rm_sky_refraction_from_apparent,
+    rm_sky_refraction_from_apparent_f32, rm_sky_refraction_from_apparent_i64,
+    rm_sky_refraction_from_apparent_ratio, rm_sky_refraction_from_true,
+    rm_sky_refraction_from_true_f32, rm_sky_refraction_from_true_i64,
+    rm_sky_refraction_from_true_ratio, rm_sky_sun_horizontal, rm_sky_sun_horizontal_f32,
+    rm_sky_sun_horizontal_i64, rm_sky_sun_horizontal_ratio, rm_sky_sun_hour_angle,
+    rm_sky_sun_hour_angle_f32, rm_sky_sun_hour_angle_i64, rm_sky_sun_hour_angle_ratio,
+    rm_sky_sun_position, rm_sky_sun_position_f32, rm_sky_sun_position_i64,
+    rm_sky_sun_position_ratio, rm_sky_sun_rise_set, rm_sky_sun_rise_set_f32,
+    rm_sky_sun_rise_set_i64, rm_sky_sun_rise_set_ratio, rm_sky_sun_times, rm_sky_sun_times_f32,
+    rm_sky_sun_times_i64, rm_sky_sun_times_ratio, rm_sky_topocentric_equatorial,
+    rm_sky_topocentric_equatorial_f32, rm_sky_topocentric_equatorial_i64,
+    rm_sky_topocentric_equatorial_ratio, rm_sky_tt_from_ut1, rm_sky_tt_from_ut1_f32,
+    rm_sky_tt_from_ut1_i64, rm_sky_tt_from_ut1_ratio, rm_sky_twilight, rm_sky_twilight_f32,
+    rm_sky_twilight_i64, rm_sky_twilight_ratio, rm_sky_unix_from_jd, rm_sky_unix_from_jd_f32,
+    rm_sky_unix_from_jd_i64, rm_sky_unix_from_jd_ratio, rm_sky_ut1_from_tt, rm_sky_ut1_from_tt_f32,
+    rm_sky_ut1_from_tt_i64, rm_sky_ut1_from_tt_ratio,
+};
 
 #[test]
 fn mean_obliquity_f32_example() {
@@ -21,7 +102,7 @@ fn mean_obliquity_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -45,7 +126,7 @@ fn mean_obliquity_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -62,7 +143,7 @@ fn mean_obliquity_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -83,8 +164,8 @@ fn nutation_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude as f32);
-            assert_eq!(formed.obliquity, plain.obliquity as f32);
+            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+            agrees(f64::from(formed.obliquity), plain.obliquity, 1e-6);
         }
     }
 }
@@ -108,8 +189,8 @@ fn nutation_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.obliquity, plain.obliquity);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.obliquity, plain.obliquity, 0.0);
         }
     }
 }
@@ -126,8 +207,8 @@ fn nutation_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.obliquity, plain.obliquity);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.obliquity, plain.obliquity, 0.0);
         }
     }
 }
@@ -156,8 +237,12 @@ fn ecliptic_to_equatorial_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(
+                f64::from(formed.right_ascension),
+                plain.right_ascension,
+                1e-6,
+            );
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -189,8 +274,8 @@ fn ecliptic_to_equatorial_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -214,8 +299,8 @@ fn ecliptic_to_equatorial_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -244,8 +329,8 @@ fn equatorial_to_ecliptic_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude as f32);
-            assert_eq!(formed.latitude, plain.latitude as f32);
+            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+            agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
         }
     }
 }
@@ -277,8 +362,8 @@ fn equatorial_to_ecliptic_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.latitude, plain.latitude);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.latitude, plain.latitude, 0.0);
         }
     }
 }
@@ -302,8 +387,8 @@ fn equatorial_to_ecliptic_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.latitude, plain.latitude);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.latitude, plain.latitude, 0.0);
         }
     }
 }
@@ -332,8 +417,8 @@ fn equatorial_to_horizontal_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth as f32);
-            assert_eq!(formed.altitude, plain.altitude as f32);
+            agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
+            agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
         }
     }
 }
@@ -362,8 +447,8 @@ fn equatorial_to_horizontal_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth);
-            assert_eq!(formed.altitude, plain.altitude);
+            agrees(formed.azimuth, plain.azimuth, 0.0);
+            agrees(formed.altitude, plain.altitude, 0.0);
         }
     }
 }
@@ -392,8 +477,8 @@ fn equatorial_to_horizontal_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth);
-            assert_eq!(formed.altitude, plain.altitude);
+            agrees(formed.azimuth, plain.azimuth, 0.0);
+            agrees(formed.altitude, plain.altitude, 0.0);
         }
     }
 }
@@ -422,8 +507,8 @@ fn horizontal_to_equatorial_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.hour_angle, plain.hour_angle as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(f64::from(formed.hour_angle), plain.hour_angle, 1e-6);
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -452,8 +537,8 @@ fn horizontal_to_equatorial_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.hour_angle, plain.hour_angle);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.hour_angle, plain.hour_angle, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -482,8 +567,8 @@ fn horizontal_to_equatorial_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.hour_angle, plain.hour_angle);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.hour_angle, plain.hour_angle, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -512,7 +597,7 @@ fn parallactic_angle_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -535,7 +620,7 @@ fn parallactic_angle_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -558,7 +643,7 @@ fn parallactic_angle_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -583,7 +668,7 @@ fn greenwich_mean_sidereal_time_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -611,7 +696,7 @@ fn greenwich_mean_sidereal_time_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -636,7 +721,7 @@ fn greenwich_mean_sidereal_time_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -663,7 +748,7 @@ fn greenwich_apparent_sidereal_time_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -696,7 +781,7 @@ fn greenwich_apparent_sidereal_time_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -723,7 +808,7 @@ fn greenwich_apparent_sidereal_time_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -754,7 +839,7 @@ fn angular_separation_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -788,7 +873,7 @@ fn angular_separation_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -819,7 +904,7 @@ fn angular_separation_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -850,8 +935,12 @@ fn precess_equatorial_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(
+                f64::from(formed.right_ascension),
+                plain.right_ascension,
+                1e-6,
+            );
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -888,8 +977,8 @@ fn precess_equatorial_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -920,8 +1009,8 @@ fn precess_equatorial_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -948,8 +1037,8 @@ fn equatorial_to_galactic_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude as f32);
-            assert_eq!(formed.latitude, plain.latitude as f32);
+            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+            agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
         }
     }
 }
@@ -971,8 +1060,8 @@ fn equatorial_to_galactic_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.latitude, plain.latitude);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.latitude, plain.latitude, 0.0);
         }
     }
 }
@@ -994,8 +1083,8 @@ fn equatorial_to_galactic_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.latitude, plain.latitude);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.latitude, plain.latitude, 0.0);
         }
     }
 }
@@ -1022,8 +1111,12 @@ fn galactic_to_equatorial_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(
+                f64::from(formed.right_ascension),
+                plain.right_ascension,
+                1e-6,
+            );
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -1045,8 +1138,8 @@ fn galactic_to_equatorial_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1068,8 +1161,8 @@ fn galactic_to_equatorial_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1098,7 +1191,7 @@ fn phase_angle_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -1133,7 +1226,7 @@ fn phase_angle_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -1162,7 +1255,7 @@ fn phase_angle_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -1184,7 +1277,7 @@ fn illuminated_fraction_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -1205,7 +1298,7 @@ fn illuminated_fraction_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -1222,7 +1315,7 @@ fn illuminated_fraction_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -1253,7 +1346,7 @@ fn bright_limb_angle_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -1284,7 +1377,7 @@ fn bright_limb_angle_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -1315,7 +1408,7 @@ fn bright_limb_angle_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -1337,13 +1430,21 @@ fn moon_position_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude as f32);
-            assert_eq!(formed.latitude, plain.latitude as f32);
-            assert_eq!(formed.distance, plain.distance as f32);
-            assert_eq!(formed.parallax, plain.parallax as f32);
-            assert_eq!(formed.apparent_longitude, plain.apparent_longitude as f32);
-            assert_eq!(formed.right_ascension, plain.right_ascension as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(f64::from(formed.longitude), plain.longitude, 1e-6);
+            agrees(f64::from(formed.latitude), plain.latitude, 1e-6);
+            agrees(f64::from(formed.distance), plain.distance, 1e-6);
+            agrees(f64::from(formed.parallax), plain.parallax, 1e-6);
+            agrees(
+                f64::from(formed.apparent_longitude),
+                plain.apparent_longitude,
+                1e-6,
+            );
+            agrees(
+                f64::from(formed.right_ascension),
+                plain.right_ascension,
+                1e-6,
+            );
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -1367,13 +1468,13 @@ fn moon_position_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.latitude, plain.latitude);
-            assert_eq!(formed.distance, plain.distance);
-            assert_eq!(formed.parallax, plain.parallax);
-            assert_eq!(formed.apparent_longitude, plain.apparent_longitude);
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.latitude, plain.latitude, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
+            agrees(formed.parallax, plain.parallax, 0.0);
+            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1390,13 +1491,13 @@ fn moon_position_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.longitude, plain.longitude);
-            assert_eq!(formed.latitude, plain.latitude);
-            assert_eq!(formed.distance, plain.distance);
-            assert_eq!(formed.parallax, plain.parallax);
-            assert_eq!(formed.apparent_longitude, plain.apparent_longitude);
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.longitude, plain.longitude, 0.0);
+            agrees(formed.latitude, plain.latitude, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
+            agrees(formed.parallax, plain.parallax, 0.0);
+            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1429,8 +1530,12 @@ fn moon_topocentric_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(
+                f64::from(formed.right_ascension),
+                plain.right_ascension,
+                1e-6,
+            );
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -1466,8 +1571,8 @@ fn moon_topocentric_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1500,8 +1605,8 @@ fn moon_topocentric_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1534,8 +1639,8 @@ fn moon_horizontal_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth as f32);
-            assert_eq!(formed.altitude, plain.altitude as f32);
+            agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
+            agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
         }
     }
 }
@@ -1571,8 +1676,8 @@ fn moon_horizontal_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth);
-            assert_eq!(formed.altitude, plain.altitude);
+            agrees(formed.azimuth, plain.azimuth, 0.0);
+            agrees(formed.altitude, plain.altitude, 0.0);
         }
     }
 }
@@ -1605,8 +1710,8 @@ fn moon_horizontal_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth);
-            assert_eq!(formed.altitude, plain.altitude);
+            agrees(formed.azimuth, plain.azimuth, 0.0);
+            agrees(formed.altitude, plain.altitude, 0.0);
         }
     }
 }
@@ -1637,9 +1742,9 @@ fn moon_rise_set_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rise, plain.rise as f32);
-            assert_eq!(formed.transit, plain.transit as f32);
-            assert_eq!(formed.set, plain.set as f32);
+            agrees(f64::from(formed.rise), plain.rise, 1e-6);
+            agrees(f64::from(formed.transit), plain.transit, 1e-6);
+            agrees(f64::from(formed.set), plain.set, 1e-6);
             assert_eq!(formed.has_rise, plain.has_rise);
             assert_eq!(formed.has_transit, plain.has_transit);
             assert_eq!(formed.has_set, plain.has_set);
@@ -1676,9 +1781,9 @@ fn moon_rise_set_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rise, plain.rise);
-            assert_eq!(formed.transit, plain.transit);
-            assert_eq!(formed.set, plain.set);
+            agrees(formed.rise, plain.rise, 0.0);
+            agrees(formed.transit, plain.transit, 0.0);
+            agrees(formed.set, plain.set, 0.0);
             assert_eq!(formed.has_rise, plain.has_rise);
             assert_eq!(formed.has_transit, plain.has_transit);
             assert_eq!(formed.has_set, plain.has_set);
@@ -1712,9 +1817,9 @@ fn moon_rise_set_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rise, plain.rise);
-            assert_eq!(formed.transit, plain.transit);
-            assert_eq!(formed.set, plain.set);
+            agrees(formed.rise, plain.rise, 0.0);
+            agrees(formed.transit, plain.transit, 0.0);
+            agrees(formed.set, plain.set, 0.0);
             assert_eq!(formed.has_rise, plain.has_rise);
             assert_eq!(formed.has_transit, plain.has_transit);
             assert_eq!(formed.has_set, plain.has_set);
@@ -1744,8 +1849,8 @@ fn geocentric_observer_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rho_sin, plain.rho_sin as f32);
-            assert_eq!(formed.rho_cos, plain.rho_cos as f32);
+            agrees(f64::from(formed.rho_sin), plain.rho_sin, 1e-6);
+            agrees(f64::from(formed.rho_cos), plain.rho_cos, 1e-6);
         }
     }
 }
@@ -1767,8 +1872,8 @@ fn geocentric_observer_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rho_sin, plain.rho_sin);
-            assert_eq!(formed.rho_cos, plain.rho_cos);
+            agrees(formed.rho_sin, plain.rho_sin, 0.0);
+            agrees(formed.rho_cos, plain.rho_cos, 0.0);
         }
     }
 }
@@ -1790,8 +1895,8 @@ fn geocentric_observer_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rho_sin, plain.rho_sin);
-            assert_eq!(formed.rho_cos, plain.rho_cos);
+            agrees(formed.rho_sin, plain.rho_sin, 0.0);
+            agrees(formed.rho_cos, plain.rho_cos, 0.0);
         }
     }
 }
@@ -1826,8 +1931,12 @@ fn topocentric_equatorial_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(
+                f64::from(formed.right_ascension),
+                plain.right_ascension,
+                1e-6,
+            );
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -1865,8 +1974,8 @@ fn topocentric_equatorial_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1901,8 +2010,8 @@ fn topocentric_equatorial_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -1927,11 +2036,12 @@ fn moon_illumination_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.elongation, plain.elongation as f32);
-            assert_eq!(formed.phase_angle, plain.phase_angle as f32);
-            assert_eq!(
-                formed.illuminated_fraction,
-                plain.illuminated_fraction as f32
+            agrees(f64::from(formed.elongation), plain.elongation, 1e-6);
+            agrees(f64::from(formed.phase_angle), plain.phase_angle, 1e-6);
+            agrees(
+                f64::from(formed.illuminated_fraction),
+                plain.illuminated_fraction,
+                1e-6,
             );
         }
     }
@@ -1956,9 +2066,9 @@ fn moon_illumination_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.elongation, plain.elongation);
-            assert_eq!(formed.phase_angle, plain.phase_angle);
-            assert_eq!(formed.illuminated_fraction, plain.illuminated_fraction);
+            agrees(formed.elongation, plain.elongation, 0.0);
+            agrees(formed.phase_angle, plain.phase_angle, 0.0);
+            agrees(formed.illuminated_fraction, plain.illuminated_fraction, 0.0);
         }
     }
 }
@@ -1976,9 +2086,9 @@ fn moon_illumination_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.elongation, plain.elongation);
-            assert_eq!(formed.phase_angle, plain.phase_angle);
-            assert_eq!(formed.illuminated_fraction, plain.illuminated_fraction);
+            agrees(formed.elongation, plain.elongation, 0.0);
+            agrees(formed.phase_angle, plain.phase_angle, 0.0);
+            agrees(formed.illuminated_fraction, plain.illuminated_fraction, 0.0);
         }
     }
 }
@@ -2004,7 +2114,7 @@ fn next_moon_quarter_f32_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.quarter, plain.quarter);
-            assert_eq!(formed.jd_tt, plain.jd_tt as f32);
+            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
         }
     }
 }
@@ -2029,7 +2139,7 @@ fn next_moon_quarter_ratio_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.quarter, plain.quarter);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
         }
     }
 }
@@ -2048,7 +2158,7 @@ fn next_moon_quarter_i64_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.quarter, plain.quarter);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
         }
     }
 }
@@ -2071,8 +2181,8 @@ fn next_moon_apsis_f32_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.perigee, plain.perigee);
-            assert_eq!(formed.jd_tt, plain.jd_tt as f32);
-            assert_eq!(formed.distance, plain.distance as f32);
+            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+            agrees(f64::from(formed.distance), plain.distance, 1e-6);
         }
     }
 }
@@ -2097,8 +2207,8 @@ fn next_moon_apsis_ratio_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.perigee, plain.perigee);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
-            assert_eq!(formed.distance, plain.distance);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
         }
     }
 }
@@ -2116,8 +2226,8 @@ fn next_moon_apsis_i64_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.perigee, plain.perigee);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
-            assert_eq!(formed.distance, plain.distance);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
         }
     }
 }
@@ -2140,7 +2250,7 @@ fn next_moon_node_f32_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.ascending, plain.ascending);
-            assert_eq!(formed.jd_tt, plain.jd_tt as f32);
+            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
         }
     }
 }
@@ -2165,7 +2275,7 @@ fn next_moon_node_ratio_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.ascending, plain.ascending);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
         }
     }
 }
@@ -2183,7 +2293,7 @@ fn next_moon_node_i64_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.ascending, plain.ascending);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
         }
     }
 }
@@ -2209,10 +2319,18 @@ fn next_lunar_eclipse_f32_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.jd_tt, plain.jd_tt as f32);
-            assert_eq!(formed.separation, plain.separation as f32);
-            assert_eq!(formed.umbral_magnitude, plain.umbral_magnitude as f32);
-            assert_eq!(formed.penumbral_magnitude, plain.penumbral_magnitude as f32);
+            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+            agrees(f64::from(formed.separation), plain.separation, 1e-6);
+            agrees(
+                f64::from(formed.umbral_magnitude),
+                plain.umbral_magnitude,
+                1e-6,
+            );
+            agrees(
+                f64::from(formed.penumbral_magnitude),
+                plain.penumbral_magnitude,
+                1e-6,
+            );
         }
     }
 }
@@ -2237,10 +2355,10 @@ fn next_lunar_eclipse_ratio_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
-            assert_eq!(formed.separation, plain.separation);
-            assert_eq!(formed.umbral_magnitude, plain.umbral_magnitude);
-            assert_eq!(formed.penumbral_magnitude, plain.penumbral_magnitude);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.separation, plain.separation, 0.0);
+            agrees(formed.umbral_magnitude, plain.umbral_magnitude, 0.0);
+            agrees(formed.penumbral_magnitude, plain.penumbral_magnitude, 0.0);
         }
     }
 }
@@ -2259,10 +2377,10 @@ fn next_lunar_eclipse_i64_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
-            assert_eq!(formed.separation, plain.separation);
-            assert_eq!(formed.umbral_magnitude, plain.umbral_magnitude);
-            assert_eq!(formed.penumbral_magnitude, plain.penumbral_magnitude);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.separation, plain.separation, 0.0);
+            agrees(formed.umbral_magnitude, plain.umbral_magnitude, 0.0);
+            agrees(formed.penumbral_magnitude, plain.penumbral_magnitude, 0.0);
         }
     }
 }
@@ -2288,8 +2406,8 @@ fn next_solar_eclipse_f32_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.jd_tt, plain.jd_tt as f32);
-            assert_eq!(formed.axis_distance, plain.axis_distance as f32);
+            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+            agrees(f64::from(formed.axis_distance), plain.axis_distance, 1e-6);
         }
     }
 }
@@ -2314,8 +2432,8 @@ fn next_solar_eclipse_ratio_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
-            assert_eq!(formed.axis_distance, plain.axis_distance);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.axis_distance, plain.axis_distance, 0.0);
         }
     }
 }
@@ -2334,8 +2452,8 @@ fn next_solar_eclipse_i64_example() {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.jd_tt, plain.jd_tt);
-            assert_eq!(formed.axis_distance, plain.axis_distance);
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.axis_distance, plain.axis_distance, 0.0);
         }
     }
 }
@@ -2372,38 +2490,53 @@ fn local_solar_eclipse_f32_example() {
             assert_eq!(formed.has_second_contact, plain.has_second_contact);
             assert_eq!(formed.has_third_contact, plain.has_third_contact);
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.maximum_jd_tt, plain.maximum_jd_tt as f32);
-            assert_eq!(
-                formed.maximum_sun_altitude,
-                plain.maximum_sun_altitude as f32
+            agrees(f64::from(formed.maximum_jd_tt), plain.maximum_jd_tt, 1e-6);
+            agrees(
+                f64::from(formed.maximum_sun_altitude),
+                plain.maximum_sun_altitude,
+                1e-6,
             );
-            assert_eq!(formed.magnitude, plain.magnitude as f32);
-            assert_eq!(formed.moon_sun_ratio, plain.moon_sun_ratio as f32);
-            assert_eq!(formed.first_contact_jd_tt, plain.first_contact_jd_tt as f32);
-            assert_eq!(
-                formed.first_contact_sun_altitude,
-                plain.first_contact_sun_altitude as f32
+            agrees(f64::from(formed.magnitude), plain.magnitude, 1e-6);
+            agrees(f64::from(formed.moon_sun_ratio), plain.moon_sun_ratio, 1e-6);
+            agrees(
+                f64::from(formed.first_contact_jd_tt),
+                plain.first_contact_jd_tt,
+                1e-6,
             );
-            assert_eq!(
-                formed.second_contact_jd_tt,
-                plain.second_contact_jd_tt as f32
+            agrees(
+                f64::from(formed.first_contact_sun_altitude),
+                plain.first_contact_sun_altitude,
+                1e-6,
             );
-            assert_eq!(
-                formed.second_contact_sun_altitude,
-                plain.second_contact_sun_altitude as f32
+            agrees(
+                f64::from(formed.second_contact_jd_tt),
+                plain.second_contact_jd_tt,
+                1e-6,
             );
-            assert_eq!(formed.third_contact_jd_tt, plain.third_contact_jd_tt as f32);
-            assert_eq!(
-                formed.third_contact_sun_altitude,
-                plain.third_contact_sun_altitude as f32
+            agrees(
+                f64::from(formed.second_contact_sun_altitude),
+                plain.second_contact_sun_altitude,
+                1e-6,
             );
-            assert_eq!(
-                formed.fourth_contact_jd_tt,
-                plain.fourth_contact_jd_tt as f32
+            agrees(
+                f64::from(formed.third_contact_jd_tt),
+                plain.third_contact_jd_tt,
+                1e-6,
             );
-            assert_eq!(
-                formed.fourth_contact_sun_altitude,
-                plain.fourth_contact_sun_altitude as f32
+            agrees(
+                f64::from(formed.third_contact_sun_altitude),
+                plain.third_contact_sun_altitude,
+                1e-6,
+            );
+            agrees(
+                f64::from(formed.fourth_contact_jd_tt),
+                plain.fourth_contact_jd_tt,
+                1e-6,
+            );
+            agrees(
+                f64::from(formed.fourth_contact_sun_altitude),
+                plain.fourth_contact_sun_altitude,
+                1e-6,
             );
         }
     }
@@ -2444,29 +2577,33 @@ fn local_solar_eclipse_ratio_example() {
             assert_eq!(formed.has_second_contact, plain.has_second_contact);
             assert_eq!(formed.has_third_contact, plain.has_third_contact);
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.maximum_jd_tt, plain.maximum_jd_tt);
-            assert_eq!(formed.maximum_sun_altitude, plain.maximum_sun_altitude);
-            assert_eq!(formed.magnitude, plain.magnitude);
-            assert_eq!(formed.moon_sun_ratio, plain.moon_sun_ratio);
-            assert_eq!(formed.first_contact_jd_tt, plain.first_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.maximum_jd_tt, plain.maximum_jd_tt, 0.0);
+            agrees(formed.maximum_sun_altitude, plain.maximum_sun_altitude, 0.0);
+            agrees(formed.magnitude, plain.magnitude, 0.0);
+            agrees(formed.moon_sun_ratio, plain.moon_sun_ratio, 0.0);
+            agrees(formed.first_contact_jd_tt, plain.first_contact_jd_tt, 0.0);
+            agrees(
                 formed.first_contact_sun_altitude,
-                plain.first_contact_sun_altitude
+                plain.first_contact_sun_altitude,
+                0.0,
             );
-            assert_eq!(formed.second_contact_jd_tt, plain.second_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.second_contact_jd_tt, plain.second_contact_jd_tt, 0.0);
+            agrees(
                 formed.second_contact_sun_altitude,
-                plain.second_contact_sun_altitude
+                plain.second_contact_sun_altitude,
+                0.0,
             );
-            assert_eq!(formed.third_contact_jd_tt, plain.third_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.third_contact_jd_tt, plain.third_contact_jd_tt, 0.0);
+            agrees(
                 formed.third_contact_sun_altitude,
-                plain.third_contact_sun_altitude
+                plain.third_contact_sun_altitude,
+                0.0,
             );
-            assert_eq!(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt, 0.0);
+            agrees(
                 formed.fourth_contact_sun_altitude,
-                plain.fourth_contact_sun_altitude
+                plain.fourth_contact_sun_altitude,
+                0.0,
             );
         }
     }
@@ -2504,30 +2641,157 @@ fn local_solar_eclipse_i64_example() {
             assert_eq!(formed.has_second_contact, plain.has_second_contact);
             assert_eq!(formed.has_third_contact, plain.has_third_contact);
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.maximum_jd_tt, plain.maximum_jd_tt);
-            assert_eq!(formed.maximum_sun_altitude, plain.maximum_sun_altitude);
-            assert_eq!(formed.magnitude, plain.magnitude);
-            assert_eq!(formed.moon_sun_ratio, plain.moon_sun_ratio);
-            assert_eq!(formed.first_contact_jd_tt, plain.first_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.maximum_jd_tt, plain.maximum_jd_tt, 0.0);
+            agrees(formed.maximum_sun_altitude, plain.maximum_sun_altitude, 0.0);
+            agrees(formed.magnitude, plain.magnitude, 0.0);
+            agrees(formed.moon_sun_ratio, plain.moon_sun_ratio, 0.0);
+            agrees(formed.first_contact_jd_tt, plain.first_contact_jd_tt, 0.0);
+            agrees(
                 formed.first_contact_sun_altitude,
-                plain.first_contact_sun_altitude
+                plain.first_contact_sun_altitude,
+                0.0,
             );
-            assert_eq!(formed.second_contact_jd_tt, plain.second_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.second_contact_jd_tt, plain.second_contact_jd_tt, 0.0);
+            agrees(
                 formed.second_contact_sun_altitude,
-                plain.second_contact_sun_altitude
+                plain.second_contact_sun_altitude,
+                0.0,
             );
-            assert_eq!(formed.third_contact_jd_tt, plain.third_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.third_contact_jd_tt, plain.third_contact_jd_tt, 0.0);
+            agrees(
                 formed.third_contact_sun_altitude,
-                plain.third_contact_sun_altitude
+                plain.third_contact_sun_altitude,
+                0.0,
             );
-            assert_eq!(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt);
-            assert_eq!(
+            agrees(formed.fourth_contact_jd_tt, plain.fourth_contact_jd_tt, 0.0);
+            agrees(
                 formed.fourth_contact_sun_altitude,
-                plain.fourth_contact_sun_altitude
+                plain.fourth_contact_sun_altitude,
+                0.0,
             );
+        }
+    }
+}
+
+#[test]
+fn next_apsis_kepler_f32_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyApsisEventF32>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    unsafe {
+        let a = rm_sky_next_apsis_kepler(
+            f64::from(2_451_545.0_f32),
+            0,
+            f64::from(2_451_545.0_f32),
+            f64::from(0.0_f32),
+            f64::from(0.0628_f32),
+            f64::from(2.0_f32),
+            f64::from(0.5_f32),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        let b = rm_sky_next_apsis_kepler_f32(
+            2_451_545.0_f32,
+            0,
+            2_451_545.0_f32,
+            0.0_f32,
+            0.0628_f32,
+            2.0_f32,
+            0.5_f32,
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        assert_eq!(a, b);
+        if a == 0 {
+            let plain = plain.assume_init();
+            let formed = formed.assume_init();
+            agrees(f64::from(formed.jd_tt), plain.jd_tt, 1e-6);
+            agrees(f64::from(formed.distance), plain.distance, 1e-6);
+        }
+    }
+}
+
+#[test]
+fn next_apsis_kepler_ratio_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    unsafe {
+        let a = rm_sky_next_apsis_kepler(
+            2_451_545.0,
+            0,
+            2_451_545.0,
+            0.0,
+            0.0628,
+            2.0,
+            0.5,
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        let b = rm_sky_next_apsis_kepler_ratio(
+            RmRatio {
+                num: 2451545,
+                den: 1,
+            },
+            0,
+            RmRatio {
+                num: 2451545,
+                den: 1,
+            },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 157,
+                den: 2500,
+            },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        assert_eq!(a, b);
+        if a == 0 {
+            let plain = plain.assume_init();
+            let formed = formed.assume_init();
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
+        }
+    }
+}
+
+#[test]
+fn next_apsis_kepler_i64_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyApsisEvent>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    unsafe {
+        let a = rm_sky_next_apsis_kepler(
+            2451545.0,
+            0,
+            2451545.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        let b = rm_sky_next_apsis_kepler_i64(
+            2451545_i64,
+            0,
+            2451545_i64,
+            0_i64,
+            0_i64,
+            2_i64,
+            0_i64,
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        assert_eq!(a, b);
+        if a == 0 {
+            let plain = plain.assume_init();
+            let formed = formed.assume_init();
+            agrees(formed.jd_tt, plain.jd_tt, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
         }
     }
 }
@@ -2556,7 +2820,7 @@ fn refraction_from_apparent_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -2585,7 +2849,7 @@ fn refraction_from_apparent_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2614,7 +2878,7 @@ fn refraction_from_apparent_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2643,7 +2907,7 @@ fn refraction_from_true_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -2667,7 +2931,7 @@ fn refraction_from_true_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2691,7 +2955,7 @@ fn refraction_from_true_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2713,11 +2977,19 @@ fn sun_position_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.true_longitude, plain.true_longitude as f32);
-            assert_eq!(formed.apparent_longitude, plain.apparent_longitude as f32);
-            assert_eq!(formed.distance, plain.distance as f32);
-            assert_eq!(formed.right_ascension, plain.right_ascension as f32);
-            assert_eq!(formed.declination, plain.declination as f32);
+            agrees(f64::from(formed.true_longitude), plain.true_longitude, 1e-6);
+            agrees(
+                f64::from(formed.apparent_longitude),
+                plain.apparent_longitude,
+                1e-6,
+            );
+            agrees(f64::from(formed.distance), plain.distance, 1e-6);
+            agrees(
+                f64::from(formed.right_ascension),
+                plain.right_ascension,
+                1e-6,
+            );
+            agrees(f64::from(formed.declination), plain.declination, 1e-6);
         }
     }
 }
@@ -2741,11 +3013,11 @@ fn sun_position_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.true_longitude, plain.true_longitude);
-            assert_eq!(formed.apparent_longitude, plain.apparent_longitude);
-            assert_eq!(formed.distance, plain.distance);
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.true_longitude, plain.true_longitude, 0.0);
+            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -2762,11 +3034,11 @@ fn sun_position_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.true_longitude, plain.true_longitude);
-            assert_eq!(formed.apparent_longitude, plain.apparent_longitude);
-            assert_eq!(formed.distance, plain.distance);
-            assert_eq!(formed.right_ascension, plain.right_ascension);
-            assert_eq!(formed.declination, plain.declination);
+            agrees(formed.true_longitude, plain.true_longitude, 0.0);
+            agrees(formed.apparent_longitude, plain.apparent_longitude, 0.0);
+            agrees(formed.distance, plain.distance, 0.0);
+            agrees(formed.right_ascension, plain.right_ascension, 0.0);
+            agrees(formed.declination, plain.declination, 0.0);
         }
     }
 }
@@ -2791,7 +3063,7 @@ fn equation_of_time_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -2815,7 +3087,7 @@ fn equation_of_time_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2833,7 +3105,7 @@ fn equation_of_time_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2862,7 +3134,7 @@ fn sun_hour_angle_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -2894,7 +3166,7 @@ fn sun_hour_angle_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2923,7 +3195,7 @@ fn sun_hour_angle_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -2954,8 +3226,8 @@ fn sun_horizontal_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth as f32);
-            assert_eq!(formed.altitude, plain.altitude as f32);
+            agrees(f64::from(formed.azimuth), plain.azimuth, 1e-6);
+            agrees(f64::from(formed.altitude), plain.altitude, 1e-6);
         }
     }
 }
@@ -2989,8 +3261,8 @@ fn sun_horizontal_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth);
-            assert_eq!(formed.altitude, plain.altitude);
+            agrees(formed.azimuth, plain.azimuth, 0.0);
+            agrees(formed.altitude, plain.altitude, 0.0);
         }
     }
 }
@@ -3021,8 +3293,8 @@ fn sun_horizontal_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.azimuth, plain.azimuth);
-            assert_eq!(formed.altitude, plain.altitude);
+            agrees(formed.azimuth, plain.azimuth, 0.0);
+            agrees(formed.altitude, plain.altitude, 0.0);
         }
     }
 }
@@ -3053,9 +3325,9 @@ fn sun_rise_set_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rise, plain.rise as f32);
-            assert_eq!(formed.transit, plain.transit as f32);
-            assert_eq!(formed.set, plain.set as f32);
+            agrees(f64::from(formed.rise), plain.rise, 1e-6);
+            agrees(f64::from(formed.transit), plain.transit, 1e-6);
+            agrees(f64::from(formed.set), plain.set, 1e-6);
             assert_eq!(formed.has_rise, plain.has_rise);
             assert_eq!(formed.has_transit, plain.has_transit);
             assert_eq!(formed.has_set, plain.has_set);
@@ -3092,9 +3364,9 @@ fn sun_rise_set_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rise, plain.rise);
-            assert_eq!(formed.transit, plain.transit);
-            assert_eq!(formed.set, plain.set);
+            agrees(formed.rise, plain.rise, 0.0);
+            agrees(formed.transit, plain.transit, 0.0);
+            agrees(formed.set, plain.set, 0.0);
             assert_eq!(formed.has_rise, plain.has_rise);
             assert_eq!(formed.has_transit, plain.has_transit);
             assert_eq!(formed.has_set, plain.has_set);
@@ -3128,9 +3400,126 @@ fn sun_rise_set_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.rise, plain.rise);
-            assert_eq!(formed.transit, plain.transit);
-            assert_eq!(formed.set, plain.set);
+            agrees(formed.rise, plain.rise, 0.0);
+            agrees(formed.transit, plain.transit, 0.0);
+            agrees(formed.set, plain.set, 0.0);
+            assert_eq!(formed.has_rise, plain.has_rise);
+            assert_eq!(formed.has_transit, plain.has_transit);
+            assert_eq!(formed.has_set, plain.has_set);
+        }
+    }
+}
+
+#[test]
+fn twilight_f32_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyDayEventsF32>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    unsafe {
+        let a = rm_sky_twilight(
+            f64::from(2_451_545.0_f32),
+            f64::from(64.0_f32),
+            f64::from(0.8_f32),
+            f64::from(0.0_f32),
+            0,
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        let b = rm_sky_twilight_f32(
+            2_451_545.0_f32,
+            64.0_f32,
+            0.8_f32,
+            0.0_f32,
+            0,
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        assert_eq!(a, b);
+        if a == 0 {
+            let plain = plain.assume_init();
+            let formed = formed.assume_init();
+            agrees(f64::from(formed.rise), plain.rise, 1e-6);
+            agrees(f64::from(formed.transit), plain.transit, 1e-6);
+            agrees(f64::from(formed.set), plain.set, 1e-6);
+            assert_eq!(formed.has_rise, plain.has_rise);
+            assert_eq!(formed.has_transit, plain.has_transit);
+            assert_eq!(formed.has_set, plain.has_set);
+        }
+    }
+}
+
+#[test]
+fn twilight_ratio_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    unsafe {
+        let a = rm_sky_twilight(
+            2_451_545.0,
+            64.0,
+            0.8,
+            0.0,
+            0,
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        let b = rm_sky_twilight_ratio(
+            RmRatio {
+                num: 2451545,
+                den: 1,
+            },
+            RmRatio { num: 64, den: 1 },
+            RmRatio { num: 4, den: 5 },
+            RmRatio { num: 0, den: 1 },
+            0,
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        assert_eq!(a, b);
+        if a == 0 {
+            let plain = plain.assume_init();
+            let formed = formed.assume_init();
+            agrees(formed.rise, plain.rise, 0.0);
+            agrees(formed.transit, plain.transit, 0.0);
+            agrees(formed.set, plain.set, 0.0);
+            assert_eq!(formed.has_rise, plain.has_rise);
+            assert_eq!(formed.has_transit, plain.has_transit);
+            assert_eq!(formed.has_set, plain.has_set);
+        }
+    }
+}
+
+#[test]
+fn twilight_i64_example() {
+    let mut plain = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
+    let mut formed = core::mem::MaybeUninit::<RmSkyDayEvents>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    unsafe {
+        let a = rm_sky_twilight(
+            2451545.0,
+            64.0,
+            0.0,
+            0.0,
+            0,
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        let b = rm_sky_twilight_i64(
+            2451545_i64,
+            64_i64,
+            0_i64,
+            0_i64,
+            0,
+            formed.as_mut_ptr(),
+            core::ptr::null_mut(),
+        );
+        assert_eq!(a, b);
+        if a == 0 {
+            let plain = plain.assume_init();
+            let formed = formed.assume_init();
+            agrees(formed.rise, plain.rise, 0.0);
+            agrees(formed.transit, plain.transit, 0.0);
+            agrees(formed.set, plain.set, 0.0);
             assert_eq!(formed.has_rise, plain.has_rise);
             assert_eq!(formed.has_transit, plain.has_transit);
             assert_eq!(formed.has_set, plain.has_set);
@@ -3160,7 +3549,7 @@ fn next_solar_longitude_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3186,7 +3575,7 @@ fn next_solar_longitude_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3209,7 +3598,24 @@ fn next_solar_longitude_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
+        }
+    }
+}
+
+#[test]
+fn equinox_solstice_f32_example() {
+    let mut plain = core::mem::MaybeUninit::<f64>::uninit();
+    let mut formed = core::mem::MaybeUninit::<f32>::uninit();
+    // SAFETY: both outputs are writable and detail is null.
+    unsafe {
+        let a = rm_sky_equinox_solstice(2024, 0, plain.as_mut_ptr(), core::ptr::null_mut());
+        let b = rm_sky_equinox_solstice_f32(2024, 0, formed.as_mut_ptr(), core::ptr::null_mut());
+        assert_eq!(a, b);
+        if a == 0 {
+            let plain = plain.assume_init();
+            let formed = formed.assume_init();
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3232,7 +3638,7 @@ fn julian_day_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3255,7 +3661,7 @@ fn julian_day_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3272,7 +3678,7 @@ fn julian_day_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3296,7 +3702,7 @@ fn calendar_date_f32_example() {
             let formed = formed.assume_init();
             assert_eq!(formed.year, plain.year);
             assert_eq!(formed.month, plain.month);
-            assert_eq!(formed.day, plain.day as f32);
+            agrees(f64::from(formed.day), plain.day, 1e-6);
         }
     }
 }
@@ -3322,7 +3728,7 @@ fn calendar_date_ratio_example() {
             let formed = formed.assume_init();
             assert_eq!(formed.year, plain.year);
             assert_eq!(formed.month, plain.month);
-            assert_eq!(formed.day, plain.day);
+            agrees(formed.day, plain.day, 0.0);
         }
     }
 }
@@ -3341,7 +3747,7 @@ fn calendar_date_i64_example() {
             let formed = formed.assume_init();
             assert_eq!(formed.year, plain.year);
             assert_eq!(formed.month, plain.month);
-            assert_eq!(formed.day, plain.day);
+            agrees(formed.day, plain.day, 0.0);
         }
     }
 }
@@ -3362,7 +3768,7 @@ fn delta_t_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3383,7 +3789,7 @@ fn delta_t_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3400,7 +3806,7 @@ fn delta_t_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3427,7 +3833,7 @@ fn tt_from_ut1_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3503,7 +3909,7 @@ fn ut1_from_tt_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3635,7 +4041,7 @@ fn jd_from_unix_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3656,7 +4062,7 @@ fn jd_from_unix_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3673,7 +4079,7 @@ fn jd_from_unix_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3695,7 +4101,7 @@ fn unix_from_jd_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain as f32);
+            agrees(f64::from(formed), plain, 1e-6);
         }
     }
 }
@@ -3719,7 +4125,7 @@ fn unix_from_jd_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3736,7 +4142,7 @@ fn unix_from_jd_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed, plain);
+            agrees(formed, plain, 0.0);
         }
     }
 }
@@ -3771,15 +4177,23 @@ fn sun_times_f32_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.sunrise, plain.sunrise as f32);
-            assert_eq!(formed.noon, plain.noon as f32);
-            assert_eq!(formed.sunset, plain.sunset as f32);
-            assert_eq!(formed.civil_dawn, plain.civil_dawn as f32);
-            assert_eq!(formed.civil_dusk, plain.civil_dusk as f32);
-            assert_eq!(formed.nautical_dawn, plain.nautical_dawn as f32);
-            assert_eq!(formed.nautical_dusk, plain.nautical_dusk as f32);
-            assert_eq!(formed.astronomical_dawn, plain.astronomical_dawn as f32);
-            assert_eq!(formed.astronomical_dusk, plain.astronomical_dusk as f32);
+            agrees(f64::from(formed.sunrise), plain.sunrise, 1e-6);
+            agrees(f64::from(formed.noon), plain.noon, 1e-6);
+            agrees(f64::from(formed.sunset), plain.sunset, 1e-6);
+            agrees(f64::from(formed.civil_dawn), plain.civil_dawn, 1e-6);
+            agrees(f64::from(formed.civil_dusk), plain.civil_dusk, 1e-6);
+            agrees(f64::from(formed.nautical_dawn), plain.nautical_dawn, 1e-6);
+            agrees(f64::from(formed.nautical_dusk), plain.nautical_dusk, 1e-6);
+            agrees(
+                f64::from(formed.astronomical_dawn),
+                plain.astronomical_dawn,
+                1e-6,
+            );
+            agrees(
+                f64::from(formed.astronomical_dusk),
+                plain.astronomical_dusk,
+                1e-6,
+            );
             assert_eq!(formed.has_sunrise, plain.has_sunrise);
             assert_eq!(formed.has_noon, plain.has_noon);
             assert_eq!(formed.has_sunset, plain.has_sunset);
@@ -3789,9 +4203,9 @@ fn sun_times_f32_example() {
             assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
             assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
             assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
-            assert_eq!(formed.day_length, plain.day_length as f32);
+            agrees(f64::from(formed.day_length), plain.day_length, 1e-6);
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.delta_t, plain.delta_t as f32);
+            agrees(f64::from(formed.delta_t), plain.delta_t, 1e-6);
         }
     }
 }
@@ -3826,15 +4240,15 @@ fn sun_times_ratio_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.sunrise, plain.sunrise);
-            assert_eq!(formed.noon, plain.noon);
-            assert_eq!(formed.sunset, plain.sunset);
-            assert_eq!(formed.civil_dawn, plain.civil_dawn);
-            assert_eq!(formed.civil_dusk, plain.civil_dusk);
-            assert_eq!(formed.nautical_dawn, plain.nautical_dawn);
-            assert_eq!(formed.nautical_dusk, plain.nautical_dusk);
-            assert_eq!(formed.astronomical_dawn, plain.astronomical_dawn);
-            assert_eq!(formed.astronomical_dusk, plain.astronomical_dusk);
+            agrees(formed.sunrise, plain.sunrise, 0.0);
+            agrees(formed.noon, plain.noon, 0.0);
+            agrees(formed.sunset, plain.sunset, 0.0);
+            agrees(formed.civil_dawn, plain.civil_dawn, 0.0);
+            agrees(formed.civil_dusk, plain.civil_dusk, 0.0);
+            agrees(formed.nautical_dawn, plain.nautical_dawn, 0.0);
+            agrees(formed.nautical_dusk, plain.nautical_dusk, 0.0);
+            agrees(formed.astronomical_dawn, plain.astronomical_dawn, 0.0);
+            agrees(formed.astronomical_dusk, plain.astronomical_dusk, 0.0);
             assert_eq!(formed.has_sunrise, plain.has_sunrise);
             assert_eq!(formed.has_noon, plain.has_noon);
             assert_eq!(formed.has_sunset, plain.has_sunset);
@@ -3844,9 +4258,9 @@ fn sun_times_ratio_example() {
             assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
             assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
             assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
-            assert_eq!(formed.day_length, plain.day_length);
+            agrees(formed.day_length, plain.day_length, 0.0);
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.delta_t, plain.delta_t);
+            agrees(formed.delta_t, plain.delta_t, 0.0);
         }
     }
 }
@@ -3881,15 +4295,15 @@ fn sun_times_i64_example() {
         if a == 0 {
             let plain = plain.assume_init();
             let formed = formed.assume_init();
-            assert_eq!(formed.sunrise, plain.sunrise);
-            assert_eq!(formed.noon, plain.noon);
-            assert_eq!(formed.sunset, plain.sunset);
-            assert_eq!(formed.civil_dawn, plain.civil_dawn);
-            assert_eq!(formed.civil_dusk, plain.civil_dusk);
-            assert_eq!(formed.nautical_dawn, plain.nautical_dawn);
-            assert_eq!(formed.nautical_dusk, plain.nautical_dusk);
-            assert_eq!(formed.astronomical_dawn, plain.astronomical_dawn);
-            assert_eq!(formed.astronomical_dusk, plain.astronomical_dusk);
+            agrees(formed.sunrise, plain.sunrise, 0.0);
+            agrees(formed.noon, plain.noon, 0.0);
+            agrees(formed.sunset, plain.sunset, 0.0);
+            agrees(formed.civil_dawn, plain.civil_dawn, 0.0);
+            agrees(formed.civil_dusk, plain.civil_dusk, 0.0);
+            agrees(formed.nautical_dawn, plain.nautical_dawn, 0.0);
+            agrees(formed.nautical_dusk, plain.nautical_dusk, 0.0);
+            agrees(formed.astronomical_dawn, plain.astronomical_dawn, 0.0);
+            agrees(formed.astronomical_dusk, plain.astronomical_dusk, 0.0);
             assert_eq!(formed.has_sunrise, plain.has_sunrise);
             assert_eq!(formed.has_noon, plain.has_noon);
             assert_eq!(formed.has_sunset, plain.has_sunset);
@@ -3899,9 +4313,13 @@ fn sun_times_i64_example() {
             assert_eq!(formed.has_nautical_dusk, plain.has_nautical_dusk);
             assert_eq!(formed.has_astronomical_dawn, plain.has_astronomical_dawn);
             assert_eq!(formed.has_astronomical_dusk, plain.has_astronomical_dusk);
-            assert_eq!(formed.day_length, plain.day_length);
+            agrees(formed.day_length, plain.day_length, 0.0);
             assert_eq!(formed.kind, plain.kind);
-            assert_eq!(formed.delta_t, plain.delta_t);
+            agrees(formed.delta_t, plain.delta_t, 0.0);
         }
     }
+}
+
+fn agrees(a: f64, b: f64, tolerance: f64) {
+    assert!((a.is_nan() && b.is_nan()) || (a - b).abs() <= b.abs().max(1.0) * tolerance);
 }

@@ -45,16 +45,42 @@ KT_TYPES = {
     "SkyException.Kind": "JSkyException.Kind",
 }
 UNITS = {
-    "year": "year", "latitude": "rad", "longitude": "rad", "obliquity": "rad",
-    "azimuth": "rad", "altitude": "rad", "hourAngle": "rad", "declination": "rad",
-    "rightAscension": "rad", "elongation": "rad", "phaseAngle": "rad", "ra1": "rad",
-    "dec1": "rad", "ra2": "rad", "dec2": "rad", "heightM": "m", "pressureHpa": "hPa",
-    "temperatureC": "deg C", "deltaT": "s", "distanceKm": "km", "sunDistanceKm": "km",
-    "moonDistanceKm": "km", "utcOffsetHours": "h", "latitudeDeg": "deg",
-    "longitudeDeg": "deg", "localSiderealTime": "rad", "stepDays": "days",
-    "seconds": "s", "sunRadiusKm": "km", "planetRadiusKm": "km", "day": "days",
-    "sunRightAscension": "rad", "sunDeclination": "rad", "moonRightAscension": "rad",
-    "moonDeclination": "rad", "meanAnomaly": "rad",
+    "year": "year",
+    "latitude": "rad",
+    "longitude": "rad",
+    "obliquity": "rad",
+    "azimuth": "rad",
+    "altitude": "rad",
+    "hourAngle": "rad",
+    "declination": "rad",
+    "rightAscension": "rad",
+    "elongation": "rad",
+    "phaseAngle": "rad",
+    "ra1": "rad",
+    "dec1": "rad",
+    "ra2": "rad",
+    "dec2": "rad",
+    "heightM": "m",
+    "pressureHpa": "hPa",
+    "temperatureC": "deg C",
+    "deltaT": "s",
+    "distanceKm": "km",
+    "sunDistanceKm": "km",
+    "moonDistanceKm": "km",
+    "utcOffsetHours": "h",
+    "latitudeDeg": "deg",
+    "longitudeDeg": "deg",
+    "localSiderealTime": "rad",
+    "stepDays": "days",
+    "seconds": "s",
+    "sunRadiusKm": "km",
+    "planetRadiusKm": "km",
+    "day": "days",
+    "sunRightAscension": "rad",
+    "sunDeclination": "rad",
+    "moonRightAscension": "rad",
+    "moonDeclination": "rad",
+    "meanAnomaly": "rad",
 }
 
 
@@ -120,6 +146,8 @@ def is_measured(method: Method) -> bool:
 
 def gap_reason(name: str, methods: list[Method]) -> str | None:
     """Return the reason that a C function has no Kotlin call, or None when it has one."""
+    if name.endswith(("_f32", "_ratio", "_i64")) and "propagate" not in name:
+        return "the forms of this language come with its own task"
     base, suffix = family(name)
     java = camel(base)
     plain = any(m.name == java and not is_measured(m) for m in methods)

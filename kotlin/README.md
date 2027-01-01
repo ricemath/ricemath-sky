@@ -138,65 +138,210 @@ standard deviation share the line of the plain function.
 | Function | Inputs, with units | Result, with unit | Standard deviation form | `float` form |
 |---|---|---|---|---|
 | `angularSeparation` | `ra1` (rad), `dec1` (rad), `ra2` (rad), `dec2` (rad) | the angle between the two points, in radians, from 0 to pi | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `angularSeparationF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `angularSeparationI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `angularSeparationRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `brightLimbAngle` | `sunRightAscension` (rad), `sunDeclination` (rad), `moonRightAscension` (rad), `moonDeclination` (rad) | the angle of the lit edge, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `brightLimbAngleF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `brightLimbAngleI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `brightLimbAngleRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `calendarDate` | `jd` (days) | a `CalendarDate` with `year`, `month` and `day` | No uncertain form in the C library | No float form in the C library |
+| `calendarDateF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `calendarDateI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `calendarDateRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `constellationAt` | `rightAscension` (rad), `declination` (rad), `jdTt` (days), `boundaries` (Array<ConstellationBoundary>) | `Constellation` with `hasMatch`, `abbreviation` | No uncertain form in the C library | No float form in the C library |
 | `constellationAtB1875` | `rightAscension` (rad), `declination` (rad), `boundaries` (Array<ConstellationBoundary>) | `Constellation` with `hasMatch`, `abbreviation` | No uncertain form in the C library | No float form in the C library |
 | `dayOfWeek` | `jd` (days) | int, Sunday = 0 through Saturday = 6 | No uncertain form in the C library | No float form in the C library |
+| `dayOfWeekF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `dayOfWeekI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `dayOfWeekRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `dayOfYear` | `year` (year), `month` (Int), `day` (days) | int, ordinal day 1 through 366 | No uncertain form in the C library | No float form in the C library |
 | `deltaT` | `year` (year) | Delta T, in seconds (TT minus UT1) | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `deltaTF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `deltaTI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `deltaTRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `eclipticToEquatorial` | `longitude` (rad), `latitude` (rad), `obliquity` (rad) | an `Equatorial` with `right_ascension` (0 up to 2 pi) and `declination`, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `eclipticToEquatorialF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `eclipticToEquatorialI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `eclipticToEquatorialRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `equationOfTime` | `jdTt` (days) | double, rad, apparent minus mean solar time | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `equationOfTimeF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `equationOfTimeI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `equationOfTimeRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `equatorialToEcliptic` | `rightAscension` (rad), `declination` (rad), `obliquity` (rad) | `Ecliptic` with `longitude`, `latitude` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `equatorialToEclipticF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `equatorialToEclipticI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `equatorialToEclipticRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `equatorialToGalactic` | `rightAscension` (rad), `declination` (rad) | `Galactic` with `longitude`, `latitude` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `equatorialToGalacticF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `equatorialToGalacticI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `equatorialToGalacticRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `equatorialToHorizontal` | `hourAngle` (rad), `declination` (rad), `latitude` (rad) | a `Horizontal` with `azimuth` (0 up to 2 pi, from the north to the east) and `altitude`, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `equatorialToHorizontalF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `equatorialToHorizontalI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `equatorialToHorizontalRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `equinoxSolstice` | `year` (year), `k` (Int) | double, TT days | No uncertain form in the C library | No float form in the C library |
+| `equinoxSolsticeF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
 | `errorKind` | `code` (Int) | `JSkyException.Kind` | No uncertain form in the C library | No float form in the C library |
 | `errorKindName` | `code` (Int) | `String` | No uncertain form in the C library | No float form in the C library |
 | `galacticToEquatorial` | `longitude` (rad), `latitude` (rad) | `Equatorial` with `rightAscension`, `declination` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `galacticToEquatorialF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `galacticToEquatorialI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `galacticToEquatorialRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `geocentricObserver` | `latitude` (rad), `heightM` (m) | an `ObserverPosition` with `rho_sin` and `rho_cos` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `geocentricObserverF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `geocentricObserverI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `geocentricObserverRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `greenwichApparentSiderealTime` | `jdUt1` (days), `jdTt` (days) | the apparent sidereal time at Greenwich, in radians, from 0 up to 2 pi | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `greenwichApparentSiderealTimeF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `greenwichApparentSiderealTimeI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `greenwichApparentSiderealTimeRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `greenwichMeanSiderealTime` | `jdUt1` (days) | the mean sidereal time at Greenwich, in radians, from 0 up to 2 pi | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `greenwichMeanSiderealTimeF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `greenwichMeanSiderealTimeI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `greenwichMeanSiderealTimeRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `gregorianEaster` | `year` (year) | an `Easter` record with integer `month` and `day` | No uncertain form in the C library | No float form in the C library |
 | `horizontalToEquatorial` | `azimuth` (rad), `altitude` (rad), `latitude` (rad) | `HourAngleDeclination` with `hourAngle`, `declination` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `horizontalToEquatorialF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `horizontalToEquatorialI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `horizontalToEquatorialRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `illuminatedFraction` | `phaseAngle` (rad) | the lit fraction, from 0 to 1 | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `illuminatedFractionF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `illuminatedFractionI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `illuminatedFractionRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `jdFromUnix` | `seconds` (s) | double, Julian days | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `jdFromUnixF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `jdFromUnixI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `jdFromUnixRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `julianDay` | `year` (year), `month` (whole number), `day` (days) | the Julian day, as a number of days | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `julianDayF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `julianDayI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `julianDayRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `localSolarEclipse` | `jdTt` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad), `heightM` (m) | `LocalEclipse` with `hasEclipse`, `hasSecondContact`, `hasThirdContact`, `kind`, `maximumJdTt`, `maximumSunAltitude`, `magnitude`, `moonSunRatio`, `firstContactJdTt`, `firstContactSunAltitude`, `secondContactJdTt`, `secondContactSunAltitude`, `thirdContactJdTt`, `thirdContactSunAltitude`, `fourthContactJdTt`, `fourthContactSunAltitude` | No uncertain form in the C library | No float form in the C library |
+| `localSolarEclipseF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `localSolarEclipseI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `localSolarEclipseRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `lunarShadowRadii` | `jdTt` (days) | a `ShadowRadii` record with `umbra` and `penumbra` in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
 | `meanObliquity` | `jdTt` (days) | the mean tilt of the axis, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `meanObliquityF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `meanObliquityI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `meanObliquityRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `moonHorizontal` | `jdUt1` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad), `heightM` (m) | `Horizontal`, rad, no refraction | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `moonHorizontalF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `moonHorizontalI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `moonHorizontalRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `moonIllumination` | `jdTt` (days) | a `MoonIllumination` with `elongation`, `phase_angle` (both in radians) and `illuminated_fraction` (from 0 to 1) | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `moonIlluminationF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `moonIlluminationI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `moonIlluminationRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `moonPosition` | `jdTt` (days) | a `MoonPosition` with ecliptic `longitude`, `latitude` and `apparent_longitude`, `right_ascension`, `declination`, `parallax` (all in radians) and `distance` (in kilometres) | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `moonPositionF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `moonPositionI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `moonPositionRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `moonRiseSet` | `jdUt1Start` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad) | a `DayEvents` with `rise`, `transit` and `set` | No uncertain form in the C library | No float form in the C library |
+| `moonRiseSetF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `moonRiseSetI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `moonRiseSetRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `moonTopocentric` | `jdUt1` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad), `heightM` (m) | `Equatorial`, rad | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `moonTopocentricF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `moonTopocentricI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `moonTopocentricRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nextApsisKepler` | `jdTt` (days), `apsis` (Int), `epochJdTt` (Double), `meanAnomaly` (rad), `meanMotion` (Double), `semiMajorAxis` (Double), `eccentricity` (Double) | `ApsisEvent` with `jdTt`, `distance` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nextApsisKeplerF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nextApsisKeplerI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nextApsisKeplerRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nextApsisSearch` | `jdTt` (days), `apsis` (Int), `stepDays` (days), `distance` (Distance) | `ApsisEvent` with `jdTt`, `distance` | No uncertain form in the C library | No float form in the C library |
 | `nextLunarEclipse` | `jdTt` (days) | `LunarEclipse`: int32 `kind` (0 penumbral, 1 partial, 2 total), TT `jdTt`, `separation` in rad, `umbralMagnitude`, `penumbralMagnitude` in lunar diameters | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nextLunarEclipseF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nextLunarEclipseI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nextLunarEclipseRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nextMoonApsis` | `jdTt` (days) | `MoonApsis`: int32 `perigee` flag (0/1), TT `jdTt`, `distance` in km | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nextMoonApsisF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nextMoonApsisI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nextMoonApsisRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nextMoonNode` | `jdTt` (days) | `MoonNode`: int32 `ascending` flag (0/1), TT `jdTt` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nextMoonNodeF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nextMoonNodeI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nextMoonNodeRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nextMoonQuarter` | `jdTt` (days) | a `MoonQuarter` with `quarter` (`New`, `FirstQuarter`, `Full` or `LastQuarter`) and `jd_tt`, the time of the event in TT | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nextMoonQuarterF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nextMoonQuarterI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nextMoonQuarterRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nextSolarEclipse` | `jdTt` (days) | `SolarEclipse`: int32 `kind` (0 partial, 1 annular, 2 total), TT `jdTt`, `axisDistance` in Earth equatorial radii | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nextSolarEclipseF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nextSolarEclipseI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nextSolarEclipseRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nextSolarLongitude` | `jdTt` (days), `longitude` (rad) | double, TT days | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nextSolarLongitudeF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nextSolarLongitudeI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nextSolarLongitudeRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `noteText` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `nutation` | `jdTt` (days) | a `Nutation` with `longitude` and `obliquity`, both small angles in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `nutationF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `nutationI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `nutationRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `parallacticAngle` | `hourAngle` (rad), `declination` (rad), `latitude` (rad) | `Double` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `parallacticAngleF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `parallacticAngleI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `parallacticAngleRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `phaseAngle` | `elongation` (rad), `sunDistanceKm` (km), `moonDistanceKm` (km) | the phase angle, in radians, from 0 to pi | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `phaseAngleF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `phaseAngleI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `phaseAngleRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `planetTransitSearch` | `jdTtStart` (days), `jdTtEnd` (days), `sunRadiusKm` (km), `planetRadiusKm` (km), `sun` (Position), `planet` (Position) | `Transit` with `hasTransit`, `hasInterior`, `exteriorIngress`, `interiorIngress`, `greatest`, `interiorEgress`, `exteriorEgress`, `minSeparation` | No uncertain form in the C library | No float form in the C library |
 | `precessEquatorial` | `rightAscension` (rad), `declination` (rad), `jdTtFrom` (days), `jdTtTo` (days) | `Equatorial` with `rightAscension`, `declination` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `precessEquatorialF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `precessEquatorialI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `precessEquatorialRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `refractionFromApparent` | `altitude` (rad), `pressureHpa` (hPa), `temperatureC` (deg C) | the lift by the air, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `refractionFromApparentF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `refractionFromApparentI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `refractionFromApparentRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `refractionFromTrue` | `altitude` (rad), `pressureHpa` (hPa), `temperatureC` (deg C) | the lift by the air, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `refractionFromTrueF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `refractionFromTrueI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `refractionFromTrueRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `riseTransitSet` | `jdUt1Start` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad), `body` (a function that gives a `BodyState` (right ascensi) | a `DayEvents` with `rise`, `transit` and `set` | No uncertain form in the C library | No float form in the C library |
 | `sunHorizontal` | `jdUt1` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad) | `Horizontal`, rad, no refraction | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `sunHorizontalF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `sunHorizontalI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `sunHorizontalRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `sunHourAngle` | `jdUt1` (days), `deltaT` (s), `longitude` (rad) | double, rad westward in [0, 2 pi) | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `sunHourAngleF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `sunHourAngleI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `sunHourAngleRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `sunPosition` | `jdTt` (days) | a `SunPosition` with `true_longitude`, `apparent_longitude`, `distance` (in astronomical units), `right_ascension` and `declination` | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `sunPositionF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `sunPositionI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `sunPositionRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `sunRiseSet` | `jdUt1Start` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad) | a `DayEvents` with `rise`, `transit` and `set` as UT1 Julian days | No uncertain form in the C library | No float form in the C library |
+| `sunRiseSetF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `sunRiseSetI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `sunRiseSetRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `sunTimes` | `year` (year), `month` (Int), `day` (days), `utcOffsetHours` (h), `latitudeDeg` (deg), `longitudeDeg` (deg) | a `SunTimes` record with `sunrise()`, `noon()`, `sunset()`, `civilDawn()`, `civilDusk()`, `nauticalDawn()`, `nauticalDusk()`, `astronomicalDawn()` and `astronomicalDusk()` in local clock hours from 0 to 24 | No uncertain form in the C library | No float form in the C library |
+| `sunTimesF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `sunTimesI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `sunTimesRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `topocentricEquatorial` | `rightAscension` (rad), `declination` (rad), `distanceKm` (km), `latitude` (rad), `heightM` (m), `localSiderealTime` (rad) | an `Equatorial` with the new `right_ascension` and `declination`, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `topocentricEquatorialF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `topocentricEquatorialI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `topocentricEquatorialRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `ttFromUt1` | `jdUt1` (days), `deltaT` (s) | the Julian day in TT, in days | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `ttFromUt1F32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `ttFromUt1I64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `ttFromUt1Ratio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `twilight` | `jdUt1Start` (days), `deltaT` (s), `latitude` (rad), `longitude` (rad), `kind` (`Civil` (Sun 6 degrees below the horizon)) | a `DayEvents` | No uncertain form in the C library | No float form in the C library |
+| `twilightF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `twilightI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `twilightRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `unixFromJd` | `jd` (days) | double, Unix seconds | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `unixFromJdF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `unixFromJdI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `unixFromJdRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `ut1FromTt` | `jdTt` (days), `deltaT` (s) | the Julian day in UT1, in days | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `ut1FromTtF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `ut1FromTtI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `ut1FromTtRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `version` | none | `String` | No uncertain form in the C library | No float form in the C library |
 
 ### `calendarDate`

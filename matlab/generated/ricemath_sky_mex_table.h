@@ -778,6 +778,22 @@ static int32_t call_galactic_to_equatorial(const double *a, double *v, rm_sky_er
     }
     return code;
 }
+
+static int32_t call_equinox_solstice_f32(const double *a, double *v, rm_sky_error_detail *d,
+                         void *ctx)
+{
+    (void)ctx;
+    float out = {0};
+    if (!integer_input(a[0], INT32_MIN, INT32_MAX, "year", 0, d))
+        return d->code;
+    if (!integer_input(a[1], 0, UINT32_MAX, "k", 1, d))
+        return d->code;
+    const int32_t code = rm_sky_equinox_solstice_f32((int32_t)a[0], (uint32_t)a[1], &out, d);
+    if (code == 0) {
+        v[0] = out;
+    }
+    return code;
+}
 static const struct binding bindings[] = {
     {"calendar_date", 1, 3, {"year", "month", "day"}, call_calendar_date, 0, 0},
     {"delta_t", 1, 0, {NULL}, call_delta_t, 0, 0},
@@ -835,6 +851,7 @@ static const struct binding bindings[] = {
     {"precess_equatorial", 4, 2, {"right_ascension", "declination"}, call_precess_equatorial, 0, 0},
     {"equatorial_to_galactic", 2, 2, {"longitude", "latitude"}, call_equatorial_to_galactic, 0, 0},
     {"galactic_to_equatorial", 2, 2, {"right_ascension", "declination"}, call_galactic_to_equatorial, 0, 0},
+    {"equinox_solstice_f32", 2, 0, {NULL}, call_equinox_solstice_f32, 0, 0},
 };
 static int32_t calls_delta_t(const double *a, const double *s, double *ov,
                           double *os, int32_t *on, double *og,

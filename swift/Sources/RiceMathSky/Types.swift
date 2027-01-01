@@ -724,6 +724,25 @@ public struct SolarEclipse: Sendable, Equatable {
     }
 }
 
+public struct Ratio: Sendable, Equatable {
+    public var num: Int64T
+    public var den: Int64T
+    public init(num: Int64T, den: Int64T) {
+        self.num = num
+        self.den = den
+    }
+    init(_ c: rm_ratio) {
+        num = Int64T(c.num)
+        den = Int64T(c.den)
+    }
+    var c: rm_ratio {
+        var r = rm_ratio()
+        r.num = num.c
+        r.den = den.c
+        return r
+    }
+}
+
 public struct NutationMeasured: Sendable, Equatable {
     public var longitude: MeasuredOut
     public var obliquity: MeasuredOut
@@ -737,25 +756,6 @@ public struct NutationMeasured: Sendable, Equatable {
     }
     var c: rm_sky_nutation_measured {
         var r = rm_sky_nutation_measured()
-        r.longitude = longitude.c
-        r.obliquity = obliquity.c
-        return r
-    }
-}
-
-public struct NutationMeasuredFloat: Sendable, Equatable {
-    public var longitude: MeasuredOutFloat
-    public var obliquity: MeasuredOutFloat
-    public init(longitude: MeasuredOutFloat, obliquity: MeasuredOutFloat) {
-        self.longitude = longitude
-        self.obliquity = obliquity
-    }
-    init(_ c: rm_sky_nutation_measured_f32) {
-        longitude = MeasuredOutFloat(c.longitude)
-        obliquity = MeasuredOutFloat(c.obliquity)
-    }
-    var c: rm_sky_nutation_measured_f32 {
-        var r = rm_sky_nutation_measured_f32()
         r.longitude = longitude.c
         r.obliquity = obliquity.c
         return r
@@ -781,25 +781,6 @@ public struct EclipticToEquatorialMeasured: Sendable, Equatable {
     }
 }
 
-public struct EclipticToEquatorialMeasuredFloat: Sendable, Equatable {
-    public var rightAscension: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(rightAscension: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.rightAscension = rightAscension
-        self.declination = declination
-    }
-    init(_ c: rm_sky_ecliptic_to_equatorial_measured_f32) {
-        rightAscension = MeasuredOutFloat(c.right_ascension)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_ecliptic_to_equatorial_measured_f32 {
-        var r = rm_sky_ecliptic_to_equatorial_measured_f32()
-        r.right_ascension = rightAscension.c
-        r.declination = declination.c
-        return r
-    }
-}
-
 public struct EquatorialToHorizontalMeasured: Sendable, Equatable {
     public var azimuth: MeasuredOut
     public var altitude: MeasuredOut
@@ -813,25 +794,6 @@ public struct EquatorialToHorizontalMeasured: Sendable, Equatable {
     }
     var c: rm_sky_equatorial_to_horizontal_measured {
         var r = rm_sky_equatorial_to_horizontal_measured()
-        r.azimuth = azimuth.c
-        r.altitude = altitude.c
-        return r
-    }
-}
-
-public struct EquatorialToHorizontalMeasuredFloat: Sendable, Equatable {
-    public var azimuth: MeasuredOutFloat
-    public var altitude: MeasuredOutFloat
-    public init(azimuth: MeasuredOutFloat, altitude: MeasuredOutFloat) {
-        self.azimuth = azimuth
-        self.altitude = altitude
-    }
-    init(_ c: rm_sky_equatorial_to_horizontal_measured_f32) {
-        azimuth = MeasuredOutFloat(c.azimuth)
-        altitude = MeasuredOutFloat(c.altitude)
-    }
-    var c: rm_sky_equatorial_to_horizontal_measured_f32 {
-        var r = rm_sky_equatorial_to_horizontal_measured_f32()
         r.azimuth = azimuth.c
         r.altitude = altitude.c
         return r
@@ -857,25 +819,6 @@ public struct HorizontalToEquatorialMeasured: Sendable, Equatable {
     }
 }
 
-public struct HorizontalToEquatorialMeasuredFloat: Sendable, Equatable {
-    public var hourAngle: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(hourAngle: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.hourAngle = hourAngle
-        self.declination = declination
-    }
-    init(_ c: rm_sky_horizontal_to_equatorial_measured_f32) {
-        hourAngle = MeasuredOutFloat(c.hour_angle)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_horizontal_to_equatorial_measured_f32 {
-        var r = rm_sky_horizontal_to_equatorial_measured_f32()
-        r.hour_angle = hourAngle.c
-        r.declination = declination.c
-        return r
-    }
-}
-
 public struct PrecessEquatorialMeasured: Sendable, Equatable {
     public var rightAscension: MeasuredOut
     public var declination: MeasuredOut
@@ -889,25 +832,6 @@ public struct PrecessEquatorialMeasured: Sendable, Equatable {
     }
     var c: rm_sky_precess_equatorial_measured {
         var r = rm_sky_precess_equatorial_measured()
-        r.right_ascension = rightAscension.c
-        r.declination = declination.c
-        return r
-    }
-}
-
-public struct PrecessEquatorialMeasuredFloat: Sendable, Equatable {
-    public var rightAscension: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(rightAscension: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.rightAscension = rightAscension
-        self.declination = declination
-    }
-    init(_ c: rm_sky_precess_equatorial_measured_f32) {
-        rightAscension = MeasuredOutFloat(c.right_ascension)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_precess_equatorial_measured_f32 {
-        var r = rm_sky_precess_equatorial_measured_f32()
         r.right_ascension = rightAscension.c
         r.declination = declination.c
         return r
@@ -933,25 +857,6 @@ public struct EquatorialToEclipticMeasured: Sendable, Equatable {
     }
 }
 
-public struct EquatorialToEclipticMeasuredFloat: Sendable, Equatable {
-    public var longitude: MeasuredOutFloat
-    public var latitude: MeasuredOutFloat
-    public init(longitude: MeasuredOutFloat, latitude: MeasuredOutFloat) {
-        self.longitude = longitude
-        self.latitude = latitude
-    }
-    init(_ c: rm_sky_equatorial_to_ecliptic_measured_f32) {
-        longitude = MeasuredOutFloat(c.longitude)
-        latitude = MeasuredOutFloat(c.latitude)
-    }
-    var c: rm_sky_equatorial_to_ecliptic_measured_f32 {
-        var r = rm_sky_equatorial_to_ecliptic_measured_f32()
-        r.longitude = longitude.c
-        r.latitude = latitude.c
-        return r
-    }
-}
-
 public struct EquatorialToGalacticMeasured: Sendable, Equatable {
     public var longitude: MeasuredOut
     public var latitude: MeasuredOut
@@ -971,25 +876,6 @@ public struct EquatorialToGalacticMeasured: Sendable, Equatable {
     }
 }
 
-public struct EquatorialToGalacticMeasuredFloat: Sendable, Equatable {
-    public var longitude: MeasuredOutFloat
-    public var latitude: MeasuredOutFloat
-    public init(longitude: MeasuredOutFloat, latitude: MeasuredOutFloat) {
-        self.longitude = longitude
-        self.latitude = latitude
-    }
-    init(_ c: rm_sky_equatorial_to_galactic_measured_f32) {
-        longitude = MeasuredOutFloat(c.longitude)
-        latitude = MeasuredOutFloat(c.latitude)
-    }
-    var c: rm_sky_equatorial_to_galactic_measured_f32 {
-        var r = rm_sky_equatorial_to_galactic_measured_f32()
-        r.longitude = longitude.c
-        r.latitude = latitude.c
-        return r
-    }
-}
-
 public struct GalacticToEquatorialMeasured: Sendable, Equatable {
     public var rightAscension: MeasuredOut
     public var declination: MeasuredOut
@@ -1003,25 +889,6 @@ public struct GalacticToEquatorialMeasured: Sendable, Equatable {
     }
     var c: rm_sky_galactic_to_equatorial_measured {
         var r = rm_sky_galactic_to_equatorial_measured()
-        r.right_ascension = rightAscension.c
-        r.declination = declination.c
-        return r
-    }
-}
-
-public struct GalacticToEquatorialMeasuredFloat: Sendable, Equatable {
-    public var rightAscension: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(rightAscension: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.rightAscension = rightAscension
-        self.declination = declination
-    }
-    init(_ c: rm_sky_galactic_to_equatorial_measured_f32) {
-        rightAscension = MeasuredOutFloat(c.right_ascension)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_galactic_to_equatorial_measured_f32 {
-        var r = rm_sky_galactic_to_equatorial_measured_f32()
         r.right_ascension = rightAscension.c
         r.declination = declination.c
         return r
@@ -1059,37 +926,6 @@ public struct SunPositionMeasured: Sendable, Equatable {
     }
 }
 
-public struct SunPositionMeasuredFloat: Sendable, Equatable {
-    public var trueLongitude: MeasuredOutFloat
-    public var apparentLongitude: MeasuredOutFloat
-    public var distance: MeasuredOutFloat
-    public var rightAscension: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(trueLongitude: MeasuredOutFloat, apparentLongitude: MeasuredOutFloat, distance: MeasuredOutFloat, rightAscension: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.trueLongitude = trueLongitude
-        self.apparentLongitude = apparentLongitude
-        self.distance = distance
-        self.rightAscension = rightAscension
-        self.declination = declination
-    }
-    init(_ c: rm_sky_sun_position_measured_f32) {
-        trueLongitude = MeasuredOutFloat(c.true_longitude)
-        apparentLongitude = MeasuredOutFloat(c.apparent_longitude)
-        distance = MeasuredOutFloat(c.distance)
-        rightAscension = MeasuredOutFloat(c.right_ascension)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_sun_position_measured_f32 {
-        var r = rm_sky_sun_position_measured_f32()
-        r.true_longitude = trueLongitude.c
-        r.apparent_longitude = apparentLongitude.c
-        r.distance = distance.c
-        r.right_ascension = rightAscension.c
-        r.declination = declination.c
-        return r
-    }
-}
-
 public struct SunHorizontalMeasured: Sendable, Equatable {
     public var azimuth: MeasuredOut
     public var altitude: MeasuredOut
@@ -1103,25 +939,6 @@ public struct SunHorizontalMeasured: Sendable, Equatable {
     }
     var c: rm_sky_sun_horizontal_measured {
         var r = rm_sky_sun_horizontal_measured()
-        r.azimuth = azimuth.c
-        r.altitude = altitude.c
-        return r
-    }
-}
-
-public struct SunHorizontalMeasuredFloat: Sendable, Equatable {
-    public var azimuth: MeasuredOutFloat
-    public var altitude: MeasuredOutFloat
-    public init(azimuth: MeasuredOutFloat, altitude: MeasuredOutFloat) {
-        self.azimuth = azimuth
-        self.altitude = altitude
-    }
-    init(_ c: rm_sky_sun_horizontal_measured_f32) {
-        azimuth = MeasuredOutFloat(c.azimuth)
-        altitude = MeasuredOutFloat(c.altitude)
-    }
-    var c: rm_sky_sun_horizontal_measured_f32 {
-        var r = rm_sky_sun_horizontal_measured_f32()
         r.azimuth = azimuth.c
         r.altitude = altitude.c
         return r
@@ -1167,45 +984,6 @@ public struct MoonPositionMeasured: Sendable, Equatable {
     }
 }
 
-public struct MoonPositionMeasuredFloat: Sendable, Equatable {
-    public var longitude: MeasuredOutFloat
-    public var latitude: MeasuredOutFloat
-    public var distance: MeasuredOutFloat
-    public var parallax: MeasuredOutFloat
-    public var apparentLongitude: MeasuredOutFloat
-    public var rightAscension: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(longitude: MeasuredOutFloat, latitude: MeasuredOutFloat, distance: MeasuredOutFloat, parallax: MeasuredOutFloat, apparentLongitude: MeasuredOutFloat, rightAscension: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.longitude = longitude
-        self.latitude = latitude
-        self.distance = distance
-        self.parallax = parallax
-        self.apparentLongitude = apparentLongitude
-        self.rightAscension = rightAscension
-        self.declination = declination
-    }
-    init(_ c: rm_sky_moon_position_measured_f32) {
-        longitude = MeasuredOutFloat(c.longitude)
-        latitude = MeasuredOutFloat(c.latitude)
-        distance = MeasuredOutFloat(c.distance)
-        parallax = MeasuredOutFloat(c.parallax)
-        apparentLongitude = MeasuredOutFloat(c.apparent_longitude)
-        rightAscension = MeasuredOutFloat(c.right_ascension)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_moon_position_measured_f32 {
-        var r = rm_sky_moon_position_measured_f32()
-        r.longitude = longitude.c
-        r.latitude = latitude.c
-        r.distance = distance.c
-        r.parallax = parallax.c
-        r.apparent_longitude = apparentLongitude.c
-        r.right_ascension = rightAscension.c
-        r.declination = declination.c
-        return r
-    }
-}
-
 public struct MoonTopocentricMeasured: Sendable, Equatable {
     public var rightAscension: MeasuredOut
     public var declination: MeasuredOut
@@ -1219,25 +997,6 @@ public struct MoonTopocentricMeasured: Sendable, Equatable {
     }
     var c: rm_sky_moon_topocentric_measured {
         var r = rm_sky_moon_topocentric_measured()
-        r.right_ascension = rightAscension.c
-        r.declination = declination.c
-        return r
-    }
-}
-
-public struct MoonTopocentricMeasuredFloat: Sendable, Equatable {
-    public var rightAscension: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(rightAscension: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.rightAscension = rightAscension
-        self.declination = declination
-    }
-    init(_ c: rm_sky_moon_topocentric_measured_f32) {
-        rightAscension = MeasuredOutFloat(c.right_ascension)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_moon_topocentric_measured_f32 {
-        var r = rm_sky_moon_topocentric_measured_f32()
         r.right_ascension = rightAscension.c
         r.declination = declination.c
         return r
@@ -1263,25 +1022,6 @@ public struct MoonHorizontalMeasured: Sendable, Equatable {
     }
 }
 
-public struct MoonHorizontalMeasuredFloat: Sendable, Equatable {
-    public var azimuth: MeasuredOutFloat
-    public var altitude: MeasuredOutFloat
-    public init(azimuth: MeasuredOutFloat, altitude: MeasuredOutFloat) {
-        self.azimuth = azimuth
-        self.altitude = altitude
-    }
-    init(_ c: rm_sky_moon_horizontal_measured_f32) {
-        azimuth = MeasuredOutFloat(c.azimuth)
-        altitude = MeasuredOutFloat(c.altitude)
-    }
-    var c: rm_sky_moon_horizontal_measured_f32 {
-        var r = rm_sky_moon_horizontal_measured_f32()
-        r.azimuth = azimuth.c
-        r.altitude = altitude.c
-        return r
-    }
-}
-
 public struct GeocentricObserverMeasured: Sendable, Equatable {
     public var rhoSin: MeasuredOut
     public var rhoCos: MeasuredOut
@@ -1301,25 +1041,6 @@ public struct GeocentricObserverMeasured: Sendable, Equatable {
     }
 }
 
-public struct GeocentricObserverMeasuredFloat: Sendable, Equatable {
-    public var rhoSin: MeasuredOutFloat
-    public var rhoCos: MeasuredOutFloat
-    public init(rhoSin: MeasuredOutFloat, rhoCos: MeasuredOutFloat) {
-        self.rhoSin = rhoSin
-        self.rhoCos = rhoCos
-    }
-    init(_ c: rm_sky_geocentric_observer_measured_f32) {
-        rhoSin = MeasuredOutFloat(c.rho_sin)
-        rhoCos = MeasuredOutFloat(c.rho_cos)
-    }
-    var c: rm_sky_geocentric_observer_measured_f32 {
-        var r = rm_sky_geocentric_observer_measured_f32()
-        r.rho_sin = rhoSin.c
-        r.rho_cos = rhoCos.c
-        return r
-    }
-}
-
 public struct TopocentricEquatorialMeasured: Sendable, Equatable {
     public var rightAscension: MeasuredOut
     public var declination: MeasuredOut
@@ -1333,25 +1054,6 @@ public struct TopocentricEquatorialMeasured: Sendable, Equatable {
     }
     var c: rm_sky_topocentric_equatorial_measured {
         var r = rm_sky_topocentric_equatorial_measured()
-        r.right_ascension = rightAscension.c
-        r.declination = declination.c
-        return r
-    }
-}
-
-public struct TopocentricEquatorialMeasuredFloat: Sendable, Equatable {
-    public var rightAscension: MeasuredOutFloat
-    public var declination: MeasuredOutFloat
-    public init(rightAscension: MeasuredOutFloat, declination: MeasuredOutFloat) {
-        self.rightAscension = rightAscension
-        self.declination = declination
-    }
-    init(_ c: rm_sky_topocentric_equatorial_measured_f32) {
-        rightAscension = MeasuredOutFloat(c.right_ascension)
-        declination = MeasuredOutFloat(c.declination)
-    }
-    var c: rm_sky_topocentric_equatorial_measured_f32 {
-        var r = rm_sky_topocentric_equatorial_measured_f32()
         r.right_ascension = rightAscension.c
         r.declination = declination.c
         return r
@@ -1381,29 +1083,6 @@ public struct MoonIlluminationMeasured: Sendable, Equatable {
     }
 }
 
-public struct MoonIlluminationMeasuredFloat: Sendable, Equatable {
-    public var elongation: MeasuredOutFloat
-    public var phaseAngle: MeasuredOutFloat
-    public var illuminatedFraction: MeasuredOutFloat
-    public init(elongation: MeasuredOutFloat, phaseAngle: MeasuredOutFloat, illuminatedFraction: MeasuredOutFloat) {
-        self.elongation = elongation
-        self.phaseAngle = phaseAngle
-        self.illuminatedFraction = illuminatedFraction
-    }
-    init(_ c: rm_sky_moon_illumination_measured_f32) {
-        elongation = MeasuredOutFloat(c.elongation)
-        phaseAngle = MeasuredOutFloat(c.phase_angle)
-        illuminatedFraction = MeasuredOutFloat(c.illuminated_fraction)
-    }
-    var c: rm_sky_moon_illumination_measured_f32 {
-        var r = rm_sky_moon_illumination_measured_f32()
-        r.elongation = elongation.c
-        r.phase_angle = phaseAngle.c
-        r.illuminated_fraction = illuminatedFraction.c
-        return r
-    }
-}
-
 public struct LunarShadowRadiiMeasured: Sendable, Equatable {
     public var umbra: MeasuredOut
     public var penumbra: MeasuredOut
@@ -1417,25 +1096,6 @@ public struct LunarShadowRadiiMeasured: Sendable, Equatable {
     }
     var c: rm_sky_lunar_shadow_radii_measured {
         var r = rm_sky_lunar_shadow_radii_measured()
-        r.umbra = umbra.c
-        r.penumbra = penumbra.c
-        return r
-    }
-}
-
-public struct LunarShadowRadiiMeasuredFloat: Sendable, Equatable {
-    public var umbra: MeasuredOutFloat
-    public var penumbra: MeasuredOutFloat
-    public init(umbra: MeasuredOutFloat, penumbra: MeasuredOutFloat) {
-        self.umbra = umbra
-        self.penumbra = penumbra
-    }
-    init(_ c: rm_sky_lunar_shadow_radii_measured_f32) {
-        umbra = MeasuredOutFloat(c.umbra)
-        penumbra = MeasuredOutFloat(c.penumbra)
-    }
-    var c: rm_sky_lunar_shadow_radii_measured_f32 {
-        var r = rm_sky_lunar_shadow_radii_measured_f32()
         r.umbra = umbra.c
         r.penumbra = penumbra.c
         return r

@@ -4,11 +4,12 @@
 - `constellation_at_b1875`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `constellation_at`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `lunar_shadow_radii`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
-- `next_apsis_kepler`: the C binding flattens a structure or changes an enum; the shared example uses a different input contract. Use the plain binding.
 - `next_apsis_search`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `planet_transit_search`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
 - `rise_transit_set`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
-- `twilight`: the C binding flattens a structure or changes an enum; the shared example uses a different input contract. Use the plain binding.
-- `equinox_solstice`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
-- `day_of_year`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.
+- `equinox_solstice_ratio`: no real parameter.
+- `equinox_solstice_i64`: no real parameter.
+- `day_of_year_f32`: no real number.
+- `day_of_year_ratio`: no real number.
+- `day_of_year_i64`: no real number.
 - `gregorian_easter`: its pointer, callback, array or multiple-output contract has no scalar number form; use the plain binding.

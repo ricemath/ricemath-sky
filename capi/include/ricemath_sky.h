@@ -263,6 +263,10 @@ typedef struct rm_sky_local_eclipse_f32 { int32_t has_eclipse; int32_t has_secon
 int32_t rm_sky_local_solar_eclipse_f32(float jd_tt, float delta_t, float latitude, float longitude, float height_m, rm_sky_local_eclipse_f32 *out, rm_sky_error_detail *detail);
 int32_t rm_sky_local_solar_eclipse_ratio(rm_ratio jd_tt, rm_ratio delta_t, rm_ratio latitude, rm_ratio longitude, rm_ratio height_m, rm_sky_local_eclipse *out, rm_sky_error_detail *detail);
 int32_t rm_sky_local_solar_eclipse_i64(int64_t jd_tt, int64_t delta_t, int64_t latitude, int64_t longitude, int64_t height_m, rm_sky_local_eclipse *out, rm_sky_error_detail *detail);
+typedef struct rm_sky_apsis_event_f32 { float jd_tt; float distance; } rm_sky_apsis_event_f32;
+int32_t rm_sky_next_apsis_kepler_f32(float jd_tt, int32_t apsis, float epoch_jd_tt, float mean_anomaly, float mean_motion, float semi_major_axis, float eccentricity, rm_sky_apsis_event_f32 *out, rm_sky_error_detail *detail);
+int32_t rm_sky_next_apsis_kepler_ratio(rm_ratio jd_tt, int32_t apsis, rm_ratio epoch_jd_tt, rm_ratio mean_anomaly, rm_ratio mean_motion, rm_ratio semi_major_axis, rm_ratio eccentricity, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
+int32_t rm_sky_next_apsis_kepler_i64(int64_t jd_tt, int32_t apsis, int64_t epoch_jd_tt, int64_t mean_anomaly, int64_t mean_motion, int64_t semi_major_axis, int64_t eccentricity, rm_sky_apsis_event *out, rm_sky_error_detail *detail);
 int32_t rm_sky_refraction_from_apparent_f32(float altitude, float pressure_hpa, float temperature_c, float *out, rm_sky_error_detail *detail);
 int32_t rm_sky_refraction_from_apparent_ratio(rm_ratio altitude, rm_ratio pressure_hpa, rm_ratio temperature_c, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_refraction_from_apparent_i64(int64_t altitude, int64_t pressure_hpa, int64_t temperature_c, double *out, rm_sky_error_detail *detail);
@@ -285,9 +289,13 @@ int32_t rm_sky_sun_horizontal_i64(int64_t jd_ut1, int64_t delta_t, int64_t latit
 int32_t rm_sky_sun_rise_set_f32(float jd_ut1_start, float delta_t, float latitude, float longitude, rm_sky_day_events_f32 *out, rm_sky_error_detail *detail);
 int32_t rm_sky_sun_rise_set_ratio(rm_ratio jd_ut1_start, rm_ratio delta_t, rm_ratio latitude, rm_ratio longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_sun_rise_set_i64(int64_t jd_ut1_start, int64_t delta_t, int64_t latitude, int64_t longitude, rm_sky_day_events *out, rm_sky_error_detail *detail);
+int32_t rm_sky_twilight_f32(float jd_ut1_start, float delta_t, float latitude, float longitude, int32_t kind, rm_sky_day_events_f32 *out, rm_sky_error_detail *detail);
+int32_t rm_sky_twilight_ratio(rm_ratio jd_ut1_start, rm_ratio delta_t, rm_ratio latitude, rm_ratio longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
+int32_t rm_sky_twilight_i64(int64_t jd_ut1_start, int64_t delta_t, int64_t latitude, int64_t longitude, int32_t kind, rm_sky_day_events *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_solar_longitude_f32(float jd_tt, float longitude, float *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_solar_longitude_ratio(rm_ratio jd_tt, rm_ratio longitude, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_solar_longitude_i64(int64_t jd_tt, int64_t longitude, double *out, rm_sky_error_detail *detail);
+int32_t rm_sky_equinox_solstice_f32(int32_t year, uint32_t k, float *out, rm_sky_error_detail *detail);
 int32_t rm_sky_julian_day_f32(int32_t year, uint32_t month, float day, float *out, rm_sky_error_detail *detail);
 int32_t rm_sky_julian_day_ratio(int32_t year, uint32_t month, rm_ratio day, double *out, rm_sky_error_detail *detail);
 int32_t rm_sky_julian_day_i64(int32_t year, uint32_t month, int64_t day, double *out, rm_sky_error_detail *detail);

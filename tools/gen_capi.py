@@ -10,11 +10,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_sky.h"
 FIXED = {"rm_sky_error_kind", "rm_sky_error_kind_name", "rm_sky_version"}
 UNITS = {
-    "time": "Julian days, delta T seconds, calendar", "frames": "radians; TT/UT1 Julian days",
-    "sun": "radians, au; TT Julian days", "moon": "radians, km; TT Julian days",
+    "time": "Julian days, delta T seconds, calendar",
+    "frames": "radians; TT/UT1 Julian days",
+    "sun": "radians, au; TT Julian days",
+    "moon": "radians, km; TT Julian days",
     "parallax": "radians, km, height in metres; rho in equatorial radii",
-    "refraction": "radians, hPa, degrees C", "illumination": "radians, km, fraction",
-    "phases": "fraction, quarter; TT Julian days", "events": "radians, delta T seconds; UT1 days",
+    "refraction": "radians, hPa, degrees C",
+    "illumination": "radians, km, fraction",
+    "phases": "fraction, quarter; TT Julian days",
+    "events": "radians, delta T seconds; UT1 days",
     "constellations": "radians; TT Julian days; boundary rows as a row array and its length",
 }
 ROW_ARRAY = re.compile(r"const (\w+) \*(\w+), size_t (\w+),")
@@ -101,8 +105,11 @@ def translate(item: str, types: dict[str, str]) -> tuple[str, str]:
     pattern = r'(?:pub struct (\w+)|c_struct! \{ "[^"\n]*", (\w+)) \{(.*?)\} ?\}?'
     if match := re.fullmatch(pattern, item):
         explicit, macro, fields = match.groups()
-        body = " ".join(declaration(f.strip().removeprefix("pub "), types) + ";"
-                        for f in fields.split(",") if f.strip())
+        body = " ".join(
+            declaration(f.strip().removeprefix("pub "), types) + ";"
+            for f in fields.split(",")
+            if f.strip()
+        )
         name = types[explicit or macro]
         return "typedef", f"typedef struct {name} {{ {body} }} {name};"
     msg = "unsupported boundary item"
@@ -158,8 +165,14 @@ def generate(source: str, *, forms: bool = True) -> str:
         render = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))["render"]
         base = generate(source, forms=False)
         extra = render(base)[1]
-    return "\n".join([PREAMBLE, *chain.from_iterable(sections.values()), extra,
-                      "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
+    return "\n".join(
+        [
+            PREAMBLE,
+            *chain.from_iterable(sections.values()),
+            extra,
+            "#ifdef __cplusplus\n}\n#endif\n#endif\n",
+        ]
+    )
 
 
 def main() -> int:

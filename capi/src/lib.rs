@@ -26,7 +26,7 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 mod number_forms;
 mod number_forms_generated;
 pub use number_forms_generated::*;
-use number_forms::*;
+use number_forms::{number_out, number_single, number_ratio, number_integer, number_exact};
 
 mod uncertain;
 pub use uncertain::*;
