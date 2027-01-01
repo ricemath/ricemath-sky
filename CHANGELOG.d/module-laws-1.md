@@ -1,0 +1,1 @@
+- New tests: `tests/module_laws_1.rs` has laws with a fixed seed for `constellations`, `moon_events`, `planet_events`, `refraction`, `riseset` and `sun_events`. No function was changed.
