@@ -8,11 +8,11 @@ fn missing_forms(index: &str, header: &str, examples: &str, gaps: &str) -> Vec<S
     let mut missing = Vec::new();
     for row in index.lines().skip(1) {
         let cells: Vec<_> = row.split('\t').collect();
-        let name = cells[1];
+        let name = *cells.get(1).expect("index row has a function name");
         for (column, suffix) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
             let form = format!("{name}_{suffix}");
             let declared = header.contains(&format!("int32_t rm_sky_{form}("));
-            if cells[column] == "-" {
+            if *cells.get(column).expect("index row has each form column") == "-" {
                 assert!(!declared, "{form} is excluded by the shared list");
             } else if declared {
                 if !examples.contains(&format!("fn {form}_example()")) {
