@@ -14,6 +14,7 @@ finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 
 | wasm | angular_separation_f32 | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
@@ -639,3 +640,11 @@ finished functions.
 | excel-xll | twilight_f32 | the forms of this language come with its own task |
 | excel-xll | unix_from_jd_f32 | the forms of this language come with its own task |
 | excel-xll | ut1_from_tt_f32 | the forms of this language come with its own task |
+=======
+| excel | next_apsis_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel | planet_transit_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel | rise_transit_set | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel-xll | next_apsis_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel-xll | planet_transit_search | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+| excel-xll | rise_transit_set | Requires a caller-supplied function; worksheet cells cannot supply callbacks. |
+>>>>>>> c069fd3962140b9e75f19cdc17d330c7e94f35a9

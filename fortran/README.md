@@ -680,3 +680,20 @@ See `CHANGELOG.md` in the source folder.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `sun_times`
+
+```fortran
+call sky_sun_times(year, month, day, utc_offset_hours, latitude_deg, longitude_deg, out, err)
+```
+
+The date inputs are `integer(c_int32_t)`; the other inputs are `real(c_double)`.
+The Gregorian date must exist, with year in [-9999, 9999]. The UTC offset
+includes summer time and is in [-14, 14] hours. Latitude is in [-90, 90]
+degrees north and longitude in [-180, 180] degrees east. Invalid or nonfinite
+inputs produce `sky_error` as with the other calls.
+`out` is `type(sky_sun_times_values)`: `sunrise`, `noon`, `sunset`, `civil_dawn`,
+`civil_dusk`, `nautical_dawn`, `nautical_dusk`, `astronomical_dawn`,
+`astronomical_dusk` are local clock hours. Each has a `has_` flag, 0 for absent
+(the time is zero), 1 for present. `day_length` is hours; `kind` is 0 normal,
+1 polar day, 2 polar night; `delta_t` is seconds.

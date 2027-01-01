@@ -10,6 +10,7 @@ program test_functions
 
   call get_environment_variable('RICEMATH_FIXTURES', fixtures)
   if (len_trim(fixtures) == 0) fixtures = '../tests/fixtures'
+  call test_sun_times()
   call test_constellations()
   call test_local_eclipse()
   call test_invalid_inputs()
@@ -20,6 +21,57 @@ program test_functions
   print '(a)', 'functions: all checks passed'
 
 contains
+
+  ! Given generated clock-hour rows, when called, then values and absent flags match.
+  subroutine test_sun_times()
+    character(len=2048) :: line
+    character(len=1024) :: f(12)
+    character(len=24), parameter :: names(9) = [character(len=24) :: &
+      'sunrise', 'noon', 'sunset', 'civil_dawn', 'civil_dusk', 'nautical_dawn', &
+      'nautical_dusk', 'astronomical_dawn', 'astronomical_dusk']
+    type(sky_sun_times_values) :: out
+    type(sky_error) :: err
+    real(c_double) :: hours(9)
+    integer(c_int32_t) :: flags(9)
+    integer :: unit, ios, n, i, count
+    count = 0
+    open(newunit=unit, file=trim(fixtures)//'/../data/whole_task.tsv', status='old')
+    do
+      read(unit, '(a)', iostat=ios) line
+      if (ios /= 0) exit
+      call split_tabs(line, f, n)
+      if (trim(f(1)) /= 'sun_times') cycle
+      call sky_sun_times(int(number(f(3)), c_int32_t), int(number(f(4)), c_int32_t), &
+        int(number(f(5)), c_int32_t), number(f(6)), number(f(7)), number(f(8)), out, err)
+      call check(err%code == 0, 'sun_times success')
+      if (err%code /= 0) cycle
+      hours = [out%sunrise, out%noon, out%sunset, out%civil_dawn, out%civil_dusk, &
+        out%nautical_dawn, out%nautical_dusk, out%astronomical_dawn, out%astronomical_dusk]
+      flags = [out%has_sunrise, out%has_noon, out%has_sunset, out%has_civil_dawn, out%has_civil_dusk, &
+        out%has_nautical_dawn, out%has_nautical_dusk, out%has_astronomical_dawn, out%has_astronomical_dusk]
+      do i = 1, 9
+        if (trim(f(2)) /= trim(names(i))) cycle
+        if (trim(f(9)) == '-') then
+          call check(flags(i) == 0, 'sun_times absent')
+        else
+          call check(flags(i) == 1, 'sun_times present')
+          call check(abs(hours(i) - number(f(9))) <= number(f(10)), 'sun_times hour')
+        end if
+        count = count + 1
+      end do
+    end do
+    close(unit)
+    call check(count == 45, 'all sun_times reference rows')
+    call sky_sun_times(2026_c_int32_t, 12_c_int32_t, 21_c_int32_t, &
+      1.0_c_double, 69.65_c_double, 18.96_c_double, out, err)
+    call check(err%code == 0 .and. out%kind == 2 .and. abs(out%day_length) < epsilon(1.0_c_double), 'polar night')
+    call sky_sun_times(2026_c_int32_t, 2_c_int32_t, 30_c_int32_t, &
+      0.0_c_double, 0.0_c_double, 0.0_c_double, out, err)
+    call check(err%kind == SKY_INVALID_INPUT .and. err%field == 'day', 'invalid sun_times date')
+    call sky_sun_times(2026_c_int32_t, 6_c_int32_t, 21_c_int32_t, &
+      0.0_c_double, 91.0_c_double, 0.0_c_double, out, err)
+    call check(err%kind == SKY_INVALID_INPUT .and. err%field == 'latitude_deg', 'invalid sun_times latitude')
+  end subroutine test_sun_times
 
   subroutine check(ok, what)
     logical, intent(in) :: ok

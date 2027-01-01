@@ -302,3 +302,36 @@ func TestSverifDeclaredSignaturesPureGo(t *testing.T) {
 		t.Errorf("took %v", time.Since(start))
 	}
 }
+
+// Given equal distances, the isosceles triangle identity must hold near conjunction.
+func TestSverifPhaseAngleNearEqualDistances(t *testing.T) {
+	for _, distance := range []float64{1e-300, 384127, math.MaxFloat64} {
+		for _, elongation := range []float64{1e-10, 1e-8, 1e-6, 1e-4, 0.01} {
+			got, err := PhaseAngle(elongation, distance, distance)
+			want := (math.Pi - elongation) / 2
+			if err != nil || math.Abs(got-want) > 1e-14 {
+				t.Fatalf("elongation=%g distance=%g got=%g want=%g err=%v", elongation, distance, got, want, err)
+			}
+		}
+	}
+}
+
+// Given independent triangle references, every near-equal distance case must meet C9.
+func TestSverifConjunctionOraclePureGo(t *testing.T) {
+	data := repoFile(t, "tests/sverif/generated/conjunction.tsv")
+	rows := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		c := strings.Split(line, "\t")
+		if len(c) != 5 || strings.HasPrefix(line, "#") || c[0] == "elongation" {
+			continue
+		}
+		got, err := PhaseAngle(num(c[0]), num(c[1]), num(c[2]))
+		if err != nil || math.IsNaN(got) || math.Abs(got-num(c[3])) > num(c[4]) {
+			t.Fatalf("%s: got %g err %v", line, got, err)
+		}
+		rows++
+	}
+	if rows != 77 {
+		t.Fatalf("checked %d rows, want 77", rows)
+	}
+}

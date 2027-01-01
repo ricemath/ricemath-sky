@@ -15,6 +15,16 @@ second vector has `tan i = R sin psi / (Delta - R cos psi)`, and the `atan2` of 
 `[0, pi]` because `R sin psi >= 0`. So `i = atan2(R sin psi, Delta - R cos psi)`. Check: elongation 0 with
 the Moon nearer than the Sun gives `pi` (new Moon); elongation `pi` gives a value near 0 (full Moon).
 
+For comparable distances near conjunction the denominator is evaluated as
+`(Delta - R) + 2 R sin(psi/2)^2`, by `1 - cos psi = 2 sin(psi/2)^2`.
+This avoids losing the denominator when `cos psi` rounds to one. For equal distances
+the triangle is isosceles, giving `i = (pi - psi)/2` for positive elongation.
+Extreme distances are divided by their maximum before evaluation, using the scale
+invariance of `atan2`; ordinary distances need no rescaling. These rearrangements
+are derived here from the stated model and introduce no external source.
+The 80-digit direct triangle oracle in `tools/sverif/conjunction_points.py` checks
+nearby unequal distances and scale extremes at the existing `1e-14` rad bound.
+
 ## illuminated_fraction
 
 Calculates the lit fraction `k` of the disc, from 0 to 1, from the phase angle `i`.
@@ -33,3 +43,8 @@ towards the east, from the equatorial place `(a0, d0)` of the Sun and `(a, d)` o
 
 Steps of the code: `chi = atan2(cos d0 sin(a0 - a), sin d0 cos d - cos d0 sin d cos(a0 - a))`, reduced to
 `[0, 2 pi)`. Source: the textbook formula (Meeus, named in the spec); not read, so no derivation is claimed.
+
+The distance difference is formed before common scaling. Subtracting separately
+rounded normalized distances can discard the difference of adjacent input values.
+For nearby positive distances this subtraction is exact by binary floating-point
+cancellation, and scaling the difference preserves its information.
