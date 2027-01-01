@@ -276,7 +276,7 @@ def self_test() -> int:
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     kept_core = shorten(text, {CORE_KEY})
-    if any(language(t) for t in kept_core[1]) is False and not kept_core[1]:
+    if not any(language(t) for t in kept_core[1]):
         errors.append("tests only: no language step is left out")
     if any(CORE.match(t) for t in kept_core[1]):
         errors.append("tests only: a Rust step is left out")
