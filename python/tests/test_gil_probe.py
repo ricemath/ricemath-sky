@@ -13,7 +13,7 @@ import pytest
 
 import pyrmathsky as sky
 
-from .gil_probe import compare
+from gil_probe import compare
 
 PROBE = Path(__file__).with_name("gil_probe.py")
 

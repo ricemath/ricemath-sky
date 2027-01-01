@@ -8,8 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from .test_replay import FUNCTIONS, load_rows
-from .test_threads import snapshot
+from test_replay import FUNCTIONS, load_rows
+from test_threads import snapshot
 
 _THREADS = 4
 
