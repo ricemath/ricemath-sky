@@ -265,7 +265,7 @@ def add_test(state: SimpleNamespace) -> None:
     """Add the indexed example for this form."""
     examples = [v.strip() for v in state.row["example"].split(",")]
     if len(examples) != len(state.inputs):
-        msg = f"{state.name}" + ": C example needs explicit argument mapping"
+        msg = str(state.name) + ": C example needs explicit argument mapping"
         raise ValueError(msg)
     plainargs, formargs = ([], [])
     for (ty, _), example in zip(state.inputs, examples, strict=True):
@@ -323,7 +323,7 @@ def add_form(state: SimpleNamespace) -> None:
     result_type(state)
     form = "float" if state.suffix == "f32" else "int64_t" if state.suffix == "i64" else "rm_ratio"
     state.args = [(form if ty == "double" else ty, arg) for ty, arg in state.inputs]
-    state.full = f"rm_sky_{state.name}_" + f"{state.suffix}"
+    state.full = f"rm_sky_{state.name}_{state.suffix}"
     state.declarations.append(
         f"int32_t {state.full}("
         + ", ".join((f"{ty} {arg}" for ty, arg in state.args))
@@ -381,9 +381,9 @@ def add_row(state: SimpleNamespace, source_row: dict[str, str]) -> None:
         )
         return
     if state.name == "twilight":
-        state.row = dict(state.row, example=state.row["example"].replace("Twilight::Civil", "0"))
+        state.row = state.row | {"example": state.row["example"].replace("Twilight::Civil", "0")}
     if state.name == "next_apsis_kepler":
-        state.row = dict(state.row, example="2_451_545.0, 0, 2_451_545.0, 0.0, 0.0628, 2.0, 0.5")
+        state.row = state.row | {"example": "2_451_545.0, 0, 2_451_545.0, 0.0, 0.0628, 2.0, 0.5"}
     if any(token in state.row["example"] for token in ("&", "::", "{")):
         state.gaps.append(
             f"- `{state.name}"
