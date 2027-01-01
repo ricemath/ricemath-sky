@@ -315,3 +315,23 @@ func TestSverifPhaseAngleNearEqualDistances(t *testing.T) {
 		}
 	}
 }
+
+// Given independent triangle references, every near-equal distance case must meet C9.
+func TestSverifConjunctionOraclePureGo(t *testing.T) {
+	data := repoFile(t, "tests/sverif/generated/conjunction.tsv")
+	rows := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		c := strings.Split(line, "\t")
+		if len(c) != 5 || strings.HasPrefix(line, "#") || c[0] == "elongation" {
+			continue
+		}
+		got, err := PhaseAngle(num(c[0]), num(c[1]), num(c[2]))
+		if err != nil || math.IsNaN(got) || math.Abs(got-num(c[3])) > num(c[4]) {
+			t.Fatalf("%s: got %g err %v", line, got, err)
+		}
+		rows++
+	}
+	if rows != 77 {
+		t.Fatalf("checked %d rows, want 77", rows)
+	}
+}

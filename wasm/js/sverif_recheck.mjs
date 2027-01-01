@@ -123,6 +123,17 @@ assert.equal(KIND.NO_CONVERGENCE, 3);
 const kind = new Uint8Array(sky.exports.memory.buffer, sky.exports.rm_sky_wasm_kind_name(3));
 assert.equal(new TextDecoder().decode(kind.subarray(0, kind.indexOf(0))), 'no_convergence');
 
+// Independent triangle references also cross both public wasm call surfaces.
+let conjunctionRows = 0;
+for (const line of read('tests/sverif/generated/conjunction.tsv').split('\n')) {
+  if (!line || line.startsWith('#') || line.startsWith('elongation')) continue;
+  const [elongation, sun, moon, expected, tolerance] = line.split('\t').map(Number);
+  assert.ok(Math.abs(sky.phaseAngle(elongation, sun, moon) - expected) <= tolerance, line);
+  assert.ok(Math.abs(sky.f64.phase_angle(elongation, sun, moon) - expected) <= tolerance, line);
+  conjunctionRows++;
+}
+assert.equal(conjunctionRows, 77);
+
 const elapsed = performance.now() - started;
 assert.ok(elapsed < 5000, `took ${elapsed} ms`);
 console.log(`sverif_recheck.mjs: ${numeric.length} numeric and ${members.length} object operations, ${elapsed.toFixed(1)} ms`);

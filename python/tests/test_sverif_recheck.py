@@ -232,3 +232,17 @@ def test_absent_events_are_none_and_callback_errors_propagate() -> None:
     error = _raises(sky.NoValueError, lambda: call(lambda _jd: nan_state))
     _expect(isinstance(error, sky.NoValueError) and error.kind == _NO_VALUE, "NoValue kind")
     _expect(isinstance(error, sky.NoValueError) and error.reason, "NoValue reason")
+
+
+def test_conjunction_oracle_through_ctypes() -> None:
+    """Given independent conjunction references, then ctypes preserves the C9 bound."""
+    rows = 0
+    data = (_ROOT / "tests/sverif/generated/conjunction.tsv").read_text()
+    for line in data.splitlines():
+        if line.startswith(("#", "elongation")):
+            continue
+        elongation, sun, moon, expected, tolerance = map(float, line.split("\t"))
+        got = sky.phase_angle(elongation, sun, moon)
+        _expect(abs(got - expected) <= tolerance, f"{line}: {got}")
+        rows += 1
+    _expect(rows == 77, f"checked {rows} conjunction references")
