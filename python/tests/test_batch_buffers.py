@@ -105,7 +105,7 @@ def test_public_backend_error() -> None:
         sky.mean_obliquity_batch(inputs, target)
     for field in ("code", "kind", "kind_name", "position", "field", "reason"):
         require(condition=getattr(caught[0], field) == getattr(scalar_error[0], field))
-    require(condition=getattr(caught[0], "index") == 0)
+    require(condition=vars(caught[0])["index"] == 0)
     require(condition=math.isnan(target[0]))
     require(condition=target[1] == sky.mean_obliquity(inputs[1]))
 
@@ -198,6 +198,7 @@ def test_native_and_strided_inputs() -> None:
 
 if __name__ == "__main__":
     test_buffers()
+    test_public_backend_error()
     test_element_errors()
     test_binary_first_input_and_first_error()
     test_buffer_rejections()

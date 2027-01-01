@@ -51,7 +51,14 @@ def _call(name: str, inputs: tuple[object, ...], out: object) -> None:
         check(code, detail)
     except SkyError as error:
         error.index = detail.index if detail.set & 4 else None
-        raise
+        package = sys.modules[cast("str", __package__)]
+        kind = getattr(package, type(error).__name__)
+        if kind is type(error):
+            raise
+        converted = kind(str(error))
+        for field in ("code", "kind", "kind_name", "position", "field", "reason", "index"):
+            setattr(converted, field, getattr(error, field))
+        raise converted from error
 
 
 def mean_obliquity_batch(jd_tt: object, out: object) -> None:
