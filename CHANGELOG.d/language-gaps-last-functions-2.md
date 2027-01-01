@@ -1,1 +1,2 @@
 - Add calendar-day Sun times to Go, MATLAB/Octave, Perl and R, with generated-data replay and polar-day checks.
+- Document the Go SunTimes example and MATLAB sun_times finite input ranges so the declaration audit recognizes their coverage.
