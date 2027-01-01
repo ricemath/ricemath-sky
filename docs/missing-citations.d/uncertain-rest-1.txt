@@ -1,1 +1,0 @@
-local_solar_eclipse_u	same as local_solar_eclipse, which is a gap

@@ -1,3 +1,4 @@
 ["local_solar_eclipse_u"]
-kind = "same-as"
-of = "local_solar_eclipse"
+kind = "derived"
+method = "docs/methods/phases.md#local_solar_eclipse_u"
+note = "First-order independent-input propagation of the existing numerical local eclipse model; this does not validate that model or its coefficients."

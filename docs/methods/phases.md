@@ -71,3 +71,18 @@ Absent inner contacts remain absent. Exact inputs are not varied.
 Precision: first-order input propagation; the model's truncation error is not included.
 Unstable slopes return `Unavailable`. A two-standard-deviation sample outside the domain or
 central eclipse class raises a `NearLimit` warning. Central values retain the plain result bits.
+
+Derivation: let `f_j(x)` be one real output of the existing local eclipse model, with
+`x = (jd_tt, delta_t, latitude, longitude, height_m)` and independent zero-mean input
+errors `epsilon_i` with variances `u_i^2`. At a differentiable point, the linear term is
+`delta f_j = sum_i (partial_i f_j) epsilon_i`. Taking its squared expectation removes
+cross terms by independence, giving `var(f_j) = sum_i (partial_i f_j * u_i)^2`.
+The implementation accumulates the square root by `hypot` to avoid intermediate overflow.
+The plain model is a stated starting function, not a derivation of its astronomy coefficients.
+
+For a smooth scalar output `g`, Taylor expansion gives the symmetric quotient
+`D(h) = (g(x+h)-g(x-h))/(2h) = g'(x) + h^2 g'''(x)/6 + O(h^4)`.
+Thus `(4 D(h/2)-D(h))/3` cancels the quadratic term. The two second-order one-sided
+quotients check that both sides approach the same slope. At a domain endpoint the analogous
+one-sided extrapolation uses `h`, `h/2` and `h/4`. Numerical agreement checks are conservative
+heuristics, not a proof of differentiability. Exact inputs contribute zero variance.

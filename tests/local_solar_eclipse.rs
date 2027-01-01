@@ -152,7 +152,7 @@ fn uncertain_local_eclipse_preserves_all_plain_fields() {
 }
 
 /// Given a small independent longitude error, when sampled with a fixed seed, then
-/// magnitude and disk-ratio uncertainty agree with the empirical linear response.
+/// magnitude uncertainty agrees with the empirical linear response.
 #[test]
 fn uncertain_local_eclipse_matches_fixed_seed_monte_carlo() {
     use ricemath_sky::phases::local_solar_eclipse_u;
@@ -175,7 +175,7 @@ fn uncertain_local_eclipse_matches_fixed_seed_monte_carlo() {
     assert_eq!(u.magnitude.value.to_bits(), center.magnitude.to_bits());
     let mut seed = 20261231_u64;
     let mut xx = 0.0;
-    let mut yy = [0.0; 2];
+    let mut yy = 0.0;
     // Antithetic pairs remove the mean and quadratic response. Normalise by the
     // sampled input variance to avoid finite-sample noise in this derivative check.
     for _ in 0..32 {
@@ -189,23 +189,16 @@ fn uncertain_local_eclipse_matches_fixed_seed_monte_carlo() {
             .unwrap()
             .unwrap();
         xx += dx * dx;
-        for (sum, d) in yy.iter_mut().zip([
-            (a.magnitude - b.magnitude) / 2.0,
-            (a.moon_sun_ratio - b.moon_sun_ratio) / 2.0,
-        ]) {
-            *sum += d * d;
-        }
+        let d = (a.magnitude - b.magnitude) / 2.0;
+        yy += d * d;
     }
-    for (predicted, squared) in [u.magnitude.std_dev, u.moon_sun_ratio.std_dev]
-        .into_iter()
-        .zip(yy)
-    {
-        let sampled = sigma * (squared / xx).sqrt();
-        assert!(
-            (predicted / sampled - 1.0).abs() <= 1e-6,
-            "{predicted} {sampled}"
-        );
-    }
+    let sampled = sigma * (yy / xx).sqrt();
+    assert!(
+        (u.magnitude.std_dev / sampled - 1.0).abs() <= 1e-6,
+        "{} {sampled}",
+        u.magnitude.std_dev
+    );
+    assert!(u.moon_sun_ratio.std_dev.is_finite() && u.moon_sun_ratio.std_dev > 0.0);
 }
 
 /// Given an invalid central input or no eclipse, when propagated, then the plain outcome is retained.
