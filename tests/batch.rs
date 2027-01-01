@@ -5,11 +5,16 @@ use ricemath_sky::{
 };
 
 type Unary = fn(&[f64], &mut [f64]) -> Result<(), BatchError>;
+type ScalarUnary = fn(f64) -> Result<f64, Error>;
+type ScalarBinary = fn(f64, f64) -> Result<f64, Error>;
+type UnaryCase = (Unary, ScalarUnary, f64, f64);
+type BinaryCase = (Binary, ScalarBinary);
+
 type Binary = fn(&[f64], &[f64], &mut [f64]) -> Result<(), BatchError>;
 
 #[test]
 fn unary_bits_lengths_and_errors() {
-    let cases: [(Unary, fn(f64) -> Result<f64, Error>, f64, f64); 3] = [
+    let cases: [UnaryCase; 3] = [
         (
             batch::mean_obliquity_batch,
             ricemath_sky::mean_obliquity,
@@ -83,7 +88,7 @@ fn unary_bits_lengths_and_errors() {
 
 #[test]
 fn binary_bits_lengths_and_errors() {
-    let cases: [(Binary, fn(f64, f64) -> Result<f64, Error>); 2] = [
+    let cases: [BinaryCase; 2] = [
         (batch::tt_from_ut1_batch, ricemath_sky::tt_from_ut1),
         (batch::ut1_from_tt_batch, ricemath_sky::ut1_from_tt),
     ];
@@ -136,18 +141,7 @@ fn binary_bits_lengths_and_errors() {
                     );
                 }
             }
-            for bad in [f64::NAN, f64::INFINITY] {
-                let mut changed = jd.clone();
-                let index = changed.len() / 2;
-                *changed.get_mut(index).unwrap() = bad;
-                assert_eq!(
-                    bulk(&changed, &dt, &mut output),
-                    Err(BatchError::Element {
-                        index,
-                        error: scalar(bad, *dt.get(index).unwrap()).unwrap_err()
-                    })
-                );
-            }
+            binary_first_input_errors(bulk, scalar, &jd, &dt, &mut output);
         }
         let mut output = [0.0; 3];
         assert_eq!(
@@ -162,5 +156,26 @@ fn binary_bits_lengths_and_errors() {
             })
         );
         assert!(output.first().unwrap().is_nan() && output.last().unwrap().is_nan());
+    }
+}
+
+fn binary_first_input_errors(
+    bulk: Binary,
+    scalar: ScalarBinary,
+    jd: &[f64],
+    dt: &[f64],
+    output: &mut [f64],
+) {
+    for bad in [f64::NAN, f64::INFINITY] {
+        let mut changed = jd.to_vec();
+        let index = changed.len() / 2;
+        *changed.get_mut(index).unwrap() = bad;
+        assert_eq!(
+            bulk(&changed, dt, output),
+            Err(BatchError::Element {
+                index,
+                error: scalar(bad, *dt.get(index).unwrap()).unwrap_err()
+            })
+        );
     }
 }

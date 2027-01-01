@@ -74,7 +74,7 @@ fn write_rows(
 ///
 /// # References
 ///
-/// Same as [`mean_obliquity`]: see its references. Status: gap: not complete.
+/// Same as [`mean_obliquity`]: see its references. Status: gap: same formula as `mean_obliquity`; scalar source has not been read.
 pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("jd_tt", jd_tt.len(), out.len())?;
     write_rows(jd_tt.iter().map(|&value| crate::mean_obliquity(value)), out)
@@ -98,7 +98,7 @@ pub fn mean_obliquity_batch(jd_tt: &[f64], out: &mut [f64]) -> Result<(), BatchE
 ///
 /// # References
 ///
-/// Same as [`greenwich_mean_sidereal_time`]: see its references. Status: gap: not complete.
+/// Same as [`greenwich_mean_sidereal_time`]: see its references. Status: gap: same formula as `greenwich_mean_sidereal_time`; scalar source has not been read.
 pub fn greenwich_mean_sidereal_time_batch(
     jd_ut1: &[f64],
     out: &mut [f64],

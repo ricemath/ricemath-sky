@@ -2,11 +2,11 @@
 """Check every batch binding with native, readonly, and strided buffers."""
 
 import array
-from collections.abc import Iterator
-from contextlib import contextmanager
 import math
 import struct
 import unittest
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 import pyrmathsky as sky
 
@@ -70,9 +70,7 @@ class BatchBuffers(unittest.TestCase):
                     for i, value in enumerate(target):
                         if i != index:
                             args = (source[i], 64.0) if binary else (source[i],)
-                            self.assertEqual(
-                                struct.pack("d", value), struct.pack("d", scalar(*args))
-                            )
+                            assert struct.pack("d", value) == struct.pack("d", scalar(*args))
                 with raises(TypeError):
                     bulk(*inputs, target.toreadonly())
                 with raises(TypeError):

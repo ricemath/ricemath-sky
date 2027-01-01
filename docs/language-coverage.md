@@ -14,21 +14,3 @@ finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
-
-The caller-owned batch interface is provided by Rust, C and Python. Other
-language interfaces use their existing scalar calls for these table columns.
-
-| language | function | reason |
-| --- | --- | --- |
-| ada | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| cobol | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| csharp | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| excel | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| excel-xll | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| fortran | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| go | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| java | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| matlab | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| perl | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| r | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
-| wasm | *_batch | Caller-owned double-buffer table interface is scoped to Rust, C and Python; this interface uses the corresponding scalar calls. |
