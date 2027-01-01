@@ -70,7 +70,12 @@ await test("every result line of a bound function replays with equal bits", (): 
 });
 
 await test("every wrapper f64 member has one custom function that is replayed", (): void => {
-  const members = Object.keys(sky.f64).filter((m) => typeof (sky.f64 as never)[m] === "function");
+  // The f32 and ratio forms take single precision numbers or bigint ratios; a spreadsheet cell holds one
+  // double, so these forms have no custom function. The plain member of each form has one.
+  const formEnding = /_(f32|ratio)$/;
+  const members = Object.keys(sky.f64).filter(
+    (m) => typeof (sky.f64 as never)[m] === "function" && !formEnding.test(m),
+  );
   assert.ok(members.length > 0, "the wrapper has no f64 members");
   const missing = members.filter((m) => typeof bound[m] !== "function");
   assert.deepEqual(missing, [], `no custom function for member: ${missing.join(", ")}`);

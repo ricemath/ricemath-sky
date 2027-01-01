@@ -1,4 +1,5 @@
 import { MEASURED } from './measured-table.js';
+import { attachNumberForms } from './number-forms.js';
 
 /** Status kinds; positioned errors encode the argument above the low byte.
  * @type {typeof import("./sky.d.ts").KIND} */
@@ -419,5 +420,6 @@ export async function load(source) {
   for (const [name, keys] of [...numericMembers, ...numericAdditions]) {
     if (name in MEASURED) f64[name] = withMeasured(f64[name], name, keys, false);
   }
+  attachNumberForms(sky, f64, SkyError);
   return /** @type {import('./sky.d.ts').Sky} */ (/** @type {unknown} */ (sky));
 }

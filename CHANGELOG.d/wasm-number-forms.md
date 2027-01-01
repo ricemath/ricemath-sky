@@ -1,0 +1,1 @@
+- JavaScript package: `nameF32` and `nameRatio` forms for the functions of docs/number-forms.tsv, written by tools/gen_wasm_number_forms.py; the page has a section on them.

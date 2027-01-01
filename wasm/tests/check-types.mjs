@@ -25,7 +25,10 @@ for (const n of valueDecls) if (!exportsJs.includes(n)) fail(`declaration ${n} i
 
 const block = /^export\s+interface\s+Sky\s*\{([\s\S]*?)^\}/m.exec(dts);
 if (!block) fail('no `export interface Sky` in sky.d.ts');
-const declared = [...block[1].matchAll(/^\s{2}([A-Za-z_$][\w$]*)\s*[(:?]/gm)].map(m => m[1]);
+const formsDts = await readFile(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8');
+const formsBlock = /^export\s+interface\s+SkyNumberForms\s*\{([\s\S]*?)^\}/m.exec(formsDts);
+if (!formsBlock) fail('no `export interface SkyNumberForms` in number-forms.d.ts');
+const declared = [...block[1].matchAll(/^\s{2}([A-Za-z_$][\w$]*)\s*[(:?]/gm), ...formsBlock[1].matchAll(/^\s{2}([A-Za-z_$][\w$]*)\s*[(:?]/gm)].map(m => m[1]);
 const wasmPath = process.argv[2];
 if (!wasmPath) fail('missing module path argument');
 const m = await load(await readFile(wasmPath));
