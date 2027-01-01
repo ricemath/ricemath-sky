@@ -8,16 +8,17 @@ The full gate is pending the factory, as required by the session instructions.
 
 ## Repair evidence and remaining limits
 
-This ledger supplements the three historical work packets above; it does not change
-their plans or assign a grade. Evidence below is from this checkout. A passing
+This ledger replaces the stale follow-up packet text without changing any task
+plan. The independent report assigns the grade. Evidence below was rerun in this
+checkout; repaired behavior was already present when the recheck began. A passing
 inventory is not a proof of numerical correctness or of every item in a D statement.
 
 - F1 CLOSED (fresh recheck): the original maximum-distance witness remains enabled. A further
-  D3.9 defect was reproduced and repaired here: near-equal distances at conjunction
+  D3.9 defect was reproduced and repaired before this recheck: near-equal distances at conjunction
   lost the denominator, and separately rounded scaled distances lost their difference.
   `tests/sverif.rs::phase_angle_near_equal_distances` and
   `go/sverif_recheck_test.go::TestSverifPhaseAngleNearEqualDistances` failed before
-  the repair. Both now pass; `conjunction_oracle_points` checks 77 disjoint
+  the repair. Both pass in this recheck; `conjunction_oracle_points` checks 77 disjoint
   80-digit direct-triangle references at the unchanged 1e-14 rad bound.
 - F3 CLOSED (fresh recheck): `public_documentation_inventory` and
   `release_inventory_matches_documentation` pass without ignore. No ignore remains

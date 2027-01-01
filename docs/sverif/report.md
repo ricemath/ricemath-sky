@@ -377,4 +377,32 @@ pending its result; no current `GATE GREEN` is asserted. This is a validation
 limitation, not a newly reproduced numerical defect. Existing source/access limits
 and the unfinished F2 coverage retain grade B rather than an inferred A.
 
+Additional fresh outcomes:
+
+- From `go/`, `nice -n 10 env CGO_ENABLED=1 go test -p 2 -tags ricemath_capi -run TestSverif -count=1 -v ./...`:
+  five pure Go tests and four cgo tests passed (0.377 / 0.021 seconds per package).
+  This includes signatures, fresh fields, errors/absent events, conjunction and
+  synthetic NoConvergence mapping. It does not establish natural-search reachability.
+- Locked offline Cargo tests with two jobs for `sverif`, `illumination`, `phases`,
+  `frames`, `time`, `calendar`, `refraction`, `parallax`, `sun`, `moon`,
+  `sun_events`, `moon_events`, `sun_local`, `moon_local`, `seasons`,
+  `moon_apsides`, `lunar_eclipse` and `solar_eclipse`: 135 tests passed,
+  zero failures/ignores; the verification suite itself had 27 passes in 3.70 seconds.
+- `python3 -I tools/check_specs.py`: 23 specs, 54 functions, 77 implemented,
+  all consistent. `python3 -I tools/check_fixtures.py`: 5 files match MANIFEST.
+  `python3 -I tools/lint/check_fn_docs.py`: 20 Rust files pass required sections.
+  `python3 -I tools/bibliography.py --check`: 83 public functions, 16 complete,
+  67 honest gaps, 0 faults. `python3 -I tools/gen_number_forms.py --check`:
+  14 modules pass, no missing lists.
+- The statement inventory was compared with dod.md: 111 definitions, 111 results,
+  no missing, extra or duplicate identifiers. Every remaining SKIPPED identifier
+  has a follow-up disposition, including the factory-only gate check.
+- Isolated import probes find no astronomy, astronomy_engine, astropy, skyfield or
+  ephem package. This supports the offline upstream-comparison limit, not a claim
+  that no independent astronomy implementation exists elsewhere.
+- `python3 -I tools/check_basics.py` fails on the existing README link to
+  `docs/pages/bibliography.md`. README.md, that page and the checker are unchanged
+  from the assigned base. This check is recorded as a failure, not waived or
+  repaired in the verification row; the factory gate must resolve its disposition.
+
 SVERIF: B 2027-01-01 d1f43dcf848ccc645d61316bbbb6131398594dc3
