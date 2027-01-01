@@ -33,7 +33,7 @@ export const EXAMPLES = [
   ["local_solar_eclipse", "localSolarEclipse", ["2451545.0", "64.0", "0.5", "0.0", "0.0"], [true, true, true, true, true], ["f32", "ratio"], false],
   ["next_apsis_kepler", "nextApsisKepler", ["2451545.0", "0", "2451545.0", "0.0", "0.0628", "2.0", "0.5"], [true, false, true, true, true, true, true], ["f32", "ratio"], false],
   ["refraction_from_apparent", "refractionFromApparent", ["0.0", "0.0", "10.0"], [true, true, true], ["f32", "ratio"], false],
-  ["refraction_from_true", "refractionFromtrue", ["0.0", "0.0", "10.0"], [true, true, true], ["f32", "ratio"], false],
+  ["refraction_from_true", "refractionFromTrue", ["0.0", "0.0", "10.0"], [true, true, true], ["f32", "ratio"], false],
   ["sun_position", "sunPosition", ["2451545.0"], [true], ["f32", "ratio"], false],
   ["equation_of_time", "equationOfTime", ["2451545.0"], [true], ["f32", "ratio"], false],
   ["sun_hour_angle", "sunHourAngle", ["2451545.0", "64.0", "0.0"], [true, true, true], ["f32", "ratio"], false],

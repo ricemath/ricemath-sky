@@ -34,7 +34,7 @@ const NUMBER_FORMS = [
   ['local_solar_eclipse', 'localSolarEclipse', [['jd_tt', true], ['delta_t', true], ['latitude', true], ['longitude', true], ['height_m', true]], ['f32', 'ratio'], null],
   ['next_apsis_kepler', 'nextApsisKepler', [['jd_tt', true], ['apsis', false], ['epoch_jd_tt', true], ['mean_anomaly', true], ['mean_motion', true], ['semi_major_axis', true], ['eccentricity', true]], ['f32', 'ratio'], null],
   ['refraction_from_apparent', 'refractionFromApparent', [['altitude', true], ['pressure_hpa', true], ['temperature_c', true]], ['f32', 'ratio'], null],
-  ['refraction_from_true', 'refractionFromtrue', [['altitude', true], ['pressure_hpa', true], ['temperature_c', true]], ['f32', 'ratio'], null],
+  ['refraction_from_true', 'refractionFromTrue', [['altitude', true], ['pressure_hpa', true], ['temperature_c', true]], ['f32', 'ratio'], null],
   ['sun_position', 'sunPosition', [['jd_tt', true]], ['f32', 'ratio'], null],
   ['equation_of_time', 'equationOfTime', [['jd_tt', true]], ['f32', 'ratio'], null],
   ['sun_hour_angle', 'sunHourAngle', [['jd_ut1', true], ['delta_t', true], ['longitude', true]], ['f32', 'ratio'], null],

@@ -87,7 +87,7 @@ export interface SunTimes {
   deltaT: number;
 }
 
-export interface Sky extends SkyNumberForms {
+export interface Sky {
   f64: F64;
   version: string;
   exports: WasmExports;
@@ -170,7 +170,7 @@ export interface Sky extends SkyNumberForms {
  * Flags and kinds are numbers; absent daily events are NaN with a zero has_* flag.
  * Invalid calls throw TypeError or SkyError, as in the original wrapper.
  */
-export interface F64 extends F64NumberForms {
+export interface F64 {
   calendar_date(jd: number): { year: number; month: number; day: number; };
   delta_t(year: number): number;
   delta_t(year: number | Measurement): MeasuredSingle;
@@ -262,3 +262,6 @@ export interface F64 extends F64NumberForms {
   lunar_shadow_radii(jd_tt: number): { umbra: number; penumbra: number; };
   lunar_shadow_radii(jd_tt: number | Measurement): MeasuredFields<{ umbra: number; penumbra: number; }>;
 }
+/** The f32 and ratio forms, in `number-forms.d.ts`. */
+export interface Sky extends SkyNumberForms {}
+export interface F64 extends F64NumberForms {}

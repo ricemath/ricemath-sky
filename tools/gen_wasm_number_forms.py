@@ -6,6 +6,7 @@ packages have the same set. A row with `-` in the table has no form. `--check` f
 """
 
 import csv
+import json
 import re
 import runpy
 import sys
@@ -259,8 +260,7 @@ def build() -> dict[str, str]:
         else:
             keys = names
         entry = [name, camel(name), [[k, r] for k, r in zip(keys, real, strict=True)], flags]
-        js = f"[{entry[0]!r}, {entry[1]!r}, {entry[2]!r}, {entry[3]!r}, "
-        js = js.replace("True", "true").replace("False", "false")
+        js = "[" + ", ".join(json.dumps(part).replace('"', "'") for part in entry) + ", "
         js += (f"({', '.join(names)}) => {to_js(row['formula'])}" if exact else "null") + "],"
         table.append(js)
         sample = [v.strip().replace("_", "") for v in row["example"].split(",")]
@@ -272,10 +272,9 @@ def build() -> dict[str, str]:
             sample = ["2026", "6", "21", "1.0", "51.5", "-0.1"]
         plain_exists = all(re.fullmatch(r"-?[0-9.]+(e-?[0-9]+)?", v) for v in sample)
         examples.append(
-            f"  [{name!r}, {camel(name)!r}, {sample if plain_exists else None!r}, "
-            f"{real!r}, {flags!r}, {exact!r}],".replace("True", "true").replace("False", "false")
-            .replace("None", "null")
-            .replace("'", '"')
+            "  "
+            + json.dumps([name, camel(name), sample if plain_exists else None, real, flags, exact])
+            + ","
         )
         for lines, returns, fn, style in (
             (sky_lines, sky_returns, camel(name), camel),
