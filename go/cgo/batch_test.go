@@ -46,7 +46,7 @@ func TestBatch(t *testing.T) {
 					if invalid {
 						var batchErr *BatchError
 						var inputErr *sky.InvalidInputError
-						if !errors.As(err, &batchErr) || batchErr.Index != uint64(bad) || !errors.As(err, &inputErr) {
+						if !errors.As(err, &batchErr) || !batchErr.HasIndex || (bad < 0 || batchErr.Index != uint64(bad)) || !errors.As(err, &inputErr) {
 							t.Fatalf("first error: %v", err)
 						}
 					} else if err != nil {

@@ -101,6 +101,26 @@ function once. The time conversions take two spans of equal length.
 first invalid `Index` when bit 4 of `Set` is present. Length errors have no index.
 Empty inputs return an empty array.
 
+### `MeanObliquityBatch`
+
+`Sky.MeanObliquityBatch(jdTt)` evaluates TT Julian days and returns obliquities in radians.
+
+### `GreenwichMeanSiderealTimeBatch`
+
+`Sky.GreenwichMeanSiderealTimeBatch(jdUt1)` evaluates UT1 Julian days and returns radians.
+
+### `IlluminatedFractionBatch`
+
+`Sky.IlluminatedFractionBatch(phaseAngle)` takes phase angles in radians and returns fractions.
+
+### `TtFromUt1Batch`
+
+`Sky.TtFromUt1Batch(jdUt1, deltaT)` converts UT1 Julian days with delta T in seconds.
+
+### `Ut1FromTtBatch`
+
+`Sky.Ut1FromTtBatch(jdTt, deltaT)` converts TT Julian days with delta T in seconds.
+
 ## Errors
 
 A failed call throws `SkyException`. No method returns a status number. The exception has
