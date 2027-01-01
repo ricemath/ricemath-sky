@@ -1,0 +1,1 @@
+- Python keeps one public name for float, optional numpy.float32, checked integer and Fraction arguments, with generated C dispatch and exact time scale ratios.
