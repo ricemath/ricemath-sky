@@ -34,6 +34,14 @@ _INTEGER_ARGS = {
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
 _FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 55, 53, 3
 _ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
+# Buffers return None and fill arrays; their scalar-bit and error checks are in test_batch_buffers.py.
+_BATCH_FUNCTIONS = (
+    "greenwich_mean_sidereal_time_batch",
+    "illuminated_fraction_batch",
+    "mean_obliquity_batch",
+    "tt_from_ut1_batch",
+    "ut1_from_tt_batch",
+)
 _CONJUNCTION_ROWS = 77
 
 
@@ -136,7 +144,11 @@ def test_every_declared_operation_matches_names_order_and_shapes() -> None:
     tree = ast.parse((_ROOT / "python/pyrmathsky/__init__.pyi").read_text())
     stubs: dict[str, ast.FunctionDef] = {}
     for n in tree.body:  # the plain signature comes first; the uncertain overload follows
-        if isinstance(n, ast.FunctionDef) and n.name not in (*_ROW_FUNCTIONS, "_doc"):
+        if isinstance(n, ast.FunctionDef) and n.name not in (
+            *_ROW_FUNCTIONS,
+            *_BATCH_FUNCTIONS,
+            "_doc",
+        ):
             stubs.setdefault(n.name, n)
     _expect(set(stubs) <= set(rust) and len(stubs) == _PYTHON_COUNT, "declared operations")
     lines = [line.split() for line in _native.FUNCTIONS.split(";")]
@@ -249,3 +261,18 @@ def test_conjunction_oracle_through_ctypes() -> None:
         _expect(abs(got - expected) <= tolerance, f"{line}: {got}")
         rows += 1
     _expect(rows == _CONJUNCTION_ROWS, f"checked {rows} conjunction references")
+
+
+def test_batch_signatures_match_rust_and_public_stub() -> None:
+    """Given table calls, their slice parameters match the exported buffer signatures."""
+    source = (_ROOT / "src/batch.rs").read_text()
+    functions = re.findall(
+        r"^pub fn (\w+)\((.*?)\) -> Result<\(\), BatchError>", source, re.MULTILINE | re.DOTALL
+    )
+    _expect({name for name, _ in functions} == set(_BATCH_FUNCTIONS), "batch inventory")
+    tree = ast.parse((_ROOT / "python/pyrmathsky/__init__.pyi").read_text())
+    stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    for name, parameters in functions:
+        expected = re.findall(r"(?:^|,)\s*(\w+)\s*:", parameters)
+        _expect(list(inspect.signature(getattr(sky, name)).parameters) == expected, name)
+        _expect([arg.arg for arg in stubs[name].args.args] == expected, name + " stub")
