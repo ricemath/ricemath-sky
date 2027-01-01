@@ -1110,7 +1110,7 @@ fn local_eclipse_fields(e: LocalSolarEclipse) -> [f64; 12] {
 ///
 /// # References
 ///
-/// Same as [`local_solar_eclipse`]: see its references. Status: gap: not complete.
+/// Same as [`local_solar_eclipse`]: see its references. Status: gap: same as `local_solar_eclipse`, which is a gap.
 pub fn local_solar_eclipse_u(
     jd_tt: Measured<f64>,
     delta_t: Measured<f64>,

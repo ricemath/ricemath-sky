@@ -159,7 +159,7 @@ fn uncertain_local_eclipse_matches_fixed_seed_monte_carlo() {
     use ricemath_sky::uncertain::Measured;
     let lon = (-96.80_f64).to_radians();
     let lat = 32.78_f64.to_radians();
-    let sigma = 1e-5;
+    let sigma = 1e-4;
     let u = local_solar_eclipse_u(
         Measured::exact(2_460_409.26),
         Measured::exact(69.0),

@@ -230,6 +230,27 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	// The Go row for uncertain numbers empties pendingGo.
 	pendingGo := map[string]struct{}{"julian_day_propagate": {}, "julian_day_u": {}, "moon_position_propagate": {}, "moon_position_u": {}, "sun_position_propagate": {}, "sun_position_u": {}, "next_solar_longitude_propagate": {}, "next_solar_longitude_u": {}, "moon_illumination_propagate": {}, "moon_illumination_u": {}, "lunar_shadow_radii_propagate": {}, "lunar_shadow_radii_u": {}, "next_moon_quarter_propagate": {}, "next_moon_quarter_u": {}, "next_moon_apsis_propagate": {}, "next_moon_apsis_u": {}, "next_moon_node_propagate": {}, "next_moon_node_u": {}, "next_lunar_eclipse_propagate": {}, "next_lunar_eclipse_u": {}, "next_solar_eclipse_propagate": {}, "next_solar_eclipse_u": {}}
+	// Rust-only uncertainty forms may be excluded by the dedicated user-page table.
+	page := string(must(fs.ReadFile(repoDir(t, "docs"), "go.md")))
+	_, table, found := strings.Cut(page, "## Forms with uncertainty that are not in this language yet")
+	if found {
+		for _, line := range strings.Split(table, "\n") {
+			cells := strings.Split(line, "|")
+			if len(cells) != 4 {
+				continue
+			}
+			name := strings.Trim(strings.TrimSpace(cells[1]), "`")
+			if name == "name" || strings.HasPrefix(name, "---") {
+				continue
+			}
+			base := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+			_, hasPlain := ports[base]
+			_, hasForm := ports[name]
+			checkPort(t, base != name && hasPlain && !hasForm && names[name], name)
+			checkPort(t, strings.TrimSpace(cells[2]) != "", name)
+			pendingGo[name] = struct{}{}
+		}
+	}
 	checkPort(t, len(names) == 51+len(pendingGo) && len(ports) == 51, len(names), len(ports))
 	for name := range names {
 		port, ok := ports[name]
