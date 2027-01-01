@@ -1047,12 +1047,28 @@ pub struct LocalSolarEclipseU {
 
 /// Real fields in contact order; absent inner contacts have constant zero placeholders.
 fn local_eclipse_fields(e: LocalSolarEclipse) -> [f64; 12] {
-    let second = e.second_contact.unwrap_or(LocalContact { jd_tt: 0.0, sun_altitude: 0.0 });
-    let third = e.third_contact.unwrap_or(LocalContact { jd_tt: 0.0, sun_altitude: 0.0 });
-    [e.maximum.jd_tt, e.maximum.sun_altitude, e.magnitude, e.moon_sun_ratio,
-     e.first_contact.jd_tt, e.first_contact.sun_altitude,
-     second.jd_tt, second.sun_altitude, third.jd_tt, third.sun_altitude,
-     e.fourth_contact.jd_tt, e.fourth_contact.sun_altitude]
+    let second = e.second_contact.unwrap_or(LocalContact {
+        jd_tt: 0.0,
+        sun_altitude: 0.0,
+    });
+    let third = e.third_contact.unwrap_or(LocalContact {
+        jd_tt: 0.0,
+        sun_altitude: 0.0,
+    });
+    [
+        e.maximum.jd_tt,
+        e.maximum.sun_altitude,
+        e.magnitude,
+        e.moon_sun_ratio,
+        e.first_contact.jd_tt,
+        e.first_contact.sun_altitude,
+        second.jd_tt,
+        second.sun_altitude,
+        third.jd_tt,
+        third.sun_altitude,
+        e.fourth_contact.jd_tt,
+        e.fourth_contact.sun_altitude,
+    ]
 }
 
 /// Uncertain form of [`local_solar_eclipse`] for independent measured observer inputs.
@@ -1094,8 +1110,7 @@ fn local_eclipse_fields(e: LocalSolarEclipse) -> [f64; 12] {
 ///
 /// # References
 ///
-/// Same as [`local_solar_eclipse`]: see its references. Status: gap: same as
-/// `local_solar_eclipse`, which is a gap.
+/// Same as [`local_solar_eclipse`]: see its references. Status: gap: not complete.
 pub fn local_solar_eclipse_u(
     jd_tt: Measured<f64>,
     delta_t: Measured<f64>,
@@ -1104,30 +1119,71 @@ pub fn local_solar_eclipse_u(
     height_m: Measured<f64>,
 ) -> Result<Option<LocalSolarEclipseU>, UncertainError> {
     let (x, u) = split(&[jd_tt, delta_t, latitude, longitude, height_m]);
-    let Some(e) = local_solar_eclipse(x[0], x[1], x[2], x[3], x[4])? else {
+    let [jd, dt, lat, lon, height] = x;
+    let Some(e) = local_solar_eclipse(jd, dt, lat, lon, height)? else {
         return Ok(None);
     };
     let f = |v: &[f64; 5]| {
-        let r = local_solar_eclipse(v[0], v[1], v[2], v[3], v[4]).ok()??;
-        (r.kind == e.kind && r.second_contact.is_some() == e.second_contact.is_some()
-            && r.third_contact.is_some() == e.third_contact.is_some()).then(|| local_eclipse_fields(r))
+        let [jd, dt, lat, lon, height] = *v;
+        let r = local_solar_eclipse(jd, dt, lat, lon, height).ok()??;
+        (r.kind == e.kind
+            && r.second_contact.is_some() == e.second_contact.is_some()
+            && r.third_contact.is_some() == e.third_contact.is_some())
+        .then(|| local_eclipse_fields(r))
     };
     let (s, warning) = crate::numeric_slope::std_devs(
-        f, &["jd_tt", "delta_t", "latitude", "longitude", "height_m"], &x, &u,
+        f,
+        &["jd_tt", "delta_t", "latitude", "longitude", "height_m"],
+        &x,
+        &u,
     )?;
     let values = local_eclipse_fields(e);
-    let outputs = core::array::from_fn::<_, 12, _>(|i| Uncertain {
-        value: values[i], std_dev: s[i], warning,
+    let mut outputs = values.map(|value| Uncertain {
+        value,
+        std_dev: 0.0,
+        warning,
     });
-    let [mt, ma, magnitude, moon_sun_ratio, ft, fa, st, sa, tt, ta, lt, la] = outputs;
+    for (o, std_dev) in outputs.iter_mut().zip(s) {
+        o.std_dev = std_dev;
+    }
+    let [
+        mt,
+        ma,
+        magnitude,
+        moon_sun_ratio,
+        ft,
+        fa,
+        st,
+        sa,
+        tt,
+        ta,
+        lt,
+        la,
+    ] = outputs;
     Ok(Some(LocalSolarEclipseU {
         kind: e.kind,
-        maximum: LocalContactU { jd_tt: mt, sun_altitude: ma },
-        magnitude, moon_sun_ratio,
-        first_contact: LocalContactU { jd_tt: ft, sun_altitude: fa },
-        second_contact: e.second_contact.map(|_| LocalContactU { jd_tt: st, sun_altitude: sa }),
-        third_contact: e.third_contact.map(|_| LocalContactU { jd_tt: tt, sun_altitude: ta }),
-        fourth_contact: LocalContactU { jd_tt: lt, sun_altitude: la },
+        maximum: LocalContactU {
+            jd_tt: mt,
+            sun_altitude: ma,
+        },
+        magnitude,
+        moon_sun_ratio,
+        first_contact: LocalContactU {
+            jd_tt: ft,
+            sun_altitude: fa,
+        },
+        second_contact: e.second_contact.map(|_| LocalContactU {
+            jd_tt: st,
+            sun_altitude: sa,
+        }),
+        third_contact: e.third_contact.map(|_| LocalContactU {
+            jd_tt: tt,
+            sun_altitude: ta,
+        }),
+        fourth_contact: LocalContactU {
+            jd_tt: lt,
+            sun_altitude: la,
+        },
     }))
 }
 

@@ -1198,3 +1198,7 @@ Found a fault, or need help? Open a ticket on the [issues page](https://github.c
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+`phases::local_solar_eclipse_u` takes independent measured TT day, delta T (seconds),
+latitude and longitude (radians), and height (metres). It returns contact times (TT days),
+Sun altitudes (radians), magnitude and Moon/Sun diameter ratio with standard deviations.

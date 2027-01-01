@@ -1114,3 +1114,5 @@ It skips with a reason when make is absent; temporary packaging files are cleane
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate perl binding task.

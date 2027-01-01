@@ -117,10 +117,18 @@ fn local_solar_eclipse_rejects_invalid_inputs() {
 fn uncertain_local_eclipse_preserves_all_plain_fields() {
     use ricemath_sky::phases::local_solar_eclipse_u;
     use ricemath_sky::uncertain::Measured;
-    let x = [2_460_409.26, 69.0, 32.78_f64.to_radians(), (-96.80_f64).to_radians(), 150.0];
-    let p = local_solar_eclipse(x[0], x[1], x[2], x[3], x[4]).unwrap().unwrap();
-    let [a,b,c,d,e] = x.map(Measured::exact);
-    let u = local_solar_eclipse_u(a,b,c,d,e).unwrap().unwrap();
+    let x = [
+        2_460_409.26,
+        69.0,
+        32.78_f64.to_radians(),
+        (-96.80_f64).to_radians(),
+        150.0,
+    ];
+    let p = local_solar_eclipse(x[0], x[1], x[2], x[3], x[4])
+        .unwrap()
+        .unwrap();
+    let [a, b, c, d, e] = x.map(Measured::exact);
+    let u = local_solar_eclipse_u(a, b, c, d, e).unwrap().unwrap();
     assert_eq!(u.kind, p.kind);
     assert_eq!(u.magnitude.value.to_bits(), p.magnitude.to_bits());
     assert_eq!(u.moon_sun_ratio.value.to_bits(), p.moon_sun_ratio.to_bits());
@@ -132,7 +140,7 @@ fn uncertain_local_eclipse_preserves_all_plain_fields() {
         (Some(p.fourth_contact), Some(u.fourth_contact)),
     ] {
         assert_eq!(v.is_some(), w.is_some());
-        if let (Some(v), Some(w)) = (v,w) {
+        if let (Some(v), Some(w)) = (v, w) {
             assert_eq!(v.jd_tt.to_bits(), w.jd_tt.value.to_bits());
             assert_eq!(v.sun_altitude.to_bits(), w.sun_altitude.value.to_bits());
             assert_eq!(w.jd_tt.std_dev, 0.0);
@@ -141,4 +149,93 @@ fn uncertain_local_eclipse_preserves_all_plain_fields() {
     }
     assert_eq!(u.magnitude.std_dev, 0.0);
     assert_eq!(u.moon_sun_ratio.std_dev, 0.0);
+}
+
+/// Given a small independent longitude error, when sampled with a fixed seed, then
+/// magnitude and disk-ratio uncertainty agree with the empirical linear response.
+#[test]
+fn uncertain_local_eclipse_matches_fixed_seed_monte_carlo() {
+    use ricemath_sky::phases::local_solar_eclipse_u;
+    use ricemath_sky::uncertain::Measured;
+    let lon = (-96.80_f64).to_radians();
+    let lat = 32.78_f64.to_radians();
+    let sigma = 1e-5;
+    let u = local_solar_eclipse_u(
+        Measured::exact(2_460_409.26),
+        Measured::exact(69.0),
+        Measured::exact(lat),
+        Measured::new(lon, sigma).unwrap(),
+        Measured::exact(150.0),
+    )
+    .unwrap()
+    .unwrap();
+    let center = local_solar_eclipse(2_460_409.26, 69.0, lat, lon, 150.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(u.magnitude.value.to_bits(), center.magnitude.to_bits());
+    let mut seed = 20261231_u64;
+    let mut xx = 0.0;
+    let mut yy = [0.0; 2];
+    // Antithetic pairs remove the mean and quadratic response. Normalise by the
+    // sampled input variance to avoid finite-sample noise in this derivative check.
+    for _ in 0..32 {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        let fraction = f64::from(u32::try_from(seed >> 32).unwrap()) / f64::from(u32::MAX);
+        let dx = sigma * (0.5 + fraction);
+        let a = local_solar_eclipse(2_460_409.26, 69.0, lat, lon + dx, 150.0)
+            .unwrap()
+            .unwrap();
+        let b = local_solar_eclipse(2_460_409.26, 69.0, lat, lon - dx, 150.0)
+            .unwrap()
+            .unwrap();
+        xx += dx * dx;
+        for (sum, d) in yy.iter_mut().zip([
+            (a.magnitude - b.magnitude) / 2.0,
+            (a.moon_sun_ratio - b.moon_sun_ratio) / 2.0,
+        ]) {
+            *sum += d * d;
+        }
+    }
+    for (predicted, squared) in [u.magnitude.std_dev, u.moon_sun_ratio.std_dev]
+        .into_iter()
+        .zip(yy)
+    {
+        let sampled = sigma * (squared / xx).sqrt();
+        assert!(
+            (predicted / sampled - 1.0).abs() <= 1e-6,
+            "{predicted} {sampled}"
+        );
+    }
+}
+
+/// Given an invalid central input or no eclipse, when propagated, then the plain outcome is retained.
+#[test]
+fn uncertain_local_eclipse_retains_errors_and_no_eclipse() {
+    use ricemath_sky::phases::local_solar_eclipse_u;
+    use ricemath_sky::uncertain::{Measured, UncertainError};
+    let r = local_solar_eclipse_u(
+        Measured::exact(f64::NAN),
+        Measured::exact(69.0),
+        Measured::exact(0.5),
+        Measured::exact(0.0),
+        Measured::exact(0.0),
+    );
+    assert!(matches!(
+        r,
+        Err(UncertainError::Plain(Error::InvalidInput {
+            name: "jd_tt",
+            ..
+        }))
+    ));
+    let p = local_solar_eclipse(2_451_545.0, 64.0, 0.0, 0.0, 0.0).unwrap();
+    let r = local_solar_eclipse_u(
+        Measured::exact(2_451_545.0),
+        Measured::exact(64.0),
+        Measured::exact(0.0),
+        Measured::exact(0.0),
+        Measured::exact(0.0),
+    )
+    .unwrap();
+    assert_eq!(p.is_none(), r.is_none());
+    assert!(r.is_none());
 }

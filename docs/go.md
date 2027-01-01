@@ -256,3 +256,5 @@ The optional package `skycgo` (`ricemath.com/sky/cgo`) returns exact Rust result
 | BenchmarkMeanObliquityCgo | 11389 |
 | BenchmarkSunRiseSetGo | 189412 |
 | BenchmarkSunRiseSetCgo | 128680 |
+
+`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate go binding task.

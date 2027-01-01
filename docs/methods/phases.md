@@ -59,3 +59,15 @@ both bodies). The maximum is the least separation of the disk centres within `jd
 contacts are the times where the separation equals the sum (first and fourth) or the difference (second and
 third) of the semidiameters, with the Sun radius 695700 km and the Moon radius 1737.4 km. The Moon limb is
 a circle. No source is named.
+
+## local_solar_eclipse_u
+
+Uses the plain local eclipse model for central values and checked central differences for
+independent measured inputs. The variance is the sum of squared slope times input standard
+deviation. Both sides and two step widths must agree; a domain edge uses a checked one-sided
+slope. Eclipse class and contact presence must match the central result at each sample.
+Absent inner contacts remain absent. Exact inputs are not varied.
+
+Precision: first-order input propagation; the model's truncation error is not included.
+Unstable slopes return `Unavailable`. A two-standard-deviation sample outside the domain or
+central eclipse class raises a `NearLimit` warning. Central values retain the plain result bits.
