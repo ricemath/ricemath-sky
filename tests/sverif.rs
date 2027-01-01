@@ -1159,3 +1159,30 @@ fn phase_angle_near_equal_distances() {
         }
     }
 }
+
+/// Given independent 80-digit geometry, when near-equal distances are evaluated,
+/// then every result meets C9 and a displaced phase angle fails the same predicate.
+#[test]
+fn conjunction_oracle_points() {
+    let data = include_str!("sverif/generated/conjunction.tsv");
+    let source = "tools/sverif/conjunction_points.py";
+    if let Some(hash) = sha256_of(source) {
+        assert!(data.lines().next().unwrap().ends_with(&hash));
+    }
+    assert!(data.contains("precision: 80 digits"));
+    let existing = common::Table::read();
+    let mut count = 0;
+    for line in data.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let row: Vec<f64> = line.split('\t').map(common::num).collect();
+        let got = phase_angle(row[0], row[1], row[2]).unwrap();
+        assert!(common::within((got - row[3]).abs(), row[4]), "{line}: {got}");
+        assert!(!common::within((got + 1e-3 - row[3]).abs(), row[4]));
+        for old in &existing.rows {
+            if old[existing.col("function")] == "phase_angle" {
+                assert_ne!(common::args(&existing, old), row[..3]);
+            }
+        }
+        count += 1;
+    }
+    assert_eq!(count, 77);
+}

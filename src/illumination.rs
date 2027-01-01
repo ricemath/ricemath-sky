@@ -99,7 +99,7 @@ pub fn phase_angle(
     } else {
         moon_distance_km
     };
-    // Ordinary distances keep the unscaled arithmetic bit for bit.
+    // Ordinary distances need no rescaling.
     let (sun, moon) = if scale > 1.0e100 || scale < 1.0e-100 {
         (sun_distance_km / scale, moon_distance_km / scale)
     } else {
