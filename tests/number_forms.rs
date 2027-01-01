@@ -85,7 +85,7 @@ fn binding_generators_accept_number_forms_but_reject_unknown_plain_types() {
     if !tool_present::tool_present("python3", "--version") {
         return;
     }
-    let script = r#"
+    let script = r"
 import pathlib
 import runpy
 import sys
@@ -119,7 +119,7 @@ def missing_omission(path, *args, **kwargs):
 with patch.object(pathlib.Path, 'read_text', missing_omission):
     rebuilt = php['absent_names_text']()
 assert name + '\tthe forms of this language come with its own task\n' in rebuilt
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
