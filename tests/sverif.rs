@@ -1248,3 +1248,21 @@ fn independent_geometry_properties() {
         assert!(common::diff(west - east, PI, "tau").abs() <= angle_bound);
     }
 }
+
+/// Given the historical open cells, when follow-ups are read, then every identifier
+/// has an explicit disposition, evidence or a remaining limitation.
+#[test]
+fn open_findings_have_dispositions() {
+    let report = root_file("docs/sverif/report.md");
+    let followups = root_file("docs/sverif/followups.md");
+    let ledger = followups.split("## Repair evidence and remaining limits").nth(1).unwrap();
+    for line in report.lines().filter(|l| l.starts_with("| D") && l.contains("| SKIPPED |")) {
+        let ids = line.split('|').nth(1).unwrap();
+        for id in ids.split(',').map(str::trim) {
+            assert!(ledger.contains(&format!("`{id}`")), "missing disposition for {id}");
+        }
+    }
+    for finding in ["F1", "F2", "F3"] {
+        assert!(ledger.contains(finding), "missing {finding}");
+    }
+}
