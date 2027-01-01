@@ -31,17 +31,27 @@ def generate() -> str:
     """Translate the explicit array-boundary declarations, rejecting unknown types."""
     source = (ROOT / "capi/src/batch.rs").read_text(encoding="utf-8")
     signatures = re.findall(
-        r'pub unsafe extern "C" fn (rm_sky_\w+_batch)\((.*?)\) -> i32', source, re.DOTALL
+        r'pub unsafe extern "C" fn (rm_sky_\w+_batch)\((.*?)\) -> i32',
+        source,
+        re.DOTALL,
     )
     declarations = []
     for name, arguments in signatures:
-        fields = [field.strip().split(":", 1) for field in arguments.split(",") if field.strip()]
+        fields = [
+            field.strip().split(":", 1)
+            for field in arguments.split(",")
+            if field.strip()
+        ]
         if fields[-1] != ["detail", " *mut RmSkyErrorDetail"]:
             msg = f"{name}: trailing detail required"
             raise ValueError(msg)
-        parameters = ", ".join(TYPES[kind.strip()] + field.strip() for field, kind in fields)
+        parameters = ", ".join(
+            TYPES[kind.strip()] + field.strip() for field, kind in fields
+        )
         declarations.append(f"int32_t {name}({parameters});")
-    return PREAMBLE + "\n".join(declarations) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+    return (
+        PREAMBLE + "\n".join(declarations) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+    )
 
 
 def main() -> int:
