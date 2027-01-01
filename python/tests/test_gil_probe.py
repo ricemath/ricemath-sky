@@ -10,9 +10,10 @@ from pathlib import Path
 
 # isort: split
 import pytest
-from .gil_probe import compare
 
 import pyrmathsky as sky
+
+from .gil_probe import compare
 
 PROBE = Path(__file__).with_name("gil_probe.py")
 
