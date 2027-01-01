@@ -174,7 +174,7 @@ mod tests {
         // variances agree, and an exact input never leaves its central value.
         let f = |x: &[f64; 3]| {
             let [a, b, exact] = *x;
-            (exact == 7.0).then_some([2.0 * a + 3.0 * b, a - b])
+            (exact.to_bits() == 7.0_f64.to_bits()).then_some([2.0 * a + 3.0 * b, a - b])
         };
         let (s, w) =
             super::std_devs(f, &["a", "b", "exact"], &[1.0, 2.0, 7.0], &[0.1, 0.2, 0.0]).unwrap();
