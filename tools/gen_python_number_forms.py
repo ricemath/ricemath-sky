@@ -29,9 +29,7 @@ def render() -> str:
     declarations = dict(re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", header))
     structures = layouts_of(header)
     rows = list(
-        csv.DictReader(
-            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
-        )
+        csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
     )
     forms, examples, omissions, layouts = {}, {}, {}, {}
     for row in rows:
@@ -40,12 +38,13 @@ def render() -> str:
             if row[form] == "-":
                 continue
             key = f"{name}_{suffix}"
+            if name == "equinox_solstice":
+                omissions[key] = "No real input can select f32 dispatch; use the plain form."
+                continue
             if key not in declarations:
                 omissions[key] = "The C binding has no export for this input contract."
                 continue
-            fields = [
-                tuple(p.strip().rsplit(" ", 1)) for p in declarations[key].split(",")
-            ]
+            fields = [tuple(p.strip().rsplit(" ", 1)) for p in declarations[key].split(",")]
             forms[key] = fields
             output = fields[-2][0]
             if output in structures:
@@ -55,7 +54,7 @@ def render() -> str:
             if name == "next_apsis_kepler":
                 example = "2451545.0, 0, 2451545.0, 0.0, 0.0628, 2.0, 0.5"
             examples[name] = ast.literal_eval("[" + example + "]")
-    text = NOTICE + '# Copyright (c) 2026 Kevin J. Rice\n'
+    text = NOTICE + "# Copyright (c) 2026 Kevin J. Rice\n"
     text += '"""C ABI forms and examples selected by docs/number-forms.tsv."""\n\n'
     text += "import json\n\n"
     for name, value in (

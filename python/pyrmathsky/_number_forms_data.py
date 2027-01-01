@@ -2503,24 +2503,6 @@ FORMS = json.loads(
             "*detail"
         ]
     ],
-    "equinox_solstice_f32": [
-        [
-            "int32_t",
-            "year"
-        ],
-        [
-            "uint32_t",
-            "k"
-        ],
-        [
-            "float",
-            "*out"
-        ],
-        [
-            "rm_sky_error_detail",
-            "*detail"
-        ]
-    ],
     "julian_day_f32": [
         [
             "int32_t",
@@ -4053,10 +4035,6 @@ EXAMPLES = json.loads(
         2451545.0,
         0.0
     ],
-    "equinox_solstice": [
-        2024,
-        0
-    ],
     "julian_day": [
         2000,
         1,
@@ -4104,7 +4082,8 @@ OMISSIONS = json.loads(
     "constellation_at_b1875_i64": "The C binding has no export for this input contract.",
     "constellation_at_f32": "The C binding has no export for this input contract.",
     "constellation_at_ratio": "The C binding has no export for this input contract.",
-    "constellation_at_i64": "The C binding has no export for this input contract."
+    "constellation_at_i64": "The C binding has no export for this input contract.",
+    "equinox_solstice_f32": "No real input can select f32 dispatch; use the plain form."
 }
 """,
 )
