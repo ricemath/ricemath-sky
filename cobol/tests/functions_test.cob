@@ -6,6 +6,17 @@ data division.
 working-storage section.
 copy "rmsky-constants.cpy".
 copy "rmsky-types.cpy".
+01 sun-year usage binary-long signed.
+01 sun-month usage binary-long signed.
+01 sun-day usage binary-long signed.
+01 sun-offset usage comp-2.
+01 sun-lat usage comp-2.
+01 sun-lon usage comp-2.
+01 sun-count usage binary-long value 0.
+01 sun-view based.
+   05 clock-hour usage comp-2 occurs 9.
+   05 clock-present usage binary-long signed occurs 9.
+01 sun-slot usage binary-long.
 01 line-in pic x(2100).
 01 line-z pic x(2101).
 01 fld pic x(1100) occurs 12.
@@ -49,6 +60,7 @@ copy "rmsky-types.cpy".
 01 half usage comp-2 value 0.5.
 procedure division.
 main-line.
+    perform sun-times
     perform constellations
     perform local-eclipses
     perform invalid-inputs
@@ -290,4 +302,72 @@ invalid-inputs.
         add 1 to failures
         display "FAIL good call after bad call"
     end-if.
+
+sun-times.
+    set address of sun-view to address of rm-sky-sun-times-values
+    move z"tests/data/whole_task.tsv" to path-z
+    perform open-file
+    perform until 1 = 0
+        move low-values to line-in
+        call "rmt_line" using line-in by value 2100 returning got
+        if got = 0 exit perform end-if
+        inspect line-in replacing all x"00" by space
+        perform split-line
+        if fld(1) = "sun_times"
+            compute sun-year = function numval(fld(3))
+            compute sun-month = function numval(fld(4))
+            compute sun-day = function numval(fld(5))
+            move low-values to num-text
+            move function trim(fld(6)) to num-text
+            perform number-of
+            move y to sun-offset
+            move low-values to num-text
+            move function trim(fld(7)) to num-text
+            perform number-of
+            move y to sun-lat
+            move low-values to num-text
+            move function trim(fld(8)) to num-text
+            perform number-of
+            move y to sun-lon
+            call "rm_sky_sun_times" using by value sun-year sun-month sun-day
+                sun-offset sun-lat sun-lon
+                by reference rm-sky-sun-times-values rm-sky-error-detail returning st
+            evaluate function trim(fld(2))
+              when "sunrise" move 1 to sun-slot
+              when "noon" move 2 to sun-slot
+              when "sunset" move 3 to sun-slot
+              when "civil_dawn" move 4 to sun-slot
+              when "civil_dusk" move 5 to sun-slot
+              when "nautical_dawn" move 6 to sun-slot
+              when "nautical_dusk" move 7 to sun-slot
+              when "astronomical_dawn" move 8 to sun-slot
+              when "astronomical_dusk" move 9 to sun-slot
+              when other move 0 to sun-slot
+            end-evaluate
+            if st not = 0 or sun-slot = 0
+                add 1 to failures
+            else
+                if fld(9) = "-"
+                    if clock-present(sun-slot) not = 0 add 1 to failures end-if
+                else
+                    move low-values to num-text
+                    move function trim(fld(9)) to num-text
+                    perform number-of
+                    move y to o-val
+                    move low-values to num-text
+                    move function trim(fld(10)) to num-text
+                    perform number-of
+                    move y to tol
+                    if clock-present(sun-slot) not = 1 or
+                        function abs(clock-hour(sun-slot) - o-val) > tol
+                        add 1 to failures
+                    end-if
+                end-if
+            end-if
+            add 1 to sun-count
+        end-if
+    end-perform
+    if sun-count not = 45 add 1 to failures end-if
+    display "sun times replay: " sun-count " rows".
+
 end program functions-test.
