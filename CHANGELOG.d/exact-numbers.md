@@ -1,0 +1,2 @@
+- Add an exact-decimal Rust source checker with in-memory self-tests and a gate step.
+- Protect eight existing hand-written Rust files; document the exact-number rule, citation marks and the twelve files deferred with 237 refused literals.
