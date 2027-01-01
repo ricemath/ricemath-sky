@@ -33,6 +33,8 @@ Done in part 2: `Phases.Lunar_Shadow_Radii`, `Next_Moon_Apsis`, `Next_Moon_Node`
 
 The user page `docs/pages/ada-uncertainty.md` lists every function with a `Measured` overload, each with a plain call and a call with an uncertainty. `tools/gen_ada_uncertainty_docs.py` writes it; do not edit it by hand.
 
+`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate ada binding task.
+
 ## Functions
 
 Each function below is in a generic package. Make the packages once, as in this setup. Every function returns a result record with `Ok`, `Value` and `Fault`.
@@ -522,6 +524,21 @@ R : constant Sun_Ev.Rs.Events_Results.Result := Sun_Ev.Sun_Rise_Set (Jd_Ut1_Star
 
 **It fails when:** an input is not a number or is outside its range, or the Sun position has no value. Then `R.Ok` is `False` and `R.Fault` holds the error. Read it with `Ricemath_Sky.Error_Text (R.Fault)`. No exception is raised.
 
+### `Sun_Events.Sun_Times`
+
+`Sun_Times (Year, Month, Day, Utc_Offset_Hours, Latitude_Deg, Longitude_Deg)`
+returns `Sun_Times_Results.Result`, with the same `Ok`/`Fault` convention as
+other calls. The Gregorian date must exist. The year is in [-9999, 9999],
+the UTC offset including summer time is in [-14, 14] hours, latitude is
+in [-90, 90] degrees north and longitude in [-180, 180] degrees east.
+The result contains `Sunrise`, `Noon`, `Sunset`, `Civil_Dawn`, `Civil_Dusk`,
+`Nautical_Dawn`, `Nautical_Dusk`, `Astronomical_Dawn`, `Astronomical_Dusk`.
+Each is an `Optional_Time`: `Present` distinguishes an absent event;
+its `Jd` field holds local clock hours for this call.
+`Day_Length` is hours, `Delta_T` is seconds, and `Kind` is `Normal`,
+`Polar_Day` or `Polar_Night`. Use `Long_Float` for clock-hour accuracy:
+`Float` cannot resolve Julian-day event times to the reference tolerance.
+
 ### `Twilight`
 
 **In plain words:** Tells you when the sky becomes light in the morning and dark in the evening. You choose how dark: civil, nautical or astronomical.
@@ -737,22 +754,3 @@ The gate builds the AUnit tests in `ada/tests` in a new folder and runs them fro
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-<<<<<<< HEAD
-`local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate ada binding task.
-=======
-### `Sun_Events.Sun_Times`
-
-`Sun_Times (Year, Month, Day, Utc_Offset_Hours, Latitude_Deg, Longitude_Deg)`
-returns `Sun_Times_Results.Result`, with the same `Ok`/`Fault` convention as
-other calls. The Gregorian date must exist. The year is in [-9999, 9999],
-the UTC offset including summer time is in [-14, 14] hours, latitude is
-in [-90, 90] degrees north and longitude in [-180, 180] degrees east.
-The result contains `Sunrise`, `Noon`, `Sunset`, `Civil_Dawn`, `Civil_Dusk`,
-`Nautical_Dawn`, `Nautical_Dusk`, `Astronomical_Dawn`, `Astronomical_Dusk`.
-Each is an `Optional_Time`: `Present` distinguishes an absent event;
-its `Jd` field holds local clock hours for this call.
-`Day_Length` is hours, `Delta_T` is seconds, and `Kind` is `Normal`,
-`Polar_Day` or `Polar_Night`. Use `Long_Float` for clock-hour accuracy:
-`Float` cannot resolve Julian-day event times to the reference tolerance.
->>>>>>> d1f43dcf848ccc645d61316bbbb6131398594dc3
