@@ -18,6 +18,19 @@ macro_rules! println {
     };
 }
 
+/// Whether `src/generated/` declares the name: the tool of the number forms writes its documentation.
+fn is_generated(name: &str) -> bool {
+    let dir = format!("{}/src/generated", env!("CARGO_MANIFEST_DIR"));
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return false;
+    };
+    let needle = format!("pub fn {name}(");
+    entries
+        .filter_map(Result::ok)
+        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+        .any(|text| text.contains(&needle))
+}
+
 /// Given root exports, when the README is read, then every function has an index row.
 #[test]
 fn readme_covers_root_functions_and_sections() {
@@ -41,7 +54,7 @@ fn readme_covers_root_functions_and_sections() {
         let declaration = export.split(';').next().unwrap();
         let names = declaration.split_once("::").unwrap().1;
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
-            if name.chars().next().is_some_and(char::is_lowercase) {
+            if name.chars().next().is_some_and(char::is_lowercase) && !is_generated(name) {
                 let row = format!("\n- [`{name}`](#{name}): returns ");
                 assert!(readme.contains(&row), "{name}");
             }
@@ -356,7 +369,7 @@ fn readme_has_a_full_section_for_each_function() {
             .unwrap()
             .1;
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
-            if !name.chars().next().is_some_and(char::is_lowercase) {
+            if !name.chars().next().is_some_and(char::is_lowercase) || is_generated(name) {
                 continue;
             }
             let heading = format!("\n### `{name}`\n");

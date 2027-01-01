@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+phase_angle	yes	rounded	yes	rounded	yes		0.0, 150_000_000.0, 400_000.0	
+illuminated_fraction	yes	rounded	yes	rounded	yes		0.0	
+bright_limb_angle	yes	rounded	yes	rounded	yes		1.0, 0.4, 1.0, 0.0	

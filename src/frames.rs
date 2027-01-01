@@ -1612,3 +1612,8 @@ pair2!(
     longitude = "1.0",
     latitude = "0.2"
 );
+
+#[rustfmt::skip]
+#[path = "generated/frames.rs"]
+mod forms;
+pub use forms::*;

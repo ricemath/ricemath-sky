@@ -1,0 +1,1 @@
+- Number forms `_f32` and `_ratio` for the modules constellations, frames, illumination, moon, moon_events, parallax, phases, planet_events, refraction, riseset, sun, sun_events, time and whole_task.

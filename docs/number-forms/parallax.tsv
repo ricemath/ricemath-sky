@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+geocentric_observer	yes	rounded	yes	rounded	yes		0.0, 0.0	
+topocentric_equatorial	yes	rounded	yes	rounded	yes		1.0, 0.0, 1_000_000.0, 0.0, 0.0, 1.0	
