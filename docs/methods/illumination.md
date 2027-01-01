@@ -43,3 +43,8 @@ towards the east, from the equatorial place `(a0, d0)` of the Sun and `(a, d)` o
 
 Steps of the code: `chi = atan2(cos d0 sin(a0 - a), sin d0 cos d - cos d0 sin d cos(a0 - a))`, reduced to
 `[0, 2 pi)`. Source: the textbook formula (Meeus, named in the spec); not read, so no derivation is claimed.
+
+The distance difference is formed before common scaling. Subtracting separately
+rounded normalized distances can discard the difference of adjacent input values.
+For nearby positive distances this subtraction is exact by binary floating-point
+cancellation, and scaling the difference preserves its information.

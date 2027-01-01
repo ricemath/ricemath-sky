@@ -1216,6 +1216,12 @@ fn independent_geometry_properties() {
             angular_separation(0.71, 0.23, far.right_ascension, far.declination).unwrap() <= bound
         );
     }
+    // On the equator at hour angle 0.71, subtracting the observer vector
+    // increases the zenith distance of a finite-distance body.
+    let top = topocentric_equatorial(0.0, 0.0, 384_127.0, 0.0, 0.0, 0.71).unwrap();
+    let geocentric = equatorial_to_horizontal(0.71, 0.0, 0.0).unwrap();
+    let local = equatorial_to_horizontal(0.71 - top.right_ascension, top.declination, 0.0).unwrap();
+    assert!(local.altitude < geocentric.altitude);
     for lat in [0.37, 0.91, 1.23] {
         assert!(frames::parallactic_angle(0.0, -0.21, lat).unwrap().abs() <= angle_bound);
     }
@@ -1255,11 +1261,20 @@ fn independent_geometry_properties() {
 fn open_findings_have_dispositions() {
     let report = root_file("docs/sverif/report.md");
     let followups = root_file("docs/sverif/followups.md");
-    let ledger = followups.split("## Repair evidence and remaining limits").nth(1).unwrap();
-    for line in report.lines().filter(|l| l.starts_with("| D") && l.contains("| SKIPPED |")) {
+    let ledger = followups
+        .split("## Repair evidence and remaining limits")
+        .nth(1)
+        .unwrap();
+    for line in report
+        .lines()
+        .filter(|l| l.starts_with("| D") && l.contains("| SKIPPED |"))
+    {
         let ids = line.split('|').nth(1).unwrap();
         for id in ids.split(',').map(str::trim) {
-            assert!(ledger.contains(&format!("`{id}`")), "missing disposition for {id}");
+            assert!(
+                ledger.contains(&format!("`{id}`")),
+                "missing disposition for {id}"
+            );
         }
     }
     for finding in ["F1", "F2", "F3"] {
