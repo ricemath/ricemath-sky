@@ -278,3 +278,32 @@ reserved for the factory by the session instructions and was not run here. Its
 result is not inferred from the focused checks. F2's exhaustive coverage and
 semantic audit gaps remain explicitly open in the follow-up ledger; passing the
 new tests alone does not close those gaps.
+
+Final focused checks:
+
+- Verification suite: 26 passed, zero failures/ignores, 4.13 seconds. This includes
+  `open_findings_have_dispositions`, which failed before the ledger was added.
+- The new 77-point oracle replay also passes through pure Go
+  (`TestSverifConjunctionOraclePureGo`), ctypes/C
+  (`test_conjunction_oracle_through_ctypes`), wasm Sky and wasm F64.
+  The wasm declaration/geometry recheck completes in 48.9 ms.
+- The dependent Rust checks pass: 75 library unit tests, 8 illumination tests,
+  7 phase tests, 7 `mutants_1_phases` tests, 5 `mutants_3_phases` tests,
+  5 `mutants_5_phases_illumination` tests, 4 `mutants_7_phases_sun_events` tests,
+  3 `mutants_8_phases_sun_events` tests, 4 uncertain-phase tests,
+  2 uncertain-reference tests and 2 number-form tests.
+- Three older scaling mutation witnesses asserted pi/2 exactly when the Moon
+  distance was made with a rounded cosine. That rounded product does not make the
+  mathematical triangle denominator zero. They now pin the stable unscaled
+  half-angle arithmetic, retaining exact-bit comparisons, the original grids and
+  the exact 1e-100/1e100 scaling-threshold checks. Independent oracle agreement is
+  checked separately. No tolerance was widened.
+- Full pure Go/cgo tests and `go vet` pass. `golangci-lint` reports zero issues;
+  its cache writes outside the checkout were unavailable, without affecting its
+  result. Source/spec/fixture/bibliography/number-form checks, Rust formatting,
+  Clippy, Python tool lint/format and basics checks pass.
+
+Work remains in the F2 continuation boundaries of the follow-up ledger. In
+particular, this change does not claim exhaustive per-argument extremes,
+item-by-item semantic documentation validation or every route P mutation. The
+full gate is pending the factory; no gate pass is claimed in this session.

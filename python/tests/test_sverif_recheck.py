@@ -34,6 +34,7 @@ _INTEGER_ARGS = {
 _MIN_COVERED, _MIN_ROWS, _TIME_LIMIT, _NO_VALUE = 25, 100, 5.0, 2
 _FUNCTION_COUNT, _PYTHON_COUNT, _NO_CONVERGENCE = 55, 53, 3
 _ROW_FUNCTIONS = ("constellation_at", "constellation_at_b1875")
+_CONJUNCTION_ROWS = 77
 
 
 def _expect(condition: object, message: str) -> None:
@@ -245,4 +246,4 @@ def test_conjunction_oracle_through_ctypes() -> None:
         got = sky.phase_angle(elongation, sun, moon)
         _expect(abs(got - expected) <= tolerance, f"{line}: {got}")
         rows += 1
-    _expect(rows == 77, f"checked {rows} conjunction references")
+    _expect(rows == _CONJUNCTION_ROWS, f"checked {rows} conjunction references")
