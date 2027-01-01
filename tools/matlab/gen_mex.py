@@ -53,6 +53,9 @@ def bindings() -> tuple[list[Binding], list[str]]:
                for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\}", header)}
     bound, skipped = [], []
     for name, params in re.findall(r"int32_t rm_sky_(\w+)\(([^;]+)\);", header):
+        # The forms of this language come with its own task.
+        if name.endswith(("_f32", "_ratio", "_i64")):
+            continue
         if name == "error_kind" or name in NOT_IN_MATLAB:
             continue
         args = [tuple(p.strip().rsplit(" ", 1)) for p in params.split(",")]

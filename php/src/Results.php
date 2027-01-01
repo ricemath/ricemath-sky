@@ -304,6 +304,16 @@ final readonly class RmRatio
     }
 }
 
+/** Result of the C struct rm_sky_shadow_radii. */
+final readonly class ShadowRadii
+{
+    public function __construct(
+        public float $umbra,
+        public float $penumbra,
+    ) {
+    }
+}
+
 /** Result of the C struct rm_sky_nutation_measured. */
 final readonly class NutationMeasured
 {

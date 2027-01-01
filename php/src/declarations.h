@@ -26,6 +26,7 @@ typedef struct rm_sky_moon_node { int32_t ascending; double jd_tt; } rm_sky_moon
 typedef struct rm_sky_lunar_eclipse { int32_t kind; double jd_tt; double separation; double umbral_magnitude; double penumbral_magnitude; } rm_sky_lunar_eclipse;
 typedef struct rm_sky_solar_eclipse { int32_t kind; double jd_tt; double axis_distance; } rm_sky_solar_eclipse;
 typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
+typedef struct rm_sky_shadow_radii { double umbra; double penumbra; } rm_sky_shadow_radii;
 typedef struct rm_sky_nutation_values_f32 { float longitude; float obliquity; } rm_sky_nutation_values_f32;
 typedef struct rm_sky_equatorial_f32 { float right_ascension; float declination; } rm_sky_equatorial_f32;
 typedef struct rm_sky_ecliptic_f32 { float longitude; float latitude; } rm_sky_ecliptic_f32;
@@ -39,6 +40,7 @@ typedef struct rm_sky_moon_illumination_values_f32 { float elongation; float pha
 typedef struct rm_sky_moon_quarter_f32 { int32_t quarter; float jd_tt; } rm_sky_moon_quarter_f32;
 typedef struct rm_sky_moon_apsis_f32 { int32_t perigee; float jd_tt; float distance; } rm_sky_moon_apsis_f32;
 typedef struct rm_sky_moon_node_f32 { int32_t ascending; float jd_tt; } rm_sky_moon_node_f32;
+typedef struct rm_sky_shadow_radii_f32 { float umbra; float penumbra; } rm_sky_shadow_radii_f32;
 typedef struct rm_sky_lunar_eclipse_f32 { int32_t kind; float jd_tt; float separation; float umbral_magnitude; float penumbral_magnitude; } rm_sky_lunar_eclipse_f32;
 typedef struct rm_sky_solar_eclipse_f32 { int32_t kind; float jd_tt; float axis_distance; } rm_sky_solar_eclipse_f32;
 typedef struct rm_sky_local_eclipse_f32 { int32_t has_eclipse; int32_t has_second_contact; int32_t has_third_contact; int32_t kind; float maximum_jd_tt; float maximum_sun_altitude; float magnitude; float moon_sun_ratio; float first_contact_jd_tt; float first_contact_sun_altitude; float second_contact_jd_tt; float second_contact_sun_altitude; float third_contact_jd_tt; float third_contact_sun_altitude; float fourth_contact_jd_tt; float fourth_contact_sun_altitude; } rm_sky_local_eclipse_f32;
@@ -225,6 +227,9 @@ int32_t rm_sky_next_moon_apsis_i64(int64_t jd_tt, rm_sky_moon_apsis *out, rm_sky
 int32_t rm_sky_next_moon_node_f32(float jd_tt, rm_sky_moon_node_f32 *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_moon_node_ratio(rm_ratio jd_tt, rm_sky_moon_node *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_moon_node_i64(int64_t jd_tt, rm_sky_moon_node *out, rm_sky_error_detail *detail);
+int32_t rm_sky_lunar_shadow_radii_f32(float jd_tt, rm_sky_shadow_radii_f32 *out, rm_sky_error_detail *detail);
+int32_t rm_sky_lunar_shadow_radii_ratio(rm_ratio jd_tt, rm_sky_shadow_radii *out, rm_sky_error_detail *detail);
+int32_t rm_sky_lunar_shadow_radii_i64(int64_t jd_tt, rm_sky_shadow_radii *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_lunar_eclipse_f32(float jd_tt, rm_sky_lunar_eclipse_f32 *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_lunar_eclipse_ratio(rm_ratio jd_tt, rm_sky_lunar_eclipse *out, rm_sky_error_detail *detail);
 int32_t rm_sky_next_lunar_eclipse_i64(int64_t jd_tt, rm_sky_lunar_eclipse *out, rm_sky_error_detail *detail);

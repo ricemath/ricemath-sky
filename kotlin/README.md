@@ -222,6 +222,9 @@ standard deviation share the line of the plain function.
 | `localSolarEclipseI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `localSolarEclipseRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `lunarShadowRadii` | `jdTt` (days) | a `ShadowRadii` record with `umbra` and `penumbra` in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
+| `lunarShadowRadiiF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
+| `lunarShadowRadiiI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
+| `lunarShadowRadiiRatio` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |
 | `meanObliquity` | `jdTt` (days) | the mean tilt of the axis, in radians | `Measured` arguments give a `MeasuredResult` (value, standard deviation) | Not in this package |
 | `meanObliquityF32` (not in this package) | - | - | No uncertain form in the C library | Not in this package |
 | `meanObliquityI64` (not in this package) | - | - | No uncertain form in the C library | No float form in the C library |

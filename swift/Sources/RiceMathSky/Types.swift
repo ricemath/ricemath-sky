@@ -743,6 +743,25 @@ public struct Ratio: Sendable, Equatable {
     }
 }
 
+public struct ShadowRadii: Sendable, Equatable {
+    public var umbra: Double
+    public var penumbra: Double
+    public init(umbra: Double, penumbra: Double) {
+        self.umbra = umbra
+        self.penumbra = penumbra
+    }
+    init(_ c: rm_sky_shadow_radii) {
+        umbra = c.umbra
+        penumbra = c.penumbra
+    }
+    var c: rm_sky_shadow_radii {
+        var r = rm_sky_shadow_radii()
+        r.umbra = umbra
+        r.penumbra = penumbra
+        return r
+    }
+}
+
 public struct NutationMeasured: Sendable, Equatable {
     public var longitude: MeasuredOut
     public var obliquity: MeasuredOut

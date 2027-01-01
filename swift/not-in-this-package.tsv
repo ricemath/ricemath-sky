@@ -56,6 +56,9 @@ rm_sky_julian_day_ratio	the forms of this language come with its own task
 rm_sky_local_solar_eclipse_f32	the forms of this language come with its own task
 rm_sky_local_solar_eclipse_i64	the forms of this language come with its own task
 rm_sky_local_solar_eclipse_ratio	the forms of this language come with its own task
+rm_sky_lunar_shadow_radii_f32	the forms of this language come with its own task
+rm_sky_lunar_shadow_radii_i64	the forms of this language come with its own task
+rm_sky_lunar_shadow_radii_ratio	the forms of this language come with its own task
 rm_sky_mean_obliquity_f32	the forms of this language come with its own task
 rm_sky_mean_obliquity_i64	the forms of this language come with its own task
 rm_sky_mean_obliquity_ratio	the forms of this language come with its own task

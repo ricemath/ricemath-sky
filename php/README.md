@@ -284,6 +284,9 @@ declarations are in `src/declarations.h`):
 | `rm_sky_next_moon_node_f32` | the forms of this language come with its own task |
 | `rm_sky_next_moon_node_ratio` | the forms of this language come with its own task |
 | `rm_sky_next_moon_node_i64` | the forms of this language come with its own task |
+| `rm_sky_lunar_shadow_radii_f32` | the forms of this language come with its own task |
+| `rm_sky_lunar_shadow_radii_ratio` | the forms of this language come with its own task |
+| `rm_sky_lunar_shadow_radii_i64` | the forms of this language come with its own task |
 | `rm_sky_next_lunar_eclipse_f32` | the forms of this language come with its own task |
 | `rm_sky_next_lunar_eclipse_ratio` | the forms of this language come with its own task |
 | `rm_sky_next_lunar_eclipse_i64` | the forms of this language come with its own task |

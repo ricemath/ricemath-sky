@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 362] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 365] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation_f32 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_angular_separation_f32_u as *mut ()),
@@ -160,9 +160,12 @@ pub(crate) static KEEP: [AtomicPtr<()>; 362] = [
     AtomicPtr::new(ricemath_sky_capi::rm_sky_local_solar_eclipse_i64 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_local_solar_eclipse_ratio as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_f32 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_i64 as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_propagate as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_ratio as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_lunar_shadow_radii_u as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_mean_obliquity as *mut ()),
     AtomicPtr::new(ricemath_sky_capi::rm_sky_mean_obliquity_f32 as *mut ()),
