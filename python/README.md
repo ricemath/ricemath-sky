@@ -2193,6 +2193,54 @@ An event that does not occur is `None`.
 - **Phase angle:** the angle Sun-Moon-Earth, seen from the Moon. It is zero at full Moon.
 - **Astronomical unit (AU):** the average distance from the Earth to the Sun. It is about 149.6 million kilometres.
 
+Use the same function name for each number type. Real arguments that are all Python
+`float` use the usual double precision backend, with the same result bits:
+
+```python
+>>> import pyrmathsky as sky
+>>> sky.tt_from_ut1(1.0, 86400.0)
+2.0
+>>> sky.tt_from_ut1(1, 86400)
+Fraction(2, 1)
+>>> from fractions import Fraction
+>>> sky.tt_from_ut1(Fraction(1, 2), Fraction(86400))
+Fraction(3, 2)
+>>> import numpy as np
+>>> sky.tt_from_ut1(np.float32(1), np.float32(86400))
+2.0
+```
+
+Integers and `fractions.Fraction` select the ratio form. The two time scale
+conversions return an exact `Fraction`; other results are rounded as stated in the
+number forms index. Ratio numerators and positive denominators must fit signed
+64-bit integers. Rounded forms reject an integer such as `2**53 + 1` when converting
+it to double precision would lose bits. With a `float` beside an integer or fraction,
+the plain backend is used, and each integer must still be exactly representable.
+A zero denominator is refused by `Fraction` before the function is called.
+Booleans are refused.
+
+Real arguments that are all `numpy.float32` select the single precision C form.
+Numpy is optional: importing this package does not import numpy. Mixed single and
+double precision real arguments are refused. Values outside single precision range
+become nonfinite and the native input checks reject them. Results use the existing
+Python scalar and record classes, with single precision values stored in their
+floating fields. Single precision Julian days have much less time resolution.
+
+The following forms have no Python dispatch:
+
+- `constellation_at_f32`, `constellation_at_ratio`, `constellation_at_i64`,
+  `constellation_at_b1875_f32`, `constellation_at_b1875_ratio`, and
+  `constellation_at_b1875_i64`: the existing boundary list input requires an array,
+  and the C binding has no corresponding number form export.
+- `equinox_solstice_f32`: its inputs are calendar integers, so no real argument
+  can select single precision. Use the plain form.
+
+Callback searches (`rise_transit_set`, `next_apsis_search`, and
+`planet_transit_search`) retain the forms in the shared index: there is no scalar
+number form for the callback or its returned structure. Functions with `-` in the
+index do not gain a form. The Kepler binding already takes its orbit as separate
+scalar arguments, so it supports the generated forms without a library allocation.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-sky/blob/main/docs/validation-report.json) covers all 27 functions.
@@ -2246,53 +2294,3 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sky/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Number types
-
-Use the same function name for each number type. Real arguments that are all Python
-`float` use the usual double precision backend, with the same result bits:
-
-```python
->>> import pyrmathsky as sky
->>> sky.tt_from_ut1(1.0, 86400.0)
-2.0
->>> sky.tt_from_ut1(1, 86400)
-Fraction(2, 1)
->>> from fractions import Fraction
->>> sky.tt_from_ut1(Fraction(1, 2), Fraction(86400))
-Fraction(3, 2)
->>> import numpy as np
->>> sky.tt_from_ut1(np.float32(1), np.float32(86400))
-2.0
-```
-
-Integers and `fractions.Fraction` select the ratio form. The two time scale
-conversions return an exact `Fraction`; other results are rounded as stated in the
-number forms index. Ratio numerators and positive denominators must fit signed
-64-bit integers. Rounded forms reject an integer such as `2**53 + 1` when converting
-it to double precision would lose bits. With a `float` beside an integer or fraction,
-the plain backend is used, and each integer must still be exactly representable.
-A zero denominator is refused by `Fraction` before the function is called.
-Booleans are refused.
-
-Real arguments that are all `numpy.float32` select the single precision C form.
-Numpy is optional: importing this package does not import numpy. Mixed single and
-double precision real arguments are refused. Values outside single precision range
-become nonfinite and the native input checks reject them. Results use the existing
-Python scalar and record classes, with single precision values stored in their
-floating fields. Single precision Julian days have much less time resolution.
-
-The following forms have no Python dispatch:
-
-- `constellation_at_f32`, `constellation_at_ratio`, `constellation_at_i64`,
-  `constellation_at_b1875_f32`, `constellation_at_b1875_ratio`, and
-  `constellation_at_b1875_i64`: the existing boundary list input requires an array,
-  and the C binding has no corresponding number form export.
-- `equinox_solstice_f32`: its inputs are calendar integers, so no real argument
-  can select single precision. Use the plain form.
-
-Callback searches (`rise_transit_set`, `next_apsis_search`, and
-`planet_transit_search`) retain the forms in the shared index: there is no scalar
-number form for the callback or its returned structure. Functions with `-` in the
-index do not gain a form. The Kepler binding already takes its orbit as separate
-scalar arguments, so it supports the generated forms without a library allocation.

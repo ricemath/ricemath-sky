@@ -9,7 +9,7 @@ from collections.abc import Callable
 from fractions import Fraction
 
 from . import _eclipses, _extra, _planets
-from ._errors import check
+from ._errors import SkyError, check
 from ._native import LIB, TYPES
 from ._number_forms_data import FORMS, LAYOUTS
 from ._time_frames import _RESULTS
@@ -102,7 +102,17 @@ def _native(key: str, values: list[object]) -> object:
         ct.POINTER(TYPES["error_detail"]),
     ]
     function.restype = ct.c_int32
-    check(function(*values, ct.byref(result), ct.byref(detail)), detail)
+    try:
+        check(function(*values, ct.byref(result), ct.byref(detail)), detail)
+    except SkyError as error:
+        package = sys.modules[__package__]
+        kind = getattr(package, type(error).__name__)
+        if kind is type(error):
+            raise
+        converted = kind(str(error))
+        for field in ("code", "kind", "kind_name", "position", "field", "reason"):
+            setattr(converted, field, getattr(error, field))
+        raise converted from error
     return _result(result, output)
 
 
