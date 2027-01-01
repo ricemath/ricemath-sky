@@ -15,15 +15,24 @@ from ._native import LIB, TYPES
 from ._number_forms_data import FORMS, LAYOUTS
 from ._time_frames import _RESULTS
 
-_C_TYPES = {
+_C_TYPES: dict[str, type] = {
     "float": ct.c_float,
     "double": ct.c_double,
     "int32_t": ct.c_int32,
     "uint32_t": ct.c_uint32,
     "int64_t": ct.c_int64,
 }
-_RATIO = type("_Ratio", (ct.Structure,), {"_fields_": [("num", ct.c_int64), ("den", ct.c_int64)]})
-_C_TYPES["rm_ratio"] = _RATIO
+
+
+class _Ratio(ct.Structure):
+    """Signed numerator and denominator of a native exact result."""
+
+    _fields_ = [("num", ct.c_int64), ("den", ct.c_int64)]
+    num: int
+    den: int
+
+
+_C_TYPES["rm_ratio"] = _Ratio
 for _name, _fields in LAYOUTS.items():
     if _name != "rm_ratio":
         _C_TYPES[_name] = type(
@@ -41,7 +50,7 @@ def _float32(value: object) -> bool:
 
 def _checked_float(value: object) -> float:
     """Convert a plain mixed argument and refuse loss of integer bits."""
-    result = float(cast(SupportsFloat, value))
+    result = float(cast("SupportsFloat", value))
     if isinstance(value, int) and result != value:
         message = "integer cannot be represented exactly as a float"
         raise ValueError(message)
@@ -54,7 +63,7 @@ def _ratio(value: int | Fraction) -> ct.Structure:
     if not -(2**63) <= fraction.numerator < 2**63 or not 0 < fraction.denominator < 2**63:
         message = "ratio numerator or denominator outside signed 64-bit range"
         raise OverflowError(message)
-    return _RATIO(fraction.numerator, fraction.denominator)
+    return _Ratio(fraction.numerator, fraction.denominator)
 
 
 def _eclipse(out: ct.Structure) -> object:
@@ -82,9 +91,10 @@ def _eclipse(out: ct.Structure) -> object:
 def _result(out: object, ctype: str) -> object:
     """Preserve the plain binding's result classes, enums and optional fields."""
     if ctype == "rm_ratio":
-        return Fraction(getattr(out, "num"), getattr(out, "den"))
+        ratio = cast("_Ratio", out)
+        return Fraction(ratio.num, ratio.den)
     if not isinstance(out, ct.Structure):
-        return getattr(out, "value")
+        return cast("ct.c_float | ct.c_double | ct.c_int32 | ct.c_uint32 | ct.c_int64", out).value
     base = ctype.removeprefix("rm_sky_").removesuffix("_f32")
     if base == "local_eclipse":
         return _eclipse(out)
@@ -106,7 +116,8 @@ def _native(key: str, values: list[object]) -> object:
     try:
         check(function(*values, ct.byref(result), ct.byref(detail)), detail)
     except SkyError as error:
-        package = sys.modules[__package__ or "pyrmathsky"]
+        assert __package__ is not None
+        package = sys.modules[__package__]
         kind = getattr(package, type(error).__name__)
         if kind is type(error):
             raise
