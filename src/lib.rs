@@ -76,19 +76,44 @@ pub use time::CalendarDate;
 
 // Root-level functions and result types.
 pub use frames::{
-    angular_separation, ecliptic_to_equatorial, equatorial_to_horizontal,
-    greenwich_apparent_sidereal_time, greenwich_mean_sidereal_time, mean_obliquity, nutation,
+    angular_separation, angular_separation_f32, angular_separation_ratio, ecliptic_to_equatorial,
+    ecliptic_to_equatorial_f32, ecliptic_to_equatorial_ratio, equatorial_to_horizontal,
+    equatorial_to_horizontal_f32, equatorial_to_horizontal_ratio, greenwich_apparent_sidereal_time,
+    greenwich_apparent_sidereal_time_f32, greenwich_apparent_sidereal_time_ratio,
+    greenwich_mean_sidereal_time, greenwich_mean_sidereal_time_f32,
+    greenwich_mean_sidereal_time_ratio, mean_obliquity, mean_obliquity_f32, mean_obliquity_ratio,
+    nutation, nutation_f32, nutation_ratio,
 };
-pub use illumination::{bright_limb_angle, illuminated_fraction, phase_angle};
-pub use moon::{MoonPosition, moon_position};
+pub use illumination::{
+    bright_limb_angle, bright_limb_angle_f32, bright_limb_angle_ratio, illuminated_fraction,
+    illuminated_fraction_f32, illuminated_fraction_ratio, phase_angle, phase_angle_f32,
+    phase_angle_ratio,
+};
+pub use moon::{MoonPosition, moon_position, moon_position_f32, moon_position_ratio};
 pub use moon_events::moon_rise_set;
-pub use parallax::{ObserverPosition, geocentric_observer, topocentric_equatorial};
-pub use phases::{MoonIllumination, MoonQuarter, Quarter, moon_illumination, next_moon_quarter};
-pub use refraction::{refraction_from_apparent, refraction_from_true};
+pub use parallax::{
+    ObserverPosition, geocentric_observer, geocentric_observer_f32, geocentric_observer_ratio,
+    topocentric_equatorial, topocentric_equatorial_f32, topocentric_equatorial_ratio,
+};
+pub use phases::{
+    MoonIllumination, MoonQuarter, Quarter, moon_illumination, moon_illumination_f32,
+    moon_illumination_ratio, next_moon_quarter, next_moon_quarter_f32, next_moon_quarter_ratio,
+};
+pub use refraction::{
+    refraction_from_apparent, refraction_from_apparent_f32, refraction_from_apparent_ratio,
+    refraction_from_true, refraction_from_true_f32, refraction_from_true_ratio,
+};
 pub use riseset::{BodyState, DayEvents, rise_transit_set};
-pub use sun::{SunPosition, sun_position};
-pub use sun_events::{Twilight, sun_rise_set, twilight};
-pub use time::{calendar_date, delta_t, julian_day, tt_from_ut1, ut1_from_tt};
+pub use sun::{SunPosition, sun_position, sun_position_f32, sun_position_ratio};
+pub use sun_events::{
+    Twilight, sun_rise_set, sun_rise_set_f32, sun_rise_set_ratio, twilight, twilight_f32,
+    twilight_ratio,
+};
+pub use time::{
+    calendar_date, calendar_date_f32, calendar_date_ratio, delta_t, delta_t_f32, delta_t_ratio,
+    julian_day, julian_day_f32, julian_day_ratio, tt_from_ut1, tt_from_ut1_f32, tt_from_ut1_ratio,
+    ut1_from_tt, ut1_from_tt_f32, ut1_from_tt_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 ///

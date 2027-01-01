@@ -390,3 +390,8 @@ pair2!(
     height_m = "100.0",
     local_sidereal_time = "1.5"
 );
+
+#[rustfmt::skip]
+#[path = "generated/parallax.rs"]
+mod forms;
+pub use forms::*;

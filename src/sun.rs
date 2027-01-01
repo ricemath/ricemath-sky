@@ -516,3 +516,8 @@ pair2!(
     latitude = "0.5",
     longitude = "0.1"
 );
+
+#[rustfmt::skip]
+#[path = "generated/sun.rs"]
+mod forms;
+pub use forms::*;

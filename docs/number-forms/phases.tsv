@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+moon_illumination	yes	rounded	yes	rounded	yes		2_451_545.0	
+next_moon_quarter	yes	rounded	yes	rounded	yes		2_451_545.0	
+next_moon_apsis	yes	rounded	yes	rounded	yes		2_451_545.0	
+next_moon_node	yes	rounded	yes	rounded	yes		2_451_545.0	
+lunar_shadow_radii	yes	rounded	yes	rounded	yes		2_451_545.0	
+next_lunar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0	
+next_solar_eclipse	yes	rounded	yes	rounded	yes		2_451_545.0	
+local_solar_eclipse	yes	rounded	-	rounded	yes		2_451_545.0, 64.0, 0.5, 0.0, 0.0	uncertain: to do

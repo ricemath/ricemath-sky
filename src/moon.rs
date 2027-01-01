@@ -922,3 +922,8 @@ pair2!(
     longitude = "0.1",
     height_m = "100.0"
 );
+
+#[rustfmt::skip]
+#[path = "generated/moon.rs"]
+mod forms;
+pub use forms::*;

@@ -481,6 +481,11 @@ pub fn next_solar_longitude_propagate(
     run_next_solar_longitude(&m, corr, true)
 }
 
+#[rustfmt::skip]
+#[path = "generated/sun_events.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use core::f64::consts::PI;
