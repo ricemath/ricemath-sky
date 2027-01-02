@@ -2100,4 +2100,101 @@ public final class Sky {
         return constellationAtB1875(rightAscension, declination, rows);
     }
 
+    /** Completed rows and the first native error, or null on success.
+     * @param values all outputs, including NaN for invalid elements
+     * @param error first error with its index presence flag
+     */
+    public record BatchResult(double[] values, SkyException error) {}
+
+    /** Call {@code rm_sky_mean_obliquity_batch} once for the input arrays.
+     * @param jdTt input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    public static BatchResult meanObliquityBatch(double[] jdTt) {
+        try (var arena = Arena.ofConfined()) {
+            var jdTtData = arena.allocate(Native.D, Math.max(1, jdTt.length));
+            MemorySegment.copy(jdTt, 0, jdTtData, Native.D, 0, jdTt.length);
+            var out = arena.allocate(Native.D, Math.max(1, jdTt.length));
+            var detail = arena.allocate(208, 8);
+            int code = (int) Native.invoke("mean_obliquity_batch", Native.I,
+                new MemoryLayout[] {ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS}, jdTtData, Native.count(jdTt.length), out, Native.count(jdTt.length), detail);
+            return new BatchResult(out.asSlice(0, 8L * jdTt.length).toArray(Native.D),
+                code == 0 ? null : new SkyException(code, detail));
+        }
+    }
+
+    /** Call {@code rm_sky_greenwich_mean_sidereal_time_batch} once for the input arrays.
+     * @param jdUt1 input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    public static BatchResult greenwichMeanSiderealTimeBatch(double[] jdUt1) {
+        try (var arena = Arena.ofConfined()) {
+            var jdUt1Data = arena.allocate(Native.D, Math.max(1, jdUt1.length));
+            MemorySegment.copy(jdUt1, 0, jdUt1Data, Native.D, 0, jdUt1.length);
+            var out = arena.allocate(Native.D, Math.max(1, jdUt1.length));
+            var detail = arena.allocate(208, 8);
+            int code = (int) Native.invoke("greenwich_mean_sidereal_time_batch", Native.I,
+                new MemoryLayout[] {ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS}, jdUt1Data, Native.count(jdUt1.length), out, Native.count(jdUt1.length), detail);
+            return new BatchResult(out.asSlice(0, 8L * jdUt1.length).toArray(Native.D),
+                code == 0 ? null : new SkyException(code, detail));
+        }
+    }
+
+    /** Call {@code rm_sky_illuminated_fraction_batch} once for the input arrays.
+     * @param phaseAngle input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    public static BatchResult illuminatedFractionBatch(double[] phaseAngle) {
+        try (var arena = Arena.ofConfined()) {
+            var phaseAngleData = arena.allocate(Native.D, Math.max(1, phaseAngle.length));
+            MemorySegment.copy(phaseAngle, 0, phaseAngleData, Native.D, 0, phaseAngle.length);
+            var out = arena.allocate(Native.D, Math.max(1, phaseAngle.length));
+            var detail = arena.allocate(208, 8);
+            int code = (int) Native.invoke("illuminated_fraction_batch", Native.I,
+                new MemoryLayout[] {ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS}, phaseAngleData, Native.count(phaseAngle.length), out, Native.count(phaseAngle.length), detail);
+            return new BatchResult(out.asSlice(0, 8L * phaseAngle.length).toArray(Native.D),
+                code == 0 ? null : new SkyException(code, detail));
+        }
+    }
+
+    /** Call {@code rm_sky_tt_from_ut1_batch} once for the input arrays.
+     * @param jdUt1 input array in scalar units
+     * @param deltaT input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    public static BatchResult ttFromUt1Batch(double[] jdUt1, double[] deltaT) {
+        try (var arena = Arena.ofConfined()) {
+            var jdUt1Data = arena.allocate(Native.D, Math.max(1, jdUt1.length));
+            MemorySegment.copy(jdUt1, 0, jdUt1Data, Native.D, 0, jdUt1.length);
+            var deltaTData = arena.allocate(Native.D, Math.max(1, deltaT.length));
+            MemorySegment.copy(deltaT, 0, deltaTData, Native.D, 0, deltaT.length);
+            var out = arena.allocate(Native.D, Math.max(1, jdUt1.length));
+            var detail = arena.allocate(208, 8);
+            int code = (int) Native.invoke("tt_from_ut1_batch", Native.I,
+                new MemoryLayout[] {ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS}, jdUt1Data, Native.count(jdUt1.length), deltaTData, Native.count(deltaT.length), out, Native.count(jdUt1.length), detail);
+            return new BatchResult(out.asSlice(0, 8L * jdUt1.length).toArray(Native.D),
+                code == 0 ? null : new SkyException(code, detail));
+        }
+    }
+
+    /** Call {@code rm_sky_ut1_from_tt_batch} once for the input arrays.
+     * @param jdTt input array in scalar units
+     * @param deltaT input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    public static BatchResult ut1FromTtBatch(double[] jdTt, double[] deltaT) {
+        try (var arena = Arena.ofConfined()) {
+            var jdTtData = arena.allocate(Native.D, Math.max(1, jdTt.length));
+            MemorySegment.copy(jdTt, 0, jdTtData, Native.D, 0, jdTt.length);
+            var deltaTData = arena.allocate(Native.D, Math.max(1, deltaT.length));
+            MemorySegment.copy(deltaT, 0, deltaTData, Native.D, 0, deltaT.length);
+            var out = arena.allocate(Native.D, Math.max(1, jdTt.length));
+            var detail = arena.allocate(208, 8);
+            int code = (int) Native.invoke("ut1_from_tt_batch", Native.I,
+                new MemoryLayout[] {ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS, Native.SIZE_T, ValueLayout.ADDRESS}, jdTtData, Native.count(jdTt.length), deltaTData, Native.count(deltaT.length), out, Native.count(jdTt.length), detail);
+            return new BatchResult(out.asSlice(0, 8L * jdTt.length).toArray(Native.D),
+                code == 0 ? null : new SkyException(code, detail));
+        }
+    }
+
 }

@@ -27,8 +27,8 @@ internal static class Program
         }
 
         root = FindRoot();
-        string[] names = ["Coverage", "Replay", "Constellations", "Errors", "Callbacks", "Threads", "Loader", "Page", "Uncertain"];
-        Action[] tests = [Coverage, Replay, Constellations, Errors, Callbacks, Threads, Loader, Page, Uncertain];
+        string[] names = ["Coverage", "Replay", "Constellations", "Errors", "Callbacks", "Threads", "Loader", "Page", "Uncertain", "Batch"];
+        Action[] tests = [Coverage, Replay, Constellations, Errors, Callbacks, Threads, Loader, Page, Uncertain, BatchTests.Run];
         for (int i = 0; i < tests.Length; i++)
         {
             var watch = Stopwatch.StartNew();

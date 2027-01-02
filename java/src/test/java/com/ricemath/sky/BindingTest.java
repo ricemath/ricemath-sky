@@ -239,6 +239,6 @@ public final class BindingTest {
 
     /** Run all binding checks. @param args unused */
     public static void main(String[] args) throws Throwable {
-        coverage(); replay(); constellations(); errors(); callbacks(); threads();
+        coverage(); replay(); constellations(); errors(); callbacks(); threads(); BatchTest.main(args);
     }
 }

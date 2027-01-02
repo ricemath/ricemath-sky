@@ -90,9 +90,40 @@ Module Example
 End Module
 ```
 
+## Batch calls
+
+`Sky.MeanObliquityBatch`, `Sky.GreenwichMeanSiderealTimeBatch`,
+`Sky.IlluminatedFractionBatch`, `Sky.TtFromUt1Batch` and `Sky.Ut1FromTtBatch`
+take `ReadOnlySpan<double>` inputs, including arrays, and invoke the C batch
+function once. The time conversions take two spans of equal length.
+`BatchResult.Values` holds the entire output array, with NaN for invalid rows;
+`Error` is null on success. Otherwise `Error` carries the native error and its
+first invalid `Index` when bit 4 of `Set` is present. Length errors have no index.
+Empty inputs return an empty array.
+
+### `MeanObliquityBatch`
+
+`Sky.MeanObliquityBatch(jdTt)` evaluates TT Julian days and returns obliquities in radians.
+
+### `GreenwichMeanSiderealTimeBatch`
+
+`Sky.GreenwichMeanSiderealTimeBatch(jdUt1)` evaluates UT1 Julian days and returns radians.
+
+### `IlluminatedFractionBatch`
+
+`Sky.IlluminatedFractionBatch(phaseAngle)` takes phase angles in radians and returns fractions.
+
+### `TtFromUt1Batch`
+
+`Sky.TtFromUt1Batch(jdUt1, deltaT)` converts UT1 Julian days with delta T in seconds.
+
+### `Ut1FromTtBatch`
+
+`Sky.Ut1FromTtBatch(jdTt, deltaT)` converts TT Julian days with delta T in seconds.
+
 ## Errors
 
-A failed call throws `SkyException`. No method returns a status number. The exception has
+A failed scalar call throws `SkyException`. No method returns a status number. The exception has
 `Kind` (the enum `SkyErrorKind`), `Field` (the input that failed), `Reason`, `Code`, `Set`,
 `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. `Set` tells which of the last
 five fields hold a value: 1 for `Expected`, 2 for `Found`, 4 for `Index`, 8 for

@@ -91,6 +91,36 @@ Delta T: 74.167962250 s
 JD TT: 2460482.500858426
 ```
 
+## Batch calls
+
+`Sky.meanObliquityBatch`, `Sky.greenwichMeanSiderealTimeBatch`,
+`Sky.illuminatedFractionBatch`, `Sky.ttFromUt1Batch` and `Sky.ut1FromTtBatch`
+take `double[]` inputs and call the C batch function once. The two time conversions
+take two arrays of equal length. `BatchResult.values()` contains all outputs,
+including NaN at invalid rows; `error()` is null on success. Otherwise the returned
+`SkyException` preserves the native field, reason, and first invalid `index()`
+when bit 4 of `set()` is present. Length errors have no index. Empty arrays work.
+
+### `meanObliquityBatch`
+
+`Sky.meanObliquityBatch(jdTt)` evaluates TT Julian days and returns obliquities in radians.
+
+### `greenwichMeanSiderealTimeBatch`
+
+`Sky.greenwichMeanSiderealTimeBatch(jdUt1)` evaluates UT1 Julian days and returns radians.
+
+### `illuminatedFractionBatch`
+
+`Sky.illuminatedFractionBatch(phaseAngle)` takes phase angles in radians and returns fractions.
+
+### `ttFromUt1Batch`
+
+`Sky.ttFromUt1Batch(jdUt1, deltaT)` converts UT1 Julian days with delta T in seconds.
+
+### `ut1FromTtBatch`
+
+`Sky.ut1FromTtBatch(jdTt, deltaT)` converts TT Julian days with delta T in seconds.
+
 ## Errors
 
 All failed C calls throw `SkyException`, an unchecked exception. No method

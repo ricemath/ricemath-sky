@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
+    <Compile Include="../tests/BatchTests.cs" />
     <PackageReference Include="RiceMath.Sky" Version="$(SkyVersion)" />
   </ItemGroup>
 </Project>

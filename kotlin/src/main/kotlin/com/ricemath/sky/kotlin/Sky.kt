@@ -18,6 +18,9 @@ typealias SkyException = JSkyException
 /** The Java type ApsisEvent. */
 typealias ApsisEvent = JSky.ApsisEvent
 
+/** The Java type BatchResult. */
+typealias BatchResult = JSky.BatchResult
+
 /** The Java type Body. */
 typealias Body = JSky.Body
 
@@ -1142,5 +1145,42 @@ object Sky {
      * @return matching label and presence flag
      */
     @JvmStatic fun constellationAtB1875(rightAscension: Double, declination: Double, boundaries: DoubleArray): Constellation = JSky.constellationAtB1875(rightAscension, declination, boundaries)
+
+    /**
+     * Call `rm_sky_mean_obliquity_batch` once for the input arrays.
+     * @param jdTt input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    @JvmStatic fun meanObliquityBatch(jdTt: DoubleArray): BatchResult = JSky.meanObliquityBatch(jdTt)
+
+    /**
+     * Call `rm_sky_greenwich_mean_sidereal_time_batch` once for the input arrays.
+     * @param jdUt1 input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    @JvmStatic fun greenwichMeanSiderealTimeBatch(jdUt1: DoubleArray): BatchResult = JSky.greenwichMeanSiderealTimeBatch(jdUt1)
+
+    /**
+     * Call `rm_sky_illuminated_fraction_batch` once for the input arrays.
+     * @param phaseAngle input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    @JvmStatic fun illuminatedFractionBatch(phaseAngle: DoubleArray): BatchResult = JSky.illuminatedFractionBatch(phaseAngle)
+
+    /**
+     * Call `rm_sky_tt_from_ut1_batch` once for the input arrays.
+     * @param jdUt1 input array in scalar units
+     * @param deltaT input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    @JvmStatic fun ttFromUt1Batch(jdUt1: DoubleArray, deltaT: DoubleArray): BatchResult = JSky.ttFromUt1Batch(jdUt1, deltaT)
+
+    /**
+     * Call `rm_sky_ut1_from_tt_batch` once for the input arrays.
+     * @param jdTt input array in scalar units
+     * @param deltaT input array in scalar units
+     * @return all outputs and the first error; empty arrays are accepted
+     */
+    @JvmStatic fun ut1FromTtBatch(jdTt: DoubleArray, deltaT: DoubleArray): BatchResult = JSky.ut1FromTtBatch(jdTt, deltaT)
 
 }

@@ -1106,6 +1106,17 @@ The Go package has more functions than the 27 above. Each one returns its result
 | `NextSolarLongitude` | `sky.NextSolarLongitude(jdTt, longitude float64) (float64, error)` | TT Julian days |
 | `EquinoxSolstice` | `sky.EquinoxSolstice(year int32, k uint32) (float64, error)` | TT Julian days |
 
+## Batch calls through C
+
+The `cgo` package, built with `-tags ricemath_capi`, provides
+`MeanObliquityBatch`, `GreenwichMeanSiderealTimeBatch`, `IlluminatedFractionBatch`,
+`TtFromUt1Batch` and `Ut1FromTtBatch`. Each takes `[]float64` inputs and returns
+`([]float64, error)` using one C batch call. The time conversions take two slices
+of equal length. Empty slices return empty results. An invalid element becomes
+NaN; other elements are still computed. Use `errors.As` to obtain `*BatchError`:
+`HasIndex` and `Index` identify the first invalid row, and `Unwrap` exposes its
+scalar error. A length mismatch returns an error with `HasIndex == false`.
+
 ## Errors
 
 Each function that can fail returns an `error` as its last value. The error is one of three kinds:
