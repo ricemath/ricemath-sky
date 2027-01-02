@@ -442,11 +442,14 @@ pub fn batch_call(
         capi::rm_sky_ut1_from_tt_batch,
     ];
     // SAFETY: each input slice and the output hold `rows` values, do not overlap, and detail is separate.
-    let code = unsafe {
-        match number {
-            0..=2 => one[number](a, rows, o, rows, detail),
-            _ => two[number - 3](a, rows, b, rows, o, rows, detail),
-        }
+    let code = if let Some(function) = one.get(number) {
+        // SAFETY: see above.
+        unsafe { function(a, rows, o, rows, detail) }
+    } else if let Some(function) = two.get(number.wrapping_sub(3)) {
+        // SAFETY: see above.
+        unsafe { function(a, rows, b, rows, o, rows, detail) }
+    } else {
+        return bad_call(detail, "unknown function");
     };
     if code != 0 && detail.set & capi::RM_SKY_DETAIL_INDEX == 0 {
         out.clear();
@@ -856,7 +859,7 @@ mod tests {
                 let mut args = Vec::new();
                 for column in 0..inputs {
                     for row in 0..rows {
-                        let x = row as f64;
+                        let x = f64::from(u32::try_from(row).unwrap_or(0));
                         args.push(if column == 0 {
                             if number == 2 {
                                 0.01 * x
@@ -871,7 +874,13 @@ mod tests {
                 let mut out = Vec::new();
                 let mut detail = ZERO_DETAIL;
                 assert_eq!(
-                    batch_call(number as u32, rows, &args, &mut out, &mut detail),
+                    batch_call(
+                        u32::try_from(number).unwrap_or(u32::MAX),
+                        rows,
+                        &args,
+                        &mut out,
+                        &mut detail
+                    ),
                     0
                 );
                 assert_eq!(out.len(), rows);
@@ -879,7 +888,12 @@ mod tests {
                     let row_args: Vec<f64> = (0..inputs).map(|c| args[c * rows + row]).collect();
                     let mut one = Vec::new();
                     assert_eq!(
-                        call(scalar_number as u32, &row_args, &mut one, &mut detail),
+                        call(
+                            u32::try_from(scalar_number).unwrap_or(u32::MAX),
+                            &row_args,
+                            &mut one,
+                            &mut detail
+                        ),
                         0
                     );
                     assert_eq!(out[row].to_bits(), one[0].to_bits());
@@ -895,7 +909,13 @@ mod tests {
             args[1] = f64::NAN;
             let mut out = Vec::new();
             let mut detail = ZERO_DETAIL;
-            let code = batch_call(number as u32, 3, &args, &mut out, &mut detail);
+            let code = batch_call(
+                u32::try_from(number).unwrap_or(u32::MAX),
+                3,
+                &args,
+                &mut out,
+                &mut detail,
+            );
             assert_ne!(code, 0);
             assert_eq!(detail.index, 1);
             assert_eq!(out.len(), 3);
