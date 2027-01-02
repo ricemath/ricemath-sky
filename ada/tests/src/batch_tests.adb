@@ -195,7 +195,8 @@ package body Batch_Tests is
    overriding function Name (T : Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("Batch calls, digits" & Integer'Image (Real'Digits));
+      return AUnit.Format
+        ("Batch calls, digits" & Integer'Image (Real'Digits));
    end Name;
 
 end Batch_Tests;
