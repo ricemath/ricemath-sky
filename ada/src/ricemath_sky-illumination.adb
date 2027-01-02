@@ -55,17 +55,46 @@ is
       end;
    end Phase_Angle;
 
+   --  The arithmetic of Illuminated_Fraction, for the plain and batch call.
+   function Fraction_Value (Phase_Angle : Real) return Real is
+      Half : constant Real := M.Elementary.Cos (Phase_Angle / 2.0);
+   begin
+      return Half * Half;
+   end Fraction_Value;
+
    function Illuminated_Fraction (Phase_Angle : Real) return Result is
    begin
       if Zero_Pi_Bad (Phase_Angle) then
          return Fail ("phase_angle", "must be finite and in [0, pi]");
       end if;
-      declare
-         Half : constant Real := M.Elementary.Cos (Phase_Angle / 2.0);
-      begin
-         return (Ok => True, Value => Half * Half);
-      end;
+      return (Ok => True, Value => Fraction_Value (Phase_Angle));
    end Illuminated_Fraction;
+
+   procedure Illuminated_Fraction_Batch
+     (Phase_Angle : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   is
+      Out_Off : constant Natural := Output'First;
+   begin
+      Bad_Index := -1;
+      Fault := (Kind => Ok);
+      for K in 0 .. Phase_Angle'Length - 1 loop
+         declare
+            A : constant Real := Phase_Angle (Phase_Angle'First + K);
+         begin
+            if Zero_Pi_Bad (A) then
+               Output (Out_Off + K) := M.Nan;
+               if Bad_Index < 0 then
+                  Bad_Index := K;
+                  Fault :=
+                    Invalid ("phase_angle", "must be finite and in [0, pi]");
+               end if;
+            else
+               Output (Out_Off + K) := Fraction_Value (A);
+            end if;
+         end;
+      end loop;
+   end Illuminated_Fraction_Batch;
 
    function Bright_Limb_Angle
      (Sun_Right_Ascension, Sun_Declination,

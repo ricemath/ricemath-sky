@@ -248,7 +248,7 @@ is
             A : constant Real := Jd_Ut1 (Jd_Ut1'First + K);
             D : constant Real := Delta_T (Off + K);
             E : constant Error :=
-              (if not Is_Finite (A) then Invalid ("jd_ut1", "must be finite")
+              (if not Is_Finite (A) then Check_Finite ("jd_ut1", A)
                else Check_Delta_T (D));
          begin
             if E.Kind = Ok then
@@ -278,7 +278,7 @@ is
             A : constant Real := Jd_Tt (Jd_Tt'First + K);
             D : constant Real := Delta_T (Off + K);
             E : constant Error :=
-              (if not Is_Finite (A) then Invalid ("jd_tt", "must be finite")
+              (if not Is_Finite (A) then Check_Finite ("jd_tt", A)
                else Check_Delta_T (D));
          begin
             if E.Kind = Ok then
