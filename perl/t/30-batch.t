@@ -19,7 +19,7 @@ sub bits { return unpack 'H*', pack 'd>', $_[0] }
 
 sub inputs {
     my ( $count, $start, $length ) = @_;
-    my @first = map { $start + 0.25 * $_ } 0 .. $length - 1;
+    my @first = map { $start + 0.01 * $_ } 0 .. $length - 1;
     return $count == 1 ? ( \@first ) : ( \@first, [ map { 69.0 + 0.001 * $_ } 0 .. $length - 1 ] );
 }
 
