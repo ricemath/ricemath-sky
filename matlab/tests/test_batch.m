@@ -66,3 +66,6 @@ function check_invalid(name)
     end
     assert(caught);
 end
+
+%!test
+%! test_batch();
