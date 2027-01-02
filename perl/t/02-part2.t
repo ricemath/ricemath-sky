@@ -278,7 +278,7 @@ close $fh;
 for my $name (@Math::RiceMath::Sky::EXPORT_OK) {
     like( $text, qr/^(?:=head2\s+\Q$name\E\s*$|[ ]{4}\Q$name\E\()/msx, "POD for $name" );
 }
-is( scalar @Math::RiceMath::Sky::EXPORT_OK, 51, 'parts 2 and 3 plus sun_times' );
+is( scalar @Math::RiceMath::Sky::EXPORT_OK, 56, 'parts 2 and 3, sun_times and 5 batch forms' );
 
 done_testing;
 
