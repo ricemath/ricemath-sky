@@ -94,10 +94,15 @@ export interface SunTimes {
 export interface BatchResult { values: Float64Array; error: { index: number; error: SkyError } | null; }
 /** Table calls: arrays in, array out, run by the C batch function. */
 export interface Batch {
+  /** Mean obliquity in radians for TT Julian days; each day finite and within 365250 days of J2000.0. Example: `mean_obliquity_batch([2451545]) gives 0.40909...`. */
   mean_obliquity_batch(jdTt: ArrayLike<number>): BatchResult;
+  /** Greenwich mean sidereal time in radians for UT1 Julian days; each day finite and within 365250 days of J2000.0. Example: `greenwich_mean_sidereal_time_batch([2451545])`. */
   greenwich_mean_sidereal_time_batch(jdUt1: ArrayLike<number>): BatchResult;
+  /** Illuminated fraction for phase angles in radians; each angle finite and in [0, pi]. Example: `illuminated_fraction_batch([0]) gives 1`. */
   illuminated_fraction_batch(phaseAngle: ArrayLike<number>): BatchResult;
+  /** TT Julian days from UT1 Julian days and delta T in seconds; each value finite. Example: `tt_from_ut1_batch([2451545], [64])`. */
   tt_from_ut1_batch(jdUt1: ArrayLike<number>, deltaT: ArrayLike<number>): BatchResult;
+  /** UT1 Julian days from TT Julian days and delta T in seconds; each value finite. Example: `ut1_from_tt_batch([2451545], [64])`. */
   ut1_from_tt_batch(jdTt: ArrayLike<number>, deltaT: ArrayLike<number>): BatchResult;
 }
 export interface Sky {
