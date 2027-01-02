@@ -10,11 +10,16 @@ use Math::RiceMath::Sky qw(mean_obliquity greenwich_mean_sidereal_time illuminat
 
 # name | batch call | scalar call | number of arrays | first valid input | invalid input
 my @CASES = (
-    [ 'mean_obliquity',               \&mean_obliquity_batch,               \&mean_obliquity,               1, 2451545.0, 1e30 ],
-    [ 'greenwich_mean_sidereal_time', \&greenwich_mean_sidereal_time_batch, \&greenwich_mean_sidereal_time, 1, 2451545.0, 9**9**9 ],
-    [ 'illuminated_fraction',         \&illuminated_fraction_batch,         \&illuminated_fraction,         1, 0.5,       9**9**9 ],
-    [ 'tt_from_ut1',                  \&tt_from_ut1_batch,                  \&tt_from_ut1,                  2, 2451545.0, 9**9**9 ],
-    [ 'ut1_from_tt',                  \&ut1_from_tt_batch,                  \&ut1_from_tt,                  2, 2451545.0, 9**9**9 ],
+    [ 'mean_obliquity', \&mean_obliquity_batch, \&mean_obliquity, 1, 2451545.0, 1e30 ],
+    [   'greenwich_mean_sidereal_time', \&greenwich_mean_sidereal_time_batch,
+        \&greenwich_mean_sidereal_time, 1,
+        2451545.0,                      9**9**9
+    ],
+    [   'illuminated_fraction', \&illuminated_fraction_batch,
+        \&illuminated_fraction, 1, 0.5, 9**9**9
+    ],
+    [ 'tt_from_ut1', \&tt_from_ut1_batch, \&tt_from_ut1, 2, 2451545.0, 9**9**9 ],
+    [ 'ut1_from_tt', \&ut1_from_tt_batch, \&ut1_from_tt, 2, 2451545.0, 9**9**9 ],
 );
 
 sub bits {
@@ -41,7 +46,7 @@ for my $case (@CASES) {
         my @in = inputs( $count, $start, $length );
         my ( $out, $error ) = $batch->(@in);
         is( scalar @{$out}, $length, "$name: length $length" );
-        is( $error, undef, "$name: no error for length $length" );
+        is( $error,         undef,   "$name: no error for length $length" );
         my @want = map { scalar_bits( $scalar, \@in, $_ ) } 0 .. $length - 1;
         is( [ map { bits($_) } @{$out} ], \@want, "$name: bits equal for length $length" );
     }
@@ -54,7 +59,10 @@ for my $case (@CASES) {
     isa_ok( $error, ['Math::RiceMath::Sky::Error::InvalidInput'], "$name: error class" );
     is( $error->index, 3, "$name: index of the invalid element" );
     for my $i ( 0, 1, 2, 4 ) {
-        is( bits( $out->[$i] ), bits( $scalar->( map { $_->[$i] } @in ) ), "$name: valid element $i" );
+        is( bits( $out->[$i] ),
+            bits( $scalar->( map { $_->[$i] } @in ) ),
+            "$name: valid element $i"
+        );
     }
 }
 

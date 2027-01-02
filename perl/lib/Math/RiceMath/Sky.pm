@@ -300,16 +300,17 @@ sub _batch {
     my $n = scalar @{ $arrays[0] };
     croak "$name: array lengths differ" if grep { @{$_} != $n } @arrays;
     require FFI::Platypus::Buffer;
-    my @packed = map { pack( 'd*', @{$_} ) . "\0" x 8 } @arrays;    # never a null pointer
-    my $out    = "\0" x ( 8 * $n + 8 );
-    my @ptrs   = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] } @packed;
+    my @packed    = map { pack( 'd*', @{$_} ) . "\0" x 8 } @arrays;    # never a null pointer
+    my $out       = "\0" x ( 8 * $n + 8 );
+    my @ptrs      = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] } @packed;
     my ($out_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($out);
-    my $ffi       = ffi();    # registers the record classes
+    my $ffi       = ffi();                         # registers the record classes
     my $detail    = record_class('Detail')->new;
     my $function
-        = $ffi->function( $c_name =>
-            [ ( 'opaque', 'size_t' ) x $count, 'opaque', 'size_t', 'rec_Detail*' ] => 'int' );
-    my $code = $function->( ( map { ( $_, $n ) } @ptrs ), $out_ptr, $n, $detail );
+        = $ffi->function(
+        $c_name => [ ( 'opaque', 'size_t' ) x $count, 'opaque', 'size_t', 'rec_Detail*' ] =>
+            'int' );
+    my $code   = $function->( ( map { ( $_, $n ) } @ptrs ), $out_ptr, $n, $detail );
     my @values = $n ? unpack( "d$n", $out ) : ();
     return ( \@values, undef ) if $code == 0;
     my ( $class, %f ) = _error_of($detail);
