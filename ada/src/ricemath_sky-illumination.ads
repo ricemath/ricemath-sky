@@ -33,6 +33,15 @@ is
    --  angle i in radians. Error: phase_angle (not finite or not in [0, pi]).
    function Illuminated_Fraction (Phase_Angle : Real) return Result;
 
+   --  Batch form of Illuminated_Fraction. Output has the length of the input
+   --  table. An element with an invalid input is NaN in Output; the others
+   --  are still computed. Bad_Index is the position (from 0) of the first
+   --  invalid element, or -1; Fault is its error, or Ok.
+   procedure Illuminated_Fraction_Batch
+     (Phase_Angle : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   with Pre => Output'Length = Phase_Angle'Length;
+
    --  Position angle of the bright limb, radians in [0, 2 pi), north towards
    --  east: chi = atan2 (cos d0 sin (a0 - a),
    --  sin d0 cos d - cos d0 sin d cos (a0 - a)). Inputs in radians. Errors in

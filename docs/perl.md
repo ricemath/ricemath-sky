@@ -1126,3 +1126,17 @@ are degrees north (-90 to 90) and east (-180 to 180). Missing events have flag
 0 and value NaN. Invalid dates or inputs throw `InvalidInput`.
 
 `local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate perl binding task.
+
+## Batch calls
+
+Each call takes array references and makes one call of the C batch function. It returns a list of two values: a reference to the array of results and an error. The error is `undef` when every element is valid. An element with an invalid input gives NaN, the other elements are still computed, and the error is the error of the first invalid element: its `index` method gives the position. Arrays of the time conversions must have equal lengths.
+
+| Function | Inputs | Result |
+| --- | --- | --- |
+| `mean_obliquity_batch` | `\@jd_tt` | Radians |
+| `greenwich_mean_sidereal_time_batch` | `\@jd_ut1` | Radians |
+| `illuminated_fraction_batch` | `\@phase_angle` | Fractions |
+| `tt_from_ut1_batch` | `\@jd_ut1, \@delta_t` | TT Julian days |
+| `ut1_from_tt_batch` | `\@jd_tt, \@delta_t` | UT1 Julian days |
+
+    my ( $out, $error ) = mean_obliquity_batch( [ 2451545.0, 2460389.5 ] );

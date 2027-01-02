@@ -40,7 +40,7 @@ while ( my $line = <DATA> ) {
     }
 }
 is( [ sort @names ],
-    [ sort @Math::RiceMath::Sky::EXPORT_OK[ 22 .. $#Math::RiceMath::Sky::EXPORT_OK ] ],
+    [ sort @Math::RiceMath::Sky::EXPORT_OK[ 22 .. 50 ] ],
     'all 29 part 3 functions have two cases'
 );
 

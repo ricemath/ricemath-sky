@@ -42,4 +42,11 @@ package body Ricemath_Sky.Math with SPARK_Mode => Off is  --  float order
    begin
       return (if Positive_R >= Tau then Positive_R - Tau else Positive_R);
    end Wrap_Tau;
+   function Nan return Real is
+      Big : Real := Real'Last;
+   begin
+      Big := Big * Real'Max (2.0, Big / Big);
+      return Big - Big;
+   end Nan;
+
 end Ricemath_Sky.Math;

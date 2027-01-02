@@ -61,6 +61,23 @@ is
    --  jd_tt - delta_t / 86400, in days. Errors: jd_tt, delta_t.
    function Ut1_From_Tt (Jd_Tt, Delta_T : Real) return Real_Results.Result;
 
+   --  Batch forms of the two calls above. Output has the length of the
+   --  input tables. An element with an invalid input is NaN in Output; the
+   --  others are still computed. Bad_Index is the position (from 0) of the
+   --  first invalid element, or -1; Fault is its error, or Ok. The tables
+   --  must have the same length (Constraint_Error otherwise).
+   procedure Tt_From_Ut1_Batch
+     (Jd_Ut1, Delta_T : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   with Pre => Jd_Ut1'Length = Delta_T'Length
+               and then Output'Length = Jd_Ut1'Length;
+
+   procedure Ut1_From_Tt_Batch
+     (Jd_Tt, Delta_T : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   with Pre => Jd_Tt'Length = Delta_T'Length
+               and then Output'Length = Jd_Tt'Length;
+
    --  Weekday, Sunday = 0 .. Saturday = 6, from floor (jd + 1.5) mod 7.
    --  Error: jd as for Calendar_Date.
    function Day_Of_Week (Jd : Real) return Count_Results.Result;

@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "ricemath_sky.h"
+#include "ricemath_sky_batch.h"
 
 typedef int32_t (*adapter)(const double *a, double *o, int *n, rm_sky_error_detail *d);
 
@@ -377,6 +378,37 @@ SEXP rm_search(SEXP name, SEXP args, SEXP fn, SEXP fn2) {
   return out;
 }
 
+/* .Call(C_rm_batch, name, a, b_or_NULL): list(status, values, has_index, index, field, reason).
+   One call of the C batch function; no loop over the scalar call. */
+SEXP rm_batch(SEXP name, SEXP a, SEXP b) {
+  const char *nm; R_xlen_t n; rm_sky_error_detail d; int32_t c; SEXP out, nms, vals;
+  const double *pb = NULL; int two = b != R_NilValue;
+  static const char *KEYS[] = {"status", "values", "has_index", "index", "field", "reason"};
+  if (TYPEOF(name) != STRSXP || LENGTH(name) != 1 || TYPEOF(a) != REALSXP || (two && TYPEOF(b) != REALSXP))
+    Rf_error("bad call");
+  nm = CHAR(STRING_ELT(name, 0)); n = XLENGTH(a);
+  if (two) { if (XLENGTH(b) != n) Rf_error("batch arrays differ in length"); pb = REAL(b); }
+  PROTECT(vals = Rf_allocVector(REALSXP, n));
+  memset(&d, 0, sizeof d);
+  if (strcmp(nm, "mean_obliquity") == 0 && !two) c = rm_sky_mean_obliquity_batch(REAL(a), (size_t)n, REAL(vals), (size_t)n, &d);
+  else if (strcmp(nm, "greenwich_mean_sidereal_time") == 0 && !two) c = rm_sky_greenwich_mean_sidereal_time_batch(REAL(a), (size_t)n, REAL(vals), (size_t)n, &d);
+  else if (strcmp(nm, "illuminated_fraction") == 0 && !two) c = rm_sky_illuminated_fraction_batch(REAL(a), (size_t)n, REAL(vals), (size_t)n, &d);
+  else if (strcmp(nm, "tt_from_ut1") == 0 && two) c = rm_sky_tt_from_ut1_batch(REAL(a), (size_t)n, pb, (size_t)n, REAL(vals), (size_t)n, &d);
+  else if (strcmp(nm, "ut1_from_tt") == 0 && two) c = rm_sky_ut1_from_tt_batch(REAL(a), (size_t)n, pb, (size_t)n, REAL(vals), (size_t)n, &d);
+  else Rf_error("unknown batch function %s", nm);
+  PROTECT(out = Rf_allocVector(VECSXP, 6)); PROTECT(nms = Rf_allocVector(STRSXP, 6));
+  for (int k = 0; k < 6; k++) SET_STRING_ELT(nms, k, Rf_mkChar(KEYS[k]));
+  Rf_setAttrib(out, R_NamesSymbol, nms);
+  SET_VECTOR_ELT(out, 0, Rf_ScalarInteger(c));
+  SET_VECTOR_ELT(out, 1, vals);
+  SET_VECTOR_ELT(out, 2, Rf_ScalarLogical((d.set & RM_SKY_DETAIL_INDEX) != 0));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal((double)d.index));
+  d.field[sizeof d.field - 1] = 0; d.reason[sizeof d.reason - 1] = 0;
+  SET_VECTOR_ELT(out, 4, Rf_mkString(d.field)); SET_VECTOR_ELT(out, 5, Rf_mkString(d.reason));
+  UNPROTECT(3);
+  return out;
+}
+
 SEXP rm_version(void) { return Rf_mkString(rm_sky_version()); }
 SEXP rm_kind_name(SEXP code) { return Rf_mkString(rm_sky_error_kind_name(Rf_asInteger(code))); }
 
@@ -385,6 +417,7 @@ static const R_CallMethodDef CALLS[] = {
   {"rm_propagate", (DL_FUNC)&rm_propagate, 6},
   {"rm_constellation", (DL_FUNC)&rm_constellation, 6},
   {"rm_search", (DL_FUNC)&rm_search, 4},
+  {"rm_batch", (DL_FUNC)&rm_batch, 3},
   {"rm_version", (DL_FUNC)&rm_version, 0},
   {"rm_kind_name", (DL_FUNC)&rm_kind_name, 1},
   {NULL, NULL, 0}

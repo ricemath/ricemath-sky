@@ -56,19 +56,50 @@ is
    function Angles (X, Y, Z : Real) return Sky.Equatorial is
      (Wrap_Tau (Atan2 (Y, X)), Atan2 (Z, Hypot (X, Y)));
 
+   --  The arithmetic of Mean_Obliquity, for the plain and the batch call.
+   function Obliquity_Value (Jd_Tt : Real) return Real is
+      T : constant Real := Centuries (Jd_Tt);
+   begin
+      return
+        (((C (0.001_813) * T - C (0.000_59)) * T - C (46.815_0)) * T
+         + C (84_381.448)) * Arcsec;
+   end Obliquity_Value;
+
    function Mean_Obliquity (Jd_Tt : Real) return Real_Results.Result is
       E : constant Error := Check_Jd ("jd_tt", Jd_Tt);
-      T : constant Real := Centuries (Jd_Tt);
    begin
       if E.Kind /= Ok then
          return (Ok => False, Fault => E);
       end if;
-      return
-        (Ok    => True,
-         Value =>
-           (((C (0.001_813) * T - C (0.000_59)) * T - C (46.815_0)) * T
-            + C (84_381.448)) * Arcsec);
+      return (Ok => True, Value => Obliquity_Value (Jd_Tt));
    end Mean_Obliquity;
+
+   procedure Mean_Obliquity_Batch
+     (Jd_Tt : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   is
+      Out_Off : constant Natural := Output'First;
+   begin
+      Bad_Index := -1;
+      Fault := (Kind => Ok);
+      for K in 0 .. Jd_Tt'Length - 1 loop
+         declare
+            A : constant Real := Jd_Tt (Jd_Tt'First + K);
+            E : constant Error := Check_Jd ("jd_tt", A);
+         begin
+            if E.Kind = Ok then
+               Output (Out_Off + K) := Obliquity_Value (A);
+            else
+               Output (Out_Off + K) := M.Nan;
+               if Bad_Index < 0 then
+                  Bad_Index := K;
+                  Fault := E;
+               end if;
+            end if;
+         end;
+      end loop;
+   end Mean_Obliquity_Batch;
+
 
    function Nutation (Jd_Tt : Real) return Nutation_Results.Result is
       E : constant Error := Check_Jd ("jd_tt", Jd_Tt);
@@ -233,26 +264,56 @@ is
       end;
    end Parallactic_Angle;
 
+   --  The arithmetic of the mean sidereal time, for the plain and batch call.
+   function Gmst_Value (Jd_Ut1 : Real) return Real is
+      D        : constant Real := Jd_Ut1 - Sky.J2000;
+      T        : constant Real := D / Sky.Days_Per_Julian_Century;
+      Fraction : constant Real := D - M.Floor (D);
+      Theta    : constant Real :=
+        (C (280.460_618_37) + C (360.0) * Fraction)
+        + C (0.985_647_366_29) * D
+        + T * T * (C (0.000_387_933) - T / C (38_710_000.0));
+   begin
+      return Wrap_Tau (M.Deg_To_Rad (Theta));
+   end Gmst_Value;
+
    function Greenwich_Mean_Sidereal_Time
      (Jd_Ut1 : Real) return Real_Results.Result
    is
       E : constant Error := Check_Jd ("jd_ut1", Jd_Ut1);
-      D : constant Real := Jd_Ut1 - Sky.J2000;
-      T : constant Real := D / Sky.Days_Per_Julian_Century;
    begin
       if E.Kind /= Ok then
          return (Ok => False, Fault => E);
       end if;
-      declare
-         Fraction : constant Real := D - M.Floor (D);
-         Theta    : constant Real :=
-           (C (280.460_618_37) + C (360.0) * Fraction)
-           + C (0.985_647_366_29) * D
-           + T * T * (C (0.000_387_933) - T / C (38_710_000.0));
-      begin
-         return (Ok => True, Value => Wrap_Tau (M.Deg_To_Rad (Theta)));
-      end;
+      return (Ok => True, Value => Gmst_Value (Jd_Ut1));
    end Greenwich_Mean_Sidereal_Time;
+
+   procedure Greenwich_Mean_Sidereal_Time_Batch
+     (Jd_Ut1 : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   is
+      Out_Off : constant Natural := Output'First;
+   begin
+      Bad_Index := -1;
+      Fault := (Kind => Ok);
+      for K in 0 .. Jd_Ut1'Length - 1 loop
+         declare
+            A : constant Real := Jd_Ut1 (Jd_Ut1'First + K);
+            E : constant Error := Check_Jd ("jd_ut1", A);
+         begin
+            if E.Kind = Ok then
+               Output (Out_Off + K) := Gmst_Value (A);
+            else
+               Output (Out_Off + K) := M.Nan;
+               if Bad_Index < 0 then
+                  Bad_Index := K;
+                  Fault := E;
+               end if;
+            end if;
+         end;
+      end loop;
+   end Greenwich_Mean_Sidereal_Time_Batch;
+
 
    function Greenwich_Apparent_Sidereal_Time
      (Jd_Ut1, Jd_Tt : Real) return Real_Results.Result

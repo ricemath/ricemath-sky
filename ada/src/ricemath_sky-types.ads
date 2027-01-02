@@ -35,6 +35,9 @@ is
    Sun_Rise_Set_Altitude   : constant Real :=
      Real (Sun_Rise_Set_Altitude_64);
 
+   --  A table of numbers for a batch call. Index 0 is the first element.
+   type Real_Array is array (Natural range <>) of Real;
+
    type Equatorial is record
       Right_Ascension : Real;
       Declination     : Real;

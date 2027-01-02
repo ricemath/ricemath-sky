@@ -5,6 +5,16 @@ Add `matlab/src`, `matlab/generated` and the directory holding the built MEX
 gateway to the path. The generated functions and the handwritten `sun_times`
 wrapper share the same gateway and support numeric array broadcasting.
 
+## Batch calls
+
+`ricemath.sky.mean_obliquity_batch(jd_tt)`, `ricemath.sky.greenwich_mean_sidereal_time_batch(jd_ut1)`,
+`ricemath.sky.illuminated_fraction_batch(phase_angle)`, `ricemath.sky.tt_from_ut1_batch(jd_ut1, delta_t)`
+and `ricemath.sky.ut1_from_tt_batch(jd_tt, delta_t)` take real numeric arrays of one size and make one call
+of the C batch function. The result has the size of the input. An element with an invalid input is NaN and
+the other elements are still computed. With two outputs, `[out, err] = ...` returns `err`, the error of the
+first invalid element, or `[]`; its `index` field is the position of that element counted from 0, as in the C
+library. With one output an invalid element raises an error. Empty arrays give empty results.
+
 ## Calendar-day Sun times
 
 `sun_times(year, month, day, utc_offset_hours, latitude_deg, longitude_deg)`

@@ -280,6 +280,50 @@ sub constellation_at {
     return _constellation( 'constellation_at', 'rm_sky_constellation_at', 4, @args );
 }
 
+# Batch calls. Each takes array references and calls the C batch function once; there is no loop
+# over the scalar call. The result is (\@out, $error): $error is undef when every element is valid,
+# else the error object of the first invalid element with its index. Invalid elements are NaN.
+my %BATCH = (
+    mean_obliquity_batch               => [ 'rm_sky_mean_obliquity_batch',               1 ],
+    greenwich_mean_sidereal_time_batch => [ 'rm_sky_greenwich_mean_sidereal_time_batch', 1 ],
+    illuminated_fraction_batch         => [ 'rm_sky_illuminated_fraction_batch',         1 ],
+    tt_from_ut1_batch                  => [ 'rm_sky_tt_from_ut1_batch',                  2 ],
+    ut1_from_tt_batch                  => [ 'rm_sky_ut1_from_tt_batch',                  2 ],
+);
+
+sub _batch {
+    my ( $name, $c_name, $count, @arrays ) = @_;
+    croak "$name: expected $count array references" if @arrays != $count;
+    for my $array (@arrays) {
+        croak "$name: arguments must be array references" if ref $array ne 'ARRAY';
+    }
+    my $n = scalar @{ $arrays[0] };
+    croak "$name: array lengths differ" if grep { @{$_} != $n } @arrays;
+    require FFI::Platypus::Buffer;
+    my @packed    = map { pack( 'd*', @{$_} ) . "\0" x 8 } @arrays;    # never a null pointer
+    my $out       = "\0" x ( 8 * $n + 8 );
+    my @ptrs      = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] } @packed;
+    my ($out_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($out);
+    my $ffi       = ffi();                         # registers the record classes
+    my $detail    = record_class('Detail')->new;
+    my $function
+        = $ffi->function(
+        $c_name => [ ( 'opaque', 'size_t' ) x $count, 'opaque', 'size_t', 'rec_Detail*' ] =>
+            'int' );
+    my $code   = $function->( ( map { ( $_, $n ) } @ptrs ), $out_ptr, $n, $detail );
+    my @values = $n ? unpack( "d$n", $out ) : ();
+    return ( \@values, undef ) if $code == 0;
+    my ( $class, %f ) = _error_of($detail);
+    return ( \@values, $class->new(%f) );
+}
+
+for my $name ( keys %BATCH ) {
+    my ( $c_name, $count ) = @{ $BATCH{$name} };
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
+    *{$name} = sub { return _batch( $name, $c_name, $count, @_ ) };
+}
+push @EXPORT_OK, sort keys %BATCH;
+
 for my $row (@TABLE) {
     my $code = _make( @{$row} );
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- table install
@@ -326,7 +370,7 @@ The Perl distribution does not contain the C library. Library names are C<libric
 
 =head1 EXPORTS
 
-Nothing is exported by default. C<@EXPORT_OK> contains the 50 functions below. Name the functions on the import line:
+Nothing is exported by default. C<@EXPORT_OK> contains the 50 functions below and their 5 batch forms. Name the functions on the import line:
 
     use Math::RiceMath::Sky qw(julian_day sun_position);
 
@@ -676,6 +720,36 @@ Finds the first later crossing of an apparent solar longitude. Call: C<next_sola
 Finds a seasonal event in a Gregorian year. Call: C<equinox_solstice($year, $k)>. Integer year -9999 through 9999. Integer C<k> is 0 March, 1 June, 2 September, or 3 December. The solar search must stay in the model range. Returns a number in TT Julian days. Throws C<InvalidInput> for non-finite inputs or inputs outside these limits. Throws C<NoConvergence> if the search finds no bracket or event.
 
     print equinox_solstice(2024, 0), "\n";
+
+=head2 mean_obliquity_batch
+
+Tells you the tilt of the Earth's axis at many times in one call. Call: C<mean_obliquity_batch( \@jd_tt )>. Each argument is an array reference; all arrays have the same length. It does the work of C<mean_obliquity> for each element, with one call of the C batch function. Returns two values: a reference to an array of results with the input length, and an error object (undef when every element is valid). An invalid element gives NaN. The error object is that of the first invalid element and holds its index. The results equal the scalar results bit for bit.
+
+    my ( $out, $error ) = mean_obliquity_batch( [ 2451545.0 ] );
+
+=head2 greenwich_mean_sidereal_time_batch
+
+Gives the Greenwich mean sidereal time at many times in one call. Call: C<greenwich_mean_sidereal_time_batch( \@jd_ut1 )>. Each argument is an array reference; all arrays have the same length. It does the work of C<greenwich_mean_sidereal_time> for each element, with one call of the C batch function. Returns two values: a reference to an array of results with the input length, and an error object (undef when every element is valid). An invalid element gives NaN. The error object is that of the first invalid element and holds its index. The results equal the scalar results bit for bit.
+
+    my ( $out, $error ) = greenwich_mean_sidereal_time_batch( [ 2451545.0 ] );
+
+=head2 illuminated_fraction_batch
+
+Tells you how much of the Moon's face is lit at many phase angles in one call. Call: C<illuminated_fraction_batch( \@phase_angle )>. Each argument is an array reference; all arrays have the same length. It does the work of C<illuminated_fraction> for each element, with one call of the C batch function. Returns two values: a reference to an array of results with the input length, and an error object (undef when every element is valid). An invalid element gives NaN. The error object is that of the first invalid element and holds its index. The results equal the scalar results bit for bit.
+
+    my ( $out, $error ) = illuminated_fraction_batch( [ 2451545.0 ] );
+
+=head2 tt_from_ut1_batch
+
+Changes many UT1 Julian days to TT in one call. Call: C<tt_from_ut1_batch( \@jd_ut1, \@delta_t )>. Each argument is an array reference; all arrays have the same length. It does the work of C<tt_from_ut1> for each element, with one call of the C batch function. Returns two values: a reference to an array of results with the input length, and an error object (undef when every element is valid). An invalid element gives NaN. The error object is that of the first invalid element and holds its index. The results equal the scalar results bit for bit.
+
+    my ( $out, $error ) = tt_from_ut1_batch( [ 2451545.0 ], [ 64.0 ] );
+
+=head2 ut1_from_tt_batch
+
+Changes many TT Julian days to UT1 in one call. Call: C<ut1_from_tt_batch( \@jd_tt, \@delta_t )>. Each argument is an array reference; all arrays have the same length. It does the work of C<ut1_from_tt> for each element, with one call of the C batch function. Returns two values: a reference to an array of results with the input length, and an error object (undef when every element is valid). An invalid element gives NaN. The error object is that of the first invalid element and holds its index. The results equal the scalar results bit for bit.
+
+    my ( $out, $error ) = ut1_from_tt_batch( [ 2451545.0 ], [ 64.0 ] );
 
 =head2 Constellation lookup
 

@@ -136,6 +136,28 @@ Each function returns a status. `RM-SKY-OK` (0) means success. Any other value i
 
 `FUNCTION MOD(st, 256)` gives the kind of the error: 1 invalid input, 2 no value, 3 no convergence, 4 null pointer, 5 internal fault, 6 unknown error. In `rm-sky-error-detail`, `error-detail-field` is the name of the wrong input and `error-detail-reason` is a short text. Both end at the first `X"00"` byte. You can give `OMITTED` in place of the error record.
 
+## Batch calls
+
+Five functions have a batch call that works on a whole table in one C call:
+`rm_sky_mean_obliquity_batch`, `rm_sky_greenwich_mean_sidereal_time_batch`,
+`rm_sky_illuminated_fraction_batch`, `rm_sky_tt_from_ut1_batch` and `rm_sky_ut1_from_tt_batch`.
+Declare each table as a group with `COMP-2 OCCURS n`. Give each table `BY REFERENCE`, followed by its
+length `BY VALUE` as a `BINARY-DOUBLE UNSIGNED`. The output table has the length of the input tables.
+
+```cobol
+CALL "rm_sky_tt_from_ut1_batch" USING
+    BY REFERENCE jd-table BY VALUE count-c
+    BY REFERENCE delta-table BY VALUE count-c
+    BY REFERENCE out-table BY VALUE count-c
+    BY REFERENCE rm-sky-error-detail
+    RETURNING st
+```
+
+An element with an invalid input is NaN in the output table; the other elements are still computed.
+The status is not `RM-SKY-OK` and `error-detail-index` is the position of the first invalid element,
+counted from 0. A length of 0 is valid. The test `cobol/tests/batch_test.cob` compares the bits of each
+result with the scalar call for lengths 0, 1, 64 and 65 and for one invalid element.
+
 ## Functions that need your own program
 
 Some C functions ask you for a function of your own. Write it as a COBOL program. Then `SET my-pointer TO ENTRY "my-program"` and give `my-pointer` `BY VALUE`. The `ctx` pointer is given back to your program unchanged. Your program ends with `MOVE 0 TO RETURN-CODE`; another number reports a failure.

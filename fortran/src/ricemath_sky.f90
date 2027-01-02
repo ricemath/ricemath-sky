@@ -43,6 +43,11 @@ module ricemath_sky
   public :: sky_tt_from_ut1
   public :: sky_ut1_from_tt
   public :: sky_mean_obliquity
+  public :: sky_mean_obliquity_batch
+  public :: sky_greenwich_mean_sidereal_time_batch
+  public :: sky_illuminated_fraction_batch
+  public :: sky_tt_from_ut1_batch
+  public :: sky_ut1_from_tt_batch
   public :: sky_nutation
   public :: sky_ecliptic_to_equatorial
   public :: sky_equatorial_to_horizontal
@@ -106,6 +111,8 @@ module ricemath_sky
     integer :: kind = 0
     character(len=32) :: field = ' '
     character(len=128) :: reason = ' '
+    !> Position of the first invalid element of a batch call, counted from 1; 0 when none.
+    integer(c_int64_t) :: index = 0
   end type sky_error
 
   interface sky_julian_day
@@ -382,6 +389,7 @@ contains
       if (detail%reason(k) == c_null_char) exit
       err%reason(k:k) = detail%reason(k)
     end do
+    if (iand(detail%set, 4_c_int32_t) /= 0) err%index = detail%index + 1
   end subroutine fill_error
 
   subroutine sky_calendar_date(jd, out, err)
@@ -440,6 +448,68 @@ contains
     code = c_mean_obliquity(jd_tt, out, detail)
     call fill_error(code, detail, err)
   end subroutine sky_mean_obliquity
+
+  ! Batch calls: one call of the C batch function. out has the size of the inputs. An element with an
+  ! invalid input is NaN; err%index is the position (from 1) of the first one. Length mismatches set
+  ! err%code to the C status and leave out untouched.
+  subroutine sky_mean_obliquity_batch(jd_tt, out, err)
+    real(c_double), intent(in) :: jd_tt(:)
+    real(c_double), intent(out) :: out(:)
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: code
+    detail%code = 0
+    code = c_mean_obliquity_batch(jd_tt, int(size(jd_tt), c_size_t), out, int(size(out), c_size_t), detail)
+    call fill_error(code, detail, err)
+  end subroutine sky_mean_obliquity_batch
+
+  subroutine sky_greenwich_mean_sidereal_time_batch(jd_ut1, out, err)
+    real(c_double), intent(in) :: jd_ut1(:)
+    real(c_double), intent(out) :: out(:)
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: code
+    detail%code = 0
+    code = c_greenwich_mean_sidereal_time_batch(jd_ut1, int(size(jd_ut1), c_size_t), out, int(size(out), c_size_t), detail)
+    call fill_error(code, detail, err)
+  end subroutine sky_greenwich_mean_sidereal_time_batch
+
+  subroutine sky_illuminated_fraction_batch(phase_angle, out, err)
+    real(c_double), intent(in) :: phase_angle(:)
+    real(c_double), intent(out) :: out(:)
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: code
+    detail%code = 0
+    code = c_illuminated_fraction_batch(phase_angle, int(size(phase_angle), c_size_t), out, int(size(out), c_size_t), detail)
+    call fill_error(code, detail, err)
+  end subroutine sky_illuminated_fraction_batch
+
+  subroutine sky_tt_from_ut1_batch(jd_ut1, delta_t, out, err)
+    real(c_double), intent(in) :: jd_ut1(:)
+    real(c_double), intent(in) :: delta_t(:)
+    real(c_double), intent(out) :: out(:)
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: code
+    detail%code = 0
+    code = c_tt_from_ut1_batch(jd_ut1, int(size(jd_ut1), c_size_t), delta_t, int(size(delta_t), c_size_t), &
+      out, int(size(out), c_size_t), detail)
+    call fill_error(code, detail, err)
+  end subroutine sky_tt_from_ut1_batch
+
+  subroutine sky_ut1_from_tt_batch(jd_tt, delta_t, out, err)
+    real(c_double), intent(in) :: jd_tt(:)
+    real(c_double), intent(in) :: delta_t(:)
+    real(c_double), intent(out) :: out(:)
+    type(sky_error), intent(out) :: err
+    type(c_error_detail) :: detail
+    integer(c_int32_t) :: code
+    detail%code = 0
+    code = c_ut1_from_tt_batch(jd_tt, int(size(jd_tt), c_size_t), delta_t, int(size(delta_t), c_size_t), &
+      out, int(size(out), c_size_t), detail)
+    call fill_error(code, detail, err)
+  end subroutine sky_ut1_from_tt_batch
 
   subroutine sky_nutation(jd_tt, out, err)
     real(c_double), intent(in) :: jd_tt

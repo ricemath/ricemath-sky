@@ -1,9 +1,12 @@
+with Ricemath_Sky.Math;
 package body Ricemath_Sky.Time
   with SPARK_Mode => Off  --  float order of operations
 is
 
    --  A constant that Rust builds from an f64.
    function C (X : Long_Float) return Real is (Real (X));
+
+   package M is new Ricemath_Sky.Math (Real);
 
    Unix_Epoch_Jd : constant Real := C (2_440_587.5);
    Delta_T_Limit : constant Real := C (1.0E6);
@@ -201,6 +204,12 @@ is
       end;
    end Delta_T;
 
+   --  The arithmetic of the two calls, used by the plain and the batch call.
+   function Tt_Value (Jd, Delta_T : Real) return Real is
+     (Jd + Delta_T / Sky.Seconds_Per_Day);
+   function Ut1_Value (Jd, Delta_T : Real) return Real is
+     (Jd - Delta_T / Sky.Seconds_Per_Day);
+
    function Tt_From_Ut1 (Jd_Ut1, Delta_T : Real) return Real_Results.Result is
       E1 : constant Error := Check_Finite ("jd_ut1", Jd_Ut1);
       E2 : constant Error := Check_Delta_T (Delta_T);
@@ -210,7 +219,7 @@ is
       elsif E2.Kind /= Ok then
          return (Ok => False, Fault => E2);
       end if;
-      return (True, Jd_Ut1 + Delta_T / Sky.Seconds_Per_Day);
+      return (True, Tt_Value (Jd_Ut1, Delta_T));
    end Tt_From_Ut1;
 
    function Ut1_From_Tt (Jd_Tt, Delta_T : Real) return Real_Results.Result is
@@ -222,8 +231,68 @@ is
       elsif E2.Kind /= Ok then
          return (Ok => False, Fault => E2);
       end if;
-      return (True, Jd_Tt - Delta_T / Sky.Seconds_Per_Day);
+      return (True, Ut1_Value (Jd_Tt, Delta_T));
    end Ut1_From_Tt;
+
+   procedure Tt_From_Ut1_Batch
+     (Jd_Ut1, Delta_T : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   is
+      Off : constant Natural := Delta_T'First;
+      Out_Off : constant Natural := Output'First;
+   begin
+      Bad_Index := -1;
+      Fault := (Kind => Ok);
+      for K in 0 .. Jd_Ut1'Length - 1 loop
+         declare
+            A : constant Real := Jd_Ut1 (Jd_Ut1'First + K);
+            D : constant Real := Delta_T (Off + K);
+            E : constant Error :=
+              (if not Is_Finite (A) then Check_Finite ("jd_ut1", A)
+               else Check_Delta_T (D));
+         begin
+            if E.Kind = Ok then
+               Output (Out_Off + K) := Tt_Value (A, D);
+            else
+               Output (Out_Off + K) := M.Nan;
+               if Bad_Index < 0 then
+                  Bad_Index := K;
+                  Fault := E;
+               end if;
+            end if;
+         end;
+      end loop;
+   end Tt_From_Ut1_Batch;
+
+   procedure Ut1_From_Tt_Batch
+     (Jd_Tt, Delta_T : Sky.Real_Array; Output : out Sky.Real_Array;
+      Bad_Index : out Integer; Fault : out Error)
+   is
+      Off : constant Natural := Delta_T'First;
+      Out_Off : constant Natural := Output'First;
+   begin
+      Bad_Index := -1;
+      Fault := (Kind => Ok);
+      for K in 0 .. Jd_Tt'Length - 1 loop
+         declare
+            A : constant Real := Jd_Tt (Jd_Tt'First + K);
+            D : constant Real := Delta_T (Off + K);
+            E : constant Error :=
+              (if not Is_Finite (A) then Check_Finite ("jd_tt", A)
+               else Check_Delta_T (D));
+         begin
+            if E.Kind = Ok then
+               Output (Out_Off + K) := Ut1_Value (A, D);
+            else
+               Output (Out_Off + K) := M.Nan;
+               if Bad_Index < 0 then
+                  Bad_Index := K;
+                  Fault := E;
+               end if;
+            end if;
+         end;
+      end loop;
+   end Ut1_From_Tt_Batch;
 
    function Day_Of_Week (Jd : Real) return Count_Results.Result is
       D : constant Date_Results.Result := Calendar_Date (Jd);
