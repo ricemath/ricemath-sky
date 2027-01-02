@@ -191,6 +191,22 @@ console.log(Math.sqrt(variance) < r.stdDev); // prints: true
 
 The module exports `rm_sky_wasm_call_u`, `rm_sky_wasm_u_function_count` and `rm_sky_wasm_u_function_name` for these calls. The inputs are the integer inputs, then the values, then the standard deviations. The result holds, for each output, the value, the standard deviation, the note and the gradient. `wasm/js/measured-table.js` and `wasm/src/uncertain.rs` are made by `python3 -I tools/gen_wasm_measured.py`.
 
+## Batch calls
+
+`sky.batch` has five calls that take arrays and return an array. Each call runs the C batch function once; there is no loop over the scalar call. Export `rm_sky_wasm_batch_call(function, rows)` runs it on the input list, which holds the input arrays end to end, each with `rows` values. `rm_sky_wasm_batch_count` and `rm_sky_wasm_batch_name` give the names.
+
+Each call returns `{ values, error }`. `values` is a `Float64Array` with one result for each input. An element with an invalid input gives NaN and the other elements are still computed. `error` is `null` when every element is valid. Otherwise it is `{ index, error }`: the position of the first invalid element and its `SkyError`. Arrays of different lengths throw a `RangeError`.
+
+| Call | Arrays | Result unit |
+|---|---|---|
+| `mean_obliquity_batch` | `jdTt` | Radians |
+| `greenwich_mean_sidereal_time_batch` | `jdUt1` | Radians |
+| `illuminated_fraction_batch` | `phaseAngle` | Fraction |
+| `tt_from_ut1_batch` | `jdUt1`, `deltaT` | TT Julian days |
+| `ut1_from_tt_batch` | `jdTt`, `deltaT` | UT1 Julian days |
+
+`wasm/tests/batch.mjs` compares each call with the scalar `f64` function bit for bit for lengths 0, 1, 64 and 65, and checks one invalid element.
+
 ## Tests and proof of equal bits
 
 `tools/gate.sh` has one step for the module (skipped with a `SKIPPED:` line when `node` or the
