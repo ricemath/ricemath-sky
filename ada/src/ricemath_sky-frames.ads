@@ -89,7 +89,7 @@ is
    function Greenwich_Mean_Sidereal_Time
      (Jd_Ut1 : Real) return Real_Results.Result;
 
-   --  Batch form of Greenwich_Mean_Sidereal_Time. Output has the length of the input.
+   --  Batch form of the call above. Output has the length of the input.
    --  An element with an invalid input is NaN in Output; the others are
    --  still computed. Bad_Index is the position (from 0) of the first
    --  invalid element, or -1; Fault is its error, or Ok.
