@@ -17,7 +17,14 @@
 #include "ricemath_sky_uncertain.h" // IWYU pragma: keep (rm_sky_note_text and the note kinds)
 #include "xll_abi.h"
 #include "udf_list.h"
+#include "udf_batch_list.h"
 #include "udf_u_abi.h" // IWYU pragma: keep (U row tables)
+enum {
+  BATCH_TOTAL = 0
+#define XB(c, id, k, scalar, args, help) +1
+#include "udf_batch_list.h"
+#undef XB
+};
 _Static_assert(sizeof(XLOPER12) == 32U, "Excel x64 ABI size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24U, "Excel x64 ABI type offset");
 #define MAX_CALLS 128U
@@ -493,7 +500,7 @@ static void check_registration(void) {
     }
     check(seen == 1, "registered once", u_rows[i].proc);
   }
-  check(registered_count == ROW_COUNT + U_COUNT + 1U, "no other registration", "");
+  check(registered_count == ROW_COUNT + BATCH_TOTAL + U_COUNT + 1U, "no other registration", "");
 }
 static void good_arguments(const Row *row, double *good) {
   const double initial[7] = {0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.0};
@@ -699,6 +706,101 @@ static void check_constellation_matrices(HMODULE xll) {
   result = udf(1.0, 0.0, &matrix);
   check(result->xltype == xltypeErr && result->val.err == xlerrNum, "packed label overflow rejected", "");
 }
+/* Table calls: each row has the bits of the scalar call; a bad row is NaN with its index and code. */
+typedef struct {
+  const char *proc;
+  int inputs;
+  int32_t (*scalar)(double, double, double *);
+} BatchRow;
+#define HB_1(s) rm_sky_##s(a, v, NULL)
+#define HB_2(s) rm_sky_##s(a, b, v, NULL)
+#define XB(c, id, k, scalar, args, help) \
+  static int32_t batch_ref_##c(double a, double b, double *v) { (void)b; return HB_##k(scalar); }
+#include "udf_batch_list.h"
+#undef XB
+static const BatchRow batch_rows[] = {
+#define XB(c, id, k, scalar, args, help) {"xll_" #c, k, batch_ref_##c},
+#include "udf_batch_list.h"
+#undef XB
+};
+#define BATCH_COUNT (sizeof batch_rows / sizeof batch_rows[0])
+#define BATCH_MAX 65U
+static void batch_matrix(XLOPER12 *matrix, XLOPER12 *cells, const double *values, size_t n) {
+  for (size_t i = 0; i < n; i++) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+  matrix->xltype = xltypeMulti;
+  matrix->val.array.lparray = cells;
+  matrix->val.array.rows = (int32_t)n;
+  matrix->val.array.columns = 1;
+}
+static XLOPER12 *batch_invoke(FARPROC entry, int inputs, const XLOPER12 *first, const XLOPER12 *second) {
+  XLOPER12 *(*udf1)(const XLOPER12 *) = NULL;
+  XLOPER12 *(*udf2)(const XLOPER12 *, const XLOPER12 *) = NULL;
+  memcpy((void *)&udf1, (const void *)&entry, sizeof udf1);
+  memcpy((void *)&udf2, (const void *)&entry, sizeof udf2);
+  return inputs == 1 ? udf1(first) : udf2(first, second);
+}
+static void batch_inputs(const BatchRow *row, size_t n, double *first, double *second) {
+  for (size_t i = 0; i < n; i++) {
+    first[i] = strstr(row->proc, "illuminated") != NULL ? 0.01 * (double)i : 2451545.0 + 10.0 * (double)i;
+    second[i] = 64.0 + (double)i;
+  }
+}
+static void check_batch_size(const BatchRow *row, FARPROC entry, size_t n) {
+  double first[BATCH_MAX], second[BATCH_MAX];
+  XLOPER12 cells_a[BATCH_MAX] = {0}, cells_b[BATCH_MAX] = {0}, a = {0}, b = {0};
+  batch_inputs(row, n, first, second);
+  batch_matrix(&a, cells_a, first, n);
+  batch_matrix(&b, cells_b, second, n);
+  const XLOPER12 *result = batch_invoke(entry, row->inputs, &a, &b);
+  int same = result->xltype == xltypeMulti && result->val.array.rows == (int32_t)n && result->val.array.columns == 3;
+  for (size_t i = 0; same && i < n; i++) {
+    double expected = 0.0;
+    const XLOPER12 *cells = &result->val.array.lparray[i * 3U];
+    same = row->scalar(first[i], second[i], &expected) == RM_SKY_OK && cells[0].xltype == xltypeNum &&
+           memcmp(&cells[0].val.num, &expected, sizeof expected) == 0 && cells[1].val.num == -1.0 && cells[2].val.num == 0.0;
+  }
+  check(same, "table rows have the bits of the scalar call", row->proc);
+}
+static void check_batch_invalid(const BatchRow *row, FARPROC entry) {
+  double first[3], second[3];
+  XLOPER12 cells_a[3] = {0}, cells_b[3] = {0}, a = {0}, b = {0};
+  batch_inputs(row, 3U, first, second);
+  first[1] = (double)NAN;
+  batch_matrix(&a, cells_a, first, 3U);
+  batch_matrix(&b, cells_b, second, 3U);
+  const XLOPER12 *result = batch_invoke(entry, row->inputs, &a, &b);
+  int same = result->xltype == xltypeMulti && result->val.array.rows == 3;
+  if (same) {
+    const XLOPER12 *cells = result->val.array.lparray;
+    double expected = 0.0;
+    same = cells[3].val.num != cells[3].val.num && cells[1].val.num == 1.0 && cells[2].val.num != 0.0 &&
+           cells[4].val.num == 1.0 && row->scalar(first[2], second[2], &expected) == RM_SKY_OK &&
+           memcmp(&cells[6].val.num, &expected, sizeof expected) == 0;
+  }
+  check(same, "an invalid row is NaN with its index and code", row->proc);
+}
+static void check_batch_errors(const BatchRow *row, FARPROC entry) {
+  double first[2] = {2451545.0, 2451546.0}, second[2] = {64.0, 65.0};
+  XLOPER12 cells_a[2] = {0}, cells_b[2] = {0}, a = {0}, b = {0};
+  batch_matrix(&a, cells_a, first, 2U);
+  batch_matrix(&b, cells_b, second, 1U);
+  const XLOPER12 *result = batch_invoke(entry, row->inputs, &a, &b);
+  int bad = row->inputs == 2 ? result->xltype == xltypeErr && result->val.err == xlerrValue : 1;
+  batch_matrix(&a, cells_a, first, 0U);
+  result = batch_invoke(entry, row->inputs, &a, &b);
+  bad = bad && result->xltype == xltypeErr && result->val.err == xlerrValue;
+  check(bad, "unequal or empty ranges give #VALUE!", row->proc);
+}
+static void check_batch(HMODULE xll) {
+  for (size_t i = 0; i < BATCH_COUNT; i++) {
+    FARPROC entry = GetProcAddress(xll, batch_rows[i].proc);
+    check(entry != NULL, "UDF exported", batch_rows[i].proc);
+    if (entry == NULL) { continue; }
+    for (size_t n = 1; n <= BATCH_MAX; n += (n == 1U ? 63U : 1U)) { check_batch_size(&batch_rows[i], entry, n); }
+    check_batch_invalid(&batch_rows[i], entry);
+    check_batch_errors(&batch_rows[i], entry);
+  }
+}
 int main(int argc, char **argv) {
   WCHAR wide[MAX_PATH];
   WCHAR full[MAX_PATH];
@@ -719,6 +821,7 @@ int main(int argc, char **argv) {
     check_docs(xll);
     check_coverage();
     check_constellation_matrices(xll);
+    check_batch(xll);
     check_integer_inputs(xll);
     check_uncertain(xll);
     replay(xll, argc > 2 ? argv[2] : NULL);
