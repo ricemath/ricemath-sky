@@ -639,6 +639,16 @@ call sky_constellation_at_b1875(right_ascension, declination, boundaries, out, e
 call sky_local_solar_eclipse(jd_tt, delta_t, latitude, longitude, height_m, out, err)
 ```
 
+## Batch calls
+
+`sky_mean_obliquity_batch(jd_tt, out, err)`, `sky_greenwich_mean_sidereal_time_batch(jd_ut1, out, err)`,
+`sky_illuminated_fraction_batch(phase_angle, out, err)`, `sky_tt_from_ut1_batch(jd_ut1, delta_t, out, err)`
+and `sky_ut1_from_tt_batch(jd_tt, delta_t, out, err)` take `real(c_double)` arrays and make one call of
+the C batch function. `out` has the size of the inputs; the two time conversions need inputs of equal
+size. An element with an invalid input is NaN and the other elements are still computed. `err%code` is not 0
+when an element is invalid, and `err%index` is the position (counted from 1) of the first invalid element.
+A size mismatch gives an error and leaves `out` unchanged. Arrays of size 0 are valid.
+
 ## Plain call
 
 ```fortran

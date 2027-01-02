@@ -11,6 +11,11 @@ module ricemath_sky_c
   public :: c_tt_from_ut1
   public :: c_ut1_from_tt
   public :: c_mean_obliquity
+  public :: c_mean_obliquity_batch
+  public :: c_greenwich_mean_sidereal_time_batch
+  public :: c_illuminated_fraction_batch
+  public :: c_tt_from_ut1_batch
+  public :: c_ut1_from_tt_batch
   public :: c_nutation
   public :: c_ecliptic_to_equatorial
   public :: c_equatorial_to_horizontal
@@ -359,6 +364,60 @@ module ricemath_sky_c
       type(c_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_mean_obliquity
+    function c_mean_obliquity_batch(jd_tt, jd_tt_len, out, out_len, detail) &
+      bind(C, name="rm_sky_mean_obliquity_batch") result(code)
+      import
+      real(c_double), intent(in) :: jd_tt(*)
+      integer(c_size_t), value :: jd_tt_len
+      real(c_double), intent(out) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_mean_obliquity_batch
+    function c_greenwich_mean_sidereal_time_batch(jd_ut1, jd_ut1_len, out, out_len, detail) &
+      bind(C, name="rm_sky_greenwich_mean_sidereal_time_batch") result(code)
+      import
+      real(c_double), intent(in) :: jd_ut1(*)
+      integer(c_size_t), value :: jd_ut1_len
+      real(c_double), intent(out) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_greenwich_mean_sidereal_time_batch
+    function c_illuminated_fraction_batch(phase_angle, phase_angle_len, out, out_len, detail) &
+      bind(C, name="rm_sky_illuminated_fraction_batch") result(code)
+      import
+      real(c_double), intent(in) :: phase_angle(*)
+      integer(c_size_t), value :: phase_angle_len
+      real(c_double), intent(out) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_illuminated_fraction_batch
+    function c_tt_from_ut1_batch(jd_ut1, jd_ut1_len, delta_t, delta_t_len, out, out_len, detail) &
+      bind(C, name="rm_sky_tt_from_ut1_batch") result(code)
+      import
+      real(c_double), intent(in) :: jd_ut1(*)
+      integer(c_size_t), value :: jd_ut1_len
+      real(c_double), intent(in) :: delta_t(*)
+      integer(c_size_t), value :: delta_t_len
+      real(c_double), intent(out) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_tt_from_ut1_batch
+    function c_ut1_from_tt_batch(jd_tt, jd_tt_len, delta_t, delta_t_len, out, out_len, detail) &
+      bind(C, name="rm_sky_ut1_from_tt_batch") result(code)
+      import
+      real(c_double), intent(in) :: jd_tt(*)
+      integer(c_size_t), value :: jd_tt_len
+      real(c_double), intent(in) :: delta_t(*)
+      integer(c_size_t), value :: delta_t_len
+      real(c_double), intent(out) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_ut1_from_tt_batch
     function c_nutation(jd_tt, out, detail) &
       bind(C, name="rm_sky_nutation") result(code)
       import
