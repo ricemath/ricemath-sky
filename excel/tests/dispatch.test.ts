@@ -119,7 +119,7 @@ await test("batch functions match the scalar function bit for bit and report the
       const out = fn(...(ranges as [number[][], number[][]]));
       assert.equal(out.length, rows);
       out.forEach((cells, i) => {
-        const args = ranges.map((r) => r[i]?.[0] ?? 0);
+        const args = ranges.map((r) => r.at(i)?.at(0) ?? 0);
         assert.equal(bits(cells[0] ?? 0), bits(scalarFn(...args)));
         assert.equal(cells[1], -1);
       });
@@ -129,9 +129,10 @@ await test("batch functions match the scalar function bit for bit and report the
       [k === 0 ? NaN : 64],
     ]);
     const out = fn(...(bad as [number[][], number[][]]));
-    assert.ok(Number.isNaN(out[1][0]));
-    assert.equal(out[0][1], 1);
-    assert.equal(out[1][1], 1);
-    assert.equal(out[1][2], 257);
+    const cell = (r: number, c: number): number => out.at(r)?.at(c) ?? -99;
+    assert.ok(Number.isNaN(cell(1, 0)));
+    assert.equal(cell(0, 1), 1);
+    assert.equal(cell(1, 1), 1);
+    assert.equal(cell(1, 2), 257);
   }
 });
