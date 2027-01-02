@@ -85,8 +85,22 @@ const BATCH_CASES: [string, string, number[][]][] = [
   ["mean_obliquity_batch", "mean_obliquity", [[0, 1]]],
   ["greenwich_mean_sidereal_time_batch", "greenwich_mean_sidereal_time", [[0, 1]]],
   ["illuminated_fraction_batch", "illuminated_fraction", [[0, 1]]],
-  ["tt_from_ut1_batch", "tt_from_ut1", [[0, 1], [64, 65]]],
-  ["ut1_from_tt_batch", "ut1_from_tt", [[0, 1], [64, 65]]],
+  [
+    "tt_from_ut1_batch",
+    "tt_from_ut1",
+    [
+      [0, 1],
+      [64, 65],
+    ],
+  ],
+  [
+    "ut1_from_tt_batch",
+    "ut1_from_tt",
+    [
+      [0, 1],
+      [64, 65],
+    ],
+  ],
 ];
 
 await test("batch functions match the scalar function bit for bit and report the first bad row", (): void => {
@@ -110,7 +124,10 @@ await test("batch functions match the scalar function bit for bit and report the
         assert.equal(cells[1], -1);
       });
     }
-    const bad = shape.map((_, k) => [[k === 0 ? (name.startsWith("illum") ? 0.5 : 2451545) : 64], [k === 0 ? NaN : 64]]);
+    const bad = shape.map((_, k) => [
+      [k === 0 ? (name.startsWith("illum") ? 0.5 : 2451545) : 64],
+      [k === 0 ? NaN : 64],
+    ]);
     const out = fn(...(bad as [number[][], number[][]]));
     assert.ok(Number.isNaN(out[1][0]));
     assert.equal(out[0][1], 1);
