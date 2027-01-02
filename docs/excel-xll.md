@@ -142,10 +142,17 @@ The callback-based `rise_transit_set` is not exposed as a worksheet function.
 | `SKY.NEXT_SOLAR_ECLIPSE` | jd_tt | row: kind (0 partial, 1 annular, 2 total), jd_tt, axis_distance (Earth equatorial radii) | `rm_sky_next_solar_eclipse` |
 | `SKY.SUN_RISE_SET` | jd_ut1_start, delta_t, latitude, longitude | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_sun_rise_set` |
 | `SKY.TWILIGHT` | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set | `rm_sky_twilight` |
+| `SKY.MEAN_OBLIQUITY_BATCH` | jd_tt (range) | rows: obliquity (radians), first invalid index, its error code | `rm_sky_mean_obliquity_batch` |
+| `SKY.GREENWICH_MEAN_SIDEREAL_TIME_BATCH` | jd_ut1 (range) | rows: sidereal time (radians), first invalid index, its error code | `rm_sky_greenwich_mean_sidereal_time_batch` |
+| `SKY.ILLUMINATED_FRACTION_BATCH` | phase_angle (range, radians) | rows: illuminated fraction, first invalid index, its error code | `rm_sky_illuminated_fraction_batch` |
+| `SKY.TT_FROM_UT1_BATCH` | jd_ut1 (range), delta_t (range, seconds) | rows: TT Julian day, first invalid index, its error code | `rm_sky_tt_from_ut1_batch` |
+| `SKY.UT1_FROM_TT_BATCH` | jd_tt (range), delta_t (range, seconds) | rows: UT1 Julian day, first invalid index, its error code | `rm_sky_ut1_from_tt_batch` |
 
 Examples of the new functions (output of the C library, which the harness compares bit for bit):
 `=SKY.GREGORIAN_EASTER(2024)` gives the row 3, 31; `=SKY.DAY_OF_WEEK(2460482.5)` gives 5 (Friday);
 `=SKY.EQUINOX_SOLSTICE(2024,1)` gives 2460482.36769. An invalid input (year 10000, NaN) gives `#NUM!`.
+
+The five `_BATCH` functions take ranges of numbers and make one call of the C batch function. The result has one row for each input row, with three cells: the value, the index of the first invalid input (-1 when none) and its error code (0 when none). An invalid input gives NaN in its row and the other rows are still computed. Ranges must have equal lengths, and an empty range cannot be passed from a sheet. Unequal lengths give `#VALUE!`.
 
 Quarter codes: 0 new Moon, 1 first quarter, 2 full Moon, 3 last quarter.
 Twilight kind: 0 civil (-6 degrees), 1 nautical (-12 degrees), 2 astronomical
