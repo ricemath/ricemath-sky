@@ -81,7 +81,7 @@ const batchFunctions = {
   tt_from_ut1_batch,
   ut1_from_tt_batch,
 };
-const BATCH_CASES: [string, string, number[][][]][] = [
+const BATCH_CASES: [string, string, number[][]][] = [
   ["mean_obliquity_batch", "mean_obliquity", [[0, 1]]],
   ["greenwich_mean_sidereal_time_batch", "greenwich_mean_sidereal_time", [[0, 1]]],
   ["illuminated_fraction_batch", "illuminated_fraction", [[0, 1]]],
