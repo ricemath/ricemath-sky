@@ -441,16 +441,17 @@ static void batch_entry(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs
     } else {
         code = binding->one(a, count, out, count, &detail);
     }
-    if (code != 0 && nlhs == 2) {
+    if (code != 0) {
+        char identifier[80];
         char message[256];
         error_message(&detail, message, sizeof(message));
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:sky:%s", rm_sky_error_kind_name(detail.code));
+        if (nlhs < 2) {
+            mexErrMsgIdAndTxt(identifier, "%s", message);
+            return;
+        }
         mxDestroyArray(plhs[1]);
         plhs[1] = error_result(&detail, message);
-    }
-    if (code != 0 && nlhs < 2) {
-        char message[256];
-        error_message(&detail, message, sizeof(message));
-        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "%s", message);
     }
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
