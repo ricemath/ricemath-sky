@@ -24,6 +24,10 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c cobol/tests/rows.
 cobc -x -free -fstatic-call -I cobol/copy -o "$out/functions-test" cobol/tests/functions_test.cob "$out/rows.o" "$out/support.o" "$lib" -ldl -lpthread -lm
 "$out/functions-test" | tee "$out/functions-test.out"
 grep -q "functions: all checks passed" "$out/functions-test.out"
+# The batch calls: the bits equal the scalar calls for lengths 0, 1, 64 and 65, and one invalid element.
+cobc -x -free -fstatic-call -I cobol/copy -o "$out/batch-test" cobol/tests/batch_test.cob "$lib" -ldl -lpthread -lm
+"$out/batch-test" | tee "$out/batch-test.out"
+grep -q "batch: all checks passed" "$out/batch-test.out"
 # The -U programs (numbers with an uncertainty): the generated source is current, then the tests and the example.
 python3 -I tools/gen_cobol_u.py >/dev/null
 git diff --exit-code -- cobol/src/rmsky-u.cob >/dev/null || { echo "cobol/src/rmsky-u.cob is not current: run tools/gen_cobol_u.py" >&2; exit 1; }
