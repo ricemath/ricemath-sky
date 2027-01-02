@@ -656,6 +656,54 @@ export function equinox_solstice(year: number, k: number): number {
   return call(() => f64().equinox_solstice(year, k));
 }
 
+type TableName = keyof ReturnType<typeof engine>["batch"];
+/** Run a table call on ranges. Each result row is [value, first_error_index, first_error_code]; an invalid element gives NaN. */
+function table(name: TableName, ...ranges: number[][][]): number[][] {
+  return call(() => {
+    const { values, error } = engine().batch[name](...ranges.map((range) => range.flat()));
+    const index = error ? error.index : -1;
+    const code = error ? error.error.code : 0;
+    return Array.from(values, (value) => [value, index, code]);
+  });
+}
+/** Return the mean obliquity of the ecliptic for each row of a range.
+ * @customfunction MEAN_OBLIQUITY_BATCH
+ * @param jd_tt Range of TT Julian days, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row for each input: [obliquity in radians, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN. */
+export function mean_obliquity_batch(jd_tt: number[][]): number[][] {
+  return table("mean_obliquity_batch", jd_tt);
+}
+/** Return the Greenwich mean sidereal time for each row of a range.
+ * @customfunction GREENWICH_MEAN_SIDEREAL_TIME_BATCH
+ * @param jd_ut1 Range of UT1 Julian days, finite and within 365250 days of J2000.0 (2451545).
+ * @returns One row for each input: [sidereal time in radians, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN. */
+export function greenwich_mean_sidereal_time_batch(jd_ut1: number[][]): number[][] {
+  return table("greenwich_mean_sidereal_time_batch", jd_ut1);
+}
+/** Return the illuminated fraction for each row of a range.
+ * @customfunction ILLUMINATED_FRACTION_BATCH
+ * @param phase_angle Range of phase angles in radians, finite and in [0, pi].
+ * @returns One row for each input: [fraction, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN. */
+export function illuminated_fraction_batch(phase_angle: number[][]): number[][] {
+  return table("illuminated_fraction_batch", phase_angle);
+}
+/** Convert UT1 to TT for each row of two ranges of equal length.
+ * @customfunction TT_FROM_UT1_BATCH
+ * @param jd_ut1 Range of UT1 Julian days, finite.
+ * @param delta_t Range of delta T values in seconds, finite.
+ * @returns One row for each input: [TT Julian day, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN. */
+export function tt_from_ut1_batch(jd_ut1: number[][], delta_t: number[][]): number[][] {
+  return table("tt_from_ut1_batch", jd_ut1, delta_t);
+}
+/** Convert TT to UT1 for each row of two ranges of equal length.
+ * @customfunction UT1_FROM_TT_BATCH
+ * @param jd_tt Range of TT Julian days, finite.
+ * @param delta_t Range of delta T values in seconds, finite.
+ * @returns One row for each input: [UT1 Julian day, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN. */
+export function ut1_from_tt_batch(jd_tt: number[][], delta_t: number[][]): number[][] {
+  return table("ut1_from_tt_batch", jd_tt, delta_t);
+}
+
 function boundaryLookup(name: string, args: number[], boundaries: number[][]): number[][] {
   return call(() => {
     if (boundaries.some((boundary) => boundary.length !== 4)) {

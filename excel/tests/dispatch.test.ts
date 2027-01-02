@@ -8,6 +8,11 @@ import {
   nutation,
   ecliptic_to_equatorial,
   equatorial_to_ecliptic,
+  mean_obliquity_batch,
+  greenwich_mean_sidereal_time_batch,
+  illuminated_fraction_batch,
+  tt_from_ut1_batch,
+  ut1_from_tt_batch,
 } from "../src/functions.ts";
 
 await test("engine requires initialization", (): void => {
@@ -67,4 +72,47 @@ await test("error mapping uses kinds and preserves unrelated exceptions", (): vo
   setErrorFactory((code, message): Error => new Error(`custom ${code}: ${message}`));
   assert.throws((): number => mean_obliquity(NaN), /custom #NUM!.*jd_tt/);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+});
+
+const batchFunctions = {
+  mean_obliquity_batch,
+  greenwich_mean_sidereal_time_batch,
+  illuminated_fraction_batch,
+  tt_from_ut1_batch,
+  ut1_from_tt_batch,
+};
+const BATCH_CASES: [string, string, number[][][]][] = [
+  ["mean_obliquity_batch", "mean_obliquity", [[0, 1]]],
+  ["greenwich_mean_sidereal_time_batch", "greenwich_mean_sidereal_time", [[0, 1]]],
+  ["illuminated_fraction_batch", "illuminated_fraction", [[0, 1]]],
+  ["tt_from_ut1_batch", "tt_from_ut1", [[0, 1], [64, 65]]],
+  ["ut1_from_tt_batch", "ut1_from_tt", [[0, 1], [64, 65]]],
+];
+
+await test("batch functions match the scalar function bit for bit and report the first bad row", (): void => {
+  const bits = (x: number): bigint => new BigUint64Array(Float64Array.of(x).buffer)[0] ?? 0n;
+  for (const [name, scalar, shape] of BATCH_CASES) {
+    const fn = batchFunctions[name as keyof typeof batchFunctions];
+    const scalarFn = sky.f64[scalar] as (...args: number[]) => number;
+    for (const rows of [0, 1, 64, 65]) {
+      const ranges = shape.map((column, k) =>
+        Array.from({ length: rows }, (_, i) => [
+          k === 0 ? (name.startsWith("illum") ? 0.01 * i : 2451545 + 10 * i) : (column[0] ?? 0) + i,
+        ]),
+      );
+      const out = fn(...(ranges as [number[][], number[][]]));
+      assert.equal(out.length, rows);
+      out.forEach((cells, i) => {
+        const args = ranges.map((r) => r[i]?.[0] ?? 0);
+        assert.equal(bits(cells[0] ?? 0), bits(scalarFn(...args)));
+        assert.equal(cells[1], -1);
+      });
+    }
+    const bad = shape.map((_, k) => [[k === 0 ? 2451545 : 64], [k === 0 ? NaN : 64]]);
+    const out = fn(...(bad as [number[][], number[][]]));
+    assert.ok(Number.isNaN(out[1]?.[0]));
+    assert.equal(out[0]?.[1], 1);
+    assert.equal(out[1]?.[1], 1);
+    assert.equal(out[1]?.[2], 257);
+  }
 });
