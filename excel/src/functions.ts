@@ -658,9 +658,9 @@ export function equinox_solstice(year: number, k: number): number {
 
 type TableName = keyof ReturnType<typeof engine>["batch"];
 /** Run a table call on ranges. Each result row is [value, first_error_index, first_error_code]; an invalid element gives NaN. */
-function table(name: TableName, ...ranges: number[][][]): number[][] {
+function table(name: TableName, ...ranges: (number[][] | number)[]): number[][] {
   return call(() => {
-    const { values, error } = engine().batch[name](...ranges.map((range) => range.flat()));
+    const { values, error } = engine().batch[name](...ranges.map((range) => [range].flat(2)));
     const index = error ? error.index : -1;
     const code = error ? error.error.code : 0;
     return Array.from(values, (value) => [value, index, code]);
