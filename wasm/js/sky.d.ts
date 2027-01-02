@@ -41,6 +41,9 @@ export type WasmExports = WebAssembly.Exports & {
   rm_sky_wasm_function_count(): number;
   rm_sky_wasm_function_name(functionNumber: number): number;
   rm_sky_wasm_kind_name(code: number): number;
+  rm_sky_wasm_batch_call(functionNumber: number, rows: number): number;
+  rm_sky_wasm_batch_count(): number;
+  rm_sky_wasm_batch_name(functionNumber: number): number;
   rm_sky_wasm_call_u(functionNumber: number): number;
   rm_sky_wasm_u_function_count(): number;
   rm_sky_wasm_u_function_name(functionNumber: number): number;
@@ -87,8 +90,19 @@ export interface SunTimes {
   deltaT: number;
 }
 
+/** Result of a table call: one value per row, NaN for an invalid row; `error` holds the first invalid row. */
+export interface BatchResult { values: Float64Array; error: { index: number; error: SkyError } | null; }
+/** Table calls: arrays in, array out, run by the C batch function. */
+export interface Batch {
+  mean_obliquity_batch(jdTt: ArrayLike<number>): BatchResult;
+  greenwich_mean_sidereal_time_batch(jdUt1: ArrayLike<number>): BatchResult;
+  illuminated_fraction_batch(phaseAngle: ArrayLike<number>): BatchResult;
+  tt_from_ut1_batch(jdUt1: ArrayLike<number>, deltaT: ArrayLike<number>): BatchResult;
+  ut1_from_tt_batch(jdTt: ArrayLike<number>, deltaT: ArrayLike<number>): BatchResult;
+}
 export interface Sky {
   f64: F64;
+  batch: Batch;
   version: string;
   exports: WasmExports;
   functionNames: readonly string[];

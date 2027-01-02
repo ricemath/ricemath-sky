@@ -628,6 +628,7 @@ node wasm/tests/replay.mjs target/wasm/ricemath_sky_wasm.wasm < target/wasm/fixt
 node wasm/js/sverif_recheck.mjs target/wasm/ricemath_sky_wasm.wasm
 node wasm/tests/measured.mjs target/wasm/ricemath_sky_wasm.wasm
 node wasm/tests/sun_times.mjs target/wasm/ricemath_sky_wasm.wasm
+node wasm/tests/batch.mjs target/wasm/ricemath_sky_wasm.wasm
 node wasm/tests/number-forms.mjs target/wasm/ricemath_sky_wasm.wasm
 CARGO_OFFLINE=1 node --test wasm/tests/readme.mjs
 
