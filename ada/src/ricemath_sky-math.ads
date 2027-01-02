@@ -11,4 +11,6 @@ package Ricemath_Sky.Math with SPARK_Mode => Off is  --  float math
    function Hypot (X, Y : Real) return Real;
    function Deg_To_Rad (X : Real) return Real;
    function Wrap_Tau (X : Real) return Real;
+   --  A quiet NaN, made by infinity minus infinity at run time.
+   function Nan return Real;
 end Ricemath_Sky.Math;
