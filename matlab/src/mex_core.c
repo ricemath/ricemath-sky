@@ -4,6 +4,7 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_sky.h"
+#include "ricemath_sky_batch.h"
 #include "ricemath_sky_uncertain.h"
 struct binding {
     const char *name;
@@ -384,6 +385,74 @@ static const struct binding *find_binding(const char *name)
     }
     return NULL;
 }
+typedef int32_t (*batch_one)(const double *, size_t, double *, size_t, rm_sky_error_detail *);
+typedef int32_t (*batch_two)(const double *, size_t, const double *, size_t, double *, size_t,
+                             rm_sky_error_detail *);
+struct batch_binding {
+    const char *name;
+    batch_one one;
+    batch_two two;
+};
+static const struct batch_binding batch_bindings[] = {
+    {"mean_obliquity", rm_sky_mean_obliquity_batch, NULL},
+    {"greenwich_mean_sidereal_time", rm_sky_greenwich_mean_sidereal_time_batch, NULL},
+    {"illuminated_fraction", rm_sky_illuminated_fraction_batch, NULL},
+    {"tt_from_ut1", NULL, rm_sky_tt_from_ut1_batch},
+    {"ut1_from_tt", NULL, rm_sky_ut1_from_tt_batch},
+};
+static const struct batch_binding *find_batch(const char *name)
+{
+    for (size_t i = 0; i < sizeof(batch_bindings) / sizeof(batch_bindings[0]); ++i) {
+        if (strcmp(batch_bindings[i].name, name) == 0) {
+            return &batch_bindings[i];
+        }
+    }
+    return NULL;
+}
+/* batch(name, a) or batch(name, a, b): one call of the C batch function; the result keeps the
+   shape of a. An element with an invalid input is NaN; the error is the first one, or empty. */
+static void batch_entry(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    char name[128];
+    const struct batch_binding *binding = NULL;
+    if (nrhs >= 3 && nrhs <= 4 && mxGetString(prhs[1], name, sizeof(name)) == 0) {
+        binding = find_batch(name);
+    }
+    if (binding == NULL || nrhs != (binding->two != NULL ? 4 : 3)) {
+        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Unknown batch call");
+        return;
+    }
+    const size_t count = mxGetNumberOfElements(prhs[2]);
+    for (int i = 2; i < nrhs; ++i) {
+        if (!mxIsDouble(prhs[i]) || mxIsComplex(prhs[i]) || mxGetNumberOfElements(prhs[i]) != count) {
+            mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "Batch inputs must be real double arrays of one size");
+            return;
+        }
+    }
+    plhs[0] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[2]), mxGetDimensions(prhs[2]),
+                                   mxDOUBLE_CLASS, mxREAL);
+    rm_sky_error_detail detail;
+    (void)memset(&detail, 0, sizeof(detail));
+    const double *a = mxGetPr(prhs[2]);
+    double *out = mxGetPr(plhs[0]);
+    int32_t code;
+    if (binding->two != NULL) {
+        code = binding->two(a, count, mxGetPr(prhs[3]), count, out, count, &detail);
+    } else {
+        code = binding->one(a, count, out, count, &detail);
+    }
+    if (code != 0 && nlhs == 2) {
+        char message[256];
+        error_message(&detail, message, sizeof(message));
+        mxDestroyArray(plhs[1]);
+        plhs[1] = error_result(&detail, message);
+    }
+    if (code != 0 && nlhs < 2) {
+        char message[256];
+        error_message(&detail, message, sizeof(message));
+        mexErrMsgIdAndTxt("ricemath:sky:invalid_input", "%s", message);
+    }
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
@@ -407,6 +476,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         }
         mxSetCell(plhs[0], (mwIndex)count, mxCreateString("version"));
         mxSetCell(plhs[0], (mwIndex)(count + 1), mxCreateString("sun_times"));
+        return;
+    }
+    if (strcmp(name, "batch") == 0) {
+        batch_entry(nlhs, plhs, nrhs, prhs);
         return;
     }
     if (strcmp(name, "measured") == 0) {
