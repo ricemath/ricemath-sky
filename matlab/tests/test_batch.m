@@ -1,5 +1,5 @@
 function test_batch()
-    % TEST_BATCH Batch calls against scalar calls: bits for lengths 0, 1, 64, 65; one invalid element.
+    % TEST_BATCH Batch against scalar calls: bits for lengths 0, 1, 64, 65; one invalid.
     % Copyright (c) 2026 Kevin J. Rice
     names = {'mean_obliquity', 'greenwich_mean_sidereal_time', 'illuminated_fraction', ...
              'tt_from_ut1', 'ut1_from_tt'};
