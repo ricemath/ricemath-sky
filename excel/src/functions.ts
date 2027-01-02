@@ -661,8 +661,8 @@ type TableName = keyof ReturnType<typeof engine>["batch"];
 /** Run a table call on ranges. Each result row is [value, first_error_index, first_error_code]; an invalid element gives NaN. */
 function table(name: TableName, ...ranges: (number[][] | number)[]): number[][] {
   return call(() => {
-    const run = engine().batch[name] as (...columns: number[][]) => BatchResult;
-    const { values, error } = run(...ranges.map((range) => [range].flat(2)));
+    const batch = engine().batch;
+    const { values, error } = batch[name](...ranges.map((range) => [range].flat(2)));
     const index = error ? error.index : -1;
     const code = error ? error.error.code : 0;
     return Array.from(values, (value) => [value, index, code]);

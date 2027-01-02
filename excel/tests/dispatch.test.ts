@@ -112,9 +112,9 @@ await test("batch functions match the scalar function bit for bit and report the
     }
     const bad = shape.map((_, k) => [[k === 0 ? (name.startsWith("illum") ? 0.5 : 2451545) : 64], [k === 0 ? NaN : 64]]);
     const out = fn(...(bad as [number[][], number[][]]));
-    assert.ok(Number.isNaN(out[1]?.[0]));
-    assert.equal(out[0]?.[1], 1);
-    assert.equal(out[1]?.[1], 1);
-    assert.equal(out[1]?.[2], 257);
+    assert.ok(Number.isNaN(out[1][0]));
+    assert.equal(out[0][1], 1);
+    assert.equal(out[1][1], 1);
+    assert.equal(out[1][2], 257);
   }
 });
