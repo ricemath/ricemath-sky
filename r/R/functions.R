@@ -207,6 +207,35 @@ for (.line in Filter(nzchar, strsplit(.rm_table, "\n", fixed = TRUE)[[1]])) {
 }
 rm(.line)
 
+# Batch calls. One call of the C batch function per R call; no loop over the scalar call.
+# The result is list(values, error): values has the length of the input, an invalid element is NaN,
+# and error is NULL or the ricemath_sky_error of the first invalid element. Its `index` field
+# is the position of that element counted from 1.
+.rm_batch <- function(fname, a, b = NULL) {
+  res <- .Call(C_rm_batch, fname, as.double(a), if (is.null(b)) NULL else as.double(b))
+  err <- NULL
+  if (res$status != 0L) {
+    err <- tryCatch(.rm_stop(fname, res), error = function(e) e)
+    err$index <- if (res$has_index) res$index + 1 else NA_real_
+  }
+  list(values = res$values, error = err)
+}
+
+#' Mean obliquity for a vector of TT Julian days.
+mean_obliquity_batch <- function(jd_tt) .rm_batch("mean_obliquity", jd_tt)
+
+#' Greenwich mean sidereal time for a vector of UT1 Julian days.
+greenwich_mean_sidereal_time_batch <- function(jd_ut1) .rm_batch("greenwich_mean_sidereal_time", jd_ut1)
+
+#' Illuminated fraction for a vector of phase angles (radians).
+illuminated_fraction_batch <- function(phase_angle) .rm_batch("illuminated_fraction", phase_angle)
+
+#' TT Julian days from UT1 Julian days and TT minus UT1 in seconds; both vectors have one length.
+tt_from_ut1_batch <- function(jd_ut1, delta_t) .rm_batch("tt_from_ut1", jd_ut1, delta_t)
+
+#' UT1 Julian days from TT Julian days and TT minus UT1 in seconds; both vectors have one length.
+ut1_from_tt_batch <- function(jd_tt, delta_t) .rm_batch("ut1_from_tt", jd_tt, delta_t)
+
 #' The version of the C library.
 sky_version <- function() .Call(C_rm_version)
 

@@ -483,6 +483,17 @@ Each function takes plain numbers and gives a number or a named list.
 
 **Example:** `planet_transit_search(2451545, 2451546, 700000, 6000, function(jd) c(1, 0, 1), function(jd) c(1 + 0.02*(jd - 2451545.5), 0, 0.3))` gives `has_transit` 1 and `greatest` within 1e-4 day of 2451545.5.
 
+## Batch calls
+
+`mean_obliquity_batch(jd_tt)`, `greenwich_mean_sidereal_time_batch(jd_ut1)`,
+`illuminated_fraction_batch(phase_angle)`, `tt_from_ut1_batch(jd_ut1, delta_t)` and
+`ut1_from_tt_batch(jd_tt, delta_t)` take numeric vectors and make one call of the C batch
+function. Each returns `list(values, error)`. `values` has the length of the input. An element
+with an invalid input is `NaN` and the other elements are still computed. `error` is `NULL`
+when all elements are valid, else the `ricemath_sky_error` of the first invalid element; its
+`index` field is the position of that element, counted from 1. The two time conversions need
+vectors of equal length. An empty vector gives an empty result.
+
 ## Uncertainty
 
 Plain calls do not change. A call with plain numbers returns the same numbers, with the same bits, as before, and `Imports` has no new entry.
