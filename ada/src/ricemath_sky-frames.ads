@@ -44,10 +44,10 @@ is
    --  or more than 365250 days from J2000.0.
    function Mean_Obliquity (Jd_Tt : Real) return Real_Results.Result;
 
-   --  Batch form of Mean_Obliquity. Output has the length of the input table. An
-   --  element with an invalid input is NaN in Output; the others are still
-   --  computed. Bad_Index is the position (from 0) of the first invalid
-   --  element, or -1; Fault is its error, or Ok.
+   --  Batch form of Mean_Obliquity. Output has the length of the input.
+   --  An element with an invalid input is NaN in Output; the others are
+   --  still computed. Bad_Index is the position (from 0) of the first
+   --  invalid element, or -1; Fault is its error, or Ok.
    procedure Mean_Obliquity_Batch
      (Jd_Tt : Sky.Real_Array; Output : out Sky.Real_Array;
       Bad_Index : out Integer; Fault : out Error)
@@ -89,10 +89,10 @@ is
    function Greenwich_Mean_Sidereal_Time
      (Jd_Ut1 : Real) return Real_Results.Result;
 
-   --  Batch form of Greenwich_Mean_Sidereal_Time. Output has the length of the input table. An
-   --  element with an invalid input is NaN in Output; the others are still
-   --  computed. Bad_Index is the position (from 0) of the first invalid
-   --  element, or -1; Fault is its error, or Ok.
+   --  Batch form of Greenwich_Mean_Sidereal_Time. Output has the length of the input.
+   --  An element with an invalid input is NaN in Output; the others are
+   --  still computed. Bad_Index is the position (from 0) of the first
+   --  invalid element, or -1; Fault is its error, or Ok.
    procedure Greenwich_Mean_Sidereal_Time_Batch
      (Jd_Ut1 : Sky.Real_Array; Output : out Sky.Real_Array;
       Bad_Index : out Integer; Fault : out Error)
