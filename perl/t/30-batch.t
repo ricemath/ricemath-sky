@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Test2::V0;
@@ -15,7 +17,15 @@ my @CASES = (
     [ 'ut1_from_tt',                  \&ut1_from_tt_batch,                  \&ut1_from_tt,                  2, 2451545.0, 9**9**9 ],
 );
 
-sub bits { return unpack 'H*', pack 'd>', $_[0] }
+sub bits {
+    my ($value) = @_;
+    return unpack 'H*', pack 'd>', $value;
+}
+
+sub scalar_bits {
+    my ( $scalar, $in, $i ) = @_;
+    return bits( $scalar->( map { $_->[$i] } @{$in} ) );
+}
 
 sub inputs {
     my ( $count, $start, $length ) = @_;
@@ -32,10 +42,7 @@ for my $case (@CASES) {
         my ( $out, $error ) = $batch->(@in);
         is( scalar @{$out}, $length, "$name: length $length" );
         is( $error, undef, "$name: no error for length $length" );
-        my @want = map {
-            my $i = $_;
-            bits( $scalar->( map { $_->[$i] } @in ) )
-        } 0 .. $length - 1;
+        my @want = map { scalar_bits( $scalar, \@in, $_ ) } 0 .. $length - 1;
         is( [ map { bits($_) } @{$out} ], \@want, "$name: bits equal for length $length" );
     }
 
@@ -52,3 +59,5 @@ for my $case (@CASES) {
 }
 
 done_testing;
+
+1;
