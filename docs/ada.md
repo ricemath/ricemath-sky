@@ -35,6 +35,16 @@ The user page `docs/pages/ada-uncertainty.md` lists every function with a `Measu
 
 `local_solar_eclipse_u`: not exported; this Rust uncertainty form requires a separate ada binding task.
 
+## Batch calls
+
+Five calls have a batch form, a procedure with the suffix `_Batch`: `Frames.Mean_Obliquity_Batch`, `Frames.Greenwich_Mean_Sidereal_Time_Batch`, `Illumination.Illuminated_Fraction_Batch`, `Time.Tt_From_Ut1_Batch` and `Time.Ut1_From_Tt_Batch`. The Ada package is pure Ada and links no C library, so the batch procedure does its own single pass over the tables. It does not call the plain function for each element. The plain call and the batch call use one private function for the arithmetic, so the bits are equal. Tables are `Sky.Real_Array` (index from 0). The output table has the length of the input tables; the two tables of a time conversion must have equal lengths.
+
+```ada
+Clock.Tt_From_Ut1_Batch (Jd_Table, Delta_Table, Output, Bad_Index, Fault);
+```
+
+An element with an invalid input is NaN in `Output`; the other elements are still computed. `Bad_Index` is the position of the first invalid element, counted from 0, or -1 when all are valid. `Fault.Kind` is `Ok` then; else `Fault` is the error of that element. A length of 0 is valid. The test `ada/tests/src/batch_tests.adb` compares each result with the plain call for lengths 0, 1, 64 and 65 and for one invalid element.
+
 ## Functions
 
 Each function below is in a generic package. Make the packages once, as in this setup. Every function returns a result record with `Ok`, `Value` and `Fault`.
