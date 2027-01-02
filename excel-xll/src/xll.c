@@ -7,7 +7,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_sky.h"
-#include "ricemath_sky_batch.h"
+#include "ricemath_sky_batch.h" // IWYU pragma: keep (batch C calls expand from udf_batch_list.h)
 #include "ricemath_sky_uncertain.h"
 #include "xll_abi.h"
 #include "udf_list.h"
@@ -340,11 +340,11 @@ static XLOPER12 *batch_finish(int32_t code, const rm_sky_error_detail *detail, c
 #define XLL_BATCH_PROTO_1(c) XLL_EXPORT XllResult xll_##c(const XLOPER12 *first)
 #define XLL_BATCH_PROTO_2(c) XLL_EXPORT XllResult xll_##c(const XLOPER12 *first, const XLOPER12 *second)
 #define XLL_BATCH_VARS_1 double *x = NULL; size_t nx = 0;
-#define XLL_BATCH_VARS_2 double *x = NULL, *y = NULL; size_t nx = 0, ny = 0;
+#define XLL_BATCH_VARS_2 double *x = NULL; double *y = NULL; size_t nx = 0; size_t ny = 0;
 #define XLL_BATCH_FREE_1 free(x)
 #define XLL_BATCH_FREE_2 free(x); free(y)
-#define XLL_BATCH_READ_1() (batch_read(first, &x, &nx) && (n = nx, 1))
-#define XLL_BATCH_READ_2() (batch_read(first, &x, &nx) && batch_read(second, &y, &ny) && (n = nx, 1))
+#define XLL_BATCH_READ_1() batch_read(first, &x, &nx)
+#define XLL_BATCH_READ_2() (batch_read(first, &x, &nx) && batch_read(second, &y, &ny))
 #define XLL_BATCH_CALL_1(c) rm_sky_##c(x, nx, out, n, &detail)
 #define XLL_BATCH_CALL_2(c) rm_sky_##c(x, nx, y, ny, out, n, &detail)
 #define XB(c, id, k, scalar, args, help) XLL_BATCH_PROTO_##k(c);
@@ -354,12 +354,15 @@ static XLOPER12 *batch_finish(int32_t code, const rm_sky_error_detail *detail, c
   XLL_BATCH_PROTO_##k(c) {                                                      \
     XLL_BATCH_VARS_##k                                                          \
     double *out = NULL;                                                         \
-    size_t n = 0;                                                               \
     rm_sky_error_detail detail = {0};                                           \
     XLOPER12 *result = batch_error();                                           \
-    if (XLL_BATCH_READ_##k() && (out = calloc(n, sizeof *out)) != NULL) {       \
-      const int32_t code = XLL_BATCH_CALL_##k(c);                               \
-      result = batch_finish(code, &detail, out, n);                             \
+    if (XLL_BATCH_READ_##k()) {                                                 \
+      const size_t n = nx;                                                      \
+      out = calloc(n, sizeof *out);                                             \
+      if (out != NULL) {                                                        \
+        const int32_t code = XLL_BATCH_CALL_##k(c);                             \
+        result = batch_finish(code, &detail, out, n);                           \
+      }                                                                         \
     }                                                                           \
     XLL_BATCH_FREE_##k;                                                         \
     free(out);                                                                  \

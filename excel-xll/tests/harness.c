@@ -20,10 +20,10 @@
 #include "udf_batch_list.h"
 #include "udf_u_abi.h" // IWYU pragma: keep (U row tables)
 enum {
-  BATCH_TOTAL = 0
-#define XB(c, id, k, scalar, args, help) +1
+#define XB(c, id, k, scalar, args, help) BATCH_ENUM_##c,
 #include "udf_batch_list.h"
 #undef XB
+  BATCH_TOTAL
 };
 _Static_assert(sizeof(XLOPER12) == 32U, "Excel x64 ABI size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24U, "Excel x64 ABI type offset");
@@ -745,9 +745,20 @@ static void batch_inputs(const BatchRow *row, size_t n, double *first, double *s
     second[i] = 64.0 + (double)i;
   }
 }
+static int same_bits(double a, double b) {
+  uint64_t ua = 0;
+  uint64_t ub = 0;
+  memcpy(&ua, &a, sizeof ua);
+  memcpy(&ub, &b, sizeof ub);
+  return ua == ub;
+}
 static void check_batch_size(const BatchRow *row, FARPROC entry, size_t n) {
-  double first[BATCH_MAX], second[BATCH_MAX];
-  XLOPER12 cells_a[BATCH_MAX] = {0}, cells_b[BATCH_MAX] = {0}, a = {0}, b = {0};
+  double first[BATCH_MAX];
+  double second[BATCH_MAX];
+  XLOPER12 cells_a[BATCH_MAX] = {0};
+  XLOPER12 cells_b[BATCH_MAX] = {0};
+  XLOPER12 a = {0};
+  XLOPER12 b = {0};
   batch_inputs(row, n, first, second);
   batch_matrix(&a, cells_a, first, n);
   batch_matrix(&b, cells_b, second, n);
@@ -757,13 +768,17 @@ static void check_batch_size(const BatchRow *row, FARPROC entry, size_t n) {
     double expected = 0.0;
     const XLOPER12 *cells = &result->val.array.lparray[i * 3U];
     same = row->scalar(first[i], second[i], &expected) == RM_SKY_OK && cells[0].xltype == xltypeNum &&
-           memcmp(&cells[0].val.num, &expected, sizeof expected) == 0 && cells[1].val.num == -1.0 && cells[2].val.num == 0.0;
+           same_bits(cells[0].val.num, expected) && cells[1].val.num == -1.0 && cells[2].val.num == 0.0;
   }
   check(same, "table rows have the bits of the scalar call", row->proc);
 }
 static void check_batch_invalid(const BatchRow *row, FARPROC entry) {
-  double first[3], second[3];
-  XLOPER12 cells_a[3] = {0}, cells_b[3] = {0}, a = {0}, b = {0};
+  double first[3];
+  double second[3];
+  XLOPER12 cells_a[3] = {0};
+  XLOPER12 cells_b[3] = {0};
+  XLOPER12 a = {0};
+  XLOPER12 b = {0};
   batch_inputs(row, 3U, first, second);
   first[1] = (double)NAN;
   batch_matrix(&a, cells_a, first, 3U);
@@ -773,15 +788,19 @@ static void check_batch_invalid(const BatchRow *row, FARPROC entry) {
   if (same) {
     const XLOPER12 *cells = result->val.array.lparray;
     double expected = 0.0;
-    same = cells[3].val.num != cells[3].val.num && cells[1].val.num == 1.0 && cells[2].val.num != 0.0 &&
+    same = isnan(cells[3].val.num) && cells[1].val.num == 1.0 && cells[2].val.num != 0.0 &&
            cells[4].val.num == 1.0 && row->scalar(first[2], second[2], &expected) == RM_SKY_OK &&
-           memcmp(&cells[6].val.num, &expected, sizeof expected) == 0;
+           same_bits(cells[6].val.num, expected);
   }
   check(same, "an invalid row is NaN with its index and code", row->proc);
 }
 static void check_batch_errors(const BatchRow *row, FARPROC entry) {
-  double first[2] = {2451545.0, 2451546.0}, second[2] = {64.0, 65.0};
-  XLOPER12 cells_a[2] = {0}, cells_b[2] = {0}, a = {0}, b = {0};
+  const double first[2] = {2451545.0, 2451546.0};
+  const double second[2] = {64.0, 65.0};
+  XLOPER12 cells_a[2] = {0};
+  XLOPER12 cells_b[2] = {0};
+  XLOPER12 a = {0};
+  XLOPER12 b = {0};
   batch_matrix(&a, cells_a, first, 2U);
   batch_matrix(&b, cells_b, second, 1U);
   const XLOPER12 *result = batch_invoke(entry, row->inputs, &a, &b);
