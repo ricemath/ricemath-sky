@@ -30,7 +30,7 @@ await test("functions-json --check passes on the repository", (): void => {
   const json = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
     functions: { id: string; parameters: { dimensionality: string }[] }[];
   };
-  assert.equal(json.functions.length, 54 + 42); // 54 plain functions and 42 _U functions
+  assert.equal(json.functions.length, 59 + 42); // 59 plain functions and 42 _U functions
   const ids = new Set(json.functions.map((fn) => fn.id));
   for (const id of ids) if (id.endsWith("_U")) assert.ok(ids.has(id.slice(0, -2)), id);
   for (const id of ["CONSTELLATION_AT", "CONSTELLATION_AT_B1875"]) {

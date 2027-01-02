@@ -7,10 +7,12 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_sky.h"
+#include "ricemath_sky_batch.h" // IWYU pragma: keep (batch C calls expand from udf_batch_list.h)
 #include "ricemath_sky_uncertain.h"
 #include "xll_abi.h"
 #include "udf_list.h"
 #include "udf_u_abi.h" // IWYU pragma: keep (U row tables)
+#include "udf_batch_list.h"
 typedef XLOPER12 *XllResult;
 #define XLL_EXPORT __declspec(dllexport)
 #define XLL_STR_MAX 255U
@@ -20,6 +22,9 @@ static const char *const udf_rows[][5] = {
 #define X(c, id, shape, type, args, help) {"xll_" #c, XLL_TYPES_##shape, "SKY." #id, args, help},
 #include "udf_list.h"
 #undef X
+#define XB(c, id, k, scalar, args, help) {"xll_" #c, XLL_TYPES_B##k, "SKY." #id, args, help},
+#include "udf_batch_list.h"
+#undef XB
 #define XU(c, id, n, pre, nin, nout, types, argtext, help, names) \
   {"xll_" #c "_u", types, "SKY." id, argtext, help},
 #include "udf_u_list.h"
@@ -267,6 +272,104 @@ static int32_t lookup(double ra, double dec, double jd, int epoch,
   }
 #include "udf_list.h"
 #undef X
+
+/* Table calls: numeric ranges in, one row of three cells for each input row out: value, index of the
+ * first invalid input (-1 when none), its error code (0 when none). Lengths must match. */
+static _Thread_local XLOPER12 *batch_cells;
+static _Thread_local size_t batch_capacity;
+static int batch_read_cells(const XLOPER12 *in, double **values, size_t *count) {
+  size_t n = 1U;
+  const XLOPER12 *cells = in;
+  if (in->xltype == xltypeMulti) {
+    if (in->val.array.rows < 1 || in->val.array.columns < 1 || in->val.array.lparray == NULL) { return 0; }
+    n = (size_t)in->val.array.rows * (size_t)in->val.array.columns;
+    cells = in->val.array.lparray;
+  } else if (in->xltype != xltypeNum) { return 0; }
+  double *copy = malloc(n * sizeof *copy);
+  if (copy == NULL) { return 0; }
+  for (size_t i = 0; i < n; i++) {
+    if (cells[i].xltype != xltypeNum) { free(copy); return 0; }
+    copy[i] = cells[i].val.num;
+  }
+  *values = copy;
+  *count = n;
+  return 1;
+}
+/* A number or a range of numbers; a reference is coerced by the host first. */
+static int batch_read(const XLOPER12 *in, double **values, size_t *count) {
+  if (in == NULL) { return 0; }
+  if (in->xltype == xltypeMulti || in->xltype == xltypeNum) { return batch_read_cells(in, values, count); }
+  XLOPER12 source = *in;
+  XLOPER12 coerced = {0};
+  XLOPER12 *input = &source;
+  if (excel12v(xlCoerce, &coerced, 1, &input) != xlretSuccess) { return 0; }
+  const int ok = batch_read_cells(&coerced, values, count);
+  XLOPER12 *release = &coerced;
+  (void)excel12v(xlFree, NULL, 1, &release);
+  return ok;
+}
+static XLOPER12 *batch_error(void) {
+  set_kind(&udf_result, xltypeErr);
+  udf_result.val.err = xlerrValue;
+  return &udf_result;
+}
+static XLOPER12 *batch_finish(int32_t code, const rm_sky_error_detail *detail, const double *out, size_t n) {
+  const int element = code != RM_SKY_OK && (detail->set & RM_SKY_DETAIL_INDEX) != 0U;
+  if ((code != RM_SKY_OK && !element) || n == 0U || n > (size_t)INT32_MAX / 3U) { return batch_error(); }
+  if (batch_capacity < n * 3U) {
+    XLOPER12 *grown = realloc(batch_cells, n * 3U * sizeof *grown);
+    if (grown == NULL) { return batch_error(); }
+    batch_cells = grown;
+    batch_capacity = n * 3U;
+  }
+  const double index = element ? (double)detail->index : -1.0;
+  const double status = element ? (double)code : 0.0;
+  for (size_t i = 0; i < n; i++) {
+    const double row[3] = {out[i], index, status};
+    for (size_t j = 0; j < 3U; j++) {
+      set_kind(&batch_cells[i * 3U + j], xltypeNum);
+      batch_cells[i * 3U + j].val.num = row[j];
+    }
+  }
+  set_kind(&udf_result, xltypeMulti);
+  udf_result.val.array.lparray = batch_cells;
+  udf_result.val.array.rows = (int32_t)n;
+  udf_result.val.array.columns = 3;
+  return &udf_result;
+}
+#define XLL_BATCH_PROTO_1(c) XLL_EXPORT XllResult xll_##c(const XLOPER12 *first)
+#define XLL_BATCH_PROTO_2(c) XLL_EXPORT XllResult xll_##c(const XLOPER12 *first, const XLOPER12 *second)
+#define XLL_BATCH_VARS_1 double *x = NULL; size_t nx = 0;
+#define XLL_BATCH_VARS_2 double *x = NULL; double *y = NULL; size_t nx = 0; size_t ny = 0;
+#define XLL_BATCH_FREE_1 free(x)
+#define XLL_BATCH_FREE_2 free(x); free(y)
+#define XLL_BATCH_READ_1() batch_read(first, &x, &nx)
+#define XLL_BATCH_READ_2() (batch_read(first, &x, &nx) && batch_read(second, &y, &ny))
+#define XLL_BATCH_CALL_1(c) rm_sky_##c(x, nx, out, n, &detail)
+#define XLL_BATCH_CALL_2(c) rm_sky_##c(x, nx, y, ny, out, n, &detail)
+#define XB(c, id, k, scalar, args, help) XLL_BATCH_PROTO_##k(c);
+#include "udf_batch_list.h"
+#undef XB
+#define XB(c, id, k, scalar, args, help)                                        \
+  XLL_BATCH_PROTO_##k(c) {                                                      \
+    XLL_BATCH_VARS_##k                                                          \
+    double *out = NULL;                                                         \
+    rm_sky_error_detail detail = {0};                                           \
+    XLOPER12 *result = batch_error();                                           \
+    if (XLL_BATCH_READ_##k()) {                                                 \
+      const size_t n = nx;                                                      \
+      out = calloc(n, sizeof *out);                                             \
+      if (out != NULL) {                                                        \
+        const int32_t code = XLL_BATCH_CALL_##k(c);                             \
+        result = batch_finish(code, &detail, out, n);                           \
+      }                                                                         \
+    }                                                                           \
+    XLL_BATCH_FREE_##k;                                                         \
+    free(out);                                                                  \
+    return result;                                                              \
+  }
+#include "udf_batch_list.h"
+#undef XB
 
 /* The _U functions: inputs, then one standard deviation for each real input. The result is one row
  * of three cells for each output: value, std_dev, note. */

@@ -1318,6 +1318,103 @@
       }
     },
     {
+      "id": "MEAN_OBLIQUITY_BATCH",
+      "name": "MEAN_OBLIQUITY_BATCH",
+      "description": "Return the mean obliquity of the ecliptic for each row of a range.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "Range of TT Julian days, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GREENWICH_MEAN_SIDEREAL_TIME_BATCH",
+      "name": "GREENWICH_MEAN_SIDEREAL_TIME_BATCH",
+      "description": "Return the Greenwich mean sidereal time for each row of a range.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "Range of UT1 Julian days, finite and within 365250 days of J2000.0 (2451545).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ILLUMINATED_FRACTION_BATCH",
+      "name": "ILLUMINATED_FRACTION_BATCH",
+      "description": "Return the illuminated fraction for each row of a range.",
+      "parameters": [
+        {
+          "name": "phase_angle",
+          "description": "Range of phase angles in radians, finite and in [0, pi].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TT_FROM_UT1_BATCH",
+      "name": "TT_FROM_UT1_BATCH",
+      "description": "Convert UT1 to TT for each row of two ranges of equal length.",
+      "parameters": [
+        {
+          "name": "jd_ut1",
+          "description": "Range of UT1 Julian days, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_t",
+          "description": "Range of delta T values in seconds, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UT1_FROM_TT_BATCH",
+      "name": "UT1_FROM_TT_BATCH",
+      "description": "Convert TT to UT1 for each row of two ranges of equal length.",
+      "parameters": [
+        {
+          "name": "jd_tt",
+          "description": "Range of TT Julian days, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_t",
+          "description": "Range of delta T values in seconds, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CONSTELLATION_AT",
       "name": "CONSTELLATION_AT",
       "description": "Look up a direction using B1875 boundary rows. Example: constellation_at(1, 0, 2451545, []).",

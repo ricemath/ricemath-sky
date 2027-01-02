@@ -105,6 +105,11 @@ Not in this language: rise_transit_set, next_apsis_search and planet_transit_sea
 | [`TWILIGHT`](#twilight) | jd_ut1_start, delta_t, latitude, longitude, kind (0 civil, 1 nautical, 2 astronomical) | row: rise, transit, set, has_rise, has_transit, has_set |
 | [`NEXT_SOLAR_LONGITUDE`](#next_solar_longitude) | jd_tt, longitude (radians) | TT Julian day |
 | [`EQUINOX_SOLSTICE`](#equinox_solstice) | year (whole), k (0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice) | TT Julian day |
+| [`MEAN_OBLIQUITY_BATCH`](#mean_obliquity_batch) | jd_tt (ranges) | rows: obliquity in radians, index of the first invalid input, its error code |
+| [`GREENWICH_MEAN_SIDEREAL_TIME_BATCH`](#greenwich_mean_sidereal_time_batch) | jd_ut1 (ranges) | rows: sidereal time in radians, index of the first invalid input, its error code |
+| [`ILLUMINATED_FRACTION_BATCH`](#illuminated_fraction_batch) | phase_angle (ranges) | rows: illuminated fraction, index of the first invalid input, its error code |
+| [`TT_FROM_UT1_BATCH`](#tt_from_ut1_batch) | jd_ut1, delta_t (ranges) | rows: TT Julian day, index of the first invalid input, its error code |
+| [`UT1_FROM_TT_BATCH`](#ut1_from_tt_batch) | jd_tt, delta_t (ranges) | rows: UT1 Julian day, index of the first invalid input, its error code |
 
 ### `MEAN_OBLIQUITY`
 
@@ -1251,6 +1256,86 @@ Not in this language: rise_transit_set, next_apsis_search and planet_transit_sea
 ```
 
 - **Method:** The Rust function `equinox_solstice` computes it. The add-in passes your numbers to that function.
+
+### `MEAN_OBLIQUITY_BATCH`
+
+- **In plain words:** Does the same work as the scalar function for each row of a range, in one call of the C batch function.
+
+- **Call:** `=SKY.MEAN_OBLIQUITY_BATCH(jd_tt)`
+- **Inputs:** Each input is a range with one number in each row. Ranges must have equal lengths. Range of TT Julian days; unit days; limits: finite and within 365250 days of J2000.0 (2451545).
+- **Result:** One row for each input row: [obliquity in radians, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN in its row and the other rows are still computed. Each value has the bits of the scalar function.
+- **Errors:** `#VALUE!` when the ranges differ in length or the engine fails in another way (see [Errors](#errors)). An invalid element is not an error of the cell: read its index and code in the result.
+- **Example:** `=SKY.MEAN_OBLIQUITY_BATCH(2460482.5)`
+
+```text
+0.409037266757 | -1 | 0
+```
+
+- **Method:** The C batch function computes each row with the scalar arithmetic. There is no loop over the scalar call.
+
+### `GREENWICH_MEAN_SIDEREAL_TIME_BATCH`
+
+- **In plain words:** Does the same work as the scalar function for each row of a range, in one call of the C batch function.
+
+- **Call:** `=SKY.GREENWICH_MEAN_SIDEREAL_TIME_BATCH(jd_ut1)`
+- **Inputs:** Each input is a range with one number in each row. Ranges must have equal lengths. Range of UT1 Julian days; unit days; limits: finite and within 365250 days of J2000.0 (2451545).
+- **Result:** One row for each input row: [sidereal time in radians, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN in its row and the other rows are still computed. Each value has the bits of the scalar function.
+- **Errors:** `#VALUE!` when the ranges differ in length or the engine fails in another way (see [Errors](#errors)). An invalid element is not an error of the cell: read its index and code in the result.
+- **Example:** `=SKY.GREENWICH_MEAN_SIDEREAL_TIME_BATCH(2460482.5)`
+
+```text
+4.70687335274 | -1 | 0
+```
+
+- **Method:** The C batch function computes each row with the scalar arithmetic. There is no loop over the scalar call.
+
+### `ILLUMINATED_FRACTION_BATCH`
+
+- **In plain words:** Does the same work as the scalar function for each row of a range, in one call of the C batch function.
+
+- **Call:** `=SKY.ILLUMINATED_FRACTION_BATCH(phase_angle)`
+- **Inputs:** Each input is a range with one number in each row. Ranges must have equal lengths. Range of phase angles; unit radians; limits: finite and in [0, pi].
+- **Result:** One row for each input row: [illuminated fraction, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN in its row and the other rows are still computed. Each value has the bits of the scalar function.
+- **Errors:** `#VALUE!` when the ranges differ in length or the engine fails in another way (see [Errors](#errors)). An invalid element is not an error of the cell: read its index and code in the result.
+- **Example:** `=SKY.ILLUMINATED_FRACTION_BATCH(1)`
+
+```text
+0.770151152934 | -1 | 0
+```
+
+- **Method:** The C batch function computes each row with the scalar arithmetic. There is no loop over the scalar call.
+
+### `TT_FROM_UT1_BATCH`
+
+- **In plain words:** Does the same work as the scalar function for each row of a range, in one call of the C batch function.
+
+- **Call:** `=SKY.TT_FROM_UT1_BATCH(jd_ut1, delta_t)`
+- **Inputs:** Each input is a range with one number in each row. Ranges must have equal lengths. Ranges of UT1 Julian days and delta T values, with equal lengths; unit days and seconds; limits: finite.
+- **Result:** One row for each input row: [TT Julian day, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN in its row and the other rows are still computed. Each value has the bits of the scalar function.
+- **Errors:** `#VALUE!` when the ranges differ in length or the engine fails in another way (see [Errors](#errors)). An invalid element is not an error of the cell: read its index and code in the result.
+- **Example:** `=SKY.TT_FROM_UT1_BATCH(2460482.5, 69.2)`
+
+```text
+2460482.5008 | -1 | 0
+```
+
+- **Method:** The C batch function computes each row with the scalar arithmetic. There is no loop over the scalar call.
+
+### `UT1_FROM_TT_BATCH`
+
+- **In plain words:** Does the same work as the scalar function for each row of a range, in one call of the C batch function.
+
+- **Call:** `=SKY.UT1_FROM_TT_BATCH(jd_tt, delta_t)`
+- **Inputs:** Each input is a range with one number in each row. Ranges must have equal lengths. Ranges of TT Julian days and delta T values, with equal lengths; unit days and seconds; limits: finite.
+- **Result:** One row for each input row: [UT1 Julian day, index of the first invalid input or -1, its error code or 0]. An invalid input gives NaN in its row and the other rows are still computed. Each value has the bits of the scalar function.
+- **Errors:** `#VALUE!` when the ranges differ in length or the engine fails in another way (see [Errors](#errors)). An invalid element is not an error of the cell: read its index and code in the result.
+- **Example:** `=SKY.UT1_FROM_TT_BATCH(2460482.5, 69.2)`
+
+```text
+2460482.4992 | -1 | 0
+```
+
+- **Method:** The C batch function computes each row with the scalar arithmetic. There is no loop over the scalar call.
 
 ### `CONSTELLATION_AT`
 

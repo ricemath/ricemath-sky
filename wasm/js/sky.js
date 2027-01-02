@@ -216,6 +216,29 @@ export async function load(source) {
     const pointer = exports.rm_sky_wasm_result_ptr();
     return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
   }
+  const batchNames = Object.freeze(Array.from({ length: exports.rm_sky_wasm_batch_count() }, (_, i) => text(exports.rm_sky_wasm_batch_name(i))));
+  /** Runs one table call in the C batch function; invalid rows are NaN and the first one is reported.
+   * @param {string} name @param {ArrayLike<number>[]} columns */
+  function batchCall(name, columns) {
+    const number = batchNames.indexOf(name);
+    const rows = columns[0]?.length ?? 0;
+    if (!columns.every(c => c.length === rows)) throw new RangeError('input arrays must have the same length');
+    const address = exports.rm_sky_wasm_args(rows * columns.length);
+    columns.forEach((column, i) => new Float64Array(exports.memory.buffer, address + 8 * rows * i, rows).set(column));
+    const code = exports.rm_sky_wasm_batch_call(number, rows);
+    const detail = exports.rm_sky_wasm_detail_ptr();
+    const pointer = exports.rm_sky_wasm_result_ptr();
+    const values = new Float64Array(new Float64Array(exports.memory.buffer, pointer, exports.rm_sky_wasm_result_len()));
+    if (code === 0) return { values, error: null };
+    const field = text(detail + 48, 32), reason = text(detail + 80, 128);
+    const error = new SkyError(code, text(exports.rm_sky_wasm_kind_name(code)), field, reason);
+    if (values.length !== rows) throw error;
+    const index = Number(new DataView(exports.memory.buffer).getBigUint64(detail + 24, true));
+    return { values, error: { index, error } };
+  }
+  /** @type {Record<string, (...columns: ArrayLike<number>[]) => unknown>} */
+  const batch = {};
+  for (const name of batchNames) batch[name] = (...columns) => batchCall(name, columns);
   /** @type {Record<string, (...args: number[]) => unknown>} */
   const f64 = {};
   /** @type {Array<[string, string[] | null]>} */
@@ -232,7 +255,7 @@ export async function load(source) {
     };
   }
   /** @type {Record<string, unknown>} */
-  const sky = { f64, version: text(exports.rm_sky_wasm_version()), exports, functionNames, call };
+  const sky = { f64, batch, version: text(exports.rm_sky_wasm_version()), exports, functionNames, call };
   for (const [member, name, shape] of members) {
     /** @param {...(number | Function)} args */
     sky[member] = (...args) => {
