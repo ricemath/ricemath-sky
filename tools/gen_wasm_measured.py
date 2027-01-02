@@ -6,6 +6,7 @@ The Rust text around the table is in tools/wasm_measured/.
 
 import pathlib
 import re
+import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = (ROOT / "capi/src/uncertain_u.rs").read_text()
@@ -83,6 +84,7 @@ def main() -> None:
     rust.append(tail)
     target = ROOT / "wasm/src/uncertain.rs"
     target.write_text("".join(rust))
+    subprocess.run(["rustfmt", "--edition", "2024", str(target)], check=True)
     js.append("});")
     (ROOT / "wasm/js/measured-table.js").write_text("\n".join(js) + "\n")
     print(len(names), "functions")
