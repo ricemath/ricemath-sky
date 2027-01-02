@@ -93,8 +93,9 @@ await test("batch functions match the scalar function bit for bit and report the
   const bits = (x: number): bigint => new BigUint64Array(Float64Array.of(x).buffer)[0] ?? 0n;
   for (const [name, scalar, shape] of BATCH_CASES) {
     const fn = batchFunctions[name as keyof typeof batchFunctions];
-    const scalarFn = (sky.f64 as unknown as Record<string, (...args: number[]) => number>)[scalar];
-    assert.ok(scalarFn);
+    const scalarFn = (sky.f64 as unknown as Record<string, (...args: number[]) => number>)[
+      scalar
+    ] as (...args: number[]) => number;
     for (const rows of [0, 1, 64, 65]) {
       const ranges = shape.map((column, k) =>
         Array.from({ length: rows }, (_, i) => [
