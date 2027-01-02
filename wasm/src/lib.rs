@@ -389,6 +389,70 @@ fn sun_times(args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) ->
     };
     invoke!(rm_sky_sun_times, capi::RmSkySunTimesValues, [year, month, day, *offset, *latitude, *longitude], v => [v.sunrise, v.noon, v.sunset, v.civil_dawn, v.civil_dusk, v.nautical_dawn, v.nautical_dusk, v.astronomical_dawn, v.astronomical_dusk, f64::from(v.has_sunrise), f64::from(v.has_noon), f64::from(v.has_sunset), f64::from(v.has_civil_dawn), f64::from(v.has_civil_dusk), f64::from(v.has_nautical_dawn), f64::from(v.has_nautical_dusk), f64::from(v.has_astronomical_dawn), f64::from(v.has_astronomical_dusk), v.day_length, f64::from(v.kind), v.delta_t], out, detail)
 }
+/// Stable names of the table calls; each takes equal-length arrays laid end to end.
+pub const BATCH_NAMES: [&CStr; 5] = [
+    c"mean_obliquity_batch",
+    c"greenwich_mean_sidereal_time_batch",
+    c"illuminated_fraction_batch",
+    c"tt_from_ut1_batch",
+    c"ut1_from_tt_batch",
+];
+type OneInput =
+    unsafe extern "C" fn(*const f64, usize, *mut f64, usize, *mut RmSkyErrorDetail) -> i32;
+type TwoInputs = unsafe extern "C" fn(
+    *const f64,
+    usize,
+    *const f64,
+    usize,
+    *mut f64,
+    usize,
+    *mut RmSkyErrorDetail,
+) -> i32;
+/// Runs a C table call. Inputs are `rows` values each, end to end. Every row of `out` is written,
+/// invalid rows hold NaN, and the first failing row is in `detail.index`. Bad calls return 100.
+pub fn batch_call(
+    function: u32,
+    rows: usize,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    detail: &mut RmSkyErrorDetail,
+) -> i32 {
+    out.clear();
+    *detail = ZERO_DETAIL;
+    let Some(number) = usize::try_from(function)
+        .ok()
+        .filter(|n| *n < BATCH_NAMES.len())
+    else {
+        return bad_call(detail, "unknown function");
+    };
+    let inputs = if number < 3 { 1 } else { 2 };
+    if rows.checked_mul(inputs) != Some(args.len()) {
+        return bad_call(detail, "wrong argument count");
+    }
+    out.resize(rows, 0.0);
+    let (first, second) = args.split_at(rows);
+    let (a, b, o) = (first.as_ptr(), second.as_ptr(), out.as_mut_ptr());
+    let one: [OneInput; 3] = [
+        capi::rm_sky_mean_obliquity_batch,
+        capi::rm_sky_greenwich_mean_sidereal_time_batch,
+        capi::rm_sky_illuminated_fraction_batch,
+    ];
+    let two: [TwoInputs; 2] = [
+        capi::rm_sky_tt_from_ut1_batch,
+        capi::rm_sky_ut1_from_tt_batch,
+    ];
+    // SAFETY: each input slice and the output hold `rows` values, do not overlap, and detail is separate.
+    let code = unsafe {
+        match number {
+            0..=2 => one[number](a, rows, o, rows, detail),
+            _ => two[number - 3](a, rows, b, rows, o, rows, detail),
+        }
+    };
+    if code != 0 && detail.set & capi::RM_SKY_DETAIL_INDEX == 0 {
+        out.clear();
+    }
+    code
+}
 /// Dispatches C inputs in header order, returning C status and flattened result fields.
 /// Bad calls return 100; all failures clear `out` and replace `detail`.
 pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmSkyErrorDetail) -> i32 {
@@ -420,6 +484,24 @@ fn run(function: u32) -> i32 {
     let mut out = Vec::new();
     let mut detail = ZERO_DETAIL;
     let code = call(function, &args, &mut out, &mut detail);
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.out = out;
+        s.detail = detail;
+    });
+    code
+}
+fn run_batch(function: u32, rows: u32) -> i32 {
+    let args = STATE.with(|s| s.borrow().args.clone());
+    let mut out = Vec::new();
+    let mut detail = ZERO_DETAIL;
+    let code = batch_call(
+        function,
+        usize::try_from(rows).unwrap_or(usize::MAX),
+        &args,
+        &mut out,
+        &mut detail,
+    );
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         s.out = out;
@@ -465,6 +547,9 @@ exports! {
     rm_sky_wasm_function_count() -> u32, "Returns 57: 56 numeric functions and the host callback.", 57;
     rm_sky_wasm_function_name(function: u32) -> u32, "Returns a static C function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_kind_name(code: i32) -> u32, "Returns the static C kind name, including `bad_call` for 100.", address(kind_name(code));
+    rm_sky_wasm_batch_call(function: u32, rows: u32) -> i32, "Runs a numbered table call on the inputs laid end to end; invalid rows hold NaN and the detail index names the first.", run_batch(function, rows);
+    rm_sky_wasm_batch_count() -> u32, "Returns the number of table calls.", 5;
+    rm_sky_wasm_batch_name(function: u32) -> u32, "Returns a static table call name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| BATCH_NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
     rm_sky_wasm_call_u(function: u32) -> i32, "Runs a numbered measured function: integer inputs, values, then standard deviations. The result holds value, standard deviation, note and gradient for each output.", run_u(function);
     rm_sky_wasm_u_function_count() -> u32, "Returns the number of measured functions.", u32::try_from(uncertain::NAMES.len()).unwrap_or(0);
     rm_sky_wasm_u_function_name(function: u32) -> u32, "Returns a static measured function name, or zero for an unknown number.", usize::try_from(function).ok().and_then(|n| uncertain::NAMES.get(n)).map_or(0, |n| address(n.as_ptr()));
@@ -755,6 +840,67 @@ mod tests {
                 "example_batch",
             ]
         );
+    }
+    #[test]
+    fn table_calls_match_scalar_bits_and_report_the_first_bad_row() {
+        // Given each table call, when rows of 0, 1, 64 and 65 run, then each result has the scalar bits;
+        // and a bad row gets NaN with its index in the detail.
+        for (number, name) in BATCH_NAMES.iter().enumerate() {
+            let scalar = name.to_str().unwrap_or("").trim_end_matches("_batch");
+            let scalar_number = FUNCTION_NAMES
+                .iter()
+                .position(|n| n.to_str() == Ok(scalar))
+                .unwrap_or(usize::MAX);
+            let inputs = if number < 3 { 1 } else { 2 };
+            for rows in [0_usize, 1, 64, 65] {
+                let mut args = Vec::new();
+                for column in 0..inputs {
+                    for row in 0..rows {
+                        let x = row as f64;
+                        args.push(if column == 0 {
+                            if number == 2 {
+                                0.01 * x
+                            } else {
+                                2_451_545.0 + 10.0 * x
+                            }
+                        } else {
+                            64.0 + x
+                        });
+                    }
+                }
+                let mut out = Vec::new();
+                let mut detail = ZERO_DETAIL;
+                assert_eq!(
+                    batch_call(number as u32, rows, &args, &mut out, &mut detail),
+                    0
+                );
+                assert_eq!(out.len(), rows);
+                for row in 0..rows {
+                    let row_args: Vec<f64> = (0..inputs).map(|c| args[c * rows + row]).collect();
+                    let mut one = Vec::new();
+                    assert_eq!(
+                        call(scalar_number as u32, &row_args, &mut one, &mut detail),
+                        0
+                    );
+                    assert_eq!(out[row].to_bits(), one[0].to_bits());
+                }
+            }
+            let mut args = vec![2_451_545.0_f64; 3 * inputs];
+            if number == 2 {
+                args = vec![0.5; 3];
+            }
+            if inputs == 2 {
+                args[3..].fill(64.0);
+            }
+            args[1] = f64::NAN;
+            let mut out = Vec::new();
+            let mut detail = ZERO_DETAIL;
+            let code = batch_call(number as u32, 3, &args, &mut out, &mut detail);
+            assert_ne!(code, 0);
+            assert_eq!(detail.index, 1);
+            assert_eq!(out.len(), 3);
+            assert!(out[1].is_nan() && !out[0].is_nan() && !out[2].is_nan());
+        }
     }
     #[test]
     fn names_and_metadata() {
