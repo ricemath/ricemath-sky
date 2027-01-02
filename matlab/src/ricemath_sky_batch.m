@@ -3,6 +3,8 @@ function varargout = ricemath_sky_batch(name, varargin)
     % Copyright (c) 2026 Kevin J. Rice
     % The arrays must have one size. Result [out, err]: out has that size, an invalid
     % element is NaN, and err is the error of the first invalid element (empty if none).
+    % Units are those of the scalar function (degrees, Julian days, or seconds).
+    % Example: [out, err] = ricemath_sky_batch('julian_day', [2000 2001], [1 1], [1 1]);
     for index = 1:numel(varargin)
         value = varargin{index};
         if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
